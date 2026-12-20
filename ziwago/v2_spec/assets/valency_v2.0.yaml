@@ -1,0 +1,38 @@
+spec_version: '2.0'
+weight_interpretation: scale_centered_role_evidence_inside_sigmoid
+predicates:
+  give:
+    required: {SUBJ: 1.0, OBJ: 0.9, IOBJ: 0.7}
+    optional: []
+    eos_states: [BOUNDARY]
+    allows_eos_after: false
+  sing:
+    required: {SUBJ: 1.0, PRED: 0.8}
+    optional: []
+    eos_states: [BOUNDARY, PRED]
+    allows_eos_after: true
+  bite:
+    required: {SUBJ: 1.0, OBJ: 1.0}
+    optional: []
+    eos_states: [BOUNDARY]
+    allows_eos_after: false
+  sleep:
+    required: {SUBJ: 1.0}
+    optional: []
+    eos_states: [BOUNDARY, PRED]
+    allows_eos_after: true
+  see:
+    required: {SUBJ: 1.0, OBJ: 1.0}
+    optional: []
+    eos_states: [BOUNDARY]
+    allows_eos_after: false
+  eat:
+    required: {SUBJ: 1.0}
+    optional: [OBJ]
+    eos_states: [BOUNDARY, PRED]
+    allows_eos_after: true
+fallback:
+  required: {SUBJ: 1.0, PRED: 1.0}
+  optional: []
+  eos_states: [BOUNDARY]
+  allows_eos_after: false

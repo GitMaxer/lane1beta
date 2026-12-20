@@ -1,0 +1,21 @@
+spec_version: "1.0"
+predicates:
+  sleep:
+    required: [SUBJ]
+    eos_states: [BOUNDARY, PRED]
+  see:
+    required: [SUBJ, OBJ]
+    eos_states: [BOUNDARY]
+  eat:
+    required: [SUBJ]
+    optional: [OBJ]
+    eos_states: [BOUNDARY, PRED]
+  give:
+    required: [SUBJ, OBJ]
+    optional: [IOBJ]
+    eos_states: [BOUNDARY]
+    notes: "v1.0 deviation from §9: IOBJ optional due to manual automaton limitation; v1.1 will require IOBJ"
+fallback:
+  required: [SUBJ]
+  eos_states: [BOUNDARY, PRED, OBJ]
+  allows_eos_after: true

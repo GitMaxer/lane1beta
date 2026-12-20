@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "suite": "P0 cortical homeostasis behavioral scenarios",
+  "acceptance": {
+    "required_steps": 1000000,
+    "firing_rate_min": 0.01,
+    "firing_rate_max": 0.05,
+    "window_steps": 1000,
+    "must_remain_finite": true,
+    "pathology_triggers_allowed": 0
+  },
+  "smoke_scenarios": [
+    {
+      "name": "rotating_sparse_baseline",
+      "input_profile": "rotating_sparse",
+      "steps": 256,
+      "learning_enabled": true,
+      "purpose": "exercise the live cortical column and the homeostatic controller"
+    },
+    {
+      "name": "silence_challenge",
+      "input_profile": "silence",
+      "steps": 256,
+      "learning_enabled": false,
+      "purpose": "check detector and state telemetry under absent afferent drive"
+    },
+    {
+      "name": "burst_recovery_challenge",
+      "input_profile": "burst_then_sparse",
+      "steps": 1000,
+      "learning_enabled": true,
+      "purpose": "check response and recovery after transient high drive"
+    }
+  ],
+  "notes": [
+    "Smoke scenarios verify wiring and metrics only; they cannot pass the million-step criterion.",
+    "The endurance command runs one CorticalColumn plus CriticalityMonitor/HomeostaticController, not the full organism.",
+    "A separate limited full-organism acceptance is still needed before generalizing to the whole SNN."
+  ]
+}

@@ -1,0 +1,53 @@
+# SPEECH-021 — Event-clock alignment → genuine BPE generation
+
+## Research purpose, not another acceptance exercise
+S020 did not reach a meaningful language comparison: both seeds 20263500/01 produced an eligible final zonal source at tick 4 only, across every one of the eight 4-token teacher-forced training phrases. Every other decoder tick had only recurrent final source (-2). The raw zonal spike raster was not saved, so do not equate this with neuronal silence. Read `audit020.json`: within the eight eligible feature vectors, maximum pairwise L2 distance is only ~0.013/0.022. The much larger history-vs-dwell distance (~0.8) is NOT evidence of greater discrimination. The event loss, synchronous dynamics, representation quality, and readout are separate questions.
+
+The pinned Flat route already has `mesh_recovery_extra_windows` (max 16, stops at eligible source or non-awake phase). The S020 fixture used zero; production generation also calls `release_fast_spike_adaptation()` once at a new sensory episode, which the S020 reduced distribution runner omitted. S021 tests these existing mechanisms first, rather than retuning membrane thresholds, artificially emitting tokens, or adding another architecture.
+
+## Run the supplied implementation
+Extract into `reports/speech/ZIWAGO-SPEECH021_lab` (new path). Validate `MANIFEST.json` size/SHA fields. Use existing Python 3.14.6 venv `reports/speech/.venvs/speech013r_py314/Scripts/python.exe`, CPU only. Verify unchanged original production pins (8 files) plus record observed neuron/column SHA before and after each job. Keep prior markers. No full Flat constructor, checkpoint, GPU, global installs, or changes to physiology/config weights, event gates, production. No SLL.learn or Mesh.learn; the lab explicitly blocks both during each route. Initial E/T/W/Z/R freeze per sequence, train-only ridge W installed between generation arms only. Same actual reduced 2×32 `fixture020.py`, BPE/VSA, original prompts, IDs and seeds. This is not a full production organism or open language benchmark.
+
+Run `python -I -B test021.py` (six targeted tests, includes actual orchestration with mock physical computation and independent rescore). No need to rerun all historical suites. Validate exact protected argv via launcher `--preflight-only`. All model invocations through the pinned Windows limiter, RAM min(55% total,40% available), minimum 2e9, CPU 40%, single Torch thread, CUDA_VISIBLE_DEVICES=-1, watchdog 120s, internal 100s with 3s reserve. If resource preflight blocks, do not consume slot; stop or free memory without system settings changes. Any protected model invocation consumes its slot even if no forward. No retries, no marker deletion. Sequential only.
+
+Example PowerShell (from extracted lab; use absolute actual root):
+```powershell
+$root='C:\Users\yarma\Desktop\Ziwago18'
+$py=Join-Path $root 'reports\speech\.venvs\speech013r_py314\Scripts\python.exe'
+& $py -I -B test021.py
+& $py -I -B launch021.py --root $root --seed 20263500 --kind diagnose --preflight-only
+& $py -I -B launch021.py --root $root --seed 20263500 --kind diagnose
+```
+Repeat the preflight-only/actual pair with each authorized kind and seed below. Use same output directory; do not override existing markers. If a stage has an infrastructure failure, preserve it and continue unaffected stages, no retries. If necessary, adapt only an identified laboratory defect *before* an unused slot is reserved; preserve source before/after, tests and rationale. Never modify frozen protocol or scientific outputs after a run. Do not spend remaining slots just to get a PASS.
+
+## Phase A — localize and recover event timing (2 jobs)
+For each original seed run `diagnose`. Same four TRAIN prompts (IDs 0,2,4,6, one each response pattern), same evaluation transaction / before-image. Three mandatory policies: (1) exact S020 baseline (no release, zero extra windows), (2) existing release once before query preparation, zero extra windows, (3) release + existing bounded recovery, up to 3 extra windows, no repeated token onset. If none covers all four diagnostic sequences and six targets, also evaluate `recovery7` (up to 7 extra windows), same diagnostic prompts. No test-based selection, no thresholds changed, no release each token. Lowest predefined policy with all 16 fresh steps and all six target classes, else most classes, then most fresh steps, then fewest physical ticks. Keep unsuccessful policies too. `policy.json` independently audited and pinned to initial weight hashes. If no full support, still use best observed policy in capture, to learn exactly where failures occur.
+
+`runtime021.Route.run` wraps actual `life.tick`, `life.present` and `SLL.predict` inside existing evaluation transaction. Refractory comparator capture is opt-in telemetry only. Record prep and decoder physical ticks with real `spikes_by_zone`, raw zone winners, final source, local chemistry snapshot, refractory evidence, clock, active zones, zone gates and presented input, as well as every present/recovery attempt. Four mutually exclusive per-tick diagnostic classes:
+- no_spike: no zonal spike at all; inspect actual valid refractory comparator counts, supra threshold, metabolic blocks, not just continuous activity.
+- qualification: spike exists but no positive raw zone proposal; inspect gates / chemical release / connections.
+- competition: qualified proposal exists but no final zonal winner; inspect recurrence / proposal interaction.
+- selected: at least one final zonal source.
+
+If many selected ticks are nearly identical for all prompts, look at representation diversity (input, spike patterns, zone provenance, feature diameter and centered singular values), not just count. Do not assume the semantic problem is solved by making more spikes.
+
+## Phase B — separate timing, within-token information and inter-token memory (2 jobs)
+Run `capture` per seed only after that seed's diagnose/rescore PASS. Launcher binds `policy.json` SHA. Capture all train/heldout/reserved (8/4/4 phrases, 32/16/16 target positions), even if train support is incomplete. The three actual SLL feature views use identical physical trajectory within each prediction:
+- dwell: production-returned final `present` window.
+- span: all newly executed real physical frames for this token, including silent recovery windows which production currently discards. No duplicate tick or second token onset.
+- history: span, plus earlier token frames only if span has fewer than four, never truncate current span. No prep frames, no stale-only readout. A token must have fresh selected zonal source in current span. All spans must agree on gate.
+
+Keep all three views' exact features/logits. For each view separately fit only W via the same S020 ridge=.1, only eventful TRAIN rows, and only if all six target IDs have support. No change to E/T/Z/R, no learning/eligibility call. Four comparisons: dwell/dwell W, span/span W, history/dwell W, history/history W. Score held-out/reserved: exact correct out of all attempted (abstention incorrect), conditional eventful NLL explicitly conditional, by target/position coverage, tick cost, diversity. `DIAGNOSTIC_COMPLETE` if no honest head fit; report metrics as absent, not 0. No condition on an arbitrary NLL threshold. Use both seed results independently; don't block one useful seed because another is silent.
+
+## Phase C — genuine free token feedback (up to 4 conditional jobs)
+For a seed with completed capture/rescore, all six train token IDs supported and a nonzero fresh event on the specified evaluation split, run `generate-heldout` and `generate-reserved` (separate watchdogs). Both fixed splits four prompts each; four arms above, one restored before-image per prompt. No gold prefix after prompt: actual selected token feeds next position. Stop with no event, learned EOS, or six tokens. No syntax/answer rewrite, no fallback, no extra logit head. Record exact tokens and text, full sequence correctness including EOS, finish reason from trace, repeated tokens, partial response and event support. The independent rescore checks the actual selected token stream and compares physical paths on common prefixes for shared W. If two modes produce identical views, report that rather than attributing any improvement to history. Partial progress is useful, but never silently claim complete or self-learning.
+
+Eight maximum new protected model slots: diagnose×2, capture×2, generate-heldout×2, generate-reserved×2. All conditional within existing authorization. No additional slots, do not use prior nighttime/020 slots. Early phase failure does not prohibit a different seed's valid work. Do not stop after diagnosis if downstream evidence permits.
+
+## Deliver useful decisions, not another formal scorecard
+1. Establish whether the S020 silence was refractory, below threshold, qualification, competition, or mixed; actual rasters and counts by time, target and input. Compare against old S020 tick sequence (same seeds).
+2. If event support becomes adequate, report whether native physical timing alone opens the path to free BPE generation, whether span and history actually differ, and whether either adds useful information. Compare matched paths; don't confuse absolute feature movement with discrimination.
+3. If all modes have inadequate discrimination, locate the first stage where prompt diversity collapses. Preserve true input and spike distributions. Propose a concrete next intervention constrained to that bottleneck, not more eligibility tuning. If generation works, prepare an implementation plan for event-aware token scheduling and later W adaptation; keep training and inference frame provenance separate. For learner design, use archived actual features to compare bounded W-only updates offline if useful; do not run SLL.learn here or train on own argmax. No external language model / ngram / response rules.
+4. Return `SPEECH-021_evidence.zip`, `DECISION.md`, raw JSONL/NPZ, rescores, exact executed source snapshots/pins, input manifests, model ledgers and global markers (copies), per-job timing/peak memory. Archive no checkpoint or venv. Include explicit incomplete/failed runs, archive manifest SHA/size, CRC. Separate runtime complete from scientific measurement, and record actual policy selection. No SPEECH-022 without next architect decision.
+
+The architect ran no Torch in the 4 GiB Linux cgroup (safe cap cannot reach 2e9); pure NumPy audit and mock are not runtime evidence. Actual Windows launcher/API hooks and live physiology still require the protected experiment. Use this implementation rather than rebuilding the lab.

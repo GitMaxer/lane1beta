@@ -1,0 +1,45 @@
+# ziwago.v1_spec — константы векторного эталона спецификации v1.0.
+# Изолированный пакет; НЕ связан с организмом (flat/integrated) и чекпоинтами.
+spec_version: "1.0"
+
+# --- Размерности и ёмкости ---
+d: 128
+d_h: 32
+d_l: 32
+R: 9
+M: 256          # 255 train-концептов + OTHER; NONE вне словаря
+M_a: 32         # размерность проекции a_t
+K_mem: 32
+
+# --- Динамика ---
+gamma: 10
+lambda: 0.8
+theta_a: 0.5
+L_max: 32       # максимальная длина генерации
+k_roll_max: 31  # максимальный сдвиг roll (L_max - 1)
+
+# --- Воспроизводимость и A/B-свип ---
+seeds: [42, 43, 44]
+p_noise: [0.0, 0.05, 0.10, 0.20, 0.30]
+bootstrap_n: 10000
+bootstrap_seed: 2025
+
+# --- Внешние зависимости (проверено 2026-11-17) ---
+stanza_version: "1.8.2"
+stanza_lang: "en"
+stanza_processors: "tokenize,mwt,pos,lemma,depparse"
+stanza_model_dir: "D:/Ziwago18-storage/data/stanza_resources"
+stanza_lemma_model: "D:/Ziwago18-storage/data/stanza_resources/en/lemma/combined_nocharlm.pt"
+# weights_only=False допускается только для проверенных Stanza-ресурсов в setup-процессе.
+
+ud_ewt_version: "2.15"
+ud_ewt_dir: "D:/Ziwago18-storage/data/ud_ewt_2.15"
+ud_ewt_train: "D:/Ziwago18-storage/data/ud_ewt_2.15/en_ewt-ud-train.conllu"
+ud_ewt_dev: "D:/Ziwago18-storage/data/ud_ewt_2.15/en_ewt-ud-dev.conllu"
+ud_ewt_test: "D:/Ziwago18-storage/data/ud_ewt_2.15/en_ewt-ud-test.conllu"
+
+# --- SHA-256 сплитов UD EWT 2.15 (источник: UniversalDependencies r2.15) ---
+ud_ewt_sha256:
+  train: "a049fc40822e21593ff89ccd0a4b081443f09fae71b61f813c624aa598f6c566"
+  dev: "14a82ce2c4c4648c3e7c4efc76872c85c5f4c39643fcb7f9c91a45a58157a270"
+  test: "0612e45914359e4b36d187ef2bfeaf66fc8933210925be985c5fbf6a9e311036"

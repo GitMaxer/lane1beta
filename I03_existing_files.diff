@@ -1,0 +1,133 @@
+--- a/ziwago/scco/__init__.py
++++ b/ziwago/scco/__init__.py
+@@ -2,3 +2,6 @@
+ from .session import ShadowSession
+ from .adaptive_runtime import AdaptiveConfig, AdaptiveMesh
+ __all__ = ['ShadowSession', 'AdaptiveConfig', 'AdaptiveMesh']
++
++from .memory_checkpoint import save_memory, load_memory
++__all__ += ["save_memory", "load_memory"]
+--- a/ziwago/scco/adaptive_runtime.py
++++ b/ziwago/scco/adaptive_runtime.py
+@@ -11,6 +11,7 @@
+ import math
+ import numpy as np
+ from .shadow_bridge import ShadowMesh, ShadowFrame
++from .selection import SelectionStats
+ 
+ @dataclass(frozen=True)
+ class AdaptiveConfig:
+@@ -25,6 +26,10 @@
+     grow: bool = True
+     tdr: bool = True
+     hierarchy: bool = True
++    selection: str = "legacy"
++    sketch_bins: int = 1024
++    min_lift: float = .04
++    min_trials: int = 12
+ 
+ @dataclass
+ class Engram:
+@@ -42,6 +47,8 @@
+         a=adaptive
+         if not isinstance(a,AdaptiveConfig) or any(type(v) is not int or v<1 for v in (a.level1,a.level2,a.window1,a.window2,a.trace_limit,a.event_limit,a.candidate_limit)) or not math.isfinite(a.support) or a.support<=0:
+             raise ValueError('invalid adaptive budget')
++        if a.selection not in ("legacy","repeat","predictive") or type(a.sketch_bins) is not int or not 16<=a.sketch_bins<=65536 or not math.isfinite(a.min_lift) or not 0<=a.min_lift<=1 or type(a.min_trials) is not int or a.min_trials<1:
++            raise ValueError("invalid selection settings")
+         self.adaptive=a; self.base_width=cfg.populations-a.level1-a.level2
+         if self.base_width<2: raise ValueError('need two base ports')
+         edges,pairs,recurrent=tuple(edges),tuple(pairs),tuple(recurrent)
+@@ -49,16 +56,17 @@
+             raise ValueError('reserved SEM slots cannot receive fixed contacts')
+         super().__init__(cfg,edges,stream_ids=stream_ids,pairs=pairs,recurrent=recurrent,population_zones=population_zones,start_tick=start_tick)
+         self._graph_id=hashlib.sha256((self._graph_id+json.dumps(asdict(a),sort_keys=True)).encode()).hexdigest()
+-        self.banks=[dict(contacts=[{},{}],candidates=[OrderedDict(),OrderedDict()],traces=[deque(maxlen=a.trace_limit),deque(maxlen=a.trace_limit)],previous=(),credit={},pending=None,last_receipt=-1,updates=0,probes=0,growth=0,blocked=0,spikes=[0,0]) for _ in self.stream_ids]
++        self.banks=[dict(contacts=[{},{}],candidates=[OrderedDict(),OrderedDict()],traces=[deque(maxlen=a.trace_limit),deque(maxlen=a.trace_limit)],previous=(),credit={},pending=None,last_receipt=-1,updates=0,probes=0,growth=0,blocked=0,spikes=[0,0],selection=[SelectionStats.create(cfg.populations,a.sketch_bins) for _ in range(2)] if a.selection!='legacy' else [],validation=[{},{}],admissions=0,evictions=0) for _ in self.stream_ids]
++        self.imported_memory=False
+ 
+     def snapshot(self):
+-        s=super().snapshot();s['adaptive']=copy.deepcopy(self.banks);return s
++        s=super().snapshot();s['adaptive']=copy.deepcopy(self.banks);s['imported_memory']=self.imported_memory;return s
+ 
+     def restore(self,state):
+         # Private, trusted in-process snapshots only, not a checkpoint loader.
+         banks=copy.deepcopy(state['adaptive'])
+         if len(banks)!=len(self.banks):raise ValueError('adaptive stream count')
+-        super().restore(state);self.banks=banks
++        super().restore(state);self.banks=banks;self.imported_memory=state.get("imported_memory",False)
+ 
+     def _select(self,inputs,tick):
+         # Deterministic rotating selection; bounded work even for dense host frames.
+@@ -88,7 +96,9 @@
+             if c.voltage>=act.threshold[zone]:
+                 out.append(c.slot);c.voltage=0.;c.refractory=1;c.uses+=1
+                 bank['credit'][c.slot]=(tick,q);bank['spikes'][level]+=1
+-        if learn and a.grow and len(contacts)<limit:
++        if learn and a.grow and a.selection!="legacy":
++            self._selective_growth(bank,level,inputs,observed,tick,start,limit)
++        elif learn and a.grow and len(contacts)<limit:
+             for k,q in observed.items():
+                 if k in contacts:continue
+                 previous=cache.pop(k,None)
+@@ -102,6 +112,44 @@
+         elif learn and a.grow and any(k not in contacts for k in observed):bank['blocked']+=1
+         for s in inputs:tr.append((tick,s,float(act.release[zones[s]])))
+         return tuple(sorted(out))
++
++    def _selective_growth(self,bank,level,inputs,observed,tick,start,limit):
++        a=self.adaptive; contacts=bank['contacts'][level];cache=bank['candidates'][level]
++        if len(contacts)>=limit:
++            if any(k not in contacts for k in observed):bank['blocked']+=1
++            return
++        stats=bank['selection'][level]
++        # A prior source is exposed even if there is no qualified matching target.
++        past={src for old,src,release in bank['traces'][level] if old<tick and release>=.18}
++        stats.observe(past,inputs,observed)
++        # One bounded union per tick; sketch admits recurring pairs even after eviction.
++        eligible={k for k in observed if k not in contacts and stats.estimate(k)>=1.5}
++        pool=set(cache)|eligible
++        ranked=sorted(pool,key=lambda k:(-stats.priority(k,a.selection),-stats.estimate(k),k))[:a.candidate_limit]
++        keep=set(ranked);bank['evictions']+=len(set(cache)-keep)
++        bank['admissions']+=len(keep-set(cache))
++        new=OrderedDict(); validation={}; prior=bank["validation"][level];current=set(inputs)
++        for k in ranked:
++            old=cache.get(k);q=observed.get(k,0.)
++            if old is None and not q:continue
++            # Only actual observations during residency count toward growth, never sketch mass.
++            if q:
++                support=q+(old[0]*math.exp(-(tick-old[1])/500) if old else 0.)
++                value=(support,tick)
++            else:value=old
++            # Exact post-admission evidence; the approximate sketch never supplies hits.
++            trials,hits,background,total=prior.get(k,(0,0,0,0))
++            trials+=int(k[0] in past);hits+=int(bool(q));background+=int(k[1] in current);total+=1
++            exact_lift=hits/(trials+4.)-background/(total+4.)
++            confirmed=a.selection=='repeat' or (trials>=a.min_trials and hits>=5 and exact_lift>=a.min_lift)
++            if q and value[0]>=a.support and confirmed:
++                contacts[k]=Engram(start+len(contacts),k);bank['growth']+=1
++                if len(contacts)>=limit:
++                    new.clear();validation.clear();break
++            else:
++                new[k]=value
++                if a.selection=="predictive":validation[k]=(trials,hits,background,total)
++        bank['candidates'][level]=new;bank["validation"][level]=validation
+ 
+     def step(self,spikes_by_zone,act,*,stream_ids,learn=True):
+         state=self.snapshot()
+@@ -153,4 +201,4 @@
+         return hashlib.sha256(json.dumps(self.graph(),sort_keys=True,allow_nan=False).encode()).hexdigest()
+ 
+     def report(self):
+-        return dict(base_width=self.base_width,reserved=[self.adaptive.level1,self.adaptive.level2],graph=self.graph(),graph_digest=self.graph_digest(),streams=[dict(contacts=[len(c) for c in b['contacts']],candidates=[len(c) for c in b['candidates']],traces=[len(t) for t in b['traces']],**{k:b[k] for k in ('growth','blocked','probes','spikes','updates')}) for b in self.banks])
++        return dict(base_width=self.base_width,reserved=[self.adaptive.level1,self.adaptive.level2],graph=self.graph(),graph_digest=self.graph_digest(),streams=[dict(contacts=[len(c) for c in b['contacts']],candidates=[len(c) for c in b['candidates']],traces=[len(t) for t in b['traces']],**{k:b[k] for k in ('growth','blocked','probes','spikes','updates','admissions','evictions')}) for b in self.banks])
+--- a/ziwago/scco/session.py
++++ b/ziwago/scco/session.py
+@@ -137,6 +137,8 @@
+         complete_prefix=false means replay needs a separate initial shadow state.
+         No host state or runtime checkpoint is exported here.
+         """
++        if isinstance(self.mesh,AdaptiveMesh) and self.mesh.imported_memory:
++            raise ValueError("cold-memory replay requires initial graph; not supported by this trace format")
+         if not self.trace:
+             raise ValueError("no captured input frames")
+         from dataclasses import asdict

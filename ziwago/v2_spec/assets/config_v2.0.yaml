@@ -1,0 +1,109 @@
+parameters:
+  version: 2.0-implementation.22
+  seed: 1
+  gamma: 10.0
+  k_mem: 32
+  shortlist: 64
+  d_vsa: 256
+  d_z: 128
+  d_embedding: 64
+  d_event: 128
+  d_local: 64
+  d_hidden: 256
+  d_key_input: 146
+  d_phi: 340
+  m: 256
+  d_max: 4
+  lambda_min: 0.7
+  lambda_max: 0.95
+  lambda_init: 0.8
+  eta_dep: 0.4
+  theta_a: 0.5
+  beta_a: 2.0
+  rho_rec: 0.15
+  theta_role: 0.5
+  kappa_v: 0.15
+  theta_v: 0.5
+  beta_eos: 8.0
+  beta_state: 8.0
+  beta_len: 4.0
+  l_max: 32
+  tau_gumbel: 1.0
+  eta_r: 0.05
+  epochs: 3
+  scheduled_sampling_rate: 0.0
+  eta_lambda: 0.001
+  eligibility_window: 32
+  ff_theta: 0.5
+  fallback_width: 8
+  tau_merge: 0.98
+  tv_merge: 0.1
+  n_rare: 5
+  theta_h: 1.2
+  theta_agree: 0.7
+  lambda_r: 0.5
+  lambda_m: 0.5
+  nprobe: 8
+  pq_m: 16
+  pq_bits: 8
+  recall_min: 0.98
+  laplace: 1.0
+  index_backend: ivfpq
+  index_iterations: 8
+  index_chunk_size: 256
+  automaton: trained
+  stack_enabled: true
+  semantic_enabled: true
+  hrr_enabled: true
+  depletion: soft
+  eos: soft
+  learning: ce
+  max_steps: 128
+  bootstrap_n: 10000
+  bootstrap_seed: 2025
+seeds: [1, 2, 3]
+noise_levels: [0.0, 0.05, 0.10, 0.20, 0.30]
+interpretations:
+  key_dimension: '11-1/12-7 arithmetic correction: 10+8+64+64=146; no padding feature.'
+  causal_query: 'C_t precedes token t, including teacher forcing; gold token is consumed only after prediction.'
+  record_labels: 'role is current token role; state/depth are pre-token stack labels; action is the current gold operation.'
+  concepts: '256 train-ranked content slots, OTHER=256, NONE=257; unused slots stay empty on tiny corpora.'
+  eos_state_sign: '14-5/16-1: subtract beta_state for invalid state rather than reward invalid EOS.'
+  eos_exclusion: 'Soft EOS below theta_V is blocked before a top-level hard boundary; one boundary_pending EOS decision suppresses only the coverage penalty. Hard EOS still requires full valency validity; every EOS requires an empty stack and EOS boundary label.'
+  boundary_eos_override: 'After accepted top-level hard punctuation, boundary_pending suppresses the soft EOS valency deficit for one decision; available/used counts are reported.'
+  boundary: 'Closing context is retained for one EOS decision; reset when consuming the next non-EOS token. Nested reset is rejected and counted.'
+  boundary_modes: 'Oracle uses gold boundary events; punctuation mode uses predicted tokens only, with comma after a predicted STOP marker. Both event streams are counted separately.'
+  eos_metrics: 'premature_eos requires soft coverage >=theta_V but missing gold-required roles; early_eos is positional. missing_eos counts clause-limit crossings; documents_without_eos and budget_exhausted are separate.'
+  hrr_pool: '12-7 amended to Norm(P_h @ (h+B)) so HRR has an actual retrieval consumer; hrr_enabled=false is the phantom control.'
+  coverage: '14-3 uses frame-local actual depletion amounts; parent coverage is not inflated by child reuse.'
+  valency_weights: '14-4 scales centered role evidence by each required-role YAML weight inside the sigmoid.'
+  stack_key: 'Top saved parent frame role and HRR binding are projected into the 64-D context pool before memory projection.'
+  implicit_pop: 'POP is allowed at nonzero depth when the current frame has a predicate; valency affects EOS eligibility, not structural closure. Punctuation is a cue, not a prerequisite.'
+  action_class_weights: 'Action CE uses square-root inverse-frequency weights over executable train actions after structural constraints; raw gold counts, constrained remaps, effective counts and weights are reported.'
+  action_parent_context: 'Pre-transition phi includes the saved parent-frame role, current/parent predicate flags, input class, and candidate surface embedding.'
+  action_training_context: 'Heads train on causal gold-replayed phi by default; optional scheduled-sampling epochs use live rollout phi. Impossible gold stack actions are remapped to the constrained transition and counted.'
+  candidate_word_conditioning: 'Role and action heads receive the current candidate surface embedding; decoder role compatibility is scored per word against its retrieved joint role/concept/boundary tuple.'
+  joint_role_action_head: 'A 40-way (role, action) classifier is trained on executable gold transitions. Decoder scores each retrieved word-field tuple using the joint head conditional on the retrieved role, then applies the corresponding role/action pair.'
+  memory_replay: 'Retrieval records are keyed from a gold role/action replay; pending boundary reset runs before the next query. Context/action mismatches with gold annotations are counted.'
+  scheduled_sampling: 'Opt-in rate applies only after one gold-input warmup epoch. A train-only gold-replay datastore supplies decoder predictions; EOS/no-candidate/synthetic-boundary samples fall back to the gold surface and are counted. Default rate 0 preserves prior training.'
+  action_surface_context: 'Action features append a 64-D normalized weighted sum of the last three consumed surface embeddings with weights [0.25, 0.5, 1.0]; concept-free, reset at accepted top-level boundary.'
+  initial_action: 'STAY, depth=0; all documents intentionally share the same empty-context key.'
+  marker_priority: 'Marker words tagged SCONJ/PRON/DET/ADP or XPOS WDT/WP/IN are removed from NP/PREP before COMP classification.'
+  stack_frames: 'Predicate, role depletion evidence, length and HRR buffer are frame-local and restored by POP.'
+  learned_fallback: 'Structural invariants override learned actions; manual successor used for special EOS/punctuation and invalid nonterminal predictions, not every learned IOBJ.'
+  auto_word_score: 'Log probability of the manual successor for each candidate input class, normalized across the candidate words before log interpolation.'
+  rare_bootstrap: 'Exact key-and-field groups accumulate occurrence counts first; only groups with count>=n_rare can approximate-merge. E is never deduplicated.'
+  semantic_prediction: 'Previous node outgoing edge probabilities weight successor Laplace-smoothed fields; absent edges select global E.'
+  semantic_cost: 'E is evaluated on every step per 15.3. Pointer mixture alone is not a demonstrated search speedup.'
+  index_training: 'Deterministic NumPy Lloyd IVFPQ; 8 iterations, 256-row assignment chunks; nlist=ceil(sqrt(N)); codebooks use min(256,N) live centroids.'
+  index_gate: 'Held-out dev recall@32 must pass before IVFPQ inference; unvalidated/failed indices explicitly use exact search.'
+  roll: 'Roll(h,1)=numpy.roll(h,-1), inherited left shift. Normalized recurrence is not claimed exactly invertible.'
+  gumbel: 'Seeded straight-through hard forward samples, local relaxed CE backward; no gradient through prior state.'
+  ff: 'Train-only input-class corruption forms negatives; paired logistic goodness loss, then local head CE.'
+  eprop: 'Chronological prior-record-only retrieval joint hit minus prior running hit frequency; eligibility uses preceding-token roll terms, clears on context reset, window 32; rebuild frozen banks after learning.'
+  generation_budget: '128 steps is an explicit safety budget, not a valid EOS; budget termination reports budget_exhausted and documents_without_eos.'
+  boundary_candidate: 'Loop guard or clause length >=L_max activates a synthetic boundary with best base log score plus beta_len; it cannot close a nested frame.'
+  b0: 'Seeded random mapping of absolute position and last three consumed surfaces in the active context; never current or future token annotations.'
+  b3: 'kNN-only causal surface SSM plus last-three surface events; fixed START/NONE embeddings and zero role/stack key coordinates. No automaton training/scoring, HRR, depletion, semantic bank or EOS gate. Reset on consumed hard punctuation; oracle/noise labels do not affect this control. No external LM distribution, so not an external kNN-LM reproduction.'
+  b5: 'Pointer-only datastore traversal with global fallback, labeled local RetoMaton-style control, not a benchmark reproduction.'
+  annotation: 'Frozen cached token fields reused. Gold dependency-derived stack closures are targets only, never generation inputs.'
