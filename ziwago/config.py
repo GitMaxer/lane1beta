@@ -11,8 +11,12 @@ SWR ~125 мс, GW-цикл ~250 мс, 2-AG 1-30 с, orexin 0.5-60 с,
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
+
+# Fraction of neurons expected to emit a spike per 1 ms tick (not a rate in Hz).
+DEFAULT_TARGET_SPIKE_RATE = 0.03
 
 
 # ---------------------------------------------------------------------------
@@ -39,10 +43,16 @@ class USNeuronCfg:
     phi_max: float = 100.0      # Гц — максимум φ(V)
     beta: float = 1.0           # крутизна φ (1/мВ)
     theta: float = -50.0        # базовый порог Θ
-    v_reset_drop: float = 20.0  # сброс вычитанием: V -= s·(Θ-E_L)
+    v_reset_drop: float = 20.0  # legacy field; the active reset is derived from theta and E_L in USNeuronPool.step()
     refractory: int = 2         # тактов абсолютной рефрактерности
     tau_adapt: float = 300.0    # τ адаптации порога (ALIF)
     beta_adapt: float = 0.02    # мВ на спайк адаптации
+    target_spike_rate: float = DEFAULT_TARGET_SPIKE_RATE  # общая цель локальной IP
+    theta_homeostasis_gain: float = 0.15  # медленная коррекция по частоте
+    theta_homeostasis_limit: float = 32.0  # запас включает химический сдвиг effective threshold
+    theta_homeostasis_tau_ms: float = 1.0  # быстрая калибровка theta_base; ALIF theta имеет отдельный tau_adapt
+    background_poisson_hz: float = 12.0  # зональный базальный синаптический тонус
+    background_event_conductance: float = 0.08  # проводимость одного фонового события
     tau_ca: float = 400.0       # τ постсинаптического Ca2+ (→ 2-AG, NO)
     mg: float = 1.0             # мМ Mg2+ для Jahr-Stevens блока NMDA
     k_atp: float = 0.6          # сила KATP-тока при дефиците ATP
@@ -68,7 +78,7 @@ class USSynapseCfg:
     theta_m0: float = 0.0       # базовый метапластический порог BCM
     w_min: float = -2.0
     w_max: float = 2.0
-    decay: float = 0.9999       # медленная утечка веса
+    decay: float = 0.999998     # медленная утечка, согласована с интервалом гомеостатического scaling
     density: float = 0.5        # плотность маски связей
     sign: str = "exc"           # 'exc' | 'inh'
     # Вогельс iSTDP (только inh): Δw на пре-спайк = η(x_post-α), на пост = η·x_pre
@@ -130,9 +140,12 @@ class BasalGangliaCfg:
     sigma_ddm: float = 0.10     # шум аккумулятора
     leak: float = 0.02          # утечка аккумулятора
     alpha_rl: float = 0.05      # скорость RL на Go/NoGo
+    eligibility_tau_ms: float = 20.0  # затухание следа перед reward
+    weight_min: float = -2.0    # границы learned Go/NoGo-проекций
+    weight_max: float = 2.0
     opioid_gain: float = 0.4    # опиоиды (Enk/β-End) → гедонистический DA-фактор стриатума
     gamma_td: float = 0.95      # дисконт TD
-    hyperdirect_ms: float = 7.0 # STN приходит за 5-10 мс до действия
+    hyperdirect_ms: float = 7.0 # целевая латентность STN; задержка в step пока не моделируется
     alpha_ox: float = 0.3       # орексин ↓ порог
     beta_ox: float = 0.5        # орексин ↑ гейн δ
     alpha_ado: float = 0.5      # аденозин ↑ порог
@@ -145,7 +158,7 @@ class WorkspaceCfg:
     """Global Workspace как Modern Hopfield Network (§II.4.1)."""
     d_gw: int = 128             # информационное горлышко
     n_slots: int = 4            # K = 4 (Cowan 2001)
-    beta_gw: float = 8.0        # крутизна ignition (NE-модулируема)
+    beta_gw: float = 8.0        # крутизна softmax в associative Hopfield retrieval
     s_th: float = 0.5           # порог ignition (sigmoid access)
     gamma_ign: float = 12.0
     retrieval_steps: int = 3    # итераций ξ_new = X·softmax(βXᵀξ)
@@ -223,20 +236,88 @@ class HomeostasisCfg:
     sigma_lo: float = 0.90
     sigma_hi: float = 1.05
     mr_kmax: int = 20               # горизонт MR-оценщика
-    ip_rate: float = 1e-3           # intrinsic plasticity ΔΘ=η(x-H)
-    ip_target: float = 0.08         # целевая частота H_IP
+    target_spike_rate: float = DEFAULT_TARGET_SPIKE_RATE  # та же цель, что у USNeuronCfg
     inh_stdp_rate: float = 1e-4     # Vogels
     depression_tau: float = 500.0   # восстановление ресурса u_syn
     depression_delta: float = 0.15  # u→u(1-Δ) при спайке
     wnorm_every: int = 200          # нормировка весов (SORN)
+    regulation_reference_dt_ms: float = 32.0
+    sigma_control_smoothing: float = 0.12
+    u_syn_depression_factor: float = 0.996
+    u_syn_potentiation_rate: float = 0.012
+    pv_in_depression_factor: float = 1.015
+    pv_in_potentiation_factor: float = 0.985
+    pv_in_min: float = 0.05
+    pv_in_max: float = 3.0
+    sigma_scaling_depression_factor: float = 0.995
+    sigma_scaling_potentiation_factor: float = 1.005
+    met_gain_depression_factor: float = 0.995
+    met_gain_potentiation_factor: float = 1.005
+    met_gain_min: float = 0.1
+    met_gain_max: float = 2.0
+    healthy_rate_band: Tuple[float, float] = (0.01, 0.05)
+    target_match_abs_tol: float = 1e-9
+
+    def __post_init__(self):
+        if not math.isfinite(float(self.target_sigma)) or float(self.target_sigma) <= 0.0:
+            raise ValueError("target_sigma must be positive and finite")
+        if not math.isfinite(float(self.sigma_tol)) or float(self.sigma_tol) < 0.0:
+            raise ValueError("sigma_tol must be finite and non-negative")
+        if (not math.isfinite(float(self.sigma_lo))
+                or not math.isfinite(float(self.sigma_hi))
+                or float(self.sigma_lo) < 0.0
+                or float(self.sigma_hi) < float(self.sigma_lo)):
+            raise ValueError("sigma bounds must be finite, non-negative, and ordered")
+        if (not isinstance(self.mr_kmax, int) or isinstance(self.mr_kmax, bool)
+                or self.mr_kmax < 1):
+            raise ValueError("mr_kmax must be a positive integer")
+        if (not math.isfinite(float(self.target_spike_rate))
+                or not 0.0 <= float(self.target_spike_rate) <= 1.0):
+            raise ValueError("target_spike_rate must be finite and lie in [0, 1]")
+        if not math.isfinite(self.regulation_reference_dt_ms) or self.regulation_reference_dt_ms <= 0:
+            raise ValueError("regulation_reference_dt_ms must be positive and finite")
+        if not math.isfinite(self.sigma_control_smoothing) or not 0.0 < self.sigma_control_smoothing <= 1.0:
+            raise ValueError("sigma_control_smoothing must lie in (0, 1]")
+        for name in ("u_syn_depression_factor", "pv_in_depression_factor",
+                     "pv_in_potentiation_factor", "sigma_scaling_depression_factor",
+                     "sigma_scaling_potentiation_factor", "met_gain_depression_factor",
+                     "met_gain_potentiation_factor"):
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be positive and finite")
+        if (self.u_syn_depression_factor > 1.0
+                or self.pv_in_depression_factor < 1.0
+                or self.pv_in_potentiation_factor > 1.0
+                or self.sigma_scaling_depression_factor > 1.0
+                or self.sigma_scaling_potentiation_factor < 1.0
+                or self.met_gain_depression_factor > 1.0
+                or self.met_gain_potentiation_factor < 1.0):
+            raise ValueError("homeostatic factors have a direction inconsistent with their names")
+        if not math.isfinite(self.u_syn_potentiation_rate) or self.u_syn_potentiation_rate < 0.0:
+            raise ValueError("u_syn_potentiation_rate must be finite and non-negative")
+        if (not math.isfinite(self.pv_in_min) or not math.isfinite(self.pv_in_max)
+                or self.pv_in_min < 0.0 or self.pv_in_max < self.pv_in_min):
+            raise ValueError("pv_in bounds must be finite, non-negative, and ordered")
+        if (not math.isfinite(self.met_gain_min) or not math.isfinite(self.met_gain_max)
+                or self.met_gain_min <= 0.0 or self.met_gain_max < self.met_gain_min):
+            raise ValueError("met_gain bounds must be finite, positive, and ordered")
+        if (not isinstance(self.healthy_rate_band, (tuple, list))
+                or len(self.healthy_rate_band) != 2):
+            raise ValueError("healthy_rate_band must contain (low, high)")
+        rate_lo, rate_hi = (float(value) for value in self.healthy_rate_band)
+        if (not math.isfinite(rate_lo) or not math.isfinite(rate_hi)
+                or not 0.0 <= rate_lo <= rate_hi <= 1.0):
+            raise ValueError("healthy_rate_band bounds must satisfy 0 <= low <= high <= 1")
+        if not math.isfinite(self.target_match_abs_tol) or self.target_match_abs_tol < 0.0:
+            raise ValueError("target_match_abs_tol must be finite and non-negative")
 
 
 @dataclass
 class PathologyCfg:
     """Критические патологии — автоматическая остановка (§4.1)."""
-    sigma_epilepsy: float = 1.2     # >100 мс подряд
+    sigma_epilepsy: float = 1.05    # >100 мс подряд; внутри диапазона локального sigma-оценщика
     sigma_epilepsy_ms: int = 100
-    sigma_coma: float = 0.7         # >500 мс подряд
+    sigma_coma: float = 0.91        # >500 мс подряд; внутри диапазона локального sigma-оценщика
     sigma_coma_ms: int = 500
     energy_collapse_frac: float = 0.5   # E<0 у >50% нейронов
     eternal_sleep_ticks: int = 1000000  # 1e6 в каноне; снижается для тестов

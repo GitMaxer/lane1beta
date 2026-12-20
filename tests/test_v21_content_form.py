@@ -128,18 +128,18 @@ class ContentFormTests(unittest.TestCase):
         self.assertEqual(out["reason"], "temporal_loss")
         self.assertEqual(out["availability_fraction"], 0.0)
 
-    def test_corruption_form_follows_decoded_content(self):
-        # П-5: transmitting a different agent vector changes the rendered form and
-        # lowers fidelity -- output follows the decoded frame, not the intended plan.
+    def test_corrupted_filler_is_refused_even_when_rendered_text_has_closure(self):
+        # Closure alone cannot accept a frame whose recovered role filler differs
+        # from the source plan. The composer must not turn a wrong identity into
+        # a successful composition merely because its label appears in the text.
         vocab = _vocab()
         mux = _CorruptMultiplexer(d_vec=8, corrupt_role=AGENT, corrupt_vec=vocab[AGENT]["neuron"])
         c = self._composer(multiplexer=mux)
         out = c.compose(_fillers(vocab), vocab, _render)
-        self.assertTrue(out["composed"])
+        self.assertFalse(out["composed"])
+        self.assertEqual(out["reason"], "filler_identity_mismatch")
         self.assertEqual(out["content"][AGENT], "neuron")
-        self.assertEqual(out["text"], "neuron release serine.")
         self.assertLess(out["recovery_fidelity"], 1.0)
-        self.assertEqual(out["closure_score"], 1.0)
 
     def test_content_form_separation(self):
         c = self._composer()

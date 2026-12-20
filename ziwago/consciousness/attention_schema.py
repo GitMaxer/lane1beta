@@ -6,7 +6,7 @@ AST строит контроллер, отвечающий: «что сейча
 
 Состояние: current_focus (какой модуль), probability (вероятностное
 распределение внимания), priority (КОНКУРЕНТНЫЙ приоритет ��0..1]),
-expected_accuracy, reason (триггер: novelty/error/drive), prediction.
+expected_accuracy, reason (триггер: novelty/error/drive/mixed/baseline), prediction.
 Обучение: L_schema = MSE(pred, фактический фокус) + MSE(prob, факт. ошибка).
 Выход: конкурентный приоритет внимания → TRN (см. `ziwago/thalamus/trn.py`).
 
@@ -29,6 +29,7 @@ v22 — устранено «притворство» гейна:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Dict, List, Optional
 
 import torch
@@ -42,9 +43,14 @@ class ASTOut:
     gain: torch.Tensor          # [n_modules] КОНКУРЕНТНЫЙ приоритет TRN (победитель = 1.0)
     expected_accuracy: float
     reason: str
-    prediction: int
+    prediction: int          # legacy alias: runner-up in the current logits, not a temporal forecast
     report: Dict                # интроспекция
     probability: Optional[torch.Tensor] = None  # softmax-распределение (для отчёта/обучения)
+
+    @property
+    def runner_up(self) -> int:
+        """Second-ranked current module; `prediction` is retained for compatibility."""
+        return int(self.prediction)
 
 
 class AttentionSchema:
@@ -75,45 +81,66 @@ class AttentionSchema:
         Логиты нормируются по размаху (масштаб-инвариантно), затем softmax
         задаёт резкий профиль, и победитель приводится к 1.0. Итог:
         winner = 1.0, проигравшие ≈ alpha_ast (базовое открытие)."""
+        floor = float(min(max(self.cfg.alpha_ast, 0.0), 1.0))
         spread = float(logits.max() - logits.min())
         if spread > 1e-6:
             scaled = (logits - logits.min()) / spread * self.competition_margin
         else:
-            scaled = torch.zeros_like(logits)
+            # No evidence favors a module: leave every relay at the baseline floor.
+            return torch.full_like(logits, floor)
         p = torch.softmax(scaled, dim=0)
         rel = p / p.max().clamp(min=1e-8)
-        floor = float(min(max(self.cfg.alpha_ast, 0.0), 1.0))
         return floor + (1.0 - floor) * rel
 
     # ------------------------------------------------------------------
     def step(self, novelty: float, error: float, drive: float,
-             actual_gain: float, actual_focus: int,
+             actual_gain: float, actual_focus: Optional[int] = None,
              learn: bool = True) -> ASTOut:
         c = self.cfg
-        # Обновление состояния схемы от признаков
-        feat = torch.tensor([novelty, error, drive, actual_gain,
-                             float(actual_focus) / c.n_modules])
+        novelty, error, drive, actual_gain = map(
+            float, (novelty, error, drive, actual_gain))
+        if not all(math.isfinite(v) for v in (novelty, error, drive, actual_gain)):
+            raise ValueError("attention inputs must be finite.")
+        actual_gain = min(1.0, max(0.0, actual_gain))
+        # A target is supervision, never an input feature for predicting that
+        # same target. Older runtimes stored actual_focus in state[4], which
+        # leaked the label into the prediction. Clear that legacy coordinate.
+        if actual_focus is not None:
+            actual_focus = int(actual_focus)
+            if actual_focus < 0 or actual_focus >= c.n_modules:
+                raise ValueError("actual_focus is outside the configured modules.")
+        feat = self.state.new_tensor([novelty, error, drive, actual_gain])
         feat = torch.nn.functional.pad(feat, (0, max(
             0, c.d_schema - feat.numel())))[:c.d_schema]
         self.state = 0.8 * self.state + 0.2 * feat
+        if self.state.numel() > 4:
+            self.state[4] = 0.0
         # Фокус: argmax модуля по схеме
         logits = self.w_pred @ self.state
         self.focus = int(logits.argmax())
         self.prediction = int(logits.topk(2).indices[-1])
         # Причина фокуса: доминирующий признак
-        self.reason = ["novelty", "error", "drive",
-                       "baseline"][int(torch.tensor(
-                           [novelty, error, drive, 0.0]).argmax())]
+        reason_features = (novelty, error, drive)
+        if max(reason_features) <= 1e-6:
+            self.reason = "baseline"
+        else:
+            top_value = max(reason_features)
+            leaders = [index for index, value in enumerate(reason_features)
+                       if top_value - value <= 1e-6]
+            self.reason = ("novelty", "error", "drive")[leaders[0]] \
+                if len(leaders) == 1 else "mixed"
         # Вероятностное распределение внимания (для обучения) и КОНКУРЕНТНЫЙ
         # приоритет (для TRN) — разные величины, обе честно названы.
         self.prob = torch.softmax(logits, dim=0)
         self.priority = self._competitive_priority(logits)
-        tgt = torch.zeros(c.n_modules)
-        tgt[actual_focus] = 1.0
-        if learn:
+        tgt = self.prob.new_zeros(c.n_modules)
+        if actual_focus is not None:
+            tgt[actual_focus] = 1.0
+        if learn and actual_focus is not None:
             # L_schema: предсказание фокуса и гейна
             self.w_pred += c.lr * torch.outer(tgt - self.prob, self.state)
-            self.exp_acc += c.lr * (actual_gain - self.exp_acc)
+            self.exp_acc = min(1.0, max(
+                0.0, self.exp_acc + c.lr * (actual_gain - self.exp_acc)))
         report = {
             "attention_state": {
                 "current_focus": self.MODULES[self.focus],
@@ -122,7 +149,9 @@ class AttentionSchema:
                 "expected_accuracy": round(self.exp_acc, 3),
                 "reason": self.reason,
                 "schema_loss": float((tgt - self.prob).pow(2).mean())
-                             if learn else 0.0,
+                             if learn and actual_focus is not None else 0.0,
+                "supervision_available": actual_focus is not None,
+                "runner_up": int(self.prediction),
                 "prediction": self.MODULES[self.prediction],
             }
         }

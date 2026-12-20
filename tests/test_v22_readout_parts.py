@@ -28,15 +28,20 @@ class ReadoutPartsTests(unittest.TestCase):
         readout.mca_enabled = False
         self.assertFalse(readout._regulators.mca_enabled)
 
-    def test_public_scoring_signatures_are_unchanged(self):
+    def test_public_scoring_signatures_keep_positional_contract_and_named_extensions(self):
         expected = {
             "compute_dendritic_plateau_state": (
-                "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec"),
+                "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec",
+                "h_prev", "s_emitted"),
             "predict_next_token_logits": (
-                "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec", "candidate_cols"),
+                "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec",
+                "candidate_cols", "h_prev", "s_emitted", "channel_mask"),
             "counterfactual_credit_report": (
                 "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec",
-                "target_token", "auxiliary_components"),
+                "target_token", "auxiliary_components", "h_prev", "s_emitted"),
+            "predict_next_token_scores": (
+                "self", "v_prev2", "v_prev1", "v_cur", "pos_idx", "q_vec",
+                "top_k", "h_prev", "s_emitted"),
             "resolve_episode_pole": ("self", "q_vec"),
             "clean_up_stimulus_in_ca3_attractor": (
                 "self", "q_raw", "q_sdr2048", "beta", "recent_poles"),

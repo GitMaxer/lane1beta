@@ -5,6 +5,7 @@ import math
 import random
 import re
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from typing import Sequence
 
 import torch
@@ -64,6 +65,7 @@ def _checked_tokens(text: str, limit: int, config: RankerConfig, kind: str) -> l
     return tokens
 
 
+@lru_cache(maxsize=65536)
 def _bucket(feature: str) -> int:
     digest = hashlib.blake2b(feature.encode("utf-8"), digest_size=8,
                              person=b"nw-doc-qa-v1").digest()
@@ -71,6 +73,11 @@ def _bucket(feature: str) -> int:
 
 
 def _features(tokens: Sequence[str]) -> tuple[tuple[int, ...], ...]:
+    return _features_cached(tuple(tokens))
+
+
+@lru_cache(maxsize=512)
+def _features_cached(tokens: tuple[str, ...]) -> tuple[tuple[int, ...], ...]:
     rows = []
     for index, token in enumerate(tokens):
         features = [_bucket("w:" + token)]
@@ -118,8 +125,10 @@ def _encode_pairs(pairs, config: RankerConfig, device, cache=None):
     s_ids, s_offsets, s_mask = _sequence_batch([item[1] for item in sentences], device)
     exact = torch.zeros((len(pairs), q_mask.shape[1], s_mask.shape[1]), dtype=torch.bool)
     for index, ((q_tokens, _), (s_tokens, _)) in enumerate(zip(questions, sentences)):
-        exact[index, :len(q_tokens), :len(s_tokens)] = torch.tensor(
-            [[q == s for s in s_tokens] for q in q_tokens], dtype=torch.bool)
+        vocab = {token: token_id for token_id, token in enumerate(dict.fromkeys(q_tokens + s_tokens))}
+        q_token_ids = torch.tensor([vocab[token] for token in q_tokens], dtype=torch.long)
+        s_token_ids = torch.tensor([vocab[token] for token in s_tokens], dtype=torch.long)
+        exact[index, :len(q_tokens), :len(s_tokens)] = q_token_ids[:, None].eq(s_token_ids[None, :])
     return {"q_ids": q_ids, "q_offsets": q_offsets, "q_mask": q_mask,
             "s_ids": s_ids, "s_offsets": s_offsets, "s_mask": s_mask,
             "exact": exact.to(device)}
@@ -229,7 +238,7 @@ def _validate_calibration(value):
     if value["groups"] != value["positive_groups"] + value["negative_groups"]:
         raise ValueError("Inconsistent calibration counts")
     for key in ("threshold", "balanced_accuracy", "positive_accept_rate", "negative_accept_rate"):
-        if type(value[key]) is not float or not math.isfinite(value[key]) or not 0 <= value[key] <= 1:
+        if type(value[key]) not in (int, float) or not math.isfinite(value[key]) or not 0 <= value[key] <= 1:
             raise ValueError("Calibration metrics must be finite probabilities")
     expected = (value["positive_accept_rate"] + 1 - value["negative_accept_rate"]) / 2
     if not math.isclose(value["balanced_accuracy"], expected, abs_tol=1e-12):
@@ -352,7 +361,8 @@ class DocumentEvidenceRanker:
         pairs = [(group.question, sentence) for group in groups for sentence in group.sentences]
         return _encode_pairs(pairs, self.config, next(self.model.parameters()).device, cache)
 
-    def evaluate_groups(self, groups, *, binary_weight: float = 1.0, batch_groups: int = 8) -> dict:
+    def evaluate_groups(self, groups, *, binary_weight: float = 1.0, batch_groups: int = 8,
+                        cache=None) -> dict:
         groups = _validate_groups(groups, self.config)
         self._validate_training_options(1, 0.001, batch_groups, binary_weight)
         total_loss, top1, top2, positive_count = 0.0, 0, 0, 0
@@ -361,20 +371,22 @@ class DocumentEvidenceRanker:
         with torch.inference_mode():
             for start in range(0, len(groups), batch_groups):
                 batch_groups_list = groups[start:start + batch_groups]
-                rank, support = self.model(self._batch(batch_groups_list))
+                rank, support = self.model(self._batch(batch_groups_list, cache))
                 loss = _group_losses(rank, support, batch_groups_list, binary_weight)
                 if not torch.isfinite(loss):
                     raise ValueError("Nonfinite evaluation loss")
                 total_loss += float(loss) * len(batch_groups_list)
+                rank_cpu = rank.detach().cpu()
+                support_probability_cpu = support.detach().sigmoid().cpu()
                 offset = 0
                 for group in batch_groups_list:
-                    scores = rank[offset:offset + len(group.sentences)]
+                    scores = rank_cpu[offset:offset + len(group.sentences)]
                     indices = scores.argsort(descending=True, stable=True).tolist()
                     positives = set(group.positive_indices)
                     if threshold is not None:
-                        assessment = self.assess(group.question, list(group.sentences))
-                        selected = max(range(len(group.sentences)), key=assessment["scores"].__getitem__)
-                        if assessment["supported"]:
+                        selected = indices[0]
+                        if (self.trained and threshold is not None
+                                and float(support_probability_cpu[offset + selected]) > threshold):
                             accepted += 1
                             accepted_annotated += int(selected in positives)
                             no_positive_accepted += int(not positives)
@@ -417,7 +429,8 @@ class DocumentEvidenceRanker:
             raise ValueError("Fit requires annotated-positive and no-positive groups")
         optimizer = torch.optim.AdamW(self.model.parameters(), lr=lr)
         rng, cache = random.Random(seed), {}
-        history = [self.evaluate_groups(groups, binary_weight=binary_weight, batch_groups=batch_groups)]
+        history = [self.evaluate_groups(groups, binary_weight=binary_weight,
+                                        batch_groups=batch_groups, cache=cache)]
         self._calibration = None
         prior_mode = self.model.training
         try:
@@ -436,9 +449,11 @@ class DocumentEvidenceRanker:
                     nn.utils.clip_grad_norm_(self.model.parameters(), 5.0, error_if_nonfinite=True)
                     optimizer.step()
                     self.updates += 1
+                    # `trained` means at least one optimizer update exists; it
+                    # does not claim that the entire requested fit call finished.
                     self.trained = True
                 history.append(self.evaluate_groups(groups, binary_weight=binary_weight,
-                                                    batch_groups=batch_groups))
+                                                    batch_groups=batch_groups, cache=cache))
         finally:
             self.model.train(prior_mode)
             optimizer.zero_grad(set_to_none=True)
@@ -461,7 +476,8 @@ class DocumentEvidenceRanker:
         observations.sort()
         tp, fp = positive, negative
         cursor, best, best_key = 0, None, None
-        for threshold in sorted({0.0, *(probability for probability, _ in observations)}):
+        thresholds = dict.fromkeys([0.0, *(probability for probability, _ in observations)])
+        for threshold in thresholds:
             while cursor < len(observations) and observations[cursor][0] <= threshold:
                 if observations[cursor][1]:
                     tp -= 1

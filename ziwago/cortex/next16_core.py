@@ -212,22 +212,17 @@ class DynamicNeuromodulatoryBCMGate:
         causal_density_hint: float = 1.0,
         grammar_ok: bool = True,
     ) -> Dict[str, object]:
-        """Evaluate novelty/surprise and update the sliding activity threshold."""
+        """Measure novelty/surprise and update the sliding BCM threshold.
+
+        ``grammar_ok`` is retained as a compatibility diagnostic only. A
+        symbolic fluency heuristic is not an input to neuromodulation and must
+        not suppress BCM state updates.
+        """
         if sdr_vec.shape != (self.d_sdr,) or not torch.isfinite(sdr_vec).all():
             raise ValueError("expected a finite SDR vector")
         self.theta_bcm = self.theta_bcm.to(device=sdr_vec.device)
         self.running_centroid_sdr = self.running_centroid_sdr.to(device=sdr_vec.device)
         self.total_evaluated += 1
-        if not grammar_ok:
-            return {
-                "accepted": False,
-                "gate_prob": 0.0,
-                "ach_novelty": 0.0,
-                "ne_surprise": 0.0,
-                "redundancy": 1.0,
-                "bcm_gain": 0.0,
-            }
-
         with torch.no_grad():
             y = F.normalize(sdr_vec.float().clamp(min=0.0) + 1e-8, p=2, dim=0)
             if float(self.running_centroid_sdr.norm().item()) < 1e-5:
@@ -260,6 +255,7 @@ class DynamicNeuromodulatoryBCMGate:
 
             return {
                 "accepted": accepted,
+                "grammar_coherent_diagnostic": bool(grammar_ok),
                 "gate_prob": round(gate_prob, 4),
                 "ach_novelty": round(ach_novelty, 4),
                 "ne_surprise": round(ne_surprise, 4),
@@ -699,7 +695,8 @@ class CrossDomainIsomorphismDreamer:
         if self.max_search_states <= 0:
             raise ValueError("max_search_states must be positive")
 
-    def register_graph(self, name: str, edges: Sequence[dict], node_types: dict[str, str]) -> None:
+    def register_graph(self, name: str, edges: Sequence[dict], node_types: dict[str, str],
+                       provenance: Optional[dict] = None) -> None:
         if not isinstance(name, str) or not name.strip() or not node_types or len(node_types) > 64:
             raise ValueError("a named graph must have 1..64 typed nodes")
         if any(not isinstance(n, str) or not isinstance(t, str) or not n or not t for n, t in node_types.items()):
@@ -722,7 +719,10 @@ class CrossDomainIsomorphismDreamer:
             normalized.append({"subject": subject, "object": obj, "relation": item["relation"],
                                "polarity": polarity, "causal_kind": str(item.get("causal_kind", "unspecified")),
                                "type": str(item.get("type", "unspecified"))})
-        self.graphs[name] = {"edges": normalized, "node_types": dict(node_types)}
+        if provenance is not None and not isinstance(provenance, dict):
+            raise ValueError("graph provenance must be a dictionary")
+        self.graphs[name] = {"edges": normalized, "node_types": dict(node_types),
+                             "provenance": copy.deepcopy(provenance or {})}
 
     def _align(self, source: dict, target: dict, heldout: Optional[dict] = None):
         st, tt = source["node_types"], target["node_types"]
@@ -839,7 +839,8 @@ class CrossDomainIsomorphismDreamer:
     def load_state_dict(self, state: dict) -> None:
         candidate = type(self)(self.distillery, int(state["max_search_states"]))
         for name, graph in state["graphs"].items():
-            candidate.register_graph(name, graph["edges"], graph["node_types"])
+            candidate.register_graph(name, graph["edges"], graph["node_types"],
+                                     provenance=graph.get("provenance", {}))
         self.graphs, self.max_search_states = candidate.graphs, candidate.max_search_states
 
 
@@ -963,6 +964,37 @@ class CorticalColumnarSubBankRouter:
         return (128 * self.n_banks + sum(192 * len(b) for b in banks)
                 + sum(512 + 4 * self.d_vec + 192 * len(d["gradient"]) for d in domains.values()))
 
+    def _release_stale_domain_gradients(self, keep_key: str) -> int:
+        """Освободить градиентную историю далёких доменов (LRU).
+
+        Домен — это «полюс» (вопрос), и на каждый новый вопрос заводится
+        свой домен с кэшем последнего градиента (до 1.5 МБ на домен). Домены
+        НИКОГДА не освобождались, поэтому градиентная история росла без
+        предела: через 3–4 вопроса бюджет банка (8 МБ) исчерпывался, и
+        `feasible_gradient` начинал отклонять ВСЕ обновления — включая
+        целевой токен. Замер 16.11: `bank_memory_budget_rejections: 1579`
+        при `bank_token_updates: 0` — модель не записала ни одного ответа.
+
+        Освобождается только КЭШ градиента (сами веса банка и раскладка по
+        банкам остаются: это и есть выученное). Возвращает число освобождённых
+        доменов.
+        """
+        threshold = self.memory_budget_bytes * 3 // 5
+        if self.memory_usage_bytes <= threshold:
+            return 0
+        stale = sorted(
+            (domain for key, domain in self.domains.items() if key != keep_key),
+            key=lambda domain: int(domain.get("updates", 0)))
+        released = 0
+        for domain in stale:
+            if self.memory_usage_bytes <= threshold // 2:
+                break
+            gradient = domain.get("gradient")
+            if gradient:
+                domain["gradient"] = {}
+                released += 1
+        return released
+
     @property
     def memory_usage_bytes(self) -> int:
         return self._memory_usage(self.banks, self.domains)
@@ -1070,6 +1102,7 @@ class CorticalColumnarSubBankRouter:
         base = base_logits.detach().to(device="cpu", dtype=torch.float64)
         sparse = self._features(features)
         key, pole = self._pole(pole_vec64)
+        self._release_stale_domain_gradients(key)
         original_bank_id = bank_id = self.route_pole_to_sub_bank(pole_vec64)
         target_position = positions[target_token]
 

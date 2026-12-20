@@ -21,12 +21,13 @@
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
 import torch
 
-from ..config import USNeuronCfg
+from ..config import DEFAULT_TARGET_SPIKE_RATE, USNeuronCfg
 
 
 def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
@@ -38,12 +39,17 @@ def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
 class NeuronOut:
     s: torch.Tensor          # [B,N] спайки {0,1}
     v_s: torch.Tensor
+    v_s_pre_reset: torch.Tensor
     v_d: torch.Tensor        # базальный дендрит
     v_a: torch.Tensor        # апикальный дендрит
     rate_d: torch.Tensor     # φ(V*_D) — предсказание дендрита
     error: torch.Tensor      # S_i - φ(V*_D) — сигнал внутренней ошибки
     energy: torch.Tensor     # [B,N] ATP
     ca: torch.Tensor         # [B,N] постсинаптический Ca2+
+    theta_eff: torch.Tensor  # фактический химически/адаптивно модулированный порог
+    # Opt-in, per-step summary for the bounded Adaptive Dwell experiment.
+    # Returned with this transient output; it is never neuron state.
+    refractory_dwell_summary: Optional[dict] = None
 
 
 class USNeuronPool:
@@ -53,6 +59,12 @@ class USNeuronPool:
         self.n, self.cfg, self.name = n, cfg, name
         self.register_buffer = None  # не nn.Module — лёгкие пулы
         self.external_energy: bool = False  # v20: ATP/Ado are owned by the organism clock
+        # Stable mechanism configuration. reset_state() resets physiology, not
+        # whether this pool participates in the metabolic down-phase circuit.
+        self.enable_elif_metabolic_gate: bool = False
+        self.theta_down_atp: float = 0.58
+        self.theta_up_atp: float = 0.72
+        self.wake_cue_threshold: float = 0.25
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32) -> None:
         c = self.cfg
@@ -63,6 +75,8 @@ class USNeuronPool:
         self.theta = f(self.n).fill_(c.theta)   # адаптивный порог Θ_i
         self.refr = f(self.n)                   # такты рефрактерности
         self.ca = f(self.n)                     # Ca2+-след
+        if hasattr(self, "last_scco_ca_removed"):
+            self.last_scco_ca_removed = 0.0
         self.energy = f(self.n).fill_(1.0)      # ATP E_i ∈ [0,1]
         self.ado_i = f(self.n)                  # локальный аденозин A1
         self.allo = f(self.n)                   # нейростероид ALLO
@@ -81,29 +95,37 @@ class USNeuronPool:
         self.last_i_ff = f(self.n)
         self.last_i_fb = f(self.n)
         self.last_i_inh = f(self.n)
+        self.last_i_inh_soma = f(self.n)
+        self.last_i_inh_apical = f(self.n)
         self._spikes_hist: list = []
 
-        # --- Lab.html F#20, F#16, F#17, F#22: eLIF / mAdExp Metabolic Down-Phase Hysteresis Latch ---
-        # При включении (enable_elif_metabolic_gate=True) нейроны с АТФ < theta_down_atp (или глубоко
-        # ингибированные без афферентного входа) переходят в аппаратный энергосберегающий режим
-        # 'down_phase_mask' (low-power idle), пропускающий подпороговую интеграцию и генерацию спайков,
-        # и мгновенно (<20 мс) пробуждаются при восстановлении АТФ >= theta_up_atp или сильном cue!
-        self.enable_elif_metabolic_gate: bool = False
-        self.theta_down_atp: float = 0.58
-        self.theta_up_atp: float = 0.72
-        self.wake_cue_threshold: float = 0.25
+        # --- eLIF/mAdExp metabolic down-phase output latch ---
+        # The mechanism configuration above survives reset; this mask is
+        # physiological runtime state and is rebuilt for the requested batch.
+        if not hasattr(self, "enable_elif_metabolic_gate"):
+            # Migration for pools materialized from older runtime snapshots.
+            self.enable_elif_metabolic_gate = False
+        if not hasattr(self, "theta_down_atp"):
+            self.theta_down_atp = 0.58
+        if not hasattr(self, "theta_up_atp"):
+            self.theta_up_atp = 0.72
+        if not hasattr(self, "wake_cue_threshold"):
+            self.wake_cue_threshold = 0.25
         self.down_phase_mask = torch.zeros(batch, self.n, device=device, dtype=torch.bool)
         self.last_down_phase_fraction: float = 0.0
+        # Legacy field name retained for checkpoint compatibility. It counts
+        # gated neuron fractions; it is not a measurement of energy/FLOPs saved.
         self.cum_gated_energy_saved: float = 0.0
         self.cum_total_ticks: int = 0
 
     # ------------------------------------------------------------------
     def phi(self, v: torch.Tensor, theta: Optional[torch.Tensor] = None,
-            ne: float = 0.0) -> torch.Tensor:
+            ne: float = 0.0,
+            ip_gain: Optional[torch.Tensor] = None) -> torch.Tensor:
         """φ(V) = φ_max·σ(β_eff·a_i·(V-Θ)) — частота, Гц.
         Норадреналин (NE) повышает крутизну передаточной функции (Уровень 2)."""
         th = self.theta if theta is None else theta
-        gain_i = getattr(self, "ip_gain", 1.0)
+        gain_i = getattr(self, "ip_gain", 1.0) if ip_gain is None else ip_gain
         beta_eff = self.cfg.beta * (1.0 + 0.6 * max(0.0, float(ne))) * gain_i
         return self.cfg.phi_max * torch.sigmoid(beta_eff * (v - th))
 
@@ -122,6 +144,109 @@ class USNeuronPool:
         c = self.cfg
         return self.v_star_d() + 0.25 * (self.v_a - c.e_l)
 
+    @torch.no_grad()
+    def project_idle_state(self, dt_ms: float, *,
+                           calcium_clearance_scale: float = 1.0) -> dict:
+        """Project soma voltage and calcium over silence without mutation."""
+        dt = float(dt_ms)
+        scale = float(calcium_clearance_scale)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("idle dt_ms must be finite and nonnegative")
+        if not math.isfinite(scale) or not 1.0 <= scale <= 8.0:
+            raise ValueError("invalid calcium clearance scale")
+        if not isinstance(getattr(self, "v_s", None), torch.Tensor):
+            return {"v_s": self.v_s, "ca": self.ca}
+        c = self.cfg
+        tau_m = float(c.c_m) / max(float(c.g_l), 1e-8)
+        tau_ca = float(c.tau_ca)
+        if not math.isfinite(tau_m) or tau_m <= 0.0:
+            raise ValueError("somatic membrane time constant must be finite and positive")
+        if not math.isfinite(tau_ca) or tau_ca <= 0.0:
+            raise ValueError("tau_ca must be finite and positive")
+        return {
+            "v_s": float(c.e_l) + (self.v_s - float(c.e_l)) * math.exp(-dt / tau_m),
+            # Active decay plus extra clearance is equivalent to this constant-scale decay.
+            "ca": (self.ca * math.exp(-dt * scale / tau_ca)).clamp_min(0.0),
+        }
+
+    @torch.no_grad()
+    def advance_idle(self, dt_ms: float, *,
+                     calcium_clearance_scale: float = 1.0) -> None:
+        """Advance analytically skipped neural state without inventing spikes.
+
+        This is the cold-column counterpart of :meth:`step`. It advances
+        passive membrane and eligibility-like physiological traces over the
+        elapsed biological time. ATP and local adenosine are externally owned
+        in v20 and are therefore not advanced here. OU noise follows its
+        conditional mean during the skipped interval; the next active step
+        resumes stochastic innovations from the organism RNG.
+        """
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("idle dt_ms must be finite and nonnegative")
+        clearance_scale = float(calcium_clearance_scale)
+        if not math.isfinite(clearance_scale) or not 1.0 <= clearance_scale <= 8.0:
+            raise ValueError("invalid calcium clearance scale")
+        if dt == 0.0 or not isinstance(getattr(self, "v_s", None), torch.Tensor):
+            return
+        c = self.cfg
+        tau_m = float(c.c_m) / max(float(c.g_l), 1e-8)
+        self.v_s = float(c.e_l) + (self.v_s - float(c.e_l)) * math.exp(-dt / tau_m)
+        self.v_d = float(c.e_l) + (self.v_d - float(c.e_l)) * math.exp(
+            -dt / max(float(c.tau_d), 1e-8))
+        self.v_a = float(c.e_l) + (self.v_a - float(c.e_l)) * math.exp(
+            -dt / max(float(c.tau_d_apical), 1e-8))
+
+        tick_ms = float(getattr(c, "dt", 1.0))
+        if not math.isfinite(tick_ms) or tick_ms <= 0.0:
+            raise ValueError("neuron dt must be finite and positive")
+        self.refr = (self.refr - dt / tick_ms).clamp_min(0.0)
+        tau_ca = float(c.tau_ca)
+        if not math.isfinite(tau_ca) or tau_ca <= 0.0:
+            raise ValueError("tau_ca must be finite and positive")
+        self.ca = (self.ca * math.exp(-dt * clearance_scale / tau_ca)).clamp_min(0.0)
+
+        tau_adapt = float(c.tau_adapt)
+        if not math.isfinite(tau_adapt) or tau_adapt <= 0.0:
+            raise ValueError("tau_adapt must be finite and positive")
+        self.theta = self.theta_base + (self.theta - self.theta_base) * math.exp(
+            -dt / tau_adapt)
+        if isinstance(getattr(self, "r_ip", None), torch.Tensor):
+            self.r_ip = self.r_ip * math.exp(-dt / 400.0)
+
+        # M-current gates relax through their own fast and slow time scales.
+        m_inf = torch.sigmoid((self.v_s - (-45.0)) / 8.0)
+        tau_gate, tau_baseline = 80.0, 400.0
+        gate_ret = math.exp(-dt / tau_gate)
+        baseline_ret = math.exp(-dt / tau_baseline)
+        old_gate = self.m_gate
+        self.m_gate = m_inf + (old_gate - m_inf) * gate_ret
+        self.m_baseline = (
+            m_inf + (self.m_baseline - m_inf) * baseline_ret
+            + (old_gate - m_inf) * (tau_gate / (tau_gate - tau_baseline))
+            * (gate_ret - baseline_ret)
+        )
+
+        if bool(getattr(c, "stochastic", False)):
+            tau_ou = float(c.tau_ou)
+            if not math.isfinite(tau_ou) or tau_ou <= 0.0:
+                raise ValueError("tau_ou must be finite and positive")
+            self.noise = self.noise * math.exp(-dt / tau_ou)
+        else:
+            self.noise = torch.zeros_like(self.noise)
+
+        if not bool(getattr(self, "external_energy", False)):
+            self.energy = 1.0 - (1.0 - self.energy) * math.exp(-0.0004 * dt)
+            self.energy = self.energy.clamp(0.0, 1.0)
+        for name in ("last_i_ff", "last_i_fb", "last_i_inh",
+                     "last_i_inh_soma", "last_i_inh_apical", "apical_error"):
+            value = getattr(self, name, None)
+            if isinstance(value, torch.Tensor):
+                setattr(self, name, torch.zeros_like(value))
+        self.last_scco_ca_removed = 0.0
+        self.cum_total_ticks = int(getattr(self, "cum_total_ticks", 0)) + int(
+            round(dt / tick_ms))
+
     def step(self,
              g_ampa: torch.Tensor,      # [B,N] открытая проводимость AMPA
              g_nmda: torch.Tensor,      # [B,N] проводимость NMDA (апикал)
@@ -138,11 +263,45 @@ class USNeuronPool:
              ephaptic_mv: Optional[torch.Tensor] = None,  # LFP эфаптический сдвиг (мВ)
              rate_ceiling: float = 1.0, # CO→BK_Ca: калиевый тормоз частоты
              ahp_block: Optional[float] = None,  # H1-гистамин блок sAHP
+             target_rate_scale: float = 1.0,
+             calcium_clearance_scale: float = 1.0,
+             capture_refractory_dwell: bool = False,
+             integration_factors: Optional[dict] = None,
              ) -> NeuronOut:
         """Один шаг интеграции (dt=1 мс), все три компартмента через exact-step."""
         c = self.cfg
-        dt = c.dt
+        dt = float(c.dt)
+        if not math.isfinite(dt) or dt <= 0.0:
+            raise ValueError(f"neuron dt must be finite and positive, got {dt!r}")
+        if not math.isfinite(target_rate_scale) or not 0 < target_rate_scale <= 1:
+            raise ValueError("invalid target rate scale")
+        if not math.isfinite(calcium_clearance_scale) or not 1 <= calcium_clearance_scale <= 8:
+            raise ValueError("invalid calcium clearance scale")
+        if not math.isfinite(c.tau_ca) or c.tau_ca <= 0:
+            raise ValueError("tau_ca must be finite and positive")
+        if c.stochastic and (not math.isfinite(c.tau_ou) or c.tau_ou <= 0):
+            raise ValueError("tau_ou must be finite and positive when stochastic noise is enabled")
+        if g_ampa.ndim != 2 or g_ampa.shape[1] != self.n:
+            raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
+        if not isinstance(getattr(self, "v_s", None), torch.Tensor):
+            raise RuntimeError(f"{self.name} has no dynamic state; call reset_state(batch) before step")
+        expected_state_shape = tuple(g_ampa.shape)
+        for state_name in ("v_s", "v_d", "v_a", "theta", "refr", "r_ip", "ip_gain", "theta_base"):
+            state = getattr(self, state_name, None)
+            if isinstance(state, torch.Tensor) and tuple(state.shape) != expected_state_shape:
+                raise RuntimeError(
+                    f"{self.name}.{state_name} has shape {tuple(state.shape)}, expected "
+                    f"{expected_state_shape}; call reset_state(batch={g_ampa.shape[0]}) "
+                    "when changing the pool batch size"
+                )
+            if isinstance(state, torch.Tensor) and state.device != g_ampa.device:
+                raise RuntimeError(
+                    f"{self.name}.{state_name} is on {state.device}, but input is on "
+                    f"{g_ampa.device}; reset_state on the input device"
+                )
         B = self.v_s
+        dwell_ca_before = self.ca if capture_refractory_dwell else None
+        dwell_energy_before = self.energy if capture_refractory_dwell else None
 
         # --- 1. Базальный дендрит: EXACT-STEP с разделением быстрой AMPA-атаки и медленного распада Murray/Hasson (P3) ---
         g_ff_eff = g_ampa.clamp(min=0.0) * p_rel
@@ -151,12 +310,17 @@ class USNeuronPool:
         # P3 (Murray et al. 2014; Hasson et al. 2015): захват входного спайка (v_d_inf > v_d)
         # идёт со скоростью открытия AMPA-каналов τ_rise = min(20 мс, τ_d), а удержание
         # контекста (v_d_inf <= v_d) затухает с собственной константой зоны τ_m(g) (до 680+ мс в PFC)!
-        tau_rise = min(20.0, float(c.tau_d))
+        # I-06 opt-in basal attack constant; leave the legacy fall time intact.
+        rise_cap = float(getattr(self, "basal_rise_cap_ms", 20.0))
+        if not math.isfinite(rise_cap) or not 1.0 <= rise_cap <= 20.0:
+            raise ValueError("basal_rise_cap_ms must be in [1,20]")
+        tau_rise = min(rise_cap, float(c.tau_d))
         tau_base = torch.where(v_d_inf > self.v_d,
                                torch.full_like(self.v_d, tau_rise),
                                torch.full_like(self.v_d, float(c.tau_d)))
         tau_d_eff = (c.c_m * tau_base) / g_d_tot.clamp(min=1e-6)
-        self.v_d = (v_d_inf + (self.v_d - v_d_inf) * torch.exp(-dt / tau_d_eff)).clamp(-100.0, 40.0)
+        qd = torch.exp(-dt / tau_d_eff)
+        self.v_d = (v_d_inf + (self.v_d - v_d_inf) * qd).clamp(-100.0, 40.0)
 
         # --- 2. Апикальный дендрит: EXACT-STEP (20% AMPA + 80% NMDA Jahr-Stevens + SST шунт) ---
         b_v = mg_block(self.v_a, c.mg)
@@ -167,7 +331,8 @@ class USNeuronPool:
         v_a_inf = (c.g_l * c.e_l + c.g_a * B + g_fb_eff * c.e_exc
                    + g_sst * c.e_cl) / g_a_tot.clamp(min=1e-6)
         tau_a_eff = (c.c_m * c.tau_d_apical) / g_a_tot.clamp(min=1e-6)
-        self.v_a = (v_a_inf + (self.v_a - v_a_inf) * torch.exp(-dt / tau_a_eff)).clamp(-100.0, 40.0)
+        qa = torch.exp(-dt / tau_a_eff)
+        self.v_a = (v_a_inf + (self.v_a - v_a_inf) * qa).clamp(-100.0, 40.0)
 
         # Сохраняем токи для расчёта внеклеточного диполя LFP (Уровень 6)
         self.last_i_ff = g_ff_eff * (c.e_exc - self.v_d)
@@ -175,7 +340,12 @@ class USNeuronPool:
 
         # --- 3. Сома: проводимости (не токи — Закон 3, шунт-физика) ---
         g_inh = g_gaba.clamp(min=0.0) * gaba_tonic * (1.0 + c.allo_gain * self.allo)
-        self.last_i_inh = (g_inh + g_sst) * (self.v_s - c.e_cl).clamp(min=0.0)
+        # Keep compartment currents separate: PV acts at the soma, SST at the
+        # apical dendrite. Folding SST into a soma-current estimate double
+        # counted that pathway and made the E/I telemetry physically invalid.
+        self.last_i_inh_soma = g_inh * (self.v_s - c.e_cl).clamp(min=0.0)
+        self.last_i_inh_apical = g_sst * (self.v_a - c.e_cl).clamp(min=0.0)
+        self.last_i_inh = self.last_i_inh_soma + self.last_i_inh_apical
         # Метаболический тормоз: KATP (ATP↓) + GIRK (Ado A1) → V_S к E_K.
         g_met = self.met_gain * (c.k_atp * (1.0 - self.energy) ** 2
                                  + c.k_girk * self.ado_i)
@@ -199,8 +369,11 @@ class USNeuronPool:
             # коррелированный фоновый OU-шум, повышая отношение Сигнал/Шум (SNR)!
             ne_snr_damp = 1.0 / (1.0 + 1.5 * max(0.0, float(ne)))
             sigma_eff = c.sigma * ne_snr_damp
-            self.noise = self.noise * (1.0 - dt / c.tau_ou) + \
-                torch.randn_like(B) * (sigma_eff * (dt / c.tau_ou) ** 0.5)
+            ou_retention = math.exp(-dt / c.tau_ou)
+            ou_innovation_scale = sigma_eff * math.sqrt(
+                -math.expm1(-2.0 * dt / c.tau_ou) / 2.0)
+            self.noise = self.noise * ou_retention + \
+                torch.randn_like(B) * ou_innovation_scale
         else:
             self.noise = torch.zeros_like(B)
 
@@ -213,14 +386,31 @@ class USNeuronPool:
                  + g_inh * c.e_cl + (g_met + g_gpcr) * c.e_k
                  + ext + eph_cur + self.noise) / g_tot.clamp(min=1e-6)
         tau_eff = c.c_m / g_tot.clamp(min=1e-6)
-        self.v_s = v_inf + (B - v_inf) * torch.exp(-dt / tau_eff)
+        qs = torch.exp(-dt / tau_eff)
+        self.v_s = v_inf + (B - v_inf) * qs
 
-        # --- спайк: порог Θ_i + апикальное плато (Spiker L5 AND-gate) ---
+        # --- Спайк: адаптивный порог + апикальная фасилитация ---
         apical_plateau = 4.0 * torch.tanh(
             (self.v_a - (-60.0)).clamp(min=0.0) / 15.0)
         theta_eff = self.theta - vth_shift - 1.5 * ach - apical_plateau \
             + c.ado_theta_gain * self.ado_i \
             - c.hist_theta_gain * histamine   # H1: бодрость ↓Θ
+        threshold_eff = theta_eff
+        ip_gain_for_step = self.ip_gain
+        refractory_dwell_raw_supra = None
+        refractory_dwell_ref_blocked = None
+        refractory_dwell_finite = None
+        if capture_refractory_dwell:
+            # Capture the exact values read by the hard comparator, before
+            # either the metabolic output latch or the refractory decrement.
+            # Normal inference allocates no diagnostic masks or reductions.
+            refractory_dwell_finite = (
+                torch.isfinite(self.v_s) & torch.isfinite(theta_eff)
+                & torch.isfinite(self.refr))
+            refractory_dwell_raw_supra = (
+                refractory_dwell_finite & (self.v_s > theta_eff))
+            refractory_dwell_ref_blocked = (
+                refractory_dwell_raw_supra & (self.refr > 0.0))
         s = (self.v_s > theta_eff).float() * (self.refr <= 0).float()
 
         # --- Lab.html F#20, F#16, F#17, F#22: eLIF / mAdExp Metabolic Down-Phase Hysteresis Latch ---
@@ -235,8 +425,9 @@ class USNeuronPool:
             # Выход из даун-фазы (гистерезисная защёлка F#16 + реактивация <20 мс F#22):
             exit_down = (self.energy >= self.theta_up_atp) & wake_cue
             self.down_phase_mask = (self.down_phase_mask | enter_down) & (~exit_down)
-            # Клетки в down-phase пропускают генерацию спайков и фиксируют мембрану в покое (low-power idle),
-            # ускоренно восстанавливая АТФ в 3 раза быстрее бодрствующих нейронов!
+            # This is an output/state latch: compartment, noise and conductance
+            # calculations above have already run. It suppresses the emitted
+            # spike and clamps soma state; it does not skip those computations.
             down_f = self.down_phase_mask.float()
             s = s * (1.0 - down_f)
             self.v_s = torch.where(self.down_phase_mask, B, self.v_s)
@@ -246,45 +437,182 @@ class USNeuronPool:
             self.cum_gated_energy_saved += self.last_down_phase_fraction
             self.cum_total_ticks += 1
 
-        self.v_s = self.v_s - s * (self.theta - c.e_l) * 0.5
+        # Calibrate the next threshold from the membrane value that was
+        # actually tested for a spike. The reset below must not make a
+        # high-firing population look artificially hyperpolarized.
+        v_s_pre_reset = self.v_s
+        v_s_for_homeostasis = v_s_pre_reset.detach()
+        # The partial reset is defined relative to rest. Homeostatic adaptation
+        # can temporarily place theta below E_L; using (theta - E_L) directly
+        # then turns a spike reset into a depolarizing jump. In that edge case,
+        # reset to the lower of rest and the adaptive threshold instead.
+        reset_level = self.theta.clamp(max=c.e_l)
+        reset_drop = torch.where(
+            self.theta >= c.e_l,
+            (self.theta - c.e_l) * 0.5,
+            v_s_pre_reset - reset_level,
+        ).clamp(min=0.0)
+        self.v_s = self.v_s - s * reset_drop
+        if integration_factors is not None:
+            # Passive attribution at the measured conductances. Read the
+            # comparator and its reset before homeostasis changes theta.
+            if ((self.v_d <= -100) | (self.v_d >= 40)
+                    | (self.v_a <= -100) | (self.v_a >= 40)).any():
+                raise ValueError("Clipped dendritic voltage cannot be linearly attributed")
+            ds = (1 - qs) / g_tot.clamp(min=1e-6)
+            dd = (1 - qd) / g_d_tot.clamp(min=1e-6)
+            integration_factors.update(
+                d_keep=qd, a_keep=qa, s_keep=qs,
+                d_from_s=c.g_d * dd,
+                a_from_s=c.g_a * (1 - qa) / g_a_tot.clamp(min=1e-6),
+                s_from_d=c.g_d * ds, s_from_a=c.g_a * ds,
+                d_input=dd * p_rel * (c.e_exc - c.e_l),
+                down=(self.down_phase_mask.clone() if getattr(self, "enable_elif_metabolic_gate", False)
+                      else torch.zeros_like(s, dtype=torch.bool)),
+                reset=(s > 0) & (self.theta < c.e_l) & (reset_drop > 0))
         self.refr = (self.refr - 1.0).clamp(min=0.0) + s * c.refractory
 
         # --- Уровень 5 + Инновация 7: Информационная Интринсик-Пластичность Триша (Triesch 2005) ---
         # Максимизирует взаимную информацию при фиксированном бюджете АТФ (экспоненциальное
         # распределение частот со средним μ = rho_tgt), пробуждая молчащие клетки, укрощая
         # гиперактивные и сохраняя редкие высокоселективные концептуальные нейроны!
-        if not hasattr(self, "r_ip") or self.r_ip.shape != s.shape:
+        rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
+        if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:
+            raise ValueError(
+                "target_spike_rate must be a finite fraction in (0, 1], "
+                f"got {rho_tgt!r}"
+            )
+        rho_tgt *= target_rate_scale
+        if not hasattr(self, "r_ip"):
             self.r_ip = torch.full_like(s, 0.05)
             self.ip_gain = torch.ones_like(s)
             self.theta_base = torch.full_like(s, c.theta)
         alpha_ip = min(dt / 400.0, 1.0)
         self.r_ip = (1.0 - alpha_ip) * self.r_ip + alpha_ip * s
-        rho_tgt = 0.05
         rate_err = self.r_ip - rho_tgt
         # Градиент энтропии Триша: ΔΘ_i ∝ (r_i - μ) + 0.25·μ·((2 + 1/μ)r_i - r_i²/μ - 1)
         triesch_grad = 0.75 * rate_err + 0.25 * rho_tgt * (
             (2.0 + 1.0 / rho_tgt) * self.r_ip - (self.r_ip ** 2) / rho_tgt - 1.0
         ).clamp(-0.2, 0.2)
-        self.theta_base = (self.theta_base + 0.015 * triesch_grad).clamp(c.theta - 8.0, c.theta + 8.0)
+        theta_limit = float(getattr(c, "theta_homeostasis_limit", 32.0))
+        theta_gain = float(getattr(c, "theta_homeostasis_gain", 0.15))
+        homeostasis_tau_cfg = float(getattr(c, "theta_homeostasis_tau_ms", 1.0))
+        if not math.isfinite(homeostasis_tau_cfg) or homeostasis_tau_cfg <= 0.0:
+            raise ValueError(
+                "theta_homeostasis_tau_ms must be finite and positive, "
+                f"got {homeostasis_tau_cfg!r}"
+            )
+        homeostasis_tau = max(dt, homeostasis_tau_cfg)
+        # Exact first-order relaxation. The previous Euler step became a full
+        # reset whenever dt >= tau and erased the distinct ALIF time constant.
+        homeostasis_alpha = -math.expm1(-dt / homeostasis_tau)
+        # Calibrate the population threshold to the measured voltage quantile
+        # that corresponds to the target active fraction. This gives silent
+        # checkpoints a real recovery path; a tiny rate error alone could need
+        # thousands of tokens to close the observed membrane/threshold gap.
+        target_quantile = 1.0 - rho_tgt
+        target_voltage = torch.quantile(v_s_for_homeostasis, target_quantile,
+                                        dim=1, keepdim=True)
+        chemical_offset = (theta_eff.detach() - self.theta.detach())
+        theta_target = (target_voltage - chemical_offset).expand_as(self.theta_base)
+        # Keep Triesch's information-seeking term, and retain a slow rate-error
+        # correction around the directly measured population target.
+        theta_homeostasis = theta_gain * (self.r_ip - rho_tgt) * dt
+        self.theta_base = (self.theta_base + homeostasis_alpha * (theta_target - self.theta_base)
+                           + 0.015 * triesch_grad + theta_homeostasis).clamp(
+            c.theta - theta_limit, c.theta + theta_limit)
         # Правило Триша для собственного гейна мембраны a_i:
         v_norm = ((self.v_s - c.e_l) / max(1.0, abs(c.theta - c.e_l))).clamp(0.0, 2.0)
         da_ip = 0.002 * (1.0 / self.ip_gain.clamp(min=0.4) - v_norm * (rate_err / rho_tgt))
         self.ip_gain = (self.ip_gain + da_ip).clamp(0.5, 2.0)
 
-        # ALIF-адаптация порога с возвратом к индивидуальному порогу Триша theta_base!
-        self.theta = self.theta + c.beta_adapt * s \
-            - dt * (self.theta - self.theta_base) / c.tau_adapt
+        # ALIF adaptation relaxes toward theta_base only on tau_adapt. Population
+        # calibration updates theta_base above; applying its alpha here as well
+        # made the individual threshold snap to the population target every tick.
+        tau_adapt = float(c.tau_adapt)
+        if not math.isfinite(tau_adapt) or tau_adapt <= 0.0:
+            raise ValueError(f"tau_adapt must be finite and positive, got {tau_adapt!r}")
+        alif_retention = math.exp(-dt / tau_adapt)
+        self.theta = self.theta_base + (self.theta - self.theta_base) * alif_retention \
+            + c.beta_adapt * s
 
-        # Ca2+-след спайка (постсинаптический — драйвер 2-AG/NO/BDNF)
-        self.ca = self.ca * (1.0 - dt / c.tau_ca) + s
+        # Ca2+-след спайка (постсинаптический — драйвер 2-AG/NO/BDNF).
+        # Exact first-order decay remains nonnegative even when dt exceeds tau_ca.
+        residual = self.ca * math.exp(-dt / c.tau_ca)
+        removed = residual * (-math.expm1(
+            -dt * (calcium_clearance_scale - 1.0) / c.tau_ca))
+        self.ca = residual - removed + s
+        self.last_scco_ca_removed = float(removed.mean())
 
         # --- Уровень 4 + P1: Метаболизм АТФ + Сомато-дендритная и Апикальная ошибка ---
         # Спайк тратит АТФ, а в покое глиальный лактатный шаттл медленно восстанавливает E_i
         if not getattr(self, "external_energy", False):
             self.energy = (self.energy - s * 0.004 + (1.0 - s) * 0.0004 * (1.0 - self.energy)
                            ).clamp(min=0.0, max=1.0)
-        rate_d = self.phi(self.v_star_d(), ne=ne)
-        rate_da = self.phi(self.v_star_da(), ne=ne)
+        # Finish the ephemeral measurement only after this tick's calcium and
+        # neuron-owned energy updates. Comparator masks still refer to the
+        # exact pre-decrement/pre-latch values captured above.
+        refractory_dwell_summary = None
+        if capture_refractory_dwell:
+            assert refractory_dwell_finite is not None
+            assert refractory_dwell_raw_supra is not None
+            assert refractory_dwell_ref_blocked is not None
+            finite_count = int(refractory_dwell_finite.sum().item())
+            nonfinite_count = int(refractory_dwell_finite.numel() - finite_count)
+            supra_count = int(refractory_dwell_raw_supra.sum().item())
+            refractory_blocked_count = int(refractory_dwell_ref_blocked.sum().item())
+            expiring = refractory_dwell_ref_blocked & (self.refr == 0.0)
+            expiring_count = int(expiring.sum().item())
+            metabolic_enabled = bool(getattr(self, "enable_elif_metabolic_gate", False))
+            metabolic_mask = self.down_phase_mask if metabolic_enabled else None
+            if metabolic_mask is None:
+                metabolic_open_for_expiring = expiring
+                metabolic_blocked_count = 0
+            else:
+                metabolic_blocked_count = int(
+                    (refractory_dwell_raw_supra & metabolic_mask).sum().item())
+                metabolic_open_for_expiring = expiring & (~metabolic_mask)
+            candidate_mask = metabolic_open_for_expiring & (s == 0.0)
+            candidate_count = int(candidate_mask.sum().item())
+            emitted_count = int((refractory_dwell_raw_supra & (s > 0.0)).sum().item())
+            ca_before = dwell_ca_before.detach().float()
+            ca_after = self.ca.detach().float()
+            energy_before = dwell_energy_before.detach().float()
+            energy_after = self.energy.detach().float()
+            ahp_used = g_ahp.detach().float()
+            refractory_dwell_summary = {
+                "valid": nonfinite_count == 0,
+                "batch_size": int(self.v_s.shape[0]),
+                "cell_count": int(self.v_s.numel()),
+                "finite_count": finite_count,
+                "nonfinite_count": nonfinite_count,
+                "supra_count": supra_count,
+                "refractory_blocked_supra_count": refractory_blocked_count,
+                "refractory_expiring_supra_count": expiring_count,
+                "metabolic_blocked_supra_count": metabolic_blocked_count,
+                "emitted_supra_count": emitted_count,
+                "qualifying_count": candidate_count if nonfinite_count == 0 else 0,
+                "other_supra_blocker_count": max(
+                    0, supra_count - emitted_count - candidate_count),
+                "metabolic_gate_enabled": metabolic_enabled,
+                "ca_before_mean": float(ca_before.mean().item()),
+                "ca_after_mean": float(ca_after.mean().item()),
+                "ca_delta_mean": float((ca_after - ca_before).mean().item()),
+                "ca_after_min": float(ca_after.min().item()),
+                "ca_after_max": float(ca_after.max().item()),
+                "atp_before_mean": float(energy_before.mean().item()),
+                "atp_after_mean": float(energy_after.mean().item()),
+                "atp_delta_mean": float((energy_after - energy_before).mean().item()),
+                "atp_after_min": float(energy_after.min().item()),
+                "atp_after_max": float(energy_after.max().item()),
+                "ahp_conductance_used_mean": float(ahp_used.mean().item()),
+                "ahp_conductance_used_min": float(ahp_used.min().item()),
+                "ahp_conductance_used_max": float(ahp_used.max().item()),
+            }
+        rate_d = self.phi(
+            self.v_star_d(), theta=threshold_eff, ne=ne, ip_gain=ip_gain_for_step)
+        rate_da = self.phi(
+            self.v_star_da(), theta=threshold_eff, ne=ne, ip_gain=ip_gain_for_step)
         # Апикальный учитель (Sacramento et al. 2018; Mikulasch et al. 2023):
         # расхождение между потенциалом с учётом апикального входа V*_DA и чисто базальным V*_D
         # передаёт непрерывный градиент целевого предсказания сверху вниз даже без спайка!
@@ -294,6 +622,8 @@ class USNeuronPool:
         # получают отрицательную поправку в локальной ошибке, обучая сеть экономить спайки!
         spike_cost = 0.25 * (1.0 - self.energy) * s
         err_local = (s - rate_d / c.phi_max) + 0.45 * delta_apical - spike_cost
-        return NeuronOut(s=s, v_s=self.v_s, v_d=self.v_d, v_a=self.v_a,
+        return NeuronOut(s=s, v_s=self.v_s, v_s_pre_reset=v_s_pre_reset,
+                         v_d=self.v_d, v_a=self.v_a,
                          rate_d=rate_d, error=err_local,
-                         energy=self.energy, ca=self.ca)
+                         energy=self.energy, ca=self.ca, theta_eff=threshold_eff,
+                         refractory_dwell_summary=refractory_dwell_summary)

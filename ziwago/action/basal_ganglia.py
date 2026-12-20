@@ -1,20 +1,22 @@
-"""Базальные ганглии (§II.3.3): DDM + Go/NoGo/STN + TD-RPE.
+"""Базальные ганглии (§II.3.3): последовательный DDM + Go/NoGo/STN + TD-RPE.
+
+Экземпляр представляет одного агента и принимает один кортикальный контекст
+за вызов. Для батчей разных агентов нужны отдельные экземпляры: аккумулятор,
+eligibility и TD-состояние являются динамическим состоянием конкретного агента.
 
 DDM-выбор:
-  dx_i/dt = (w_Go,i - w_NoGo,i)·I_ctx - leak·x_i + ξ;  x_i(0)=0
-  a(t)    = a_0 + k_STN·H(softmax(v))     — конфликт ↑ порог
-            + α_OX·(-[OX]) + α_ADO·[ADO] + 5-HT·θ_HT
-  Первый x_i > a(t) → действие; STN приходит за 5-10 мс до решения
-  (гиперпрямой путь → пауза при конфликте).
+  dx_i/dt = (w_Go,i - w_NoGo,i)·I_ctx - leak·x_i + ξ
+  a(t)    = a_0 + k_STN·H(softmax(v)) - α_OX·OX + α_ADO·ADO + 5-HT·θ_HT
+  Первый x_i > a(t) → действие; затем аккумулятор сбрасывается.
 
 Обучение (Frank 2005):
   δ = r + γ·V(s') - V(s)                    — TD-ошибка → фазический DA
-  Δw_Go   = α·δ·e_pre·[D1]    (δ>0 → LTP прямого пути)
-  Δw_NoGo = α·(-δ)·e_pre·[D2] (δ<0 → LTP непрямого пути)
-  A2A-D2 гетеромер: ADO ослабляет D2 → сдвиг баланса к Go.
+  Δw_Go   = α·δ·e_pre·[D1]                  — выбранная строка действия
+  Δw_NoGo = α·(-δ)·e_pre·[D2]
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -25,98 +27,176 @@ from ..config import BasalGangliaCfg
 
 @dataclass
 class BGOut:
-    action: torch.Tensor      # [B] выбранный индекс или -1
+    action: torch.Tensor      # [1], выбранный индекс или -1, на устройстве ctx
     decided: bool
-    decision_ms: float
+    decision_ms: float        # длительность текущего выбора (до решения или commit)
     conflict: float
     threshold: float
-    value: torch.Tensor       # V(s) критика
+    value: torch.Tensor       # [1], скаляр V(s) критика на устройстве ctx
 
 
 class BasalGanglia:
-    """Go/NoGo DDM + STN + TD-критик."""
+    """Последовательный Go/NoGo DDM + STN + TD-критик для одного агента."""
 
     def __init__(self, cfg: BasalGangliaCfg, seed: int = 0):
+        if cfg.n_actions < 2:
+            raise ValueError("BasalGangliaCfg.n_actions must be at least 2")
+        if cfg.weight_min >= cfg.weight_max:
+            raise ValueError("Basal ganglia weight_min must be below weight_max")
+        if not math.isfinite(cfg.eligibility_tau_ms) or cfg.eligibility_tau_ms <= 0.0:
+            raise ValueError("eligibility_tau_ms must be finite and positive")
+
         self.cfg = cfg
-        g = torch.Generator().manual_seed(seed)
+        self._seed = int(seed)
+        g = torch.Generator(device="cpu").manual_seed(self._seed)
         self.w_go = torch.randn(cfg.n_actions, cfg.n_actions, generator=g) * 0.1
-        self.w_nogo = torch.randn(cfg.n_actions, cfg.n_actions,
-                                  generator=g) * 0.1
+        self.w_nogo = torch.randn(cfg.n_actions, cfg.n_actions, generator=g) * 0.1
         self.w_v = torch.zeros(cfg.n_actions)   # критик V(s)
         self.acc = torch.zeros(cfg.n_actions)
         self.e_pre = torch.zeros(cfg.n_actions) # eligibility след
         self.v_prev = 0.0
-        self._pending_ms = -1.0
+        self._context_dim: Optional[int] = None
+        self._pending_ms = 0.0
+        self._last_action: Optional[int] = None
 
-    # ------------------------------------------------------------------
-    def threshold(self, v: torch.Tensor, ox: float, ado: float,
-                  ht: float, meta_boost: float = 0.0) -> float:
-        """a(t) = a_0 + k_STN·conflict - α_OX·OX + α_ADO·ADO + θ_5HT + meta_boost."""
-        c = self.cfg
+    def _prepare_context(self, ctx: torch.Tensor) -> torch.Tensor:
+        """Validate one context and align state/weights to its device and dtype."""
+        if not torch.is_tensor(ctx):
+            raise TypeError("ctx must be a torch.Tensor")
+        if ctx.ndim == 1:
+            ctx = ctx.unsqueeze(0)
+        if ctx.ndim != 2 or ctx.shape[0] != 1:
+            raise ValueError(
+                "BasalGanglia is stateful per agent; ctx must have shape [N] or [1, N]"
+            )
+        if not ctx.is_floating_point():
+            raise TypeError("ctx must use a floating-point dtype")
+        if ctx.shape[-1] <= 0 or not bool(torch.isfinite(ctx).all()):
+            raise ValueError("ctx must be non-empty and finite")
+
+        context_dim = int(ctx.shape[-1])
+        if self._context_dim is None:
+            if context_dim != self.w_go.shape[1]:
+                # A context width is not known at construction. Reinitialize once
+                # from the caller's seed; never silently discard learned weights later.
+                g = torch.Generator(device="cpu").manual_seed(self._seed)
+                self.w_go = torch.randn(
+                    self.cfg.n_actions, context_dim, generator=g
+                ) * 0.1
+                self.w_nogo = torch.randn(
+                    self.cfg.n_actions, context_dim, generator=g
+                ) * 0.1
+            self.w_v = torch.zeros(context_dim)
+            self.e_pre = torch.zeros(context_dim)
+            self._context_dim = context_dim
+        elif context_dim != self._context_dim:
+            raise ValueError(
+                f"context width changed from {self._context_dim} to {context_dim}; "
+                "refusing to discard learned basal-ganglia weights"
+            )
+
+        device, dtype = ctx.device, ctx.dtype
+        self.w_go = self.w_go.to(device=device, dtype=dtype)
+        self.w_nogo = self.w_nogo.to(device=device, dtype=dtype)
+        self.w_v = self.w_v.to(device=device, dtype=dtype)
+        self.acc = self.acc.to(device=device, dtype=dtype)
+        self.e_pre = self.e_pre.to(device=device, dtype=dtype)
+        return ctx
+
+    @staticmethod
+    def _conflict(v: torch.Tensor) -> float:
+        if v.ndim != 1 or v.numel() < 2:
+            raise ValueError("conflict requires a 1-D vector with at least two actions")
         p = torch.softmax(v * 4.0, dim=-1)
-        conflict = float(-(p * p.clamp(min=1e-8).log()).sum() /
-                         torch.log(torch.tensor(float(len(p)))))
-        return (c.a0 + c.k_stn * conflict - c.alpha_ox * ox
+        entropy = -(p * p.clamp_min(1e-8).log()).sum()
+        return float((entropy / math.log(float(v.numel()))).item())
+
+    def threshold(self, v: torch.Tensor, ox: float, ado: float,
+                  ht: float, meta_boost: float = 0.0,
+                  conflict: Optional[float] = None) -> float:
+        """a(t) = a0 + k_STN·conflict - α_OX·OX + α_ADO·ADO + θ_5HT."""
+        c = self.cfg
+        conflict_value = self._conflict(v) if conflict is None else float(conflict)
+        return (c.a0 + c.k_stn * conflict_value - c.alpha_ox * ox
                 + c.alpha_ado * ado + c.ht_patience * ht
                 + 0.25 * float(meta_boost))
 
     def step(self, ctx: torch.Tensor, ox: float, ado: float,
              ht: float, da_d2_shift: float = 0.0,
-             meta_threshold_boost: float = 0.0) -> BGOut:
-        """ctx [B,N] — кортикальный контекст (PFC)."""
+             meta_threshold_boost: float = 0.0,
+             dt_ms: float = 1.0) -> BGOut:
+        """Advance one DDM tick for ctx [N] or [1,N].
+
+        ``decision_ms`` reports elapsed time for this choice process, including
+        the current tick. A non-decision reports time spent accumulating so far.
+        """
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt <= 0.0:
+            raise ValueError("dt_ms must be finite and positive")
+        ctx = self._prepare_context(ctx)
         c = self.cfg
-        # Кортикостриатарная проекция: ширина весов = ширине PFC-входа
-        # (n_actions — число аккумуляторов решений, не обязан
-        # совпадать с числом нейронов PFC).
-        if self.w_go.shape[1] != ctx.shape[-1]:
-            g = torch.Generator().manual_seed(11)
-            self.w_go = torch.randn(c.n_actions, ctx.shape[-1],
-                                    generator=g) * 0.1
-            self.w_nogo = torch.randn(c.n_actions, ctx.shape[-1],
-                                      generator=g) * 0.1
-        v = ctx @ (self.w_go - self.w_nogo).t()          # [B,N] дрейф
-        v = v.mean(0)
-        # А2А-D2: аденозин ослабляет D2 → NoGo-путь слабее; da_d2_shift модулирует гибкость
-        v = v + (c.k_het * ado - 0.35 * float(da_d2_shift)) * (ctx @ self.w_nogo.t()).mean(0) * -0.5
-        noise = torch.randn(c.n_actions) * c.sigma_ddm
-        self.acc = self.acc + (v - c.leak * self.acc) + noise
-        a_t = self.threshold(v, ox, ado, ht, meta_boost=meta_threshold_boost)
-        win = self.acc.argmax()
-        decided = bool(self.acc[win] > a_t)
-        p = torch.softmax(v * 4.0, dim=-1)
-        conflict = float(-(p * p.clamp(min=1e-8).log()).sum()
-                         / torch.log(torch.tensor(float(len(p)))))
-        action = torch.tensor([win if decided else -1])
+
+        go = (ctx @ self.w_go.t()).squeeze(0)
+        nogo = (ctx @ self.w_nogo.t()).squeeze(0)
+        v = go - nogo
+        # A2A-D2: adenosine weakens the indirect pathway; DA shifts flexibility.
+        v = v + (c.k_het * ado - 0.35 * float(da_d2_shift)) * nogo * -0.5
+        conflict = self._conflict(v)
+        noise = torch.randn_like(self.acc) * (c.sigma_ddm * math.sqrt(dt))
+        self.acc = self.acc + dt * (v - c.leak * self.acc) + noise
+        self._pending_ms += dt
+
+        a_t = self.threshold(v, ox, ado, ht,
+                             meta_boost=meta_threshold_boost,
+                             conflict=conflict)
+        win = int(self.acc.argmax().item())
+        decided = bool(self.acc[win].item() > a_t)
+        action = torch.full((1,), -1, device=ctx.device, dtype=torch.long)
+        decision_ms = self._pending_ms
+        if decided:
+            action[0] = win
+            self._last_action = win
+            self.acc.zero_()
+            self._pending_ms = 0.0
+
+        value = (ctx @ self.w_v.unsqueeze(-1)).reshape(1)
         return BGOut(action=action, decided=decided,
-                     decision_ms=0.0, conflict=conflict,
-                     threshold=a_t, value=self.w_v.clone())
+                     decision_ms=decision_ms, conflict=conflict,
+                     threshold=a_t, value=value)
 
     def reward(self, r: float, ctx_mean: torch.Tensor, da: float,
                ado: float) -> float:
-        """TD-RPE: δ = r + γV' - V → обновляет w_go/w_nogo/w_v.
+        """Apply TD-RPE to the most recently committed action and return δ.
 
-        Возвращает δ (фазический DA импульс в химию)."""
+        The selected action is captured at commitment, before the DDM accumulator
+        resets. Calling reward without a committed action is a contract error.
+        """
+        if self._last_action is None:
+            raise RuntimeError("reward requires a committed action from step()")
+        ctx = self._prepare_context(ctx_mean).squeeze(0).detach()
         c = self.cfg
-        ctx_d = ctx_mean.detach().flatten()
-        if self.w_v.numel() != ctx_d.numel():
-            self.w_v = torch.zeros(ctx_d.numel(), device=ctx_d.device)
-        if self.e_pre.numel() != ctx_d.numel():
-            self.e_pre = torch.zeros(ctx_d.numel(), device=ctx_d.device)
-        v_now = float(ctx_d @ self.w_v) if ctx_d.numel() else 0.0
-        delta = r + c.gamma_td * v_now - self.v_prev
+        v_now = float(ctx @ self.w_v) if ctx.numel() else 0.0
+        delta = float(r) + c.gamma_td * v_now - self.v_prev
         self.v_prev = v_now
-        self.e_pre = self.e_pre * 0.95 + ctx_d
-        d2 = (1.0 - c.k_het * ado)          # A2A-D2 ослабление
-        # Если w_go имеет форму [n_actions, ctx_dim], обновляем выбранный канал/все каналы
-        if self.w_go.shape[1] == self.e_pre.numel():
-            act_idx = int(self.acc.argmax().item())
-            act_vec = torch.zeros(c.n_actions, device=ctx_d.device)
-            act_vec[act_idx] = 1.0
-            if self.w_go.shape[0] == self.w_go.shape[1]:
-                outer = torch.outer(self.e_pre, self.e_pre)
-            else:
-                outer = torch.outer(act_vec, self.e_pre)
-            self.w_go += c.alpha_rl * delta * outer * da
-            self.w_nogo += c.alpha_rl * (-delta) * outer * d2
-        self.w_v += c.alpha_rl * delta * ctx_d
+
+        decay = math.exp(-1.0 / c.eligibility_tau_ms)
+        self.e_pre = self.e_pre * decay + ctx
+        d2 = 1.0 - c.k_het * float(ado)
+        act_vec = torch.zeros(c.n_actions, device=ctx.device, dtype=ctx.dtype)
+        act_vec[self._last_action] = 1.0
+        outer = torch.outer(act_vec, self.e_pre)
+        self.w_go.add_(c.alpha_rl * delta * outer * float(da)).clamp_(
+            min=c.weight_min, max=c.weight_max)
+        self.w_nogo.add_(c.alpha_rl * (-delta) * outer * d2).clamp_(
+            min=c.weight_min, max=c.weight_max)
+        self.w_v.add_(c.alpha_rl * delta * ctx)
+        self._last_action = None
         return float(delta)
+
+    def reset_state(self) -> None:
+        """Reset transient decision/TD state while retaining learned weights."""
+        self.acc.zero_()
+        self.e_pre.zero_()
+        self.v_prev = 0.0
+        self._pending_ms = 0.0
+        self._last_action = None

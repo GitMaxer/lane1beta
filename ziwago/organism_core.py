@@ -53,6 +53,7 @@ from ziwago.evaluation.gates import (
 from ziwago.organism.integrated import IntegrationConfig
 from ziwago.organism.physiology import PhysiologyConfig
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
+from ziwago.memory.hippocampus import SWR_ADENOSINE_THRESHOLD, SWR_ACH_MAX
 from ziwago.app.curriculum import FOUNDATIONAL_CURRICULUM_LESSONS_BY_EPOCH
 from ziwago.organism.sleep import execute_sws_synaptic_homeostasis_and_pruning
 from ziwago.organism.verified import (
@@ -112,12 +113,70 @@ def _readonly_checkpoint_mapping():
             torch.UntypedStorage.from_file = original
 
 
+def _trim_resident_checkpoint_pages() -> int:
+    """Сбросить рабочий набор после восстановления (Windows).
+
+    Чекпоинт читается через mmap: страницы файла попадают в рабочий набор
+    процесса, когда restore копирует из них значения в живые тензоры. Эти
+    страницы ЧИСТЫЕ (file-backed, PAGE_READONLY) и вытесняемы, но до
+    вытеснения они занимают место в лимите памяти Job Object. Из-за этого
+    генерация сразу после restore падала с «not enough memory: you tried to
+    allocate 4194304 bytes» при том, что организм занимал ~4.5 ГБ из 6.4 ГБ.
+
+    `EmptyWorkingSet` сбрасывает чистые страницы из рабочего набора: они
+    остаются корректными (при необходимости читаются заново с диска), но
+    перестают занимать память процесса.
+
+    Возвращает измеренное уменьшение working set в байтах (0 — если API
+    недоступен или измерить изменение не удалось).
+    """
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        process = kernel32.GetCurrentProcess()
+        class ProcessMemoryCounters(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        psapi.GetProcessMemoryInfo.argtypes = [
+            wintypes.HANDLE, ctypes.POINTER(ProcessMemoryCounters), wintypes.DWORD]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+        psapi.EmptyWorkingSet.argtypes = [wintypes.HANDLE]
+        psapi.EmptyWorkingSet.restype = wintypes.BOOL
+        before = ProcessMemoryCounters()
+        before.cb = ctypes.sizeof(before)
+        if not psapi.GetProcessMemoryInfo(process, ctypes.byref(before), before.cb):
+            return 0
+        if not psapi.EmptyWorkingSet(process):
+            return 0
+        after = ProcessMemoryCounters()
+        after.cb = ctypes.sizeof(after)
+        if not psapi.GetProcessMemoryInfo(process, ctypes.byref(after), after.cb):
+            return 0
+        return max(0, int(before.WorkingSetSize) - int(after.WorkingSetSize))
+    except Exception:                                    # noqa: BLE001
+        return 0
+
+
 class ZiwagoOrganism:
     """Flat composition organism (v20-equivalent). Composes cortex/hippocampus/basal-ganglia
     and genesis/verified modules as independent attributes — NO wrapper inheritance (H2)."""
 
     def __init__(self, root: Path = ROOT, checkpoint_path: Optional[Path] = None,
-                 workers: int = 4, cpu_threads: int = 8, seed: int = 42,
+                 workers: int = 4, cpu_threads: Optional[int] = None, seed: int = 42,
                  knowledge_dir: Optional[Path] = None, auto_load_checkpoint: bool = True,
                  expected_checkpoint_sha256: Optional[str] = None,
                  integration_config: IntegrationConfig | None = None,
@@ -176,7 +235,6 @@ class ZiwagoOrganism:
         self.core_organism.external_think_resolver_fn = self._resolve_cortical_think_concept
 
         # ── v19 __init__ body (lines 386-422), incl. its own load dispatch ──
-        self.version = "19.0"
         self.authority = SourceGroundingAuthority(self.core_organism, self.world_graph)
         self.knowledge_distillery = KnowledgeDistillery(knowledge_dir or self.root / "data" / "Knowledge")
         self.bcm_gate = DynamicNeuromodulatoryBCMGate()
@@ -191,7 +249,7 @@ class ZiwagoOrganism:
         self.baseline_sha256 = None
         self.core_organism.external_grounding_verifier_fn = self.authority.ground
         self.core_organism.external_think_resolver_fn = self._resolve_cortical_think_concept
-        self.core_organism.online_learning_enabled = False
+        self.core_organism.online_learning_enabled = True
         # Configure the live driver before restoring a checkpoint. An explicit
         # config may replace the fresh driver, but must not replace restored state.
         self.core_organism.enable_integrated_organism(integration_config, physiology_config)
@@ -202,6 +260,7 @@ class ZiwagoOrganism:
             if not path.is_file():
                 raise CheckpointCompatibilityError(f"Checkpoint missing: {path}")
             def restore_payload(payload):
+                self.loaded_genesis_state_from_ckpt = False
                 if payload.get("v20_schema_version") is not None:
                     self._load_v20_payload(path, payload)
                 elif payload.get("v19_schema_version") == V19_SCHEMA:
@@ -211,6 +270,7 @@ class ZiwagoOrganism:
                     state = payload.get("genesis_v18_state")
                     if isinstance(state, dict):
                         self.load_genesis_state_dict(state)
+                        self.loaded_genesis_state_from_ckpt = True
                     self.baseline_sha256 = expected_checkpoint_sha256 or file_sha256(path)
                     self.core_organism.dialogue_state.reset_session()
                     self.loaded_checkpoint_info = {
@@ -244,7 +304,8 @@ class ZiwagoOrganism:
             self.core_organism.role_filler_binder.register_emergent_stdp_bindings(disc)
         return disc
 
-    def train_wave_with_neuromodulator_reward(self, pairs, wave_idx: int = 1) -> Dict[str, object]:
+    def train_wave_with_neuromodulator_reward(self, pairs, wave_idx: int = 1,
+                                             training_modules=None) -> Dict[str, object]:
         """Обучение волной + накопление ролевых связей ПО КОРПУСУ.
 
         До 2026-11-13 `sync_emergent_ontology_into_role_binder` не вызывался
@@ -260,11 +321,41 @@ class ZiwagoOrganism:
         найденные связи — в биндер ролей. Это НЕ круговая подстановка:
         карта растёт по обучающим репликам и применяется к НОВОЙ реплике.
         """
-        result = self.core_organism.train_wave_with_neuromodulator_reward(pairs, wave_idx=wave_idx)
+        pairs = list(pairs)
+        result = self.core_organism.train_wave_with_neuromodulator_reward(
+            pairs, wave_idx=wave_idx, training_modules=training_modules)
         registered = 0
         schemas_added = 0
         decode_errors = []
-        for pair_index, pair in enumerate(pairs):
+        selected_modules = self.core_organism._normalize_training_modules(training_modules)
+        # Role ontology is an organism-level learner beyond the six language
+        # readouts. Keep it in joint training, but out of isolated-module arms
+        # so their held-out comparison is not contaminated by an always-on
+        # side learner.
+        learn_role_ontology = selected_modules == self.core_organism._normalize_training_modules("joint")
+        trained_pair_ids = set()
+        if learn_role_ontology:
+            statuses = result.get("pair_training_statuses", ())
+            for status in statuses if isinstance(statuses, (list, tuple)) else ():
+                if not isinstance(status, dict) or status.get("training_status") not in {
+                        "partially_trained", "fully_trained"}:
+                    continue
+                pair_id = status.get("pair_id")
+                if isinstance(pair_id, str) and pair_id:
+                    trained_pair_ids.add(pair_id)
+        for pair_index, pair in enumerate(pairs if learn_role_ontology else ()):
+            if (getattr(pair, "split", "train") != "train"
+                    or len(getattr(pair, "response_ids", ())) < 2):
+                continue
+            pair_id = hashlib.sha256(
+                (str(pair.source_dataset) + "\0" + ",".join(map(str, pair.stimulus_ids))
+                 + "\0" + ",".join(map(str, pair.response_ids))).encode("utf-8")
+            ).hexdigest()[:20]
+            # The organism-level learner shares the core trainer's admission:
+            # a train-split item is insufficient if learning was disabled,
+            # physiology blocked it, or no requested local module updated.
+            if pair_id not in trained_pair_ids:
+                continue
             try:
                 stim_text = self.core_organism.decode_tokens(list(pair.stimulus_ids))
                 resp_text = self.core_organism.decode_tokens(list(pair.response_ids))
@@ -338,6 +429,7 @@ class ZiwagoOrganism:
                 role: {label: vec.detach().cpu().tolist() for label, vec in slots.items()}
                 for role, slots in self.content_form_role_dictionary.items()
             },
+            "content_form_composer": self.content_form_composer.export_state_dict(),
         }
 
     def load_genesis_state_dict(self, state: Dict[str, object]) -> None:
@@ -363,6 +455,10 @@ class ZiwagoOrganism:
                                       for label, vec in slots.items()}
             self.content_form_role_dictionary = restored
             self.core_organism.role_filler_binder.role_dictionary = restored
+        composer_state = state.get("content_form_composer")
+        if isinstance(composer_state, dict):
+            # load_state_dict preserves the organism-owned shared multiplexer.
+            self.content_form_composer.load_state_dict(composer_state)
 
     def load_genesis_checkpoint(
         self,
@@ -380,6 +476,7 @@ class ZiwagoOrganism:
             )
 
         def restore_payload(payload):
+            self.loaded_genesis_state_from_ckpt = False
             val_info = self.core_organism.load_self_contained_checkpoint(
                 ckpt_p,
                 strict_schema=strict_schema,
@@ -418,24 +515,42 @@ class ZiwagoOrganism:
         """
         max_graphs, max_nodes, max_pairs = 8, 6, 24
         dreamer = self.isomorphism_dreamer
+        preexisting_graph_count = len(dreamer.graphs)
         edges = list(getattr(self.world_graph, "edges", []) or [])
         families: Dict[str, list] = {}
+        seen_edges = set()
+        repeated_evidence = 0
         for edge in edges:
             if str(getattr(edge, "status", "")) not in ("asserted", "verified"):
                 continue
-            family = str(getattr(edge, "source", "") or "world").split("|")[0]
+            source = str(getattr(edge, "source", "") or "world")
+            family = source.split("|", 1)[0]
+            if "|" not in source and source.startswith("parsed_knowledge:"):
+                family = source.rsplit(":", 2)[0]
+            identity = (family, edge.subject, edge.relation, edge.target,
+                        getattr(edge, "polarity", 1), getattr(edge, "causal_kind", "association"),
+                        getattr(edge, "subject_type", "entity"), getattr(edge, "target_type", "entity"),
+                        tuple(getattr(edge, "conditions", ())))
+            if identity in seen_edges:
+                repeated_evidence += 1
+                continue
+            seen_edges.add(identity)
             families.setdefault(family, []).append(edge)
-        registered = 0
+        eligible_edges = sum(len(items) for items in families.values())
+        eligible_families = sum(len(items) >= 2 for items in families.values())
+        registered_names = []
         selected_families = sorted(families, key=lambda family: (-len(families[family]), family))
         skipped_families = max(0, len(selected_families) - max_graphs)
         edge_cap_rejections = 0
         registration_rejections = 0
+        registered_provenance: Dict[str, dict] = {}
         for family in selected_families[:max_graphs]:
             family_edges = families[family]
             if len(family_edges) < 2:
                 continue
             node_types: Dict[str, str] = {}
             dream_edges = []
+            source_ledger = []
             for edge in family_edges:
                 subject = str(edge.subject)
                 target = str(edge.target)
@@ -449,17 +564,32 @@ class ZiwagoOrganism:
                     "subject": subject, "object": target, "relation": str(edge.relation),
                     "polarity": str(getattr(edge, "polarity", 1)),
                     "causal_kind": str(getattr(edge, "causal_kind", "association")),
-                    "type": "association",
+                    "type": ("association" if not getattr(edge, "conditions", ())
+                             else "conditional " + " & ".join(edge.conditions)),
+                })
+                source_ledger.append({
+                    "edge_id": str(getattr(edge, "edge_id", "")),
+                    "source": str(getattr(edge, "source", "")),
+                    "status": str(getattr(edge, "status", "")),
+                    "observed_at": str(getattr(edge, "observed_at", "")),
                 })
             if len(dream_edges) < 2:
                 continue
             try:
-                dreamer.register_graph(family, dream_edges, node_types)
-                registered += 1
+                graph_provenance = {
+                    "family_id": family,
+                    "registered_edge_count": len(source_ledger),
+                    "source_count": len({row["source"] for row in source_ledger}),
+                    "edge_ledger": source_ledger,
+                }
+                dreamer.register_graph(family, dream_edges, node_types,
+                                      provenance=graph_provenance)
+                registered_names.append(family)
+                registered_provenance[family] = graph_provenance
             except ValueError:
                 registration_rejections += 1
         analogies = []
-        names = sorted(dreamer.graphs)[:max_graphs]
+        names = sorted(registered_names)
         pairs = 0
         for i, source in enumerate(names):
             for target in names[i + 1:]:
@@ -470,9 +600,16 @@ class ZiwagoOrganism:
                 if match and not match.get("ambiguous"):
                     analogies.append({"source": source, "target": target,
                                        "mapping": match["mapping"], "score": match["score"]})
-        return {"graphs_registered": registered, "families_skipped_by_graph_cap": skipped_families,
+        return {"input_edges": len(edges), "eligible_edges": eligible_edges,
+                "repeated_family_edges": repeated_evidence,
+                "candidate_families": len(families),
+                "families_with_two_edges": eligible_families,
+                "preexisting_dreamer_graphs": preexisting_graph_count,
+                "graphs_registered": len(names), "registered_families": names,
+                "families_skipped_by_graph_cap": skipped_families,
                 "edges_skipped_by_node_cap": edge_cap_rejections, "node_cap": max_nodes,
                 "graph_registration_rejections": registration_rejections,
+                "registered_graph_provenance": registered_provenance,
                 "pairs_compared": pairs,
                 "analogies_found": len(analogies), "analogies": analogies[:8]}
 
@@ -514,12 +651,20 @@ class ZiwagoOrganism:
     @contextmanager
     def evaluation_context(self):
         self.evaluation_depth += 1
-        state = self.export_v19_state()
+        state = None
+        restore_attempted = False
         try:
-            with self.core_organism.evaluation_context():
-                try:
+            state = self.export_v19_state()
+            try:
+                with self.core_organism.evaluation_context():
                     yield self
-                finally:
+            finally:
+                # Restore outer state only after the inner core transaction has
+                # completed its rollback. In particular, load_v19_state
+                # reattaches shared derived owners such as the role dictionary;
+                # restoring the core afterward would split that alias again.
+                if state is not None and not restore_attempted:
+                    restore_attempted = True
                     self.load_v19_state(state)
         finally:
             self.evaluation_depth -= 1
@@ -625,23 +770,52 @@ class ZiwagoOrganism:
             })
         return report
 
-    def generate_response(self, prompt: str, max_tokens: int = 64, **kwargs) -> dict:
+    def generate_response(self, prompt: str, max_tokens: int = 64, *,
+                          enable_multi_hop: bool = False,
+                          enable_active_inference: bool = False,
+                          enable_episode_chain: bool = False,
+                          role_filler_bindings: Optional[Dict[str, str]] = None,
+                          mesh_recovery_extra_windows: int = 0,
+                          query_preparation_mode: str = "native") -> dict:
         discoveries = self.emergent_ontology.discover_emergent_role_bindings(prompt)
         bindings = {canonical: filler for canonical, (filler, _) in discoveries.items()}
+        if role_filler_bindings is not None:
+            if not isinstance(role_filler_bindings, dict):
+                raise TypeError("role_filler_bindings must be a dict[str, str]")
+            bindings.update(role_filler_bindings)
         result = self.core_organism.pure_neural_generate_response(
-            prompt, max_tokens=max_tokens, use_ngrams=False, role_filler_bindings=bindings, **kwargs)
+            prompt, max_tokens=max_tokens, use_ngrams=False,
+            enable_multi_hop=bool(enable_multi_hop),
+            enable_active_inference=bool(enable_active_inference),
+            enable_episode_chain=bool(enable_episode_chain),
+            role_filler_bindings=bindings,
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+            query_preparation_mode=query_preparation_mode)
         result["emergent_stdp_role_discoveries"] = discoveries
-        grounded = bool(result.get("grounded")) or bool(result.get("is_grounded_conclusion"))
-        result["content_form_fallback"] = self.maybe_fallback_compose(
-            prompt,
-            str(result.get("response_text", "")),
-            grounded=grounded,
-        )
-        result["fallback_used"] = bool(result["content_form_fallback"].get("fallback_used"))
+        # ContentFormComposer is an offline experiment, not a post-decoder
+        # fallback. Keep explicit telemetry so callers cannot mistake it for
+        # an active generation pathway.
+        result["content_form_fallback"] = {
+            "enabled": False,
+            "fallback_used": False,
+            "reason": "removed_from_neural_generation_path",
+        }
+        result["fallback_used"] = False
         return result
 
-    def generate_genesis_response(self, user_utterance: str, max_tokens: int = 64, **kwargs) -> dict:
-        return self.generate_response(user_utterance, max_tokens=max_tokens)
+    def generate_genesis_response(self, user_utterance: str, max_tokens: int = 64, *,
+                                  enable_multi_hop: bool = False,
+                                  enable_active_inference: bool = False,
+                                  enable_episode_chain: bool = False,
+                                  role_filler_bindings: Optional[Dict[str, str]] = None,
+                                  mesh_recovery_extra_windows: int = 0) -> dict:
+        return self.generate_response(
+            user_utterance, max_tokens=max_tokens,
+            enable_multi_hop=enable_multi_hop,
+            enable_active_inference=enable_active_inference,
+            enable_episode_chain=enable_episode_chain,
+            role_filler_bindings=role_filler_bindings,
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows)
 
     def load_document_ranker(self, path: Path) -> dict:
         if self.evaluation_depth:
@@ -681,9 +855,12 @@ class ZiwagoOrganism:
         return self.save_candidate(path, extra_metadata, use_fp16)
 
     def _load_v19_payload(self, path: Path, payload: dict) -> None:
+        self.loaded_genesis_state_from_ckpt = False
         validate_v19_envelope(payload)
         self.core_organism.load_self_contained_checkpoint(path, preloaded_payload=payload)
         self.load_v19_state(payload["v19_state"])
+        self.loaded_genesis_state_from_ckpt = isinstance(
+            payload["v19_state"].get("genesis"), dict)
         self.loaded_checkpoint_info = {"schema": V19_SCHEMA, "certification": payload.get("certification")}
 
     def _consume_checkpoint_payload(
@@ -715,12 +892,26 @@ class ZiwagoOrganism:
             finally:
                 payload = None
                 gc.collect()
+                # Страницы mmap-файла, из которых restore читал значения,
+                # остаются в рабочем наборе процесса. Они чистые и вытесняемы,
+                # но до вытеснения занимают лимит памяти — и генерация сразу
+                # после restore падала «not enough memory» (замер 16.11).
+                _trim_resident_checkpoint_pages()
 
         expected = str(expected_checkpoint_sha256).lower()
         if len(expected) != 64 or any(ch not in "0123456789abcdef" for ch in expected):
             raise CheckpointCompatibilityError("Expected checkpoint SHA-256 must be 64 hex characters.")
 
-        snapshot_dir = self.root / "Produce"
+        # `Produce` may be a read-only junction to external artifact storage.
+        # Hash-verified, read-only loading still needs a byte-for-byte snapshot,
+        # so stage it in the writable workspace instead of assuming Produce
+        # accepts temporary files.
+        # Low-space machines may move this transient, hash-verified copy to a
+        # larger local volume without changing the checkpoint source.
+        snapshot_dir = Path(os.environ.get(
+            "ZIWAGO_CHECKPOINT_SNAPSHOT_DIR",
+            str(self.root / "runs" / ".checkpoint_snapshots"),
+        )).expanduser()
         snapshot_dir.mkdir(parents=True, exist_ok=True)
         snapshot_path = None
         payload = None
@@ -745,6 +936,7 @@ class ZiwagoOrganism:
         finally:
             payload = None
             gc.collect()
+            _trim_resident_checkpoint_pages()
             if snapshot_path is not None and snapshot_path.exists():
                 snapshot_path.unlink()
 
@@ -756,50 +948,336 @@ class ZiwagoOrganism:
         return self.loaded_checkpoint_info
 
     # ── v20 methods (most-derived) ────────────────────────────────────────────
+    def close(self) -> None:
+        close = getattr(self.core_organism, "close", None)
+        if callable(close):
+            close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+        return False
+
     def step(self, sensory_input=None, dt_ms=1.0):
         return self.core_organism.step(sensory_input, dt_ms)
+
+    def _swr_language_replay_writer(self, swr_language_stats):
+        core = self.core_organism
+
+        def write_language_episode(payload, error):
+            if not isinstance(payload, dict):
+                swr_language_stats["episodes_seen"] += 1
+                swr_language_stats["apical_replay_skipped"] += 1
+                return
+            query = payload.get("query")
+            target_ids = payload.get("target_ids")
+            if (not isinstance(query, torch.Tensor) or query.numel() != 64
+                    or not isinstance(target_ids, (list, tuple)) or not target_ids):
+                swr_language_stats["episodes_seen"] += 1
+                swr_language_stats["apical_replay_skipped"] += 1
+                return
+            query = query.detach().float().flatten()
+            ids = [int(t) for t in target_ids]
+            cues = [query]
+            cues.extend(core.get_vec64(tid) for tid in ids[:-1])
+            replay_strength = max(0.1, min(2.2, 0.5 + abs(float(error))))
+            replay = core.dendritic_plateau_readout.imprint_apical_replay(
+                cues, ids, f_mod=replay_strength)
+            swr_language_stats["episodes_seen"] += 1
+            swr_language_stats["episodes_written"] += int(
+                replay.get("apical_replay_updates", 0) > 0)
+            for key in ("apical_replay_updates", "apical_replay_rows",
+                        "apical_replay_skipped"):
+                swr_language_stats[key] += int(replay.get(key, 0))
+            if replay.get("apical_replay_updates", 0) > 0:
+                pole_idx, resonance = core.dendritic_plateau_readout.resolve_episode_pole(query)
+                if (pole_idx is not None
+                        and resonance >= core.dendritic_plateau_readout.apical_min_resonance):
+                    core.dendritic_plateau_readout.register_episode_trace(pole_idx, ids)
+                core.apical_feedback_enabled = True
+
+        return write_language_episode
+
+    def _on_nrem_tick(self):
+        core, life = self.core_organism, self.core_organism.life
+        chemistry = core.chemistry
+        monitor = life.sleep_report.setdefault("hippocampus_swr_gate", {
+            "nrem_ticks": 0,
+            "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
+            "adenosine_source": "mean_zone_ado",
+            "swr_ach_max": SWR_ACH_MAX,
+            "adenosine_gate_ticks": 0,
+            "ach_gate_ticks": 0,
+            "joint_gate_ticks": 0,
+            "swr_attempted": False,
+        })
+        process_s = float(chemistry.process_s)
+        adenosine = float(chemistry.s.ado)
+        ach = float(chemistry.s.ach)
+        zone_ado = chemistry.zone_ado
+        local_adenosine = float(zone_ado.mean())
+        sample = {
+            "time_ms": float(chemistry.time_ms),
+            "elapsed_nrem_ms": float(chemistry.time_ms - life.sleep_report.get("started_ms", chemistry.time_ms)),
+            "process_s": process_s,
+            "global_ado": adenosine,
+            "global_ado_is_process_s": adenosine == process_s,
+            "zone_ado_mean": local_adenosine,
+            "zone_ado_max": float(zone_ado.max()),
+            "swr_adenosine": local_adenosine,
+            "ach": ach,
+            "adenosine_gate_open": local_adenosine >= SWR_ADENOSINE_THRESHOLD,
+            "ach_gate_open": ach <= SWR_ACH_MAX,
+        }
+        sample["swr_gates_overlap"] = bool(
+            sample["adenosine_gate_open"] and sample["ach_gate_open"])
+        monitor["nrem_ticks"] += 1
+        monitor.setdefault("first_sample", sample)
+        monitor["last_sample"] = sample
+        monitor["global_ado_is_process_s"] = sample["global_ado_is_process_s"]
+        for name in ("process_s", "global_ado", "zone_ado_mean", "zone_ado_max",
+                     "swr_adenosine"):
+            monitor[f"{name}_min"] = min(float(monitor.get(f"{name}_min", sample[name])), sample[name])
+            monitor[f"{name}_max"] = max(float(monitor.get(f"{name}_max", sample[name])), sample[name])
+        monitor["ach_observed_min"] = min(
+            float(monitor.get("ach_observed_min", ach)), ach)
+        monitor["ach_observed_max"] = max(
+            float(monitor.get("ach_observed_max", ach)), ach)
+        monitor["adenosine_gate_ticks"] += int(sample["adenosine_gate_open"])
+        monitor["ach_gate_ticks"] += int(sample["ach_gate_open"])
+        monitor["joint_gate_ticks"] += int(sample["swr_gates_overlap"])
+        if sample["swr_gates_overlap"]:
+            monitor.setdefault("first_joint_gate_ms", sample["elapsed_nrem_ms"])
+            monitor["last_joint_gate_ms"] = sample["elapsed_nrem_ms"]
+
+        if monitor["swr_attempted"] or not sample["swr_gates_overlap"]:
+            return
+        if not (bool(getattr(core, "learning_enabled", True))
+                and bool(getattr(life, "learning_enabled", True))):
+            # Keep the NREM observation, but never let a bookkeeping callback
+            # turn into an episodic or cortical writer while learning is off.
+            monitor["swr_attempted"] = True
+            monitor["swr_attempt_time_ms"] = float(chemistry.time_ms)
+            monitor["swr_skipped_reason"] = "learning_disabled"
+            return
+        hippo = getattr(life, "hippo", None)
+        if hippo is None or not hasattr(hippo, "sleep_cycle"):
+            monitor["swr_attempted"] = True
+            monitor["swr_skipped_reason"] = "hippocampus_disabled"
+            return
+
+        swr_language_stats = {
+            "episodes_seen": 0, "episodes_written": 0,
+            "apical_replay_updates": 0, "apical_replay_rows": 0,
+            "apical_replay_skipped": 0,
+        }
+        result = hippo.sleep_cycle(
+            cortical_write=None, adenosine=local_adenosine, ach=ach, rem=False,
+            swr_adenosine_threshold=SWR_ADENOSINE_THRESHOLD,
+            swr_ach_max=SWR_ACH_MAX,
+            language_replay_write=self._swr_language_replay_writer(swr_language_stats))
+        monitor["swr_attempted"] = True
+        monitor["swr_attempt_time_ms"] = float(chemistry.time_ms)
+        monitor["swr_attempt_elapsed_nrem_ms"] = sample["elapsed_nrem_ms"]
+        monitor["swr_skipped_reason"] = result.get("swr_skipped_reason")
+        life.sleep_report["hippocampus_sleep"] = result
+        life.sleep_report["hippocampus_swr_cortical_write"] = swr_language_stats
+
+    @staticmethod
+    def _swr_gate_skip_reason(monitor):
+        if int(monitor.get("adenosine_gate_ticks", 0)) == 0:
+            return "adenosine_below_threshold_through_nrem"
+        if int(monitor.get("ach_gate_ticks", 0)) == 0:
+            return "ach_above_threshold_through_nrem"
+        return "swr_gates_never_overlapped"
 
     def _on_sleep_phase(self, old_phase, new_phase):
         core = self.core_organism
         life = core.life
-        if new_phase == "nrem":
-            life.sleep_report = {"started_ms": core.chemistry.time_ms}
-        if old_phase == "nrem" and new_phase == "rem":
-            readout = core.dendritic_plateau_readout
-            with torch.no_grad():
-                before = float(readout.w_dend_out.norm())
-                active = len(readout.col_to_tok)
-                readout.w_dend_out[:, :active].mul_(0.992)
-                after = float(readout.w_dend_out.norm())
-            life.sleep_report.update({"sws_homeostasis": {"norm_before": before, "norm_after": after,
-                                                         "downscale_factor": 0.992},
-                "ca3_apoptosis_repair": core.execute_sws_ca3_apoptotic_pole_sanitization()})
-            # Hippocampal sleep reports SWR and REM status in the live transition.
-            # No production consumer currently defines a justified cortical_write
-            # update for replayed episodes; keep SWR disabled rather than inventing
-            # a training target. Hippocampus reports `no_cortical_write`.
-            hippo = getattr(life, "hippo", None)
-            if hippo is not None and hasattr(hippo, "sleep_cycle"):
-                chem_s = core.chemistry.s
-                life.sleep_report["hippocampus_sleep"] = hippo.sleep_cycle(
-                    cortical_write=None,
-                    adenosine=float(getattr(chem_s, "ado", 0.0)),
-                    ach=float(getattr(chem_s, "ach", 0.0)),
-                    rem=True)
-            if active:
-                life.sleep_report["slow_reservoir_pct"] = float(
-                    readout.shield.consolidate_into_slow_reservoir(readout.w_dend_out, active))
-            life.sleep_report["rem"] = self._rem_dream()
-            life.sleep_report["rem_facts_promoted"] = False
+        if new_phase == "nrem" and old_phase != "nrem":
+            life.sleep_report = {
+                "started_ms": core.chemistry.time_ms,
+                "hippocampus_swr_gate": {
+                    "nrem_ticks": 0,
+                    "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
+                    "adenosine_source": "mean_zone_ado",
+                    "swr_ach_max": SWR_ACH_MAX,
+                    "adenosine_gate_ticks": 0,
+                    "ach_gate_ticks": 0,
+                    "joint_gate_ticks": 0,
+                    "swr_attempted": False,
+                },
+                "hippocampus_swr_cortical_write": {
+                    "episodes_seen": 0, "episodes_written": 0,
+                    "apical_replay_updates": 0, "apical_replay_rows": 0,
+                    "apical_replay_skipped": 0,
+                },
+                "cortical_tagged_replay": {
+                    "events": 0, "matching_synapses": 0,
+                    "requested_transfer_l1": 0.0,
+                    "applied_transfer_l1": 0.0,
+                },
+            }
+            return
+        if old_phase == "nrem" and new_phase == "nrem":
+            self._on_nrem_tick()
+            return
+        if old_phase != "nrem" or new_phase != "rem":
+            return
+
+        if not (bool(getattr(core, "learning_enabled", True))
+                and bool(getattr(life, "learning_enabled", True))):
+            # A natural phase transition still closes the report for this
+            # sleep bout, but no SWS/REM operation may mutate durable weights
+            # or memory while either learning scope is disabled.
+            life.sleep_report["sws_skipped_reason"] = "learning_disabled"
+            life.sleep_report["rem_skipped_reason"] = "learning_disabled"
+            life.sleep_report["cortical_sws_consolidation"] = {
+                "phase": "SWS", "skipped_reason": "learning_disabled",
+                "weights_changed": False,
+            }
+            life.sleep_report["cortical_rem_sprouting"] = {
+                "phase": "REM", "skipped_reason": "learning_disabled",
+                "edges_created": 0,
+            }
+            sleep = life.sleep_report.setdefault("hippocampus_sleep", {})
+            sleep["swr_skipped_reason"] = sleep.get(
+                "swr_skipped_reason", "learning_disabled")
+            sleep["rem_skipped_reason"] = "learning_disabled"
+            return
+
+        chemistry_enabled = bool(getattr(core, "chemistry_actuation_enabled", True))
+        volume_config_enabled = bool(
+            getattr(getattr(life, "cfg", None), "volume_chemistry_enabled", True))
+        chemistry_enabled = chemistry_enabled and volume_config_enabled
+        xchem = getattr(life, "xchem", None) if chemistry_enabled else None
+        if xchem is not None:
+            atp_ext = float(xchem.l.atp_ext)
+            microglia_boost = float(xchem.microglial_prune_boost())
+            chemistry_source_tick = life.last_tick.get("tick")
+        else:
+            atp_ext = None
+            microglia_boost = 1.0
+            chemistry_source_tick = None
+        sws_cortical = core.moe_cortex.consolidate_sws(
+            microglia_boost=microglia_boost)
+        sws_cortical["microglial_pruning_source"] = {
+            "enabled": xchem is not None,
+            "atp_ext": atp_ext,
+            "microglia_boost": microglia_boost,
+            "source_tick": chemistry_source_tick,
+            "chemistry_actuation_enabled": chemistry_enabled,
+        }
+        life.sleep_report["cortical_sws_consolidation"] = sws_cortical
+
+        readout = core.dendritic_plateau_readout
+        with torch.no_grad():
+            before = float(readout.w_dend_out.norm())
+            active = len(readout.col_to_tok)
+            readout.w_dend_out[:, :active].mul_(0.992)
+            after = float(readout.w_dend_out.norm())
+        life.sleep_report.update({"sws_homeostasis": {"norm_before": before, "norm_after": after,
+                                                     "downscale_factor": 0.992},
+            "ca3_apoptosis_repair": core.execute_sws_ca3_apoptotic_pole_sanitization()})
+
+        monitor = life.sleep_report.setdefault("hippocampus_swr_gate", {})
+        hippo = getattr(life, "hippo", None)
+        if hippo is not None:
+            episodic = getattr(hippo, "episodic", hippo)
+            n_episodes = len(getattr(episodic, "episodes", []))
+            episodes = getattr(episodic, "episodes", [])
+            language_targets = sum(
+                1 for episode in episodes
+                if len(episode) > 5 and isinstance(episode[5], dict)
+                and isinstance(episode[5].get("query"), torch.Tensor)
+                and episode[5].get("target_ids")
+            )
+            sleep_report = life.sleep_report.setdefault("hippocampus_sleep", {})
+            if not monitor.get("swr_attempted", False):
+                last = monitor.get("last_sample", {})
+                skipped_reason = ("no_language_replay_targets" if language_targets == 0
+                                  else self._swr_gate_skip_reason(monitor))
+                sleep_report.update({
+                    "adenosine": last.get("swr_adenosine"),
+                    "process_s": last.get("process_s"),
+                    "adenosine_source": "mean_zone_ado",
+                    "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
+                    "adenosine_gate_open": bool(last.get("adenosine_gate_open", False)),
+                    "ach": last.get("ach"), "ach_max": SWR_ACH_MAX,
+                    "ach_gate_open": bool(last.get("ach_gate_open", False)),
+                    "episodes": n_episodes, "swr_gate_open": False,
+                    "swr_skipped_reason": skipped_reason,
+                    "swr_cortical_write_connected": False,
+                    "swr_language_replay_connected": False,
+                    "swr_language_target_episodes": language_targets,
+                    "replayed": [],
+                })
+            if n_episodes > 0:
+                sleep_report["rem"] = hippo.rem_recombine()
+                sleep_report["rem_skipped_reason"] = None
+            else:
+                sleep_report["rem"] = {}
+                sleep_report["rem_skipped_reason"] = "no_episodes"
+            rem_pairs = sleep_report.get("rem", {}).get(
+                "interleaved_episode_pairs", [])
+            pair_traces = []
+            for pair in rem_pairs:
+                fresh_idx = int(pair["fresh_episode_index"])
+                old_idx = int(pair["old_episode_index"])
+                fresh_payload = (episodes[fresh_idx][5]
+                                 if fresh_idx < len(episodes)
+                                 and len(episodes[fresh_idx]) > 5
+                                 and isinstance(episodes[fresh_idx][5], dict)
+                                 else None)
+                old_payload = (episodes[old_idx][5]
+                               if old_idx < len(episodes)
+                               and len(episodes[old_idx]) > 5
+                               and isinstance(episodes[old_idx][5], dict)
+                               else None)
+                pair_traces.append((
+                    old_payload.get("cortical_traces") if old_payload else None,
+                    fresh_payload.get("cortical_traces") if fresh_payload else None,
+                ))
+            life.sleep_report["cortical_rem_sprouting"] = (
+                core.moe_cortex.sprout_rem_links(pair_traces))
+            # Current production REM recombination updates hippocampal semantic
+            # and CA3 matrices. The legacy chimera callback remains disconnected;
+            # cortical sprouting consumes paired episode traces separately.
+            sleep_report["rem_cortical_bridge_connected"] = False
+            sleep_report["rem_cortical_write_updates"] = 0
+            sleep_report["episodes"] = n_episodes
+        else:
+            life.sleep_report["cortical_rem_sprouting"] = {
+                "phase": "REM", "pairs_considered": 0,
+                "pairs_with_traces": 0, "pairs_skipped_missing_trace": 0,
+                "columns_considered": 0, "columns_skipped_invalid": 0,
+                "edges_created": 0,
+                "max_new_edges_per_column_per_pair": 64,
+                "per_column_edges_created": {},
+                "sprouting_enabled": True, "pruning_enabled": False,
+                "skipped_reason": "hippocampus_disabled",
+            }
+        if active:
+            life.sleep_report["slow_reservoir_pct"] = float(
+                readout.shield.consolidate_into_slow_reservoir(readout.w_dend_out, active))
+        life.sleep_report["rem"] = self._rem_dream()
+        life.sleep_report["rem_facts_promoted"] = False
 
     def sleep_cycle(self, wave_idx=0, downscale_factor=0.992, *, requested=True, max_ticks=None):
         # Единый контур: сон всегда интегрированный (SWS → REM через
         # `life`), легаси-сон без биологии больше не используется.
-        if self.evaluation_depth or not self.core_organism.learning_enabled:
-            raise RuntimeError("Sleep consolidation is forbidden during evaluation")
+        core = self.core_organism
+        life = core.life
+        if (self.evaluation_depth
+                or not bool(getattr(core, "learning_enabled", True))
+                or not bool(getattr(life, "learning_enabled", True))):
+            raise RuntimeError(
+                "Sleep consolidation is forbidden during evaluation or while "
+                "either organism learning scope is disabled")
         if downscale_factor != 0.992:
             raise ValueError("v20 SWS downscale is fixed at the reported 0.992")
-        core, life = self.core_organism, self.core_organism.life
         budget = life.cfg.max_sleep_ticks if max_ticks is None else max_ticks
         if not isinstance(budget, int) or isinstance(budget, bool) or not 0 < budget <= life.cfg.max_sleep_ticks:
             raise ValueError("Sleep tick budget must be a positive integer within max_sleep_ticks")
@@ -810,6 +1288,7 @@ class ZiwagoOrganism:
                         "requested": False, "phase": "awake", "budget_ticks": budget}
             core.chemistry.request_sleep()
             self._on_sleep_phase("awake", "nrem")
+            self._on_sleep_phase("nrem", "nrem")
         for _ in range(budget):
             life.tick(core, torch.zeros(core.moe_cortex.n_in))
             if core.chemistry.is_awake:
@@ -863,16 +1342,55 @@ class ZiwagoOrganism:
                 or not bool(torch.isfinite(context).all()) or not bool(torch.isfinite(evidence).all())
                 or bool((evidence < 0).any())):
             raise ValueError("Invalid action context or evidence")
+        pending = life.actions.pending
+        if pending is not None:
+            # A second request cannot borrow the first request's commitment or
+            # overwrite its context. The caller must settle/cancel/expire it.
+            return {
+                **life.action_result,
+                "action": int(pending["action"]),
+                "committed": True,
+                "new_commit": False,
+                "decision_id": int(pending["decision_id"]),
+                "pending_existing": True,
+                "selection_status": "pending_existing",
+                "elapsed_ms": 0.0,
+                "budget_ms": int(life.cfg.decision_budget_ms),
+                "budget_exhausted": False,
+                "sleep_interrupted": False,
+            }
         life.action_context = context.clone()
         life.action_evidence = evidence.clone()
         start = core.chemistry.time_ms
-        for _ in range(life.cfg.decision_budget_ms):
-            life.tick(core, context)
-            if life.action_result["committed"] or not core.chemistry.is_awake:
-                break
-        return {**life.action_result, "elapsed_ms": core.chemistry.time_ms - start,
-                "budget_ms": life.cfg.decision_budget_ms,
-                "budget_exhausted": not life.action_result["committed"]}
+        budget = int(life.cfg.decision_budget_ms)
+        ticks_used = 0
+        try:
+            for _ in range(budget):
+                life.tick(core, context)
+                ticks_used += 1
+                if life.action_result["committed"] or not core.chemistry.is_awake:
+                    break
+        except Exception:
+            if life.actions.pending is None:
+                life.action_evidence.zero_()
+                life.actions.clear_uncommitted_accumulator()
+            raise
+        committed = bool(life.action_result["committed"])
+        sleep_interrupted = bool(not committed and not core.chemistry.is_awake)
+        budget_exhausted = bool(not committed and ticks_used >= budget)
+        if not committed:
+            # No ticket owns this proposal; do not let its evidence or partial
+            # accumulator cross into later presentation ticks or requests.
+            life.action_evidence.zero_()
+            life.actions.clear_uncommitted_accumulator()
+        status = ("committed" if committed else
+                  "sleep_interrupted" if sleep_interrupted else "budget_exhausted")
+        return {**life.action_result,
+                "elapsed_ms": core.chemistry.time_ms - start,
+                "budget_ms": budget,
+                "budget_exhausted": budget_exhausted,
+                "sleep_interrupted": sleep_interrupted,
+                "selection_status": status}
 
     def reward(self, decision_id: int, outcome: float, *, learn=True):
         if not math.isfinite(outcome):
@@ -883,6 +1401,9 @@ class ZiwagoOrganism:
         # Единый контур: кандидат всегда сохраняется в схеме v20 (она несёт
         # и биологическое состояние `life`). Старая схема v19 читается, но
         # больше не порождается — иначе формат снова разойдётся с архитектурой.
+        if (int(getattr(self, "evaluation_depth", 0)) > 0
+                or int(getattr(self.core_organism, "_evaluation_depth", 0)) > 0):
+            raise RuntimeError("Candidate saving is forbidden during evaluation.")
         path = Path(path).resolve()
         if path == (self.root / MASTER_CKPT_REL_PATH).resolve() or "master" in path.name.lower():
             raise PermissionError("Candidate saving cannot overwrite any master")
@@ -890,7 +1411,12 @@ class ZiwagoOrganism:
             raise FileExistsError(path)
         if not path.parent.is_dir():
             raise FileNotFoundError(path.parent)
-        payload, _ = self.core_organism.export_checkpoint_payload(use_fp16=use_fp16)
+        # `reuse_tensors=True`: снимок ссылается на живые тензоры организма,
+        # поэтому подготовка чекпоинта не стоит ещё 2.5 ГБ копий. Запись на
+        # диск синхронна — файл соответствует состоянию организма на момент
+        # сохранения (замер 16.11: клон снимка упирал обучение в лимит RAM).
+        payload, _ = self.core_organism.export_checkpoint_payload(use_fp16=use_fp16,
+                                                                   reuse_tensors=True)
         payload["core_runtime_state"]["core"]["loaded_checkpoint_path"] = str(path)
         payload.update({"v20_schema_version": V20_SCHEMA, "v20_state": self.export_v19_state(),
                         "v20_metadata": extra_metadata or {}, "certification": "experimental_unaccepted"})
@@ -929,7 +1455,8 @@ class ZiwagoOrganism:
         fd, temporary = tempfile.mkstemp(prefix=".v19-", suffix=".pt", dir=path.parent)
         os.close(fd)
         temp = Path(temporary)
-        previous_path = self.core_organism.loaded_checkpoint_path
+        had_loaded_path = hasattr(self.core_organism, "loaded_checkpoint_path")
+        previous_path = getattr(self.core_organism, "loaded_checkpoint_path", None)
         preserve_temp = False
         try:
             payload, _ = self.core_organism.export_checkpoint_payload(use_fp16=use_fp16)
@@ -946,18 +1473,24 @@ class ZiwagoOrganism:
                 preserve_temp = True
                 raise
         finally:
-            self.core_organism.loaded_checkpoint_path = previous_path
+            if had_loaded_path:
+                self.core_organism.loaded_checkpoint_path = previous_path
+            elif hasattr(self.core_organism, "loaded_checkpoint_path"):
+                delattr(self.core_organism, "loaded_checkpoint_path")
             if not preserve_temp:
                 temp.unlink(missing_ok=True)
         return {"path": str(path), "sha256": file_sha256(path), "schema": V19_SCHEMA, "accepted": False}
 
     def _load_v20_payload(self, path, payload):
+        self.loaded_genesis_state_from_ckpt = False
         validate_verified_envelope(payload, version=20)
         core_state = payload["core_runtime_state"]["core"]
         if "life" not in core_state or "chemistry" not in core_state:
             raise CheckpointCompatibilityError("Missing v20 integrated state")
         self.core_organism.load_self_contained_checkpoint(path, preloaded_payload=payload)
         self.load_v19_state(payload["v20_state"])
+        self.loaded_genesis_state_from_ckpt = isinstance(
+            payload["v20_state"].get("genesis"), dict)
         self.version = "20.0"
         self.loaded_checkpoint_info = {"schema": V20_SCHEMA, "certification": payload.get("certification")}
 

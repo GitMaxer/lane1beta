@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 import time
+import warnings
 from typing import Dict, List, Optional, Tuple
 
 import torch
@@ -114,7 +115,7 @@ class ToroidalRelationAttractor:
 
     # ── geometry ────────────────────────────────────────────────────────────
     def encode_vector(self, vec: torch.Tensor) -> Tuple[float, float]:
-        v = torch.as_tensor(vec, dtype=torch.float32).flatten()
+        v = torch.as_tensor(vec, dtype=torch.float32, device=self.proj.device).flatten()
         if v.numel() != self.d_vec or not torch.isfinite(v).all():
             raise ValueError("relation vector must be finite with d_vec entries")
         proj = self.proj @ v
@@ -177,8 +178,10 @@ class ToroidalRelationAttractor:
                 + 2.0 * self.w_exc * (self.c1[:, None] * m_c1 + self.s1[:, None] * m_s1
                                       + self.c2[None, :] * m_c2 + self.s2[None, :] * m_s2))
 
-    # обратная совместимость
-    _recurrent_drive = recurrent_drive
+    # обратная совместимость: dispatch through subclass overrides as well.
+    def _recurrent_drive(self) -> torch.Tensor:
+        """Deprecated compatibility wrapper for `recurrent_drive()`."""
+        return self.recurrent_drive()
 
     def step(self, external: Optional[torch.Tensor] = None, steps: int = 1) -> torch.Tensor:
         if int(steps) < 1:
@@ -189,7 +192,8 @@ class ToroidalRelationAttractor:
             return self.activity
         drive_in = None
         if external is not None:
-            drive_in = torch.as_tensor(external, dtype=torch.float32)
+            drive_in = torch.as_tensor(
+                external, dtype=torch.float32, device=self.activity.device)
             if drive_in.shape != self.activity.shape:
                 raise ValueError("external input must match the grid shape")
         for _ in range(int(steps)):
@@ -205,12 +209,30 @@ class ToroidalRelationAttractor:
         self.last_report = {}
 
     # ── relational memory ───────────────────────────────────────────────────
-    def store_relation(self, label: str, vec: torch.Tensor) -> Tuple[float, float]:
+    def store_relation(self, label: str, vec: torch.Tensor, *,
+                       overwrite: bool = True) -> Tuple[float, float]:
+        """Записать опорный вектор; по умолчанию обновить существующую метку.
+
+        Замена другим вектором выдаёт RuntimeWarning; `overwrite=False`
+        превращает повторную запись в явную ошибку.
+        """
         if not label:
             raise ValueError("relation label must be non-empty")
+        vec_cpu = torch.as_tensor(
+            vec, dtype=torch.float32, device=self.proj.device).flatten().clone()
         theta = self.encode_vector(vec)
+        if label in self.anchors:
+            if not overwrite:
+                raise KeyError(f"relation {label!r} is already stored")
+            previous = self.anchor_vecs.get(label)
+            if previous is not None and not torch.equal(previous, vec_cpu):
+                warnings.warn(
+                    f"TCC relation {label!r} is being replaced with a different vector",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
         self.anchors[label] = theta
-        self.anchor_vecs[label] = torch.as_tensor(vec, dtype=torch.float32).flatten().clone()
+        self.anchor_vecs[label] = vec_cpu
         return theta
 
     def decode(self) -> Dict[str, object]:
@@ -248,6 +270,11 @@ class ToroidalRelationAttractor:
     # ── diagnostics required by blueprint §3.8 ──────────────────────────────
     def bump_stability(self, label: str, steps: int = 40,
                        anchor_gain: float = 0.0) -> Dict[str, float]:
+        """Measure stability by placing and evolving the live activity bump.
+
+        This is a stateful diagnostic: after returning, `activity` is the settled
+        activity used for the measurement.
+        """
         t1, t2 = self.anchors[label]
         self.place_bump(t1, t2)
         start = self.bump_center()
@@ -265,7 +292,9 @@ class ToroidalRelationAttractor:
     def interference(self, label_a: str, label_b: str,
                      steps: int = 30) -> Dict[str, float]:
         """Two bumps coexist when far apart and merge/compete when close. Returns
-        the surviving localization and how far the decoded center is from each."""
+        the surviving localization and how far the decoded center is from each.
+        This stateful diagnostic leaves the evolved superposition in `activity`.
+        """
         ta, tb = self.anchors[label_a], self.anchors[label_b]
         sep = toroidal_distance(ta, tb)
         self.activity = (self._bump_profile(*ta, self.bump_width)
@@ -306,20 +335,56 @@ class ToroidalRelationAttractor:
                 "anchor_vecs": {k: v.clone() for k, v in self.anchor_vecs.items()}}
 
     def load_state_dict(self, state: Dict[str, object]) -> None:
+        if not isinstance(state, dict):
+            raise ValueError("TCC state must be a mapping")
+        required = {
+            "grid_size", "d_vec", "w_inh", "w_exc", "beta", "theta", "dt",
+            "bump_width", "enabled", "proj", "activity", "anchors", "anchor_vecs",
+        }
+        missing = sorted(required.difference(state))
+        if missing:
+            raise ValueError(f"TCC state is missing required fields: {missing}")
         loaded = type(self)(int(state["grid_size"]), int(state["d_vec"]),
                             float(state["w_inh"]), float(state["w_exc"]),
                             float(state["beta"]), float(state["theta"]),
                             float(state["dt"]), float(state["bump_width"]),
                             enabled=bool(state["enabled"]))
-        loaded.proj = torch.as_tensor(state["proj"]).clone()
+        loaded.proj = torch.as_tensor(
+            state["proj"], dtype=torch.float32, device="cpu").clone()
         if loaded.proj.shape != (2, loaded.d_vec):
             raise ValueError("TCC projection shape mismatch")
-        loaded.activity = torch.as_tensor(state["activity"]).clone()
+        if not bool(torch.isfinite(loaded.proj).all()):
+            raise ValueError("TCC projection must be finite")
+        loaded.activity = torch.as_tensor(
+            state["activity"], dtype=torch.float32, device="cpu").clone()
         if loaded.activity.shape != (loaded.grid_size, loaded.grid_size):
             raise ValueError("TCC activity shape mismatch")
-        loaded.anchors = dict(state["anchors"])
-        loaded.anchor_vecs = {k: torch.as_tensor(v).clone()
-                              for k, v in state["anchor_vecs"].items()}
+        if not bool(torch.isfinite(loaded.activity).all()):
+            raise ValueError("TCC activity must be finite")
+        if not isinstance(state["anchors"], dict) or not isinstance(state["anchor_vecs"], dict):
+            raise ValueError("TCC anchors and anchor_vecs must be mappings")
+        anchors = {}
+        for label, coords in state["anchors"].items():
+            if (not isinstance(label, str) or not label
+                    or not isinstance(coords, (tuple, list)) or len(coords) != 2):
+                raise ValueError("TCC anchor must have a non-empty label and two finite wrapped angles")
+            try:
+                pair = (float(coords[0]), float(coords[1]))
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError("TCC anchor must have two finite wrapped angles") from exc
+            if not all(math.isfinite(value) and 0.0 <= value < _TWO_PI for value in pair):
+                raise ValueError("TCC anchor must have two finite wrapped angles")
+            anchors[label] = pair
+        if set(state["anchor_vecs"]) != set(anchors):
+            raise ValueError("TCC anchor vector labels must match anchor labels")
+        anchor_vecs = {}
+        for label, raw_vec in state["anchor_vecs"].items():
+            vec = torch.as_tensor(raw_vec, dtype=torch.float32, device="cpu").flatten().clone()
+            if vec.numel() != loaded.d_vec or not bool(torch.isfinite(vec).all()):
+                raise ValueError(f"TCC anchor vector {label!r} has invalid shape or values")
+            anchor_vecs[label] = vec
+        loaded.anchors = anchors
+        loaded.anchor_vecs = anchor_vecs
         self.__dict__.update(loaded.__dict__)
 
 

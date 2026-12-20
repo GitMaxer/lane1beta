@@ -91,6 +91,24 @@ class AxonalDelayPolychronousRouter:
         self.edge_abs_im_ema: Dict[Tuple[int, int], float] = {e: 1e-4 for e in self.routing_edges}
         self.edge_sq_im_ema: Dict[Tuple[int, int], float] = {e: 1e-6 for e in self.routing_edges}
 
+    def reset_state(self) -> None:
+        """Clear dynamic routing history without changing learned myelin delays."""
+        self.spike_ring.zero_()
+        self.phase_ring.zero_()
+        self.cur_phases = torch.linspace(0.0, math.pi * 0.5, self.n_zones)
+        self.ptr = 0
+        self.tick_count = 0
+        self.polychronous_registry.clear()
+        self.last_gossip_plv = 0.0
+        self.last_debiased_wpli = 0.0
+        self.last_volume_conduction_ghost = 0.0
+        self.false_witness_flag = False
+        self.last_polychronous_active = 0
+        for edge in self.routing_edges:
+            self.edge_im_ema[edge] = 0.0
+            self.edge_abs_im_ema[edge] = 1e-4
+            self.edge_sq_im_ema[edge] = 1e-6
+
     def step_gossip_and_polychrony(
         self,
         zone_l5_rates: torch.Tensor,
@@ -99,8 +117,17 @@ class AxonalDelayPolychronousRouter:
     ) -> Dict[str, float]:
         """Асинхронный шаг Gossip-PLV, Debiased WPLI (Vinck et al. 2011, Lab.html F#25/F#27/F#23)
         и детекции полихронных групп за O(|E|)."""
+        dt_ms = float(dt_ms)
+        common_volume_field = float(common_volume_field)
+        if not math.isfinite(dt_ms) or dt_ms < 0.0:
+            raise ValueError("dt_ms must be finite and nonnegative.")
+        if not math.isfinite(common_volume_field):
+            raise ValueError("common_volume_field must be finite.")
+        if not torch.isfinite(zone_l5_rates).all():
+            raise ValueError("zone_l5_rates must be finite.")
         self.tick_count += 1
-        rates = zone_l5_rates.detach().flatten()[: self.n_zones]
+        rates = zone_l5_rates.detach().flatten()[: self.n_zones].to(
+            device=self.spike_ring.device, dtype=self.spike_ring.dtype)
         if rates.numel() < self.n_zones:
             rates = torch.nn.functional.pad(rates, (0, self.n_zones - rates.numel()))
 
@@ -195,6 +222,9 @@ class AxonalDelayPolychronousRouter:
         """Активность-зависимая пластичность миелинизации во сне (`Fields 2015`):
         Подстраивает аксональные задержки τ_ij ∈ [10.0, 50.0] мс так, чтобы задержанные
         залпы приходили в фазовый резонанс с приёмной зоной (рост Gossip-PLV)."""
+        lr_myelin = float(lr_myelin)
+        if not math.isfinite(lr_myelin) or lr_myelin < 0.0:
+            raise ValueError("lr_myelin must be finite and nonnegative.")
         total_shift = 0.0
         for i, j in self.routing_edges:
             tau_now = self.edge_delays_ms[(i, j)]
@@ -208,10 +238,6 @@ class AxonalDelayPolychronousRouter:
             total_shift += abs(new_tau - tau_now)
             self.edge_delays_ms[(i, j)] = new_tau
             self.edge_f_max_hz[(i, j)] = round(1000.0 / (4.0 * new_tau), 2)
-            # Обновляем задержанную фазу в кольцевом буфере после миелиновой подстройки
-            self.phase_ring[delayed_idx, i] = (
-                0.65 * self.phase_ring[delayed_idx, i] + 0.35 * self.cur_phases[j]
-            )
         return {
             "mean_delay_ms": round(
                 sum(self.edge_delays_ms.values()) / float(max(1, len(self.edge_delays_ms))), 3
@@ -223,7 +249,7 @@ class AxonalDelayPolychronousRouter:
 class CorticalHierarchy:
     """Цепочка зон SENS→ASSOC→PFC с FF/FB и градиентом τ(g), поддерживающая
     D1-масштабирование (3 → 5 → 10 → 20+ зон) через:
-      - 'small_world_hub' (по умолчанию): локальная цепочка + Small-World skip-связи (fan-out k<=3)
+      - 'small_world_hub' (по умолчанию): локальная цепочка + до max_fanout прямых skip-связей
         + Трансталамический Pulvinar Hub-and-Spoke за O(N_zones);
       - 'linear_chain': строго последовательная цепочка O(N_zones);
       - 'all_to_all': полносвязная кортико-кортикальная сеть O(N_zones²)."""
@@ -239,7 +265,9 @@ class CorticalHierarchy:
         self.cfg = cfg
         self.batch = batch
         self.topology = topology
-        self.max_fanout = max(1, int(max_fanout))
+        self.max_fanout = int(max_fanout)
+        if self.max_fanout < 0:
+            raise ValueError("max_fanout must be nonnegative.")
         zs = cfg.zones
         self.encoder = LCASparseEncoder(cfg.input_dim, cfg.encoder, cfg.seed)
         self.cols: List[CorticalColumn] = []
@@ -251,8 +279,8 @@ class CorticalHierarchy:
         self._prev: Dict[str, torch.Tensor] = {}
 
         # --- D1 (archnext.txt): Small-World Skip-Edges + Thalamic Pulvinar Hub-and-Spoke ---
-        # Вместо O(N²) связей каждая зона i имеет не более max_fanout (по умолчанию k=3)
-        # исходящих проекций (i+1 и дальнодействующие степени двойки i+2, i+4) и 1 связь с
+        # Вместо O(N²) связей каждая зона i имеет до max_fanout прямых skip-проекций
+        # (i+1 и дальнодействующие степени двойки i+2, i+4), плюс базовую обратную связь и
         # низкоразмерным Таламическим Хабом (d_hub = 32), что даёт O(k * N_zones) сложность!
         self.d_hub = 32
         g_hub = torch.Generator().manual_seed(cfg.seed + 777)
@@ -305,9 +333,14 @@ class CorticalHierarchy:
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32) -> None:
         self.batch = batch
+        device = self.hub_state.device if device is None else torch.device(device)
         for c in self.cols:
             c.reset_state(batch, device, dtype)
         self._prev = {}
+        self.hub_state = torch.zeros(batch, self.d_hub, device=device, dtype=dtype)
+        self.hub_in_proj = [weight.to(device=device, dtype=dtype) for weight in self.hub_in_proj]
+        self.hub_out_proj = [weight.to(device=device, dtype=dtype) for weight in self.hub_out_proj]
+        self.polychronous_router.reset_state()
 
     # ------------------------------------------------------------------
     def step(self, x: torch.Tensor, gw_broadcast: Optional[torch.Tensor],
@@ -320,10 +353,14 @@ class CorticalHierarchy:
         local_sigmas: Dict[str, float] = {}
         spikes = []
         # D1: Вычисляем вектор состояния Таламического Pulvinar-Хаба за O(N_zones)
+        device, dtype = x.device, x.dtype
+        self.hub_state = self.hub_state.to(device=device, dtype=dtype)
+        self.hub_in_proj = [weight.to(device=device, dtype=dtype) for weight in self.hub_in_proj]
+        self.hub_out_proj = [weight.to(device=device, dtype=dtype) for weight in self.hub_out_proj]
         hub_vec = self.hub_state
         if hub_vec.shape[0] != self.batch:
-            hub_vec = torch.zeros(self.batch, self.d_hub)
-        new_hub_accum = torch.zeros(self.batch, self.d_hub)
+            hub_vec = torch.zeros(self.batch, self.d_hub, device=device, dtype=dtype)
+        new_hub_accum = torch.zeros(self.batch, self.d_hub, device=device, dtype=dtype)
 
         for i, col in enumerate(self.cols):
             z = zs[i]
@@ -333,7 +370,7 @@ class CorticalHierarchy:
                 x_ff = self.encoder.encode(x, learn=learn)
             else:
                 ho_in = ho_drive.get(z.name, torch.zeros(
-                    self.batch, zs[i - 1].n_neurons))
+                    self.batch, zs[i - 1].n_neurons, device=device, dtype=dtype))
                 prev_zone_s = outs[zs[i - 1].name].s
                 x_ff = 0.5 * ho_in + 0.5 * prev_zone_s
                 if self.topology == "small_world_hub" and len(self.cols) > 3:
@@ -349,7 +386,7 @@ class CorticalHierarchy:
             n_fb = zs[i + 1].n_neurons if i < len(self.cols) - 1 else self.cfg.gw.d_gw
             if i < len(self.cols) - 1:
                 nxt = self._prev.get(zs[i + 1].name)
-                x_fb_top = nxt if nxt is not None else torch.zeros(self.batch, n_fb)
+                x_fb_top = nxt if nxt is not None else torch.zeros(self.batch, n_fb, device=device, dtype=dtype)
                 if gw_broadcast is not None:
                     gwb = gw_broadcast.flatten()[:n_fb]
                     gwb = torch.nn.functional.pad(gwb, (0, max(0, n_fb - gwb.numel())))
@@ -358,7 +395,7 @@ class CorticalHierarchy:
                     x_fb = x_fb_top
             else:
                 x_fb = gw_broadcast if gw_broadcast is not None else \
-                    torch.zeros(self.cfg.gw.d_gw)
+                    torch.zeros(self.cfg.gw.d_gw, device=device, dtype=dtype)
             if x_fb.dim() == 1:
                 x_fb = x_fb.unsqueeze(0).expand(self.batch, -1)
             if x_ff.dim() == 1:
@@ -377,10 +414,7 @@ class CorticalHierarchy:
         hub_load = float(self.hub_state.abs().mean().item()) * (
             1.0 + 0.08 * (len(self.routing_edges) / max(1, len(self.cols)))
         )
-        l5_rates = torch.tensor(
-            [float(l5s[z.name].abs().mean().item()) for z in zs],
-            dtype=torch.float32,
-        )
+        l5_rates = torch.stack([l5s[z.name].abs().mean() for z in zs]).detach().to("cpu")
         poly_stat = self.polychronous_router.step_gossip_and_polychrony(l5_rates, dt_ms=dt)
         return HierarchyOut(zones=outs, errors=errs, l5=l5s,
                             spikes_all=torch.cat(spikes, dim=1),

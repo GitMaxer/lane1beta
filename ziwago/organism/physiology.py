@@ -3,7 +3,9 @@
 One NeuroChemistry owner, advanced in milliseconds, never by wave count. Loads
 are supplied by the caller, including during sleep; there is no invented rest
 load. ATP is a fractional pool, not a concentration of lactate. Extracellular
-zonal adenosine and the global sleep-pressure filter are distinct states.
+zonal adenosine and the global sleep-pressure filter are distinct states. The
+calcium trace is normalized by its half-saturation before it contributes to
+metabolic load; it is an activity trace, not a bounded ATP fraction.
 
 Legacy ``update``/``ecb_update`` remain inherited for compatibility, but must not
 be called alongside ``advance``. The v20 stepping entry point is ``advance``.
@@ -83,6 +85,8 @@ class PhysiologyConfig:
     ne_novelty_gain: float = 1.0
     ach_baseline: float = 0.4
     ach_attention_gain: float = 0.8
+    # NREM suppresses wake attention quickly enough to expose the low-ACh SWR window.
+    ach_nrem_tau_ms: float = 100.0
     ht_target: float = 0.3
     cort_baseline: float = 0.1
     cort_stress_gain: float = 1.0
@@ -99,7 +103,7 @@ class PhysiologyConfig:
             "process_s_sleep_tau_ms", "vlpo_tau_ms", "ox_tau_ms", "nrem_min_ms",
             "rem_duration_ms", "integration_step_ms", "calcium_half_saturation",
             "sleep_recovery_multiplier", "sleep_ado_clearance_multiplier",
-            "phasic_limit", "ach_ado_half_saturation",
+            "phasic_limit", "ach_ado_half_saturation", "ach_nrem_tau_ms",
         ):
             if getattr(self, name) <= 0.0:
                 raise ValueError(f"{name} must be positive")
@@ -113,6 +117,23 @@ class PhysiologyConfig:
             raise ValueError("VLPO wake threshold must be below sleep threshold")
         if self.ox_wake_threshold >= self.ox_baseline:
             raise ValueError("orexin must be able to recover at zero drive")
+        # Validate maximum reachable transmitter targets against the ranges
+        # required by their existing consumers. Catch these at construction,
+        # before chemistry advances the action/cortical clocks.
+        if self.da_tonic_target > 2.0:
+            raise ValueError("da_tonic_target must be in the ContextualActionGate range [0, 2]")
+        if not 0.0 < self.ne_baseline <= 2.0:
+            raise ValueError("ne_baseline must be positive and in the receptor range (0, 2]")
+        if self.ne_baseline + self.ne_novelty_gain > 2.0:
+            raise ValueError("maximum NE target must not exceed the chemistry state bound 2")
+        if self.ach_baseline + self.ach_attention_gain > 2.0:
+            raise ValueError("maximum ACh target must not exceed the action/state bound 2")
+        if self.ht_target > 2.0:
+            raise ValueError("ht_target must not exceed the action/state bound 2")
+        if self.cort_baseline + self.cort_stress_gain > 2.0:
+            raise ValueError("maximum cortisol target must not exceed the chemistry state bound 2")
+        if self.ecb_target_max > 1.2:
+            raise ValueError("ecb_target_max must not exceed the chemistry state bound 1.2")
 
 
 @dataclass
@@ -161,6 +182,9 @@ class OrganismPhysiology(NeuroChemistry):
         self.n_zones = int(n_zones)
         self.s = V20ChemState(ox=p.ox_baseline)
         self.phase = "awake"
+        # Keep the phase flag explicit instead of relying on the base chemistry
+        # class to initialize it as a side effect.
+        self.is_awake = True
         self.time_ms = 0.0
         self.tick = 0
         self.phase_elapsed_ms = 0.0
@@ -173,6 +197,40 @@ class OrganismPhysiology(NeuroChemistry):
         self.last_reward: dict | None = None
         self.last_inputs: dict = {}
 
+    def normalize_restored_state(self) -> Dict[str, Dict[str, float]]:
+        """Normalize inherited axes and the signed v20 DA trace visibly."""
+        # Revalidate mutable config objects at the restore boundary too: a
+        # checkpoint must not postpone a cross-consumer error until its next tick.
+        self.physiology_cfg.__post_init__()
+        report = super().normalize_restored_state()
+        # A dataclass default can live on the class and make hasattr() true
+        # even when an older unpickled instance never stored this field.
+        if "da_phasic" not in vars(self.s):
+            self.s.da_phasic = 0.0
+            report["da_phasic"] = {
+                "source": "legacy_state_default",
+                "raw": None,
+                "clamped": 0.0,
+                "low": -float(self.physiology_cfg.phasic_limit),
+                "high": float(self.physiology_cfg.phasic_limit),
+            }
+            return report
+        try:
+            raw = float(self.s.da_phasic)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("restored da_phasic must be a real scalar") from exc
+        limit = float(self.physiology_cfg.phasic_limit)
+        clamped = min(limit, max(-limit, raw)) if math.isfinite(raw) else 0.0
+        if clamped != raw:
+            self.s.da_phasic = clamped
+            report["da_phasic"] = {
+                "raw": raw,
+                "clamped": clamped,
+                "low": -limit,
+                "high": limit,
+            }
+        return report
+
     @property
     def process_s(self) -> float:
         # One authoritative pressure scalar, also visible through legacy s.ado.
@@ -183,15 +241,25 @@ class OrganismPhysiology(NeuroChemistry):
         self.s.ado = value
 
     def reward(self, rpe: float) -> dict:
-        """Apply one signed, bounded DA impulse; do not advance any clock/pool."""
+        """Apply reward-linked DA and negative-outcome 5HT impulses."""
         rpe = _scalar("rpe", rpe, signed=True)
         p = self.physiology_cfg
-        before = self.s.da_phasic
+        da_before = self.s.da_phasic
+        ht_before = self.s.ht
         self.s.da_phasic = max(-p.phasic_limit, min(
-            p.phasic_limit, before + p.phasic_reward_gain * rpe))
+            p.phasic_limit, da_before + p.phasic_reward_gain * rpe))
+        # Preserve the existing negative-RPE to patience response from
+        # NeuroChemistry.update. Its receptor consumer is ContextualActionGate.
+        self.s.ht = min(2.0, max(0.0, ht_before + max(0.0, -rpe) * 0.02))
         self.reward_events += 1
-        self.last_reward = {"rpe": rpe, "delta": self.s.da_phasic - before,
-                            "time_ms": self.time_ms, "tick": self.tick}
+        self.last_reward = {
+            "rpe": rpe,
+            "delta": self.s.da_phasic - da_before,
+            "da_phasic_delta": self.s.da_phasic - da_before,
+            "ht_delta": self.s.ht - ht_before,
+            "time_ms": self.time_ms,
+            "tick": self.tick,
+        }
         return self.bundle()
 
     def request_sleep(self) -> dict:
@@ -256,6 +324,11 @@ class OrganismPhysiology(NeuroChemistry):
         # Multiplication saturates instead of raising on tiny valid pressure scales.
         return 1.0 / (1.0 + ratio * ratio)
 
+    @staticmethod
+    def _calcium_saturation(calcium: float, half_saturation: float) -> float:
+        """Bounded Hill-1 calcium response shared by load and transmitter paths."""
+        return calcium / (calcium + half_saturation) if calcium > 0.0 else 0.0
+
     def _integrate(self, effective_load: torch.Tensor, inputs: dict, dt: float) -> None:
         p, c, s = self.physiology_cfg, self.cfg, self.s
         sleeping = self.phase != "awake"
@@ -277,6 +350,8 @@ class OrganismPhysiology(NeuroChemistry):
         else:
             # Exact convolution of the zonal exponential sources with the
             # global linear pressure filter, rather than an endpoint Euler step.
+            # Process S is intentionally a global mean-pressure signal; local
+            # ATP/ADO state remains zonal and is not replaced by this average.
             k = 1.0 / p.process_s_tau_ms
             decay = math.exp(-k * dt)
             delta = k - ado_rate
@@ -304,17 +379,20 @@ class OrganismPhysiology(NeuroChemistry):
         s.da_phasic *= math.exp(-dt / c.da_tau_phasic)
         s.ne = _relax(s.ne, p.ne_baseline + p.ne_novelty_gain * min(1.0, inputs["novelty"]), c.ne_tau, dt)
         # Suppress the midpoint source, not the already relaxed concentration.
-        ach_source = p.ach_baseline + p.ach_attention_gain * min(1.0, inputs["attention"])
+        nrem = self.phase == "nrem"
+        ach_attention = 0.0 if nrem else min(1.0, inputs["attention"])
+        ach_source = p.ach_baseline + p.ach_attention_gain * ach_attention
         ach_target = ach_source * self._ach_pressure_suppression(pressure_mid)
-        s.ach = _relax(s.ach, ach_target, c.ach_tau, dt)
+        ach_tau = p.ach_nrem_tau_ms if nrem else c.ach_tau
+        s.ach = _relax(s.ach, ach_target, ach_tau, dt)
         s.ht = _relax(s.ht, p.ht_target, c.ht_tau, dt)
         s.cort = _relax(s.cort, p.cort_baseline + p.cort_stress_gain * min(1.0, inputs["stress"]), c.cort_tau_nongenomic, dt)
-        calcium = inputs["ca_mean"]
-        ca_signal = 1.0 / (1.0 + p.calcium_half_saturation / calcium) if calcium > 0.0 else 0.0
+        ca_signal = self._calcium_saturation(inputs["ca_mean"], p.calcium_half_saturation)
         s.ecb = _relax(s.ecb, p.ecb_target_max * ca_signal, c.ecb_tau, dt)
         s.no = _relax(s.no, p.no_target_max * ca_signal, c.no_tau, dt)
 
     def advance(self, zone_load: torch.Tensor, *, ca_mean: float = 0.0,
+                ca_by_zone: torch.Tensor | None = None,
                 novelty: float = 0.0, attention: float = 0.0, stress: float = 0.0,
                 drive: float = 0.0, dt_ms: float = 1.0) -> dict:
         """Advance measured physiology; validate every input before mutation."""
@@ -331,10 +409,27 @@ class OrganismPhysiology(NeuroChemistry):
             ("ca_mean", ca_mean), ("novelty", novelty), ("attention", attention),
             ("stress", stress), ("drive", drive),
         )}
+        if ca_by_zone is None:
+            calcium = torch.full((self.n_zones,), inputs["ca_mean"], dtype=torch.float64)
+            calcium_source = "legacy_global_mean"
+        else:
+            if not isinstance(ca_by_zone, torch.Tensor):
+                raise TypeError("ca_by_zone must be a tensor when provided")
+            if (ca_by_zone.ndim != 1 or ca_by_zone.shape[0] != self.n_zones
+                    or ca_by_zone.layout != torch.strided or ca_by_zone.is_complex()
+                    or ca_by_zone.dtype == torch.bool):
+                raise ValueError(f"ca_by_zone must be a dense real tensor of shape ({self.n_zones},)")
+            calcium = ca_by_zone.detach().to(device="cpu", dtype=torch.float64).clone()
+            calcium_source = "per_zone_measurement"
+            if not bool(torch.isfinite(calcium).all()) or bool((calcium < 0.0).any()):
+                raise ValueError("ca_by_zone must be finite and nonnegative")
         dt = _scalar("dt_ms", dt_ms)
         end_time = self.time_ms + dt
-        effective_load = load + self.physiology_cfg.calcium_load_gain * inputs["ca_mean"]
         p = self.physiology_cfg
+        calcium_load_signal = self._calcium_saturation(
+            inputs["ca_mean"], p.calcium_half_saturation)
+        calcium_load_signal_by_zone = calcium / (calcium + p.calcium_half_saturation)
+        effective_load = load + p.calcium_load_gain * calcium_load_signal_by_zone
         if (not math.isfinite(end_time) or not bool(torch.isfinite(effective_load).all())
                 or not bool(torch.isfinite(effective_load * max(p.atp_burn_per_ms, p.ado_production_per_ms)).all())):
             raise ValueError("inputs overflow the physiology clock or rates")
@@ -342,7 +437,15 @@ class OrganismPhysiology(NeuroChemistry):
             return self.bundle()
 
         self.zone_load = load
-        self.last_inputs = {**inputs, "dt_ms": dt}
+        self.last_inputs = {
+            **inputs,
+            "calcium_load_signal": calcium_load_signal,
+            "calcium_load_signal_by_zone": calcium_load_signal_by_zone.tolist(),
+            "calcium_by_zone": calcium.tolist(),
+            "calcium_source": calcium_source,
+            "effective_load": effective_load.tolist(),
+            "dt_ms": dt,
+        }
         self.tick += 1
         remaining = dt
         while remaining > 0.0:
@@ -351,6 +454,16 @@ class OrganismPhysiology(NeuroChemistry):
                 step = min(step, p.rem_duration_ms - self.phase_elapsed_ms)
             elif self.phase == "nrem" and self.phase_elapsed_ms < p.nrem_min_ms:
                 step = min(step, p.nrem_min_ms - self.phase_elapsed_ms)
+            if step <= 0.0:
+                # A restored/corrupted REM dwell can already be past its phase
+                # boundary. Let the state machine repair it, but fail closed if
+                # it cannot advance instead of integrating a negative interval.
+                old_phase = self.phase
+                self._check_phase()
+                if self.phase == old_phase:
+                    raise RuntimeError(
+                        f"Non-positive physiology substep in {self.phase!r} phase")
+                continue
             self._integrate(effective_load, inputs, step)
             self.time_ms += step
             self.phase_elapsed_ms += step
@@ -381,6 +494,9 @@ class OrganismPhysiology(NeuroChemistry):
         result = {name: float(getattr(self.s, name)) for name in (
             "ach", "ne", "da", "da_phasic", "ht", "ox", "ado", "cort", "ecb", "no", "lactate",
         )}
+        # lactate remains a legacy compatibility alias; the owned quantity is
+        # the fractional zonal ATP pool, not a modeled lactate concentration.
+        result["atp_mean"] = float(self.zone_atp.mean())
         result.update(p_release=float(self.p_release()), f_mod=float(self.f_mod()),
                       awake=bool(self.is_awake), phase=self.phase,
                       time_ms=self.time_ms, tick=self.tick)

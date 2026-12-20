@@ -29,7 +29,7 @@ class ThetaGammaRoleFillerBinder:
         self.dynamic_stdp_role_map: Dict[str, str] = {}
         self.role_dictionary: Dict[str, Dict[str, torch.Tensor]] = {}
 
-    def build_role_dictionary(self, encode_fn: Callable[[str], torch.Tensor | List[int] | Tuple[int, ...]],
+    def build_role_dictionary(self, encode_fn: Callable[[str], torch.Tensor | List[float] | Tuple[float, ...]],
                              d_vec: int = 64) -> Dict[str, Dict[str, torch.Tensor]]:
         """Build the live `role -> {label -> vector}` dictionary from the learned filler map.
 

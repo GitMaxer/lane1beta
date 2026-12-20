@@ -29,6 +29,19 @@ class VolumeTransmission:
     def __init__(self, n: int, no_tau: float = 1000.0,
                  no_d: float = 0.33, radius: int = 16,
                  h2s_tau: float = 60000.0):
+        if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+            raise ValueError("n must be a positive integer")
+        if not isinstance(radius, int) or isinstance(radius, bool) or radius < 0:
+            raise ValueError("radius must be a nonnegative integer")
+        no_tau = float(no_tau)
+        no_d = float(no_d)
+        h2s_tau = float(h2s_tau)
+        if not math.isfinite(no_tau) or no_tau <= 0.0:
+            raise ValueError("no_tau must be finite and positive")
+        if not math.isfinite(no_d) or no_d <= 0.0:
+            raise ValueError("no_d must be finite and positive")
+        if not math.isfinite(h2s_tau) or h2s_tau <= 0.0:
+            raise ValueError("h2s_tau must be finite and positive")
         self.n = n
         self.no = torch.zeros(n)          # NO-поле по позициям
         self.h2s = torch.zeros(n)         # H2S-поле
@@ -42,48 +55,146 @@ class VolumeTransmission:
         self.kernel /= self.kernel.sum()
         # Усталость аттрактора (2-AG ejection)
         self.attract_dur = torch.zeros(n)
+        self.last_eject = torch.zeros(n)
+
+    def _match_batch_state(self, batch: int, *, device, dtype) -> None:
+        """Validate and expand every field atomically; never merge trajectories."""
+        matched = {}
+        for name in ("no", "h2s", "ecb_field", "attract_dur", "last_eject"):
+            raw = getattr(self, name)
+            if not isinstance(raw, torch.Tensor):
+                raise ValueError(f"invalid {name} state: expected a tensor")
+            if not raw.is_floating_point():
+                raise ValueError(f"invalid {name} state: expected floating point")
+            if raw.ndim not in (1, 2) or raw.shape[-1] != self.n:
+                raise ValueError(
+                    f"invalid {name} state shape {tuple(raw.shape)}; expected [N] or [B, N] "
+                    f"with N={self.n}"
+                )
+            value = raw.to(device=device, dtype=dtype)
+            if value.ndim == 1:
+                if batch == 1:
+                    value = value.contiguous()
+                else:
+                    value = value.unsqueeze(0).expand(batch, -1).clone()
+            elif value.ndim == 2 and value.shape[0] == 1 and batch > 1:
+                value = value.expand(batch, -1).clone()
+            elif value.ndim == 2 and value.shape[0] != batch:
+                raise ValueError(
+                    "VolumeTransmission cannot collapse or merge independent trajectories; "
+                    f"state batch={value.shape[0]}, input batch={batch}"
+                )
+            elif value.ndim != 2:
+                raise ValueError(f"invalid {name} state rank {value.ndim}")
+            if not bool(torch.isfinite(value).all()):
+                raise ValueError(f"invalid {name} state: values must be finite")
+            if bool((value < 0.0).any()):
+                raise ValueError(f"invalid {name} state: values must be nonnegative")
+            if name == "ecb_field" and bool((value > 2.0).any()):
+                raise ValueError("invalid ecb_field state: values must be in [0, 2]")
+            if name == "last_eject" and bool((value > 1.0).any()):
+                raise ValueError("invalid last_eject state: values must be in [0, 1]")
+            if batch == 1 and value.ndim == 2:
+                value = value[0]
+            matched[name] = value
+        for name, value in matched.items():
+            setattr(self, name, value)
+
+    @staticmethod
+    def _batched(value: torch.Tensor) -> torch.Tensor:
+        return value.unsqueeze(0) if value.ndim == 1 else value
 
     # ------------------------------------------------------------------
     def step(self, ca: torch.Tensor, spikes: torch.Tensor,
              dt_ms: float = 1.0) -> torch.Tensor:
         """ca [B,N] пост-Ca2+ → источники NO; возвращает поле LTP."""
-        src = ca.mean(0)                  # [N]
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt_ms must be finite and nonnegative")
+        if dt == 0.0:
+            return self.no
+        if not isinstance(ca, torch.Tensor) or not isinstance(spikes, torch.Tensor):
+            raise ValueError("ca and spikes must be tensors")
+        if ca.ndim == 1:
+            ca = ca.unsqueeze(0)
+        if spikes.ndim == 1:
+            spikes = spikes.unsqueeze(0)
+        if (ca.ndim != 2 or spikes.ndim != 2 or ca.shape != spikes.shape
+                or ca.shape[1] != self.n or ca.shape[0] < 1):
+            raise ValueError(f"ca and spikes must have matching [B, {self.n}] shapes")
+        if (not ca.is_floating_point() or not spikes.is_floating_point()
+                or ca.device != spikes.device or ca.dtype != spikes.dtype):
+            raise ValueError("ca and spikes must share a floating dtype and device")
+        if not bool(torch.isfinite(ca).all()) or not bool(torch.isfinite(spikes).all()):
+            raise ValueError("ca and spikes must be finite")
+        if bool((ca < 0.0).any()):
+            raise ValueError("ca must be nonnegative")
+        if bool(((spikes < 0.0) | (spikes > 1.0)).any()):
+            raise ValueError("spikes must be in [0, 1]")
+        self._match_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
+        src = ca                         # [B,N], never average independent organisms
+        spike_rate = spikes
         # Источник NO при Ca2+ > порога; диффузия свёрткой + распад
-        emit = (src > 0.5).float() * src
-        self.no = self.no * (1.0 - dt_ms / self.tau_no)
+        emit = (src > 0.5).to(src.dtype) * src
+        no_decay = math.exp(-dt / self.tau_no)
+        no_drive_integral = self.tau_no * (1.0 - no_decay)
+        no_state = self._batched(self.no)
+        self.no = no_state * no_decay
         if emit.any():
             conv = torch.nn.functional.conv1d(
-                emit.view(1, 1, -1), self.kernel.view(1, 1, -1),
-                padding=self.radius).view(-1)
-            self.no = self.no + conv
+                emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
+                padding=self.radius).squeeze(1)
+            self.no = self.no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
-        self.h2s += (spikes.mean(0) * 0.001
-                     - self.h2s / self.tau_h2s * dt_ms)
+        h2s_decay = math.exp(-dt / self.tau_h2s)
+        self.h2s = (self._batched(self.h2s) * h2s_decay
+                    + spike_rate * 0.001 * self.tau_h2s * (1.0 - h2s_decay))
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
-        self.ecb_field += torch.sigmoid((src - 0.5) * 8.0) * 0.02 \
-            - self.ecb_field * (dt_ms / 10000.0)
+        ecb_tau = 10000.0
+        ecb_decay = math.exp(-dt / ecb_tau)
+        baseline = torch.sigmoid(torch.full_like(src, -4.0))
+        ecb_rate = (torch.sigmoid((src - 0.5) * 8.0) - baseline).clamp_min(0.0) * 0.02
+        self.ecb_field = (self._batched(self.ecb_field) * ecb_decay
+                          + ecb_rate * ecb_tau * (1.0 - ecb_decay))
         self.ecb_field.clamp_(0.0, 2.0)
-        # Усталость аттрактора: долгая активность → выталкивание
-        self.attract_dur = torch.where(spikes.mean(0) > 0.5,
-                                       self.attract_dur + 1.0,
-                                       torch.zeros(self.n))
-        eject = (self.attract_dur > 200.0).float() * self.ecb_field
+        # Fatigue threshold is elapsed active time in milliseconds, not calls.
+        attract_dur = self._batched(self.attract_dur)
+        self.attract_dur = torch.where(spike_rate > 0.5,
+                                       attract_dur + dt,
+                                       torch.zeros_like(attract_dur))
+        eject = (self.attract_dur > 200.0).to(self.ecb_field.dtype) * self.ecb_field
         self.last_eject = eject.clamp(0.0, 1.0)
         if eject.any():
             self.attract_dur *= (1.0 - self.last_eject)
+        if ca.shape[0] == 1:
+            self.no = self.no[0]
+            self.h2s = self.h2s[0]
+            self.ecb_field = self.ecb_field[0]
+            self.attract_dur = self.attract_dur[0]
+            self.last_eject = self.last_eject[0]
         return self.no
 
     def ltp_field(self) -> torch.Tensor:
         """Поле гетеросинаптической LTP: G-нормированное NO."""
-        return (self.no / self.no.max().clamp(min=1e-6)).clamp(0.0, 1.0)
+        if self.no.ndim == 1:
+            return (self.no / self.no.max().clamp(min=1e-6)).clamp(0.0, 1.0)
+        maxima = self.no.amax(dim=-1, keepdim=True).clamp_min(1e-6)
+        return (self.no / maxima).clamp(0.0, 1.0)
 
     def zone_fields(self, offset: int, length: int) -> dict[str, torch.Tensor]:
         """Возвращает срезы полей NO, 2-AG, H2S и выталкивания аттрактора для зоны."""
+        if (not isinstance(offset, int) or isinstance(offset, bool)
+                or not isinstance(length, int) or isinstance(length, bool)
+                or offset < 0 or length < 0 or offset + length > self.n):
+            raise ValueError("zone offset/length must select a range inside the field")
         sl = slice(offset, min(self.n, offset + length))
-        no_norm = self.ltp_field()[sl]
-        ecb = self.ecb_field[sl]
-        h2s = self.h2s[sl]
-        ej = getattr(self, "last_eject", torch.zeros(self.n))[sl]
+        no_norm = self.ltp_field()[..., sl]
+        ecb = self.ecb_field[..., sl]
+        h2s = self.h2s[..., sl]
+        last_eject = getattr(self, "last_eject", None)
+        if last_eject is None:
+            last_eject = torch.zeros(self.n)
+        ej = last_eject[..., sl]
         return {
             "no_ltp": no_norm,
             "ecb": ecb,

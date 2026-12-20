@@ -97,6 +97,8 @@ class DevelopmentalReadinessController:
             t = torch.as_tensor(obs[name], dtype=torch.float32).reshape(-1)
             if t.numel() != self.n_zones:
                 raise ValueError(f"observation {name} must have n_zones entries")
+            if not torch.isfinite(t).all():
+                raise ValueError(f"observation {name} must contain only finite values")
             out[name] = t
         return out
 
@@ -128,7 +130,7 @@ class DevelopmentalReadinessController:
         if room <= 0 or not bool(candidates.any()):
             return
         idx = candidates.nonzero().flatten()
-        order = idx[torch.argsort(self.readiness[idx], descending=True)]
+        order = idx[torch.argsort(self.readiness[idx], descending=True, stable=True)]
         for z in order[:room].tolist():
             self.closed[z] = True
             self.closure_age[z] = self.age[z]
@@ -138,13 +140,15 @@ class DevelopmentalReadinessController:
         return self.eta * (~self.closed).float()
 
     def reopen(self, indices: Sequence[int], reason: str = "distribution_shift") -> int:
-        idx = torch.as_tensor(list(indices), dtype=torch.long)
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("reopen reason must be a nonempty string")
+        idx = torch.unique(torch.as_tensor(list(indices), dtype=torch.long), sorted=True)
         if idx.numel() and (int(idx.min()) < 0 or int(idx.max()) >= self.n_zones):
             raise ValueError("zone index out of range")
         self.closed[idx] = False
         self.consecutive_ready[idx] = 0
         for z in idx.tolist():
-            self.closure_reason[z] = f"reopened:{reason}"
+            self.closure_reason[z] = f"reopened:{reason.strip()}"
         return int(idx.numel())
 
     def telemetry(self) -> Dict[str, object]:
@@ -189,5 +193,9 @@ class DevelopmentalReadinessController:
             if tensor.shape != (loaded.n_zones,):
                 raise ValueError(f"DCC {name} shape mismatch")
             setattr(loaded, name, tensor)
-        loaded.closure_reason = list(state["closure_reason"])
+        reasons = state["closure_reason"]
+        if (not isinstance(reasons, (list, tuple)) or len(reasons) != loaded.n_zones
+                or any(not isinstance(reason, str) for reason in reasons)):
+            raise ValueError("DCC closure_reason length or values mismatch")
+        loaded.closure_reason = list(reasons)
         self.__dict__.update(loaded.__dict__)

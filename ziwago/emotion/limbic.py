@@ -73,7 +73,8 @@ class LimbicSystem:
     def step(self, x_thal: torch.Tensor, s_pfc: torch.Tensor,
              free_energy: float, intrinsic_rpe: float,
              atp_mean: float, ext_reward: float = 0.0,
-             learn: bool = True) -> LimbicOut:
+             learn: bool = True,
+             learning_context: Optional[torch.Tensor] = None) -> LimbicOut:
         """Один шаг лимбической оценки и эмоционального кондиционирования."""
         xt = x_thal.detach().float().mean(0) if x_thal.dim() == 2 else x_thal.detach().float()
         sp = s_pfc.detach().float().mean(0) if s_pfc.dim() == 2 else s_pfc.detach().float()
@@ -107,6 +108,19 @@ class LimbicSystem:
         # --- 2. Амигдала (BLA): быстрый таламический + кортикальный пути ---
         xt_norm = xt / xt.norm().clamp(min=1e-6)
         sp_norm = sp / sp.norm().clamp(min=1e-6)
+        # Activity is evaluated on the current relay. In the integrated
+        # organism the reward/error is one cortical tick old, so its plastic
+        # association can explicitly use the matching prior sensory frame.
+        # Standalone callers retain the historical current-frame behavior.
+        learning_xt = xt
+        if learning_context is not None:
+            learning_xt = (learning_context.detach().float().mean(0)
+                           if learning_context.dim() == 2
+                           else learning_context.detach().float())
+            if learning_xt.numel() != self.input_dim:
+                learning_xt = torch.nn.functional.pad(
+                    learning_xt, (0, max(0, self.input_dim - learning_xt.numel())))[:self.input_dim]
+        learning_xt_norm = learning_xt / learning_xt.norm().clamp(min=1e-6)
         us_pos = max(0.0, float(ext_reward)) + max(0.0, float(intrinsic_rpe)) * 0.8
         us_neg = max(0.0, -float(ext_reward)) + d_safety * 0.7 + d_energy * 0.6
 
@@ -140,13 +154,13 @@ class LimbicSystem:
             eta_emo = 0.14 * (1.0 + arousal)
             if us_pos > 0.05:
                 r_p = self.r_pos.clamp(min=0.35)
-                self.w_low_pos = (self.w_low_pos + eta_emo * us_pos * torch.outer(r_p, xt_norm)).clamp(-1.5, 1.5)
+                self.w_low_pos = (self.w_low_pos + eta_emo * us_pos * torch.outer(r_p, learning_xt_norm)).clamp(-1.5, 1.5)
                 self.w_high_pos = (self.w_high_pos + eta_emo * us_pos * torch.outer(r_p, sp_norm)).clamp(-1.5, 1.5)
-                self.w_low_neg = (self.w_low_neg - 0.50 * eta_emo * us_pos * torch.outer(r_p, xt_norm)).clamp(-1.5, 1.5)
+                self.w_low_neg = (self.w_low_neg - 0.50 * eta_emo * us_pos * torch.outer(r_p, learning_xt_norm)).clamp(-1.5, 1.5)
             if us_neg > 0.05:
                 r_n = self.r_neg.clamp(min=0.35)
-                self.w_low_neg = (self.w_low_neg + eta_emo * us_neg * torch.outer(r_n, xt_norm)).clamp(-1.5, 1.5)
-                self.w_low_pos = (self.w_low_pos - 0.60 * eta_emo * us_neg * torch.outer(r_n, xt_norm)).clamp(-1.5, 1.5)
+                self.w_low_neg = (self.w_low_neg + eta_emo * us_neg * torch.outer(r_n, learning_xt_norm)).clamp(-1.5, 1.5)
+                self.w_low_pos = (self.w_low_pos - 0.60 * eta_emo * us_neg * torch.outer(r_n, learning_xt_norm)).clamp(-1.5, 1.5)
 
         flash_ltp_gain = 1.0 + 1.5 * arousal
         out = LimbicOut(

@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import re
+from collections import deque
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import torch
@@ -42,8 +43,14 @@ class SyntacticValenceWaveGenerator:
         self.top_k_wta = int(top_k_wta)
 
         # Проекторы дендритных ветвей и рекуррентный оператор фазового вращения валентности (БЕЗ pos_phase_vecs и БЕЗ pos_idx!)
-        self.w_basal_valence = F.normalize(torch.randn(d_vec * 4, d_dend, generator=g), p=2, dim=0) * 2.5
-        self.w_apical_goal = F.normalize(torch.randn(d_vec, d_dend, generator=g), p=2, dim=0) * 3.0
+        # Initialize only the dimensions consumed by the decoder. The previous
+        # d_vec*4 basal matrix was normalized before slicing, leaving the active
+        # quarter at half the intended column norm. The apical matrix is a real
+        # goal projection (q_goal @ W), rather than a fixed random bias row.
+        self.w_basal_valence = F.normalize(
+            torch.randn(d_vec, d_dend, generator=g), p=2, dim=0) * 2.5
+        self.w_apical_goal = F.normalize(
+            torch.randn(d_vec, d_dend, generator=g), p=2, dim=0) * 3.0
         self.w_valence_rot = F.normalize(torch.randn(d_vec, d_vec, generator=g), p=2, dim=0)
 
         self.tok_to_col: Dict[int, int] = {}
@@ -55,12 +62,22 @@ class SyntacticValenceWaveGenerator:
         if tid in self.tok_to_col:
             return self.tok_to_col[tid]
         col = len(self.col_to_tok)
-        if col >= self.w_valence_dend_out.shape[1]:
-            extra = torch.zeros(self.d_dend, 2048, dtype=torch.float32)
-            self.w_valence_dend_out = torch.cat([self.w_valence_dend_out, extra], dim=1)
+        self._reserve_token_columns(col + 1)
         self.tok_to_col[tid] = col
         self.col_to_tok.append(tid)
         return col
+
+    def _reserve_token_columns(self, required: int) -> None:
+        current = self.w_valence_dend_out.shape[1]
+        if required <= current:
+            return
+        # Modest slack reduces repeated full-matrix copies without doubling a
+        # very wide 8192-row matrix and wasting hundreds of megabytes.
+        growth = max(2048, current // 4)
+        new_capacity = max(required, current + growth)
+        new_capacity = ((new_capacity + 2047) // 2048) * 2048
+        extra = torch.zeros(self.d_dend, new_capacity - current, dtype=torch.float32)
+        self.w_valence_dend_out = torch.cat([self.w_valence_dend_out, extra], dim=1)
 
     @staticmethod
     def initial_valence_state(q_goal_vec: torch.Tensor) -> torch.Tensor:
@@ -99,7 +116,12 @@ class SyntacticValenceWaveGenerator:
         z_ctx = F.normalize(z_ctx, p=2, dim=0)
 
         w_proj = self.w_basal_valence[: self.d_vec, :]
-        b_proj = self.w_apical_goal[0, :] * 0.1
+        if self.w_apical_goal.shape[0] == 1 and self.d_vec > 1:
+            # Compatibility with compact snapshots written by an intermediate
+            # build that stored the former constant bias row.
+            b_proj = self.w_apical_goal[0, :] * 0.1
+        else:
+            b_proj = (q_goal_vec @ self.w_apical_goal[: self.d_vec, :]) * 0.1
         u_branch = z_ctx @ w_proj + b_proj
 
         top_vals, top_idx = torch.topk(u_branch, k=self.top_k_wta, dim=-1)
@@ -120,6 +142,10 @@ class SyntacticValenceWaveGenerator:
         if not batch_trajectories:
             return
         with torch.no_grad():
+            incoming_tokens = {int(tid) for _, token_ids, _ in batch_trajectories
+                               if len(token_ids) >= 2 for tid in token_ids}
+            missing_count = sum(tid not in self.tok_to_col for tid in incoming_tokens)
+            self._reserve_token_columns(len(self.col_to_tok) + missing_count)
             d_all: List[torch.Tensor] = []
             t_all: List[int] = []
             f_all: List[float] = []
@@ -233,9 +259,18 @@ class SyntacticValenceWaveGenerator:
     def load_state_dict(self, state: Dict[str, object]) -> None:
         self.col_to_tok = [int(t) for t in state["col_to_tok"]]  # type: ignore[index]
         self.tok_to_col = {int(k): int(v) for k, v in state["tok_to_col"].items()}  # type: ignore[index]
-        self.w_basal_valence = state["w_basal_valence"].float().clone()  # type: ignore[index]
-        self.w_apical_goal = state["w_apical_goal"].float().clone()  # type: ignore[index]
-        self.w_valence_rot = state["w_valence_rot"].float().clone()  # type: ignore[index]
+        w_basal = state["w_basal_valence"].float()  # type: ignore[index]
+        w_apical = state["w_apical_goal"].float()  # type: ignore[index]
+        w_rot = state["w_valence_rot"].float()  # type: ignore[index]
+        if (w_basal.ndim != 2 or w_basal.shape[0] < self.d_vec or w_basal.shape[1] != self.d_dend
+                or w_apical.ndim != 2
+                or (w_apical.shape[0] != 1 and w_apical.shape[0] < self.d_vec)
+                or w_apical.shape[1] != self.d_dend
+                or w_rot.shape != (self.d_vec, self.d_vec)):
+            raise ValueError("Valence generator projection shape mismatch")
+        self.w_basal_valence = w_basal[:self.d_vec].clone()
+        self.w_apical_goal = w_apical[:1].clone() if w_apical.shape[0] == 1 else w_apical[:self.d_vec].clone()
+        self.w_valence_rot = w_rot.clone()
         w_out = state["w_valence_dend_out"].float()  # type: ignore[index]
         n_act = len(self.col_to_tok)
         cap = max(2048, ((n_act + 2047) // 2048) * 2048)
@@ -293,9 +328,7 @@ class CorticalRelationalWorldGraph:
     _REL_ALIASES.update({"binds to": "bind to", "bind to": "bind to", "suppresses": "suppress",
                          "is sufficient for": "is sufficient for",
                          "is necessary for": "is necessary for",
-                         "is sufficient to inhibit": "inhibit",
-                         "is sufficient to suppress": "suppress",
-                         "is sufficient to prevent": "prevent"})
+                         **{f"is sufficient to {verb}": verb for verb in _BASE_VERBS}})
     RELATIONAL_VERBS = tuple(_REL_ALIASES)
     _STOP = set("the a an to of in on is are was were and or but for with that this it do does did can could would should will may might must you your i he she we they what how why where when who which be been have has had not no by if as at into from such then also".split())
     _INHIBITORY = {"inhibit", "suppress", "prevent"}
@@ -318,9 +351,9 @@ class CorticalRelationalWorldGraph:
         # Retained for explicit training/checkpoint compatibility, not used as proof.
         self.edge_valence_generator = SyntacticValenceWaveGenerator(
             d_vec=64, d_dend=8192, top_k_wta=32, seed=1809)
-        self.bridge_rel_clause_tids = self.encode_fn(", which")
-        self.bridge_inf_purpose_tids = self.encode_fn(" to")
-        self.bridge_thereby_tids = self.encode_fn(", thereby")
+        # Earlier surface-bridge prototypes stored three encoded connective
+        # fragments here. Current rendering is edge-local and never consumes
+        # them, so avoid encoding and retaining dead tokenizer state.
 
     @staticmethod
     def _normalize_entity(ent: str) -> str:
@@ -346,6 +379,14 @@ class CorticalRelationalWorldGraph:
         negative = negative or rel.startswith("is not ")
         rel = re.sub(r"^is not ", "is ", rel)
         return cls._REL_ALIASES.get(rel, rel), negative
+
+    @staticmethod
+    def _conflict_relation_key(relation: str, causal_kind: str) -> str:
+        """Canonical identity for conflict detection and grounding agreement."""
+        normalized = " ".join(str(relation).casefold().split())
+        if causal_kind == "sufficient" and normalized in {"cause", "is sufficient for"}:
+            return "sufficient_causal_link"
+        return normalized
 
     @classmethod
     def _normalize_conditions(cls, conditions: Sequence[str]) -> Tuple[str, ...]:
@@ -487,7 +528,11 @@ class CorticalRelationalWorldGraph:
         edge.rel_target_tids = list(edge.full_clause_tids)
         edge.inf_rel_target_tids = list(edge.full_clause_tids)
         for ex in self.edges:
-            if (ex.subject, ex.relation, ex.target, ex.causal_kind) == (s, r, t, causal_kind) and ex.polarity != polarity:
+            same_logical_claim = (
+                ex.subject == s and ex.target == t and ex.causal_kind == causal_kind
+                and self._conflict_relation_key(ex.relation, ex.causal_kind)
+                == self._conflict_relation_key(r, causal_kind))
+            if same_logical_claim and ex.polarity != polarity:
                 if not any("not " + c in ex.conditions or (c.startswith("not ") and c[4:] in ex.conditions) for c in conds):
                     edge.conflict_ids = tuple(sorted(set(edge.conflict_ids) | {ex.edge_id}))
                     ex.conflict_ids = tuple(sorted(set(ex.conflict_ids) | {eid}))
@@ -503,7 +548,10 @@ class CorticalRelationalWorldGraph:
         if edge.causal_kind == "necessary":
             relation = "is necessary for"
         elif edge.causal_kind == "sufficient":
-            relation = "is sufficient to " + relation if relation in CorticalRelationalWorldGraph._INHIBITORY else "is sufficient for"
+            if relation in CorticalRelationalWorldGraph._BASE_VERBS:
+                relation = "is sufficient to " + relation
+            elif relation != "is sufficient for":
+                relation = "is sufficient for"
         if edge.polarity < 0:
             relation = relation.replace("is ", "is not ", 1) if relation.startswith("is ") else "does not " + relation
         suffix = " if " + " and ".join(edge.conditions) if edge.conditions else ""
@@ -531,9 +579,9 @@ class CorticalRelationalWorldGraph:
     def _path(self, start: str, goal: Optional[str], max_hops: int,
               conditions: Sequence[str], kind: str) -> List[CausalTripletEdge]:
         eligible = self._eligible_edges(conditions)
-        queue: List[Tuple[str, List[CausalTripletEdge], set[str]]] = [(start, [], {start})]
+        queue = deque([(start, [], {start})])
         while queue:
-            node, path, visited = queue.pop(0)
+            node, path, visited = queue.popleft()
             if path and (goal is None or node == goal):
                 return path
             if len(path) >= max_hops:
@@ -574,10 +622,12 @@ class CorticalRelationalWorldGraph:
     def ground_response(self, query: str, response: str) -> Dict[str, object]:
         """Entail every controlled material clause, independently of domain overlap.
 
-        Closure is the smaller of entailed-clause fraction and exact query-entity
-        coverage. It is a diagnostic, not a scientific validation metric. Unparsed
-        clauses fail closed. Conditions on evidence must appear in the claim;
-        merely mentioning a context in the question never licenses dropping it.
+        ``grounded`` means every parsed material claim has graph evidence; it does
+        not mean the answer covers every entity in the query. Closure is the
+        smaller of entailed-clause fraction and exact query-entity coverage. It is
+        a diagnostic, not a scientific validation metric. Unparsed clauses fail
+        closed. Conditions on evidence must appear in the claim; merely mentioning
+        a context in the question never licenses dropping it.
         """
         clauses: List[str] = []
         for sentence in re.split(r"[.;!]", response):
@@ -586,7 +636,8 @@ class CorticalRelationalWorldGraph:
             if self._parse_clause(sentence) is not None:
                 clauses.append(sentence.strip())
             else:
-                clauses.extend(c.strip() for c in re.split(r"\s+(?:and|but)\s+", sentence, flags=re.I) if c.strip())
+                clauses.extend(c.strip(" ,;") for c in re.split(r"\s+(?:and|but)\s+", sentence, flags=re.I)
+                               if c.strip(" ,;"))
         reasons: List[str] = []
         proofs: List[Dict[str, object]] = []
         proof_ids: set[str] = set()
@@ -601,8 +652,13 @@ class CorticalRelationalWorldGraph:
                           and set(e.conditions) <= set(claim["conditions"])]
                 active_ids = {e.edge_id for e in active}
                 for edge in active:
-                    if (edge.subject, edge.relation, edge.target, edge.causal_kind) == (
-                            claim["subject"], claim["relation"], claim["target"], claim["causal_kind"]):
+                    same_logical_claim = (
+                        edge.subject == claim["subject"] and edge.target == claim["target"]
+                        and edge.causal_kind == claim["causal_kind"]
+                        and self._conflict_relation_key(edge.relation, edge.causal_kind)
+                        == self._conflict_relation_key(
+                            str(claim["relation"]), str(claim["causal_kind"])))
+                    if same_logical_claim:
                         disputed.update(set(edge.conflict_ids) & active_ids)
                         if set(edge.conflict_ids) & active_ids:
                             disputed.add(edge.edge_id)
@@ -725,7 +781,7 @@ class CorticalRelationalWorldGraph:
             values, proofs = new_values, new_proofs
         if not converged:
             # Cyclic inconsistent constraints are not allowed to produce a timed winner.
-            values = {n: base.get(n) if n in do else None for n in nodes}
+            values = {n: base.get(n) for n in nodes}
             proofs = {n: set() for n in nodes}
         used_ids = set().union(*proofs.values()) if proofs else set()
         reasons = ["Open-world propagation: missing sufficient causes do not imply missing effects."]
@@ -843,6 +899,10 @@ class EmergentOntologicalRoleDiscovery:
         (слова, которые переходят из вопроса в ответ через Дугообразный Пучок!)."""
         self.observe_sentence_stdp(stim_text, register_as_canonical=True, lr=lr)
         self.observe_sentence_stdp(resp_text, register_as_canonical=True, lr=lr)
+        self._record_schema_pair(stim_text, resp_text)
+
+    def _record_schema_pair(self, stim_text: str, resp_text: str) -> None:
+        """Add a schema record without changing its already-observed word fields."""
         p_strip = " .,!?;:'()[]{}" + chr(34)
         stim_w = {
             w.strip(p_strip).lower()
@@ -875,8 +935,18 @@ class EmergentOntologicalRoleDiscovery:
         подстановка была бы круговой (модель «знает» только то, что сказали
         сейчас, и ничего не переносит).
         """
-        self.register_schema_pair(stim_text, resp_text, lr=lr)
-        return self.discover_emergent_role_bindings(stim_text)
+        # Observe the current pair's lexical contexts first, but do not expose
+        # it as an active schema until residual fillers have been compared with
+        # the schemas that were already known. Otherwise a repeated novel
+        # filler can make its own new schema active and erase itself from the
+        # residual set before discovery gets a chance to bind it. Observation
+        # happens exactly once, with the same canonical-anchor semantics as
+        # register_schema_pair(); only schema-record insertion is delayed.
+        self.observe_sentence_stdp(stim_text, register_as_canonical=True, lr=lr)
+        self.observe_sentence_stdp(resp_text, register_as_canonical=True, lr=lr)
+        discovered = self.discover_emergent_role_bindings(stim_text)
+        self._record_schema_pair(stim_text, resp_text)
+        return discovered
 
     def observe_sentence_stdp(self, sentence: str, register_as_canonical: bool = False, lr: float = 1.0) -> None:
         """Наблюдает предложение и обновляет направленные (асимметричные по времени $\\Delta t \\in \\{-2,-1,+1,+2\\}$)
@@ -985,7 +1055,8 @@ class EmergentOntologicalRoleDiscovery:
         r"""Эндогенный кортикальный цикл размышления (`Zone 2 Proportional Gate — THINK: 'I know X as Y'`):
         Разделяет состояния «не знаю (`Zone 3`)» и «знаю концепт $X$ в самоорганизовавшейся STDP-коре, но не нашла
         готовой заученной формулировки для короткого/нестандартного вопроса (`Zone 2`)».
-        Сопоставляет $X$ ТОЛЬКО со сквозными ролевыми узлами схем $Y \in \mathcal{V}_{\mathrm{shared}}$ (исключая прилагательные вроде `runny`),
+        Сопоставляет $X$ со сквозными содержательными слотами схем $Y \in \mathcal{V}_{\mathrm{shared}}$;
+        POS-разметки нет, поэтому морфологический класс слота явно не гарантируется,
         требуя либо явного концептуального запроса (`what do you know about X` / `tell me about X`), либо доменного контекста."""
         p_strip = " .,!?;:'()[]{}" + chr(34)
         generic_query_verbs = {
@@ -1012,8 +1083,6 @@ class EmergentOntologicalRoleDiscovery:
             )
         )
         # Разрешённые сквозные ролевые центры схем (исключая прилагательные/наречия вроде 'runny', 'fresh', 'overly')
-        valid_role_heads = {"mayonnaise", "essay", "running", "yolk", "fox"}
-
         best_match: Optional[Dict[str, object]] = None
         best_overall_sim = -1.0
         utt_word_set = set(utt_words)
@@ -1030,7 +1099,10 @@ class EmergentOntologicalRoleDiscovery:
                 # Если это не прямой вопрос 'What do you know about X?', требуем хотя бы 1 слово пересечения со схемой v_all
                 if not is_explicit_concept_probe and not bool(utt_word_set & v_all):
                     continue
-                for w_y in (v_shared & valid_role_heads):
+                # Candidate role heads come from learned shared schema slots.
+                # A fixed lexical allow-list made newly learned concepts
+                # invisible to this supposedly emergent resolver.
+                for w_y in v_shared:
                     if w_y == w_x:
                         continue
                     v_y = self.word_context_sdr.get(w_y)
@@ -1221,18 +1293,25 @@ class BidirectionalMeaningClosureVerifier:
         s_x = compute_sdr_fn(q_ids, False)
         s_y = compute_sdr_fn(r_ids, False)
 
-        # Обратная генеративная реконструкция подразумеваемого вопроса X_hat из ответа Y_hat через двунаправленный CA3_SDR:
-        if ca3_sdr.shape[0] > 0:
+        # Reconstruct only from retrieved episodes. Adding s_y here lets the
+        # answer certify its own overlap with the question, even with no CA3
+        # memory, which is not an inverse reconstruction.
+        if ca3_sdr.ndim != 2 or ca3_sdr.shape[1] != s_x.numel():
+            raise ValueError("ca3_sdr must have shape [episodes, question_sdr_dim].")
+
+        def reconstruct_question(answer_sdr: torch.Tensor) -> torch.Tensor:
+            if ca3_sdr.shape[0] == 0:
+                return torch.zeros_like(s_x)
             with torch.no_grad():
                 row_norm = torch.sqrt(ca3_sdr.sum(dim=1).clamp(min=1.0))
-                y_norm = F.normalize(s_y + 1e-8, p=2, dim=0)
+                y_norm = F.normalize(answer_sdr + 1e-8, p=2, dim=0)
                 pole_affinities = (ca3_sdr @ y_norm) / row_norm * 4.0
                 top_k = min(2, int(pole_affinities.shape[0]))
                 top_v, top_i = torch.topk(pole_affinities, k=top_k)
                 weights = torch.softmax(top_v * 6.0, dim=0)
-                reconstructed_x_sdr = torch.clamp((weights.unsqueeze(1) * ca3_sdr[top_i]).sum(dim=0) + s_y, max=1.0)
-        else:
-            reconstructed_x_sdr = s_y
+                return torch.clamp((weights.unsqueeze(1) * ca3_sdr[top_i]).sum(dim=0), max=1.0)
+
+        reconstructed_x_sdr = reconstruct_question(s_y)
 
         active_x_bits = (s_x > 0).float()
         covered_bits = active_x_bits * (reconstructed_x_sdr > 0.15).float()
@@ -1271,7 +1350,7 @@ class BidirectionalMeaningClosureVerifier:
                             # Пересчитываем смысловое покрытие после достройки (с учётом двунаправленного SDR второго полюса!)
                             r2_ids = encode_fn(repaired_response)
                             s_y2 = compute_sdr_fn(r2_ids, False)
-                            rec2 = torch.clamp(reconstructed_x_sdr + s_y2 + ca3_sdr[int(best_m_idx.item())], max=1.0)
+                            rec2 = reconstruct_question(s_y2)
                             closure_score = float((active_x_bits * (rec2 > 0.15).float()).sum().item()) / float(
                                 max(1.0, active_x_bits.sum().item())
                             )
@@ -1300,26 +1379,53 @@ class BA10CounterfactualInterventionSimulator:
         "without", "lack", "lacks", "lacking", "fail", "fails", "failed",
         "blocked", "block", "inhibited", "inhibit", "absent", "missing",
         "deprived", "prevent", "prevents", "stopped", "stop", "unable",
+        "not", "never", "no",
     }
 
     def is_counterfactual_query(self, utterance: str) -> bool:
-        words = set(re.findall(r"[a-z-]+", utterance.lower()))
-        return bool(words & self.INTERVENTION_MARKERS) and (
-            "?" in utterance or bool(re.search(r"\b(?:if|without|what happens|what would happen)\b", utterance.lower())))
+        low = utterance.lower()
+        words = set(re.findall(r"[a-z-]+", low))
+        has_intervention = bool(words & self.INTERVENTION_MARKERS)
+        if not has_intervention:
+            return False
+        # A generic ``without`` phrase is common in factual questions (e.g.
+        # "Why can camels survive without water?"). Route only explicit
+        # intervention/scenario questions to the graph renderer.
+        explicit_scenario = bool(re.search(
+            r"\bwhat\s+if\b"
+            r"|\bif\b"
+            r"|\bwhat\s+(?:happens?|would\s+happen|could\s+happen|might\s+happen)\b"
+            r"[^?]{0,80}\bwithout\b"
+            r"|\bhow\s+(?:would|could|might)\b[^?]{0,80}\bwithout\b",
+            low,
+        ))
+        return explicit_scenario
 
     def _parse_intervention(self, utterance: str, graph: CorticalRelationalWorldGraph,
                             conditions: Sequence[str] = ()) -> Dict[str, bool]:
+        return self._parse_intervention_details(utterance, graph, conditions)[0]
+
+    def _parse_intervention_details(
+        self, utterance: str, graph: CorticalRelationalWorldGraph,
+        conditions: Sequence[str] = (),
+    ) -> Tuple[Dict[str, bool], Tuple[str, ...], str]:
+        scenario_conditions = graph._normalize_conditions(conditions)
         low = " ".join(utterance.lower().strip().rstrip("?.").split())
-        # Failure of A to produce B is do(B=false), not absence of A itself.
+        # A failed relation is not equivalent to global absence of its target:
+        # alternate causes may still produce the target. The current Boolean
+        # node model cannot intervene on a particular edge, so fail closed.
         failure = re.search(r"\bif (.+?) (?:fail|fails|failed) to (.+)$", low)
         if failure:
             clause = graph._parse_clause(failure.group(1) + " " + failure.group(2))
             if clause and clause["polarity"] == 1 and clause["relation"] in {"release", "produce", "generate"}:
-                eligible = graph._eligible_edges(graph._normalize_conditions(conditions) + tuple(clause["conditions"]))
-                if any((e.subject, e.relation, e.target) == (clause["subject"], clause["relation"], clause["target"])
+                scenario_conditions = graph._normalize_conditions(
+                    scenario_conditions + tuple(clause["conditions"]))
+                eligible = graph._eligible_edges(scenario_conditions)
+                if any((e.subject, e.relation, e.target) == (
+                        clause["subject"], clause["relation"], clause["target"])
                        and e.polarity == 1 for e in eligible):
-                    return {str(clause["target"]): False}
-            return {}
+                    return {}, scenario_conditions, "unsupported_relation_intervention"
+            return {}, scenario_conditions, "ambiguous_or_unparsed_intervention"
         patterns = (
             r"\bwithout (.+)$", r"\bif .+? (?:lack|lacks|lacking) (.+)$",
             r"\bif (.+?) (?:is|are) (?:absent|missing|blocked|inhibited)$",
@@ -1329,8 +1435,8 @@ class BA10CounterfactualInterventionSimulator:
             if match:
                 node = graph._normalize_entity(match.group(1))
                 if graph._valid_entity(node) and graph._mentions(node) == [node]:
-                    return {node: False}
-        return {}
+                    return {node: False}, scenario_conditions, "parsed_node_absence"
+        return {}, scenario_conditions, "ambiguous_or_unparsed_intervention"
 
     def simulate_counterfactual_intervention(self, utterance: str,
             world_graph: CorticalRelationalWorldGraph,
@@ -1343,8 +1449,14 @@ class BA10CounterfactualInterventionSimulator:
         """Render model consequences and unknowns without calling any generator."""
         if interventions is None and not self.is_counterfactual_query(utterance):
             return None
-        do = interventions if interventions is not None else self._parse_intervention(utterance, world_graph, conditions)
-        result = world_graph.intervene(do, observed=observed, conditions=conditions)
+        if interventions is None:
+            do, scenario_conditions, intervention_parse_status = self._parse_intervention_details(
+                utterance, world_graph, conditions)
+        else:
+            do = interventions
+            scenario_conditions = world_graph._normalize_conditions(conditions)
+            intervention_parse_status = "explicit_intervention_api"
+        result = world_graph.intervene(do, observed=observed, conditions=scenario_conditions)
         targets = [n for n in world_graph._mentions(utterance) if n not in result["interventions"]]
         if not targets:
             targets = [n for n in result["values"] if n not in result["interventions"]]
@@ -1369,6 +1481,7 @@ class BA10CounterfactualInterventionSimulator:
                     uncertain=uncertain, source="declared_causal_model",
                     sources=sorted({e.source for e in world_graph.edges if e.edge_id in proof_ids}),
                     proof_edge_ids=proof_ids, intervention_result=result,
+                    intervention_parse_status=intervention_parse_status,
                     rendering_mode="constrained_model_surface",
                     think_trace="Three-valued declared-rule propagation; no causal inversion or neural proof.")
 
@@ -1378,7 +1491,9 @@ class BA10CounterfactualInterventionSimulator:
 # ============================================================================
 class MDThalamusSynapticSpeechActRouter:
     r"""Нейро-Синаптический Маршрутизатор Речевых Актов Дорсомедиального Таламуса (`MD-Thalamus Speech-Act Router`):
-      - Заменяет символьные списки подстрок обучаемой синаптической матрицей:
+      - Заменяет символьные списки подстрок SDR-матрицей, которую конструктор
+        однократно импринтит на 11 фиксированных прототипах (онлайн-обучения
+        этой матрицы сейчас нет):
         $$\vec{a}_{\mathrm{D1}} = \vec{s}_{\mathrm{SDR}}(U)\, W_{\mathrm{MD\_Thal}} + \vec{c}_{\mathrm{spike}}(U)\, W_{\mathrm{contour}}$$
         где $W_{\mathrm{MD\_Thal}} \in \mathbb{R}^{2048 \times 7}$, а $W_{\mathrm{contour}} \in \mathbb{R}^{16 \times 7}$ —
         матрица спайкового контура фразы (частота вопросительных спайков, длина в гамма-циклах, дейктические
@@ -1391,6 +1506,10 @@ class MDThalamusSynapticSpeechActRouter:
         4: `ACT_COUNTERFACTUAL_INTERVENTION`
         5: `ACT_MULTI_HOP_OR_PARAGRAPH`
         6: `ACT_CORTICAL_THINK_ANALOGY`"""
+
+    # В текущем runtime v19 оценки маршрутизатора добавляются в telemetry;
+    # выбор действия выполняет отдельный селектор. Runtime с `life` этот путь
+    # пропускает. Не трактовать наличие матриц как доказательство влияния на action.
 
     ACT_DIRECT_RECALL = "ACT_DIRECT_RECALL"
     ACT_IDENTITY_PROFILE = "ACT_IDENTITY_PROFILE"
@@ -1520,8 +1639,18 @@ class MDThalamusSynapticSpeechActRouter:
         }
 
     def load_state_dict(self, state: Dict[str, object]) -> None:
-        if isinstance(state.get("w_md_thal"), torch.Tensor):
-            self.w_md_thal = state["w_md_thal"].float().clone()
-        if isinstance(state.get("w_contour"), torch.Tensor):
-            self.w_contour = state["w_contour"].float().clone()
+        # Validate the complete payload before assigning either matrix so a
+        # malformed partial restore cannot leave the router half-updated.
+        restored: Dict[str, torch.Tensor] = {}
+        for name, target in (("w_md_thal", self.w_md_thal), ("w_contour", self.w_contour)):
+            if name not in state:
+                continue
+            value = state[name]
+            if not isinstance(value, torch.Tensor) or value.shape != target.shape:
+                raise ValueError(f"{name} must be a tensor with shape {tuple(target.shape)}.")
+            restored[name] = value.to(device=target.device, dtype=target.dtype).clone()
+        if "w_md_thal" in restored:
+            self.w_md_thal = restored["w_md_thal"]
+        if "w_contour" in restored:
+            self.w_contour = restored["w_contour"]
 

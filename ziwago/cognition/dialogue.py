@@ -5,6 +5,7 @@ cognition (ARCHITECTURE_MAPPING §7, этап 4c). Поведение сохра
 """
 from __future__ import annotations
 
+import re
 from typing import Dict, List, Optional, Tuple
 
 import torch
@@ -49,6 +50,10 @@ class ConversationalDialogueState:
         self.active_domain: str = "general_dialogue"
         self.recent_pole_vectors: List[torch.Tensor] = []
         self.episodic_turns: List[Dict[str, object]] = []
+        # Conversation observations are an interaction log. They are kept
+        # separate from episodic conclusions and are never training evidence.
+        self.observed_turn_count: int = 0
+        self.observed_turns: List[Dict[str, object]] = []
 
     def classify_utterance_domains(self, utterance: str) -> List[str]:
         low = utterance.lower()
@@ -72,18 +77,34 @@ class ConversationalDialogueState:
             "what am i designing",
             "what i am designing",
             "what project am i",
-            "what is his name",
-            "what his name is",
-            "what is her name",
-            "what her name is",
         )
-        if any(p in low for p in identity_patterns):
-            return True
-        if self.user_name and self.user_name.lower() in low and (
-            "his name" in low or "her name" in low or "my name" in low
-        ):
-            return True
-        return False
+        return any(p in low for p in identity_patterns)
+
+    @staticmethod
+    def extract_user_name_declaration(utterance: str) -> Optional[str]:
+        """Return an explicitly self-attributed name, never a quoted/third-person mention."""
+        match = re.match(
+            r"^\s*(?:(?:hi|hello|hey)[,!]?\s+)?(?:my\s+name\s+is|call\s+me)\s+([^.!?;,:\n]+)",
+            str(utterance), flags=re.IGNORECASE)
+        if not match:
+            return None
+        stop = {"and", "but", "i", "we", "you", "he", "she", "they", "because", "who", "which", "that"}
+        name_tokens = []
+        for token in match.group(1).split():
+            cleaned = token.strip(" .,!?:;'\"()[]{}")
+            if not cleaned or (name_tokens and cleaned.casefold() in stop):
+                break
+            name_tokens.append(cleaned)
+            if len(name_tokens) >= 4:
+                break
+        return " ".join(name_tokens) or None
+
+    @staticmethod
+    def is_user_name_query(utterance: str) -> bool:
+        low = " ".join(str(utterance).casefold().split())
+        return bool(re.search(
+            r"\b(?:what\s+(?:is|['’]s)\s+my\s+name|what\s+was\s+my\s+name|"
+            r"remember\s+my\s+name|who\s+am\s+i)\b", low))
 
     def is_episodic_history_query(self, utterance: str) -> bool:
         low = utterance.lower()
@@ -113,10 +134,39 @@ class ConversationalDialogueState:
         self.active_domain = "general_dialogue"
         self.recent_pole_vectors = []
         self.episodic_turns = []
+        self.observed_turn_count = 0
+        self.observed_turns = []
+
+    def synthesize_observed_history_response(self, utterance: str, limit: int = 8) -> str:
+        """Recall what was said while keeping observation distinct from verified fact."""
+        turns = [turn for turn in self.observed_turns
+                 if isinstance(turn, dict) and (str(turn.get("utterance", "")).strip()
+                                                or str(turn.get("response", "")).strip())]
+        if not turns:
+            return "No previous observed conversation turns are recorded in this session."
+        low = utterance.casefold()
+        if "previous turn" in low or "last turn" in low or "earlier" in low:
+            selected = turns[-1:]
+        else:
+            selected = turns[-max(1, int(limit)):]
+        rendered = []
+        for turn in selected:
+            question = str(turn.get("utterance", "")).strip()
+            response = str(turn.get("response", "")).strip()
+            part = "You asked: " + question if question else ""
+            if response:
+                part += (" " if part else "") + "I responded: " + response
+            if part:
+                rendered.append(part)
+        if "previous turn" in low or "last turn" in low or "earlier" in low:
+            return "Previous observed turn — " + (rendered[-1] if rendered else "no content was recorded.")
+        return "Observed conversation history (these are recalled utterances, not verified facts): " + " | ".join(rendered)
 
     def synthesize_episodic_memory_response(self, utterance: str) -> str:
         """Синтезирует ответ из эпизодического графа рабочей памяти `BA46` ТОЛЬКО по заземлённым выводам (`A3`:
         ungrounded-ответы и уточняющие запросы `Clarify` никогда не попадают в сводку как выводы!)."""
+        if self.observed_turns:
+            return self.synthesize_observed_history_response(utterance)
         grounded_turns = [
             ep for ep in self.episodic_turns
             if bool(ep.get("is_grounded_conclusion", True)) and not bool(ep.get("was_clarification_request", False))
@@ -155,14 +205,9 @@ class ConversationalDialogueState:
         )
 
     def register_user_identity(self, utterance: str, pole_vec: torch.Tensor) -> None:
-        p_strip = " .,!?;:'()[]{}" + chr(34)
-        words = utterance.split()
-        for i, w in enumerate(words):
-            if w.strip(p_strip).lower() == "name" and i + 2 < len(words) and words[i + 1].strip(p_strip).lower() == "is":
-                cand = words[i + 2].strip(p_strip)
-                if cand:
-                    self.user_name = cand
-                    break
+        candidate = self.extract_user_name_declaration(utterance)
+        if candidate:
+            self.user_name = candidate
         self.identity_pole_vec = F.normalize(pole_vec.detach().clone(), p=2, dim=0)
 
     def record_turn_and_poles(
@@ -226,6 +271,45 @@ class ConversationalDialogueState:
         if len(self.episodic_turns) > 128:
             self.episodic_turns = self.episodic_turns[-128:]
 
+    def record_observed_turn(self, utterance: str, response: str, *,
+                             grounded: bool, evidence_kind: str = "",
+                             route: str = "", response_passport: Optional[Dict[str, object]] = None,
+                             limit: int = 256,
+                             stimulus_vec64: Optional[torch.Tensor] = None,
+                             activated_poles: Optional[List[torch.Tensor]] = None) -> None:
+        """Record what was said without promoting it into verified knowledge."""
+        self.observed_turn_count += 1
+        self.turn_count += 1
+        domains = self.classify_utterance_domains(str(utterance))
+        self.active_domain = domains[0]
+        if isinstance(stimulus_vec64, torch.Tensor) and stimulus_vec64.shape == (self.d_vec,):
+            observed_vec = stimulus_vec64.detach().to(dtype=torch.float32)
+            if bool(torch.isfinite(observed_vec).all()) and float(observed_vec.norm().item()) > 1e-8:
+                if float(self.dialogue_history_vec64.norm().item()) < 1e-6:
+                    self.dialogue_history_vec64 = F.normalize(observed_vec.clone(), p=2, dim=0)
+                else:
+                    self.dialogue_history_vec64 = F.normalize(
+                        0.70 * self.dialogue_history_vec64 + 0.30 * observed_vec, p=2, dim=0)
+        for pole in activated_poles or ():
+            if isinstance(pole, torch.Tensor) and pole.shape == (self.d_vec,) \
+                    and bool(torch.isfinite(pole).all()) and float(pole.norm().item()) > 1e-8:
+                self.recent_pole_vectors.append(F.normalize(pole.detach().float().clone(), p=2, dim=0))
+        if len(self.recent_pole_vectors) > 6:
+            self.recent_pole_vectors = self.recent_pole_vectors[-6:]
+        self.observed_turns.append({
+            "turn_id": self.observed_turn_count,
+            "utterance": str(utterance),
+            "response": str(response),
+            "grounded": bool(grounded),
+            "evidence_kind": str(evidence_kind),
+            "route": str(route),
+            "response_passport": dict(response_passport or {}),
+            "record_kind": "observed_conversation",
+        })
+        cap = max(1, int(limit))
+        if len(self.observed_turns) > cap:
+            self.observed_turns = self.observed_turns[-cap:]
+
     def state_dict(self) -> Dict[str, object]:
         return {
             "turn_count": self.turn_count,
@@ -235,6 +319,8 @@ class ConversationalDialogueState:
             "active_domain": self.active_domain,
             "recent_pole_vectors": self.recent_pole_vectors,
             "episodic_turns": list(self.episodic_turns),
+            "observed_turn_count": self.observed_turn_count,
+            "observed_turns": list(self.observed_turns),
         }
 
     def load_state_dict(self, state: Dict[str, object]) -> None:
@@ -252,3 +338,7 @@ class ConversationalDialogueState:
         eps = state.get("episodic_turns", [])
         if isinstance(eps, list):
             self.episodic_turns = [dict(e) for e in eps if isinstance(e, dict)]
+        self.observed_turn_count = int(state.get("observed_turn_count", 0))
+        observed = state.get("observed_turns", [])
+        if isinstance(observed, list):
+            self.observed_turns = [dict(e) for e in observed if isinstance(e, dict)]

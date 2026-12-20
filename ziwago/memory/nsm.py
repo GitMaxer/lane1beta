@@ -14,6 +14,8 @@
 
 Живая проводка prior в дендритный bias ридаута и адаптер эпизодов гиппокампа —
 отдельный pending-подшаг; здесь проверена математика модуля и границы prior.
+Эпизоды хранятся в CPU-буферах; CUDA-контексты и запросы копируются в CPU,
+а возвращаемые индексы, оценки и self-vector остаются CPU-тензорами.
 """
 from __future__ import annotations
 
@@ -34,13 +36,14 @@ class NarrativeSelfModule:
             raise ValueError("d_vec must be positive")
         if max_episodes <= 0:
             raise ValueError("max_episodes must be positive")
-        if alpha < 0.0:
+        if not math.isfinite(float(alpha)) or alpha < 0.0:
             raise ValueError("alpha must be non-negative")
-        if tau_ep <= 0.0 or tau_m <= 0.0:
+        if (not math.isfinite(float(tau_ep)) or not math.isfinite(float(tau_m))
+                or tau_ep <= 0.0 or tau_m <= 0.0):
             raise ValueError("tau_ep and tau_m must be positive")
-        if eps <= 0.0:
+        if not math.isfinite(float(eps)) or eps <= 0.0:
             raise ValueError("eps must be positive")
-        if prior_bound < 0.0:
+        if not math.isfinite(float(prior_bound)) or prior_bound < 0.0:
             raise ValueError("prior_bound must be non-negative")
         self.d_vec = int(d_vec)
         self.max_episodes = int(max_episodes)
@@ -59,7 +62,9 @@ class NarrativeSelfModule:
 
         # Кольцевой буфер эпизодов (NSM-5: последние K = max_episodes).
         self.H = torch.zeros(max_episodes, d_vec)
-        self.t = torch.zeros(max_episodes)
+        # Absolute timestamps may exceed 2**24 seconds in a long-lived process;
+        # float32 then loses multi-second resolution, so keep the clock in fp64.
+        self.t = torch.zeros(max_episodes, dtype=torch.float64)
         self.v = torch.zeros(max_episodes)
         self.s = torch.zeros(max_episodes)
         self.count = 0
@@ -73,14 +78,21 @@ class NarrativeSelfModule:
 
     def record_episode(self, h, t: float, v: float, s: float) -> None:
         """Зафиксировать полный эпизод (NSM-1: без усечённых выжимок)."""
-        h = torch.as_tensor(h, dtype=torch.float32).reshape(-1)
+        # The NSM owns CPU buffers. Copy small CUDA contexts to that explicit
+        # storage device instead of allowing a later CPU/GPU matmul failure.
+        h = torch.as_tensor(h, dtype=torch.float32).detach().to(self.H.device).reshape(-1)
         if h.numel() != self.d_vec:
             raise ValueError("episode context dimension mismatch")
+        if not bool(torch.isfinite(h).all()):
+            raise ValueError("episode context must be finite")
         t = float(t)
-        if t < 0.0:
-            raise ValueError("episode timestamp must be non-negative")
-        v = max(-1.0, min(1.0, float(v)))
-        s = max(0.0, min(1.0, float(s)))
+        v, s = float(v), float(s)
+        if not math.isfinite(t) or t < 0.0:
+            raise ValueError("episode timestamp must be finite and non-negative")
+        if not math.isfinite(v) or not math.isfinite(s):
+            raise ValueError("episode valence and salience must be finite")
+        v = max(-1.0, min(1.0, v))
+        s = max(0.0, min(1.0, s))
         i = self.ptr
         self.H[i] = h
         self.t[i] = t
@@ -101,11 +113,14 @@ class NarrativeSelfModule:
     # ------------------------------------------------------------------
     def mood(self, t: float) -> float:
         """M(t) = Σ v_k e^{-(t-t_k)/τ_M} / (Σ e^{-(t-t_k)/τ_M} + ε) ∈ [-1, 1]."""
+        t = float(t)
+        if not math.isfinite(t):
+            raise ValueError("query time must be finite")
         idx = self._active()
         if idx.numel() == 0:
             return 0.0
         dt = (float(t) - self.t[idx]).clamp_min(0.0)
-        decay = torch.exp(-dt / self.tau_m)
+        decay = torch.exp(-dt / self.tau_m).to(dtype=self.v.dtype)
         num = float((self.v[idx] * decay).sum())
         den = float(decay.sum()) + self.eps
         return max(-1.0, min(1.0, num / den))
@@ -113,15 +128,21 @@ class NarrativeSelfModule:
     def retrieve(self, q, t: float, top_k: int = 8) -> Tuple[torch.Tensor, torch.Tensor]:
         """Скоринг извлечения (ARCH-NSM-001 §2.2), целочисленный косинус без FFT.
 
-        Score = [cos(h_q, h_k)]_+ · (1 + α|v_k|) · e^{-(t-t_k)/τ_ep} · (1 + M(t)·v_k).
+        Score = [cos(h_q, h_k)]_+ · (1 + α|v_k|) · e^{-(t-t_k)/τ_ep}
+                · max(0.25, 1 + M(t)·v_k).
         Возвращает (индексы эпизодов, scores) по убыванию релевантности.
         """
         idx = self._active()
         if idx.numel() == 0 or int(top_k) <= 0:
             return torch.zeros(0, dtype=torch.long), torch.zeros(0)
-        q = torch.as_tensor(q, dtype=torch.float32).reshape(-1)
+        q = torch.as_tensor(q, dtype=torch.float32).detach().to(self.H.device).reshape(-1)
         if q.numel() != self.d_vec:
             raise ValueError("query dimension mismatch")
+        if not bool(torch.isfinite(q).all()):
+            raise ValueError("query context must be finite")
+        t = float(t)
+        if not math.isfinite(t):
+            raise ValueError("query time must be finite")
         bq = self._bipolar(q)
         bH = self._bipolar(self.H[idx])
         cos = (bH @ bq) / self.d_vec                 # integer cosine SBC-VSA
@@ -130,7 +151,7 @@ class NarrativeSelfModule:
         recency = torch.exp(-dt / self.tau_ep)
         v = self.v[idx]
         amygdala = 1.0 + self.alpha * v.abs()        # эмоциональные помнятся лучше
-        congruence = 1.0 + self.mood(t) * v          # mood-congruent memory ∈ [0, 2]
+        congruence = (1.0 + self.mood(t) * v).clamp_min(0.25)
         score = cos_pos * amygdala * recency * congruence
         k = min(int(top_k), idx.numel())
         top = torch.topk(score, k)
@@ -146,7 +167,8 @@ class NarrativeSelfModule:
         if idx.numel() == 0:
             return torch.zeros(self.d_vec)
         dt = (float(t) - self.t[idx]).clamp_min(0.0)
-        w = torch.exp(-dt / self.tau_ep) * (1.0 + self.alpha * self.v[idx].abs())
+        decay = torch.exp(-dt / self.tau_ep).to(dtype=self.H.dtype)
+        w = decay * (1.0 + self.alpha * self.v[idx].abs())
         bound = self._bipolar(self.H[idx]) * self.role_key.unsqueeze(0)
         acc = (w.unsqueeze(1) * bound).sum(0)
         norm = float(acc.norm())
@@ -190,19 +212,56 @@ class NarrativeSelfModule:
         }
 
     def load_state_dict(self, sd: dict) -> None:
+        if not isinstance(sd, dict):
+            raise ValueError("NSM state must be a mapping")
+        required = {
+            "d_vec", "max_episodes", "alpha", "tau_ep", "tau_m", "eps",
+            "prior_bound", "role_key", "w_self", "w_mood", "H", "t", "v",
+            "s", "count", "ptr",
+        }
+        missing = sorted(required.difference(sd))
+        if missing:
+            raise ValueError(f"NSM state is missing required fields: {missing}")
         if int(sd["d_vec"]) != self.d_vec or int(sd["max_episodes"]) != self.max_episodes:
             raise ValueError("NSM state shape mismatch")
-        self.alpha = float(sd["alpha"])
-        self.tau_ep = float(sd["tau_ep"])
-        self.tau_m = float(sd["tau_m"])
-        self.eps = float(sd["eps"])
-        self.prior_bound = float(sd["prior_bound"])
-        self.role_key = sd["role_key"].clone()
-        self.w_self = sd["w_self"].clone()
-        self.w_mood = sd["w_mood"].clone()
-        self.H = sd["H"].clone()
-        self.t = sd["t"].clone()
-        self.v = sd["v"].clone()
-        self.s = sd["s"].clone()
-        self.count = int(sd["count"])
-        self.ptr = int(sd["ptr"])
+        scalars = {name: float(sd[name]) for name in
+                   ("alpha", "tau_ep", "tau_m", "eps", "prior_bound")}
+        if (not all(math.isfinite(value) for value in scalars.values())
+                or scalars["alpha"] < 0.0 or scalars["tau_ep"] <= 0.0
+                or scalars["tau_m"] <= 0.0 or scalars["eps"] <= 0.0
+                or scalars["prior_bound"] < 0.0):
+            raise ValueError("NSM state contains invalid scalar configuration")
+
+        specs = {
+            "role_key": ((self.d_vec,), torch.float32),
+            "w_self": ((self.d_vec, self.d_vec), torch.float32),
+            "w_mood": ((self.d_vec,), torch.float32),
+            "H": ((self.max_episodes, self.d_vec), torch.float32),
+            "t": ((self.max_episodes,), torch.float64),
+            "v": ((self.max_episodes,), torch.float32),
+            "s": ((self.max_episodes,), torch.float32),
+        }
+        tensors = {}
+        for name, (shape, dtype) in specs.items():
+            value = torch.as_tensor(sd[name], dtype=dtype, device=self.H.device)
+            if tuple(value.shape) != shape:
+                raise ValueError(f"NSM state tensor {name!r} shape mismatch")
+            if not bool(torch.isfinite(value).all()):
+                raise ValueError(f"NSM state tensor {name!r} must be finite")
+            tensors[name] = value.clone()
+
+        count, ptr = int(sd["count"]), int(sd["ptr"])
+        if not 0 <= count <= self.max_episodes or not 0 <= ptr < self.max_episodes:
+            raise ValueError("NSM state ring-buffer counters are out of range")
+        if count < self.max_episodes and ptr != count:
+            raise ValueError("NSM state ring-buffer pointer is inconsistent with count")
+        if bool((tensors["v"] < -1.0).any()) or bool((tensors["v"] > 1.0).any()):
+            raise ValueError("NSM state valence is outside [-1, 1]")
+        if bool((tensors["s"] < 0.0).any()) or bool((tensors["s"] > 1.0).any()):
+            raise ValueError("NSM state salience is outside [0, 1]")
+
+        for name, value in scalars.items():
+            setattr(self, name, value)
+        for name, value in tensors.items():
+            setattr(self, name, value)
+        self.count, self.ptr = count, ptr

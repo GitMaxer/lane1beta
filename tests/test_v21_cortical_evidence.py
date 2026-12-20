@@ -41,27 +41,45 @@ def test_real_token_window_matches_all_physical_subticks(core):
     assert core.chemistry.tick == len(outputs)
     import unittest
     assert_tree_equal(unittest.TestCase(), expected_state, core.export_runtime_state())
+    assert result.combined_formal_l5_drive is not None
+    torch.testing.assert_close(
+        result.combined_formal_l5_drive,
+        torch.stack([o.combined_formal_l5_drive for o in outputs]).mean(0))
 
 
 def _controlled_window(core, active_first=True):
+    # This fixture replaces dwell outputs with hand-built legacy result objects;
+    # keep the integration clock disabled so the synthetic outputs do not claim
+    # to be repeated physical mesh ticks.
+    core.moe_cortex.integrated_clock_enabled = False
     sample = core.life.tick(core, torch.zeros(64))
     early_spikes = torch.zeros_like(sample.combined_spikes)
     early_l5 = torch.zeros_like(sample.combined_l5_drive)
+    formal_l5 = getattr(sample, "combined_formal_l5_drive", None)
+    early_formal_l5 = (torch.zeros_like(formal_l5)
+                       if isinstance(formal_l5, torch.Tensor) else None)
     if active_first:
         early_spikes[:, 0] = 1.0
         early_l5[:, 0] = 1.0
+        if early_formal_l5 is not None:
+            early_formal_l5[:, 0] = 1.0
     early = replace(sample, combined_spikes=early_spikes, combined_l5_drive=early_l5,
+                    combined_formal_l5_drive=early_formal_l5,
+                    zone_event_frames=(),
                     active_expert_ids=[0], active_expert_names=["early"],
                     gating_weights=torch.tensor([1.0, 0.0]),
                     spike_count_window=torch.tensor([[float(active_first), 0.0]]))
     late = replace(sample, combined_spikes=torch.zeros_like(early_spikes),
                    combined_l5_drive=torch.zeros_like(early_l5),
+                   combined_formal_l5_drive=(torch.zeros_like(early_formal_l5)
+                                             if early_formal_l5 is not None else None),
+                   zone_event_frames=(),
                    active_expert_ids=[1], active_expert_names=["late"],
                    gating_weights=torch.tensor([0.0, 1.0]),
                    spike_count_window=torch.zeros(1, 2))
     sequence = iter([early, late, late, late])
 
-    def tick(_core, _x):
+    def tick(_core, _x, **kwargs):
         out = next(sequence)
         for i in range(core.moe_cortex.n_columns):
             core.moe_cortex._last_col_spikes[i] = (
@@ -79,10 +97,13 @@ def test_silent_final_tick_retains_earlier_evidence_and_expert_credit(core):
     torch.testing.assert_close(out.gating_weights, torch.tensor([0.25, 0.75]))
     assert out.combined_spikes[0, 0] == 0.25
     assert out.combined_l5_drive[0, 0] == 0.25
+    assert out.combined_formal_l5_drive[0, 0] == 0.25
     assert out.spike_count_window[:, 0].tolist() == [1.0, 0.0, 0.0, 0.0]
     assert out.spike_count_window[:, 1].count_nonzero() == 0
     loop = core.spiking_language_loop
     loop.ensure_tokens([1, 2])
+    loop.mesh_vector_encoder.fill_(1.0)
+    loop.temporal_encoder.fill_(1.0)
     loop.w_projector[:, 0].fill_(1.0)
     loop.w_projector[:, 1].fill_(-1.0)
     scores = loop.predict(out, [1, 2])

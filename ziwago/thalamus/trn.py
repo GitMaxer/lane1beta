@@ -6,22 +6,24 @@
   PFC/AST — нисходящий приоритет внимания (searchlight, Crick 1984);
   латеральное торможение WTM между секторами.
 
-Гейт сектора k — ПРОИЗВЕДЕНИЕ, а не сумма (конкурирует приоритет, а не
-масштаб):
+Активность сектора складывается из сенсорной коллатерали и high-pass L6;
+только L6 задаёт собственный DC-baseline. Затем гейт сектора вычисляется
+произведением:
 
-    g_k = g_L6,k · g_AST,k · max(0, 1 − lateral_inh_k)
+    r_k = EMA(clamp(sensory_k + clamp(L6_k − 0.5·l6_dc_k, 0, 1), 0, 1))
+    g_k = r_k · g_AST,k · max(0, 1 − lateral_inh_k)
 
-    g_L6,k        — high-pass L6: EMA( clamp(l6_drive_k − 0.5·l6_dc_k, 0, 1) )
-                    плюс электротоническое выравнивание фазы через `elec_sync`
-                    (`g_elec * (osc @ w_elec.t() - osc)`), так что фактическая
-                    L6-гамма в коде включает программно добавленный фазовый член;
+    sensory_drive — необязательная афферентная коллатераль сенсорного входа;
+                    участвует в активности TRN, но не попадает в `l6_dc`;
+    r_k           — после EMA корректируется электротонически через `elec_sync`
+                    (`g_elec * (osc @ w_elec.t() - osc)`);
     g_AST,k       — ПРОФИЛЬ приоритета: clamp(ast_k,0,∞) / max_j clamp(ast_j,0,∞);
                     нормировка на максимум делает гейт инвариантным к общему
                     масштабу (удвоение всего вектора не меняет g_k);
                     ast_priority=None или нулевой профиль ⇒ g_AST,k = 1;
-    lateral_inh_k — Σ_j w_lat[k,j] · g_L6,j (ГАМК-торможение соседей).
+    lateral_inh_k — Σ_j w_lat[k,j] · r_j (ГАМК-торможение соседей).
 
-g_AST ≤ 1, g_L6 ≤ 1, lateral_inh ≥ 0 ⇒ gate ∈ [0, 1].
+g_AST ≤ 1, r ≤ 1, lateral_inh ≥ 0 ⇒ gate ∈ [0, 1].
 Итоговый гейт FO: Π g_k.
 """
 from __future__ import annotations
@@ -37,6 +39,9 @@ class TRN:
 
     def __init__(self, n_sectors: int):
         self.n = n_sectors
+        # Checkpoint marker for the meaning of l6_dc. Legacy v1 stored the
+        # combined sensory+L6 drive; v2 stores only the L6 source.
+        self.l6_dc_semantics_version = 2
         self.act = torch.zeros(n_sectors)      # активность секторов r
         self.l6_dc = torch.zeros(n_sectors)    # медленное среднее L6 (DC-уровень)
         self.elec_dc = torch.zeros(n_sectors)  # медленное среднее r для gap-junctions
@@ -55,15 +60,24 @@ class TRN:
 
     def step(self, l6_drive: torch.Tensor,
              ast_priority: Optional[torch.Tensor] = None,
-             vigilance: float = 0.5) -> torch.Tensor:
-        """l6_drive [S] — кортикоталамический запрос каждого сектора.
+             vigilance: float = 0.5, *,
+             sensory_drive: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """Return the sector gate for separated L6 and sensory drives.
+
+        ``l6_drive`` owns the slow DC estimate and its high-pass operation.
+        ``sensory_drive`` is an optional thalamocortical collateral input to
+        TRN activity; it must not contaminate the stored L6 baseline. Omitting
+        it preserves the historical L6-only call contract.
 
         Возвращает gate [S]: 0=закрыт, 1=открыт."""
-        x_raw = l6_drive.clamp(0.0, 1.0)
-        # High-pass фильтр L6 (Genesis l6_ac_frac=0.6): убирает постоянную
-        # тоническую засветку L6, оставляя информативную модуляцию
-        self.l6_dc = 0.995 * self.l6_dc + 0.005 * x_raw
-        x = (x_raw - 0.5 * self.l6_dc).clamp(0.0, 1.0)
+        l6_raw = l6_drive.clamp(0.0, 1.0)
+        sensory_raw = (torch.zeros_like(l6_raw) if sensory_drive is None
+                       else sensory_drive.abs().clamp(0.0, 1.0))
+        # High-pass only the cortical feedback source. Sensory collateral
+        # activity can drive TRN, but it does not rewrite the L6 DC baseline.
+        self.l6_dc = 0.995 * self.l6_dc + 0.005 * l6_raw
+        l6_ac = (l6_raw - 0.5 * self.l6_dc).clamp(0.0, 1.0)
+        x = (sensory_raw + l6_ac).clamp(0.0, 1.0)
         # g_L6: AST сюда не входит — приоритет входит в гейт множителем ниже,
         # иначе он учитывался бы дважды и разбавлял бы конкуренцию
         self.act = self.act * 0.85 + x * 0.15

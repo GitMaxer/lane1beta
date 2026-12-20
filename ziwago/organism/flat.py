@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import copy
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from contextlib import contextmanager
 import datetime
+import hashlib
+import inspect
 import gc
 import gzip
 import json
@@ -21,22 +23,26 @@ import os
 from pathlib import Path
 import random
 import re
-import sys
+import tempfile
 import time
-from typing import Dict, Iterator, List, Optional, Tuple
+import threading
+from functools import wraps
+from typing import Dict, List, Optional, Tuple
 
 import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
-from ziwago.config import ChemistryCfg
+from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder
 from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, export_runtime_paths, export_runtime_tree,
-    load_runtime_paths, load_runtime_tree,
+    load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
+    validate_runtime_tree_data, compact_generation_snapshots,
 )
 from ziwago.cortex.spiking_language import SpikingLanguageLoop
+from ziwago.cortex.afferent_delivery import recovery_window
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
 from ziwago.cortex.next16_core import FusiZenkeCascadeMetaplasticityShield, CorticalColumnarSubBankRouter
 from ziwago.cortex.son_reflection import SONReflectiveColumn
@@ -47,12 +53,317 @@ from ziwago.evaluation.gates import (
     evaluate_grammar_and_artifacts,
     validate_self_contained_checkpoint,
 )
-from ziwago.app.tokenizer import _GPT2_PAT, _bpe_encode_piece, _init_bpe_worker
+from ziwago.app.tokenizer import (
+    _GPT2_PAT, _bpe_encode_piece, _init_bpe_worker, _worker_bpe_state,
+)
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
 from ziwago.app.corpora import PairedDialogueStreamer
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
+
+
+_EVALUATION_MUTATORS = (
+    "learn", "train_", "imprint_", "consolidate", "structural_plasticity",
+    "promote_", "register_", "record_turn", "link_sequential", "protect_rows",
+    "apply_sparse_update", "apply_metaplasticity", "inject_apical_error", "local_stdp",
+    # These update persistent synaptic topology/scaffold or the epoch baseline,
+    # but do not use the generic learn= API and were therefore missed by the
+    # evaluation patch plan. Keep them explicitly read-only during evaluation.
+    "pin_top_block_sparse_lanes", "capture_epoch0_snapshot", "trigger_chabc_event",
+    "record_observed_turn",
+)
+_EVALUATION_PATCH_PLAN_CACHE: Dict[type, Tuple[Tuple[str, str, object], ...]] = {}
+
+
+_EVALUATION_BACKUP_CHUNK_BYTES = 8 * 1024 * 1024
+_ORGANISM_INIT_RNG_LOCK = threading.RLock()
+
+
+def _preserve_constructor_rng(initializer):
+    """Keep seeded module construction from advancing process-global RNGs.
+
+    The organism still seeds legacy constructors while it is being built, but
+    restores the host process streams on exit.  The lock serializes organism
+    construction so two constructors cannot interleave their temporary seeds.
+    """
+    @wraps(initializer)
+    def wrapped(self, *args, **kwargs):
+        import numpy as np
+
+        with _ORGANISM_INIT_RNG_LOCK:
+            py_state = random.getstate()
+            torch_state = torch.get_rng_state()
+            cuda_states = (torch.cuda.get_rng_state_all()
+                           if torch.cuda.is_initialized() else None)
+            numpy_state = np.random.get_state()
+            try:
+                return initializer(self, *args, **kwargs)
+            finally:
+                random.setstate(py_state)
+                torch.set_rng_state(torch_state)
+                if cuda_states is not None:
+                    torch.cuda.set_rng_state_all(cuda_states)
+                np.random.set_state(numpy_state)
+    return wrapped
+
+
+def _clone_checkpoint_containers(value, memo=None):
+    """Copy checkpoint containers while preserving tensor storage and aliases.
+
+    Loader migrations replace dictionary entries and remove redundant fields;
+    this lightweight graph copy keeps caller-owned preloaded payloads intact
+    without making a second copy of multi-gigabyte tensor storage.
+    """
+    if memo is None:
+        memo = {}
+    if isinstance(value, torch.Tensor) or value is None or isinstance(
+            value, (str, bytes, int, float, bool)):
+        return value
+    ident = id(value)
+    if ident in memo:
+        return memo[ident]
+    if isinstance(value, dict):
+        result = {}
+        memo[ident] = result
+        result.update((key, _clone_checkpoint_containers(child, memo))
+                      for key, child in value.items())
+        return result
+    if isinstance(value, list):
+        result = []
+        memo[ident] = result
+        result.extend(_clone_checkpoint_containers(child, memo) for child in value)
+        return result
+    if isinstance(value, tuple):
+        result = tuple(_clone_checkpoint_containers(child, memo) for child in value)
+        memo[ident] = result
+        return result
+    return value
+
+
+def _merge_checkpoint_metadata(payload: Dict[str, object], extra_metadata) -> None:
+    """Keep caller metadata from overwriting the checkpoint's schema fields."""
+    if extra_metadata is None:
+        return
+    if not isinstance(extra_metadata, dict):
+        raise TypeError("extra_metadata must be a mapping")
+    collisions = set(payload).intersection(extra_metadata)
+    if collisions:
+        names = ", ".join(sorted(str(key) for key in collisions))
+        raise ValueError(f"extra_metadata cannot replace checkpoint fields: {names}")
+    payload.update(extra_metadata)
+
+
+def _runtime_tensor_chunks(tensor: torch.Tensor):
+    """Yield bounded logical chunks as ``(selector, view)`` for disk snapshots."""
+    chunk_elements = max(1, _EVALUATION_BACKUP_CHUNK_BYTES // tensor.element_size())
+    if tensor.ndim == 0:
+        yield None, tensor.reshape(1)
+    elif tensor.is_contiguous():
+        flat = tensor.view(-1)
+        for start in range(0, flat.numel(), chunk_elements):
+            end = min(flat.numel(), start + chunk_elements)
+            yield (start, end), flat[start:end]
+    else:
+        row_elements = math.prod(tensor.shape[1:]) if tensor.ndim > 1 else 1
+        rows_per_chunk = max(1, chunk_elements // max(1, row_elements))
+        for start in range(0, tensor.shape[0], rows_per_chunk):
+            end = min(tensor.shape[0], start + rows_per_chunk)
+            yield (start, end), tensor[start:end]
+
+
+def _write_runtime_tensor_backups(
+        versions: Dict[int, Tuple[torch.Tensor, int]], backup_path: Path
+        ) -> Dict[int, Dict[str, object]]:
+    """Stream version-tracked tensors to disk without cloning their full storage."""
+    backups: Dict[int, Dict[str, object]] = {}
+    with backup_path.open("wb") as stream:
+        for tensor_id, (tensor, _version) in versions.items():
+            offset = stream.tell()
+            for _selector, chunk in _runtime_tensor_chunks(tensor.detach()):
+                cpu_chunk = chunk.detach().to(device="cpu").contiguous()
+                stream.write(cpu_chunk.view(torch.uint8).numpy().tobytes())
+            backups[tensor_id] = {
+                "offset": offset,
+                "shape": tuple(tensor.shape),
+                "dtype": tensor.dtype,
+            }
+        stream.flush()
+        os.fsync(stream.fileno())
+    return backups
+
+
+def _restore_runtime_tensor_backup(
+        tensor: torch.Tensor, backup_path: Path, backup: Dict[str, object]) -> None:
+    """Restore one aliased large tensor from bounded raw chunks and verify it."""
+    if tuple(tensor.shape) != tuple(backup["shape"]) or tensor.dtype != backup["dtype"]:
+        raise RuntimeError("runtime tensor changed shape or dtype during evaluation")
+    offset = int(backup["offset"])
+    with backup_path.open("rb") as stream:
+        for _selector, target_chunk in _runtime_tensor_chunks(tensor):
+            byte_count = int(target_chunk.numel() * tensor.element_size())
+            stream.seek(offset)
+            raw = bytearray(stream.read(byte_count))
+            if len(raw) != byte_count:
+                raise RuntimeError("truncated disk backup for runtime tensor")
+            source = torch.frombuffer(raw, dtype=torch.uint8).view(tensor.dtype)
+            source = source.reshape(target_chunk.shape)
+            with torch.no_grad():
+                target_chunk.copy_(source.to(device=tensor.device))
+            if not torch.equal(target_chunk.detach().to(device="cpu"), source):
+                raise RuntimeError("disk-backed runtime tensor rollback verification failed")
+            offset += byte_count
+
+
+@contextmanager
+def _checkpoint_restore_transaction(organism):
+    """Rollback the complete high-level checkpoint operation on any failure."""
+    versions: Dict[int, Tuple[torch.Tensor, int]] = {}
+    before = organism.export_runtime_state(reuse_tensors=True, versions=versions)
+    backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_checkpoint_rollback_") if versions else None
+    backup_path = Path(backup_dir.name) / "runtime_tensors.bin" if backup_dir else None
+    backups: Dict[int, Dict[str, object]] = {}
+    if backup_path is not None:
+        try:
+            backups = _write_runtime_tensor_backups(versions, backup_path)
+        except BaseException:
+            backup_dir.cleanup()
+            raise
+
+    had_migrations = hasattr(organism, "restore_migrations")
+    old_migrations = copy.deepcopy(getattr(organism, "restore_migrations", None))
+    had_external_epoch = hasattr(organism, "external_scco_epoch")
+    old_external_epoch = getattr(organism, "external_scco_epoch", None)
+    try:
+        yield
+    except BaseException as restore_error:
+        rollback_errors = []
+        changed = [
+            (tensor_id, tensor, expected)
+            for tensor_id, (tensor, expected) in versions.items()
+            if int(tensor._version) != expected
+        ]
+        if changed and backup_path is not None:
+            for tensor_id, tensor, _expected in changed:
+                try:
+                    backup = backups.get(tensor_id)
+                    if backup is None:
+                        raise RuntimeError("checkpoint restore before-image is missing")
+                    _restore_runtime_tensor_backup(tensor, backup_path, backup)
+                except BaseException as exc:
+                    rollback_errors.append(f"tensor[{tensor_id}]: {type(exc).__name__}: {exc}")
+        try:
+            # The before-image was already captured and large tensor owners were
+            # repaired above, so avoid a second nested disk transaction here.
+            organism._apply_runtime_state_snapshot(before, remove_missing_attributes=True)
+            if had_migrations:
+                organism.restore_migrations = old_migrations
+            elif hasattr(organism, "restore_migrations"):
+                delattr(organism, "restore_migrations")
+            if had_external_epoch:
+                organism.external_scco_epoch = old_external_epoch
+        except BaseException as exc:
+            rollback_errors.append(f"runtime tree: {type(exc).__name__}: {exc}")
+
+        if rollback_errors:
+            artifact = str(backup_path) if backup_path is not None else None
+            organism._checkpoint_restore_failed = {
+                "restore_error": f"{type(restore_error).__name__}: {restore_error}",
+                "rollback_errors": rollback_errors,
+                "recovery_artifact": artifact,
+            }
+            if backup_dir is not None:
+                organism._checkpoint_restore_rollback_artifact = artifact
+                backup_dir._finalizer.detach()
+            note = f" Recovery before-image retained at {artifact}." if artifact else ""
+            raise RuntimeError(
+                "checkpoint restore failed and rollback was incomplete." + note
+                + " " + "; ".join(rollback_errors)) from restore_error
+        if backup_dir is not None:
+            backup_dir.cleanup()
+        raise
+    else:
+        if backup_dir is not None:
+            backup_dir.cleanup()
+
+
+def _validate_runtime_rng_state(rng_state: object) -> None:
+    """Validate RNG snapshots using temporary generators before live restore."""
+    import numpy as np
+
+    if not isinstance(rng_state, dict):
+        raise ValueError("Runtime snapshot is missing its RNG state")
+    required = {"python", "torch", "cuda", "numpy"}
+    if not required.issubset(rng_state):
+        raise ValueError("Runtime snapshot has an incomplete RNG state")
+
+    try:
+        py_probe = random.Random()
+        py_probe.setstate(load_runtime_tree(None, rng_state["python"]))
+    except Exception as exc:
+        raise ValueError("Runtime snapshot has an invalid Python RNG state") from exc
+
+    torch_state = rng_state["torch"]
+    if not isinstance(torch_state, torch.Tensor) or torch_state.dtype != torch.uint8:
+        raise ValueError("Runtime snapshot has an invalid Torch RNG state")
+    try:
+        torch.Generator(device="cpu").set_state(torch_state.detach().cpu())
+    except Exception as exc:
+        raise ValueError("Runtime snapshot has an invalid Torch RNG state") from exc
+
+    cuda_states = rng_state["cuda"]
+    if not isinstance(cuda_states, list) or any(
+            not isinstance(item, torch.Tensor) or item.dtype != torch.uint8
+            for item in cuda_states):
+        raise ValueError("Runtime snapshot has invalid CUDA RNG states")
+    if cuda_states and torch.cuda.is_available():
+        if len(cuda_states) != torch.cuda.device_count():
+            raise ValueError("Runtime CUDA RNG device count does not match this host")
+        try:
+            for device_index, state in enumerate(cuda_states):
+                torch.Generator(device=f"cuda:{device_index}").set_state(state.detach().cpu())
+        except Exception as exc:
+            raise ValueError("Runtime snapshot has an invalid CUDA RNG state") from exc
+
+    numpy_state = rng_state["numpy"]
+    if not isinstance(numpy_state, dict):
+        raise ValueError("Runtime snapshot has an invalid NumPy RNG state")
+    keys = numpy_state.get("keys")
+    if not isinstance(keys, torch.Tensor):
+        raise ValueError("Runtime snapshot has an invalid NumPy RNG key array")
+    try:
+        np_probe = np.random.RandomState()
+        np_probe.set_state((
+            numpy_state["name"], keys.detach().cpu().numpy().astype(np.uint32),
+            numpy_state["pos"], numpy_state["has_gauss"], numpy_state["cached_gaussian"],
+        ))
+    except Exception as exc:
+        raise ValueError("Runtime snapshot has an invalid NumPy RNG state") from exc
+
+
+def _evaluation_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
+    """Cache read-only method patch metadata once per concrete module class."""
+    cls = type(obj)
+    cached = _EVALUATION_PATCH_PLAN_CACHE.get(cls)
+    if cached is not None:
+        return cached
+    plan = []
+    for name in dir(cls):
+        method = getattr(obj, name, None)
+        if not callable(method):
+            continue
+        if name.startswith(_EVALUATION_MUTATORS):
+            plan.append((name, "noop", None))
+            continue
+        try:
+            signature = inspect.signature(method)
+        except (TypeError, ValueError):
+            continue
+        if "learn" in signature.parameters:
+            plan.append((name, "learn_false", signature))
+    cached = tuple(plan)
+    _EVALUATION_PATCH_PLAN_CACHE[cls] = cached
+    return cached
 from ziwago.cognition.language.syntax import BA44AttractorSyntaxBridge
 from ziwago.cognition.language.readout import DendriticPlateauMatrixReadout
 from ziwago.app.data import TokenizedDialogPair
@@ -61,10 +372,7 @@ def _bpe_tokenize_raw_pairs_worker(
     raw_batch: List[Tuple[str, str, str, float]]
 ) -> List[Tuple[str, List[int], List[int], float]]:
     """Выполняется параллельно на 32 ядрах CPU: кодирует пары `(source, stim_str, resp_str, quality)` в BPE ID."""
-    vocab = _gpt2_mod._WORKER_VOCAB
-    merges = _gpt2_mod._WORKER_MERGES
-    cache = _gpt2_mod._WORKER_CACHE
-    assert vocab is not None and merges is not None
+    vocab, merges, cache = _worker_bpe_state()
 
     out: List[Tuple[str, List[int], List[int], float]] = []
     for src, sa, sb, q_hint in raw_batch:
@@ -90,7 +398,8 @@ def _bpe_tokenize_raw_pairs_worker(
 
 class SixDialogCorporaStreamer:
     """Потоково читает все 6 папок в `data/dialog/` (`ultrachat`, `oasst2`, `personachat`, `personamem`,
-    `npc_dialogue`, `daily_dialog` + `cornell`) и параллельно токенизирует их на 32 ядрах CPU."""
+    `npc_dialogue`, `daily_dialog` + `cornell`); BPE runs inline for one worker and
+    in a process pool when multiple workers are requested."""
 
     ALL_SOURCES = (
         "ultrachat",
@@ -101,10 +410,11 @@ class SixDialogCorporaStreamer:
         "daily_dialog_cornell",
     )
 
-    def __init__(self, root: Path, workers: int = 32):
+    def __init__(self, root: Path, workers: int = 32, seed: int = 42):
         self.root = root
         self.dialog_dir = root / "data" / "dialog"
         self.workers = max(1, min(int(workers), os.cpu_count() or 32))
+        self._rng = random.Random(int(seed))
 
         self.vocab_path = root / "data" / "gpt2" / "vocab.json"
         self.merges_path = root / "data" / "gpt2" / "merges.txt"
@@ -114,9 +424,18 @@ class SixDialogCorporaStreamer:
             max_workers=self.workers,
             initializer=_init_bpe_worker,
             initargs=(str(self.vocab_path), str(self.merges_path)),
-        )
+        ) if self.workers > 1 else None
+        self._closed = False
         self._cornell_helper = PairedDialogueStreamer(root=root)
         self._cursors: Dict[str, int] = {k: 0 for k in self.ALL_SOURCES}
+        self._parquet_cursors = {
+            name: {"file": 0, "batch": 0, "row": 0, "pair": 0}
+            for name in ("ultrachat", "personachat")
+        }
+        self._line_pair_offsets = {"personamem": 0, "npc_dialogue": 0}
+        # Pair offset within the current OASST2 JSONL tree; line cursors alone
+        # would discard sibling pairs when a request quota ends mid-tree.
+        self._oasst2_pair_offset = 0
         self._parse_rejections: Dict[str, Dict[str, int]] = {}
 
     def _record_parse_rejection(self, source: str, line_number: int, exc: Exception) -> None:
@@ -129,104 +448,286 @@ class SixDialogCorporaStreamer:
                 source, line_number, error_type, exc,
             )
 
+    def export_cursor_state(self) -> Dict[str, object]:
+        """Small checkpointable cursor state; readers and process pools stay external."""
+        cornell = self._cornell_helper
+        rng = getattr(self, "_rng", random.Random(42))
+        return {
+            "version": 1,
+            "sources": dict(self._cursors),
+            "parquet": {name: dict(value) for name, value in self._parquet_cursors.items()},
+            "line_pair_offsets": dict(self._line_pair_offsets),
+            "oasst2_pair_offset": int(self._oasst2_pair_offset),
+            "shuffle_rng_state": rng.getstate(),
+            "cornell": {
+                "conversation": int(getattr(cornell, "_cornell_conv_cursor", 0)),
+                "pair_offset": int(getattr(cornell, "_cornell_pair_offset", 0)),
+            },
+        }
+
+    def load_cursor_state(self, state: Dict[str, object]) -> None:
+        """Restore validated source offsets without replacing the live readers."""
+        self.validate_cursor_state(state)
+        if int(state.get("version", 0)) != 1:
+            raise ValueError("Unsupported dialogue cursor state")
+
+        def nonnegative_int(value, label: str) -> int:
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"Invalid dialogue cursor {label}")
+            return int(value)
+
+        sources = state.get("sources", {})
+        if not isinstance(sources, dict):
+            raise ValueError("Invalid dialogue source cursors")
+        for name in self.ALL_SOURCES:
+            if name in sources:
+                self._cursors[name] = nonnegative_int(sources[name], name)
+
+        parquet = state.get("parquet", {})
+        if not isinstance(parquet, dict):
+            raise ValueError("Invalid Parquet cursor state")
+        for name, fields in self._parquet_cursors.items():
+            raw = parquet.get(name)
+            if raw is None:
+                continue
+            if not isinstance(raw, dict):
+                raise ValueError(f"Invalid Parquet cursor for {name}")
+            for field in fields:
+                if field in raw:
+                    fields[field] = nonnegative_int(raw[field], f"{name}.{field}")
+
+        line_offsets = state.get("line_pair_offsets", {})
+        if not isinstance(line_offsets, dict):
+            raise ValueError("Invalid line-pair cursor state")
+        for name in self._line_pair_offsets:
+            if name in line_offsets:
+                self._line_pair_offsets[name] = nonnegative_int(
+                    line_offsets[name], f"{name}.pair")
+        self._oasst2_pair_offset = nonnegative_int(
+            state.get("oasst2_pair_offset", 0), "oasst2.pair")
+        cornell = state.get("cornell", {})
+        if not isinstance(cornell, dict):
+            raise ValueError("Invalid Cornell cursor state")
+        helper = self._cornell_helper
+        helper._cornell_conv_cursor = nonnegative_int(
+            cornell.get("conversation", 0), "cornell.conversation")
+        helper._cornell_pair_offset = nonnegative_int(
+            cornell.get("pair_offset", 0), "cornell.pair")
+        rng_state = state.get("shuffle_rng_state")
+        if rng_state is not None:
+            self._rng.setstate(rng_state)
+
+    def validate_cursor_state(self, state: Dict[str, object]) -> None:
+        """Preflight every cursor field so a bad snapshot cannot partially apply."""
+        if not isinstance(state, dict) or int(state.get("version", 0)) != 1:
+            raise ValueError("Unsupported dialogue cursor state")
+
+        def nonnegative_int(value, label: str) -> None:
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"Invalid dialogue cursor {label}")
+
+        sources = state.get("sources", {})
+        if not isinstance(sources, dict):
+            raise ValueError("Invalid dialogue source cursors")
+        for name in self.ALL_SOURCES:
+            if name in sources:
+                nonnegative_int(sources[name], name)
+        parquet = state.get("parquet", {})
+        if not isinstance(parquet, dict):
+            raise ValueError("Invalid Parquet cursor state")
+        for name, defaults in self._parquet_cursors.items():
+            raw = parquet.get(name)
+            if raw is None:
+                continue
+            if not isinstance(raw, dict):
+                raise ValueError(f"Invalid Parquet cursor for {name}")
+            for field in defaults:
+                if field in raw:
+                    nonnegative_int(raw[field], f"{name}.{field}")
+        line_offsets = state.get("line_pair_offsets", {})
+        if not isinstance(line_offsets, dict):
+            raise ValueError("Invalid line-pair cursor state")
+        for name in self._line_pair_offsets:
+            if name in line_offsets:
+                nonnegative_int(line_offsets[name], f"{name}.pair")
+        nonnegative_int(state.get("oasst2_pair_offset", 0), "oasst2.pair")
+        cornell = state.get("cornell", {})
+        if not isinstance(cornell, dict):
+            raise ValueError("Invalid Cornell cursor state")
+        nonnegative_int(cornell.get("conversation", 0), "cornell.conversation")
+        nonnegative_int(cornell.get("pair_offset", 0), "cornell.pair")
+        rng_state = state.get("shuffle_rng_state")
+        if rng_state is not None:
+            try:
+                random.Random().setstate(rng_state)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Invalid dialogue shuffle RNG state") from exc
+
+    def close(self) -> None:
+        """Stop tokenizer workers; safe to call repeatedly."""
+        self._closed = True
+        pool = getattr(self, "_pool", None)
+        if pool is None:
+            return
+        self._pool = None
+        pool.shutdown(wait=True, cancel_futures=True)
+
+    def __enter__(self):
+        if getattr(self, "_closed", False):
+            raise RuntimeError("Corpus streamer is closed")
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+        return False
+
+    def _sample_parquet_pairs(self, source: str, files: List[Path], column: str,
+                              pair_rows, n_pairs: int) -> List[Tuple[str, str, str, float]]:
+        """Resume Parquet ingestion at the exact next file/batch/row/pair."""
+        if n_pairs <= 0 or not files:
+            return []
+        cursor = self._parquet_cursors.setdefault(
+            source, {"file": 0, "batch": 0, "row": 0, "pair": 0})
+        file_index = int(cursor.get("file", 0))
+        if not 0 <= file_index < len(files):
+            file_index = 0
+            cursor.update(file=0, batch=0, row=0, pair=0)
+        out: List[Tuple[str, str, str, float]] = []
+        for current_file in range(file_index, len(files)):
+            batch_start = int(cursor.get("batch", 0)) if current_file == file_index else 0
+            row_start = int(cursor.get("row", 0)) if current_file == file_index else 0
+            pair_start = int(cursor.get("pair", 0)) if current_file == file_index else 0
+            try:
+                parquet = pq.ParquetFile(files[current_file], memory_map=True)
+                batches = parquet.iter_batches(
+                    batch_size=128 if source == "ultrachat" else 64,
+                    columns=[column])
+                for batch_index, batch in enumerate(batches):
+                    if batch_index < batch_start:
+                        continue
+                    rows = batch.column(column).to_pylist()
+                    first_row = row_start if batch_index == batch_start else 0
+                    for row_index in range(first_row, len(rows)):
+                        candidates = list(pair_rows(rows[row_index]))
+                        skip_pairs = (pair_start if current_file == file_index
+                                      and batch_index == batch_start
+                                      and row_index == first_row else 0)
+                        for pair_index, candidate in enumerate(candidates):
+                            if pair_index < skip_pairs:
+                                continue
+                            if candidate is not None:
+                                out.append((source, candidate[0], candidate[1], candidate[2]))
+                            if len(out) >= n_pairs:
+                                if pair_index + 1 < len(candidates):
+                                    cursor.update(file=current_file, batch=batch_index,
+                                                  row=row_index, pair=pair_index + 1)
+                                else:
+                                    cursor.update(file=current_file, batch=batch_index,
+                                                  row=row_index + 1, pair=0)
+                                return out
+                        cursor.update(file=current_file, batch=batch_index,
+                                      row=row_index + 1, pair=0)
+                    cursor.update(file=current_file, batch=batch_index + 1, row=0, pair=0)
+            except Exception as exc:
+                self._record_parse_rejection(source, 0, exc)
+            cursor.update(file=current_file + 1, batch=0, row=0, pair=0)
+        cursor.update(file=0, batch=0, row=0, pair=0)
+        return out
+
     def _sample_ultrachat(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
         uc_dir = self.dialog_dir / "ultrachat" / "data"
         files = sorted(uc_dir.glob("*.parquet")) if uc_dir.exists() else []
-        if not files:
-            return []
-        out: List[Tuple[str, str, str, float]] = []
-        f_idx = self._cursors["ultrachat"] % len(files)
-        pf = pq.ParquetFile(files[f_idx], memory_map=True)
-        skip_b = (self._cursors["ultrachat"] // len(files)) % 25
-        self._cursors["ultrachat"] += 1
+        def pairs(messages):
+            if not messages or len(messages) < 2:
+                return
+            for first, second in zip(messages, messages[1:]):
+                if first.get("role") == "user" and second.get("role") == "assistant":
+                    prompt = str(first.get("content", "")).strip()
+                    response = str(second.get("content", "")).strip()
+                    if 15 <= len(prompt) <= 320 and len(response) >= 20:
+                        yield prompt, response, 1.25
 
-        for b_i, batch in enumerate(pf.iter_batches(batch_size=128, columns=["messages"])):
-            if b_i < skip_b:
-                continue
-            for msgs in batch.column("messages").to_pylist():
-                if not msgs or len(msgs) < 2:
-                    continue
-                for m_a, m_b in zip(msgs, msgs[1:]):
-                    if m_a.get("role") == "user" and m_b.get("role") == "assistant":
-                        ca = str(m_a.get("content", "")).strip()
-                        cb = str(m_b.get("content", "")).strip()
-                        if 15 <= len(ca) <= 320 and len(cb) >= 20:
-                            out.append(("ultrachat", ca, cb, 1.25))
-                            if len(out) >= n_pairs:
-                                return out
-        return out
+        return self._sample_parquet_pairs("ultrachat", files, "messages", pairs, n_pairs)
 
     def _sample_oasst2(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
         oasst_file = self.dialog_dir / "oasst2" / "2023-11-05_oasst2_ready.trees.jsonl.gz"
-        if not oasst_file.exists():
+        if not oasst_file.exists() or n_pairs <= 0:
             return []
         out: List[Tuple[str, str, str, float]] = []
         start_line = self._cursors["oasst2"]
+        start_pair_offset = int(getattr(self, "_oasst2_pair_offset", 0))
 
-        def _extract_tree_pairs(node: dict) -> None:
-            if len(out) >= n_pairs:
-                return
+        def _iter_tree_pairs(node: dict):
             if node.get("lang") == "en" and node.get("role") == "prompter":
                 p_txt = str(node.get("text", "")).strip()
                 for rep in node.get("replies", []) or []:
                     if rep.get("lang") == "en" and rep.get("role") == "assistant":
                         r_txt = str(rep.get("text", "")).strip()
                         if len(p_txt) >= 12 and len(r_txt) >= 15:
-                            out.append(("oasst2", p_txt, r_txt, 1.35))
-                            if len(out) >= n_pairs:
-                                return
+                            yield ("oasst2", p_txt, r_txt, 1.35)
                         for child in rep.get("replies", []) or []:
-                            _extract_tree_pairs(child)
+                            yield from _iter_tree_pairs(child)
             else:
                 for rep in node.get("replies", []) or []:
-                    _extract_tree_pairs(rep)
+                    yield from _iter_tree_pairs(rep)
 
         with gzip.open(oasst_file, "rt", encoding="utf-8", errors="ignore") as f:
             for l_i, ln in enumerate(f):
                 if l_i < start_line:
                     continue
-                self._cursors["oasst2"] = l_i + 1
                 try:
                     tree = json.loads(ln)
-                    if "prompt" in tree:
-                        _extract_tree_pairs(tree["prompt"])
                 except Exception as exc:
                     self._record_parse_rejection("oasst2", l_i + 1, exc)
+                    self._cursors["oasst2"] = l_i + 1
+                    self._oasst2_pair_offset = 0
                     continue
-                if len(out) >= n_pairs:
-                    break
+                pair_offset = start_pair_offset if l_i == start_line else 0
+                seen_pairs = 0
+                try:
+                    prompt = tree.get("prompt")
+                    if isinstance(prompt, dict):
+                        for pair in _iter_tree_pairs(prompt):
+                            if seen_pairs < pair_offset:
+                                seen_pairs += 1
+                                continue
+                            out.append(pair)
+                            seen_pairs += 1
+                            if len(out) >= n_pairs:
+                                self._cursors["oasst2"] = l_i
+                                self._oasst2_pair_offset = seen_pairs
+                                return out
+                except Exception as exc:
+                    self._record_parse_rejection("oasst2", l_i + 1, exc)
+                    self._cursors["oasst2"] = l_i + 1
+                    self._oasst2_pair_offset = 0
+                    continue
+                self._cursors["oasst2"] = l_i + 1
+                self._oasst2_pair_offset = 0
             else:
                 self._cursors["oasst2"] = 0
+                self._oasst2_pair_offset = 0
         return out
 
     def _sample_personachat(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
         pc_file = self.dialog_dir / "personachat" / "data" / "train-00000-of-00001.parquet"
-        if not pc_file.exists():
-            return []
-        out: List[Tuple[str, str, str, float]] = []
-        pf = pq.ParquetFile(pc_file, memory_map=True)
-        skip_b = self._cursors["personachat"] % 20
-        self._cursors["personachat"] += 1
+        files = [pc_file] if pc_file.exists() else []
 
-        for b_i, batch in enumerate(pf.iter_batches(batch_size=64, columns=["utterances"])):
-            if b_i < skip_b:
-                continue
-            for utt_list in batch.column("utterances").to_pylist():
-                if not utt_list:
-                    continue
-                for u_item in utt_list:
-                    hist = u_item.get("history", [])
-                    cands = u_item.get("candidates", [])
-                    if hist and cands:
-                        stim = str(hist[-1]).strip()
-                        resp = str(cands[-1]).strip()  # в PersonaChat последний кандидат — истинный ответ!
-                        if len(stim) >= 10 and len(resp) >= 10:
-                            out.append(("personachat", stim, resp, 1.15))
-                            if len(out) >= n_pairs:
-                                return out
-        return out
+        def pairs(utterances):
+            for item in utterances or ():
+                history = item.get("history", [])
+                candidates = item.get("candidates", [])
+                if history and candidates:
+                    prompt = str(history[-1]).strip()
+                    response = str(candidates[-1]).strip()
+                    if len(prompt) >= 10 and len(response) >= 10:
+                        yield prompt, response, 1.15
+
+        return self._sample_parquet_pairs("personachat", files, "utterances", pairs, n_pairs)
 
     def _sample_personamem(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
+        if n_pairs <= 0:
+            return []
         pm_file = self.dialog_dir / "personamem" / "shared_contexts_32k.jsonl"
         if not pm_file.exists():
             pm_file = self.dialog_dir / "personamem" / "shared_contexts_128k.jsonl"
@@ -234,56 +735,88 @@ class SixDialogCorporaStreamer:
             return []
         out: List[Tuple[str, str, str, float]] = []
         start_l = self._cursors["personamem"]
+        pair_offset = int(self._line_pair_offsets.get("personamem", 0))
         with pm_file.open("r", encoding="utf-8", errors="ignore") as f:
             for l_i, ln in enumerate(f):
                 if l_i < start_l:
                     continue
-                self._cursors["personamem"] = l_i + 1
                 try:
                     d = json.loads(ln)
                     msgs = next(iter(d.values()))
+                    pairs = []
                     for m_a, m_b in zip(msgs, msgs[1:]):
                         if m_a.get("role") == "user" and m_b.get("role") == "assistant":
                             ca = str(m_a.get("content", "")).strip()
                             cb = str(m_b.get("content", "")).strip()
                             if len(ca) >= 15 and len(cb) >= 15:
-                                out.append(("personamem", ca, cb, 1.20))
-                                if len(out) >= n_pairs:
-                                    return out
+                                pairs.append(("personamem", ca, cb, 1.20))
                 except Exception as exc:
                     self._record_parse_rejection("personamem", l_i + 1, exc)
+                    self._cursors["personamem"] = l_i + 1
+                    self._line_pair_offsets["personamem"] = 0
                     continue
+                start = pair_offset if l_i == start_l else 0
+                for pair_index in range(start, len(pairs)):
+                    out.append(pairs[pair_index])
+                    if len(out) >= n_pairs:
+                        if pair_index + 1 < len(pairs):
+                            self._cursors["personamem"] = l_i
+                            self._line_pair_offsets["personamem"] = pair_index + 1
+                        else:
+                            self._cursors["personamem"] = l_i + 1
+                            self._line_pair_offsets["personamem"] = 0
+                        return out
+                self._cursors["personamem"] = l_i + 1
+                self._line_pair_offsets["personamem"] = 0
             else:
                 self._cursors["personamem"] = 0
+                self._line_pair_offsets["personamem"] = 0
         return out
 
     def _sample_npc_dialogue(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
+        if n_pairs <= 0:
+            return []
         npc_file = self.dialog_dir / "npc_dialogue" / "rpg-quests-dialogue.jsonl"
         if not npc_file.exists():
             return []
         out: List[Tuple[str, str, str, float]] = []
         start_l = self._cursors["npc_dialogue"]
+        pair_offset = int(self._line_pair_offsets.get("npc_dialogue", 0))
         with npc_file.open("r", encoding="utf-8", errors="ignore") as f:
             for l_i, ln in enumerate(f):
                 if l_i < start_l:
                     continue
-                self._cursors["npc_dialogue"] = l_i + 1
                 try:
                     obj = json.loads(ln)
                     msgs = obj.get("messages", [])
+                    pairs = []
                     for m_a, m_b in zip(msgs, msgs[1:]):
                         if m_a.get("role") == "user" and m_b.get("role") == "assistant":
                             ca = str(m_a.get("content", "")).strip()
                             cb = str(m_b.get("content", "")).strip()
                             if len(ca) >= 6 and len(cb) >= 12:
-                                out.append(("npc_dialogue", ca, cb, 1.10))
-                                if len(out) >= n_pairs:
-                                    return out
+                                pairs.append(("npc_dialogue", ca, cb, 1.10))
                 except Exception as exc:
                     self._record_parse_rejection("npc_dialogue", l_i + 1, exc)
+                    self._cursors["npc_dialogue"] = l_i + 1
+                    self._line_pair_offsets["npc_dialogue"] = 0
                     continue
+                start = pair_offset if l_i == start_l else 0
+                for pair_index in range(start, len(pairs)):
+                    out.append(pairs[pair_index])
+                    if len(out) >= n_pairs:
+                        if pair_index + 1 < len(pairs):
+                            self._cursors["npc_dialogue"] = l_i
+                            self._line_pair_offsets["npc_dialogue"] = pair_index + 1
+                        else:
+                            self._cursors["npc_dialogue"] = l_i + 1
+                            self._line_pair_offsets["npc_dialogue"] = 0
+                        return out
+                self._cursors["npc_dialogue"] = l_i + 1
+                self._line_pair_offsets["npc_dialogue"] = 0
             else:
                 self._cursors["npc_dialogue"] = 0
+                self._line_pair_offsets["npc_dialogue"] = 0
         return out
 
     def _sample_daily_dialog_cornell(self, n_pairs: int) -> List[Tuple[str, str, str, float]]:
@@ -294,8 +827,9 @@ class SixDialogCorporaStreamer:
         self,
         total_pairs: int = 3000,
     ) -> Tuple[List[TokenizedDialogPair], Dict[str, int], float]:
-        """Собирает сбалансированную волну диалоговых пар из всех 6 источников `data/dialog/`
-        и токенизирует их параллельно на 32 ядрах CPU."""
+        """Collect a balanced dialogue wave and tokenize inline or with the worker pool."""
+        if getattr(self, "_closed", False):
+            raise RuntimeError("Corpus streamer is closed")
         t0 = time.perf_counter()
         per_src = max(1, total_pairs // 6)
 
@@ -307,10 +841,13 @@ class SixDialogCorporaStreamer:
         raw_all.extend(self._sample_npc_dialogue(per_src))
         raw_all.extend(self._sample_daily_dialog_cornell(total_pairs - len(raw_all)))
 
-        random.shuffle(raw_all)
+        self._rng.shuffle(raw_all)
         chunk_sz = max(1, (len(raw_all) + self.workers - 1) // self.workers)
         batches = [raw_all[i : i + chunk_sz] for i in range(0, len(raw_all), chunk_sz)]
-        tok_lists = list(self._pool.map(_bpe_tokenize_raw_pairs_worker, batches))
+        if self._pool is None:
+            tok_lists = list(map(_bpe_tokenize_raw_pairs_worker, batches))
+        else:
+            tok_lists = list(self._pool.map(_bpe_tokenize_raw_pairs_worker, batches))
 
         pairs_out: List[TokenizedDialogPair] = []
         counts: Dict[str, int] = {k: 0 for k in self.ALL_SOURCES}
@@ -340,22 +877,60 @@ def drop_legacy_shield_trace(payload: Dict[str, object]) -> Dict[str, object]:
     Итог: минус ~373 МБ приватной памяти на пике загрузки чекпоинта,
     семантика результата не меняется (трасса и так обнуляется).
     """
-    report: Dict[str, object] = {"dropped": 0, "bytes_saved": 0}
+    report: Dict[str, object] = {"dropped": 0, "bytes_saved": 0, "migrations": []}
 
-    def visit(node) -> None:
+    def migrate_shield_state(state, path: str) -> bool:
+        if not isinstance(state, dict):
+            return False
+        raw = state.get("u_slow")
+        # Require the shield's own shape/config contract. A tensor named
+        # `u_slow` in another module is not enough to identify this owner.
+        required = {"d_dend", "n_cols", "lambda_cons", "kappa_shield"}
+        if (not required.issubset(state) or not isinstance(raw, torch.Tensor)
+                or raw.ndim != 2):
+            return False
+        semantics = state.get("u_slow_semantics", "magnitude_v1")
+        if str(semantics) != "magnitude_v1":
+            return False
+        rows = int(state.get("d_dend", raw.shape[0]))
+        old_shape = [int(size) for size in raw.shape]
+        state["u_slow"] = torch.zeros((rows,), dtype=raw.dtype, device=raw.device)
+        state["u_slow_semantics"] = "reinforcement_v2"
+        state["u_slow_layout"] = "row_trace"
+        state["last_migration"] = {
+            "u_slow_semantics_from": "magnitude_v1",
+            "u_slow_semantics_to": "reinforcement_v2",
+            "u_slow_layout_from": "matrix",
+            "u_slow_layout_to": "row_trace",
+            "u_slow_shape_from": old_shape,
+            "u_slow_shape_to": [rows],
+            "u_slow_reset": True,
+            "weights_changed": False,
+        }
+        report["dropped"] = int(report["dropped"]) + 1
+        report["bytes_saved"] = int(report["bytes_saved"]) + int(
+            raw.numel() * raw.element_size())
+        migrations = report["migrations"]
+        assert isinstance(migrations, list)
+        migrations.append({"path": path, **state["last_migration"]})
+        return True
+
+    def visit(node, path: str = "payload", owner_key: Optional[str] = None) -> None:
         if isinstance(node, dict):
+            class_name = str(node.get("__object__", ""))
+            attributes = node.get("attributes")
+            if class_name.endswith(":FusiZenkeCascadeMetaplasticityShield"):
+                if isinstance(attributes, dict) and migrate_shield_state(
+                        attributes, f"{path}.attributes"):
+                    return
+            # Direct exported shield_state payloads use the same explicit schema.
+            if owner_key in {"shield", "shield_state"} and migrate_shield_state(node, path):
+                return
             for key, value in list(node.items()):
-                if key == "u_slow" and isinstance(value, torch.Tensor) and value.ndim == 2:
-                    rows = int(value.shape[0])
-                    node[key] = torch.zeros((rows,), dtype=value.dtype)
-                    report["dropped"] = int(report["dropped"]) + 1
-                    report["bytes_saved"] = int(report["bytes_saved"]) + int(
-                        value.numel() * value.element_size())
-                else:
-                    visit(value)
+                visit(value, f"{path}.{key}", str(key))
         elif isinstance(node, (list, tuple)):
-            for item in node:
-                visit(item)
+            for index, item in enumerate(node):
+                visit(item, f"{path}[{index}]")
 
     visit(payload)
     return report
@@ -403,6 +978,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "angle_control", "phase", "paired"))
+
     eos_token_id = 50256
 
     CONTENT_STOP: frozenset = frozenset({
@@ -423,20 +1000,39 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         "myself": "yourself",
     }
 
-    def __init__(self, root: Path, workers: int = 32, cpu_threads: int = 32, seed: int = 42,
-                 physiology_config=None, integration_config=None):
-        torch.set_num_threads(max(1, int(cpu_threads)))
-        torch.manual_seed(seed)
+    @_preserve_constructor_rng
+    def __init__(self, root: Path, workers: int = 32, cpu_threads: Optional[int] = None, seed: int = 42,
+                 physiology_config=None, integration_config=None, *,
+                 cortical_shape: Optional[Tuple[int, int]] = None,
+                 speech_representation: str = "population"):
+        columns, width = (16, 1024) if cortical_shape is None else cortical_shape
+        if speech_representation not in ("population", "coincidence"):
+            raise ValueError("Unknown speech representation")
+        if (type(columns) is not int or type(width) is not int
+                or not 2 <= columns <= 16 or width < 32 or width % 32):
+            raise ValueError("Expected 2..16 columns and a positive multiple of 32 neurons")
+        if speech_representation == "coincidence" and width % 128:
+            raise ValueError("Coincidence speech requires whole groups of 128 Mesh cells")
+        # Thread count is process-wide.  Apply it only when the caller supplied
+        # an explicit runtime setting; constructing an organism with defaults
+        # must not silently reconfigure unrelated workloads in this process.
+        if cpu_threads is not None:
+            if isinstance(cpu_threads, bool) or int(cpu_threads) < 1:
+                raise ValueError("cpu_threads must be a positive integer when specified")
+            torch.set_num_threads(int(cpu_threads))
+        torch.random.default_generator.manual_seed(seed)
         random.seed(seed)
         self.root = root
         self.seed = int(seed)
+        self._python_rng = random.Random(int(seed) + 1907)
 
         vocab_path = root / "data" / "gpt2" / "vocab.json"
         merges_path = root / "data" / "gpt2" / "merges.txt"
         _init_bpe_worker(str(vocab_path), str(merges_path))
 
         # 1. Стример всех 6 диалоговых корпусов в data/dialog/
-        self.dialog_streamer = SixDialogCorporaStreamer(root=root, workers=workers)
+        self.dialog_streamer = SixDialogCorporaStreamer(
+            root=root, workers=workers, seed=int(seed) + 1402)
 
         # 2. VSA-BPE энкодер (50,257 токенов GPT-2) + 16 колонок MoE (16,384 нейрона) + 17-я колонка SON (1,024 нейрона)
         self.vsa_encoder = CompositionalVSABPEEncoder(
@@ -450,16 +1046,16 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             seed=seed,
         )
         self.moe_cortex = SparselyGatedCorticalMoE(
-            n_columns=16,
-            neurons_per_column=1024,
+            n_columns=columns,
+            neurons_per_column=width,
             n_in=64,
             n_branch_per_neuron=7,
             top_k_active=2,
             seed=seed,
         )
         self.son_column = SONReflectiveColumn(
-            n_son_neurons=1024,
-            n_observed_columns=16,
+            n_son_neurons=width,
+            n_observed_columns=columns,
             d_vec=64,
             seed=seed + 1400,
         )
@@ -511,17 +1107,38 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             get_vec64_fn=self.get_vec64,
             vocab_map=v_map,
         )
+        self.ba44_syntax_enabled = True
+        self.ba44_syntax_gain = float(self.ba44_syntax_bridge.SNN_SYNTAX_GAIN)
+        self.last_ba44_syntax_report: Dict[str, object] = {
+            "enabled": self.ba44_syntax_enabled, "status": "idle"}
+        self.last_ba44_syntax_trace: List[Dict[str, object]] = []
+        self.last_token_evidence_trace = []
+        self.last_chemistry_actuation: Dict[str, object] = {
+            "enabled": bool(getattr(self, "neuromodulation_enabled", False)),
+            "status": "idle",
+        }
 
         self.total_pairs_trained: int = 0
         self.total_tokens_trained: int = 0
         self.cumulative_da_reward: float = 0.0
-        self.spiking_language_loop = SpikingLanguageLoop(self.moe_cortex, seed=seed + 19)
+        speech_loop = SpikingLanguageLoop
+        if speech_representation == "coincidence":
+            from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
+            speech_loop = CoincidenceLanguageLoop
+        self.spiking_language_loop = speech_loop(self.moe_cortex, seed=seed + 19)
         self.language_memory_records: List[Dict[str, object]] = []
+        self._language_memory_record_index: Dict[str, int] = {}
+        self._language_memory_indexed_count = 0
         self.external_grounding_verifier_fn = None
         self.learning_enabled = True
         self._evaluation_depth = 0
         self.dialogue_writes_enabled = True
         self.online_learning_enabled = True
+        # User facts are not learned from ordinary chat unless the caller
+        # explicitly opts in for this runtime.  These external policy fields
+        # are intentionally excluded from checkpoint snapshots.
+        self.external_online_learning_allowed = False
+        self.external_online_learning_passes = 1
         self.temporal_codec = ThetaGammaSpikingPhaseMultiplexer(n_gamma_slots=1, bins_per_gamma=81)
         self.temporal_mode = "normal"
         self.temporal_generator = torch.Generator().manual_seed(seed + 1901)
@@ -538,22 +1155,51 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # (v19/v20) различает только ФОРМАТ состояния, а не способ шагать.
         self.enable_integrated_organism(integration_config, physiology_config)
 
+    def close(self) -> None:
+        """Release owned corpus worker processes deterministically."""
+        streamer = getattr(self, "dialog_streamer", None)
+        close = getattr(streamer, "close", None)
+        if callable(close):
+            close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+        return False
+
     @property
     def spiking_language(self):
         return self.spiking_language_loop
 
-    def export_runtime_state(self) -> Dict[str, object]:
-        """Data-only full core snapshot for checkpoints and transactional evaluation."""
+    def export_runtime_state(self, reuse_tensors: bool = False,
+                           versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None
+                           ) -> Dict[str, object]:
+        """Data-only full core snapshot for checkpoints and transactional evaluation.
+
+        `reuse_tensors=True` — ЛЁГКИЙ снимок: большие матрицы не
+        клонируются (в read-only оценке они не меняются), вместо клона
+        пишется их счётчик версий в `versions`. Экономит ~9 ГБ RAM.
+        """
         import numpy as np
         excluded = {"root", "dialog_streamer", "moe_cortex", "spiking_language_loop",
-                     "restore_migrations"}
+                     "restore_migrations", "_language_memory_record_index",
+                     "_language_memory_indexed_count", "_python_rng"}
         core = {k: v for k, v in vars(self).items() if k not in excluded and not k.startswith("external_") and not callable(v)}
         np_state = np.random.get_state()
+        dialog_streamer = getattr(self, "dialog_streamer", None)
         return {
             "runtime_version": 19,
-            "core": export_runtime_tree(core),
-            "moe_cortex": self.moe_cortex.export_state_dict(),
-            "spiking_language_loop": self.spiking_language_loop.export_state_dict(),
+            "core": export_runtime_tree(core, reuse_tensors=reuse_tensors,
+                                      _versions=versions),
+            # Кора и языковой контур — отдельные ветви дерева; без флага они
+            # клонировались целиком (1.76 ГБ буферов обучения синапсов) и
+            # «лёгкий» снимок стоил больше полного.
+            "moe_cortex": self.moe_cortex.export_state_dict(
+                reuse_tensors=reuse_tensors, versions=versions),
+            "spiking_language_loop": self.spiking_language_loop.export_state_dict(
+                reuse_tensors=reuse_tensors, versions=versions),
             "rng": {
                 "python": export_runtime_tree(random.getstate()),
                 "torch": torch.get_rng_state().clone(),
@@ -562,27 +1208,143 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                           "pos": np_state[2], "has_gauss": np_state[3], "cached_gaussian": np_state[4]},
             },
             "bpe_cache": export_runtime_tree(_gpt2_mod._WORKER_CACHE),
+            "dialog_streamer_state": (
+                dialog_streamer.export_cursor_state()
+                if callable(getattr(dialog_streamer, "export_cursor_state", None)) else None),
+            "organism_python_rng": export_runtime_tree(
+                self._ensure_local_python_rng().getstate()),
         }
 
     def load_runtime_state(self, state: Dict[str, object],
-                           remove_missing_attributes: bool = False) -> None:
-        import numpy as np
+                           remove_missing_attributes: bool = False, *,
+                           _transactional: bool = True) -> None:
+        self._validate_runtime_state_snapshot(state)
+        if not _transactional or int(getattr(self, "_evaluation_depth", 0)) > 0:
+            self._apply_runtime_state_snapshot(state, remove_missing_attributes)
+            return
+
+        # Keep a lightweight before-image: tensors >= 1 MiB alias the live owner
+        # and are streamed to disk in bounded chunks; smaller state is cloned by
+        # export_runtime_state. This avoids holding a second full organism in RAM.
+        versions: Dict[int, Tuple[torch.Tensor, int]] = {}
+        rollback_snapshot = self.export_runtime_state(reuse_tensors=True, versions=versions)
+        backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_restore_rollback_") if versions else None
+        backup_path = Path(backup_dir.name) / "runtime_tensors.bin" if backup_dir else None
+        backups: Dict[int, Dict[str, object]] = {}
+        try:
+            if versions and backup_path is not None:
+                backups = _write_runtime_tensor_backups(versions, backup_path)
+        except BaseException:
+            if backup_dir is not None:
+                backup_dir.cleanup()
+            raise
+
+        external_epoch_present = hasattr(self, "external_scco_epoch")
+        previous_external_epoch = getattr(self, "external_scco_epoch", None)
+        try:
+            self._apply_runtime_state_snapshot(state, remove_missing_attributes)
+        except BaseException as restore_error:
+            rollback_errors = []
+            if backup_path is not None:
+                for tensor_id, (tensor, _version) in versions.items():
+                    backup = backups.get(tensor_id)
+                    try:
+                        if backup is None:
+                            raise RuntimeError("runtime tensor before-image is missing")
+                        _restore_runtime_tensor_backup(tensor, backup_path, backup)
+                    except BaseException as exc:
+                        rollback_errors.append(
+                            f"tensor[{tensor_id}]: {type(exc).__name__}: {exc}")
+            try:
+                self._apply_runtime_state_snapshot(rollback_snapshot, True)
+                if external_epoch_present:
+                    self.external_scco_epoch = previous_external_epoch
+            except BaseException as exc:
+                rollback_errors.append(f"runtime tree: {type(exc).__name__}: {exc}")
+
+            if rollback_errors:
+                artifact = str(backup_path) if backup_path is not None else None
+                self._runtime_restore_failed = {
+                    "restore_error": f"{type(restore_error).__name__}: {restore_error}",
+                    "rollback_errors": rollback_errors,
+                    "recovery_artifact": artifact,
+                }
+                if backup_dir is not None:
+                    self._runtime_restore_rollback_artifact = artifact
+                    backup_dir._finalizer.detach()
+                note = f" Recovery before-image retained at {artifact}." if artifact else ""
+                raise RuntimeError(
+                    "runtime restore failed and rollback was incomplete."
+                    + note + " " + "; ".join(rollback_errors)) from restore_error
+            if backup_dir is not None:
+                backup_dir.cleanup()
+            raise
+        else:
+            if backup_dir is not None:
+                backup_dir.cleanup()
+
+    def _validate_runtime_state_snapshot(self, state: Dict[str, object]) -> None:
+        if not isinstance(state, dict):
+            raise TypeError("Runtime snapshot must be a mapping")
         if state.get("runtime_version") != 19:
             raise ValueError("Unsupported core runtime snapshot")
-        excluded = {"root", "dialog_streamer", "moe_cortex", "spiking_language_loop",
-                     "restore_migrations"}
+        core_state = state.get("core")
+        moe_state = state.get("moe_cortex")
+        language_state = state.get("spiking_language_loop")
+        if not isinstance(core_state, dict):
+            raise ValueError("Runtime snapshot is missing its core tree")
+        if not isinstance(moe_state, dict) or not isinstance(moe_state.get("state"), dict):
+            raise ValueError("Runtime snapshot is missing its complete cortical tree")
+        if not isinstance(language_state, dict):
+            raise ValueError("Runtime snapshot is missing its language state")
+        try:
+            int(moe_state.get("runtime_version", 1))
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Runtime snapshot has an invalid cortical version") from exc
+
+        # Validate all encoded object tags/references and process-global RNG
+        # states before copying any incoming tensor into the live organism.
+        validate_runtime_tree_data(core_state)
+        validate_runtime_tree_data(moe_state["state"])
+        validate_runtime_tree_data(state.get("bpe_cache"))
+        _validate_runtime_rng_state(state.get("rng"))
+        organism_rng = state.get("organism_python_rng")
+        if organism_rng is not None:
+            try:
+                random.Random().setstate(load_runtime_tree(None, organism_rng))
+            except Exception as exc:
+                raise ValueError("Runtime snapshot has an invalid organism RNG state") from exc
+        self.spiking_language_loop.validate_state_dict(language_state)
+        streamer_state = state.get("dialog_streamer_state")
+        dialog_streamer = getattr(self, "dialog_streamer", None)
+        cursor_validator = getattr(dialog_streamer, "validate_cursor_state", None)
+        if (isinstance(streamer_state, dict) and callable(cursor_validator)):
+            cursor_validator(streamer_state)
+
+    def _apply_runtime_state_snapshot(self, state: Dict[str, object],
+                                      remove_missing_attributes: bool = False) -> None:
+        import numpy as np
         core_state = state["core"]
-        # Checkpoint loads preserve newer fields; evaluation rollback opts into strict cleanup.
+        excluded = {"root", "dialog_streamer", "moe_cortex", "spiking_language_loop",
+                     "restore_migrations", "_language_memory_record_index",
+                     "_language_memory_indexed_count", "_python_rng"}
+        # A legacy checkpoint is only a partial description of today's object.
+        # Preserve constructor-created fields unless this is an exact in-process
+        # rollback; strict deletion is reserved for that explicit mode.
         for key, value in list(vars(self).items()):
             if (key not in core_state and (key.startswith("_last_") or remove_missing_attributes)
                     and key not in excluded
                     and not key.startswith("external_") and not callable(value)):
                 delattr(self, key)
         memo = {}
+        # Prepare the entire core tree before restoring individual roots.
+        _prepare_overlap_safe_sources(
+            {key: getattr(self, key, None) for key in core_state}, core_state, memo)
         for key, val in core_state.items():
             setattr(self, key, load_runtime_tree(
                 getattr(self, key, None), val, memo, _reuse_current_tensors=True,
                 _remove_missing_attributes=remove_missing_attributes))
+        self._rebuild_language_memory_record_index()
         if hasattr(self, "dendritic_plateau_readout"):
             router = getattr(self.dendritic_plateau_readout, "bank_router", None)
             if router is not None and not hasattr(router, "prune_threshold"):
@@ -594,6 +1356,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self.spiking_language_loop.moe_cortex = self.moe_cortex
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
+        organism_rng = state.get("organism_python_rng")
+        if organism_rng is not None:
+            self._ensure_local_python_rng().setstate(load_runtime_tree(None, organism_rng))
         torch.set_rng_state(rng["torch"])
         if torch.cuda.is_available() and rng["cuda"]:
             torch.cuda.set_rng_state_all(rng["cuda"])
@@ -603,24 +1368,161 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         cache = load_runtime_tree(_gpt2_mod._WORKER_CACHE, state["bpe_cache"])
         _gpt2_mod._WORKER_CACHE.clear()
         _gpt2_mod._WORKER_CACHE.update(cache)
+        streamer_state = state.get("dialog_streamer_state")
+        dialog_streamer = getattr(self, "dialog_streamer", None)
+        if (isinstance(streamer_state, dict)
+                and callable(getattr(dialog_streamer, "load_cursor_state", None))):
+            dialog_streamer.load_cursor_state(streamer_state)
+        # Invalidate external branch observers only after the runtime commit has
+        # completed. A late state/cursor restore failure must not publish a new
+        # generation of the owner while its state is only partially restored.
+        if hasattr(self, "external_scco_epoch"):
+            self.external_scco_epoch += 1
 
-    def export_language_dynamic_state(self) -> Dict[str, object]:
-        import numpy as np
-        np_state = np.random.get_state()
-        son_paths = [(name,) for name in (
+    @staticmethod
+    def _language_son_dynamic_paths(include_reservoir: bool = False) -> List[Tuple]:
+        """Mutable SON paths; fixed MetaHead reservoir tensors are full-snapshot only."""
+        paths = [(name,) for name in (
             "current_stimulus_vec", "running_thought_vec", "v_son", "r_son", "epistemic_drive",
             "prev_free_energy", "total_son_steps", "total_motor_stops_triggered",
             "total_vte_simulations", "total_dissonance_interventions", "elig_son",
         )]
-        son_paths.extend(("gw", name) for name in (
+        paths.extend(("gw", name) for name in (
             "x", "gate", "ignition", "last_coherence", "energy_hist", "telemetry",
         ))
-        son_paths.extend(("meta_head", name) for name in (
-            "w_out", "b_out", "elig", "gw_centroid", "h_state", "trace_gw", "err_hist", "conf_hist",
+        paths.extend(("meta_head", name) for name in (
+            "w_out", "b_out", "gw_centroid", "h_state", "trace_gw", "trace_pre",
+            "err_hist", "conf_hist",
         ))
+        if include_reservoir:
+            paths.extend(("meta_head", name) for name in ("w_in", "w_rec"))
+        return paths
+
+    def export_language_branch_overlay(self) -> Dict[str, object]:
+        """Save only state that a selected token branch changes after scoring.
+
+        The cortical/memory state after token distribution is common to every
+        candidate. Candidate-side FO boundary state, SON reflection, and arcuate
+        counter are branch-local, so beam children can share the common snapshot
+        by reference while retaining their own next-tick boundary event.
+        """
+        overlay = {
+            "runtime_version": 2,
+            "core": export_runtime_paths(self, [("last_arcuate_token_injections",)]),
+            "son_column": export_runtime_paths(
+                self.son_column, self._language_son_dynamic_paths()),
+        }
+        if hasattr(self, "life"):
+            overlay["life"] = export_runtime_paths(self.life, [("fo",)])
+        return overlay
+
+    def fork_language_branch_state(self, shared_state: Dict[str, object]) -> Dict[str, object]:
+        """Attach a compact branch-local overlay to a shared post-distribution state."""
+        return {
+            "beam_fork_version": 1,
+            "shared_state": shared_state,
+            "overlay": self.export_language_branch_overlay(),
+        }
+
+    def load_language_branch_state(self, state: Dict[str, object]) -> None:
+        """Restore a full state or a shared snapshot plus its branch-local overlay."""
+        if state.get("beam_fork_version") != 1:
+            self.load_language_dynamic_state(state)
+            return
+        shared_state = state.get("shared_state")
+        overlay = state.get("overlay")
+        if not isinstance(shared_state, dict) or not isinstance(overlay, dict):
+            raise ValueError("Invalid language beam fork state")
+        if overlay.get("runtime_version") not in (1, 2):
+            raise ValueError("Unsupported language beam overlay")
+        self.load_language_dynamic_state(shared_state)
+        load_runtime_paths(self, overlay["core"], reuse_current_tensors=True)
+        load_runtime_paths(self.son_column, overlay["son_column"], reuse_current_tensors=True)
+        if overlay.get("runtime_version") >= 2 and "life" in overlay:
+            load_runtime_paths(self.life, overlay["life"], reuse_current_tensors=True)
+
+    def _restore_selected_beam_state(self, best_idx: int,
+                                     beam_dynamic_states: Dict[int, Dict[str, object]]) -> bool:
+        """Commit the chosen branch's dynamic state after VTE selection."""
+        selected = beam_dynamic_states.get(int(best_idx))
+        if selected is None:
+            return False
+        vte_simulations = self.son_column.total_vte_simulations
+        self.load_language_branch_state(selected)
+        # This counter measures the selection operation, not a branch trajectory.
+        self.son_column.total_vte_simulations = vte_simulations
+        return True
+
+    def _commit_continuation_beam(self, beam: Dict[str, object]) -> List[int]:
+        """Commit the chosen continuation trajectory and return its tokens."""
+        token_ids = list(beam.get("out_ids", []))
+        # An EOS-only continuation still advanced clocks and made a decision.
+        if not token_ids and "dynamic_state" not in beam:
+            return []
+        dynamic_state = beam.get("dynamic_state")
+        if not isinstance(dynamic_state, dict):
+            raise ValueError("continuation beam is missing its dynamic state")
+        self.load_language_branch_state(dynamic_state)
+        evidence_trace = beam.get("evidence_trace")
+        if isinstance(evidence_trace, list):
+            self._commit_token_evidence_trace(evidence_trace)
+        else:
+            self._mark_token_evidence_committed()
+        return token_ids
+
+    def _token_decision_record(
+        self, ledger: Dict[str, object], *, selected_token_id: Optional[int], branch_token_ids: List[int],
+        status: str, surface_token_ids: Optional[List[int]] = None,
+    ) -> Dict[str, object]:
+        """Create a branch-owned evidence record without mutating sibling telemetry."""
+        record = copy.deepcopy(ledger)
+        record["decision"] = {
+            "status": str(status),
+            "selected_token_id": (None if selected_token_id is None
+                                  else int(selected_token_id)),
+            "branch_token_ids": [int(token) for token in branch_token_ids],
+            "surface_token_ids": [int(token) for token in (surface_token_ids or [])],
+            "committed": False,
+        }
+        return record
+
+    def _mark_token_evidence_committed(self) -> None:
+        """Mark the restored selected trajectory, leaving speculative siblings uncommitted."""
+        trace = getattr(self, "last_token_evidence_trace", None)
+        if not isinstance(trace, list):
+            return
+        for ledger in trace:
+            if not isinstance(ledger, dict):
+                continue
+            decision = ledger.get("decision")
+            if isinstance(decision, dict) and decision.get("selected_token_id") is not None:
+                decision["committed"] = True
+
+    def _commit_token_evidence_trace(self, records: List[Dict[str, object]]) -> None:
+        """Publish the selected branch's evidence and its matching latest telemetry."""
+        self.last_token_evidence_trace = copy.deepcopy(records[-512:])
+        self._mark_token_evidence_committed()
+        if self.last_token_evidence_trace:
+            latest = self.last_token_evidence_trace[-1]
+            if isinstance(getattr(self, "last_chemistry_actuation", None), dict):
+                self.last_chemistry_actuation["evidence_ledger"] = latest
+            tdr_report = latest.get("tdr")
+            if isinstance(tdr_report, dict):
+                self._last_tdr_report = copy.deepcopy(tdr_report)
+
+    def export_language_dynamic_state(
+        self, include_synapse_matrices: bool = True, *, include_evidence_trace: bool = True,
+    ) -> Dict[str, object]:
+        import numpy as np
+        np_state = np.random.get_state()
+        son_paths = self._language_son_dynamic_paths(include_reservoir=True)
         organism_paths = [
             ("life",), ("chemistry",),
             ("son_column", "ast"), ("son_column", "organism_reflection"),
+            # These are lazily materialized by active ticks and therefore need
+            # explicit missing-value sentinels in a rollback snapshot.
+            ("life", "hippo", "episodic", "_ach"),
+            ("son_column", "ast", "prediction"),
         ]
         organism_state = None
         if hasattr(self, "life"):
@@ -642,19 +1544,29 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 self.son_column.ast,
                 getattr(self.son_column, "organism_reflection",
                         {"__runtime_path_missing__": True}),
+                getattr(getattr(getattr(snapshot_life, "hippo", None), "episodic", None),
+                        "_ach", {"__runtime_path_missing__": True}),
+                getattr(self.son_column.ast, "prediction",
+                        {"__runtime_path_missing__": True}),
             ]
             organism_state = {
                 "runtime_version": 1,
                 "paths": organism_paths,
                 "values": export_runtime_tree(organism_values),
             }
+        core_paths = [(name,) for name in (
+            "last_cortical_trajectory_trace", "last_reafferent_stranger_interventions",
+            "last_arcuate_token_injections", "last_temporal_report", "temporal_generator",
+        )]
+        core_paths.extend(("dendritic_plateau_readout", name) for name in (
+            "last_sparse_rows", "last_ca3_no_match",
+        ))
+        if include_evidence_trace:
+            core_paths.append(("last_token_evidence_trace",))
         return {
             "runtime_version": 19,
-            "core": export_runtime_paths(self, [(name,) for name in (
-                "last_cortical_trajectory_trace", "last_reafferent_stranger_interventions",
-                "last_arcuate_token_injections", "last_temporal_report", "temporal_generator",
-            )]),
-            "moe_cortex": self.moe_cortex.export_dynamic_state_dict(),
+            "core": export_runtime_paths(self, core_paths),
+            "moe_cortex": self.moe_cortex.export_dynamic_state_dict(include_synapse_matrices),
             "spiking_language_loop": self.spiking_language_loop.export_dynamic_state_dict(),
             "son_column": export_runtime_paths(self.son_column, son_paths),
             "organism": organism_state,
@@ -668,19 +1580,33 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 "numpy": {"name": np_state[0], "keys": torch.from_numpy(np_state[1].astype(np.int64)),
                           "pos": np_state[2], "has_gauss": np_state[3], "cached_gaussian": np_state[4]},
             },
+            "organism_python_rng": export_runtime_tree(
+                self._ensure_local_python_rng().getstate()),
         }
 
     def load_language_dynamic_state(self, state: Dict[str, object]) -> None:
         import numpy as np
         if state.get("runtime_version") != 19:
             raise ValueError("Unsupported language dynamic snapshot")
-        load_runtime_paths(self, state["core"])
+        organism_rng = None
+        if state.get("organism_python_rng") is not None:
+            try:
+                organism_rng = load_runtime_tree(None, state["organism_python_rng"])
+                random.Random().setstate(organism_rng)
+            except Exception as exc:
+                raise ValueError("Language branch has invalid organism RNG state") from exc
+        # A language snapshot can replace host trajectory state without
+        # replacing the Python owner objects or changing their clocks. Retire
+        # external causal observers before any such state transition.
+        if hasattr(self, "external_scco_epoch"):
+            self.external_scco_epoch += 1
+        load_runtime_paths(self, state["core"], reuse_current_tensors=True)
         self.moe_cortex.load_dynamic_state_dict(state["moe_cortex"])
         self.spiking_language_loop.load_dynamic_state_dict(state["spiking_language_loop"])
-        load_runtime_paths(self.son_column, state["son_column"])
+        load_runtime_paths(self.son_column, state["son_column"], reuse_current_tensors=True)
         if state.get("organism") is not None:
-            load_runtime_paths(self, state["organism"])
-        load_runtime_paths(self.temporal_codec, state["temporal_codec"])
+            load_runtime_paths(self, state["organism"], reuse_current_tensors=True)
+        load_runtime_paths(self.temporal_codec, state["temporal_codec"], reuse_current_tensors=True)
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
         torch.set_rng_state(rng["torch"])
@@ -689,6 +1615,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         ns = rng["numpy"]
         np.random.set_state((ns["name"], ns["keys"].cpu().numpy().astype(np.uint32),
                              ns["pos"], ns["has_gauss"], ns["cached_gaussian"]))
+        if organism_rng is not None:
+            self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
     def evaluation_context(self):
@@ -697,14 +1625,56 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Suppress local plasticity and evidence/role writes *during* evaluation;
         restore all dynamic compartments, telemetry, caches and RNG afterwards.
         """
-        import inspect
-        snapshot = self.export_runtime_state()
+        # ЛЁГКИЙ снимок: большие матрицы не клонируются (в оценке
+        # пластичность выключена), их неизменность проверяется по
+        # счётчикам версий. Полный клон дерева стоил ~9 ГБ RAM.
+        versions: Dict[int, Tuple[torch.Tensor, int]] = {}
+        snapshot = self.export_runtime_state(reuse_tensors=True, versions=versions)
+        backup_dir = None
+        backup_path = None
+        large_tensor_backups: Dict[int, Dict[str, object]] = {}
+        if versions:
+            backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_eval_rollback_")
+            backup_path = Path(backup_dir.name) / "large_runtime_tensors.bin"
+            try:
+                large_tensor_backups = _write_runtime_tensor_backups(versions, backup_path)
+            except BaseException:
+                backup_dir.cleanup()
+                raise
+        version_paths: Dict[int, str] = {}
+        pending_tensor_ids = set(versions)
+        visited_snapshot_nodes = set()
+
+        def locate_versioned_tensors(value, path="$runtime"):
+            if not pending_tensor_ids:
+                return
+            if isinstance(value, torch.Tensor):
+                tensor_id = id(value)
+                if tensor_id in pending_tensor_ids:
+                    version_paths[tensor_id] = path
+                    pending_tensor_ids.remove(tensor_id)
+                return
+            if isinstance(value, dict):
+                node_id = id(value)
+                if node_id in visited_snapshot_nodes:
+                    return
+                visited_snapshot_nodes.add(node_id)
+                for key, child in value.items():
+                    locate_versioned_tensors(child, f"{path}.{key}")
+                return
+            if isinstance(value, (list, tuple)):
+                node_id = id(value)
+                if node_id in visited_snapshot_nodes:
+                    return
+                visited_snapshot_nodes.add(node_id)
+                for index, child in enumerate(value):
+                    locate_versioned_tensors(child, f"{path}[{index}]")
+
+        locate_versioned_tensors(snapshot)
+        rollback_completed = False
+        rollback_artifact_preserved = False
         patched = []
         visited = set()
-        mutators = ("learn", "train_", "imprint_", "consolidate", "structural_plasticity",
-                    "promote_", "register_", "record_turn", "link_sequential", "protect_rows",
-                    "apply_sparse_update", "apply_metaplasticity", "inject_apical_error", "local_stdp")
-
         def disable(obj):
             if id(obj) in visited:
                 return
@@ -732,7 +1702,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             frozen = ()
             step_name = "step"
             if type(obj).__name__ == "USNeuronPool":
-                frozen = ("r_ip", "ip_gain", "theta_base")
+                # Keep the learned membrane gain fixed, but let the fast
+                # physiological rate controller (r_ip/theta_base) settle
+                # within this read-only rollout. The enclosing runtime
+                # snapshot restores it after evaluation, so separate cases
+                # still start from identical organism state.
+                frozen = ("ip_gain",)
             elif type(obj).__name__ == "MetaHead":
                 frozen = ("w_out", "b_out", "elig", "gw_centroid")
             elif isinstance(obj, SparselyGatedCorticalMoE):
@@ -752,28 +1727,26 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                             setattr(_obj, k, val)
 
                 setattr(obj, step_name, read_only_step)
-            for name in dir(type(obj)):
-                if name.startswith(mutators) and callable(getattr(obj, name, None)):
+            for name, action, signature in _evaluation_patch_plan(obj):
+                if action == "noop":
                     had_instance = name in vars(obj)
                     previous = vars(obj).get(name)
                     patched.append((obj, name, had_instance, previous))
                     setattr(obj, name, lambda *args, **kwargs: None)
-                elif callable(getattr(obj, name, None)):
+                elif action == "learn_false":
                     method = getattr(obj, name)
-                    try:
-                        signature = inspect.signature(method)
-                    except (TypeError, ValueError):
+                    if not callable(method):
                         continue
-                    if "learn" in signature.parameters:
-                        had_instance = name in vars(obj)
-                        patched.append((obj, name, had_instance, vars(obj).get(name)))
+                    had_instance = name in vars(obj)
+                    previous = vars(obj).get(name)
+                    patched.append((obj, name, had_instance, previous))
 
-                        def no_learning_call(*args, _method=method, _signature=signature, **kwargs):
-                            bound = _signature.bind_partial(*args, **kwargs)
-                            bound.arguments["learn"] = False
-                            return _method(*bound.args, **bound.kwargs)
+                    def no_learning_call(*args, _method=method, _signature=signature, **kwargs):
+                        bound = _signature.bind_partial(*args, **kwargs)
+                        bound.arguments["learn"] = False
+                        return _method(*bound.args, **bound.kwargs)
 
-                        setattr(obj, name, no_learning_call)
+                    setattr(obj, name, no_learning_call)
 
         try:
             # Traverse components, not the core methods (training's guarded return contract remains intact).
@@ -785,16 +1758,137 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             with torch.no_grad():
                 yield self
         finally:
-            for obj, name, had_instance, previous in reversed(patched):
-                if had_instance:
-                    setattr(obj, name, previous)
-                else:
-                    delattr(obj, name)
-            self.load_runtime_state(snapshot, remove_missing_attributes=True)
+            try:
+                for obj, name, had_instance, previous in reversed(patched):
+                    if had_instance:
+                        setattr(obj, name, previous)
+                    else:
+                        delattr(obj, name)
+                # Check before restore so a write cannot be mistaken for a version
+                # bump caused by rollback copies. The in-memory light snapshot
+                # aliases large tensors, so changed ones need their disk backup.
+                changed_before_restore = [
+                    (tid, tensor, expected, int(tensor._version))
+                    for tid, (tensor, expected) in versions.items()
+                    if int(tensor._version) != expected
+                ]
+                # Restore aliased source tensors before rebuilding the object
+                # graph. A writer may have both mutated the old tensor and
+                # rebound its attribute to a new tensor; loading the light
+                # snapshot first would copy the mutated source into that new
+                # live owner, after which repairing only the old source is too
+                # late.
+                if changed_before_restore:
+                    restore_errors = []
+                    for tid, tensor, _expected, _observed in changed_before_restore:
+                        try:
+                            backup = large_tensor_backups.get(tid)
+                            if backup is None or backup_path is None:
+                                raise RuntimeError("disk backup is missing")
+                            _restore_runtime_tensor_backup(tensor, backup_path, backup)
+                        except Exception as exc:  # noqa: BLE001
+                            restore_errors.append(
+                                f"{version_paths.get(tid, '<path unavailable>')}: "
+                                f"{type(exc).__name__}: {exc}")
+                    if restore_errors:
+                        raise RuntimeError(
+                            "read-only evaluation mutated aliased large tensor(s); "
+                            "source repair failed before runtime restore: "
+                            + "; ".join(restore_errors))
+                try:
+                    self.load_runtime_state(snapshot, remove_missing_attributes=True)
+                    rollback_completed = True
+                except BaseException as exc:
+                    artifact = str(backup_path) if backup_path is not None else None
+                    self._evaluation_restore_failed = {
+                        "error": f"{type(exc).__name__}: {exc}",
+                        "rollback_artifact": artifact,
+                        "large_tensor_sources_repaired": bool(changed_before_restore),
+                    }
+                    if backup_dir is not None:
+                        # Keep the byte-for-byte recovery source if the object
+                        # graph restore itself failed; deleting it would turn a
+                        # recoverable diagnostic failure into silent data loss.
+                        self._evaluation_rollback_artifact = str(backup_path)
+                        backup_dir._finalizer.detach()
+                        rollback_artifact_preserved = True
+                    artifact_note = (f" Recovery backup retained at {artifact}."
+                                     if artifact else "")
+                    raise RuntimeError(
+                        "evaluation rollback could not restore the full runtime object graph."
+                        + artifact_note) from exc
+                if changed_before_restore:
+                    details = []
+                    for tid, tensor, expected, observed in changed_before_restore[:8]:
+                        details.append(
+                            f"{version_paths.get(tid, '<path unavailable>')} "
+                            f"shape={tuple(tensor.shape)} dtype={tensor.dtype} "
+                            f"version={expected}->{observed}")
+                    more = len(changed_before_restore) - len(details)
+                    suffix = f"; and {more} more" if more > 0 else ""
+                    raise RuntimeError(
+                        "read-only evaluation mutated aliased large tensor(s); "
+                        "disk-backed rollback restored them before aborting: "
+                        + "; ".join(details) + suffix)
+            finally:
+                if backup_dir is not None and rollback_completed:
+                    backup_dir.cleanup()
+                elif backup_dir is not None and not rollback_artifact_preserved:
+                    # Preserve a backup if rollback raised before completion.
+                    self._evaluation_rollback_artifact = str(backup_path)
+                    backup_dir._finalizer.detach()
 
     def _record_dialogue_turn(self, *args, **kwargs) -> None:
         if self.dialogue_writes_enabled and not self._evaluation_depth:
             self.dialogue_state.record_turn_and_poles(*args, **kwargs)
+
+    def _ensure_local_python_rng(self):
+        rng = getattr(self, "_python_rng", None)
+        if not isinstance(rng, random.Random):
+            rng = random.Random(int(getattr(self, "seed", 42)) + 1907)
+            self._python_rng = rng
+        return rng
+
+    def _rebuild_language_memory_record_index(self) -> None:
+        """Index observed training provenance without changing its evidence."""
+        index: Dict[str, int] = {}
+        for row_idx, record in enumerate(getattr(self, "language_memory_records", ())):
+            if not isinstance(record, dict):
+                continue
+            pair_id = record.get("pair_id")
+            if isinstance(pair_id, str) and pair_id:
+                index.setdefault(pair_id, row_idx)
+        self._language_memory_record_index = index
+        self._language_memory_indexed_count = len(
+            getattr(self, "language_memory_records", ()))
+
+    def _record_observed_training_pair(self, record: Dict[str, object]) -> int:
+        """Store one provenance row per stable pair ID, including across epochs."""
+        records = self.language_memory_records
+        pair_id = str(record["pair_id"])
+        if (getattr(self, "_language_memory_indexed_count", -1) != len(records)
+                or not isinstance(getattr(self, "_language_memory_record_index", None), dict)):
+            self._rebuild_language_memory_record_index()
+        row_idx = self._language_memory_record_index.get(pair_id)
+        if row_idx is not None and 0 <= row_idx < len(records):
+            return row_idx
+        row_idx = len(records)
+        records.append(dict(record))
+        self._language_memory_record_index[pair_id] = row_idx
+        self._language_memory_indexed_count = len(records)
+        return row_idx
+
+    def _upgrade_training_record_status(self, row_idx: int, status: str) -> None:
+        """Keep the strongest achieved status when a pair is seen in later waves."""
+        if not (0 <= row_idx < len(self.language_memory_records)):
+            return
+        rank = {"observed": 0, "partially_trained": 1, "fully_trained": 2}
+        record = self.language_memory_records[row_idx]
+        if not isinstance(record, dict) or status not in rank:
+            return
+        current = str(record.get("training_status", "observed"))
+        if rank.get(current, 0) < rank[status]:
+            record["training_status"] = status
 
     def _transmit_temporal_vector(self, vector: torch.Tensor) -> torch.Tensor:
         if self.temporal_mode == "bypass":
@@ -836,15 +1930,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         text = text.strip()
         if not text:
             return []
-        assert _gpt2_mod._WORKER_VOCAB is not None and _gpt2_mod._WORKER_MERGES is not None
+        vocab, merges, cache = _worker_bpe_state()
         ids: List[int] = []
         for p in _GPT2_PAT.findall(" " + text):
             ids.extend(
                 _bpe_encode_piece(
                     p,
-                    _gpt2_mod._WORKER_VOCAB,
-                    _gpt2_mod._WORKER_MERGES,
-                    _gpt2_mod._WORKER_CACHE,
+                    vocab,
+                    merges,
+                    cache,
                 )
             )
         return ids
@@ -887,98 +1981,293 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
     def enable_integrated_organism(self, config=None, physiology_config=None):
         from ziwago.organism.integrated import IntegratedOrganism
-        # Явно переданный конфиг → драйвер ПЕРЕСОЗДАЁТСЯ (иначе второй
-        # вызов с другим конфигом молча игнорировался бы). Без конфига —
-        # идемпотентно: уже созданный драйвер не трогаем.
-        if hasattr(self, "life") and config is None:
+        previous_life = getattr(self, "life", None)
+        # An equivalent explicit configuration is idempotent: replacing the
+        # driver would discard episodic, interoceptive and local runtime state.
+        if previous_life is not None and config is None:
             return
-        if hasattr(self, "life"):
-            del self.life
+        chemistry_tick = int(self.chemistry.tick)
+        cortex_tick = int(self.moe_cortex.global_clock_tick)
+        if chemistry_tick != cortex_tick:
+            raise RuntimeError(
+                "Cannot enable or reconfigure the integrated organism while "
+                f"chemistry tick {chemistry_tick} and cortical tick {cortex_tick} "
+                "differ; reconcile the shared event clock explicitly first.")
+        if (previous_life is not None and config is not None
+                and type(config) is type(previous_life.cfg)
+                and config == previous_life.cfg
+                and previous_life.n_zones == self.moe_cortex.n_columns
+                and previous_life.n_input == self.moe_cortex.n_in
+                and previous_life.n_neurons == self.moe_cortex.neurons_per_column):
+            return
         # B.3: химия — единый владелец OrganismPhysiology, созданный при рождении.
         # Режим integrated конфигурирует контур (life/часы/обучение), но НЕ заменяет
         # объект химии: восстановленное из чекпоинта состояние сохраняется.
         # physiology_config принят для совместимости API; химия уже сконфигурирована
         # при рождении (см. __init__), поэтому здесь не пересоздаётся.
-        self.chemistry.tick = self.moe_cortex.global_clock_tick
-        self.chemistry.time_ms = float(self.chemistry.tick)
+        # The cortical tick is an event counter, not a physical timestamp.
+        # Preserve chemistry.time_ms and require the shared tick counter to
+        # have been aligned before entering/rebuilding this runtime.
         self.life = IntegratedOrganism(self.moe_cortex.n_columns, self.moe_cortex.n_in,
                                        self.moe_cortex.neurons_per_column, self.seed, config)
         self.moe_cortex.integrated_clock_enabled = True
-        for col in self.moe_cortex.columns:
-            for syn in (col.w_ff, col.w_rec, col.w_fb):
-                syn.learning_enabled = True
-        self.life.migration = {"chemistry_reinitialized": False, "from_core_clock": self.chemistry.tick,
-                               "knowledge_weights_preserved": True, "single_owner_from_birth": True}
+        runtime_reset = previous_life is not None
+        self.life.migration = {
+            "chemistry_reinitialized": False,
+            "from_core_clock": self.chemistry.tick,
+            "cortical_knowledge_weights_preserved": True,
+            "core_chemistry_preserved": True,
+            "organism_runtime_state_reset": runtime_reset,
+            "reset_state_components": ([
+                "episodic_memory", "interoceptive_learning", "limbic_state",
+                "action_state", "thalamic_state", "local_feedback_and_replay",
+            ] if runtime_reset else []),
+            "single_owner_from_birth": True,
+        }
         self.use_ngrams = False
         self.neuromodulation_enabled = True
 
-    def _cortical_step(self, x):
+    def _cortical_step(self, x, concepts: Optional[List[str]] = None, *,
+                       hippocampal_learning_override: Optional[bool] = None):
         # ЕДИНЫЙ КОНТУР: шаг коры всегда идёт через биологический драйвер
         # (`life` = IntegratedOrganism: таламус → TRN → AST/GW → мета-голова →
         # критичность → реле → колонки). «Голый» путь v19
         # (`moe_cortex.step(learn=False)`) удалён: он не учил кору и не имел
         # таламуса, TRN и глобального рабочего пространства.
-        if not hasattr(self, "life"):
+        life = self._require_life()
+        return life.present(
+            self, x, concepts=concepts,
+            hippocampal_learning_override=hippocampal_learning_override)
+
+    def _require_life(self):
+        """Return the single clock-owning organism driver or fail at the boundary."""
+        life = getattr(self, "life", None)
+        if life is None:
             raise RuntimeError("The organism contour is missing its biological driver "
                                "(life). This is an invariant violation, not a mode switch.")
-        return self.life.present(self, x)
+        return life
 
-    def step(self, sensory_input=None, dt_ms=1.0):
-        if not hasattr(self, "life"):
-            raise RuntimeError("The shared organism clock requires the v20 runtime")
+    def _single_tick_cortical_step(self, x, concepts: Optional[List[str]] = None, *,
+                                   hippocampal_learning_override: Optional[bool] = None):
+        # Бюджет — один такт, вычислительный маршрут — полный организм.
+        life = self._require_life()
+        return life.present_fast(
+            self, x, concepts=concepts,
+            hippocampal_learning_override=hippocampal_learning_override)
+
+    def _son_firing_rates_from_output(self, cortical_out) -> torch.Tensor:
+        """Build SON input from this tick's output, never the diagnostic cache."""
+        spikes = getattr(cortical_out, "zone_spikes", None)
+        if not isinstance(spikes, torch.Tensor):
+            raise RuntimeError("current cortical output is missing per-zone spikes")
+        if spikes.ndim < 2 or spikes.shape[0] != self.moe_cortex.n_columns:
+            raise ValueError("per-zone spikes do not match the cortical column count")
+        return spikes.detach().float().reshape(self.moe_cortex.n_columns, -1).mean(dim=1)
+
+    def _son_prediction_errors_from_output(self, cortical_out) -> torch.Tensor:
+        """Return this tick's neuron prediction residuals for SON.
+
+        Dendritic FEP diagnostics are training-only. They can be unavailable
+        during inference and must never be reused as a current error signal.
+        """
+        errors = getattr(cortical_out, "zone_prediction_error", None)
+        if not isinstance(errors, torch.Tensor):
+            raise RuntimeError("current cortical output is missing per-zone prediction errors")
+        if errors.ndim != 1 or errors.shape[0] != self.moe_cortex.n_columns:
+            raise ValueError("per-zone prediction errors do not match the cortical column count")
+        return errors.detach().float()
+
+    def _language_concept_labels(self, token_ids: List[int]) -> List[str]:
+        """Stable lexical labels for episodic indexing, with function words removed."""
+        p_strip = " .,!?;:'()[]{}" + chr(34)
+        labels = []
+        seen = set()
+        for tid in token_ids:
+            label = self.decode_token(int(tid)).strip(p_strip).lower()
+            if len(label) < 3 or label in self.CONTENT_STOP or label in seen:
+                continue
+            seen.add(label)
+            labels.append(label)
+            if len(labels) == 32:
+                break
+        return labels
+
+    def step(self, sensory_input=None, dt_ms=1.0, *, scco_shadow=None):
+        life = self._require_life()
         if (not math.isfinite(dt_ms) or dt_ms <= 0 or int(dt_ms) != dt_ms
-                or dt_ms > self.life.cfg.max_step_ticks):
+                or dt_ms > life.cfg.max_step_ticks):
             raise ValueError("dt_ms must be an integer number of 1 ms neural steps within the tick budget")
+        if scco_shadow is not None:
+            from ..scco import ShadowSession
+            if type(scco_shadow) is not ShadowSession:
+                raise TypeError("scco_shadow must be a ShadowSession")
+            scco_shadow.check_owner(self)
         x = torch.zeros(self.moe_cortex.n_in) if sensory_input is None else sensory_input
         for _ in range(int(dt_ms)):
-            self.life.tick(self, x)
-        return self.life.telemetry(self)
+            if scco_shadow is None:
+                life.tick(self, x)
+            else:
+                out = life.tick(self, x)
+                scco_shadow.observe_committed_tick(self, out)
+        return life.telemetry(self)
 
-    def _prepare_language_sequence(self, q_vec: torch.Tensor, clause_poles=None):
+    def _prepare_language_sequence(self, q_vec: torch.Tensor, clause_poles=None, *,
+                                   fast: bool = False,
+                                   concepts: Optional[List[str]] = None,
+                                   hippocampal_learning_override: Optional[bool] = None):
         poles = [q_vec] if clause_poles is None else clause_poles
-        if not hasattr(self, "life"):
-            self.moe_cortex.homeostatic_expert_theta.zero_()
-        first = self._cortical_step(q_vec)
-        self.last_cortical_trajectory_trace = [list(first.active_expert_names)]
-        for pole in poles[1:]:
-            out = self._cortical_step(pole)
-            self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
-        motor = F.normalize(torch.roll(poles[-1], shifts=1, dims=-1), p=2, dim=-1)
-        out = self._cortical_step(motor)
-        if list(out.active_expert_names) != self.last_cortical_trajectory_trace[-1]:
-            self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
-        return first
+        life = self._require_life()
+        hippo = getattr(life, "hippo", None)
+        if hippo is not None:
+            hippo._language_recall = None
+            hippo.episodic.reset_ca3_sequence()
+        # Inference may spend one full organism tick per query pole; training
+        # and evaluation use the same pathway with its configured dwell budget.
+        if fast:
+            step = lambda x: self._single_tick_cortical_step(
+                x, concepts=concepts,
+                hippocampal_learning_override=hippocampal_learning_override)
+        else:
+            step = lambda x: self._cortical_step(
+                x, concepts=concepts,
+                hippocampal_learning_override=hippocampal_learning_override)
+        cortex = getattr(self, "moe_cortex", None)
+        if getattr(cortex, "capture_query_integration", False):
+            # Start before the first physical query tick, including motor prep.
+            # Only the attribution starts afresh. Membranes keep their history.
+            cortex._query_integration = {}
+        try:
+            first = step(q_vec)
+            self.last_cortical_trajectory_trace = [list(first.active_expert_names)]
+            for pole in poles[1:]:
+                out = step(pole)
+                self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
+            motor = F.normalize(torch.roll(poles[-1], shifts=1, dims=-1), p=2, dim=-1)
+            # CA3/query processing is already complete; refresh the slower episodic
+            # system once for this request so the first generated token has current
+            # hippocampal state even when the prompt is shorter than the interval.
+            out = step(motor)
+            if list(out.active_expert_names) != self.last_cortical_trajectory_trace[-1]:
+                self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
+            return first
+        except BaseException:
+            if getattr(cortex, "capture_query_integration", False):
+                cortex._query_integration = None
+            raise
+
+    @staticmethod
+    def _decoder_query(q_vec, poles):
+        """One clause aggregation for training, teacher forcing and free decoding."""
+        if len(poles) <= 1:
+            return q_vec
+        unit = [F.normalize(pole.to(q_vec), p=2, dim=0) for pole in poles]
+        return F.normalize(torch.stack(unit).sum(dim=0), p=2, dim=0)
 
     def _prepare_language_query(
         self, prompt: str, q_raw: torch.Tensor, *, use_ngrams: bool = False,
         enable_multi_hop: bool = False, role_filler_bindings: Optional[Dict[str, str]] = None,
+        fast: bool = False,
+        hippocampal_learning_override: Optional[bool] = None,
+        query_preparation_mode: str = "native",
     ):
+        if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
+            raise ValueError(
+                f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+        detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
+        if detail_pending is not None:
+            detail_pending.zero_()
+        paired = query_preparation_mode == "paired"
+        if paired:
+            from ..cognition.language.role_alignment import paired_query
+            source_ids = self.encode_text(prompt)
+            aligned = paired_query(source_ids, getattr(self, "voice_phase_map", None))
+            if aligned != source_ids:
+                # Only the sensory view changes. Keep the original dialogue,
+                # the user's bindings and every token of the request suffix.
+                prompt = self.decode_tokens(aligned)
+                if self.encode_text(prompt) != aligned:
+                    raise ValueError("Paired sensory transport is not BPE-reversible")
+            query_preparation_mode = "phase"
         poles = ([q_raw] if use_ngrams else self.compute_clause_attractor_poles(
             prompt, enable_multi_hop=enable_multi_hop, role_filler_bindings=role_filler_bindings))
+        contrast = getattr(self, "ca3_contrast_memory", None)
+        if contrast is not None:
+            self.last_cue_support = None
+            if (not use_ngrams and query_preparation_mode == "native" and len(poles) == 1
+                    and len(self.last_selected_ca3_pole_indices) == 1):
+                # The raw retrieval telemetry still names the original attractor.
+                # Both the preparatory ticks and SLL receive the same transformed cue.
+                transmitted, self.last_cue_support = contrast.transmit(
+                    self.last_selected_ca3_pole_indices[0], prompt, poles[0])
+                poles = [transmitted]
         q_vec = poles[0]
-        first = self._prepare_language_sequence(q_vec, poles)
+        if query_preparation_mode == "native" or len(poles) != 1:
+            # Preserve the original call order and pole routing by default, and
+            # retain the native multi-pole route for clause/multi-hop requests.
+            prompt_concepts = self._language_concept_labels(self.encode_text(prompt))
+            first = self._prepare_language_sequence(
+                q_vec, poles, fast=fast, concepts=prompt_concepts,
+                hippocampal_learning_override=hippocampal_learning_override)
+        else:
+            # Compute the V6 ordered-residual input from prompt-only BPE
+            # vectors and the already selected native pole. The legacy arm
+            # preserves the former timing (native prep, then transmission);
+            # consistent/angle-control transmit before prep and use the same
+            # chosen query for both existing prep ticks and the answer route.
+            from ..cognition.language.query_preparation import (
+                finish_ordered_residual, prepare_one_pole,
+                prepare_ordered_residual_input,
+            )
+            native = q_vec
+            prompt_ids = self.encode_text(prompt)
+            prompt_concepts = self._language_concept_labels(prompt_ids)
+            phase = None
+            if query_preparation_mode == "phase":
+                phase = getattr(self, "voice_phase_map", None)
+                if phase is None:
+                    raise ValueError("Phase preparation requires a calibrated voice profile")
+                if paired and "question_order" not in phase:
+                    # The whole query was transported once above. Never apply
+                    # a second, more permissive transformation to its residual.
+                    phase = {k:phase[k] for k in ("center","rms")}
+                query_preparation_mode = "consistent"
+            ordered_input, query_report = prepare_ordered_residual_input(
+                self, prompt, native, token_ids=prompt_ids, phase=phase,event_aligned=paired)
+            if detail_pending is not None and phase is not None:
+                detail_pending.copy_(query_report["detail_input"])
+            sequence_options = {
+                "fast": fast,
+                "concepts": prompt_concepts,
+                "hippocampal_learning_override": hippocampal_learning_override,
+            }
+            if query_preparation_mode == "legacy":
+                first = self._prepare_language_sequence(
+                    native, poles, **sequence_options)
+                chosen, _query_report = finish_ordered_residual(
+                    self, native, ordered_input, query_report)
+            else:
+                chosen, _query_report = finish_ordered_residual(
+                    self, native, ordered_input, query_report)
+                prepared = {}
+
+                def prepare_selected_sequence(prep, prep_poles, **options):
+                    prepared["first"] = self._prepare_language_sequence(
+                        prep, prep_poles, **options)
+                    return prepared["first"]
+
+                prepare_one_pole(
+                    native, chosen, query_preparation_mode,
+                    roll=lambda vector, offset: vector.roll(offset, 0),
+                    prepare_sequence=prepare_selected_sequence,
+                    **sequence_options,
+                )
+                first = prepared["first"]
+            q_vec = chosen
         return q_vec, poles, first
 
-    def _language_pc_logits(
-        self, q_vec: torch.Tensor, prefix: List[int], base_logits: torch.Tensor, l5: torch.Tensor,
-        candidate_tokens: Optional[List[int]] = None,
-    ) -> Tuple[torch.Tensor, List[int]]:
-        ro = self.dendritic_plateau_readout
-        pc_logits = torch.zeros_like(base_logits)
-        candidate_ids: List[int] = []
-        if prefix and base_logits.numel():
-            top_cols = base_logits.topk(min(48, base_logits.numel())).indices
-            tokens = ro.col_to_tok if candidate_tokens is None else candidate_tokens
-            candidate_ids = [tokens[i] for i in top_cols.tolist()]
-            pc = self.pc_readout.score_candidates(
-                prev2_id=prefix[-3] if len(prefix) >= 3 else prefix[-2] if len(prefix) >= 2 else prefix[-1],
-                prev1_id=prefix[-2] if len(prefix) >= 2 else prefix[-1],
-                cur_id=prefix[-1], topic_vec64=q_vec, l5_vec64=l5, candidate_ids=candidate_ids)
-            pc_logits[top_cols] = base_logits.new_tensor([2.2 * pc.get(t, 0.0) for t in candidate_ids])
-        return pc_logits, candidate_ids
-
-    # ── Арбитраж «префикс ↔ эпизод» (гиппокампально-неокортикальный гейт) ──
-    # ВЫКЛЮЧЕН по умолчанию: поведение не меняется, пока флаг не включён явно.
+    # ── Диагностика конфликта «префикс ↔ эпизод» ──
+    # Legacy-порог может отмечать устойчивый конфликт, но не останавливает
+    # генерацию и не отключает наблюдение кредитного сигнала.
     # Биологическая опора: Dudai & Marlat (1997) memory gating и Kumford et al.
     # (2007) hippocampal–neocortical gating — при расхождении входа и извлечённой
     # памяти приоритет решает ацетилхолин: высокий АЦх — режим кодирования
@@ -1002,20 +2291,21 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     # кортизол/аденозин), f_mod — трёхфакторный химический гейт, phi_cort — окно
     # пластичности. Но языковой контур её обходил: выбор токена не зависел от
     # состояния организма. Здесь химия включается в решение токена.
-    # ВЫКЛЮЧЕНО по умолчанию — поведение обученной модели не меняется.
-    # Сквозная нейромодуляция включена. Гейты НОРМИРОВАНЫ относительно опорного
+    # Сквозная нейромодуляция включена по умолчанию. Гейты НОРМИРОВАНЫ относительно опорного
     # состояния модели (`neuromodulatory_gains`): в опорной точке все гейи равны
     # 1.0, поэтому поведение обученной модели совпадает с выключенной
     # модуляцией, а ЛЮБОЕ отклонение состояния (стресс, сон, новизна, награда)
     # меняет генерацию. Это и есть «разные состояния → разная речь».
     neuromodulation_enabled = True
+    chemistry_actuation_enabled = True
 
     # ── Апикальная гиппокампальная обратная связь в языковой контур ────────────
     # Связывает память и речь: аттрактор CA3, извлечённый по вопросу, возвращает
     # в кору содержание эпизода (через SDR-привязку полюса), и кора может
     # воспроизвести ответ даже когда локальный префикс ушёл с траектории.
-    # ВЫКЛЮЧЕНО по умолчанию — поведение ранее обученных моделей не меняется.
-    apical_feedback_enabled = False
+    # В v20 CA3 cue является штатным источником контекста mesh. Слабое сходство
+    # всё ещё отсекается apical_min_resonance; gate не подменяет retrieval.
+    apical_feedback_enabled = True
 
     # Ёмкость позиционного кода ответа: сколько шагов позиции ридеаут вообще
     # различает. Исторически 64 — из этого следовал ВНЕШНИЙ обрез ответов до 63
@@ -1026,6 +2316,29 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     # Переопределяется переменной окружения ZIWAGO_POSITION_WINDOW (например, 256),
     # чтобы окно менялось без правки кода; фактическое значение пишется в отчёты.
     language_position_window = int(os.environ.get("ZIWAGO_POSITION_WINDOW", "64") or 64)
+    TRAINABLE_LANGUAGE_MODULES = frozenset({
+        "dendritic", "spiking", "ba44", "onset", "hippocampus",
+    })
+
+    def _normalize_training_modules(self, modules) -> set[str]:
+        """Resolve a reproducible module-only training scope.
+
+        The current language core trains mesh, syntax and memory mechanisms.
+        Additive PC and chemistry-path policies belong to the retired decoder.
+        """
+        if modules is None:
+            return set(self.TRAINABLE_LANGUAGE_MODULES)
+        if isinstance(modules, str):
+            values = [part.strip().lower() for part in modules.split(",") if part.strip()]
+        else:
+            values = [str(part).strip().lower() for part in modules if str(part).strip()]
+        if not values or "joint" in values:
+            return set(self.TRAINABLE_LANGUAGE_MODULES)
+        selected = set(values)
+        unknown = selected - self.TRAINABLE_LANGUAGE_MODULES
+        if unknown:
+            raise ValueError(f"Unknown training module(s): {sorted(unknown)}")
+        return selected
 
     def measure_living_state(self) -> Dict[str, float]:
         """Живое состояние организма — источник входов нейрохимии.
@@ -1083,7 +2396,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         модуляторный вектор, а не каждый — свой скаляр.
         """
         if hasattr(self, "life"):
-            return self.chemistry.bundle()
+            return self.life.modulator_bundle(self)
         s = self.chemistry.s
         return {
             "ach": float(s.ach), "ne": float(s.ne), "da": float(s.da),
@@ -1118,7 +2431,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             ne = float(getattr(s, "ne", 0.3))
             da = float(getattr(s, "da", 0.5))
             ht = float(getattr(s, "ht", 0.3))
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             ach, ne, da, ht = 0.5, 0.3, 0.5, 0.3
         # нормировка к номинальным значениям ChemState (da .5 / ne .3 / ach .5 / ht .3)
         ach_n = ach / 0.5
@@ -1134,7 +2447,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # порог решения: норадреналин (новизна) поднимает, 5-HT (терпение) снижает
             "threshold_shift": float(max(-0.02, min(0.02, 0.012 * ne_n - 0.008 * ht_n))),
             # дофаминергическая/серотонинергическая управляемая эксплуатация
-            "exploit_bias": float(max(0.5, min(1.5, 0.6 * da_n + 0.4 * ht_n))),
+            # DA/5-HT alter the PC pathway relative to dendritic and spiking
+            # evidence; this is not a common positive scale on all logits.
+            "pc_gain": float(max(0.5, min(1.5, 0.6 * da_n + 0.4 * ht_n))),
+            # NE raises the number of retrieval candidates under surprise.
+            "retrieval_budget_gain": float(max(0.75, min(1.5, 1.0 + 0.25 * (ne_n - 1.0)))),
+            # Higher 5-HT supports patience by lowering the EOS candidate logit.
+            "eos_bias": float(max(-0.3, min(0.3, -0.15 * (ht_n - 1.0)))),
         }
 
     def neuromodulatory_gains(self) -> Dict[str, float]:
@@ -1153,7 +2472,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         gains = {}
         for key, value in raw.items():
             base = float(ref.get(key, value)) or 1.0
-            if key == "threshold_shift":
+            if key in {"threshold_shift", "eos_bias"}:
                 gains[key] = float(value - float(ref.get(key, 0.0)))
             else:
                 gains[key] = float(value / base)
@@ -1189,11 +2508,36 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             ach = float(getattr(self.chemistry.s, "ach", 0.5))
         except Exception:
             ach = 0.5
+        if not bool(getattr(self, "chemistry_actuation_enabled", True)):
+            physiology = getattr(self.chemistry, "physiology_cfg", None)
+            if physiology is not None:
+                ach = float(physiology.ach_baseline)
         ach_norm = max(0.0, min(1.0, ach / max(1e-9, float(self.language_conflict_ach_full))))
         threshold = float(self.language_conflict_threshold_base) + float(self.language_conflict_ach_gain) * ach_norm
-        if bool(getattr(self, "neuromodulation_enabled", False)):
+        if (bool(getattr(self, "neuromodulation_enabled", False))
+                and bool(getattr(self, "chemistry_actuation_enabled", True))):
             threshold += float(self.neuromodulatory_gains().get("threshold_shift", 0.0))
         return threshold
+
+    @staticmethod
+    def _language_apical_cache_key(q_vec: torch.Tensor) -> Tuple[str, Tuple[int, ...], bytes]:
+        """Exact content key; storing 256 bytes avoids hash-collision aliasing."""
+        query = q_vec.detach().contiguous().cpu()
+        return str(query.dtype), tuple(query.shape), query.numpy().tobytes()
+
+    @staticmethod
+    def _language_apical_memory_stamp(readout) -> Tuple[object, ...]:
+        """Cheaply invalidate a query cache when any retrieval source mutates."""
+        stamp = []
+        for name in ("w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience",
+                     "w_episode_trace", "w_episode_trace_len", "sdr_column_usage"):
+            value = getattr(readout, name, None)
+            if not isinstance(value, torch.Tensor):
+                stamp.append((name, None))
+                continue
+            stamp.append((name, id(value), int(value.data_ptr()), tuple(value.shape),
+                          str(value.dtype), int(getattr(value, "_version", 0))))
+        return tuple(stamp)
 
     def _language_apical_context(self, q_vec: torch.Tensor) -> Optional[Dict[str, object]]:
         """Эпизод, извлечённый по вектору запроса (для апикальной обратной связи).
@@ -1204,15 +2548,24 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if not bool(getattr(self, "apical_feedback_enabled", False)):
             return None
         ro = self.dendritic_plateau_readout
-        key = hash(q_vec.detach().cpu().numpy().tobytes())
+        key = self._language_apical_cache_key(q_vec)
+        memory_stamp = self._language_apical_memory_stamp(ro)
         cache = getattr(self, "_apical_episode_cache", None)
-        if isinstance(cache, dict) and cache.get("key") == key:
+        if (isinstance(cache, dict) and cache.get("key") == key
+                and cache.get("memory_stamp") == memory_stamp):
             return cache
         pole_idx, resonance = ro.resolve_episode_pole(q_vec)
         trace = ro.episode_trace(pole_idx) if pole_idx is not None else []
+        if pole_idx is not None:
+            trace_status = ro.episode_trace_status(pole_idx)
+        elif int(ro.w_ca3_attractors.shape[0]) == 0:
+            trace_status = "no_poles"
+        else:
+            trace_status = "below_resonance_threshold"
         entry: Dict[str, object] = {
-            "key": key, "pole_idx": pole_idx,
+            "key": key, "memory_stamp": memory_stamp, "pole_idx": pole_idx,
             "resonance": resonance, "trace": trace,
+            "trace_status": trace_status,
         }
         self._apical_episode_cache = entry
         return entry
@@ -1225,6 +2578,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         pos > 0  → элемент траектории на позиции pos-1: переход «токен → следующий токен».
         """
         ro = self.dendritic_plateau_readout
+        if ctx.get("trace_status", "missing") != "unique":
+            return None
         trace = ctx.get("trace") or []
         if pos == 0:
             pole_idx = ctx.get("pole_idx")
@@ -1239,90 +2594,396 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return self.get_vec64(tid)
 
     @staticmethod
-    def _language_js_divergence(p_a: torch.Tensor, p_b: torch.Tensor) -> float:
-        """Расхождение распределений коркового и гиппокампального свидетельств."""
-        p_a = p_a.clamp_min(1e-12)
-        p_b = p_b.clamp_min(1e-12)
-        m = 0.5 * (p_a + p_b)
-        kl_a = float((p_a * (p_a.log() - m.log())).sum())
-        kl_b = float((p_b * (p_b.log() - m.log())).sum())
-        return max(0.0, min(1.0, 0.5 * (kl_a + kl_b)))
+    def _align_mesh_scores_to_readout(mesh_scores: torch.Tensor,
+                                     mesh_token_ids: List[int],
+                                     readout_token_ids: List[int]) -> torch.Tensor:
+        """Align temporal-decoder evidence with dendritic readout columns."""
+        scores = mesh_scores.detach().flatten()
+        source_ids = [int(token) for token in mesh_token_ids]
+        target_ids = [int(token) for token in readout_token_ids]
+        if scores.numel() != len(source_ids):
+            raise ValueError("Mesh score count does not match its token ID order.")
+        if source_ids == target_ids:
+            return scores
+        source_col = {token: index for index, token in enumerate(source_ids)}
+        aligned = scores.new_zeros(len(target_ids))
+        for target_col, token in enumerate(target_ids):
+            source_index = source_col.get(token)
+            if source_index is not None:
+                aligned[target_col] = scores[source_index]
+        return aligned
+
+    def _present_language_window(self, x, *, concepts, cortical_learning,
+                                 hippocampal_learning, dwell_value_signal,
+                                 min_dwell, extra_windows):
+        """One onset per token, bounded physical continuation, one decoder read."""
+        life = self._require_life()
+        full = getattr(life.cfg, "language_full_window", False)
+        options = dict(concepts=concepts, plastic_override=cortical_learning,
+                       hippocampal_learning_override=hippocampal_learning,
+                       dwell_value_signal=dwell_value_signal,
+                       dwell_min_ticks=int(life.cfg.ticks_per_token) if full else min_dwell)
+        if (extra_windows and full and cortical_learning is False and
+                getattr(self.spiking_language_loop, "stop_on_zonal_event", False)):
+            options["stop_on_zonal_event"] = True
+        if not extra_windows:
+            return life.present(self, x, **options)
+        windows, reports = [], []
+        for attempt in range(extra_windows + 1):
+            # Bounded recovery owns this budget. Do not stack refractory retries.
+            with recovery_window(self, attempt, cortical_learning, last=attempt == extra_windows):
+                result = life.present(self, x, **options, token_event_at_start=attempt == 0,
+                                      dwell_refractory_continuation=False)
+            frames = tuple(getattr(result, "zone_event_frames", ()))
+            masks = [self.spiking_language_loop._final_zonal_source_mask(frame)
+                     for frame in frames if getattr(frame, "mesh_activity", None) is not None]
+            observed = [mask for mask in masks if isinstance(mask, torch.Tensor)]
+            event = any(bool(mask.any()) for mask in observed)
+            reports.append(dict(window=attempt, actual_ticks=len(frames), final_zonal_event=event))
+            if full:
+                windows.append(result)
+            if event or not observed or str(self.chemistry.phase) != "awake":
+                break
+        output = copy.copy(result)
+        total = sum(row["actual_ticks"] for row in reports)
+        report = dict(getattr(result, "dwell_telemetry", {}) or {})
+        report.update(recovery_windows=reports, recovery_extra_windows_used=len(reports) - 1,
+                      recovery_total_ticks=total)
+        if full and len(windows) > 1:
+            output.zone_event_frames = tuple(f for w in windows for f in w.zone_event_frames)
+            output.spike_count_window = torch.cat([w.spike_count_window for w in windows], dim=0)
+            # Each physical window returned tick means. Preserve the final
+            # instantaneous state and aggregate only the temporal summaries.
+            for field in ("combined_spikes", "combined_l5_drive", "combined_formal_l5_drive",
+                          "gating_weights"):
+                if total and all(isinstance(getattr(w, field, None), torch.Tensor) for w in windows):
+                    setattr(output, field, sum(getattr(w, field) * len(w.zone_event_frames)
+                                               for w in windows) / total)
+            report["actual_ticks"] = total
+        output.dwell_telemetry = report
+        return output
 
     def _language_token_components(self, q_vec: torch.Tensor, prefix: List[int], pos: int,
-                                   candidate_cols: Optional[List[int]] = None):
-        ro = self.dendritic_plateau_readout
-        previous = [q_vec if len(prefix) < lag else self.get_vec64(prefix[-lag]) for lag in (3, 2, 1)]
-        basal_logits = ro.logit_scale * ro.predict_next_token_logits(*previous, pos, q_vec, candidate_cols=candidate_cols)
-        token_ids = ro.col_to_tok if candidate_cols is None else [ro.col_to_tok[c] for c in candidate_cols]
-        token_input = self._transmit_temporal_vector(F.normalize(q_vec + previous[-1], dim=0))
-        cortical, out = self.spiking_language_loop.step(
-            token_input, token_ids, learn=False,
-            cortical_step=self._cortical_step if hasattr(self, "life") else None)
-        cortical = cortical.to(basal_logits)
-        # Конфликт измеряется на НЕМОДУЛИРОВАННЫХ потоках: это мера
-        # эпистемической неопределённости (расхождение доказательств), и она
-        # не должна зависеть от состояния организма — иначе калибровка порога
-        # рассыпается при смене состояния.
-        # Конфликт считается по КОРКОВОМУ свидетельству (базовый readout + спайки).
-        # Апикальный (гиппокампальный) канал сюда не входит намеренно: иначе
-        # память, разрешая неопределённость, маскировала бы сам конфликт и
-        # существующая калибровка порога перестала бы быть измеренной величиной.
-        conflict = self._language_conflict_signal(basal_logits + cortical)
-        self._language_last_conflict = conflict
-        # ── Апикальная гиппокампальная обратная связь ──────────────────────────
-        # Гиппокамп говорит «куда двигаться» (элемент траектории эпизода), кора
-        # решает «как сказать». Канал подключается ТОЛЬКО когда кора
-        # неуверена: гиппокамп — это ФАЛБЭК, а не второй источник мнения.
-        # Иначе он вмешивается в работу префикса и ломает верный replay
-        # (измерено: 4/4 → 3/4 при постоянном гейте).
-        # Биологическая опора: Dudai & Marlat (1997) — гиппокампальная система
-        # вовлекается, когда неокортикальная перегружена; Kumford et al. (2007) —
-        # переключение между гиппокампом и корой по надёжности свидетельств.
-        d_apical = None
-        apical_logits = None
-        episode_conflict = None
-        apical_gate = 0.0
-        apical_ctx = self._language_apical_context(q_vec)
-        if apical_ctx is not None:
-            ramp = ((float(conflict) - float(ro.apical_conflict_gate_low))
-                    / max(1e-6, float(ro.apical_conflict_gate_high) - float(ro.apical_conflict_gate_low)))
-            ramp = max(0.0, min(1.0, ramp))
-            if ramp > 0.0:
-                cue = self._language_apical_cue(apical_ctx, pos)
-                if cue is not None:
-                    d_apical = ro.apical_episode_code(cue)
-                    apical_raw = ro.apical_logits(d_apical, 1.0, candidate_cols=candidate_cols)
-                    if apical_raw is not None:
-                        raw = ro.logit_scale * apical_raw
-                        episode_conflict = self._language_js_divergence(
-                            (basal_logits + cortical).softmax(0), raw.softmax(0))
-                        apical_gate = (ramp * float(ro.apical_gate_gain)
-                                       * float(apical_ctx.get("resonance") or 0.0))
-                        apical_logits = raw * apical_gate
-        self._language_last_episode_conflict = episode_conflict
-        self._language_last_apical_gate = apical_gate
-        readout_logits = basal_logits if apical_logits is None else basal_logits + apical_logits
-        # Сквозная нейромодуляция: состояние организма вмешивается в выбор токена.
-        # Каналы разделены по происхождению: дендритный несёт извлечённый эпизод,
-        # корковый — входящий префикс. Гейны задаются состоянием химии.
-        if bool(getattr(self, "neuromodulation_enabled", False)):
-            gains = self.neuromodulatory_gains()
-            readout_logits = readout_logits * float(gains.get("readout_gain", 1.0))
-            cortical = cortical * float(gains.get("cortical_gain", 1.0))
-        l5 = F.normalize(F.adaptive_avg_pool1d(out.combined_l5_drive.mean(0).view(1, 1, -1), 64).flatten(), dim=0)
-        pc_logits, candidates = self._language_pc_logits(q_vec, prefix, readout_logits + cortical, l5,
-                                                         candidate_tokens=token_ids)
-        return {"readout": readout_logits, "spiking": cortical, "pc": pc_logits}, out, l5, candidates
+                                   candidate_cols: Optional[List[int]] = None,
+                                   syntax_context: Optional[torch.Tensor] = None,
+                                   syntax_state: Optional[Dict[str, object]] = None,
+                                   cortical_learning: Optional[bool] = None,
+                                   hippocampal_learning: Optional[bool] = None,
+                                   ablation: Optional[Dict[str, bool]] = None,
+                                   episodic_votes: Optional[Dict[int, float]] = None,
+                                   tdr_context_scores: Optional[Dict[int, float]] = None,
+                                   use_tdr_context: bool = True,
+                                   include_auxiliary_heads: bool = True,
+                                   output_token_ids: Optional[List[int]] = None,
+                                   mesh_recovery_extra_windows: int = 0):
+        """Run one zone/mesh step with separate context and output vocabularies.
 
-    # Candidate-first TDR: ВКЛЮЧЁН (13.11, единый контур). Раньше флаг был
-    # False, и при обзорной рисовке TDR стоял в схеме живого ридеута — то есть
-    # модуль был описан, покрыт тестами и не работал. Теперь индекс кандидатов
-    # реально скорит только отобранные колонки (бюджет и пулы — в отчёте),
-    # а полный путь остаётся как контрольный. Явный opt-out — `tdr_enabled=False`.
+        ``candidate_cols`` bounds only dendritic readout context work;
+        ``output_token_ids`` names the temporal mesh decoder's full output.
+        """
+        ro = self.dendritic_plateau_readout
+        ablation = ablation or {}
+        syntax_enabled = (bool(getattr(self, "ba44_syntax_enabled", True))
+                          and not ablation.get("ba44", False))
+        if syntax_context is None:
+            if syntax_enabled:
+                syntax_context, syntax_state = self.ba44_syntax_bridge.snn_frame_context(
+                    q_vec, prefix, self.decode_token, self.get_vec64)
+            else:
+                syntax_context = torch.zeros_like(q_vec)
+                syntax_state = {"stack_depth": 0, "closure_ready": False,
+                                "parent_predicate_open": False}
+        syntax_drive = syntax_context.to(q_vec) * float(getattr(self, "ba44_syntax_gain", 0.0))
+        syntax_query = F.normalize(q_vec + syntax_drive, p=2, dim=0)
+        # Missing response-history slots are empty. At the first target only
+        # the current-context slot uses the query; earlier lags remain zero.
+        prefix_vectors = [self.get_vec64(t) for t in prefix]
+        previous, h_prev, s_emitted = ro.basal_prefix_state(
+            syntax_query, prefix_vectors)
+        if episodic_votes is None:
+            if ablation.get("hippo_pool", False):
+                self._last_pool_c_meta = {
+                    "status": "disabled_by_ablation", "novelty_da": 0.0,
+                    "novelty_da_multiplier": 1.0, "raw_candidates": 0,
+                    "retrieval_diagnostics": {"status": "disabled_by_ablation"},
+                    "recalled_episode_ids": [], "recall_scores": [],
+                    "mesh_source_episode_ids": [],
+                }
+            else:
+                episodic_votes, _ = self._episodic_language_votes(q_vec, prefix)
+        episodic_votes = episodic_votes or {}
+        if tdr_context_scores is None:
+            tdr_context_scores = self._language_tdr_context_scores(
+                syntax_query, prefix, episodic_votes,
+                enabled=use_tdr_context, ablation=ablation)
+        # The TDR proposal bounds the expensive dendritic readout context, but
+        # it never bounds the vocabulary decoded by the temporal mesh.
+        report = getattr(self, "_last_tdr_report", None)
+        if candidate_cols is None and use_tdr_context and report is not None:
+            selected = report.get("selected_tokens", ())
+            candidate_cols = [int(ro.tok_to_col[int(token)]) for token in selected
+                              if int(token) in ro.tok_to_col]
+        readout_mask = {name: not bool(ablation.get(name, False)) for name in
+                        ("readout_basal", "readout_core", "readout_swr", "readout_bank")}
+        basal_logits = ro.logit_scale * ro.predict_next_token_logits(
+            *previous, pos, syntax_query, candidate_cols=candidate_cols,
+            h_prev=h_prev, s_emitted=s_emitted, channel_mask=readout_mask)
+        readout_token_ids = (ro.col_to_tok if candidate_cols is None else
+                             [ro.col_to_tok[c] for c in candidate_cols])
+        mesh_token_ids = (list(output_token_ids) if output_token_ids is not None else
+                          list(self.spiking_language_loop.token_ids) or [int(t) for t in ro.col_to_tok])
+        readout_context = (self._language_score_context(readout_token_ids, basal_logits, q_vec)
+                           if any(readout_mask.values()) else torch.zeros_like(q_vec))
+        episodic_context, episodic_mesh_provenance = self._episodic_mesh_context(
+            q_vec, episodic_votes)
+        tdr_context = self._language_score_context([], tdr_context_scores, q_vec)
+        # CA3 contributes a confidence-weighted cue to the same mesh input.
+        # It no longer adds an independent token-logit vector after the mesh.
+        ca3_ablated = bool(ablation.get("ca3", False))
+        apical_ctx = (None if ca3_ablated else
+                      self._language_apical_context(syntax_query))
+        apical_context = torch.zeros_like(q_vec)
+        apical_resonance = 0.0
+        apical_cue_available = False
+        apical_trace_status = "ablated" if ca3_ablated else "disabled"
+        apical_pole_idx = None
+        apical_match_resonance = 0.0
+        apical_swr_status = "inactive"
+        apical_swr_score_span = 0.0
+        apical_swr_logits = torch.empty(0, dtype=torch.float32, device=q_vec.device)
+        if apical_ctx is not None:
+            apical_trace_status = str(apical_ctx.get("trace_status", "unknown"))
+            apical_pole_idx = apical_ctx.get("pole_idx")
+            apical_match_resonance = float(apical_ctx.get("resonance", 0.0) or 0.0)
+            cue = self._language_apical_cue(apical_ctx, pos)
+            apical_cue_available = cue is not None
+            if cue is not None:
+                cue = torch.as_tensor(cue).detach().to(q_vec).reshape(-1)
+                if cue.shape == q_vec.shape and float(cue.norm()) > 0.0:
+                    apical_resonance = max(0.0, min(1.0,
+                        float(apical_ctx.get("resonance") or 0.0)))
+                    # The trace remains the fallback cue. When replay trained
+                    # a discriminative apical mapping, route its token-code
+                    # context into Mesh instead of bypassing w_swr_dend_out.
+                    # The matrix never contributes decoder logits.
+                    apical_context = F.normalize(cue, p=2, dim=0) * apical_resonance
+                    if ablation.get("readout_swr", False):
+                        apical_swr_status = "trace_fallback_swr_ablated"
+                    else:
+                        apical_code = ro.apical_episode_code(cue)
+                        replay_logits = ro.apical_logits(
+                            apical_code,
+                            gate=float(ro.apical_replay_gain))
+                        if replay_logits is None or replay_logits.numel() != len(ro.col_to_tok):
+                            apical_swr_status = "trace_fallback_unavailable"
+                        else:
+                            replay_logits = replay_logits.detach().float()
+                            apical_swr_logits = replay_logits
+                            if replay_logits.numel():
+                                apical_swr_score_span = float(
+                                    replay_logits.max() - replay_logits.min())
+                            replay_context = self._language_score_context(
+                                ro.col_to_tok[:int(replay_logits.numel())],
+                                replay_logits, q_vec)
+                            if float(replay_context.norm()) > 0.0:
+                                apical_context = replay_context * apical_resonance
+                                apical_swr_status = "learned_swr_context"
+                            else:
+                                apical_swr_status = "trace_fallback_no_discriminative_scores"
+        # At the first response token, ``previous[-1]`` is the query fallback
+        # used by the dendritic readout because no surface token exists yet.
+        # The query is already an explicit mesh cue, so do not count that
+        # fallback a second time as if it were a previous-token embedding.
+        mesh_base_inputs = [syntax_query]
+        if prefix:
+            mesh_base_inputs.append(previous[-1])
+        context_norms = {
+            "readout": float(readout_context.norm()),
+            "episodic": float(episodic_context.norm()),
+            "tdr": float(tdr_context.norm()),
+            "ca3": float(apical_context.norm()),
+        }
+        # Report how concentrated each source's own candidate scores are. These
+        # values are diagnostic only: they do not scale cues or decoder logits.
+        ca3_score_diagnostics = self._language_score_diagnostics(
+            apical_swr_logits, active=apical_swr_status == "learned_swr_context")
+        ca3_score_diagnostics.update({
+            "status": apical_swr_status,
+            "resonance": float(apical_resonance),
+            "swr_score_span": float(apical_swr_score_span),
+            "score_semantics": "uncalibrated_apical_replay_scores; resonance_scales_mesh_cue",
+        })
+        source_score_diagnostics = {
+            "readout": self._language_score_diagnostics(
+                basal_logits, active=any(readout_mask.values())),
+            "episodic": self._language_score_diagnostics(
+                episodic_votes, active=bool(episodic_votes)),
+            "tdr": self._language_score_diagnostics(
+                tdr_context_scores, active=bool(tdr_context_scores)),
+            "ca3": ca3_score_diagnostics,
+        }
+        mesh_base_inputs.extend(vector for vector in
+                           (readout_context, episodic_context, tdr_context)
+                           if float(vector.norm()) > 0.0)
+        mesh_inputs = list(mesh_base_inputs)
+        if float(apical_context.norm()) > 0.0:
+            mesh_inputs.append(apical_context)
+        # Keep the existing equal-strength cue mix for the base context sources,
+        # but preserve CA3's explicit resonance gain. Normalizing apical_context
+        # independently here would turn every nonzero resonance into unit gain.
+        mesh_base_state = torch.stack([
+            F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
+        ], dim=0).sum(dim=0)
+        mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
+        token_input = self._transmit_temporal_vector(mesh_state)
+        self._last_mesh_context = {
+            "readout_norm": context_norms["readout"],
+            "readout_context_candidates": len(readout_token_ids),
+            "mesh_decoder_vocabulary": len(mesh_token_ids),
+            "episodic_norm": context_norms["episodic"],
+            "episodic_candidates": len(episodic_votes),
+            "episodic_status": str(getattr(self, "_last_pool_c_meta", {}).get(
+                "status", "unknown")),
+            "episodic_mesh_provenance": episodic_mesh_provenance,
+            "tdr_norm": context_norms["tdr"],
+            "tdr_context_candidates": len(tdr_context_scores or {}),
+            "ca3_norm": context_norms["ca3"],
+            "ca3_resonance": apical_resonance,
+            "ca3_match_resonance": apical_match_resonance,
+            "ca3_trace_status": apical_trace_status,
+            "ca3_pole_idx": apical_pole_idx,
+            "ca3_cue_available": apical_cue_available,
+            "ca3_swr_status": apical_swr_status,
+            "ca3_swr_score_span": apical_swr_score_span,
+            "source_score_diagnostics": source_score_diagnostics,
+            "source_reliability_contract": {
+                "schema": "ziwago.mesh_source_reliability.v1",
+                "status": "uncalibrated_unit_cue_passthrough",
+                "gate_applied": False,
+                "decoder_logit_path": False,
+            },
+            "input_sources": len(mesh_inputs),
+        }
+        token_concepts = self._language_concept_labels(prefix)
+        if basal_logits.numel() > 1:
+            token_probs = torch.softmax(basal_logits.detach().float(), dim=0)
+            normalized_entropy = float(
+                -(token_probs * token_probs.clamp_min(1e-12).log()).sum()
+                / math.log(int(token_probs.numel())))
+            dwell_value_signal = max(0.0, min(1.0, normalized_entropy))
+        else:
+            dwell_value_signal = 0.0
+        adaptive_dwell_report = {
+            "status": "not_applicable", "value_signal": dwell_value_signal,
+            "value_signal_source": "normalized_pre_cortical_candidate_entropy",
+        }
+
+        def contextual_cortical_step(x):
+            nonlocal adaptive_dwell_report
+            previous_chemistry_gate = getattr(self, "chemistry_actuation_enabled", True)
+            if ablation.get("chemistry", False):
+                # The ablation reaches inside IntegratedOrganism too: its
+                # modulator bundle becomes state-neutral while measured ATP
+                # and natural sleep gating remain intact.
+                self.chemistry_actuation_enabled = False
+            try:
+                life = self._require_life()
+                min_dwell = min(int(life.cfg.ticks_per_token),
+                                2 if int((syntax_state or {}).get("stack_depth", 0)) > 0 else 1)
+                # The public wake API opts into continuation only with
+                # complete tick frames. Unlike inference, a plastic window
+                # always completes its physiological interval.
+                training_window = (include_auxiliary_heads and cortical_learning is True
+                                   and getattr(life.cfg, "language_full_window", False))
+                extra_windows = (mesh_recovery_extra_windows if training_window or
+                                 (not include_auxiliary_heads and cortical_learning is False) else 0)
+                if (isinstance(extra_windows, bool) or not isinstance(extra_windows, int)
+                        or not 0 <= extra_windows <= 16):
+                    raise ValueError(
+                        "mesh_recovery_extra_windows must be an integer in [0, 16]")
+                result = self._present_language_window(
+                    x, concepts=token_concepts, cortical_learning=cortical_learning,
+                    hippocampal_learning=hippocampal_learning, dwell_value_signal=dwell_value_signal,
+                    min_dwell=min_dwell, extra_windows=extra_windows)
+                adaptive_dwell_report = dict(getattr(result, "dwell_telemetry", {}) or {})
+                if getattr(self.spiking_language_loop, "requires_language_onset", False):
+                    # Boundary only. Do not clear the ongoing physiological state.
+                    result.language_onset = pos == 0
+                return result
+            finally:
+                if getattr(getattr(self, "moe_cortex", None), "capture_query_integration", False):
+                    self.moe_cortex._query_integration = None
+                if ablation.get("chemistry", False):
+                    self.chemistry_actuation_enabled = previous_chemistry_gate
+
+        if not mesh_token_ids:
+            raise RuntimeError("The temporal mesh decoder has no output token IDs.")
+        cortical, out = self.spiking_language_loop.step(
+            token_input, mesh_token_ids, learn=False, cortical_step=contextual_cortical_step)
+        out.presented_input = token_input.detach().clone()
+        if adaptive_dwell_report:
+            out.dwell_telemetry = adaptive_dwell_report
+        cortical = cortical.to(device=token_input.device, dtype=token_input.dtype)
+        if ablation.get("spiking", False):
+            cortical = torch.zeros_like(cortical)
+        l5 = F.normalize(F.adaptive_avg_pool1d(
+            out.combined_l5_drive.mean(0).view(1, 1, -1), 64).flatten(), dim=0)
+        if not include_auxiliary_heads:
+            # Production has one decision-bearing output: temporal mesh events
+            # decoded over the decoder's complete learned vocabulary. Readout,
+            # TDR, CA3, episodic memory and BA44 have already entered the mesh
+            # input state above; none can add post-mesh token logits.
+            self._language_last_conflict = self._language_conflict_signal(cortical)
+            self._language_last_episode_conflict = None
+            self._language_last_apical_gate = 0.0
+            self.last_chemistry_actuation = {
+                "enabled": bool(getattr(self, "neuromodulation_enabled", False)
+                                and getattr(self, "chemistry_actuation_enabled", True)
+                                and not ablation.get("chemistry", False)),
+                "status": "zone_and_mesh_state_modulation",
+                "direct_token_logit_actuation": False,
+                "context": dict(getattr(self, "_last_mesh_context", {})),
+            }
+            self._last_ba44_syntax_context = syntax_context.detach()
+            self._last_ba44_syntax_state = dict(syntax_state or {})
+            self.last_ba44_syntax_report = {
+                "enabled": syntax_enabled,
+                "status": "context_injected" if syntax_enabled else "disabled",
+                "position": int(pos),
+                "stack_depth": int((syntax_state or {}).get("stack_depth", 0)),
+                "context_norm": float(syntax_context.detach().float().norm()),
+                "candidate_logit_modulation": False,
+            }
+            return {"mesh_decoder": cortical}, out, l5, mesh_token_ids
+        self._language_last_conflict = self._language_conflict_signal(cortical)
+        self._language_last_episode_conflict = None
+        self._language_last_apical_gate = apical_resonance
+        readout_logits = basal_logits
+        l5 = F.normalize(F.adaptive_avg_pool1d(out.combined_l5_drive.mean(0).view(1, 1, -1), 64).flatten(), dim=0)
+        if ablation.get("spiking", False):
+            cortical = torch.zeros_like(cortical)
+        chemistry_active = (bool(getattr(self, "neuromodulation_enabled", False))
+                            and bool(getattr(self, "chemistry_actuation_enabled", True))
+                            and not ablation.get("chemistry", False))
+        self.last_chemistry_actuation = {
+            "enabled": chemistry_active,
+            "status": "intrinsic_zone_and_mesh_state_modulation" if chemistry_active else "disabled",
+            "direct_token_logit_actuation": False,
+            "context": dict(getattr(self, "_last_mesh_context", {})),
+        }
+        self._last_ba44_syntax_context = syntax_context.detach()
+        self._last_ba44_syntax_state = dict(syntax_state or {})
+        return {"readout": readout_logits, "spiking": cortical}, out, l5, mesh_token_ids
+
+    # TDR produces a bounded address context for the dendritic cue. Its
+    # selected columns never whitelist tokens at the mesh decoder boundary.
+    # The context budget and enabled pools are reported per token step.
     tdr_enabled = True
     tdr_candidate_budget = 128
     tdr_pool_a = 64
     tdr_pool_b = 64
+    tdr_pool_c = 16
+    tdr_pool_c_enabled = True
 
     def _tdr_index(self):
         from ziwago.cognition.language.tdr import TokenCandidateIndex
@@ -1332,61 +2993,637 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._tdr_index_cache = idx
         return idx
 
-    def _language_token_distribution(self, q_vec: torch.Tensor, prefix: List[int], pos: int,
-                                     use_tdr: bool = True):
-        ro = self.dendritic_plateau_readout
-        candidate_cols = None
-        candidate_tokens = list(ro.col_to_tok)
-        self._last_tdr_report = None
-        if use_tdr and bool(getattr(self, "tdr_enabled", False)) and ro.col_to_tok:
-            proposal = self._tdr_index().propose(
-                q_vec, prefix, ro.col_to_tok, budget=int(self.tdr_candidate_budget),
-                pool_a=int(self.tdr_pool_a), pool_b=int(self.tdr_pool_b))
-            candidate_cols, candidate_tokens = proposal.cols, proposal.tokens
-            self._last_tdr_report = proposal.report
-        components, out, l5, _ = self._language_token_components(q_vec, prefix, pos, candidate_cols=candidate_cols)
-        logits = sum(components.values())
-        conflict = float(getattr(self, "_language_last_conflict", 0.0))
-        trace = getattr(self, "_language_conflict_trace", None)
-        if trace is not None:
-            trace.append(conflict)
-        # Арбитраж живёт здесь, а не в цикле: единственный источник решения для
-        # всех путей генерации (прямой greedy, ассистент, проба).
-        if self.language_conflict_arbitration:
-            if conflict >= self._language_conflict_threshold():
-                self._language_conflict_streak = getattr(self, "_language_conflict_streak", 0) + 1
-            else:
-                self._language_conflict_streak = 0
-            self._language_abstain_requested = (
-                self._language_conflict_streak >= int(self.language_conflict_abstain_steps))
-        else:
-            self._language_conflict_streak = 0
-            self._language_abstain_requested = False
-        return candidate_tokens, logits, out, l5
+    def _episodic_language_votes(self, q_vec, prefix):
+        self._last_pool_c_meta = {"status": "disabled", "novelty_da": 0.0,
+                                  "novelty_da_multiplier": 1.0, "raw_candidates": 0,
+                                  "retrieval_diagnostics": {"status": "disabled"},
+                                  "recalled_episode_ids": [], "recall_scores": [],
+                                  "mesh_source_episode_ids": []}
+        life = getattr(self, "life", None)
+        hippo = getattr(life, "hippo", None)
+        if hippo is None or not getattr(self, "episodic_token_evidence_enabled", True):
+            return {}, "disabled"
+        votes, status, retrieval_diagnostics = hippo.language_evidence(
+            life._last_hippo, q_vec, prefix, return_diagnostics=True)
+        last = getattr(life, "_last_hippo", None)
+        hippo_out = getattr(last, "hippo", None)
+        novelty_da = max(0.0, float(getattr(hippo_out, "vta_da_burst", 0.0)))
+        da_multiplier = min(2.0, 1.0 + 0.5 * novelty_da)
+        diagnostics = dict(retrieval_diagnostics or {})
+        comparisons = [row for row in diagnostics.get("episode_comparisons", ())
+                       if isinstance(row, dict)]
+        mesh_source_episode_ids = sorted({
+            int(row["dht_episode_id"])
+            for row in comparisons
+            if row.get("status") == "positive" and row.get("dht_episode_id") is not None
+        })
+        self._last_pool_c_meta = {"status": status, "novelty_da": novelty_da,
+                                  "novelty_da_multiplier": da_multiplier,
+                                  "raw_candidates": len(votes),
+                                  "retrieval_diagnostics": diagnostics,
+                                  "recalled_episode_ids": [
+                                      int(value) for value in diagnostics.get(
+                                          "recalled_episode_ids", ())],
+                                  "recall_scores": [
+                                      float(value) for value in diagnostics.get(
+                                          "recall_scores", ())],
+                                  "mesh_source_episode_ids": mesh_source_episode_ids}
+        return {int(token): float(score) * da_multiplier
+                for token, score in votes.items()}, status
 
-    def teacher_forced_likelihood(self, prompt: str, reference: str) -> dict:
+    @staticmethod
+    def _language_score_diagnostics(scores, *, active: bool,
+                                    top_k: int = 16) -> dict:
+        """Describe score concentration without treating it as calibrated confidence."""
+        result = {
+            "status": "inactive" if not active else "no_finite_scores",
+            "candidate_count": 0,
+            "selected_count": 0,
+            "top1_softmax_weight": 0.0,
+            "normalized_entropy": 0.0,
+            "top1_raw_gap": 0.0,
+            "selected_score_span": 0.0,
+            "score_semantics": "uncalibrated_context_score_distribution",
+        }
+        if not active:
+            return result
+        if isinstance(scores, dict):
+            values = [float(value) for value in scores.values()
+                      if math.isfinite(float(value))]
+            values.sort(reverse=True)
+            candidate_count = len(values)
+            selected = values[:max(1, int(top_k))]
+        else:
+            value_tensor = torch.as_tensor(scores).detach().float().flatten()
+            finite = value_tensor[torch.isfinite(value_tensor)]
+            candidate_count = int(finite.numel())
+            count = min(max(1, int(top_k)), candidate_count)
+            selected = (torch.topk(finite, k=count).values.tolist()
+                        if count else [])
+        result["candidate_count"] = int(candidate_count)
+        if not selected:
+            return result
+        selected_tensor = torch.as_tensor(selected, dtype=torch.float32)
+        weights = torch.softmax(selected_tensor, dim=0)
+        entropy = -(weights * weights.clamp_min(1e-12).log()).sum()
+        count = int(weights.numel())
+        result.update({
+            "status": "measured_uncalibrated_scores",
+            "selected_count": count,
+            "top1_softmax_weight": float(weights.max()),
+            "normalized_entropy": (float(entropy / math.log(count))
+                                   if count > 1 else 0.0),
+            "top1_raw_gap": (float(selected_tensor[0] - selected_tensor[1])
+                             if count > 1 else 0.0),
+            "selected_score_span": float(selected_tensor.max() - selected_tensor.min()),
+        })
+        return result
+
+    def _language_score_context(self, token_ids, scores, like: torch.Tensor,
+                                *, top_k: int = 16) -> torch.Tensor:
+        """Turn token evidence into a continuous cue for the mesh input state.
+
+        Evidence never becomes an output logit here. It selects a small weighted
+        superposition of token codes that the cortical zones must process.
+        """
+        if isinstance(scores, dict):
+            items = sorted(((int(t), float(v)) for t, v in scores.items()
+                            if math.isfinite(float(v))), key=lambda item: (-item[1], item[0]))
+            raw_values = torch.as_tensor([score for _, score in items], dtype=torch.float32)
+            if raw_values.numel() > 1 and bool(torch.all(raw_values == raw_values[0])):
+                return torch.zeros_like(like)
+            items = items[:max(1, int(top_k))]
+            ids = [token for token, _ in items]
+            values = [score for _, score in items]
+        else:
+            ids = [int(token) for token in token_ids]
+            values_tensor = torch.as_tensor(scores).detach().float().flatten()
+            if values_tensor.numel() != len(ids) or not ids:
+                return torch.zeros_like(like)
+            if values_tensor.numel() > 1 and bool(torch.all(values_tensor == values_tensor[0])):
+                return torch.zeros_like(like)
+            count = min(max(1, int(top_k)), len(ids))
+            values_tensor, selected = torch.topk(values_tensor, k=count)
+            ids = [ids[int(index)] for index in selected.tolist()]
+            values = values_tensor.tolist()
+        if not ids:
+            return torch.zeros_like(like)
+        value_tensor = torch.as_tensor(values, dtype=torch.float32, device=like.device)
+        if not bool(torch.isfinite(value_tensor).all()):
+            return torch.zeros_like(like)
+        weights = torch.softmax(value_tensor, dim=0)
+        vectors = []
+        kept_weights = []
+        for token_id, weight in zip(ids, weights):
+            try:
+                vector = self.get_vec64(int(token_id)).detach().to(like).reshape(-1)
+            except (IndexError, KeyError, RuntimeError, TypeError, ValueError):
+                continue
+            if vector.shape == like.shape and float(vector.norm()) > 0.0:
+                vectors.append(F.normalize(vector, p=2, dim=0))
+                kept_weights.append(weight)
+        if not vectors:
+            return torch.zeros_like(like)
+        weight_tensor = torch.stack(kept_weights)
+        weight_tensor = weight_tensor / weight_tensor.sum().clamp_min(1e-12)
+        context = torch.stack(vectors, dim=0).transpose(0, 1) @ weight_tensor
+        return F.normalize(context, p=2, dim=0)
+
+    def _episodic_mesh_context(self, q_vec: torch.Tensor,
+                               votes: Dict[int, float]) -> tuple[torch.Tensor, dict]:
+        """Adapt episode continuation evidence into one pre-mesh context cue.
+
+        Stable episode IDs and their retrieval scores remain attached as
+        provenance. The cue is processed by the zones and mesh; it is never a
+        parallel decoder-logit source.
+        """
+        cue = self._language_score_context([], votes, q_vec)
+        meta = dict(getattr(self, "_last_pool_c_meta", {}) or {})
+        return cue, {
+            "recalled_episode_ids": list(meta.get("recalled_episode_ids", ())),
+            "recall_scores": list(meta.get("recall_scores", ())),
+            "mesh_source_episode_ids": list(meta.get("mesh_source_episode_ids", ())),
+            "candidate_token_count": len(votes),
+            "cue_norm": float(cue.detach().float().norm()),
+            "retrieval_status": str(meta.get("status", "unknown")),
+        }
+
+    def _language_tdr_context_scores(self, query: torch.Tensor, prefix: List[int],
+                                     memory: Dict[int, float], *,
+                                     enabled: bool = True,
+                                     ablation: Optional[Dict[str, bool]] = None) -> Dict[int, float]:
+        """Use TDR as an address/context source, never as a decoder whitelist."""
+        self._last_tdr_report = None
+        ablation = ablation or {}
+        ro = self.dendritic_plateau_readout
+        if (not enabled or not bool(getattr(self, "tdr_enabled", False))
+                or not ro.col_to_tok):
+            return {}
+        chemistry_enabled = (not ablation.get("chemistry", False)
+                             and bool(getattr(self, "neuromodulation_enabled", False))
+                             and bool(getattr(self, "chemistry_actuation_enabled", True)))
+        gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+        budget_gain = float(gains.get("retrieval_budget_gain", 1.0))
+        budget = max(1, int(round(int(self.tdr_candidate_budget) * budget_gain)))
+        pool_a = max(1, int(round(int(self.tdr_pool_a) * budget_gain)))
+        pool_b = max(1, int(round(int(self.tdr_pool_b) * budget_gain)))
+        pool_c_enabled = (bool(getattr(self, "tdr_pool_c_enabled", True))
+                          and not ablation.get("hippo_pool", False))
+        pool_c = max(0, min(16, int(getattr(self, "tdr_pool_c", 16)))) if pool_c_enabled else 0
+        proposal = self._tdr_index().propose(
+            query, prefix, ro.col_to_tok, budget=budget,
+            pool_a=pool_a, pool_b=pool_b, pool_c=pool_c,
+            pool_c_scores=memory if pool_c_enabled else {}, pool_c_prior=1.0)
+        self._last_tdr_report = proposal.report
+        self._last_tdr_report["role"] = "mesh_context_address"
+        self._last_tdr_report["decoder_whitelist"] = False
+        self._last_tdr_report["budget_gain"] = budget_gain
+        pool_c_meta = getattr(self, "_last_pool_c_meta", {})
+        self._last_tdr_report["pool_c_novelty_da"] = float(
+            pool_c_meta.get("novelty_da", 0.0))
+        self._last_tdr_report["pool_c_novelty_da_multiplier"] = float(
+            pool_c_meta.get("novelty_da_multiplier", 1.0))
+        self._last_tdr_report["pool_c_retrieval"] = dict(
+            pool_c_meta.get("retrieval_diagnostics", {}))
+        return {int(token): float(score) for token, score in
+                dict(proposal.report.get("context_scores", {})).items()}
+
+    def _language_token_distribution(self, q_vec: torch.Tensor, prefix: List[int], pos: int,
+                                     use_tdr: bool = True, credit_observer=None,
+                                     ablation: Optional[Dict[str, bool]] = None,
+                                     capture_channel_norms: bool = False,
+                                     mesh_recovery_extra_windows: int = 0):
+        """Decode one token from the temporal mesh over its full learned vocabulary.
+
+        TDR, readout, syntax and episodic retrieval provide input context. The
+        mesh decoder is the only source of candidate logits; no post-mesh score
+        fusion, syntax bias or EOS offset is applied.
+        """
+        ro = self.dendritic_plateau_readout
+        ablation = ablation or {}
+        decoder_tokens = list(self.spiking_language_loop.token_ids)
+        if not decoder_tokens:
+            raise RuntimeError(
+                "The mesh decoder has no learned vocabulary; train the new architecture first.")
+        self._last_tdr_report = None
+        memory, recall_status = self._episodic_language_votes(q_vec, prefix)
+        if ablation.get("hippo_pool", False):
+            memory, recall_status = {}, "disabled_by_ablation"
+            self._last_pool_c_meta = {
+                **dict(getattr(self, "_last_pool_c_meta", {}) or {}),
+                "status": "disabled_by_ablation",
+                "mesh_source_episode_ids": [],
+            }
+        syntax_enabled = (bool(getattr(self, "ba44_syntax_enabled", True))
+                          and not ablation.get("ba44", False))
+        if syntax_enabled:
+            syntax_context, syntax_state = self.ba44_syntax_bridge.snn_frame_context(
+                q_vec, prefix, self.decode_token, self.get_vec64)
+        else:
+            syntax_context = torch.zeros_like(q_vec)
+            syntax_state = {"stack_depth": 0, "closure_ready": False,
+                            "parent_predicate_open": False}
+        tdr_query = F.normalize(
+            q_vec + float(getattr(self, "ba44_syntax_gain", 0.0)) * syntax_context.to(q_vec),
+            p=2, dim=0)
+        # Compute proposal once for telemetry and pass its address cue into the
+        # shared component path so training and inference see the same signals.
+        tdr_context_scores = self._language_tdr_context_scores(
+            tdr_query, prefix, memory, enabled=use_tdr, ablation=ablation)
+        # TDR addresses a bounded dendritic context. Its selected columns help
+        # construct the mesh input but do not constrain mesh decoder outputs.
+        report = getattr(self, "_last_tdr_report", None) or {}
+        candidate_cols = [int(ro.tok_to_col[int(token)])
+                          for token in report.get("selected_tokens", ())
+                          if int(token) in ro.tok_to_col]
+        if not use_tdr or not bool(getattr(self, "tdr_enabled", False)):
+            candidate_cols = None
+        components, out, l5, _ = self._language_token_components(
+            q_vec, prefix, pos, candidate_cols=candidate_cols,
+            syntax_context=syntax_context, syntax_state=syntax_state,
+            cortical_learning=False, ablation=ablation,
+            episodic_votes=memory, tdr_context_scores=tdr_context_scores,
+            use_tdr_context=False,
+            include_auxiliary_heads=False, output_token_ids=decoder_tokens,
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows)
+        logits = components["mesh_decoder"]
+        logits_are_tensor = isinstance(logits, torch.Tensor)
+        logits_width_ok = (logits_are_tensor and logits.ndim == 1
+                           and int(logits.numel()) == len(decoder_tokens))
+        logits_finite = bool(torch.isfinite(logits).all().item()) if logits_width_ok else False
+        if not logits_width_ok or not logits_finite:
+            failure_status = ("invalid_logits_shape" if not logits_width_ok
+                              else "non_finite_logits")
+            ledger = {
+                "position": int(pos), "prefix": list(prefix), "stage": "mesh_decoder",
+                "ablation": dict(ablation), "candidate_count": 0,
+                "learned_vocabulary_count": len(decoder_tokens),
+                "mesh_event_available": False, "decision_status": failure_status,
+                "argmax_token_id": None,
+                "winner": None,
+                "winner_semantics": "decoder_argmax_unavailable",
+                "decision": {"status": failure_status, "selected_token_id": None,
+                             "branch_token_ids": [], "surface_token_ids": [],
+                             "committed": False},
+                "spike_count": float(out.spike_count_window.sum()),
+                "l5_norm": float(l5.norm()),
+                "adaptive_dwell": dict(getattr(out, "dwell_telemetry", {}) or {}),
+            }
+            evidence_trace = getattr(self, "last_token_evidence_trace", None)
+            if evidence_trace is not None:
+                evidence_trace.append(ledger)
+                if len(evidence_trace) > 512:
+                    del evidence_trace[:-512]
+            self.last_chemistry_actuation["evidence_ledger"] = ledger
+            empty_logits = torch.empty(0, dtype=torch.float32, device=q_vec.device)
+            return [], empty_logits, out, l5
+        conflict = self._language_conflict_signal(logits)
+        self._language_last_conflict = conflict
+        self._language_last_episode_conflict = None
+        self._language_last_apical_gate = 0.0
+        conflict_trace = getattr(self, "_language_conflict_trace", None)
+        if conflict_trace is not None:
+            conflict_trace.append(conflict)
+        # Conflict remains telemetry; it cannot reject or replace mesh output.
+        self._language_conflict_streak = 0
+        self._language_abstain_requested = False
+        channel_stats = {
+            "range": float(logits.max() - logits.min()) if logits.numel() else 0.0,
+            "winner_contribution": float(logits.max()) if logits.numel() else 0.0,
+            "winner_without": None,
+            "changed_winner": None,
+        }
+        loop = self.spiking_language_loop
+        ordered = decoder_tokens == list(loop.token_ids)
+        if (logits.numel() and len(decoder_tokens) == int(logits.numel())
+                and (ordered or all(int(token) in loop.token_to_col for token in decoder_tokens))):
+            rate_slice = slice(loop.pattern_feature_dim, loop.pattern_feature_dim + loop.rate_feature_dim)
+            rate_features = loop.last_features[rate_slice]
+            rate_weights = loop.w_projector[rate_slice, :]
+            if not ordered:
+                rate_columns = torch.tensor(
+                    [loop.token_to_col[int(token)] for token in decoder_tokens],
+                    dtype=torch.long, device=loop.w_projector.device)
+                rate_weights = rate_weights.index_select(1, rate_columns)
+            rate_weights = rate_weights.to(rate_features)
+            rate_logits = rate_features @ rate_weights
+            winner_index = int(logits.argmax().item())
+            without_rate_index = int((logits - rate_logits).argmax().item())
+            channel_stats.update({
+                "rate_component_logit_l2_norm": float(rate_logits.detach().float().norm()),
+                "rate_component_winner_value": float(rate_logits[winner_index]),
+                "winner_without_rate": int(decoder_tokens[without_rate_index]),
+                "rate_changes_argmax": without_rate_index != winner_index,
+            })
+        feature_telemetry = self.spiking_language_loop.feature_component_telemetry()
+        channel_stats.update({
+            "zonal_spikes": int(getattr(loop, "last_zonal_spike_count", 0)),
+            "mesh_winners": int(getattr(loop, "last_mesh_winner_count", 0)),
+            "physical_ticks": len(getattr(loop, "last_mesh_vector_tick_ids", ())),
+            "pattern_direction_norm": feature_telemetry["pattern_direction_norm"],
+            "temporal_rate_profile_norm": feature_telemetry[
+                "temporal_rate_profile_norm"],
+            "temporal_rate_profile": feature_telemetry["temporal_rate_profile"],
+        })
+        if "trace_control" in feature_telemetry:
+            channel_stats["coincidence"] = {
+                name: feature_telemetry[name] for name in (
+                    "architecture", "trace_control", "afferent_norm", "history_norm",
+                    "transition_norm", "population_norm")}
+        if capture_channel_norms:
+            channel_stats["logit_l2_norm"] = float(logits.detach().float().norm())
+            channel_stats["logit_rms"] = float(logits.detach().float().square().mean().sqrt())
+        mesh_event_frames = []
+        for frame in tuple(getattr(out, "zone_event_frames", ())):
+            frame_telemetry = dict(getattr(frame, "recurrent_telemetry", {}) or {})
+            mesh_event_frames.append({
+                "tick_id": int(getattr(frame, "tick_id", -1)),
+                "active_zone_ids": list(getattr(frame, "active_zone_ids", ())),
+                "zone_channels": list(frame_telemetry.get("zone_channels", ())),
+                "global_chemistry": dict(frame_telemetry.get("global_chemistry", {})),
+                "mesh_phasic_da_enabled": frame_telemetry.get("mesh_phasic_da_enabled"),
+                "synaptic_mesh": dict(frame_telemetry.get("synaptic_mesh", {})),
+            })
+        ledger = {
+            "position": int(pos), "prefix": list(prefix), "stage": "mesh_decoder",
+            "ablation": dict(ablation), "channels": {"mesh_decoder": channel_stats},
+            "spike_count": float(out.spike_count_window.sum()),
+            "l5_norm": float(l5.norm()),
+            "adaptive_dwell": dict(getattr(out, "dwell_telemetry", {}) or {}),
+            "candidate_count": len(decoder_tokens),
+            "learned_vocabulary_count": len(decoder_tokens),
+            "recall": recall_status,
+            "memory_context_tokens": sorted(memory, key=lambda t: (-memory[t], t))[:16],
+            "memory_context_norm": float(getattr(self, "_last_mesh_context", {}).get(
+                "episodic_norm", 0.0)),
+            "tdr": dict(self._last_tdr_report or {}),
+            "context": dict(getattr(self, "_last_mesh_context", {})),
+            "mesh_event_frames": mesh_event_frames,
+            "mesh_event_available": bool(getattr(
+                self.spiking_language_loop, "last_spike_nonzero", False)),
+            "decision_status": ("decoder_event_available" if bool(getattr(
+                self.spiking_language_loop, "last_spike_nonzero", False)
+            ) else "no_mesh_event"),
+            "argmax_token_id": decoder_tokens[int(logits.argmax().item())],
+            "winner": decoder_tokens[int(logits.argmax().item())] if logits.numel() else None,
+            "winner_semantics": "decoder_argmax_not_committed_selection",
+            "decision": {"status": "unselected_distribution",
+                         "selected_token_id": None, "branch_token_ids": [],
+                         "surface_token_ids": [], "committed": False},
+        }
+        evidence_trace = getattr(self, "last_token_evidence_trace", None)
+        if evidence_trace is not None:
+            evidence_trace.append(ledger)
+            if len(evidence_trace) > 512:
+                del evidence_trace[:-512]
+        if self._last_tdr_report is not None:
+            tdr_norm = float(getattr(self, "_last_mesh_context", {}).get("tdr_norm", 0.0))
+            self._last_tdr_report["context_injected"] = tdr_norm > 0.0
+            self._last_tdr_report["context_norm"] = tdr_norm
+        self.last_chemistry_actuation["evidence_ledger"] = ledger
+        self.last_chemistry_actuation["retrieval_budget"] = int(
+            (self._last_tdr_report or {}).get("budget", 0))
+        self.last_chemistry_actuation["retrieval_budget_gain"] = float(
+            (self._last_tdr_report or {}).get("budget_gain", 1.0))
+        if credit_observer is not None and logits.numel():
+            credit_observer(decoder_tokens, logits, components, self.last_chemistry_actuation)
+        return decoder_tokens, logits, out, l5
+    def teacher_forced_likelihood(self, prompt: str, reference: str, *,
+                                  ablation: Optional[Dict[str, bool]] = None,
+                                  top_k: int = 5, use_tdr: bool = True) -> dict:
         with self.evaluation_context():
             ro = self.dendritic_plateau_readout
             targets = self.encode_text(reference)
-            if not targets or len(targets) > ro.max_pos or any(t not in ro.tok_to_col for t in targets):
-                return {"available": False, "reason": "Reference exceeds the learned vocabulary or positional window."}
+            if not targets or len(targets) > ro.max_pos:
+                return {"available": False, "reason": "Reference is empty or exceeds the positional window."}
+            if any(int(target) not in self.spiking_language_loop.token_to_col for target in targets):
+                return {"available": False,
+                        "reason": "Reference is not present in the learned mesh decoder vocabulary."}
             q_raw = self.compute_stimulus_vec64(self.encode_text(prompt))
-            q_vec, _, _ = self._prepare_language_query(prompt, q_raw, use_ngrams=self.use_ngrams)
-            nll, errors = 0.0, 0
+            # Match production's one-tick fast prefill and mesh-only route.
+            q_vec, poles, _ = self._prepare_language_query(
+                prompt, q_raw, use_ngrams=False, fast=True)
+            q_vec = self._decoder_query(q_vec, poles)
+            nll, errors, topk_hits, candidate_misses = 0.0, 0, 0, 0
+            scored_token_count = 0
+            eventless_token_count = 0
+            spike_norm_sum, l5_norm_sum, projector_norm_sum = 0.0, 0.0, 0.0
+            predicted_token_ids = []
+            token_rank_trace = []
+            channel_norm_sums: Dict[str, float] = {}
+            channel_range_sums: Dict[str, float] = {}
+            channel_changed_winner: Dict[str, int] = {}
+            channel_measurement_counts: Dict[str, int] = {}
+            pool_c_active_steps = 0
+            pool_c_candidate_count = 0
+            pool_c_selected_count = 0
+            tdr_context_injected_steps = 0
+            tdr_context_norm_sum = 0.0
+            pool_c_novelty_multiplier_sum = 0.0
+            pool_c_measurement_steps = 0
+            tdr_target_address_hits = 0
+            tdr_target_address_steps = 0
+
+            def record_pool_c_measurement() -> None:
+                nonlocal pool_c_active_steps, tdr_context_injected_steps
+                nonlocal pool_c_candidate_count, pool_c_selected_count
+                nonlocal tdr_context_norm_sum, pool_c_novelty_multiplier_sum
+                nonlocal pool_c_measurement_steps
+                report = getattr(self, "_last_tdr_report", None)
+                if not isinstance(report, dict):
+                    return
+                candidates = int(report.get("pool_c_candidates", 0))
+                pool_c_candidate_count += candidates
+                pool_c_selected_count += int(report.get("pool_c_selected", 0))
+                pool_c_active_steps += int(candidates > 0)
+                tdr_context_injected_steps += int(bool(report.get("context_injected", False)))
+                tdr_context_norm_sum += float(report.get("context_norm", 0.0))
+                pool_c_novelty_multiplier_sum += float(
+                    report.get("pool_c_novelty_da_multiplier", 1.0))
+                pool_c_measurement_steps += 1
+
+            def record_tdr_target_address(target_token: int) -> None:
+                nonlocal tdr_target_address_hits, tdr_target_address_steps
+                report = getattr(self, "_last_tdr_report", None)
+                if not use_tdr or not isinstance(report, dict):
+                    return
+                addressed = {int(token) for token in report.get("selected_tokens", ())}
+                tdr_target_address_steps += 1
+                tdr_target_address_hits += int(int(target_token) in addressed)
+
+            def record_channel_measurement() -> None:
+                trace = getattr(self, "last_token_evidence_trace", None)
+                if not isinstance(trace, list) or not trace:
+                    return
+                ledger = trace[-1]
+                channels = ledger.get("channels", {}) if isinstance(ledger, dict) else {}
+                if not isinstance(channels, dict):
+                    return
+                for name, stats in channels.items():
+                    if not isinstance(stats, dict):
+                        continue
+                    norm_value, range_value = stats.get("logit_l2_norm"), stats.get("range")
+                    if (not isinstance(norm_value, (int, float))
+                            or not math.isfinite(float(norm_value))
+                            or not isinstance(range_value, (int, float))
+                            or not math.isfinite(float(range_value))):
+                        continue
+                    channel_norm_sums[name] = channel_norm_sums.get(name, 0.0) + float(norm_value)
+                    channel_range_sums[name] = channel_range_sums.get(name, 0.0) + float(
+                        range_value)
+                    changed = stats.get("changed_winner")
+                    if isinstance(changed, bool):
+                        channel_changed_winner[name] = channel_changed_winner.get(name, 0) + int(changed)
+                    channel_measurement_counts[name] = channel_measurement_counts.get(name, 0) + 1
+
             for pos, target in enumerate(targets):
-                _, logits, _, _ = self._language_token_distribution(q_vec, targets[:pos], pos, use_tdr=False)
-                col = ro.tok_to_col[target]
-                nll -= float(logits.log_softmax(0)[col])
-                errors += int(int(logits.argmax()) != col)
+                candidate_tokens, logits, out, l5 = self._language_token_distribution(
+                    q_vec, targets[:pos], pos, use_tdr=use_tdr, ablation=ablation,
+                    capture_channel_norms=True)
+                record_pool_c_measurement()
+                record_tdr_target_address(target)
+                record_channel_measurement()
+                evaluated_tokens = candidate_tokens
+                latest_ledger = ((getattr(self, "last_token_evidence_trace", []) or [{}])[-1])
+                event_available = bool(
+                    latest_ledger.get("mesh_event_available", False)
+                    and logits.numel() and len(candidate_tokens) == int(logits.numel()))
+                scored_token_count += int(event_available)
+                target_present = target in candidate_tokens
+                target_local_col = candidate_tokens.index(target) if target_present else -1
+                target_score = (float(logits[target_local_col].detach().float().item())
+                                if event_available and target_present else None)
+                target_rank = (int((logits > logits[target_local_col]).sum().item()) + 1
+                               if target_score is not None else None)
+                if not event_available:
+                    eventless_token_count += 1
+                    token_nll = 0.0
+                    winner_is_target = False
+                    target_ranked = False
+                    top_token_ids = []
+                    predicted_token_ids.append(None)
+                elif not target_present:
+                    candidate_misses += 1
+                    token_nll = -math.log(1e-12)
+                    winner_is_target = False
+                    target_ranked = False
+                    top_count = min(5, int(logits.numel()))
+                    top_indices = torch.topk(logits, k=top_count).indices.tolist() if top_count else []
+                    top_token_ids = [int(evaluated_tokens[int(index)]) for index in top_indices]
+                    predicted_token_ids.append(int(candidate_tokens[int(logits.argmax().item())]))
+                else:
+                    local_col = target_local_col
+                    token_nll = -float(logits.log_softmax(0)[local_col])
+                    winner_is_target = int(logits.argmax()) == local_col
+                    topk = min(max(1, int(top_k)), int(logits.numel()))
+                    target_ranked = local_col in torch.topk(logits, k=topk).indices.tolist()
+                    top_count = min(5, int(logits.numel()))
+                    top_indices = torch.topk(logits, k=top_count).indices.tolist() if top_count else []
+                    top_token_ids = [int(evaluated_tokens[int(index)]) for index in top_indices]
+                    predicted_token_ids.append(int(candidate_tokens[int(logits.argmax().item())]))
+                if event_available:
+                    nll += token_nll
+                    errors += int(not winner_is_target)
+                    topk_hits += int(target_ranked)
+                token_rank_trace.append({
+                    "position": int(pos), "gold_token_id": int(target),
+                    "gold_token": self.decode_token(int(target)),
+                    "target_in_dendritic_bank": int(target) in ro.tok_to_col,
+                    "target_in_mesh_vocabulary": target_present,
+                    "mesh_event_available": event_available,
+                    "decision_status": ("scored" if event_available else
+                                        str(latest_ledger.get("decision_status", "no_mesh_event"))),
+                    "candidate_count": len(evaluated_tokens),
+                    "learned_vocab_count": len(self.spiking_language_loop.token_ids),
+                    "target_rank_in_evaluated_distribution": target_rank,
+                    "target_logit": target_score,
+                    "target_nll": (token_nll if event_available else None),
+                    "correct_top1": (winner_is_target if event_available else None),
+                    "correct_top_k": (target_ranked if event_available else None),
+                    "top5_token_ids": top_token_ids,
+                    "top5_tokens": [self.decode_token(token_id) for token_id in top_token_ids],
+                    "decoder_mode": "mesh_full_learned_vocabulary",
+                    "tdr_context_mode": (getattr(self, "_last_tdr_report", {}).get("mode")
+                                          if use_tdr and isinstance(
+                                              getattr(self, "_last_tdr_report", None), dict)
+                                          else "disabled"),
+                })
+                spike_norm_sum += float(out.combined_spikes.detach().float().norm().item())
+                l5_norm_sum += float(l5.detach().float().norm().item())
+                projector_norm_sum += float(getattr(
+                    self.spiking_language_loop, "last_feature_norm", 0.0))
             termination = {"available": False, "reason": "EOS is outside the learned vocabulary or positional window."}
-            if self.eos_token_id in ro.tok_to_col and len(targets) < ro.max_pos:
-                _, logits, _, _ = self._language_token_distribution(q_vec, targets, len(targets), use_tdr=False)
-                col = ro.tok_to_col[self.eos_token_id]
-                winner = ro.col_to_tok[int(logits.argmax())]
-                termination = {"available": True, "position": len(targets), "target_token": self.eos_token_id,
-                               "winner_token": winner, "correct": winner == self.eos_token_id,
-                               "target_nll": -float(logits.log_softmax(0)[col])}
-            return {"available": True, "nll_sum": nll, "token_count": len(targets), "token_errors": errors,
+            if (self.eos_token_id in self.spiking_language_loop.token_to_col
+                    and len(targets) < ro.max_pos):
+                candidate_tokens, logits, _, _ = self._language_token_distribution(
+                    q_vec, targets, len(targets), use_tdr=use_tdr, ablation=ablation,
+                    capture_channel_norms=True)
+                record_pool_c_measurement()
+                record_tdr_target_address(self.eos_token_id)
+                record_channel_measurement()
+                latest_ledger = ((getattr(self, "last_token_evidence_trace", []) or [{}])[-1])
+                event_available = bool(
+                    latest_ledger.get("mesh_event_available", False)
+                    and logits.numel() and len(candidate_tokens) == int(logits.numel()))
+                eos_missing = self.eos_token_id not in candidate_tokens
+                eos_col = candidate_tokens.index(self.eos_token_id) if not eos_missing else -1
+                winner = candidate_tokens[int(logits.argmax())] if event_available else None
+                termination = {
+                    "available": True, "decision_available": event_available,
+                    "decision_status": ("scored" if event_available else
+                                        str(latest_ledger.get("decision_status", "no_mesh_event"))),
+                    "position": len(targets), "target_token": self.eos_token_id,
+                    "target_in_dendritic_bank": self.eos_token_id in ro.tok_to_col,
+                    "winner_token": winner,
+                    "correct": (winner == self.eos_token_id if event_available else None),
+                    "candidate_miss": bool(eos_missing),
+                    "target_nll": (-math.log(1e-12) if eos_missing else
+                                   -float(logits.log_softmax(0)[eos_col]))
+                    if event_available else None,
+                }
+            return {"available": True, "nll_sum": nll,
+                    "mean_nll": nll / scored_token_count if scored_token_count else None,
+                    "token_count": len(targets), "target_token_count": len(targets),
+                    "scored_token_count": scored_token_count,
+                    "eventless_token_count": eventless_token_count,
+                    "event_coverage": scored_token_count / max(1, len(targets)),
+                    "token_errors": errors,
+                    "top1_accuracy": (1.0 - errors / scored_token_count
+                                      if scored_token_count else None),
+                    "top_k": max(1, int(top_k)),
+                    "top_k_accuracy": (topk_hits / scored_token_count
+                                       if scored_token_count else None),
+                    "predicted_token_ids": predicted_token_ids,
+                    "token_rank_trace": token_rank_trace,
+                    "feature_norms": {"spike_sum": spike_norm_sum, "l5_sum": l5_norm_sum,
+                                      "spike_mean": spike_norm_sum / max(1, len(targets)),
+                                      "l5_mean": l5_norm_sum / max(1, len(targets)),
+                                      "projector_mean": projector_norm_sum / max(1, len(targets))},
+                    "channel_logit_telemetry": {
+                        name: {"steps": count,
+                               "mean_l2_norm": channel_norm_sums[name] / count,
+                               "mean_logit_range": channel_range_sums[name] / count,
+                               "leave_one_channel_out_winner_change_rate": (
+                                   channel_changed_winner.get(name, 0) / count
+                                   if name in channel_changed_winner else None)}
+                        for name, count in channel_measurement_counts.items() if count > 0},
+                    "candidate_misses": candidate_misses,
+                    "pool_c_active_steps": pool_c_active_steps,
+                    "pool_c_candidate_count": pool_c_candidate_count,
+                    "pool_c_selected_count": pool_c_selected_count,
+                    "tdr_context_injected_steps": tdr_context_injected_steps,
+                    "tdr_target_address_hits": tdr_target_address_hits,
+                    "tdr_target_address_steps": tdr_target_address_steps,
+                    "tdr_target_address_recall": (
+                        tdr_target_address_hits / max(1, tdr_target_address_steps)),
+                    "tdr_mean_context_norm": (
+                        tdr_context_norm_sum / max(1, pool_c_measurement_steps)),
+                    "pool_c_mean_novelty_multiplier": (
+                        pool_c_novelty_multiplier_sum / max(1, pool_c_measurement_steps)),
+                    "pool_c_measurement_steps": pool_c_measurement_steps,
+                    "use_tdr": bool(use_tdr),
+                    "ablation": dict(ablation or {}),
+                    "feature_norms_are_preactivation": True,
                     "termination": termination,
                     "measurement": "teacher_forced_decoder_distribution_before_repetition_controls"}
 
@@ -1394,15 +3631,33 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     # ТРЁХФАКТОРНОЕ ОБУЧЕНИЕ ЧЕРЕЗ НЕЙРОМЕДИАТОРЫ (DA / ACh / NE / 5-HT) + SON
     # ------------------------------------------------------------------
     def train_wave_with_neuromodulator_reward(self, pairs: List[TokenizedDialogPair],
-                                             wave_idx: int = 1) -> Dict[str, object]:
+                                             wave_idx: int = 1,
+                                             training_modules=None, *,
+                                             query_preparation_mode: str = "native",
+                                             mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
+        if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
+            raise ValueError("Unknown training query preparation mode")
+        options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
+        if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
+            raise ValueError("mesh_recovery_extra_windows must be an integer in [0, 16]")
+        if mesh_recovery_extra_windows:
+            if not getattr(getattr(life, "cfg", None), "language_full_window", False):
+                raise ValueError("Plastic recovery requires complete temporal frames")
+            training_modules = self._normalize_training_modules(training_modules)
+            if "spiking" not in training_modules:
+                raise ValueError("Plastic recovery requires spiking training")
+            options["mesh_recovery_extra_windows"] = mesh_recovery_extra_windows
         if life is None:
-            return self._train_wave_with_neuromodulator_reward(pairs, wave_idx)
+            return self._train_wave_with_neuromodulator_reward(
+                pairs, wave_idx, training_modules=training_modules, **options)
         previous = life.training_active
         life.training_active = True
         try:
-            result = self._train_wave_with_neuromodulator_reward(pairs, wave_idx)
+            result = self._train_wave_with_neuromodulator_reward(
+                pairs, wave_idx, training_modules=training_modules, **options)
             result["organism"] = life.telemetry(self)
+            result["chemistry_actuation"] = dict(self.last_chemistry_actuation)
             return result
         finally:
             life.training_active = previous
@@ -1411,14 +3666,48 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self,
         pairs: List[TokenizedDialogPair],
         wave_idx: int = 1,
+        training_modules=None,
+        *, query_preparation_mode: str = "native", mesh_recovery_extra_windows: int = 0,
     ) -> Dict[str, object]:
         """Обучает синаптические матрицы организма на волне диалоговых пар `(Stimulus A -> Response B)`
         с модуляцией от биологических нейромедиаторов (`DA`, `ACh`, `NE`, `5-HT`, `ATP`) и удаляет сырые пары после записи!"""
         t0 = time.perf_counter()
-        empty_wave = {"pairs": 0, "tokens": 0, "tokens_trained": 0, "pc_targets_trained": 0,
+        selected_modules = self._normalize_training_modules(training_modules)
+        learn_dendritic = "dendritic" in selected_modules
+        learn_spiking = "spiking" in selected_modules
+        if learn_spiking:
+            self.spiking_language_loop.validate_online_learning()
+        learn_ba44 = "ba44" in selected_modules
+        learn_onset = "onset" in selected_modules
+        learn_hippocampus = "hippocampus" in selected_modules
+        needs_token_updates = learn_dendritic or learn_spiking or learn_hippocampus
+        scope_report = sorted(selected_modules)
+        empty_wave = {"pairs": 0, "tokens": 0, "tokens_trained": 0,
+                      "pair_training_statuses": [],
+                      "pair_training_status_counts": {
+                          "observed": 0, "partially_trained": 0, "fully_trained": 0},
                       "dendritic_pairs_trained": 0, "dendritic_tokens_trained": 0,
                       "spiking_token_updates": 0, "physiology_blocked_pairs": 0,
-                      "pc_shortlist_hits": 0, "pc_target_extensions": 0, "pc_shortlist_recall": None,
+                      "spiking_feature_nonzero_tokens": 0,
+                      "spiking_neural_spike_tokens": 0,
+                      "spiking_zonal_event_tokens": 0,
+                      "spiking_mesh_winner_tokens": 0,
+                      "spiking_eventless_tokens": 0,
+                      "spiking_recovery_extra_windows": 0,
+                      "spiking_recovered_tokens": 0,
+                      "spiking_zonal_spike_count": 0,
+                      "spiking_mesh_winner_count": 0,
+                      "spiking_feature_norm_sum": 0.0,
+                      "spiking_readout_update_norm_sum": 0.0,
+                      "spiking_readout_applied_delta_norm_sum": 0.0,
+                      "spiking_mesh_vector_encoder_update_norm_sum": 0.0,
+                      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.0,
+                      "spiking_temporal_encoder_update_norm_sum": 0.0,
+                      "spiking_temporal_encoder_applied_delta_norm_sum": 0.0,
+                      "synaptic_mesh_update_norm_sum": 0.0,
+                      "synaptic_mesh_da_phasic_mean": None, "synaptic_mesh_da_phasic_ticks": 0,
+                      "synaptic_mesh_recurrent_nmda_gain_mean": None,
+                      "synaptic_mesh_recurrent_nmda_gain_ticks": 0,
                       "readout_token_updates": 0, "protected_core_token_updates": 0,
                       "readout_step_limited": 0, "readout_max_effective_gain": 0.0, "readout_step_factor_sum": 0.0, "readout_step_factor_max": 0.0,
                       "response_tokens_trained": 0, "eos_targets_trained": 0,
@@ -1427,37 +3716,116 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                  "bank_update_tokens_selected": 0, "bank_gradient_entries_selected": 0,
                  "bank_memory_budget_rejections": 0, "bank_capacity_rejections": 0,
                  "bank_objective_rejections": 0, "bank_no_signal_rejections": 0,
-                 "bank_other_rejections": 0, "bank_pruned_entries": 0}
+                 "bank_other_rejections": 0, "bank_pruned_entries": 0,
+                 "ba44_connector_updates": 0,
+                 "onset_pairs_trained": 0, "hippocampal_episodes_trained": 0,
+                 "hippocampal_episode_store_attempts": 0,
+                 "module_updates": {"dendritic_pairs": 0, "spiking_tokens": 0,
+                                    "ba44_connectors": 0,
+                                    "onset_pairs": 0, "hippocampal_episodes": 0,
+                                    },
+                 "training_modules": scope_report,
+                 "chemistry_role": "dynamic_modulator_not_language_content",
+                 "chemistry_actuation_enabled": bool(
+                     getattr(self, "chemistry_actuation_enabled", True))}
         if not getattr(self, "learning_enabled", True):
             return {**empty_wave, "learning_disabled": True}
         pairs = [p for p in pairs if getattr(p, "split", "train") == "train" and len(p.response_ids) >= 2]
         if not pairs:
             return empty_wave
+        token_vocab = getattr(self, "_id_to_token_raw", None)
+        if not isinstance(token_vocab, dict) or not token_vocab:
+            raise RuntimeError("Training requires the organism's loaded token vocabulary")
+        for pair_index, pair in enumerate(pairs):
+            for field_name in ("stimulus_ids", "response_ids"):
+                token_ids = getattr(pair, field_name, None)
+                if not isinstance(token_ids, list) or any(
+                        not isinstance(token_id, int) or isinstance(token_id, bool)
+                        or token_id < 0 or token_id not in token_vocab
+                        for token_id in token_ids):
+                    raise ValueError(
+                        f"Training pair {pair_index} {field_name} contains token IDs "
+                        "outside the loaded vocabulary")
         if any(len(p.response_ids) >= self.dendritic_plateau_readout.max_pos for p in pairs):
             raise ValueError("Training responses must leave a positional slot for EOS.")
         if any(self.eos_token_id in p.response_ids for p in pairs):
             raise ValueError("Training response_ids must contain content only, without EOS.")
         if any(not math.isfinite(p.quality_reward_hint) or p.quality_reward_hint < 0 for p in pairs):
             raise ValueError("Training quality must be finite and nonnegative.")
+        pair_training_statuses: List[Dict[str, object]] = []
+        pair_record_indices: List[Optional[int]] = []
+        requested_status_modules = sorted(selected_modules)
         life = getattr(self, "life", None)
-        if life is not None and self.chemistry.f_mod() <= 0.0:
+        effective_gate = (float(life.modulator_bundle(self)["f_mod"])
+                          if life is not None else float(self.chemistry.f_mod()))
+        if life is not None and effective_gate <= 0.0:
             self.step(self.compute_stimulus_vec64(pairs[0].stimulus_ids), life.cfg.ticks_per_token)
-            return {**empty_wave, "physiology_blocked_pairs": len(pairs),
-                    "plasticity_gate": self.chemistry.f_mod(),
+            blocked_statuses = [{
+                "pair_index": index, "source": pair.source_dataset,
+                "pair_id": hashlib.sha256(
+                    (pair.source_dataset + "\0" + ",".join(map(str, pair.stimulus_ids))
+                     + "\0" + ",".join(map(str, pair.response_ids))).encode("utf-8")
+                ).hexdigest()[:20],
+                "requested_modules": requested_status_modules,
+                "module_updates": {name: 0 for name in requested_status_modules},
+                "completed_modules": [], "training_status": "observed",
+                "dendritic_target_positions": 0,
+                "dendritic_bank_updates": 0,
+                "episode_trace_status": None,
+                "token_credit_receipts": [],
+                "reason": "plasticity_gate_closed_before_pair_updates",
+            } for index, pair in enumerate(pairs)]
+            return {**empty_wave, "pair_training_statuses": blocked_statuses,
+                    "pair_training_status_counts": {
+                        "observed": len(blocked_statuses),
+                        "partially_trained": 0, "fully_trained": 0},
+                    "physiology_blocked_pairs": len(pairs),
+                    "plasticity_gate": effective_gate,
                     "observed_bpe_tokens": sum(len(p.stimulus_ids) + len(p.response_ids) for p in pairs)}
         readout = self.dendritic_plateau_readout
-        for pair in pairs:
-            for tid in [*pair.response_ids, self.eos_token_id]:
-                readout._ensure_token_col(tid)
-        self.spiking_language_loop.ensure_tokens(readout.col_to_tok)
+        # The shared output vocabulary is prepared only for modules that score
+        # language targets. BA44/onset/episodic-only ablations must not gain
+        # random readout columns as an accidental side effect.
+        if learn_dendritic or learn_spiking:
+            for pair in pairs:
+                for tid in [*pair.response_ids, self.eos_token_id]:
+                    readout._ensure_token_col(tid)
+        if learn_spiking:
+            # The temporal mesh owns the output vocabulary. The dendritic
+            # readout is an input-context source and can intentionally hold
+            # only a small address bank; using its columns as decoder targets
+            # silently turns that bank into an output whitelist during local
+            # SLL learning.
+            self.spiking_language_loop.ensure_tokens(sorted(self._id_to_token_raw))
         updates_before = self.spiking_language_loop.total_updates
+        spiking_feature_nonzero_tokens = 0
+        spiking_neural_spike_tokens = 0
+        spiking_zonal_event_tokens = 0
+        spiking_mesh_winner_tokens = 0
+        spiking_eventless_tokens = 0
+        spiking_recovery_extra_windows = spiking_recovered_tokens = 0
+        spiking_zonal_spike_count = 0
+        spiking_mesh_winner_count = 0
+        spiking_feature_norm_sum = 0.0
+        spiking_readout_update_norm_sum = 0.0
+        spiking_readout_applied_delta_norm_sum = 0.0
+        spiking_mesh_vector_encoder_update_norm_sum = 0.0
+        spiking_mesh_vector_encoder_applied_delta_norm_sum = 0.0
+        spiking_temporal_encoder_update_norm_sum = 0.0
+        spiking_temporal_encoder_applied_delta_norm_sum = 0.0
+        synaptic_mesh_update_norm_sum = 0.0
+        mesh_da_phasic_sum = 0.0
+        mesh_da_phasic_ticks = 0
+        synaptic_mesh_recurrent_nmda_gain_weighted_sum = 0.0
+        synaptic_mesh_recurrent_nmda_gain_ticks = 0
+        spiking_mesh_time_resolved_credit_tokens = 0
+        spiking_mesh_time_resolved_credit_ticks = 0
 
         auxiliary_batch_items: List[List[torch.Tensor]] = []
+        dend_batch_pair_indices: List[int] = []
         memory_query_vecs: List[torch.Tensor] = []
-        pc_targets_trained = 0
-        pc_shortlist_hits = 0
-        pc_target_extensions = 0
-        pc_losses: List[float] = []
+        hippocampal_episodes = 0
+        hippocampal_episode_store_attempts = 0
 
         onset_q_vecs: List[torch.Tensor] = []
         onset_first_ids: List[int] = []
@@ -1466,16 +3834,43 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         da_levels: List[float] = []
         ach_levels: List[float] = []
         f_mods: List[float] = []
+        raw_f_mods: List[float] = []
+        ba44_updates = 0
+        ba44_cos_sum = 0.0
+        ba44_cos_count = 0
+        ba44_lr_sum = 0.0
+        ba44_context_tokens = 8
         wave_tokens = 0
         physiology_blocked_pairs = 0
 
-        for pair in pairs:
+        for pair_index, pair in enumerate(pairs):
+            pair_status: Dict[str, object] = {
+                "pair_index": pair_index,
+                "source": pair.source_dataset,
+                "pair_id": hashlib.sha256(
+                    (pair.source_dataset + "\0" + ",".join(map(str, pair.stimulus_ids))
+                     + "\0" + ",".join(map(str, pair.response_ids))).encode("utf-8")
+                ).hexdigest()[:20],
+                "requested_modules": requested_status_modules,
+                "module_updates": {name: 0 for name in requested_status_modules},
+                "completed_modules": [],
+                "training_status": "observed",
+                "dendritic_target_positions": 0,
+                "dendritic_bank_updates": 0,
+                "episode_trace_status": None,
+                "token_credit_receipts": [],
+            }
+            pair_training_statuses.append(pair_status)
+            pair_record_indices.append(None)
+            pair_spiking_updates_before = self.spiking_language_loop.total_updates
             s_ids = pair.stimulus_ids
             r_ids = pair.response_ids
-            if life is None:
-                wave_tokens += len(s_ids) + len(r_ids)
-                self.total_tokens_trained += len(s_ids) + len(r_ids)
-                self.total_pairs_trained += 1
+            # These are organism-level training counters in both runtime
+            # compositions. The integrated `life` path changes physiology,
+            # not whether an observed training pair/token is counted.
+            wave_tokens += len(s_ids) + len(r_ids)
+            self.total_tokens_trained += len(s_ids) + len(r_ids)
+            self.total_pairs_trained += 1
 
             q_vec = self.compute_stimulus_vec64(s_ids)
             r_vec = self.compute_stimulus_vec64(r_ids)
@@ -1487,73 +3882,242 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 living = self.measure_living_state()
                 chem_state = self.chemistry.update(**living, rpe=rpe, dt_ms=1.0)
                 self.chemistry.s.lactate = max(0.85, self.chemistry.s.lactate)
-                f_mod = max(0.25, min(2.2, self.chemistry.f_mod(energy_ok=1.0) * 2.2))
+                raw_f_mod = float(self.chemistry.f_mod(energy_ok=1.0))
+                f_mod = max(0.25, min(2.2, raw_f_mod * 2.2))
             else:
                 rpe = life.training_reward(self, pair.quality_reward_hint)
                 chem_state = self.chemistry.s
-                f_mod = min(2.2, self.chemistry.f_mod(energy_ok=1.0) * 2.2)
+                applied_bundle = life.modulator_bundle(self)
+                raw_f_mod = float(self.chemistry.f_mod(energy_ok=1.0))
+                f_mod = min(2.2, float(applied_bundle["f_mod"]) * 2.2)
 
             da_levels.append(chem_state.da)
             ach_levels.append(chem_state.ach)
             f_mods.append(f_mod)
+            raw_f_mods.append(raw_f_mod)
             self.cumulative_da_reward += rpe
 
             # Provenance is observed training data, never reverse-invented from weights.
-            self.language_memory_records.append({
-                "prompt": self.decode_tokens(s_ids).strip(),
-                "response": self.decode_tokens(r_ids).strip(),
-                "source": pair.source_dataset, "split": "train", "status": "asserted",
-                "observed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            })
-            memory_query = q_vec.clone()
+            if learn_hippocampus:
+                pair_record_indices[-1] = self._record_observed_training_pair({
+                    "prompt": self.decode_tokens(s_ids).strip(),
+                    "response": self.decode_tokens(r_ids).strip(),
+                    "source": pair.source_dataset, "split": "train", "status": "observed",
+                    "pair_id": pair_status["pair_id"],
+                    "training_status": "observed",
+                    "observed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                })
             prompt = self.decode_tokens(s_ids).strip()
-            q_vec, _, _ = self._prepare_language_query(prompt, q_vec, use_ngrams=self.use_ngrams)
+            q_vec, poles, _ = self._prepare_language_query(
+                prompt, q_vec, use_ngrams=self.use_ngrams, fast=True,
+                hippocampal_learning_override=learn_hippocampus,
+                query_preparation_mode=query_preparation_mode)
+            q_vec = self._decoder_query(q_vec, poles)
+            # Store the same query pole that inference passes to episodic
+            # retrieval after _prepare_language_query has resolved clauses.
+            memory_query = q_vec.detach().clone()
+            episode_query_ca3_prediction: Optional[torch.Tensor] = None
+            episode_query_hippo_state: Optional[Dict[str, torch.Tensor]] = None
+            episode_query_context: Optional[torch.Tensor] = None
+            episode_query_da_tag = 0.0
+            if learn_hippocampus and life is not None:
+                # Match the same post-query/motor hippocampal state that the
+                # first free-run token uses before its cortical step.
+                hippo_tick = getattr(life, "_last_hippo", None)
+                query_prediction = getattr(hippo_tick, "predicted_next", None)
+                if isinstance(query_prediction, torch.Tensor) and query_prediction.numel():
+                    episode_query_ca3_prediction = query_prediction.detach().float().clone()
+                hippo_state = getattr(hippo_tick, "hippo", None)
+                if hippo_state is not None and all(
+                        isinstance(getattr(hippo_state, name, None), torch.Tensor)
+                        for name in ("ec", "dg", "ca3")):
+                    episode_query_hippo_state = {
+                        name: getattr(hippo_state, name).detach().float().clone()
+                        for name in ("ec", "dg", "ca3")
+                    }
+                    episodic_core = getattr(getattr(life, "hippo", None), "episodic", None)
+                    query_context = getattr(episodic_core, "_context_ema", None)
+                    if isinstance(query_context, torch.Tensor):
+                        episode_query_context = query_context.detach().float().clone()
+                    episode_query_da_tag = float(getattr(
+                        getattr(hippo_tick, "arbiter", None), "novelty_da", 0.0))
             auxiliary_items: List[torch.Tensor] = []
             response_targets = [*r_ids, self.eos_token_id]
+            episode_concepts = self._language_concept_labels([*s_ids, *r_ids])
             token_gates = []
-            for pos, target_token in enumerate(response_targets):
+            token_positions = enumerate(response_targets) if needs_token_updates else ()
+            for pos, target_token in token_positions:
                 prefix = response_targets[:pos]
-                components, cortical_out, l5, pc_candidates = self._language_token_components(q_vec, prefix, pos)
+                memory_votes = self._episodic_language_votes(q_vec, prefix)[0]
+                is_episode_end = pos == len(response_targets) - 1
+                components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+                    q_vec, prefix, pos,
+                    # The same full organism route serves training and generation;
+                    # plasticity is controlled separately from the tick pathway.
+                    cortical_learning=bool(learn_spiking),
+                    hippocampal_learning=bool(learn_hippocampus),
+                    episodic_votes=memory_votes,
+                    **({"mesh_recovery_extra_windows":mesh_recovery_extra_windows}
+                       if mesh_recovery_extra_windows else {}),
+                )
                 if life is not None:
-                    f_mod = min(2.2, self.chemistry.f_mod(energy_ok=1.0) * 2.2)
+                    f_mod = min(2.2, float(life.modulator_bundle(self)["f_mod"]) * 2.2)
                     if f_mod <= 0.0:
                         break
                 token_gates.append(f_mod)
-                if prefix:
-                    train_candidates = list(pc_candidates)
-                    if target_token in train_candidates:
-                        pc_shortlist_hits += 1
+                if learn_spiking:
+                    feature_norm = float(self.spiking_language_loop.last_features.detach().float().norm())
+                    spiking_feature_nonzero_tokens += int(feature_norm > 0.0)
+                    zonal_spikes = int(self.spiking_language_loop.last_zonal_spike_count)
+                    mesh_winners = int(self.spiking_language_loop.last_mesh_winner_count)
+                    spiking_zonal_event_tokens += int(zonal_spikes > 0)
+                    spiking_mesh_winner_tokens += int(mesh_winners > 0)
+                    spiking_eventless_tokens += int(mesh_winners == 0)
+                    extra = int((getattr(cortical_out, "dwell_telemetry", None) or {}).get(
+                        "recovery_extra_windows_used", 0))
+                    spiking_recovery_extra_windows += extra
+                    spiking_recovered_tokens += int(extra > 0 and mesh_winners > 0)
+                    spiking_zonal_spike_count += zonal_spikes
+                    spiking_mesh_winner_count += mesh_winners
+                    # Preserve the old field name for report compatibility,
+                    # but make its meaning a real mesh-winner event.
+                    spiking_neural_spike_tokens += int(mesh_winners > 0)
+                    spiking_feature_norm_sum += feature_norm
+                    spiking_update = self.spiking_language_loop.learn(
+                        cortical_out, target_token, mesh_token_ids,
+                        task_modulation=f_mod, modulators=self.modulator_bundle())
+                    spiking_readout_update_norm_sum += float(
+                        spiking_update.get("readout_update_norm", 0.0))
+                    spiking_readout_applied_delta_norm_sum += float(
+                        spiking_update.get("readout_applied_delta_norm", 0.0))
+                    spiking_mesh_vector_encoder_update_norm_sum += float(
+                        spiking_update.get("mesh_vector_encoder_update_norm", 0.0))
+                    spiking_mesh_vector_encoder_applied_delta_norm_sum += float(
+                        spiking_update.get("mesh_vector_encoder_applied_delta_norm", 0.0))
+                    spiking_temporal_encoder_update_norm_sum += float(
+                        spiking_update.get("temporal_encoder_update_norm", 0.0))
+                    spiking_temporal_encoder_applied_delta_norm_sum += float(
+                        spiking_update.get("temporal_encoder_applied_delta_norm", 0.0))
+                    synaptic_mesh_update_norm_sum += float(
+                        spiking_update.get("mesh_update_norm", 0.0))
+                    nmda_gain_mean = spiking_update.get("mesh_recurrent_nmda_gain_mean")
+                    mesh_da_phasic_sum += float(spiking_update.get("mesh_da_phasic_sum", 0.0))
+                    mesh_da_phasic_ticks += int(spiking_update.get("mesh_da_phasic_ticks", 0))
+                    nmda_gain_ticks = int(spiking_update.get(
+                        "mesh_recurrent_nmda_gain_ticks", 0))
+                    if nmda_gain_mean is not None and nmda_gain_ticks > 0:
+                        synaptic_mesh_recurrent_nmda_gain_weighted_sum += (
+                            float(nmda_gain_mean) * nmda_gain_ticks)
+                        synaptic_mesh_recurrent_nmda_gain_ticks += nmda_gain_ticks
+                    mesh_credit_ticks = int(spiking_update.get("mesh_credit_event_ticks", 0))
+                    spiking_mesh_time_resolved_credit_tokens += int(mesh_credit_ticks > 0)
+                    spiking_mesh_time_resolved_credit_ticks += mesh_credit_ticks
+                    current_loss = spiking_update.get("loss")
+                    if current_loss is None:
+                        loss_status = ("eventless" if spiking_update.get("skip_reason")
+                                       == "no_mesh_winner_event" else "not_updated")
+                    elif bool(spiking_update.get("updated", False)):
+                        loss_status = "scored"
                     else:
-                        train_candidates.append(target_token)
-                        pc_target_extensions += 1
-                    candidate_cols = torch.tensor([readout.tok_to_col[t] for t in train_candidates], dtype=torch.long)
-                    base_logits = components["readout"] + components["spiking"]
-                    pc_losses.append(self.pc_readout.train_counterfactual_candidate_step(
-                        prev2_id=prefix[-3] if len(prefix) >= 3 else prefix[-2] if len(prefix) >= 2 else prefix[-1],
-                        prev1_id=prefix[-2] if len(prefix) >= 2 else prefix[-1],
-                        cur_id=prefix[-1], target_id=target_token, topic_vec64=q_vec, l5_vec64=l5,
-                        candidate_ids=train_candidates, auxiliary_logits=base_logits.index_select(0, candidate_cols),
-                        lr=0.1 * (f_mod if life is not None else 1.0)))
-                    pc_targets_trained += 1
-                self.spiking_language_loop.learn(
-                    cortical_out, target_token, readout.col_to_tok, task_modulation=f_mod,
-                    auxiliary_logits=components["readout"] + components["pc"],
-                    modulators=self.modulator_bundle())
-                if life is not None:
-                    life.record_credit(self, q_vec, cortical_out, self.spiking_language_loop.last_loss)
-                auxiliary_items.append(components["spiking"] + components["pc"])
-            if len(auxiliary_items) != len(response_targets):
+                        current_loss = None
+                        loss_status = "not_updated"
+                    mesh_event_available = (
+                        int(spiking_update.get("mesh_winner_count",
+                                               self.spiking_language_loop.last_mesh_winner_count)) > 0)
+                else:
+                    spiking_update = None
+                    current_loss = None
+                    loss_status = "not_computed_by_scope"
+                    mesh_event_available = None
+                presented_input = getattr(cortical_out, "presented_input", None)
+                if isinstance(presented_input, torch.Tensor):
+                    replay_cue = presented_input
+                    cue_source = "mesh_presented_input"
+                else:
+                    # Compatibility for test doubles and pre-contract callers;
+                    # the production MoECortexOut always carries presented_input.
+                    replay_cue = q_vec
+                    cue_source = "query_fallback_compatibility"
+                learning_receipt = {
+                    "pair_id": str(pair_status["pair_id"]),
+                    "target_position": int(pos),
+                    "target_token_id": int(target_token),
+                    "prefix_ids": [int(token) for token in prefix],
+                    "cue_source": cue_source,
+                    "mesh_event_available": mesh_event_available,
+                    "loss_status": loss_status,
+                    "loss": None if current_loss is None else float(current_loss),
+                }
+                pair_status["token_credit_receipts"].append(dict(learning_receipt))
+                if life is not None and learn_hippocampus:
+                    hippocampal_episode_store_attempts += int(is_episode_end)
+                    language_episode = None
+                    if is_episode_end:
+                        language_episode = {
+                            "query": memory_query.detach().clone(),
+                            "target_ids": list(response_targets),
+                            "key": ":".join(str(int(t)) for t in
+                                            (*s_ids, -1, *response_targets)),
+                            "learning_receipt": dict(learning_receipt),
+                        }
+                        if episode_query_ca3_prediction is not None:
+                            language_episode["query_ca3_prediction"] = episode_query_ca3_prediction
+                        if episode_query_hippo_state is not None:
+                            language_episode["hippocampal_address_state"] = {
+                                name: value.detach().clone()
+                                for name, value in episode_query_hippo_state.items()
+                            }
+                            if episode_query_context is not None:
+                                language_episode["hippocampal_address_state"]["context"] = (
+                                    episode_query_context.detach().clone())
+                            language_episode["query_da_tag"] = episode_query_da_tag
+                    stored_episode = life.record_credit(
+                        self, replay_cue, cortical_out, current_loss,
+                        concepts=episode_concepts,
+                        language_episode=language_episode,
+                        learning_receipt=learning_receipt,
+                        store_hippocampus=is_episode_end and learn_hippocampus)
+                    hippocampal_episodes += int(stored_episode)
+                    if stored_episode and "hippocampus" in pair_status["module_updates"]:
+                        pair_status["module_updates"]["hippocampus"] += 1
+                if learn_dendritic:
+                    auxiliary_items.append(self._align_mesh_scores_to_readout(
+                        components["spiking"], mesh_token_ids, readout.col_to_tok))
+            if "spiking" in pair_status["module_updates"]:
+                pair_status["module_updates"]["spiking"] = max(
+                    0, self.spiking_language_loop.total_updates - pair_spiking_updates_before)
+            if needs_token_updates and len(token_gates) != len(response_targets):
                 physiology_blocked_pairs += 1
                 continue
-            f_mod = min(token_gates)
-            memory_query_vecs.append(memory_query)
-            auxiliary_batch_items.append(auxiliary_items)
+            f_mod = min(token_gates) if token_gates else f_mod
+            if learn_ba44:
+                ba44_lr = (self.ba44_syntax_bridge.BRIDGE_LR
+                           * min(1.0, max(0.0, f_mod / 2.2))
+                           * min(1.0, float(pair.quality_reward_hint) / 2.0))
+                bridge_result = self.ba44_syntax_bridge.learn_observed_transitions(
+                    q_vec, r_ids, self.get_vec64,
+                    lr=ba44_lr if f_mod > 0.0 and pair.quality_reward_hint > 0.0 else 0.0,
+                    context_tokens=ba44_context_tokens)
+                ba44_updates += int(bridge_result["updates"])
+                pair_status["module_updates"]["ba44"] = int(bridge_result["updates"])
+                for example in bridge_result["examples"]:
+                    ba44_cos_sum += float(example["cos_after"])
+                    ba44_cos_count += 1
+                    ba44_lr_sum += float(example["lr"])
+            if learn_dendritic and len(auxiliary_items) != len(response_targets):
+                physiology_blocked_pairs += 1
+                continue
+            if learn_dendritic:
+                memory_query_vecs.append(memory_query)
+                auxiliary_batch_items.append(auxiliary_items)
 
             # 2. Трёхфакторное обучение синаптического моста завязки ответа (Q(A) -> первые 2 токена B)
             t0_id = r_ids[0]
             t1_id = r_ids[1]
-            onset_q_vecs.append(q_vec * (f_mod if life is not None else 1.0))
-            onset_first_ids.append(t0_id)
+            if learn_onset:
+                onset_q_vecs.append(q_vec * (f_mod if life is not None else 1.0))
+                onset_first_ids.append(t0_id)
+                pair_status["module_updates"]["onset"] = 1
 
             r_vecs_seq = [self.get_vec64(tid) for tid in response_targets]
             p_strip_s = " .,!?;:'()[]{}" + chr(34)
@@ -1568,21 +4132,25 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if len(self.decode_token(tid).strip(p_strip_s)) >= 3
                 and self.decode_token(tid).strip(p_strip_s).lower() not in stop_s
             ] or r_ids
-            dend_batch_items.append(
-                (q_vec, r_vecs_seq, response_targets, f_mod * pair.quality_reward_hint, s_content, r_content)
-            )
+            if learn_dendritic:
+                dend_batch_items.append(
+                    (q_vec, r_vecs_seq, response_targets, f_mod * pair.quality_reward_hint, s_content, r_content)
+                )
+                dend_batch_pair_indices.append(pair_index)
 
-            op_map = self.onset_pair_synapses.setdefault(t0_id, {})
-            op_map[t1_id] = min(5.0, op_map.get(t1_id, 0.0) + 0.65 * f_mod)
-            op_key = (t0_id, t1_id)
-            if op_key in self.onset_pair_ctx_vec:
-                self.onset_pair_ctx_vec[op_key] = F.normalize(0.75 * self.onset_pair_ctx_vec[op_key] + 0.25 * q_vec, p=2, dim=-1)
-            else:
-                self.onset_pair_ctx_vec[op_key] = q_vec
+            if learn_onset:
+                op_map = self.onset_pair_synapses.setdefault(t0_id, {})
+                op_map[t1_id] = min(5.0, op_map.get(t1_id, 0.0) + 0.65 * f_mod)
+                op_key = (t0_id, t1_id)
+                if op_key in self.onset_pair_ctx_vec:
+                    self.onset_pair_ctx_vec[op_key] = F.normalize(
+                        0.75 * self.onset_pair_ctx_vec[op_key] + 0.25 * q_vec, p=2, dim=-1)
+                else:
+                    self.onset_pair_ctx_vec[op_key] = q_vec
 
             # 3. Трёхфакторное обучение дендритных проводимостей внутри ответа B, модулированное Q(A) и дофамином f_mod!
             for pos in range(len(response_targets) - 1
-                             if (self.use_ngrams or not hasattr(self, "life")) else 0):
+                             if learn_onset and (self.use_ngrams or not hasattr(self, "life")) else 0):
                 cur = response_targets[pos]
                 nxt = response_targets[pos + 1]
 
@@ -1610,11 +4178,38 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     fg_map[nxt] = min(6.0, fg_map.get(nxt, 0.0) + 0.92 * f_mod)
 
         # 3B. Векторизованное пакетное обучение матрицы 8,192 дендритных NMDA-ветвей и двунаправленного CA3
-        readout_stats = self.dendritic_plateau_readout.imprint_response_batch_vectorized(
+        readout_stats = (self.dendritic_plateau_readout.imprint_response_batch_vectorized(
             dend_batch_items, auxiliary_logits=auxiliary_batch_items, memory_query_vecs=memory_query_vecs)
+            if learn_dendritic else {
+                key: empty_wave[key] for key in (
+                    "readout_token_updates", "protected_core_token_updates", "readout_step_limited",
+                    "readout_max_effective_gain", "readout_step_factor_sum", "readout_step_factor_max",
+                    "bank_token_updates", "bank_token_rejections", "bank_backtracking_steps",
+                    "bank_limited_mask_updates", "bank_update_tokens_requested",
+                    "bank_update_tokens_selected", "bank_gradient_entries_selected",
+                    "bank_memory_budget_rejections", "bank_capacity_rejections",
+                    "bank_objective_rejections", "bank_no_signal_rejections",
+                    "bank_other_rejections", "bank_pruned_entries",
+                )})
+        pair_readout_stats = readout_stats.get("pair_training_stats", [])
+        for item_index, pair_index in enumerate(dend_batch_pair_indices):
+            if item_index >= len(pair_readout_stats):
+                continue
+            item_stats = pair_readout_stats[item_index]
+            if 0 <= pair_index < len(pair_training_statuses):
+                pair_status = pair_training_statuses[pair_index]
+                pair_status["module_updates"]["dendritic"] = int(
+                    item_stats.get("readout_token_updates", 0))
+                pair_status["dendritic_target_positions"] = int(
+                    item_stats.get("target_positions", 0))
+                pair_status["dendritic_bank_updates"] = int(
+                    item_stats.get("bank_token_updates", 0))
+                pair_status["episode_trace_status"] = item_stats.get(
+                    "episode_trace_status")
+        readout_stats.pop("pair_training_stats", None)
 
         # 4. Пакетное обновление матрицы инициации ответа W_stimulus_to_onset [64, 50257]
-        if onset_q_vecs:
+        if learn_onset and onset_q_vecs:
             with torch.no_grad():
                 q_mat_on = torch.stack(onset_q_vecs)  # [N, 64]
                 f_t = torch.tensor(onset_first_ids, dtype=torch.long)
@@ -1624,8 +4219,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     1, uniq_f, F.normalize(self.w_stimulus_to_onset.index_select(1, uniq_f), p=2, dim=0)
                 )
 
-        pc_loss = sum(pc_losses) / len(pc_losses) if pc_losses else self.pc_readout.last_pc_loss
 
+        trained_pair_count = len(pairs)
         # Уничтожаем ссылки на входной пакет пар — в памяти остаются ТОЛЬКО веса!
         del pairs
 
@@ -1641,8 +4236,37 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self.chemistry.s.ado = min(
                 1.0, float(self.chemistry.s.ado)
                 + bout_activity * float(self.chemistry.cfg.ado_bout_gain))
+        status_counts = {"observed": 0, "partially_trained": 0, "fully_trained": 0}
+        for index, pair_status in enumerate(pair_training_statuses):
+            module_updates = pair_status["module_updates"]
+            requested = pair_status["requested_modules"]
+            completed = [name for name in requested if int(module_updates.get(name, 0)) > 0]
+            pair_status["completed_modules"] = completed
+            if not completed:
+                training_status = "observed"
+            elif len(completed) == len(requested):
+                training_status = "fully_trained"
+            else:
+                training_status = "partially_trained"
+            pair_status["training_status"] = training_status
+            status_counts[training_status] += 1
+            record_index = pair_record_indices[index] if index < len(pair_record_indices) else None
+            if record_index is not None:
+                self._upgrade_training_record_status(record_index, training_status)
         return {
             "wave_idx": wave_idx,
+            "pairs": trained_pair_count,
+            "pair_training_statuses": pair_training_statuses,
+            "pair_training_status_counts": status_counts,
+            "pair_training_status_definition": (
+                "fully_trained means each requested module reported at least one local update "
+                "for this pair; it does not mean target mastery"),
+            "tokens": wave_tokens,
+            "training_modules": scope_report,
+            "chemistry_role": "dynamic_modulator_not_language_content",
+            "chemistry_actuation_enabled": bool(
+                getattr(self, "chemistry_actuation_enabled", True)),
+            "chemistry_actuation": dict(self.last_chemistry_actuation),
             "physiology_blocked_pairs": physiology_blocked_pairs,
             "tokens_trained": wave_tokens,
             "bout_activity": round(float(bout_activity), 6),
@@ -1653,37 +4277,111 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "response_tokens_trained": sum(len(item[2]) - 1 for item in dend_batch_items),
             "eos_targets_trained": len(dend_batch_items),
             "spiking_token_updates": self.spiking_language_loop.total_updates - updates_before,
-            "pc_targets_trained": pc_targets_trained,
-            "pc_shortlist_hits": pc_shortlist_hits,
-            "pc_target_extensions": pc_target_extensions,
-            "pc_shortlist_recall": pc_shortlist_hits / pc_targets_trained if pc_targets_trained else None,
-            "pc_training_objective": "target-inclusive shortlist contrast, not full-vocabulary likelihood",
+            "spiking_feature_nonzero_tokens": spiking_feature_nonzero_tokens,
+            "spiking_neural_spike_tokens": spiking_neural_spike_tokens,
+            "spiking_zonal_event_tokens": spiking_zonal_event_tokens,
+            "spiking_mesh_winner_tokens": spiking_mesh_winner_tokens,
+            "spiking_eventless_tokens": spiking_eventless_tokens,
+            "spiking_recovery_extra_windows": spiking_recovery_extra_windows,
+            "spiking_recovered_tokens": spiking_recovered_tokens,
+            "spiking_zonal_spike_count": spiking_zonal_spike_count,
+            "spiking_mesh_winner_count": spiking_mesh_winner_count,
+            "spiking_feature_norm_sum": round(spiking_feature_norm_sum, 6),
+            "spiking_readout_update_norm_sum": round(spiking_readout_update_norm_sum, 6),
+            "spiking_readout_applied_delta_norm_sum": round(
+                spiking_readout_applied_delta_norm_sum, 6),
+            "spiking_mesh_vector_encoder_update_norm_sum": round(
+                spiking_mesh_vector_encoder_update_norm_sum, 6),
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": round(
+                spiking_mesh_vector_encoder_applied_delta_norm_sum, 6),
+            "spiking_temporal_encoder_update_norm_sum": round(
+                spiking_temporal_encoder_update_norm_sum, 6),
+            "spiking_temporal_encoder_applied_delta_norm_sum": round(
+                spiking_temporal_encoder_applied_delta_norm_sum, 6),
+            "synaptic_mesh_update_norm_sum": round(synaptic_mesh_update_norm_sum, 6),
+            "synaptic_mesh_da_phasic_mean": (
+                mesh_da_phasic_sum / mesh_da_phasic_ticks if mesh_da_phasic_ticks else None),
+            "synaptic_mesh_da_phasic_ticks": mesh_da_phasic_ticks,
+            "synaptic_mesh_recurrent_nmda_gain_mean": (
+                round(synaptic_mesh_recurrent_nmda_gain_weighted_sum
+                      / synaptic_mesh_recurrent_nmda_gain_ticks, 6)
+                if synaptic_mesh_recurrent_nmda_gain_ticks else None),
+            "synaptic_mesh_recurrent_nmda_gain_ticks":
+                synaptic_mesh_recurrent_nmda_gain_ticks,
+            "synaptic_mesh_time_resolved_credit_tokens":
+                spiking_mesh_time_resolved_credit_tokens,
+            "synaptic_mesh_time_resolved_credit_ticks":
+                spiking_mesh_time_resolved_credit_ticks,
+            "ba44_connector_updates": ba44_updates,
+            "ba44_context_tokens": ba44_context_tokens if learn_ba44 else None,
+            "ba44_mean_learning_rate": (ba44_lr_sum / ba44_cos_count if ba44_cos_count else None),
+            "onset_pairs_trained": len(onset_q_vecs),
+            "hippocampal_episodes_trained": hippocampal_episodes,
+            "hippocampal_episode_store_attempts": hippocampal_episode_store_attempts,
+            "ba44_mean_post_update_cosine": (ba44_cos_sum / ba44_cos_count
+                                               if ba44_cos_count else None),
+            "ba44_learning": self.ba44_syntax_bridge.bridge_learning_telemetry(),
+            "module_updates": {
+                "dendritic_pairs": len(dend_batch_items),
+                "spiking_tokens": self.spiking_language_loop.total_updates - updates_before,
+                "ba44_connectors": ba44_updates,
+                "onset_pairs": len(onset_q_vecs),
+                "hippocampal_episodes": hippocampal_episodes,
+            },
             **readout_stats,
-            "readout_training_objective": "shared shield-projected gradient with full-support bank; gain bound assumes fixed SWR/auxiliary contributions",
-            "bank_training_objective": "full-vocabulary bounded-residual NLL with sparse update mask and atomic backtracking",
+            "readout_training_objective": ("shared shield-projected gradient with full-support bank; gain bound assumes fixed SWR/auxiliary contributions"
+                                           if learn_dendritic else None),
+            "bank_training_objective": ("full-vocabulary bounded-residual NLL with sparse update mask and atomic backtracking"
+                                        if learn_dendritic else None),
             "throughput_tok_per_sec": round(wave_tokens / elapsed, 1),
             "mean_dopamine_DA": round(sum(da_levels) / float(max(1, len(da_levels))), 4),
             "mean_acetylcholine_ACh": round(sum(ach_levels) / float(max(1, len(ach_levels))), 4),
             "mean_plasticity_gate_f_mod": round(sum(f_mods) / float(max(1, len(f_mods))), 4),
+            "mean_raw_chemistry_f_mod": round(sum(raw_f_mods) / float(max(1, len(raw_f_mods))), 6),
+            "mean_applied_chemistry_f_mod": round(
+                sum(f_mods) / (2.2 * max(1, len(f_mods))), 6),
             "min_dopamine_DA": round(min(da_levels), 4) if da_levels else None,
             "max_dopamine_DA": round(max(da_levels), 4) if da_levels else None,
             "min_plasticity_gate_f_mod": round(min(f_mods), 4) if f_mods else None,
             "max_plasticity_gate_f_mod": round(max(f_mods), 4) if f_mods else None,
             "f_mod_saturated_at_ceiling": bool(f_mods and min(f_mods) >= 2.19),
             "da_saturated_at_ceiling": bool(da_levels and min(da_levels) >= 1.99),
-            "pc_readout_loss_nats": round(pc_loss, 4),
+            # PC is retired from the unified token path; no PC-head loss is
+            # computed by module-scoped mesh training.
+            "pc_readout_loss_nats": None,
             "synaptic_trigrams_count": len(self.synaptic_trigram_g),
             "synaptic_fourgrams_count": len(self.synaptic_fourgram_g),
             "elapsed_sec": round(elapsed, 3),
         }
+
+    def configure_online_learning(self, *, enabled: bool, passes: int = 1) -> None:
+        """Explicitly control optional learning from statements in user chat.
+
+        The policy is runtime-only and defaults to disabled after construction
+        or checkpoint restore.  `online_learning_enabled` remains a second,
+        legacy safety gate that can independently prohibit updates.
+        """
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a bool")
+        if isinstance(passes, bool) or not isinstance(passes, int) or not 1 <= passes <= 4:
+            raise ValueError("passes must be an integer in [1, 4]")
+        if int(getattr(self, "_evaluation_depth", 0)):
+            raise RuntimeError("Cannot change online-learning policy during evaluation")
+        self.external_online_learning_allowed = enabled
+        self.external_online_learning_passes = passes
 
     def _online_dopamine_imprint_from_user(self, user_utterance: str) -> int:
         """Когда собеседник в диалоге сообщает новые сведения о себе (`I / my`) ИЛИ явно обучает модель новому
         причинно-следственному факту (`'Remember that ...'`, `'Note that ...'`, `'In <domain>, ...'`),
         холинергический/дофаминовый всплеск новизны (`ACh + DA burst`) консолидирует этот факт напрямую в
         синаптическую матрицу 8 192 дендритных NMDA-ветвей `DendriticPlateauMatrixReadout` и полюса `CA3`!"""
-        if not self.learning_enabled or not self.online_learning_enabled:
+        if (not self.learning_enabled or not self.online_learning_enabled
+                or not getattr(self, "external_online_learning_allowed", False)
+                or int(getattr(self, "_evaluation_depth", 0))):
             return 0
+        passes = int(getattr(self, "external_online_learning_passes", 1))
+        if not 1 <= passes <= 4:
+            raise ValueError("external_online_learning_passes must be in [1, 4]")
         p_strip = " .,!?;:'()[]{}" + chr(34)
         low_u = user_utterance.strip().lower()
         has_identity_fact = any(p in low_u for p in ("my name is", "i am building", "i'm building", "call me "))
@@ -1711,7 +4409,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             if len(r_ids) < 4:
                 return 0
             teach_pairs = [TokenizedDialogPair("online_declarative_teaching_da_burst", s_ids, r_ids, quality_reward_hint=2.8)]
-            for _ in range(4):
+            for _ in range(passes):
                 self.train_wave_with_neuromodulator_reward(teach_pairs, wave_idx=1)
             return len(r_ids)
 
@@ -1746,13 +4444,23 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             TokenizedDialogPair("online_user_da_burst", s_ids, r_ids, quality_reward_hint=3.2),
             TokenizedDialogPair("online_user_da_burst", q_self, r_ids, quality_reward_hint=3.2),
         ]
-        for _ in range(4):
+        for _ in range(passes):
             self.train_wave_with_neuromodulator_reward(temp_pairs, wave_idx=1)
         return len(r_ids)
 
     # ------------------------------------------------------------------
     # 100% ЧИСТЫЙ ПОСЛОВНЫЙ СИНТЕЗ ОТВЕТА ТОЛЬКО ИЗ СИНАПТИЧЕСКИХ ВЕСОВ + SON VTE
     # ------------------------------------------------------------------
+    def _mark_fo_phrase_boundary(self, token_id: int) -> bool:
+        """Route a generated sentence boundary to the branch-local FO relay."""
+        token = self.decode_token(int(token_id)).strip().lower()
+        is_boundary = token.endswith((".", "!", "?"))
+        fo = getattr(getattr(self, "life", None), "fo", None)
+        if is_boundary and fo is not None and callable(
+                getattr(fo, "mark_phrase_boundary", None)):
+            fo.mark_phrase_boundary()
+        return is_boundary
+
     def _synthesize_single_beam_from_weights_only(
         self,
         q_vec: torch.Tensor,
@@ -1768,21 +4476,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             поддерживает раздельный внутренний след ролей коры (`role_state_ids` для `vp2, vp1, vc`) и моторный выход (`out_ids`).
             Когда дендритные плато возбуждают канонический ролевой токен из `arcuate_pointer_map`, в `out_ids` напрямую
             копируются BPE-токены сущности собеседника (`filler_tids`) без строкового `.replace()`!
-          - Включает **Замкнутую Сенсомоторную Реафферентацию (`MoE + Stranger's Check`, Point 3)**:
-            на каждом шаге проверяет топ-1 и топ-2 кандидатов через `DiscretePredictiveCodingBarrier`."""
+          - Не-обученные anti-repeat и stranger-check барьеры отключены; выбор
+            кандидатов остаётся за активными каналами и VTE."""
         ngrams_enabled = self.use_ngrams if use_ngrams is None else bool(use_ngrams)
 
         # Cortical activity and SON observations are refreshed for each emitted token.
         if not ngrams_enabled:
             role_state_ids: List[int] = []
             out_ids: List[int] = []
-            used_bigrams: Dict[Tuple[int, int], int] = {}
         else:
             role_state_ids = [onset_pair[0], onset_pair[1]]
             out_ids = [onset_pair[0], onset_pair[1]]
-            used_bigrams = {(onset_pair[0], onset_pair[1]): 1}
 
-        cooldown: Dict[int, int] = {}
         total_syn_support = 0.0
         finish_reason = "token_budget"
         skip_canonical_subwords = 0
@@ -1801,22 +4506,44 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             vc = q_vec if len(role_state_ids) < 1 else self.get_vec64(role_state_ids[-1])
             if not ngrams_enabled:
                 token_ids, logits, token_moe, l5_vec = self._language_token_distribution(q_vec, role_state_ids, pos_i)
+                if not self.spiking_language_loop.last_spike_nonzero:
+                    # The mesh decoder has no decision when the recurrent
+                    # population produced no event. A zero-logit vocabulary
+                    # argmax would otherwise emit token ID 0 by accident.
+                    finish_reason = "no_mesh_event"
+                    break
                 cands = dict(zip(token_ids, logits.tolist()))
             else:
-                dend_scores = self.dendritic_plateau_readout.predict_next_token_scores(vp2, vp1, vc, pos_i, q_vec)
+                if bool(getattr(self, "ba44_syntax_enabled", True)):
+                    syntax_context, syntax_state = self.ba44_syntax_bridge.snn_frame_context(
+                        q_vec, role_state_ids, self.decode_token, self.get_vec64)
+                    syntax_query = F.normalize(q_vec + float(getattr(self, "ba44_syntax_gain", 0.0))
+                                               * syntax_context.to(q_vec), p=2, dim=0)
+                else:
+                    syntax_state = {"stack_depth": 0}
+                    syntax_context = torch.zeros_like(q_vec)
+                    syntax_query = q_vec
+                traj = [self.get_vec64(t) for t in role_state_ids] if role_state_ids else [syntax_query]
+                h_prev, s_emitted = self.dendritic_plateau_readout.wave_state(syntax_query, traj)
+                dend_scores = self.dendritic_plateau_readout.predict_next_token_scores(vp2, vp1, vc, pos_i, syntax_query,
+                                                                                       h_prev=h_prev, s_emitted=s_emitted)
                 cortical_token_ids = list(dict.fromkeys(list(dend_scores) + self.spiking_language_loop.token_ids))
-                token_input = self._transmit_temporal_vector(F.normalize(q_vec + vc, p=2, dim=0))
+                token_input = self._transmit_temporal_vector(F.normalize(syntax_query + vc, p=2, dim=0))
+                cortical_step = (
+                    (lambda x: self.life.present(
+                        self, x, concepts=self._language_concept_labels(role_state_ids)))
+                    if int(syntax_state.get("stack_depth", 0)) > 0
+                    else self._single_tick_cortical_step)
                 cortical_scores, token_moe = self.spiking_language_loop.step(
-                    token_input, cortical_token_ids, learn=False,
-                    cortical_step=self._cortical_step if hasattr(self, "life") else None)
+                    token_input, cortical_token_ids, learn=False, cortical_step=cortical_step)
                 cands = dict(zip(cortical_token_ids, cortical_scores.tolist()))
                 for cid, d_sc in dend_scores.items():
                     cands[cid] = cands.get(cid, 0.0) + 0.45 * d_sc
                 l5_vec = F.normalize(F.adaptive_avg_pool1d(token_moe.combined_l5_drive.mean(0).view(1, 1, -1), 64).flatten(), dim=0)
             self.last_cortical_trajectory_trace = getattr(self, "last_cortical_trajectory_trace", [])
             self.last_cortical_trajectory_trace.append(list(token_moe.active_expert_names))
-            col_rates = torch.tensor([float(self.moe_cortex._last_col_spikes[i].mean()) for i in range(self.moe_cortex.n_columns)])
-            col_som_err = torch.tensor([float(c.dendrite.last_somatic_fep_error) for c in self.moe_cortex.columns])
+            col_rates = self._son_firing_rates_from_output(token_moe)
+            col_som_err = self._son_prediction_errors_from_output(token_moe).to(col_rates.device)
             col_api_err = torch.tensor([float(c.dendrite.last_apical_fep_error) for c in self.moe_cortex.columns])
             col_gates = token_moe.gating_weights
 
@@ -1825,13 +4552,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if (prev2, prev1, cur) in self.synaptic_fourgram_g:
                     for nxt, g4 in self.synaptic_fourgram_g[(prev2, prev1, cur)].items():
                         ctx_v = self.synaptic_trigram_ctx.get((prev1, cur, nxt))
-                        cos_q = float(torch.dot(q_vec, ctx_v).item()) if ctx_v is not None else 0.5
+                        cos_q = float(torch.dot(syntax_query, ctx_v).item()) if ctx_v is not None else 0.5
                         cands[nxt] = cands.get(nxt, 0.0) + g4 * (1.5 + 3.2 * max(0.0, cos_q))
 
                 if (prev1, cur) in self.synaptic_trigram_g:
                     for nxt, g3 in self.synaptic_trigram_g[(prev1, cur)].items():
                         ctx_v = self.synaptic_trigram_ctx.get((prev1, cur, nxt))
-                        cos_q = float(torch.dot(q_vec, ctx_v).item()) if ctx_v is not None else 0.3
+                        cos_q = float(torch.dot(syntax_query, ctx_v).item()) if ctx_v is not None else 0.3
                         cands[nxt] = cands.get(nxt, 0.0) + g3 * (1.0 + 2.8 * max(0.0, cos_q))
 
                 if len(cands) < 4 and cur in self.synaptic_bigram_g:
@@ -1849,59 +4576,46 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     prev2_id=prev2,
                     prev1_id=prev1,
                     cur_id=cur,
-                    topic_vec64=q_vec,
+                    topic_vec64=syntax_query,
                     l5_vec64=l5_vec,
                     candidate_ids=top_cand_ids,
                 )
                 for cid, pc_s in pc_scores.items():
                     cands[cid] = cands.get(cid, 0.0) + 2.2 * pc_s
 
-            # Г. Рефрактерность и анти-циклический фильтр
-            for cid in list(cands.keys()):
-                if len(role_state_ids) >= 2 and cid == cur == role_state_ids[-2]:
-                    cands[cid] = -1e9
-                    continue
-                if cur is not None:
-                    bg_cnt = used_bigrams.get((cur, cid), 0)
-                    if bg_cnt > 0:
-                        cands[cid] -= 8.0 * bg_cnt
-                cd = cooldown.get(cid, 0)
-                if cd > 0 and cid != cur:
-                    cands[cid] -= 3.5 * cd
-                if temperature_jitter > 0.0:
-                    cands[cid] += random.gauss(0.0, temperature_jitter)
+            if ngrams_enabled and bool(getattr(self, "ba44_syntax_enabled", True)):
+                syntax_ids = list(cands)
+                syntax_logits = torch.tensor([cands[token_id] for token_id in syntax_ids],
+                                             dtype=torch.float32)
+                syntax_logits, syntax_report = self.ba44_syntax_bridge.modulate_snn_candidates(
+                    q_vec, role_state_ids, syntax_ids, syntax_logits,
+                    self.decode_token, self.get_vec64, spiking_logits=cortical_scores,
+                    frame_state=syntax_state, active_context=syntax_context)
+                cands.update({int(token_id): float(score) for token_id, score in
+                              zip(syntax_ids, syntax_logits.tolist())})
+                self.last_ba44_syntax_report = {
+                    "enabled": True,
+                    "status": ("applied" if syntax_report.get("candidate_bias_applied", False)
+                               else "context_only"),
+                    "position": int(pos_i), **syntax_report}
+                trace = getattr(self, "last_ba44_syntax_trace", None)
+                if trace is not None:
+                    trace.append(dict(self.last_ba44_syntax_report))
+                    if len(trace) > 512:
+                        del trace[:-512]
+
+            # Оставляем только заданную температуру; эвристические anti-repeat
+            # маски и штрафы сняты из генерационного контура.
+            if temperature_jitter > 0.0:
+                for cid in list(cands.keys()):
+                    cands[cid] += self._ensure_local_python_rng().gauss(
+                        0.0, temperature_jitter)
 
             sorted_cands = sorted(cands.items(), key=lambda kv: kv[1], reverse=True)
             best_nxt, best_score = sorted_cands[0]
-            if best_score < -1e5:
-                finish_reason = "repetition_barrier"
-                break
-
-            # Г2. Замкнутая петля реафферентации MoE + DiscretePredictiveCodingBarrier (Stranger's Check, Point 3):
-            if len(sorted_cands) >= 2 and cur is not None:
-                rep_p = float(used_bigrams.get((cur, best_nxt), 0)) * 0.65
-                barrier_res = self.moe_cortex.discrete_pc_barrier.evaluate_discrete_pin_and_stranger_check(
-                    continuous_error=max(0.0, 1.0 - max(0.0, best_score) * 0.04),
-                    primary_synaptic_support=max(0.1, float(best_score)),
-                    stranger_contrast_support=max(0.05, float(sorted_cands[1][1])),
-                    recent_repetition_pressure=rep_p,
-                )
-                if bool(barrier_res.get("stranger_check_triggered", False)) and sorted_cands[1][1] > -1e4:
-                    best_nxt, best_score = sorted_cands[1]
-                    self.last_reafferent_stranger_interventions = getattr(self, "last_reafferent_stranger_interventions", 0) + 1
-
-            # Арбитраж «префикс ↔ эпизод»: при устойчивом конфликте входа и
-            # извлечённого эпизода система воздерживается вместо того, чтобы
-            # излучать бессвязный поток. Решение принимает _language_token_distribution.
-            if bool(getattr(self, "_language_abstain_requested", False)):
-                finish_reason = "conflict_abstain"
-                break
-
             if best_nxt == self.eos_token_id:
                 finish_reason = "learned_eos"
                 break
-            if cur is not None:
-                used_bigrams[(cur, best_nxt)] = used_bigrams.get((cur, best_nxt), 0) + 1
             role_state_ids.append(best_nxt)
 
             # Г3. Аксональная инъекция Дугообразного Пучка (Arcuate Fasciculus Token-ID Pointer, Point 1):
@@ -1916,25 +4630,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 out_ids.append(best_nxt)
 
             total_syn_support += max(0.1, min(3.0, best_score * 0.1))
-            for k in list(cooldown.keys()):
-                if cooldown[k] <= 1:
-                    del cooldown[k]
-                else:
-                    cooldown[k] -= 1
-            tok_s = self.decode_token(best_nxt).strip().lower()
-            if tok_s not in (".", ",", "!", "?", "the", "a", "to", "and", "of", "in", "is", "are", "you", "your"):
-                cooldown[best_nxt] = 6
-
             # Д. Рефлексивное наблюдение 17-й колонки SON и проверка естественного стоп-крана SON_MOTOR_STOP
-            is_end_punct = tok_s.endswith((".", "!", "?"))
-            # ГРАНИЦА ФРАЗЫ → ТАЛАМУС (14.11, трек M): язык знает, где кончилась
-            # фраза, а ThalamusFO — единственный, кто умеет отдать корне фазовый
-            # маркер начала новой синтаксической мысли (`boundary_burst`).
-            # До этого маркер помечался, но из живого пути НЕ доходил: `fo.step()`
-            # вызывался без флага, `mark_phrase_boundary()` не звался нигде.
-            fo = getattr(getattr(self, "life", None), "fo", None)
-            if is_end_punct and fo is not None and hasattr(fo, "mark_phrase_boundary"):
-                fo.mark_phrase_boundary()
+            is_end_punct = self._mark_fo_phrase_boundary(best_nxt)
             verdict = self.son_column.observe_and_reflect_step(
                 col_firing_rates=col_rates,
                 col_somatic_errors=col_som_err,
@@ -1947,9 +4644,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 domain_conflict_energy=0.0,
                 learn=False,
             )
-            if is_end_punct and (len(role_state_ids) >= 2 or verdict.son_motor_stop_triggered):
-                finish_reason = "son_eos" if verdict.son_motor_stop_triggered else "sentence_boundary_control"
-                break
+            # Phrase-boundary reflection may update recurrent context, but
+            # surface punctuation and SON motor heuristics do not terminate
+            # language generation. The decoder's learned EOS is the stop.
 
         mean_sup = total_syn_support / float(max(1, len(out_ids)))
         return out_ids, mean_sup, finish_reason
@@ -1963,24 +4660,40 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         arcuate_pointer_map: Optional[Dict[int, Tuple[int, List[int]]]] = None,
         beam_width: int = 3,
         branch_factor: int = 3,
+        initial_role_state_ids: Optional[List[int]] = None,
+        mesh_recovery_extra_windows: int = 0,
     ) -> List[Dict[str, object]]:
         beam_width = max(1, int(beam_width))
         branch_factor = max(1, int(branch_factor))
-        initial_state = self.export_language_dynamic_state()
+        if (isinstance(mesh_recovery_extra_windows, bool)
+                or not isinstance(mesh_recovery_extra_windows, int)
+                or not 0 <= mesh_recovery_extra_windows <= 16):
+            raise ValueError("mesh_recovery_extra_windows must be an integer in [0, 16]")
+        position_offset = len(initial_role_state_ids or [])
+        # A single causal trajectory has no siblings to restore. Keep the
+        # original rollback snapshot and export only the terminal trajectory.
+        single_path = beam_width == 1 and branch_factor == 1
+        initial_state = self.export_language_dynamic_state(include_synapse_matrices=False)
         initial = {
-            "role_state_ids": [], "out_ids": [], "used_bigrams": {}, "cooldown": {},
-            "skip_canonical_subwords": 0, "log_probability": 0.0, "control_penalty": 0.0,
-            "total_syn_support": 0.0, "normalized_score": 0.0, "stopped_by_son": False,
+            "role_state_ids": list(initial_role_state_ids or []), "out_ids": [],
+            "skip_canonical_subwords": 0, "log_probability": 0.0,
+            "decision_count": 0, "non_eos_decision_count": 0,
+            "total_syn_support": 0.0, "non_eos_syn_support": 0.0,
+            "normalized_score": 0.0, "stopped_by_son": False,
             "stopped_by_learned_eos": False,
-            "finished": False, "finish_reason": "active", "last_son_free_energy": 0.0,
+            "finished": False, "terminal": False, "completion_success": False,
+            "eos_selected": False, "finish_reason": "active", "last_son_free_energy": 0.0,
+            "evidence_trace": copy.deepcopy(getattr(self, "last_token_evidence_trace", [])),
             "dynamic_state": initial_state,
         }
         active: List[Dict[str, object]] = [initial]
         completed: List[Dict[str, object]] = []
 
         def normalized_score(beam: Dict[str, object]) -> float:
-            length = max(1, len(beam["role_state_ids"]))
-            return (float(beam["log_probability"]) + float(beam["control_penalty"])) / float(length ** 0.7)
+            # The numerator contains only continuation decisions, so its length
+            # penalty must not include tokens that predate a continuation.
+            length = max(1, int(beam.get("decision_count", 0)))
+            return float(beam["log_probability"]) / float(length ** 0.7)
 
         def rank_beams(beams: List[Dict[str, object]]) -> List[Dict[str, object]]:
             return sorted(beams, key=lambda beam: (
@@ -1989,99 +4702,127 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 tuple(beam["out_ids"]),
             ))
 
+        def append_decision_record(
+            beam: Dict[str, object], ledger: Dict[str, object], *,
+            selected_token_id: Optional[int], branch_token_ids: List[int],
+            status: str, surface_token_ids: Optional[List[int]] = None,
+        ) -> List[Dict[str, object]]:
+            records = list(beam.get("evidence_trace", []))
+            records.append(self._token_decision_record(
+                ledger, selected_token_id=selected_token_id,
+                branch_token_ids=branch_token_ids, status=status,
+                surface_token_ids=surface_token_ids))
+            return records[-512:]
+
         try:
-            token_limit = min(int(max_tokens), self.dendritic_plateau_readout.max_pos)
-            for pos_i in range(token_limit):
+            token_limit = min(
+                int(max_tokens),
+                max(0, self.dendritic_plateau_readout.max_pos - position_offset),
+            )
+            for local_pos in range(token_limit):
+                pos_i = position_offset + local_pos
                 children: Dict[Tuple[int, ...], Dict[str, object]] = {}
                 for parent in active:
-                    self.load_language_dynamic_state(parent["dynamic_state"])
+                    if not single_path:
+                        self.load_language_branch_state(parent["dynamic_state"])
                     role_state_ids = list(parent["role_state_ids"])
-                    used_bigrams = dict(parent["used_bigrams"])
-                    cur = role_state_ids[-1] if role_state_ids else None
                     token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
-                        q_vec, role_state_ids, pos_i)
+                        q_vec, role_state_ids, pos_i,
+                        **({"mesh_recovery_extra_windows": mesh_recovery_extra_windows}
+                           if mesh_recovery_extra_windows else {}))
+                    trace_rows = getattr(self, "last_token_evidence_trace", [])
+                    if (isinstance(trace_rows, list) and trace_rows
+                            and isinstance(trace_rows[-1], dict)
+                            and int(trace_rows[-1].get("position", pos_i)) == pos_i):
+                        current_ledger = copy.deepcopy(trace_rows[-1])
+                    else:
+                        current_ledger = {
+                            "position": int(pos_i), "prefix": list(role_state_ids),
+                            "stage": "mesh_decoder", "mesh_event_available": bool(
+                                getattr(self.spiking_language_loop, "last_spike_nonzero", False)),
+                        }
                     self.last_cortical_trajectory_trace = getattr(self, "last_cortical_trajectory_trace", [])
                     self.last_cortical_trajectory_trace.append(list(token_moe.active_expert_names))
-                    col_rates = torch.tensor([
-                        float(self.moe_cortex._last_col_spikes[i].mean())
-                        for i in range(self.moe_cortex.n_columns)
-                    ])
-                    col_som_err = torch.tensor([
-                        float(c.dendrite.last_somatic_fep_error) for c in self.moe_cortex.columns
-                    ])
+                    col_rates = self._son_firing_rates_from_output(token_moe)
+                    col_som_err = self._son_prediction_errors_from_output(token_moe).to(col_rates.device)
                     col_api_err = torch.tensor([
                         float(c.dendrite.last_apical_fep_error) for c in self.moe_cortex.columns
                     ])
                     if not token_ids or not logits.numel():
-                        parent["dynamic_state"] = self.export_language_dynamic_state()
+                        status = str(current_ledger.get("decision_status", "empty_distribution"))
+                        reason = (status if status in {"invalid_logits_shape", "non_finite_logits"}
+                                  else "empty_distribution")
+                        parent["evidence_trace"] = append_decision_record(
+                            parent, current_ledger, selected_token_id=None,
+                            branch_token_ids=role_state_ids, status=reason)
+                        parent["dynamic_state"] = self.export_language_dynamic_state(
+                            include_synapse_matrices=False, include_evidence_trace=False)
                         parent["finished"] = True
-                        parent["finish_reason"] = "empty_distribution"
+                        parent["terminal"] = True
+                        parent["completion_success"] = False
+                        parent["eos_selected"] = False
+                        parent["finish_reason"] = reason
+                        completed.append(parent)
+                        continue
+                    mesh_event_available = bool(
+                        current_ledger.get(
+                            "mesh_event_available", self.spiking_language_loop.last_spike_nonzero))
+                    if not mesh_event_available:
+                        parent["evidence_trace"] = append_decision_record(
+                            parent, current_ledger, selected_token_id=None,
+                            branch_token_ids=role_state_ids, status="no_mesh_event")
+                        parent["dynamic_state"] = self.export_language_dynamic_state(
+                            include_synapse_matrices=False, include_evidence_trace=False)
+                        parent["finished"] = True
+                        parent["terminal"] = True
+                        parent["completion_success"] = False
+                        parent["eos_selected"] = False
+                        parent["finish_reason"] = "no_mesh_event"
                         completed.append(parent)
                         continue
 
                     log_probabilities = logits.log_softmax(0)
                     controlled = logits.clone()
-                    local_penalties = torch.zeros_like(logits)
-                    for idx, cid in enumerate(token_ids):
-                        if len(role_state_ids) >= 2 and cid == cur == role_state_ids[-2]:
-                            controlled[idx] = -1e9
-                            continue
-                        penalty = 0.0
-                        if cur is not None:
-                            bg_cnt = int(used_bigrams.get((cur, cid), 0))
-                            if bg_cnt > 0:
-                                penalty -= 8.0 * bg_cnt
-                        cd = int(parent["cooldown"].get(cid, 0))
-                        if cd > 0 and cid != cur:
-                            penalty -= 3.5 * cd
-                        local_penalties[idx] = penalty
-                        controlled[idx] += penalty
-
-                    order = torch.argsort(controlled, descending=True).tolist()
-                    if not order or float(controlled[order[0]]) < -1e5:
-                        parent["dynamic_state"] = self.export_language_dynamic_state()
+                    top_count = min(branch_factor, int(controlled.numel()))
+                    order = (torch.topk(controlled, k=top_count, sorted=True).indices.tolist()
+                             if top_count else [])
+                    if not order:
+                        parent["evidence_trace"] = append_decision_record(
+                            parent, current_ledger, selected_token_id=None,
+                            branch_token_ids=role_state_ids, status="empty_distribution")
+                        parent["dynamic_state"] = self.export_language_dynamic_state(
+                            include_synapse_matrices=False, include_evidence_trace=False)
                         parent["finished"] = True
-                        parent["finish_reason"] = "repetition_barrier"
+                        parent["terminal"] = True
+                        parent["completion_success"] = False
+                        parent["eos_selected"] = False
+                        parent["finish_reason"] = "empty_distribution"
                         completed.append(parent)
                         continue
 
                     best_idx = order[0]
                     best_nxt = int(token_ids[best_idx])
                     best_score = float(controlled[best_idx])
-                    if len(order) >= 2 and cur is not None:
-                        second_idx = order[1]
-                        rep_p = float(used_bigrams.get((cur, best_nxt), 0)) * 0.65
-                        barrier_res = self.moe_cortex.discrete_pc_barrier.evaluate_discrete_pin_and_stranger_check(
-                            continuous_error=max(0.0, 1.0 - max(0.0, best_score) * 0.04),
-                            primary_synaptic_support=max(0.1, best_score),
-                            stranger_contrast_support=max(0.05, float(controlled[second_idx])),
-                            recent_repetition_pressure=rep_p,
-                        )
-                        if (bool(barrier_res.get("stranger_check_triggered", False))
-                                and float(controlled[second_idx]) > -1e4):
-                            controlled[best_idx] = -1e9
-                            self.last_reafferent_stranger_interventions = getattr(
-                                self, "last_reafferent_stranger_interventions", 0) + 1
-                            order = torch.argsort(controlled, descending=True).tolist()
-
-                    post_distribution_state = self.export_language_dynamic_state()
+                    post_distribution_state = (None if single_path else
+                        self.export_language_dynamic_state(
+                            include_synapse_matrices=False, include_evidence_trace=False))
                     expanded = False
                     for token_idx in order[:branch_factor]:
-                        if float(controlled[token_idx]) < -1e5:
-                            continue
+                        # The current live state is already the post-distribution
+                        # state for the first viable child. Restore it only before
+                        # sibling children, after the previous candidate's SON and
+                        # arcuate updates have run.
+                        if expanded:
+                            self.load_language_dynamic_state(post_distribution_state)
                         expanded = True
-                        self.load_language_dynamic_state(post_distribution_state)
                         best_nxt = int(token_ids[token_idx])
                         best_score = float(controlled[token_idx])
                         next_role_ids = role_state_ids + [best_nxt]
                         next_out_ids = list(parent["out_ids"])
-                        next_bigrams = dict(used_bigrams)
-                        next_cooldown = dict(parent["cooldown"])
                         skip_canonical = int(parent["skip_canonical_subwords"])
                         arc_injections = 0
-                        if cur is not None:
-                            next_bigrams[(cur, best_nxt)] = next_bigrams.get((cur, best_nxt), 0) + 1
                         is_eos = best_nxt == self.eos_token_id
+                        previous_surface_count = len(parent["out_ids"])
                         if not is_eos:
                             if skip_canonical > 0:
                                 skip_canonical -= 1
@@ -2095,19 +4836,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                             else:
                                 next_out_ids.append(best_nxt)
 
-                        for tid in list(next_cooldown):
-                            if next_cooldown[tid] <= 1:
-                                del next_cooldown[tid]
-                            else:
-                                next_cooldown[tid] -= 1
-                        son_stop = False
-                        boundary_stop = False
                         son_free_energy = float(parent["last_son_free_energy"])
                         if not is_eos:
-                            tok_s = self.decode_token(best_nxt).strip().lower()
-                            if tok_s not in (".", ",", "!", "?", "the", "a", "to", "and", "of", "in", "is", "are", "you", "your"):
-                                next_cooldown[best_nxt] = 6
-                            is_end_punct = tok_s.endswith((".", "!", "?"))
+                            is_end_punct = self._mark_fo_phrase_boundary(best_nxt)
                             verdict = self.son_column.observe_and_reflect_step(
                                 col_firing_rates=col_rates,
                                 col_somatic_errors=col_som_err,
@@ -2120,28 +4851,43 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                 domain_conflict_energy=0.0,
                                 learn=False,
                             )
-                            son_stop = bool(is_end_punct and verdict.son_motor_stop_triggered)
-                            boundary_stop = bool(is_end_punct and len(next_role_ids) >= 2)
                             son_free_energy = float(verdict.son_free_energy_F)
-                        stopped = is_eos or son_stop or boundary_stop
-                        finish_reason = ("learned_eos" if is_eos else "son_eos" if son_stop
-                                         else "sentence_boundary_control" if boundary_stop else "active")
+                        # SON observes the emitted surface and feeds its
+                        # recurrent state, but it does not veto/stop output.
+                        # Only a learned EOS ends this branch.
+                        stopped = is_eos
+                        finish_reason = "learned_eos" if is_eos else "active"
+                        decision_count = int(parent.get("decision_count", 0)) + 1
+                        support = max(0.1, min(3.0, best_score * 0.1))
+                        non_eos_count = int(parent.get("non_eos_decision_count", 0)) + int(not is_eos)
+                        non_eos_support = float(parent.get("non_eos_syn_support", 0.0))
+                        if not is_eos:
+                            non_eos_support += support
+                        child_evidence_trace = append_decision_record(
+                            parent, current_ledger, selected_token_id=best_nxt,
+                            branch_token_ids=next_role_ids, status="selected_by_search",
+                            surface_token_ids=next_out_ids[previous_surface_count:])
                         child = {
                             "role_state_ids": next_role_ids,
                             "out_ids": next_out_ids,
-                            "used_bigrams": next_bigrams,
-                            "cooldown": next_cooldown,
                             "skip_canonical_subwords": skip_canonical,
                             "log_probability": float(parent["log_probability"]) + float(log_probabilities[token_idx]),
-                            "control_penalty": float(parent["control_penalty"]) + float(local_penalties[token_idx]),
-                            "total_syn_support": float(parent["total_syn_support"]) + max(0.1, min(3.0, best_score * 0.1)),
-                            "stopped_by_son": son_stop,
+                            "decision_count": decision_count,
+                            "non_eos_decision_count": non_eos_count,
+                            "total_syn_support": float(parent["total_syn_support"]) + support,
+                            "non_eos_syn_support": non_eos_support,
+                            "stopped_by_son": False,
                             "stopped_by_learned_eos": is_eos,
                             "finished": stopped,
+                            "terminal": stopped,
+                            "completion_success": is_eos,
+                            "eos_selected": is_eos,
                             "finish_reason": finish_reason,
                             "last_son_free_energy": son_free_energy,
+                            "evidence_trace": child_evidence_trace,
                             "arcuate_injections": int(parent.get("arcuate_injections", 0)) + arc_injections,
-                            "dynamic_state": self.export_language_dynamic_state(),
+                            "dynamic_state": (None if single_path else
+                                              self.fork_language_branch_state(post_distribution_state)),
                         }
                         child["normalized_score"] = normalized_score(child)
                         key = tuple(next_role_ids)
@@ -2150,8 +4896,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                             children[key] = child
                     if not expanded:
                         parent["dynamic_state"] = post_distribution_state
+                        parent["evidence_trace"] = append_decision_record(
+                            parent, current_ledger, selected_token_id=None,
+                            branch_token_ids=role_state_ids, status="empty_distribution")
                         parent["finished"] = True
-                        parent["finish_reason"] = "stranger_barrier"
+                        parent["terminal"] = True
+                        parent["completion_success"] = False
+                        parent["eos_selected"] = False
+                        parent["finish_reason"] = "empty_distribution"
                         completed.append(parent)
 
                 next_active = []
@@ -2165,19 +4917,50 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if not active:
                     break
 
-            results = rank_beams(completed)[:beam_width]
-            if len(results) < beam_width:
-                results.extend(rank_beams(active)[:beam_width - len(results)])
+            for beam in active:
+                if beam["finish_reason"] == "active":
+                    beam["finish_reason"] = "token_budget"
+                beam["finished"] = True
+                beam["terminal"] = True
+            # Completion is not an implicit ranking bonus. EOS and budget-ended
+            # paths compete under the same continuation log-probability score.
+            results = rank_beams(completed + active)[:beam_width]
             if not results:
                 results = [initial]
             for beam in results:
-                if not beam["finished"] and beam["finish_reason"] == "active":
-                    beam["finish_reason"] = "token_budget"
+                if single_path and beam["dynamic_state"] is None:
+                    beam["dynamic_state"] = self.export_language_dynamic_state(
+                        include_synapse_matrices=False, include_evidence_trace=False)
                 beam["normalized_score"] = normalized_score(beam)
-                beam["mean_syn_support"] = float(beam["total_syn_support"]) / float(max(1, len(beam["out_ids"])))
+                decisions = max(1, int(beam.get("decision_count", 0)))
+                non_eos_decisions = max(1, int(beam.get("non_eos_decision_count", 0)))
+                beam["mean_syn_support"] = float(beam["total_syn_support"]) / float(decisions)
+                beam["mean_non_eos_syn_support"] = (
+                    float(beam.get("non_eos_syn_support", 0.0)) / float(non_eos_decisions))
             return results
         finally:
             self.load_language_dynamic_state(initial_state)
+
+    def clause_content_ids(self, token_ids):
+        """One address convention for CA3 cue imprinting and clause retrieval."""
+        selected = []
+        for token_id in token_ids:
+            piece = self.decode_token(token_id).strip(" .,!?;:'()[]{}" + chr(34))
+            if len(piece) >= 3 and piece.lower() not in self.CONTENT_STOP:
+                selected.append(token_id)
+        return selected
+
+    def ca3_sdr_address(self, text, bpe_ids):
+        """Recover word identity when no complete BPE fragment survived.
+
+        This convention affects only an explicitly reindexed CA3 bank.
+        Dense VSA cues, actual token IDs and decoder weights are unchanged.
+        """
+        if (getattr(self, "ca3_fragment_address", False)
+                and not self.clause_content_ids(bpe_ids)):
+            from ziwago.cognition.language.word_address import word_addresses
+            return word_addresses(text) or bpe_ids
+        return bpe_ids
 
     def compute_clause_attractor_poles(
         self,
@@ -2265,11 +5048,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 max_resonance_seen = max(max_resonance_seen, 2.5)
                 continue
             cl_ids = self.encode_text(cl)
-            content_ids = [
-                tid for tid in cl_ids
-                if len(self.decode_token(tid).strip(p_strip)) >= 3
-                and self.decode_token(tid).strip(p_strip).lower() not in stop_words
-            ]
+            content_ids = self.clause_content_ids(cl_ids)
             if not content_ids:
                 continue
             cl_vec = self.compute_stimulus_vec64(content_ids)
@@ -2300,11 +5079,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         selected_res: List[float] = [round(float(sc), 4) for _, sc, _ in chosen_with_phase]
 
         if len(selected_poles) < 2 and len(domains) >= 2:
-            all_content_ids = [
-                tid for tid in self.encode_text(cleaned_utt)
-                if len(self.decode_token(tid).strip(p_strip)) >= 3
-                and self.decode_token(tid).strip(p_strip).lower() not in stop_words
-            ]
+            all_content_ids = self.clause_content_ids(self.encode_text(cleaned_utt))
             sub_poles: List[Tuple[int, float, torch.Tensor]] = []
             for w_start in range(0, max(1, len(all_content_ids) - 2), 2):
                 sub_ids = all_content_ids[w_start : w_start + 4]
@@ -2330,6 +5105,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if len(selected_poles) >= 2:
                     break
 
+        first_hop_was_ca3_admitted = bool(selected_poles)
         if not selected_poles:
             if self.dialogue_state.identity_pole_vec is not None and self.dialogue_state.is_identity_query(canonical_utt):
                 self.last_identity_profile_used = True
@@ -2345,7 +5121,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 ] or u_ids
                 p_fallback, fb_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(
                     self.compute_stimulus_vec64(c_ids),
-                    q_sdr2048=self.dendritic_plateau_readout._compute_cortical_sdr2048(c_ids, normalize=False),
+                    q_sdr2048=self.dendritic_plateau_readout._compute_cortical_sdr2048(
+                        self.ca3_sdr_address(cleaned_utt, c_ids), normalize=False),
                     recent_poles=self.dialogue_state.recent_pole_vectors,
                 )
                 if getattr(self.dendritic_plateau_readout, "last_consolidated_boost_applied", False):
@@ -2360,7 +5137,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # 3. МНОГОШАГОВЫЙ ТРАНЗИТИВНЫЙ ВЫВОД В CA3 (Multi-Hop Cortical Rollout, A => B => C):
         multi_hop_triggers = ("step by step", "causal chain", "consequently", "how does that lead to", "trace the chain")
         wants_multi_hop = enable_multi_hop or any(t in lower_utt for t in multi_hop_triggers)
-        if wants_multi_hop and len(selected_poles) == 1:
+        if wants_multi_hop and first_hop_was_ca3_admitted and len(selected_poles) == 1:
             u_ids_all = self.encode_text(cleaned_utt)
             s_sdr0 = self.dendritic_plateau_readout._compute_cortical_sdr2048(u_ids_all, normalize=False)
             hop2 = self.dendritic_plateau_readout.discover_second_hop_ca3_pole(
@@ -2486,7 +5263,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
             hist_vecs: List[torch.Tensor] = []
             gen_cols: List[torch.Tensor] = []
-            for pos_idx in range(40):
+            # The generated fragment is truncated to at most eight tokens
+            # below, while restored/test readouts may have a shorter positional
+            # table than the historical 40-token horizon. Never index beyond
+            # the position vectors actually owned by this readout.
+            generation_positions = min(40, int(ro.pos_phase_vecs.shape[0]))
+            for pos_idx in range(generation_positions):
                 vp2 = q_mat if pos_idx < 3 else hist_vecs[-3]
                 vp1 = q_mat if pos_idx < 2 else hist_vecs[-2]
                 vc = q_mat if pos_idx < 1 else hist_vecs[-1]
@@ -2528,13 +5310,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     keep_indices.append(idx)
 
             if keep_indices and len(keep_indices) < n_before:
-                k_t = torch.tensor(keep_indices, dtype=torch.long)
-                ro.w_ca3_attractors = ro.w_ca3_attractors.index_select(0, k_t).contiguous()
-                if ro.w_ca3_sdr.shape[0] == n_before:
-                    ro.w_ca3_sdr = ro.w_ca3_sdr.index_select(0, k_t).contiguous()
-                if ro.w_ca3_salience.shape[0] == n_before:
-                    ro.w_ca3_salience = ro.w_ca3_salience.index_select(0, k_t).contiguous()
-                ro.w_ca3_episode_links.clear()
+                ro.retain_ca3_poles(keep_indices)
+                # The cached lookup stores a pole index and its old episode trace.
+                # Force the next request to resolve against the compacted table.
+                self._apical_episode_cache = None
 
         n_after = int(ro.w_ca3_attractors.shape[0])
         return {
@@ -2682,6 +5461,67 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         check = self.evaluate_semantic_pole_closure_and_grounding(user_utterance, result["response_text"])
         return result if bool(check["grounded"]) else None
 
+    def _language_vte_candidate_vector(
+        self, query_vec: torch.Tensor, candidate_token_ids: List[int],
+    ) -> torch.Tensor:
+        """Represent an empty candidate as silence, not the tokenizer's fallback token."""
+        if not candidate_token_ids:
+            return torch.zeros_like(query_vec)
+        return self.compute_stimulus_vec64(candidate_token_ids).to(query_vec)
+
+    def _export_language_generation_transaction_state(self) -> Dict[str, object]:
+        """Capture mutable runtime state for one all-or-rollback decode attempt.
+
+        The language snapshot contains the causal dynamic compartments, clocks
+        and RNG, but intentionally omits large durable matrices. Inference keeps
+        those matrices frozen; explicit online teaching is committed before
+        this transaction starts. Root-level generation telemetry and dialogue
+        state are included because a late exception must not leave a partial
+        response trace or observed-history write behind.
+        """
+        generation_fields = {
+            "_language_last_apical_gate", "_language_last_episode_conflict",
+            "_language_conflict_streak", "_language_last_conflict",
+            "_tdr_index_cache", "_neuromod_reference", "_apical_episode_cache",
+        }
+        root_paths = sorted(
+            (name,) for name in vars(self)
+            if name.startswith(("last_", "_last_")) or name in generation_fields
+        )
+        for name in (
+            "dialogue_state", "last_ba44_syntax_trace", "last_identity_profile_used",
+            "_language_abstain_requested",
+            *sorted(generation_fields),
+        ):
+            if (name,) not in root_paths:
+                root_paths.append((name,))
+        return {
+            "runtime_version": 1,
+            "language": self.export_language_dynamic_state(include_synapse_matrices=False),
+            "root": export_runtime_paths(self, root_paths),
+            "root_attribute_names": tuple(vars(self)),
+            "has_external_epoch": hasattr(self, "external_scco_epoch"),
+            "external_epoch": getattr(self, "external_scco_epoch", None),
+        }
+
+    def _restore_language_generation_transaction_state(self, state: Dict[str, object]) -> None:
+        if state.get("runtime_version") != 1:
+            raise ValueError("Unsupported language generation transaction snapshot")
+        self.load_language_dynamic_state(state["language"])
+        root_state = state["root"]
+        restored_root_names = {path[0] for path in root_state["paths"] if len(path) == 1}
+        # A failed decode may create transient telemetry/cache attributes which
+        # did not exist in the before-image. None belong to committed organism
+        # state until the whole decoder operation succeeds.
+        original_root_names = set(state["root_attribute_names"])
+        for name in list(vars(self)):
+            if name not in original_root_names and name not in restored_root_names:
+                delattr(self, name)
+        load_runtime_paths(self, root_state, reuse_current_tensors=True)
+        if state.get("has_external_epoch"):
+            self.external_scco_epoch = state["external_epoch"]
+
+    @compact_generation_snapshots()
     def pure_neural_generate_response(
         self,
         user_utterance: str,
@@ -2691,46 +5531,131 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         enable_active_inference: bool = False,
         enable_episode_chain: bool = False,
         role_filler_bindings: Optional[Dict[str, str]] = None,
+        *,
+        beam_width: int = 1,
+        branch_factor: int = 1,
+        mesh_recovery_extra_windows: int = 0,
+        query_preparation_mode: str = "native",
     ) -> Dict[str, object]:
-        r"""Генерирует ответ собеседнику в выбранном режиме (`use_ngrams = False` [OFF, 100% 8192-NMDA Matrix] по умолчанию):
-          - При `use_ngrams = False` (OFF): 0% обращений к словарям N-грамм — весь ответ от 1-го до последнего слова
-            вычисляется матрицей 8,192 нелинейных дендритных NMDA-ветвей `DendriticPlateauMatrixReadout` + `W_CA3`!
-          - Включает Пропорциональный Эпистемический Гейт с эндогенным режимом `THINK` (`Zone 1: Direct Recall`,
-            `Zone 2: 'I know X as Y'`, `Zone 3: True Unknown Clarify`) и детерминированный `response_passport`."""
-        t0 = time.perf_counter()
+        """Generate one neural response atomically while retaining success state.
+
+        Explicit online teaching from the user utterance is its own learning
+        operation and commits before decoding. The decoder's mutable runtime is
+        rolled back if any later generation stage raises; a successful response
+        keeps the selected beam's dynamic state for the next turn.
+
+        ``mesh_recovery_extra_windows`` opts into bounded extra cortical dwell
+        windows when the production mesh receives no final zonal event. The
+        default zero preserves the existing generation policy.
+        """
+        for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
+                raise ValueError(f"{name} must be an integer in [1, 8]")
+        if (isinstance(mesh_recovery_extra_windows, bool)
+                or not isinstance(mesh_recovery_extra_windows, int)
+                or not 0 <= mesh_recovery_extra_windows <= 16):
+            raise ValueError("mesh_recovery_extra_windows must be an integer in [0, 16]")
+        if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
+            raise ValueError(
+                f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+        started_at = time.perf_counter()
+        imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+        transaction_state = self._export_language_generation_transaction_state()
+        try:
+            result = self._pure_neural_generate_response_impl(
+                user_utterance,
+                max_tokens=max_tokens,
+                use_ngrams=use_ngrams,
+                enable_multi_hop=enable_multi_hop,
+                enable_active_inference=enable_active_inference,
+                enable_episode_chain=enable_episode_chain,
+                role_filler_bindings=role_filler_bindings,
+                beam_width=beam_width,
+                branch_factor=branch_factor,
+                _mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+                _preimprinted_tokens=imprinted,
+                _started_at=started_at,
+                query_preparation_mode=query_preparation_mode,
+            )
+            result["query_preparation_mode"] = query_preparation_mode
+            return result
+        except BaseException as generation_error:
+            try:
+                self._restore_language_generation_transaction_state(transaction_state)
+            except BaseException as rollback_error:
+                self._generation_rollback_failed = {
+                    "generation_error": f"{type(generation_error).__name__}: {generation_error}",
+                    "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
+                }
+                raise RuntimeError(
+                    "language generation failed and runtime rollback was incomplete: "
+                    f"{type(rollback_error).__name__}: {rollback_error}"
+                ) from rollback_error
+            raise
+
+    def _pure_neural_generate_response_impl(
+        self,
+        user_utterance: str,
+        max_tokens: int = 64,
+        use_ngrams: Optional[bool] = None,
+        enable_multi_hop: bool = False,
+        enable_active_inference: bool = False,
+        enable_episode_chain: bool = False,
+        role_filler_bindings: Optional[Dict[str, str]] = None,
+        *,
+        beam_width: int = 1,
+        branch_factor: int = 1,
+        _mesh_recovery_extra_windows: int = 0,
+        _preimprinted_tokens: Optional[int] = None,
+        _started_at: Optional[float] = None,
+        query_preparation_mode: str = "native",
+    ) -> Dict[str, object]:
+        r"""Generate through the contextual spiking mesh and its single token decoder.
+
+        `use_ngrams` is retained as a reported legacy request but cannot switch
+        production generation to the archived candidate-scoring route.
+        Grounding remains passive telemetry and cannot reject or rewrite output."""
+        for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
+                raise ValueError(f"{name} must be an integer in [1, 8]")
+        t0 = time.perf_counter() if _started_at is None else float(_started_at)
         self.last_cortical_trajectory_trace = []
+        self.last_ba44_syntax_trace = []
+        self.last_token_evidence_trace = []
         self.spiking_language_loop.last_spike_raster = torch.empty((0, self.moe_cortex.n_columns))
-        ngrams_enabled = self.use_ngrams if use_ngrams is None else bool(use_ngrams)
+        legacy_ngram_requested = self.use_ngrams if use_ngrams is None else bool(use_ngrams)
+        # The contextual mesh decoder is the sole production language route.
+        ngrams_enabled = False
         self.last_arcuate_token_injections = 0
         self.last_reafferent_stranger_interventions = 0
-        imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+        imprinted = (self._online_dopamine_imprint_from_user(user_utterance)
+                     if _preimprinted_tokens is None else int(_preimprinted_tokens))
 
         u_ids = self.encode_text(user_utterance)
         q_raw_vec = self.compute_stimulus_vec64(u_ids)
 
         # А. Проверка мета-запроса к Эпизодическому Графу Рабочей Памяти Диалога (BA46 Episodic Graph):
         if self.dialogue_state.is_episodic_history_query(user_utterance):
-            ep_resp = self.dialogue_state.synthesize_episodic_memory_response(user_utterance)
+            ep_resp = self.dialogue_state.synthesize_observed_history_response(user_utterance)
             passport = self._build_response_passport(
                 stimulus_ids=u_ids,
                 proportional_gate_zone="ZONE_1_EPISODIC_RECALL",
-                son_vte_grounding="grounded_episodic_working_memory",
+                son_vte_grounding="observed_conversation_history",
                 think_trace=f"BA46_EpisodicGraph: recalled {len(self.dialogue_state.episodic_turns)} turns",
                 episodic_recall=True,
             )
-            self._record_dialogue_turn(
-                stimulus_vec64=q_raw_vec,
-                activated_poles=[q_raw_vec],
-                utterance=user_utterance,
-                response_text=ep_resp,
-                role_filler_bindings={},
-                selected_ca3_pole_indices=[],
-                response_passport=passport,
-            )
+            # Recall is an observed-history response, not a new grounded
+            # conclusion. Record the interaction only in the observational log.
+            if not int(getattr(self, "_evaluation_depth", 0)):
+                self.dialogue_state.record_observed_turn(
+                    user_utterance, ep_resp, grounded=False,
+                    evidence_kind="observed_conversation_history",
+                    route="episodic_memory_recall", response_passport=passport,
+                    stimulus_vec64=q_raw_vec)
             return {
                 "stimulus": user_utterance,
                 "ngrams_mode": "OFF (Episodic Working Memory Graph Recall)",
-                "active_moe_columns": ["Col9_PFC_BA46", "Col15_METACOG_BA10"],
+                "active_moe_columns": [],
                 "conversational_domain": "episodic_working_memory",
                 "remembered_user_name": self.dialogue_state.user_name,
                 "role_filler_bindings_applied": {},
@@ -2740,28 +5665,56 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 "multi_hop_rollout_used": False,
                 "active_inference_clarification_triggered": False,
                 "endogenous_cortical_think_triggered": False,
-                "ca3_top1_resonance": 1.0,
-                "epistemic_uncertainty": 0.0,
+                "ca3_top1_resonance": None,
+                "epistemic_uncertainty": None,
+                "decoder_executed": False,
+                "physical_metrics_available": False,
                 "cortical_moe_branch_profile": {},
                 "ba44_syntax_bridge_connector": "",
                 "swr_consolidated_into_nmda_matrix": False,
+                "mesh_recovery": {
+                    "enabled": _mesh_recovery_extra_windows > 0,
+                    "executed": False,
+                    "extra_windows_per_silent_token_cap": int(
+                        _mesh_recovery_extra_windows),
+                    "extra_windows_used": 0,
+                    "extra_ticks_used": 0,
+                },
                 "online_dopamine_imprinted_tokens": imprinted,
                 "vte_beams_evaluated": [],
                 "selected_beam_idx": 0,
-                "stopped_naturally_by_son_eos": True,
+                "generation_route": "episodic_memory_recall",
+                "main_beam_entered": False,
+                "main_beam_tokens": 0,
+                "stopped_naturally_by_son_eos": False,
+                "learned_eos_selected": False,
+                "eos_selected": False,
+                "generation_finish_reason": "observed_memory_recall",
                 "generated_tokens_count": len(self.encode_text(ep_resp)),
+                "returned_text_token_count": len(self.encode_text(ep_resp)),
                 "pure_weight_generated_response": ep_resp,
                 "response_passport": passport,
                 "stored_sentence_chains_in_class": 0,
                 "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
 
+        # A new external utterance begins a fresh sensory episode. Release
+        # only fast ALIF threshold adaptation accumulated by the prior wave;
+        # preserve slow intrinsic calibration, learned weights, chemistry and
+        # recurrent mesh state. This prevents a just-trained cortex from
+        # carrying its last-spike threshold into the first decoder dwell.
+        fast_adaptation_release = self.moe_cortex.release_fast_spike_adaptation()
+
         slot_bindings = self.role_filler_binder.extract_slot_bindings(user_utterance)
         slot_bindings.update(role_filler_bindings or {})
-        arcuate_pointer_map = self.role_filler_binder.build_arcuate_token_pointer_map(slot_bindings, self.encode_text)
+        # Role/filler bindings remain part of query/context preparation. They
+        # no longer replace decoder-selected canonical tokens in the motor
+        # buffer; the mesh decoder owns every emitted surface token.
+        arcuate_pointer_map: Dict[int, Tuple[int, List[int]]] = {}
         q_vec, ca3_clause_poles, moe_out = self._prepare_language_query(
             user_utterance, q_raw_vec, use_ngrams=ngrams_enabled,
-            enable_multi_hop=enable_multi_hop, role_filler_bindings=slot_bindings)
+            enable_multi_hop=enable_multi_hop, role_filler_bindings=slot_bindings, fast=True,
+            query_preparation_mode=query_preparation_mode)
 
         if imprinted > 0:
             self.last_identity_profile_used = True
@@ -2773,129 +5726,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             expert_names=col_names,
         )
 
-        # Б. ПРОПОРЦИОНАЛЬНЫЙ ЭПИСТЕМИЧЕСКИЙ ГЕЙТ ПРИ НИЗКОМ РЕЗОНАНСЕ CA3 (< 0.38):
+        # Эпистемическая оценка — только телеметрия. Низкий резонанс не
+        # подменяет декодер THINK/clarification-шаблоном и не блокирует beam.
         epistemic_uncertainty = round(max(0.0, 1.0 - min(1.0, self.last_ca3_top1_resonance / 0.55)), 4)
-        if (
-            enable_active_inference
-            and imprinted == 0
-            and self.last_ca3_top1_resonance < 0.38
-            and not self.dialogue_state.is_identity_query(user_utterance)
-        ):
-            think_res = self._attempt_endogenous_cortical_think_reformulation(
-                user_utterance=user_utterance,
-                slot_bindings=slot_bindings,
-                max_tokens=max_tokens,
-            )
-            if think_res is not None and bool(self.evaluate_semantic_pole_closure_and_grounding(
-                user_utterance, str(think_res["response_text"]))["grounded"]):
-                t_resp = str(think_res["response_text"])
-                t_trace = str(think_res["think_trace"])
-                t_bind = dict(think_res.get("bindings", slot_bindings))  # type: ignore[arg-type]
-                passport = self._build_response_passport(
-                    stimulus_ids=u_ids,
-                    proportional_gate_zone="ZONE_2_KNOWN_REFORMULATE_THINK",
-                    son_vte_grounding="known_reformulated_i_know_x_as_y",
-                    think_trace=t_trace,
-                    endogenous_cortical_think=True,
-                    arcuate_injections=len(t_bind),
-                )
-                self._record_dialogue_turn(
-                    stimulus_vec64=q_raw_vec,
-                    activated_poles=[think_res.get("pole_vec", q_vec)],  # type: ignore[list-item]
-                    utterance=user_utterance,
-                    response_text=t_resp,
-                    role_filler_bindings=t_bind,
-                    selected_ca3_pole_indices=list(self.last_selected_ca3_pole_indices),
-                    response_passport=passport,
-                )
-                return {
-                    "stimulus": user_utterance,
-                    "ngrams_mode": "OFF (Proportional Gate Zone 2: Endogenous Cortical THINK 'I know X as Y')",
-                    "active_moe_columns": moe_out.active_expert_names,
-                    "conversational_domain": self.dialogue_state.active_domain,
-                    "remembered_user_name": self.dialogue_state.user_name,
-                    "role_filler_bindings_applied": t_bind,
-                    "arcuate_token_pointer_injections": len(t_bind),
-                    "reafferent_stranger_check_interventions": self.last_reafferent_stranger_interventions,
-                    "episode_chain_sentences_generated": 1,
-                    "multi_hop_rollout_used": False,
-                    "active_inference_clarification_triggered": False,
-                    "endogenous_cortical_think_triggered": True,
-                    "ca3_top1_resonance": self.last_ca3_top1_resonance,
-                    "epistemic_uncertainty": epistemic_uncertainty,
-                    "cortical_moe_branch_profile": cortical_branch_profile,
-                    "ba44_syntax_bridge_connector": "",
-                    "swr_consolidated_into_nmda_matrix": False,
-                    "online_dopamine_imprinted_tokens": 0,
-                    "vte_beams_evaluated": [],
-                    "selected_beam_idx": 0,
-                    "stopped_naturally_by_son_eos": True,
-                    "generated_tokens_count": len(self.encode_text(t_resp)),
-                    "pure_weight_generated_response": t_resp,
-                    "response_passport": passport,
-                    "stored_sentence_chains_in_class": 0,
-                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-                }
-
-            p_strip = " .,!?;:'()[]{}" + chr(34)
-            stop_q = {"what", "how", "why", "where", "when", "who", "does", "do", "is", "are", "the", "a", "an", "in", "of", "to", "with"}
-            novel_terms = [
-                w.strip(p_strip)
-                for w in user_utterance.split()
-                if len(w.strip(p_strip)) >= 4 and w.strip(p_strip).lower() not in stop_q
-            ][:3]
-            topic_str = " ".join(novel_terms) if novel_terms else "this new topic"
-            clarify_resp = (
-                f"I notice you are asking about {topic_str}, which has high epistemic uncertainty in my current CA3 memory; "
-                f"could you share the key mechanism or principle so I can consolidate it into my dendritic synapses?"
-            )
-            abductive_trace = f"Zone3_AbductiveClarify: no cortical/STDP trace for {topic_str!r} (CA3_res={self.last_ca3_top1_resonance:.3f})"
-            passport = self._build_response_passport(
-                stimulus_ids=u_ids,
-                proportional_gate_zone="ZONE_3_UNKNOWN_CLARIFY",
-                son_vte_grounding="ungrounded_clarify",
-                think_trace=abductive_trace,
-            )
-            self._record_dialogue_turn(
-                stimulus_vec64=q_raw_vec,
-                activated_poles=[q_raw_vec],
-                utterance=user_utterance,
-                response_text=clarify_resp,
-                role_filler_bindings=slot_bindings,
-                topic_tags=[t.lower() for t in novel_terms],
-                was_clarification_request=True,
-                selected_ca3_pole_indices=list(self.last_selected_ca3_pole_indices),
-                response_passport=passport,
-            )
-            return {
-                "stimulus": user_utterance,
-                "ngrams_mode": "OFF (SON Active Inference Epistemic Clarification)",
-                "active_moe_columns": moe_out.active_expert_names,
-                "conversational_domain": self.dialogue_state.active_domain,
-                "remembered_user_name": self.dialogue_state.user_name,
-                "role_filler_bindings_applied": slot_bindings,
-                "arcuate_token_pointer_injections": 0,
-                "reafferent_stranger_check_interventions": self.last_reafferent_stranger_interventions,
-                "episode_chain_sentences_generated": 1,
-                "multi_hop_rollout_used": False,
-                "active_inference_clarification_triggered": True,
-                "endogenous_cortical_think_triggered": False,
-                "ca3_top1_resonance": self.last_ca3_top1_resonance,
-                "epistemic_uncertainty": epistemic_uncertainty,
-                "cortical_moe_branch_profile": cortical_branch_profile,
-                "ba44_syntax_bridge_connector": "",
-                "swr_consolidated_into_nmda_matrix": False,
-                "online_dopamine_imprinted_tokens": 0,
-                "vte_beams_evaluated": [],
-                "selected_beam_idx": 0,
-                "stopped_naturally_by_son_eos": True,
-                "generated_tokens_count": len(self.encode_text(clarify_resp)),
-                "pure_weight_generated_response": clarify_resp,
-                "response_passport": passport,
-                "stored_sentence_chains_in_class": 0,
-                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            }
-
         l5_vec = F.normalize(torch.roll(q_vec, shifts=1, dims=-1), p=2, dim=-1)
         self.son_column.reset_for_new_stimulus(q_vec, initial_epistemic_drive=1.0)
 
@@ -2914,13 +5747,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         beams_stopped: List[bool] = []
         beam_dynamic_states: Dict[int, Dict[str, object]] = {}
         beam_sequence_scores: Dict[int, float] = {}
+        beam_decision_counts: Dict[int, int] = {}
+        beam_evidence_traces: Dict[int, List[Dict[str, object]]] = {}
         beam_grounding_results: Dict[int, Dict[str, object]] = {}
         beam_finish_reasons: Dict[int, str] = {}
         ba44_bridge_used = ""
         for b_idx, on_pair in enumerate(top_onsets):
             jitter = 0.0 if (b_idx == 0 or not ngrams_enabled) else (0.03 * b_idx)
-            ptr_arg = arcuate_pointer_map if b_idx == 0 else arcuate_pointer_map
-            if not ngrams_enabled and len(ca3_clause_poles) > 1:
+            ptr_arg = arcuate_pointer_map if ngrams_enabled and b_idx == 0 else None
+            if ngrams_enabled and len(ca3_clause_poles) > 1:
                 clause_parts: List[List[int]] = []
                 total_sup = 0.0
                 stopped_flag = False
@@ -2939,19 +5774,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         stimulus_ids=u_ids,
                         decode_fn=self.decode_token,
                     )
-                    if clause_parts:
-                        part_txt_check = self.decode_tokens(part_ids).strip()
-                        cl_sem = self.evaluate_semantic_pole_closure_and_grounding(
-                            question_text=user_utterance,
-                            response_text=part_txt_check,
-                            pole_salience=max(self.last_selected_ca3_pole_saliences, default=1.0),
-                        )
-                        if not bool(cl_sem["grounded"]):
-                            continue
                     if not clause_parts or part_ids != clause_parts[0]:
                         clause_parts.append(part_ids)
                         total_sup += part_sup
-                        stopped_flag = stopped_flag or part_stop == "son_eos"
+                        stopped_flag = stopped_flag or part_stop == "learned_eos"
 
                 if len(clause_parts) >= 2:
                     bridge_phrase, bridge_ids, _ = self.ba44_syntax_bridge.select_bridge_tokens_between_attractors(
@@ -2979,23 +5805,21 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 syn_sup = total_sup / max(1, len(clause_parts))
             else:
                 if not ngrams_enabled:
+                    mesh_query = self._decoder_query(q_vec, ca3_clause_poles)
                     neural_beams = self._synthesize_neural_beam_search(
-                        q_vec=q_vec,
+                        q_vec=mesh_query,
                         l5_vec=l5_vec,
                         onset_pair=on_pair,
                         max_tokens=max_tokens,
                         arcuate_pointer_map=ptr_arg,
-                        beam_width=3,
-                        branch_factor=3,
+                        beam_width=beam_width,
+                        branch_factor=branch_factor,
+                        mesh_recovery_extra_windows=_mesh_recovery_extra_windows,
                     )
                     prepared_beams: List[Tuple[Dict[str, object], List[int], Dict[str, object]]] = []
                     for neural_beam in neural_beams:
-                        candidate_ids = self.ba44_syntax_bridge.apply_tpj_deictic_perspective_shift(
-                            clause_ids=list(neural_beam["out_ids"]),
-                            stimulus_ids=u_ids,
-                            decode_fn=self.decode_token,
-                        )
-                        if bool(neural_beam["finished"]):
+                        candidate_ids = list(neural_beam["out_ids"])
+                        if bool(neural_beam.get("completion_success", False)):
                             grounding = self.evaluate_semantic_pole_closure_and_grounding(
                                 question_text=user_utterance,
                                 response_text=self.decode_tokens(candidate_ids).strip(),
@@ -3008,11 +5832,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                 "reason": "unfinished_beam",
                             }
                         prepared_beams.append((neural_beam, candidate_ids, grounding))
-                    grounded_beams = [item for item in prepared_beams if bool(item[2]["grounded"])]
-                    for neural_idx, (neural_beam, beam_ids, grounding) in enumerate(grounded_beams or prepared_beams):
+                    for neural_idx, (neural_beam, beam_ids, grounding) in enumerate(prepared_beams):
                         candidate_idx = len(vte_candidates)
                         syn_sup = float(neural_beam.get("mean_syn_support", 0.0))
-                        beam_vec = self.compute_stimulus_vec64(beam_ids)
+                        beam_vec = self._language_vte_candidate_vector(q_vec, beam_ids)
                         vte_candidates.append((
                             f"ngrams_OFF_stateful_neural_beam_{b_idx}_{neural_idx}",
                             beam_ids, beam_vec, syn_sup, 0.05,
@@ -3020,6 +5843,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         beams_stopped.append(bool(neural_beam["stopped_by_son"]))
                         beam_dynamic_states[candidate_idx] = neural_beam["dynamic_state"]  # type: ignore[assignment]
                         beam_sequence_scores[candidate_idx] = float(neural_beam["normalized_score"])
+                        beam_decision_counts[candidate_idx] = int(neural_beam.get("decision_count", 0))
+                        beam_evidence_traces[candidate_idx] = list(
+                            neural_beam.get("evidence_trace", []))
                         beam_grounding_results[candidate_idx] = grounding
                         beam_finish_reasons[candidate_idx] = str(neural_beam["finish_reason"])
                     continue
@@ -3032,14 +5858,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     use_ngrams=ngrams_enabled,
                     arcuate_pointer_map=ptr_arg,
                 )
-                stopped_flag = finish_reason == "son_eos"
+                stopped_flag = finish_reason == "learned_eos"
                 beam_finish_reasons[len(vte_candidates)] = finish_reason
                 beam_ids = self.ba44_syntax_bridge.apply_tpj_deictic_perspective_shift(
                     clause_ids=beam_ids,
                     stimulus_ids=u_ids,
                     decode_fn=self.decode_token,
                 )
-            beam_vec = self.compute_stimulus_vec64(beam_ids)
+            beam_vec = self._language_vte_candidate_vector(q_vec, beam_ids)
             mode_lbl = "ngrams_ON_beam" if ngrams_enabled else "ngrams_OFF_pure_dendritic_matrix_beam"
             vte_candidates.append((f"{mode_lbl}_{b_idx}", beam_ids, beam_vec, syn_sup, 0.05))
             beams_stopped.append(stopped_flag)
@@ -3062,194 +5888,93 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 key=lambda idx: (float(vte_logs[idx]["combined_selection_score"]), idx),
             )
         self.son_column.note_vte_selection(best_idx)
-        if best_idx in beam_dynamic_states:
-            total_vte_simulations = self.son_column.total_vte_simulations
-            self.load_language_dynamic_state(beam_dynamic_states[best_idx])
-            self.son_column.total_vte_simulations = total_vte_simulations
+        self._restore_selected_beam_state(best_idx, beam_dynamic_states)
+        if best_idx in beam_evidence_traces:
+            self._commit_token_evidence_trace(beam_evidence_traces[best_idx])
         chosen_ids = list(vte_candidates[best_idx][1])
         sentences_generated = 1
+        initial_finish_reason = beam_finish_reasons.get(best_idx, "composite_clause_controls")
+        final_finish_reason = initial_finish_reason
+        segment_finish_reasons = [initial_finish_reason]
 
         # Г. ИЕРАРХИЧЕСКАЯ ЦЕПОЧКА ЭПИЗОДОВ В CA3 (Sequential Attractor Chains, Point 4):
         wants_paragraph = enable_episode_chain or any(
             m in user_utterance.lower() for m in ("in detail", "elaborate", "full paragraph", "two sentences")
         )
-        if wants_paragraph and not ngrams_enabled and len(ca3_clause_poles) == 1:
+        if (wants_paragraph and not ngrams_enabled and len(ca3_clause_poles) == 1
+                and initial_finish_reason == "learned_eos"):
             next_ep_pole = self.dendritic_plateau_readout.get_linked_next_episode_pole(ca3_clause_poles[0])
-            if next_ep_pole is not None:
-                sent2_ids, _, _ = self._synthesize_single_beam_from_weights_only(
-                    q_vec=next_ep_pole,
+            remaining_budget = max(
+                0, int(max_tokens) - int(beam_decision_counts.get(best_idx, len(chosen_ids))))
+            if next_ep_pole is not None and remaining_budget > 0:
+                chain_query = F.normalize(q_vec + next_ep_pole.to(q_vec), p=2, dim=0)
+                continuation_beams = self._synthesize_neural_beam_search(
+                    q_vec=chain_query,
                     l5_vec=F.normalize(torch.roll(next_ep_pole, shifts=1, dims=-1), p=2, dim=-1),
-                    onset_pair=(0, 0),
-                    temperature_jitter=0.0,
-                    max_tokens=max_tokens,
-                    use_ngrams=False,
-                    arcuate_pointer_map=arcuate_pointer_map,
+                    max_tokens=remaining_budget,
+                    arcuate_pointer_map=None,
+                    beam_width=beam_width,
+                    branch_factor=branch_factor,
+                    initial_role_state_ids=chosen_ids,
+                    mesh_recovery_extra_windows=_mesh_recovery_extra_windows,
                 )
+                sent2_ids = (self._commit_continuation_beam(continuation_beams[0])
+                             if continuation_beams else [])
+                if continuation_beams:
+                    final_finish_reason = str(continuation_beams[0].get(
+                        "finish_reason", "empty_distribution"))
+                    segment_finish_reasons.append(final_finish_reason)
                 if sent2_ids:
-                    first_s2 = self.decode_token(sent2_ids[0])
-                    if not first_s2.startswith(" "):
-                        space_ids = self.encode_text(" " + first_s2.strip())
-                        if space_ids:
-                            sent2_ids = space_ids + sent2_ids[1:]
                     chosen_ids.extend(sent2_ids)
                     sentences_generated = 2
 
         response_text = self.decode_tokens(chosen_ids).strip()
+        # Legacy field name retained for checkpoint compatibility; no sanitizer
+        # rewrites this draft anymore.
+        self.last_pre_sanitizer_draft = response_text
         top_pole_sal = max(self.last_selected_ca3_pole_saliences, default=1.0)
         sem_check = self.evaluate_semantic_pole_closure_and_grounding(
             question_text=user_utterance,
             response_text=response_text,
             pole_salience=top_pole_sal,
         )
-        has_grounding = bool(sem_check["grounded"])
-        if beam_grounding_results:
-            has_grounding = has_grounding and bool(
-                beam_grounding_results.get(best_idx, {}).get("grounded", False))
+        recovery_rows = [
+            ledger.get("adaptive_dwell", {})
+            for ledger in self.last_token_evidence_trace
+            if isinstance(ledger, dict)
+            and isinstance(ledger.get("adaptive_dwell"), dict)
+        ]
+        recovery_windows_used = sum(
+            int(row.get("recovery_extra_windows_used", 0)) for row in recovery_rows)
+        recovery_extra_ticks = 0
+        for row in recovery_rows:
+            windows = row.get("recovery_windows", [])
+            if not isinstance(windows, list) or not windows:
+                continue
+            first_ticks = int(windows[0].get("actual_ticks", 0))
+            recovery_extra_ticks += max(
+                0, int(row.get("recovery_total_ticks", first_ticks)) - first_ticks)
         closure_score_val = float(sem_check["semantic_closure_score"])  # type: ignore[arg-type]
-
-        # Г2. ФИНАЛЬНЫЙ САНИТАЙЗЕР ГЕНЕРАЦИИ И СЕМАНТИЧЕСКИЙ ГЕЙТ ЗАМЫКАНИЯ (A1 + A2: closure >= 0.80):
-        if not has_grounding:
-            # Disabling active inference never disables the verifier/return safety gate.
-            think_res = self._attempt_endogenous_cortical_think_reformulation(
-                user_utterance=user_utterance,
-                slot_bindings=slot_bindings,
-                max_tokens=max_tokens,
-            )
-            if think_res is not None and bool(self.evaluate_semantic_pole_closure_and_grounding(
-                user_utterance, str(think_res["response_text"]))["grounded"]):
-                t_resp = str(think_res["response_text"])
-                t_trace = str(think_res["think_trace"])
-                t_bind = dict(think_res.get("bindings", slot_bindings))  # type: ignore[arg-type]
-                passport = self._build_response_passport(
-                    stimulus_ids=u_ids,
-                    proportional_gate_zone="ZONE_2_KNOWN_REFORMULATE_THINK",
-                    son_vte_grounding="known_reformulated_i_know_x_as_y",
-                    think_trace=t_trace,
-                    endogenous_cortical_think=True,
-                    arcuate_injections=len(t_bind),
-                )
-                self._record_dialogue_turn(
-                    stimulus_vec64=q_raw_vec,
-                    activated_poles=[think_res.get("pole_vec", q_vec)],  # type: ignore[list-item]
-                    utterance=user_utterance,
-                    response_text=t_resp,
-                    role_filler_bindings=t_bind,
-                    is_grounded_conclusion=True,
-                    selected_ca3_pole_indices=list(self.last_selected_ca3_pole_indices),
-                    response_passport=passport,
-                )
-                return {
-                    "stimulus": user_utterance,
-                    "ngrams_mode": "OFF (Proportional Gate Zone 2: Endogenous Cortical THINK 'I know X as Y')",
-                    "active_moe_columns": moe_out.active_expert_names,
-                    "conversational_domain": self.dialogue_state.active_domain,
-                    "remembered_user_name": self.dialogue_state.user_name,
-                    "role_filler_bindings_applied": t_bind,
-                    "arcuate_token_pointer_injections": len(t_bind),
-                    "reafferent_stranger_check_interventions": self.last_reafferent_stranger_interventions,
-                    "episode_chain_sentences_generated": 1,
-                    "multi_hop_rollout_used": False,
-                    "active_inference_clarification_triggered": False,
-                    "endogenous_cortical_think_triggered": True,
-                    "ca3_top1_resonance": self.last_ca3_top1_resonance,
-                    "epistemic_uncertainty": max(epistemic_uncertainty, 0.35),
-                    "cortical_moe_branch_profile": cortical_branch_profile,
-                    "ba44_syntax_bridge_connector": "",
-                    "swr_consolidated_into_nmda_matrix": False,
-                    "online_dopamine_imprinted_tokens": 0,
-                    "vte_beams_evaluated": vte_logs,
-                    "selected_beam_idx": best_idx,
-                    "stopped_naturally_by_son_eos": True,
-                    "generated_tokens_count": len(self.encode_text(t_resp)),
-                    "pure_weight_generated_response": t_resp,
-                    "response_passport": passport,
-                    "stored_sentence_chains_in_class": 0,
-                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-                }
-
-            p_strip = " .,!?;:'()[]{}" + chr(34)
-            stop_q = {"what", "how", "why", "where", "when", "who", "does", "do", "is", "are", "the", "a", "an", "in", "of", "to", "with", "can", "you"}
-            novel_terms = [
-                w.strip(p_strip)
-                for w in user_utterance.split()
-                if len(w.strip(p_strip)) >= 4 and w.strip(p_strip).lower() not in stop_q
-            ][:3]
-            topic_str = " ".join(novel_terms) if novel_terms else "this new topic"
-            clarify_resp = (
-                f"I notice you are asking about {topic_str}, which has high epistemic uncertainty in my current CA3 memory; "
-                f"could you share the key mechanism or principle so I can consolidate it into my dendritic synapses?"
-            )
-            abductive_trace = (
-                f"Zone3_AbductiveClarify: draft rejected by Semantic Sanitizer A1/A2 "
-                f"(reason={sem_check['reason']}, closure={closure_score_val:.2f}) and {topic_str!r} not in STDP ontology"
-            )
-            passport = self._build_response_passport(
-                stimulus_ids=u_ids,
-                proportional_gate_zone="ZONE_3_UNKNOWN_CLARIFY",
-                son_vte_grounding="ungrounded_clarify",
-                think_trace=abductive_trace,
-            )
-            self._record_dialogue_turn(
-                stimulus_vec64=q_raw_vec,
-                activated_poles=[q_raw_vec],
-                utterance=user_utterance,
-                response_text=clarify_resp,
-                role_filler_bindings=slot_bindings,
-                topic_tags=[t.lower() for t in novel_terms],
-                was_clarification_request=True,
-                is_grounded_conclusion=False,
-                selected_ca3_pole_indices=list(self.last_selected_ca3_pole_indices),
-                response_passport=passport,
-            )
-            return {
-                "stimulus": user_utterance,
-                "ngrams_mode": "OFF (SON VTE Inner-Speech Epistemic Clarification)",
-                "active_moe_columns": moe_out.active_expert_names,
-                "conversational_domain": self.dialogue_state.active_domain,
-                "remembered_user_name": self.dialogue_state.user_name,
-                "role_filler_bindings_applied": slot_bindings,
-                "arcuate_token_pointer_injections": 0,
-                "reafferent_stranger_check_interventions": self.last_reafferent_stranger_interventions,
-                "episode_chain_sentences_generated": 1,
-                "multi_hop_rollout_used": False,
-                "active_inference_clarification_triggered": True,
-                "endogenous_cortical_think_triggered": False,
-                "ca3_top1_resonance": self.last_ca3_top1_resonance,
-                "epistemic_uncertainty": max(epistemic_uncertainty, 0.75),
-                "cortical_moe_branch_profile": cortical_branch_profile,
-                "ba44_syntax_bridge_connector": "",
-                "swr_consolidated_into_nmda_matrix": False,
-                "online_dopamine_imprinted_tokens": 0,
-                "vte_beams_evaluated": vte_logs,
-                "selected_beam_idx": best_idx,
-                "stopped_naturally_by_son_eos": True,
-                "generated_tokens_count": len(self.encode_text(clarify_resp)),
-                "pure_weight_generated_response": clarify_resp,
-                "response_passport": passport,
-                "stored_sentence_chains_in_class": 0,
-                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            }
+        generation_verification = {
+            "semantic_grounding": dict(sem_check),
+            "selected_beam_grounding": dict(beam_grounding_results.get(best_idx, {})),
+            "enforced": False,
+            "role": "passive_diagnostic",
+        }
 
         arc_inj = max(0, self.last_arcuate_token_injections // max(1, len(top_onsets)))
         passport = self._build_response_passport(
             stimulus_ids=u_ids,
-            proportional_gate_zone="ZONE_1_DIRECT_RECALL",
-            son_vte_grounding="grounded_direct" if has_grounding else "ungrounded_suppressed_from_memory",
+            proportional_gate_zone="NEURAL_DECODER",
+            son_vte_grounding="passive_diagnostic_only",
             think_trace=f"Zone1_DirectRecall: poles={self.last_selected_ca3_pole_indices} sal={self.last_selected_ca3_pole_saliences} closure={closure_score_val:.2f}",
             arcuate_injections=arc_inj,
             ba44_bridge=ba44_bridge_used,
         )
-        # Предохранитель A3: записываем ход в эпизодическую память и SWR ТОЛЬКО если ответ прошёл семантическое заземление!
-        self._record_dialogue_turn(
-            stimulus_vec64=q_raw_vec,
-            activated_poles=ca3_clause_poles,
-            utterance=user_utterance,
-            response_text=response_text,
-            role_filler_bindings=slot_bindings,
-            is_grounded_conclusion=has_grounding,
-            selected_ca3_pole_indices=list(self.last_selected_ca3_pole_indices),
-            response_passport=passport,
-        )
+        passport.update({
+            "grounding_enforced": False,
+            "grounding": generation_verification,
+        })
 
         # A generated answer is not an observation, even if a verifier accepts it.
         # SWR learning is permitted only through explicit source-backed training.
@@ -3257,28 +5982,82 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
         return {
             "stimulus": user_utterance,
-            "ngrams_mode": "ON" if ngrams_enabled else "OFF (Pure 8192-Dendritic NMDA Matrix + BA44 Syntax Bridge)",
+            "ngrams_mode": "OFF (Contextual Spiking Mesh Decoder)",
+            "legacy_ngram_request": {"requested": bool(legacy_ngram_requested),
+                                     "active": False,
+                                     "reason": "single production mesh route"},
             "active_moe_columns": moe_out.active_expert_names,
             "conversational_domain": self.dialogue_state.active_domain,
             "remembered_user_name": self.dialogue_state.user_name,
             "role_filler_bindings_applied": slot_bindings,
             "arcuate_token_pointer_injections": arc_inj,
             "reafferent_stranger_check_interventions": self.last_reafferent_stranger_interventions,
+            "reafferent_stranger_check_enabled": False,
+            "anti_repeat_heuristics_enabled": False,
+            "language_conflict_abstention": {
+                "configured": bool(getattr(self, "language_conflict_arbitration", False)),
+                "proposed": bool(getattr(self, "_language_abstain_requested", False)),
+                "enforced": False,
+            },
             "episode_chain_sentences_generated": sentences_generated,
+            "episode_chain_segments_generated": sentences_generated,
+            "episode_chain_eos_completed_segments": sum(
+                reason == "learned_eos" for reason in segment_finish_reasons),
             "multi_hop_rollout_used": self.last_multi_hop_used,
             "active_inference_clarification_triggered": False,
             "endogenous_cortical_think_triggered": False,
             "ca3_top1_resonance": self.last_ca3_top1_resonance,
             "epistemic_uncertainty": epistemic_uncertainty,
+            "generation_verification": generation_verification,
             "cortical_moe_branch_profile": cortical_branch_profile,
             "ba44_syntax_bridge_connector": ba44_bridge_used,
+            "ba44_syntax_enabled": bool(getattr(self, "ba44_syntax_enabled", False)),
+            "ba44_syntax_telemetry": dict(getattr(self, "last_ba44_syntax_report", {})),
+            "ba44_syntax_trace": list(getattr(self, "last_ba44_syntax_trace", [])),
+            "token_evidence_trace": copy.deepcopy(self.last_token_evidence_trace),
+            "selected_surface_token_ids": [int(token) for token in chosen_ids],
+            "selected_decoder_decision_token_ids": [
+                int(ledger["decision"]["selected_token_id"])
+                for ledger in self.last_token_evidence_trace
+                if isinstance(ledger, dict)
+                and isinstance(ledger.get("decision"), dict)
+                and ledger["decision"].get("committed")
+                and ledger["decision"].get("selected_token_id") is not None
+            ],
+            "last_selected_decoder_token_id": next((
+                int(ledger["decision"]["selected_token_id"])
+                for ledger in reversed(self.last_token_evidence_trace)
+                if isinstance(ledger, dict)
+                and isinstance(ledger.get("decision"), dict)
+                and ledger["decision"].get("committed")
+                and ledger["decision"].get("selected_token_id") is not None
+            ), None),
+            "last_reafferent_token_id": next((
+                int(ledger["prefix"][-1])
+                for ledger in reversed(self.last_token_evidence_trace)
+                if isinstance(ledger, dict) and ledger.get("prefix")
+            ), None),
             "swr_consolidated_into_nmda_matrix": swr_consolidated,
+            "cortical_fast_adaptation_release": fast_adaptation_release,
+            "mesh_recovery": {
+                "enabled": _mesh_recovery_extra_windows > 0,
+                "executed": recovery_windows_used > 0,
+                "extra_windows_per_silent_token_cap": int(_mesh_recovery_extra_windows),
+                "extra_windows_used": recovery_windows_used,
+                "extra_ticks_used": recovery_extra_ticks,
+            },
             "online_dopamine_imprinted_tokens": imprinted,
             "vte_beams_evaluated": vte_logs,
             "selected_beam_idx": best_idx,
+            "generation_route": "beam_decoder",
+            "main_beam_entered": True,
+            "main_beam_tokens": len(chosen_ids),
             "stopped_naturally_by_son_eos": beams_stopped[best_idx],
-            "stopped_by_learned_eos": beam_finish_reasons.get(best_idx) == "learned_eos",
-            "generation_finish_reason": beam_finish_reasons.get(best_idx, "composite_clause_controls"),
+            "stopped_by_learned_eos": final_finish_reason == "learned_eos",
+            "eos_selected": final_finish_reason == "learned_eos",
+            "initial_segment_finish_reason": initial_finish_reason,
+            "segment_finish_reasons": segment_finish_reasons,
+            "generation_finish_reason": final_finish_reason,
             "generated_tokens_count": len(chosen_ids),
             "pure_weight_generated_response": response_text,
             "response_passport": passport,
@@ -3293,9 +6072,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self,
         extra_metadata: Optional[Dict[str, object]] = None,
         use_fp16: bool = False,
+        reuse_tensors: bool = False,
     ) -> Tuple[Dict[str, object], Dict[str, object]]:
-        """Build a validated checkpoint with one authoritative copy of each tensor."""
-        snapshot = self.export_runtime_state()
+        """Build a validated checkpoint with one authoritative copy of each tensor.
+
+        `reuse_tensors=True` — снимок ссылается на ЖИВЫЕ тензоры организма
+        вместо их копий. `torch.save` пишет данные на диск синхронно, поэтому
+        содержимое файла совпадает с состоянием организма на момент записи,
+        а память под подготовку чекпоинта не тратится: полный клон снимка
+        стоил 2.5 ГБ (замер 16.11: обучение упиралось в лимит RAM именно на
+        этом шаге).
+        """
+        snapshot = self.export_runtime_state(reuse_tensors=reuse_tensors)
         saved_core = snapshot["core"]
         saved_dend = saved_core["dendritic_plateau_readout"]["attributes"]
         saved_vsa = saved_core["vsa_encoder"]["attributes"]
@@ -3326,7 +6114,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "col_to_tok": saved_dend["col_to_tok"],
             "tok_to_col": saved_dend["tok_to_col"],
             "w_ca3_episode_links": saved_dend["w_ca3_episode_links"],
-            "shield_state": saved_dend["shield"],
+            # The shield is owned by ReadoutRegulators; DendriticPlateauMatrixReadout
+            # exposes it as a live property rather than a duplicated __dict__ field.
+            "shield_state": saved_dend["_regulators"]["attributes"]["shield"],
             "bank_router_state": saved_dend["bank_router"],
             "router_residual_bound": saved_dend["router_residual_bound"],
             "vsa_encoder_state": {
@@ -3354,8 +6144,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         for key in ("w_dend_out", "w_core_dend_out", "w_swr_dend_out"):
             active = saved_dend[key][:, :n_active]
             payload[key] = active.half() if use_fp16 else active
-        if extra_metadata:
-            payload.update(extra_metadata)
+        _merge_checkpoint_metadata(payload, extra_metadata)
 
         val_info = validate_self_contained_checkpoint(
             payload,
@@ -3369,13 +6158,24 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         ckpt_path: Path,
         extra_metadata: Optional[Dict[str, object]] = None,
         use_fp16: bool = False,
+        reuse_tensors: bool = True,
     ) -> Dict[str, object]:
+        if int(getattr(self, "_evaluation_depth", 0)) > 0:
+            raise RuntimeError("Checkpoint saving is forbidden during evaluation.")
         ckpt_path = Path(ckpt_path)
         ckpt_path.parent.mkdir(parents=True, exist_ok=True)
-        payload, val_info = self.export_checkpoint_payload(extra_metadata, use_fp16)
-        tmp_ckpt = ckpt_path.with_suffix(".pt.tmp")
-        torch.save(payload, str(tmp_ckpt))
-        os.replace(tmp_ckpt, ckpt_path)
+        payload, val_info = self.export_checkpoint_payload(extra_metadata, use_fp16,
+                                                           reuse_tensors=reuse_tensors)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{ckpt_path.name}.", suffix=".tmp", dir=str(ckpt_path.parent))
+        os.close(fd)
+        tmp_ckpt = Path(tmp_name)
+        try:
+            torch.save(payload, str(tmp_ckpt))
+            os.replace(tmp_ckpt, ckpt_path)
+        finally:
+            if tmp_ckpt.exists():
+                tmp_ckpt.unlink()
         self.loaded_checkpoint_path = str(ckpt_path)
         return val_info
 
@@ -3398,9 +6198,429 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         `restore_migrations`: миграция должна быть видна, а не «тихой».
         """
         report: Dict[str, object] = {}
+        metabolic_gate_migrations = self.moe_cortex.migrate_metabolic_down_phase_config()
+        if metabolic_gate_migrations:
+            report["metabolic_down_phase_gate"] = {
+                "enabled_columns": metabolic_gate_migrations,
+                "reason": "legacy reset overwrote the stable MoE gate configuration",
+                "weights_changed": False,
+            }
+        # Older runtime snapshots predate the availability bit and may carry a
+        # numeric apical-error proxy. Treat it as unknown rather than allowing a
+        # proxy to enter current-generation reflection as measured evidence.
+        apical_availability_migrations = []
+        somatic_availability_migrations = []
+        for col_idx, col in enumerate(getattr(getattr(self, "moe_cortex", None), "columns", ())):
+            dendrite = getattr(col, "dendrite", None)
+            if dendrite is not None and not hasattr(dendrite, "last_apical_fep_error_available"):
+                dendrite.last_apical_fep_error = 0.0
+                dendrite.last_apical_fep_error_available = False
+                apical_availability_migrations.append(col_idx)
+            if dendrite is not None and not hasattr(dendrite, "last_somatic_fep_error_available"):
+                dendrite.last_somatic_fep_error = 0.0
+                dendrite.last_somatic_fep_error_available = False
+                somatic_availability_migrations.append(col_idx)
+        if apical_availability_migrations:
+            report["dendrite_apical_error_availability"] = {
+                "initialized_columns": apical_availability_migrations,
+                "available": False,
+                "reason": "legacy snapshots do not distinguish measured apical error from proxy telemetry",
+            }
+        if somatic_availability_migrations:
+            report["dendrite_somatic_error_availability"] = {
+                "initialized_columns": somatic_availability_migrations,
+                "available": False,
+                "reason": "legacy snapshots do not distinguish a current somatic error from a stale training diagnostic",
+            }
+        life = getattr(self, "life", None)
+        integrated_state_migrations = {}
+        if life is not None:
+            zone_count = int(getattr(life, "n_zones", len(self.moe_cortex.columns)))
+            if zone_count != len(self.moe_cortex.columns):
+                raise ValueError("restored IntegratedOrganism zone count does not match cortex")
+            trn = getattr(life, "trn", None)
+            if trn is not None and int(getattr(trn, "l6_dc_semantics_version", 1)) < 2:
+                previous_l6_dc_norm = float(trn.l6_dc.norm())
+                trn.l6_dc = torch.zeros_like(trn.act)
+                trn.l6_dc_semantics_version = 2
+                integrated_state_migrations["trn_l6_dc_source_semantics"] = {
+                    "from_version": 1,
+                    "to_version": 2,
+                    "previous_norm": previous_l6_dc_norm,
+                    "reset_to": "zero_l6_baseline",
+                    "reason": "legacy l6_dc mixed sensory and L6 sources; v2 tracks L6 only",
+                    "weights_changed": False,
+                }
+            calcium_by_zone = getattr(life, "previous_ca_by_zone", None)
+            if (not isinstance(calcium_by_zone, torch.Tensor)
+                    or tuple(calcium_by_zone.shape) != (zone_count,)):
+                legacy_ca = float(getattr(life, "previous_ca", 0.0))
+                if not math.isfinite(legacy_ca) or legacy_ca < 0.0:
+                    raise ValueError("legacy integrated previous_ca must be finite and nonnegative")
+                life.previous_ca_by_zone = torch.full(
+                    (zone_count,), legacy_ca, dtype=torch.float64)
+                integrated_state_migrations["previous_ca_by_zone"] = {
+                    "source": "legacy_global_previous_ca",
+                    "initialized_zones": zone_count,
+                    "weights_changed": False,
+                }
+            else:
+                life.previous_ca_by_zone = calcium_by_zone.detach().to(
+                    device="cpu", dtype=torch.float64).clone()
+                if (not bool(torch.isfinite(life.previous_ca_by_zone).all())
+                        or bool((life.previous_ca_by_zone < 0.0).any())):
+                    raise ValueError("restored previous_ca_by_zone must be finite and nonnegative")
+            source_tick = getattr(life, "previous_load_tick", None)
+            if (not isinstance(source_tick, int) or isinstance(source_tick, bool)
+                    or source_tick < 0):
+                life.previous_load_tick = int(self.chemistry.tick)
+                integrated_state_migrations["previous_load_tick"] = {
+                    "source": "restored_chemistry_tick",
+                    "tick": life.previous_load_tick,
+                    "reason": "legacy snapshots do not retain pending-load provenance",
+                }
+        if integrated_state_migrations:
+            report["integrated_metabolic_observation"] = integrated_state_migrations
+        life_cfg = getattr(life, "cfg", None)
+        old_action_budget = getattr(life_cfg, "decision_budget_ms", None)
+        if isinstance(old_action_budget, int) and old_action_budget < 64:
+            life_cfg.decision_budget_ms = 64
+            report["action_decision_budget"] = {
+                "from_ms": old_action_budget,
+                "to_ms": 64,
+                "reason": "A 16 ms default exhausted before DDM commitment on the measured live path; 64 ms commits within 33 ms.",
+                "weights_changed": False,
+            }
         chem_report = self.chemistry.normalize_restored_state()
         if chem_report:
             report["chemistry_state"] = chem_report
+        hippo = getattr(life, "hippo", None)
+        episodic = getattr(hippo, "episodic", None)
+        repair_links = getattr(episodic, "repair_language_episode_dht_links", None)
+        if callable(repair_links):
+            link_report = repair_links()
+            if (int(link_report.get("linked_to_existing_dht", 0))
+                    or int(link_report.get("new_dht_entries", 0))
+                    or int(link_report.get("unlinked_remaining", 0))
+                    or int(link_report.get("legacy_context_unavailable", 0))):
+                report["language_episode_dht_links"] = link_report
+        if "chemistry_actuation_enabled" not in vars(self):
+            self.chemistry_actuation_enabled = True
+            report["chemistry_actuation_policy"] = {
+                "enabled": True,
+                "source": "legacy_checkpoint_runtime_default",
+                "weights_changed": False,
+            }
+        if not hasattr(self, "last_token_evidence_trace"):
+            self.last_token_evidence_trace = []
+        if not isinstance(getattr(self, "last_chemistry_actuation", None), dict):
+            self.last_chemistry_actuation = {"enabled": bool(
+                getattr(self, "neuromodulation_enabled", False)), "status": "restored_default"}
+            report["chemistry_actuation_telemetry"] = {
+                "initialized": True, "source": "runtime_default", "weights_changed": False,
+            }
+        # P0 R1 settings and the central firing-rate target must survive old
+        # instance snapshots. Materialize missing fields and migrate only known
+        # legacy defaults; custom in-band targets remain intact.
+        neuron_defaults = USNeuronCfg()
+        neuron_fields = (
+            "target_spike_rate", "theta_homeostasis_gain", "theta_homeostasis_limit",
+            "theta_homeostasis_tau_ms", "background_poisson_hz",
+            "background_event_conductance",
+        )
+        migrated_neuron_configs = []
+        target_rate_migrations = []
+        for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
+            pyr = getattr(column, "pyr", None)
+            neuron_cfg = getattr(pyr, "cfg", None)
+            if neuron_cfg is None or not hasattr(neuron_cfg, "__dict__"):
+                continue
+            instance_fields = vars(neuron_cfg)
+            restored_fields = {}
+            for field_name in neuron_fields:
+                if field_name not in instance_fields:
+                    value = getattr(neuron_defaults, field_name)
+                    setattr(neuron_cfg, field_name, value)
+                    restored_fields[field_name] = value
+            old_rate = getattr(neuron_cfg, "target_spike_rate", None)
+            try:
+                old_rate_value = float(old_rate)
+            except (TypeError, ValueError):
+                old_rate_value = float("nan")
+            if math.isfinite(old_rate_value):
+                new_rate = (neuron_defaults.target_spike_rate
+                            if math.isclose(old_rate_value, 0.06, abs_tol=1e-9)
+                            or math.isclose(old_rate_value, 0.08, abs_tol=1e-9)
+                            else min(0.05, max(0.01, old_rate_value)))
+                if not math.isclose(old_rate_value, new_rate, abs_tol=1e-9):
+                    neuron_cfg.target_spike_rate = float(new_rate)
+                    target_rate_migrations.append({
+                        "owner": "USNeuronCfg", "column": column_index,
+                        "from": old_rate_value, "to": float(new_rate),
+                        "reason": "P0 firing target must be in [0.01, 0.05]",
+                    })
+            if restored_fields:
+                migrated_neuron_configs.append({
+                    "column": column_index,
+                    "fields": restored_fields,
+                })
+        if migrated_neuron_configs:
+            report["cortical_neuron_config"] = {
+                "columns": migrated_neuron_configs,
+                "source": "current_USNeuronCfg_defaults",
+                "reason": "legacy checkpoint instance lacks P0 R1 neuron settings",
+                "weights_changed": False,
+            }
+        homeostatic_controller = getattr(life, "homeostatic", None)
+        homeostasis_cfg = getattr(homeostatic_controller, "cfg", None)
+        if homeostasis_cfg is not None and hasattr(homeostasis_cfg, "__dict__"):
+            cfg_fields = vars(homeostasis_cfg)
+            if "target_spike_rate" not in cfg_fields:
+                legacy_ip_target = cfg_fields.get("ip_target")
+                try:
+                    legacy_ip_target = float(legacy_ip_target)
+                except (TypeError, ValueError):
+                    legacy_ip_target = float("nan")
+                if math.isfinite(legacy_ip_target) and 0.01 <= legacy_ip_target <= 0.05:
+                    target = legacy_ip_target
+                else:
+                    target = float(neuron_defaults.target_spike_rate)
+                setattr(homeostasis_cfg, "target_spike_rate", target)
+                target_rate_migrations.append({
+                    "owner": "HomeostasisCfg", "from": cfg_fields.get("ip_target"),
+                    "to": target,
+                    "reason": "single shared target replaces the legacy controller IP target",
+                })
+            else:
+                old_rate = float(getattr(homeostasis_cfg, "target_spike_rate"))
+                new_rate = (neuron_defaults.target_spike_rate
+                            if math.isclose(old_rate, 0.06, abs_tol=1e-9)
+                            or math.isclose(old_rate, 0.08, abs_tol=1e-9)
+                            else min(0.05, max(0.01, old_rate)))
+                if not math.isclose(old_rate, new_rate, abs_tol=1e-9):
+                    homeostasis_cfg.target_spike_rate = float(new_rate)
+                    target_rate_migrations.append({
+                        "owner": "HomeostasisCfg", "from": old_rate, "to": float(new_rate),
+                        "reason": "P0 firing target must be in [0.01, 0.05]",
+                    })
+        if target_rate_migrations:
+            report["firing_target"] = {
+                "updates": target_rate_migrations,
+                "target_rate": float(neuron_defaults.target_spike_rate),
+                "weights_changed": False,
+            }
+
+        # Materialize fields added to the homeostasis timing/config contract
+        # after older runtime snapshots were written. Class-level dataclass
+        # defaults can make getattr() appear to work; vars() is the reliable
+        # test for whether the restored instance actually carried the field.
+        homeostasis_cfg_migrations = {}
+        if homeostasis_cfg is not None and hasattr(homeostasis_cfg, "__dict__"):
+            current_fields = vars(homeostasis_cfg)
+            defaults = HomeostasisCfg()
+            for field_name in (
+                "regulation_reference_dt_ms", "sigma_control_smoothing",
+                "u_syn_depression_factor", "u_syn_potentiation_rate",
+                "pv_in_depression_factor", "pv_in_potentiation_factor",
+                "pv_in_min", "pv_in_max", "sigma_scaling_depression_factor",
+                "sigma_scaling_potentiation_factor", "met_gain_depression_factor",
+                "met_gain_potentiation_factor", "met_gain_min", "met_gain_max",
+                "healthy_rate_band", "target_match_abs_tol",
+            ):
+                if field_name not in current_fields:
+                    value = getattr(defaults, field_name)
+                    setattr(homeostasis_cfg, field_name, value)
+                    homeostasis_cfg_migrations[field_name] = value
+
+        integration_cfg_migrations = {}
+        if life_cfg is not None and hasattr(life_cfg, "__dict__"):
+            current_fields = vars(life_cfg)
+            if "homeostasis_interval_ms" not in current_fields:
+                from ziwago.organism.integrated import IntegrationConfig
+                interval_ms = int(IntegrationConfig().homeostasis_interval_ms)
+                setattr(life_cfg, "homeostasis_interval_ms", interval_ms)
+                integration_cfg_migrations["homeostasis_interval_ms"] = interval_ms
+        if homeostasis_cfg_migrations or integration_cfg_migrations:
+            report["homeostasis_timing_config"] = {
+                "controller_fields": homeostasis_cfg_migrations,
+                "integration_fields": integration_cfg_migrations,
+                "weights_changed": False,
+                "reason": "materialized current timing defaults for legacy runtime snapshots",
+            }
+
+        # The old 0.9999 decay removed about half of w_slow before the first
+        # 6,400-token homeostatic scaling interval. Align the known legacy
+        # default with the bounded slow-scaling cadence; preserve custom values.
+        synapse_defaults = USSynapseCfg()
+        synaptic_decay_migrations = []
+        seen_synapse_cfgs = set()
+        for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
+            for synapse_name in ("w_ff", "w_fb", "w_rec"):
+                synapse = getattr(column, synapse_name, None)
+                synapse_cfg = getattr(synapse, "cfg", None)
+                if synapse_cfg is None or id(synapse_cfg) in seen_synapse_cfgs:
+                    continue
+                seen_synapse_cfgs.add(id(synapse_cfg))
+                cfg_fields = vars(synapse_cfg) if hasattr(synapse_cfg, "__dict__") else {}
+                if "decay" not in cfg_fields:
+                    synapse_cfg.decay = float(synapse_defaults.decay)
+                    synaptic_decay_migrations.append({
+                        "column": column_index, "synapse": synapse_name,
+                        "from": None, "to": float(synapse_defaults.decay),
+                        "reason": "materialized current default for legacy synapse config",
+                    })
+                    continue
+                try:
+                    old_decay = float(synapse_cfg.decay)
+                except (TypeError, ValueError):
+                    old_decay = float("nan")
+                if math.isclose(old_decay, 0.9999, abs_tol=1e-10):
+                    synapse_cfg.decay = float(synapse_defaults.decay)
+                    synaptic_decay_migrations.append({
+                        "column": column_index, "synapse": synapse_name,
+                        "from": old_decay, "to": float(synapse_defaults.decay),
+                        "reason": "legacy decay half-life was shorter than the first homeostatic scaling interval",
+                    })
+        if synaptic_decay_migrations:
+            report["synaptic_decay_policy"] = {
+                "updates": synaptic_decay_migrations,
+                "homeostasis_interval_controller_ticks": int(getattr(
+                    getattr(getattr(getattr(self, "life", None), "homeostatic", None),
+                            "cfg", None), "wnorm_every", 200)),
+                "weights_changed": False,
+            }
+
+        # Legacy synapse matrices used mixed signs despite a configured E/I
+        # polarity. Project in row chunks (no full-size copy), report actual
+        # changed entries, and retarget row norms only after a real projection.
+        synapse_migrations = []
+        for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
+            for synapse_name in ("w_ff", "w_fb", "w_rec"):
+                synapse = getattr(column, synapse_name, None)
+                if synapse is None or not all(hasattr(synapse, name) for name in
+                                              ("_slow_weight_bounds", "_fast_weight_bounds")):
+                    continue
+                mask = getattr(synapse, "mask", None)
+                matrix_reports = {}
+                weights_changed = False
+                state_changed = False
+
+                def project_matrix(field_name: str, bounds: Tuple[float, float]) -> int:
+                    nonlocal weights_changed, state_changed
+                    value = getattr(synapse, field_name, None)
+                    if not isinstance(value, torch.Tensor) or value.dim() != 2:
+                        return 0
+                    low, high = float(bounds[0]), float(bounds[1])
+                    changed = 0
+                    row_chunk = 256
+                    for row_start in range(0, int(value.shape[0]), row_chunk):
+                        row_end = min(int(value.shape[0]), row_start + row_chunk)
+                        block = value[row_start:row_end]
+                        invalid = (~torch.isfinite(block)) | (block < low) | (block > high)
+                        mask_block = None
+                        if isinstance(mask, torch.Tensor) and tuple(mask.shape) == tuple(value.shape):
+                            mask_block = mask[row_start:row_end].to(device=block.device, dtype=torch.bool)
+                            invalid = invalid | ((~mask_block) & (block != 0.0))
+                        count = int(invalid.sum().item())
+                        if count:
+                            changed += count
+                            block.copy_(torch.nan_to_num(block, nan=0.0, posinf=high, neginf=low))
+                            block.clamp_(low, high)
+                            if mask_block is not None:
+                                block.mul_(mask_block)
+                    if changed:
+                        matrix_reports[field_name] = {"changed_entries": changed,
+                                                      "bounds": [low, high]}
+                        state_changed = True
+                        if field_name in ("w_slow", "w_fast"):
+                            weights_changed = True
+                    return changed
+
+                changed_slow = project_matrix("w_slow", synapse._slow_weight_bounds())
+                project_matrix("w_fast", synapse._fast_weight_bounds())
+                project_matrix("si_w_anchor", synapse._slow_weight_bounds())
+                project_matrix("w_epoch0_snapshot", synapse._slow_weight_bounds())
+                target_row_norm = getattr(synapse, "target_row_norm", None)
+                target_invalid = (not isinstance(target_row_norm, torch.Tensor)
+                                  or tuple(target_row_norm.shape) !=
+                                  (int(synapse.n_post), 1))
+                if changed_slow or target_invalid:
+                    synapse.target_row_norm = synapse.w_slow.norm(
+                        dim=1, keepdim=True).clamp(min=0.25)
+                    state_changed = True
+                    matrix_reports["target_row_norm"] = {
+                        "recomputed": True,
+                        "reason": "legacy polarity projection" if changed_slow else "missing_or_invalid",
+                    }
+                if matrix_reports:
+                    synapse_migrations.append({
+                        "column": column_index, "synapse": synapse_name,
+                        "matrices": matrix_reports,
+                        "weights_changed": weights_changed,
+                        "state_changed": state_changed,
+                    })
+        if synapse_migrations:
+            report["synaptic_polarity"] = {
+                "synapses": synapse_migrations,
+                "weights_changed": any(row["weights_changed"] for row in synapse_migrations),
+                "source": "configured_sign_bounds_and_structural_mask",
+            }
+
+        pathology_migrations = []
+        for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
+            ensure = getattr(column, "_ensure_pathology_state", None)
+            if not callable(ensure):
+                continue
+            state_before = getattr(column, "pathology_state", None)
+            cfg_before = getattr(column, "pathology_cfg", None)
+            report_before = getattr(column, "last_pathology_report", None)
+            restore_status_before = getattr(column, "pathology_state_restore_status", None)
+            state_missing = not isinstance(state_before, dict) or state_before.get("schema_version") != 2
+            state_schema_v1 = isinstance(state_before, dict) and state_before.get("schema_version") == 1
+            cfg_missing = cfg_before is None
+            telemetry_missing = not isinstance(report_before, dict)
+            restore_status_missing = not isinstance(restore_status_before, str)
+            if state_missing or cfg_missing or telemetry_missing or restore_status_missing:
+                ensure()
+                pathology_migrations.append({
+                    "column": column_index,
+                    "state_initialized": state_missing and not state_schema_v1,
+                    "state_schema_v1_migrated": state_schema_v1,
+                    "config_initialized": cfg_missing,
+                    "telemetry_initialized": telemetry_missing,
+                    "restore_status_initialized": restore_status_missing,
+                    "restore_status": getattr(column, "pathology_state_restore_status", "unknown"),
+                })
+        if pathology_migrations:
+            report["pathology_detector_state"] = {
+                "columns": pathology_migrations,
+                "source": "current_PathologyCfg_and_column_state_schema_v1",
+                "weights_changed": False,
+            }
+        raw_gains = self._raw_neuromod_gains()
+        reference = getattr(self, "_neuromod_reference", None)
+        if not isinstance(reference, dict):
+            reference = {}
+        missing_reference = sorted(set(raw_gains) - set(reference))
+        if missing_reference:
+            for key in missing_reference:
+                reference[key] = raw_gains[key]
+            report["neuromod_reference"] = {
+                "initialized_channels": missing_reference,
+                "source": "restored_current_chemistry_state",
+                "weights_changed": False,
+            }
+        self._neuromod_reference = reference
+        loop = getattr(self, "spiking_language_loop", None)
+        if loop is not None and hasattr(loop, "_ensure_activity_telemetry"):
+            if loop._ensure_activity_telemetry():
+                report["spiking_feature_telemetry"] = {
+                    "initialized": True,
+                    "source": "runtime_default_for_legacy_checkpoint",
+                    "weights_changed": False,
+                    "fields": ["last_raw_spike_norm",
+                               "last_feature_norm", "activity_counters"],
+                }
         # ЧАСЫ: владелец такта — биологический драйвер (химия). В снимке v19
         # драйвера не было, поэтому часы коры и химии в нём не синхронизированы:
         # после восстановления контракт «+1 за такт» падал
@@ -3413,11 +6633,40 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                     "cortex_tick_after": chem_tick,
                                     "owner": "chemistry.tick"}
         completed = 0
+        astrocyte_state_migrations = []
+        reconciled_astrocytic_stp_gains = []
         migrated_theta_baselines = []
-        for column in getattr(self.moe_cortex, "columns", []):
-            if hasattr(column, "_ensure_astrocyte") and not hasattr(column, "astrocyte"):
-                column._ensure_astrocyte()
+        for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
+            ensure_astrocyte = getattr(column, "_ensure_astrocyte", None)
+            if not callable(ensure_astrocyte):
+                continue
+            if not hasattr(column, "astrocyte"):
                 completed += 1
+            astrocyte = ensure_astrocyte()
+            migrate_astrocyte = getattr(astrocyte, "migrate_restored_state", None)
+            changes = migrate_astrocyte() if callable(migrate_astrocyte) else {}
+            if changes:
+                astrocyte_state_migrations.append({"column": column_index, "fields": changes})
+            gate = astrocyte.current_gate()
+            expected_stp_gain = (float(gate.detach().float().mean().item())
+                                 if isinstance(gate, torch.Tensor) else float(gate))
+            if not math.isfinite(expected_stp_gain):
+                raise ValueError(
+                    f"column {column_index} restored an invalid astrocytic STP gain")
+            synapses = [getattr(column, name, None) for name in ("w_ff", "w_fb", "w_rec")]
+            for synapse_name, synapse in zip(("w_ff", "w_fb", "w_rec"), synapses):
+                if synapse is None or not callable(getattr(synapse, "set_stp_gain", None)):
+                    continue
+                previous_gain = float(getattr(synapse, "stp_gain", 1.0))
+                if not math.isfinite(previous_gain) or not math.isclose(
+                        previous_gain, expected_stp_gain, rel_tol=0.0, abs_tol=1e-6):
+                    synapse.set_stp_gain(expected_stp_gain)
+                    reconciled_astrocytic_stp_gains.append({
+                        "column": column_index,
+                        "synapse": synapse_name,
+                        "previous": previous_gain,
+                        "restored_calcium_gain": expected_stp_gain,
+                    })
         reconciled_theta_thresholds = []
         for column_index, column in enumerate(getattr(self.moe_cortex, "columns", [])):
             dendrite = getattr(column, "dendrite", None)
@@ -3441,6 +6690,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     })
         if completed:
             report["columns_completed"] = completed
+        if astrocyte_state_migrations:
+            report["astrocyte_state"] = {
+                "columns": astrocyte_state_migrations,
+                "weights_changed": False,
+                "reason": "materialized calcium integration parameters missing from legacy snapshots",
+            }
+        if reconciled_astrocytic_stp_gains:
+            report["astrocytic_stp_gain_reconciled"] = {
+                "synapses": reconciled_astrocytic_stp_gains,
+                "weights_changed": False,
+                "transient_state_changed": True,
+                "source": "restored_astrocyte_calcium_and_current_gate_formula",
+            }
         if migrated_theta_baselines:
             report["dendrite_theta_ca_baseline"] = {
                 "columns": migrated_theta_baselines,
@@ -3449,10 +6711,62 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             }
         if reconciled_theta_thresholds:
             report["dendrite_theta_ca_reconciled"] = reconciled_theta_thresholds
+        life = getattr(self, "life", None)
+        if life is not None:
+            if not hasattr(life, "pfc_feedback"):
+                life.pfc_feedback = torch.zeros(int(life.ho.n_in))
+                report["pfc_feedback_state"] = {
+                    "initialized": True,
+                    "shape": [int(life.ho.n_in)],
+                    "source": "no_legacy_zone_addressed_pfc_trace",
+                    "reason": "legacy pooled deep feedback cannot be migrated as a PFC-specific event",
+                    "weights_changed": False,
+                }
+                intero = getattr(life, "intero", None)
+                old_projection = getattr(intero, "w_pfc_to_insula", None)
+                if isinstance(old_projection, torch.Tensor):
+                    intero.w_pfc_to_insula = None
+                    report["intero_pfc_projection"] = {
+                        "reset": True,
+                        "previous_shape": list(old_projection.shape),
+                        "reason": "legacy projection was trained on pooled all-expert feedback; the source is now PFC-addressed",
+                        "weights_changed": True,
+                    }
+            spatial_report = life.validate_spatial_contract(self)
+            report["spatial_contract"] = spatial_report
         self.restore_migrations = report
         return report
 
     def load_self_contained_checkpoint(
+        self,
+        ckpt_path: Path,
+        strict_schema: bool = True,
+        preloaded_payload: Optional[Dict[str, object]] = None,
+    ) -> Dict[str, object]:
+        """Validate and restore a checkpoint as one rollback-safe operation."""
+        if int(getattr(self, "_evaluation_depth", 0)) > 0:
+            raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
+        ckpt_path = Path(ckpt_path)
+        if preloaded_payload is None:
+            if not ckpt_path.exists():
+                raise CheckpointCompatibilityError(f"Checkpoint file not found: {ckpt_path}")
+            # Keep the Windows-compatible eager loader. The old mmap path is
+            # intentionally disabled because in-place restore writes fault on
+            # read-only mappings on this platform.
+            raw_payload = torch.load(str(ckpt_path), map_location="cpu", weights_only=True)
+        else:
+            raw_payload = preloaded_payload
+        payload = _clone_checkpoint_containers(raw_payload)
+        validate_self_contained_checkpoint(
+            payload,
+            expected_tokenizer_sha256=self.tokenizer_sha256,
+            strict_schema=strict_schema,
+        )
+        with _checkpoint_restore_transaction(self):
+            return self._load_self_contained_checkpoint_impl(
+                ckpt_path, strict_schema=strict_schema, preloaded_payload=payload)
+
+    def _load_self_contained_checkpoint_impl(
         self,
         ckpt_path: Path,
         strict_schema: bool = True,
@@ -3465,9 +6779,6 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if preloaded_payload is None:
             if not ckpt_path.exists():
                 raise CheckpointCompatibilityError(f"Checkpoint file not found: {ckpt_path}")
-            # mmap=True: чекпоинт остаётся на диске и подтягивается страницами.
-            # Без этого пик загрузки ~9 ГБ (полная копия + восстановленное
-            # состояние) на машине в 15.9 ГБ вызывает OOM всей системы.
             payload = torch.load(str(ckpt_path), map_location="cpu", weights_only=True)
         else:
             payload = preloaded_payload
@@ -3476,7 +6787,6 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             expected_tokenizer_sha256=self.tokenizer_sha256,
             strict_schema=strict_schema,
         )
-        self.loaded_checkpoint_path = str(ckpt_path)
         if isinstance(payload.get("core_runtime_state"), dict):
             # Плоские дубликаты тензоров верхнего уровня (w_dend_out и прочие)
             # в v19-пути не используются — состояние берётся из
@@ -3484,7 +6794,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # checkpoint overlay, сохраняются.
             release_redundant_runtime_payload_fields(payload)
             shield_report = self.drop_legacy_shield_trace(payload)
-            self.load_runtime_state(payload["core_runtime_state"])
+            self.load_runtime_state(payload["core_runtime_state"], _transactional=False)
             # Миграции после восстановления (новые поля, границы осей химии):
             # единая точка + видимый отчёт.
             self.apply_restore_migrations()
@@ -3596,6 +6906,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self.total_tokens_trained = int(payload.get("total_tokens_trained", payload.get("total_consolidated_tokens", 0)))
         # Legacy checkpoints contain no provenance: do not invent a ledger from weights.
         self.language_memory_records = load_runtime_tree([], payload.get("language_memory_records", []))
+        self._rebuild_language_memory_record_index()
         loop_state = payload.get("spiking_language_state")
         if isinstance(loop_state, dict):
             self.spiking_language_loop.load_state_dict(loop_state)
@@ -3603,7 +6914,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if isinstance(runtime, dict):
             # Копия обязательна: mmap-отображение на Windows доступно только
             # для чтения, а модель пишет в веса на месте.
-            self.load_runtime_state(runtime)
+            self.load_runtime_state(runtime, _transactional=False)
             # Те же миграции, что и в v19-пути (новые поля, границы химии).
             self.apply_restore_migrations()
         self.loaded_checkpoint_path = str(ckpt_path)

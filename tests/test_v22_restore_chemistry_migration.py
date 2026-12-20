@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import math
 import sys
 import unittest
 
@@ -65,7 +66,7 @@ class ActionEvidenceTests(unittest.TestCase):
                 evidence = ZiwagoBiologicalSNNAssistant._action_evidence(resonance, True)
                 self.assertEqual(len(evidence), 7)
                 self.assertTrue(all(v >= 0.0 for v in evidence), evidence)
-                self.assertTrue(all(v == v for v in evidence), "NaN в evidence недопустим")
+                self.assertTrue(all(not math.isnan(v) for v in evidence), "NaN в evidence недопустим")
 
     def test_resonance_gate_saturates(self):
         from ziwago_assistant import ZiwagoBiologicalSNNAssistant
@@ -97,6 +98,22 @@ class ColumnRestoreCompletionTests(unittest.TestCase):
         self.assertTrue(hasattr(Organism, "apply_restore_migrations"),
                         "миграции после восстановления должны быть одной точкой")
 
+    def test_legacy_cortical_clock_is_reconciled_to_chemistry_owner_and_reported(self):
+        from test_v19_spiking_language import tiny_core
+
+        core = tiny_core()
+        core.chemistry.tick = 17
+        core.moe_cortex.global_clock_tick = 11
+
+        report = core.apply_restore_migrations()
+
+        self.assertEqual(core.moe_cortex.global_clock_tick, 17)
+        self.assertEqual(report["clock_sync"], {
+            "cortex_tick_before": 11,
+            "cortex_tick_after": 17,
+            "owner": "chemistry.tick",
+        })
+
     def test_legacy_dendrite_threshold_baseline_migration_is_reported(self):
         from test_v19_spiking_language import tiny_core
 
@@ -123,6 +140,28 @@ class ColumnRestoreCompletionTests(unittest.TestCase):
 
         self.assertAlmostEqual(column.dendrite.theta_ca, -27.0, places=6)
         self.assertEqual(report["dendrite_theta_ca_reconciled"][0]["previous"], -33.0)
+
+    def test_inconsistent_legacy_astrocytic_stp_gain_is_reconciled_and_reported(self):
+        import torch
+        from test_v19_spiking_language import tiny_core
+
+        core = tiny_core()
+        column = core.moe_cortex.columns[0]
+        column.astrocyte.ca.zero_()
+        synapses = (column.w_ff, column.w_fb, column.w_rec)
+        before_weights = [syn.w_slow.clone() for syn in synapses]
+        for syn in synapses:
+            syn.set_stp_gain(1.5)
+
+        report = core.apply_restore_migrations()
+
+        assert [syn.stp_gain for syn in synapses] == [1.0, 1.0, 1.0]
+        for before, syn in zip(before_weights, synapses):
+            torch.testing.assert_close(syn.w_slow, before)
+        reconciliation = report["astrocytic_stp_gain_reconciled"]
+        assert len(reconciliation["synapses"]) == 3
+        assert reconciliation["weights_changed"] is False
+        assert reconciliation["transient_state_changed"] is True
 
 
 if __name__ == "__main__":

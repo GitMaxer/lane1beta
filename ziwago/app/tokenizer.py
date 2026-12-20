@@ -1,10 +1,14 @@
 """GPT-2 BPE токенизатор — фундаментальный слой ziwago/app (B.2).
 
+Требует сторонний пакет `regex` для Unicode property-классов в GPT-2 шаблоне.
+
 Примитивы BPE (_GPT2_PAT / _bpe_encode_piece / _init_bpe_worker / _WORKER_* /
 byte encoder-decoder) перенесены verbatim из train_ziwago_v9_gpt2vocab.py.
 Единый владелец process-local worker-глобалов: _init_bpe_worker переприсваивает
 их, потребители читают через модуль (import ziwago.app.tokenizer as _gpt2_mod).
 train_ziwago_v9_gpt2vocab ре-экспортирует их (PEP 562 __getattr__) для совместимости.
+Состояние process-local: инициализировать в worker до кодирования; конкурентная
+переинициализация одновременно с encode не поддерживается.
 """
 from __future__ import annotations
 
@@ -37,20 +41,43 @@ _GPT2_BYTE_DECODER = {char: value for value, char in _GPT2_BYTE_ENCODER.items()}
 
 
 def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
-    """Инициализация воркера в пуле из 32 процессов: загружает `vocab.json` и `merges.txt`."""
+    """Загрузить GPT-2 assets в process-local worker.
+
+    Merge ranks начинаются с нуля после служебных строк заголовка, как в
+    стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+    Вызывать до запуска кодирования в worker; concurrent reinitialization
+    процесса не поддерживается.
+    """
     global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
     with open(vocab_path, "r", encoding="utf-8") as f:
         _WORKER_VOCAB = json.load(f)
     _WORKER_MERGES = {}
     with open(merges_path, "r", encoding="utf-8") as f:
-        for rank, ln in enumerate(f):
+        for ln in f:
             s = ln.strip()
-            if not s or s.startswith("#"):
+            if not s or s.startswith("#version:"):
                 continue
             parts = s.split(" ")
             if len(parts) == 2:
-                _WORKER_MERGES[(parts[0], parts[1])] = rank
+                _WORKER_MERGES[(parts[0], parts[1])] = len(_WORKER_MERGES)
     _WORKER_CACHE = {}
+
+
+def _worker_bpe_state() -> Tuple[Dict[str, int], Dict[Tuple[str, str], int], Dict[str, List[int]]]:
+    """Return initialized process-local tokenizer state or fail explicitly."""
+    if _WORKER_VOCAB is None or _WORKER_MERGES is None:
+        raise RuntimeError("BPE worker is not initialized; call _init_bpe_worker first.")
+    return _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+
+
+def _lookup_vocab_id(vocab: Dict[str, int], token: str, piece: str) -> int:
+    try:
+        return int(vocab[token])
+    except KeyError as exc:
+        raise ValueError(
+            f"BPE vocabulary is missing token {token!r} while encoding {piece!r}; "
+            "the vocabulary and merge table may be incomplete or mismatched."
+        ) from exc
 
 
 def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str, str], int], cache: Dict[str, List[int]]) -> List[int]:
@@ -74,7 +101,7 @@ def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str,
     # Разбиваем на символы и сливаем по дереву merges.txt
     word = tuple(g_piece)
     if len(word) == 1:
-        res = [vocab[word[0]]]
+        res = [_lookup_vocab_id(vocab, word[0], piece)]
         cache[piece] = res
         return res
 
@@ -101,7 +128,7 @@ def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str,
                 i += 1
         word = tuple(new_word)
 
-    ids = [vocab[tok] for tok in word]
+    ids = [_lookup_vocab_id(vocab, tok, piece) for tok in word]
     if len(cache) < 65536:
         cache[piece] = ids
     return ids

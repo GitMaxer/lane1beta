@@ -63,6 +63,7 @@ class MetaOut:
     # corr(confidence, 1−err) — КАЛИБРОВКА уверенности, не meta-d'/d'
     calibration_corr: float
     gates: Dict[str, float]  # → поведение/BG/TRN
+    ensemble_variance: float = 0.0  # raw value behind the epistemic variance scale
 
 
 @dataclass
@@ -87,11 +88,18 @@ class MetaHead:
     # IntegratedOrganism потребляет только replay_priority (с задержкой в тик);
     # остальные выходы остаются отключёнными.
     GATES_CONNECTED = False
+    HISTORY_LIMIT = 128
+    EPISTEMIC_VARIANCE_GAIN = 15.0
+    _STATE_TENSORS = (
+        "w_in", "w_rec", "w_out", "b_out", "h_state", "trace_gw",
+        "trace_pre", "gw_centroid",
+    )
 
     def __init__(self, cfg: MetaHeadCfg, d_gw: int, seed: int = 0):
         self.cfg = cfg
         g = torch.Generator().manual_seed(seed)
-        # Фиксированная случайная дендритная экспансия из GW в популяцию BA10 (не обучается backprop'ом!)
+        # Фиксированный reservoir: эти входная и рекуррентная проекции задают
+        # нелинейные признаки, но не обновляются локальным правилом или backprop.
         self.w_in = torch.randn(cfg.d_hidden, d_gw, generator=g) / max(1.0, d_gw ** 0.5)
         self.w_rec = torch.randn(cfg.d_hidden, cfg.d_hidden, generator=g) * (0.25 / max(1.0, cfg.d_hidden ** 0.5))
         self.w_rec.fill_diagonal_(0.0)
@@ -106,6 +114,13 @@ class MetaHead:
         self.gw_centroid = torch.zeros(d_gw)
         self.err_hist: List[float] = []
         self.conf_hist: List[float] = []
+
+    def _move_state_to(self, device: torch.device) -> None:
+        """Move the local reservoir, learned readout, and traces as one state."""
+        for name in self._STATE_TENSORS:
+            value = getattr(self, name, None)
+            if isinstance(value, torch.Tensor) and value.device != device:
+                setattr(self, name, value.to(device=device))
 
     # ------------------------------------------------------------------
     # Потолок логита: p ∈ [1/(1+e^3), 1/(1+e^-3)] = [0.047, 0.953]. Уверенность
@@ -131,13 +146,31 @@ class MetaHead:
              sensory_frame: Optional[torch.Tensor] = None,
              learn: bool = True) -> MetaOut:
         c = self.cfg
-        gw = gw_broadcast.detach().float().flatten()
+        device = gw_broadcast.device
+        actual_error = float(actual_error)
+        reward = float(reward)
+        if not math.isfinite(actual_error) or not math.isfinite(reward):
+            raise ValueError("actual_error and reward must be finite.")
+        gw = gw_broadcast.detach().to(device=device, dtype=torch.float32).flatten()
+        if gw.numel() == 0 or not bool(torch.isfinite(gw).all()):
+            raise ValueError("gw_broadcast must be a nonempty finite tensor.")
+        content_vectors = []
+        for index, value in enumerate(gw_content):
+            vector = value.detach().to(device=device, dtype=torch.float32).flatten()
+            if vector.numel() == 0 or not bool(torch.isfinite(vector).all()):
+                raise ValueError(f"gw_content[{index}] must be nonempty and finite.")
+            vector = torch.nn.functional.pad(
+                vector, (0, max(0, self.trace_gw.numel() - vector.numel())))[:self.trace_gw.numel()]
+            content_vectors.append(vector)
         if gw.numel() != self.trace_gw.numel():
             gw = torch.nn.functional.pad(gw, (0, max(0, self.trace_gw.numel() - gw.numel())))[:self.trace_gw.numel()]
         if sensory_frame is not None:
-            sf = sensory_frame.detach().float().flatten()
+            sf = sensory_frame.detach().to(device=device, dtype=torch.float32).flatten()
+            if not bool(torch.isfinite(sf).all()):
+                raise ValueError("sensory_frame must be finite.")
             sf_pad = torch.nn.functional.pad(sf, (0, max(0, gw.numel() - sf.numel())))[:gw.numel()]
             gw = 0.6 * gw + 0.4 * sf_pad
+        self._move_state_to(device)
         self.trace_gw = self.trace_gw * 0.65 + gw * 0.35
 
         # Рекуррентный шаг популяции BA10 (без градиентов и без скрытого backprop)
@@ -153,24 +186,32 @@ class MetaHead:
         if learn:
             self.gw_centroid = 0.90 * self.gw_centroid + 0.10 * gw
 
-        # Эпистемическая неопределённость (BA10): чувствительность популяции к мембранному
-        # шуму + незнакомость паттерна относительно выученного следа (Genesis MetaHead)
+# Эпистемическая неопределённость (BA10): чувствительность популяции к мембранному
+# шуму + незнакомость паттерна относительно выученного следа (Genesis MetaHead).
+# The variance gain is a heuristic; `ensemble_variance` is exposed so it can be
+# calibrated against actual activation distributions instead of assumed.
         # Observation must not advance the cortical noise stream.
-        with torch.random.fork_rng(devices=[]):
+        rng_devices = ([drive.device.index if drive.device.index is not None
+                        else torch.cuda.current_device()]
+                       if drive.device.type == "cuda" else [])
+        with torch.random.fork_rng(devices=rng_devices):
             ens = [self._readout(torch.tanh(drive + torch.randn_like(drive) * 0.45))
                    for _ in range(c.n_ensemble)]
         ens_var = float(torch.stack(ens).var(0, unbiased=False).mean())
-        epistemic = float(min(1.0, ens_var * 15.0 + 0.35 * nov * min(1.0, actual_error)))
+        epistemic = float(min(
+            1.0, ens_var * self.EPISTEMIC_VARIANCE_GAIN
+            + 0.35 * nov * min(1.0, actual_error)))
         # Алеаторная: шум входа — дисперсия по слотам
-        if gw_content:
-            aleatoric = float(torch.stack([x.float().flatten()
-                                           for x in gw_content])
-                              .var(0, unbiased=False).mean())
+        if content_vectors:
+            aleatoric = float(torch.stack(content_vectors).var(0, unbiased=False).mean())
         else:
             aleatoric = 0.5
         surprise = abs(actual_error - l_hat)
         self.err_hist.append(actual_error)
         self.conf_hist.append(conf)
+        if len(self.err_hist) > self.HISTORY_LIMIT:
+            del self.err_hist[:-self.HISTORY_LIMIT]
+            del self.conf_hist[:-self.HISTORY_LIMIT]
 
         # Трёхфакторное правило (локальное, без backprop в w_in):
         #   Δw = lr · local_err(3-й фактор) ⊗ trace_pre(тег)
@@ -179,7 +220,7 @@ class MetaHead:
         # НЧ-фильтром цели (τ≈4 пробы) и уползает до клипа ±3 уже после
         # достижения цели — перерегулирование и лаг 3–4 пробы из 8.
         err_clipped = min(1.0, max(0.0, float(actual_error)))
-        target = torch.tensor([1.0 - err_clipped, err_clipped, nov])
+        target = out.new_tensor([1.0 - err_clipped, err_clipped, nov])
         local_err = target - out  # [3]
         if learn:
             self.trace_pre = 0.75 * self.trace_pre + self.h_state
@@ -208,7 +249,8 @@ class MetaHead:
                        surprise=surprise, novelty=nov,
                        novelty_unit=novelty_unit,
                        epistemic=epistemic, aleatoric=aleatoric,
-                       calibration_corr=calibration_corr, gates=gates)
+                       calibration_corr=calibration_corr, gates=gates,
+                       ensemble_variance=ens_var)
 
     # ------------------------------------------------------------------
     def apply_gates(self, out: MetaOut, trn_gain: torch.Tensor,
@@ -285,6 +327,8 @@ class MetaHead:
                 "novelty": float(recent.novelty),
                 "novelty_unit": float(recent.novelty_unit),
                 "epistemic": float(recent.epistemic),
+                "ensemble_variance": float(recent.ensemble_variance),
+                "epistemic_variance_gain": float(self.EPISTEMIC_VARIANCE_GAIN),
                 "aleatoric": float(recent.aleatoric),
                 "calibration_corr": float(recent.calibration_corr),
                 "latest_gates": {key: float(value) for key, value in recent.gates.items()},

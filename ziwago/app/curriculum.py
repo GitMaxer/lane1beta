@@ -1,8 +1,13 @@
-"""Базовые онтогенетические уроки по эпохам (слой L4: данные обучения).
+"""Пять базовых bootstrap-этапов онтогенеза (слой L4: данные обучения).
 
 Вынесено из train_ziwago_v16_10B_omniscient_engine.py (#31, 2026-11-12):
 чистый дата-литерал, единственный живой v16-символ плоского организма v20
 (ziwago/organism_core.py). Не тянет за собой движок v16.
+
+Это конечный syllabus для bootstrap-кристаллизации, а не schedule длиной в
+число эпох обучения. Production callers обходят `.values()` и не индексируют
+его по epoch >= 6. Четвёртое поле — не вероятность: это bootstrap/reward hint,
+поэтому значения 2.3/2.4 допустимы и выше 1.
 """
 from __future__ import annotations
 
@@ -63,3 +68,5 @@ FOUNDATIONAL_CURRICULUM_LESSONS_BY_EPOCH: Dict[int, List[Tuple[str, str, str, fl
         ),
     ],
 }
+
+FOUNDATIONAL_CURRICULUM_EPOCHS = tuple(FOUNDATIONAL_CURRICULUM_LESSONS_BY_EPOCH)

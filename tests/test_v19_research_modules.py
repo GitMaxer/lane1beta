@@ -125,6 +125,24 @@ def test_bcm_and_larkum_checkpoint_resume_exactly():
     assert gate.theta_bcm.any()
 
 
+def test_bcm_grammar_annotation_does_not_change_novelty_or_plasticity_state():
+    accepted_gate = DynamicNeuromodulatoryBCMGate(d_sdr=8, tau_bcm=17)
+    diagnostic_gate = DynamicNeuromodulatoryBCMGate(d_sdr=8, tau_bcm=17)
+    x = torch.tensor([1.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 1.0])
+
+    accepted = accepted_gate.evaluate_neuromodulatory_gate(x, grammar_ok=True)
+    diagnostic = diagnostic_gate.evaluate_neuromodulatory_gate(x, grammar_ok=False)
+
+    assert accepted["accepted"] == diagnostic["accepted"]
+    for key in ("gate_prob", "ach_novelty", "ne_surprise", "redundancy", "bcm_gain"):
+        assert accepted[key] == diagnostic[key]
+    assert accepted["grammar_coherent_diagnostic"] is True
+    assert diagnostic["grammar_coherent_diagnostic"] is False
+    torch.testing.assert_close(accepted_gate.theta_bcm, diagnostic_gate.theta_bcm)
+    torch.testing.assert_close(accepted_gate.running_centroid_sdr,
+                               diagnostic_gate.running_centroid_sdr)
+
+
 @pytest.mark.parametrize("module", ["bcm", "larkum", "shield"])
 def test_state_load_rejects_nonfinite_data_without_mutation(module):
     if module == "bcm":
@@ -799,7 +817,11 @@ def test_bank_pruning_migration_from_old_checkpoint_without_threshold():
     router = CorticalColumnarSubBankRouter(prune_threshold=1e-4)
     state = export_runtime_tree(router)
     del state["attributes"]["prune_threshold"]
-    restored = load_runtime_tree(CorticalColumnarSubBankRouter(), state)
+    # Точное восстановление старого чекпоинта (strict): поля, которого нет в
+    # снимке, вырезается — миграция ниже обязана его добавить. По умолчанию
+    # restore сохраняет общие/новые поля (луч-снимки, §8.2/§8.3).
+    restored = load_runtime_tree(CorticalColumnarSubBankRouter(), state,
+                                 _remove_missing_attributes=True)
     assert not hasattr(restored, "prune_threshold")
     if not hasattr(restored, "prune_threshold"):
         restored.prune_threshold = 1e-4
@@ -844,6 +866,19 @@ def test_novel_name_structural_heldout_transfer_and_graph_roundtrip():
     assert restored.resolve_cross_domain_isomorphism("Compare Veldora with Threxal")["mapping"] == result["mapping"]
     assert restored.resolve_cross_domain_isomorphism("Explain Veldora and Threxal") is None
     assert restored.resolve_cross_domain_isomorphism("Compare BCM and insulin homeostasis") is None
+
+
+def test_dreamer_graph_provenance_survives_checkpoint_roundtrip():
+    dreamer = CrossDomainIsomorphismDreamer()
+    provenance = {"family_id": "paper-A", "edge_ledger": [
+        {"edge_id": "edge-1", "source": "paper-A|section-2", "status": "verified"}]}
+    dreamer.register_graph("source", [edge("a", "b"), edge("b", "c")],
+                           {"a": "unit", "b": "unit", "c": "unit"},
+                           provenance=provenance)
+
+    restored = checkpoint(dreamer, CrossDomainIsomorphismDreamer())
+
+    assert restored.graphs["source"]["provenance"] == provenance
 
 
 @pytest.mark.parametrize("mutation", ["direction", "node_type", "polarity", "causal_kind", "edge_type", "relation"])

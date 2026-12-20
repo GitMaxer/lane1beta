@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Optional
 
 import torch
@@ -111,7 +112,7 @@ class MotorPool:
         self.w_hip_slow = self.w_hip.clone()
         # Инновация 4 & 5: Семантический прайминг от Концептуальных Клеток MTL (Concept Cells → M1)
         self.w_concept_m: Optional[torch.Tensor] = None
-        self. _last_concept: Optional[torch.Tensor] = None
+        self._last_concept: Optional[torch.Tensor] = None
         # P1: Реципрокная эфферентная проекция M1 → L5 апикальных дендритов коры
         # (обучается локально по правилу Kolen-Pollack без транспонирования весов!)
         self.w_l5_fb = (torch.randn(n_l5, vocab_size, generator=g) * 0.20
@@ -120,6 +121,8 @@ class MotorPool:
         # Структурное здоровье актиновых шипиков в моторной коре (защита от катастрофического забывания):
         # часто подтверждаемые и консолидированные связи (H_ij → 1) защищены от стирания!
         self.lat_spine_health = torch.zeros(vocab_size, vocab_size)
+        self.lat2_spine_health = torch.zeros(vocab_size, vocab_size)
+        self.role_spine_health = torch.zeros(vocab_size, n_roles)
         self.l5_spine_health = torch.zeros(vocab_size, n_l5)
         # Частота встречаемости целевых токенов (гомеостаз синаптического насыщения:
         # сверхчастая пунктуация "," / "." не должна подавлять содержательные слова)
@@ -142,7 +145,6 @@ class MotorPool:
         self.rate_win = torch.zeros(vocab_size)  # медленный Ca2+/sAHP след выбранных слов
         # Следы трёхфакторного обучения
         self.z_pre = torch.zeros(n_l5)
-        self.z_post = torch.zeros(vocab_size)
         self.eligibility = torch.zeros(vocab_size, n_l5)
         self.prev_winner = torch.zeros(vocab_size)
         self.prev2_winner = torch.zeros(vocab_size)
@@ -157,11 +159,22 @@ class MotorPool:
 
     def attach_basal_ganglia(self, n_actions: int, seed: int = 0) -> None:
         """BG→моторная кора: решение DDM открывает канал действия."""
+        if int(n_actions) <= 0:
+            raise ValueError("n_actions must be positive")
         g = torch.Generator().manual_seed(seed)
-        self.n_bg = n_actions
-        self.w_bg = torch.randn(self.vocab, n_actions, generator=g) * 0.15
+        self.n_bg = int(n_actions)
+        self.w_bg = torch.randn(self.vocab, self.n_bg, generator=g) * 0.15
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32):
+        if int(batch) <= 0:
+            raise ValueError("batch must be positive")
+        requested_device = torch.device("cpu" if device is None else device)
+        if requested_device.type != "cpu":
+            raise ValueError(
+                "MotorPool is CPU-only; reset_state(device=...) must use CPU"
+            )
+        if dtype != torch.float32:
+            raise ValueError("MotorPool is CPU float32-only")
         f = lambda *s: torch.zeros(batch, *s, device=device, dtype=dtype)
         c = self.cfg
         self.v = f(self.vocab).fill_(c.e_l)
@@ -170,20 +183,92 @@ class MotorPool:
         self.refr = f(self.vocab)
         self.ou = f(self.vocab)
         self.counts = f(self.vocab)
-        self.prev_winner.zero_()
-        self.prev2_winner.zero_()
-        self.rate_win.zero_()
+        self.v_pre_reset = self.v.clone()
+        self._clear_episode_traces()
         self.out_fatigue.fill_(1.0)
         self.stp_x.fill_(1.0)
         self.stp_u.fill_(c.stp_u0)
 
+    def _clear_episode_traces(self) -> None:
+        """Clear token-episode activity and eligibility without changing weights."""
+        self.prev_winner.zero_()
+        self.prev2_winner.zero_()
+        self._last_counts.zero_()
+        self.rate_win.zero_()
+        self.rate_post.zero_()
+        self.rate_aff.zero_()
+        self.z_pre.zero_()
+        self.eligibility.zero_()
+        if hasattr(self, "counts"):
+            self.counts.zero_()
+        if hasattr(self, "v"):
+            self.v_pre_reset = self.v.clone()
+        self.last_l5_error.zero_()
+        self._bg_decision = None
+        self._explore_drive = 0.0
+        self._last_hipp = None
+        self._last_lap = None
+        self._last_gw = None
+        self._last_wm = None
+        self._last_role = None
+        self._last_concept = None
+
+    def reset_statistics(self) -> None:
+        """Сбросить только долгосрочную EMA частоты целей, сохранив веса."""
+        self.target_freq_ema.fill_(1.0 / max(1, self.vocab))
+
     def _align_l5(self, s_l5: torch.Tensor) -> torch.Tensor:
-        """Авто-выравнивание размерности входа L5, если подан срез всех зон."""
+        """CPU/fp32 вход L5 → [batch, n_l5], обрезая или дополняя признаки."""
+        if not torch.is_tensor(s_l5):
+            raise TypeError("s_l5 must be a torch.Tensor")
+        if s_l5.device.type != "cpu":
+            raise ValueError("MotorPool is CPU-only; s_l5 must be on CPU")
+        if s_l5.dim() == 1:
+            s_l5 = s_l5.unsqueeze(0)
+        if s_l5.dim() != 2:
+            raise ValueError("s_l5 must have shape [n_l5] or [batch, n_l5]")
+        if not hasattr(self, "v"):
+            raise RuntimeError("call reset_state(batch) before using MotorPool")
+        if s_l5.shape[0] != self.v.shape[0]:
+            raise ValueError("s_l5 batch dimension must match reset_state(batch)")
+        s_l5 = s_l5.to(dtype=self.w_l5.dtype)
         if s_l5.shape[-1] == self.n_l5:
             return s_l5
         if s_l5.shape[-1] > self.n_l5:
             return s_l5[..., :self.n_l5]
         return torch.nn.functional.pad(s_l5, (0, self.n_l5 - s_l5.shape[-1]))
+
+    def _align_context(self, value: Optional[torch.Tensor], name: str) -> Optional[torch.Tensor]:
+        """Validate optional context vectors under the archived CPU-only contract."""
+        if value is None:
+            return None
+        if not torch.is_tensor(value):
+            raise TypeError(f"{name} must be a torch.Tensor")
+        if value.device.type != "cpu":
+            raise ValueError(f"MotorPool is CPU-only; {name} must be on CPU")
+        if value.dim() == 1:
+            value = value.unsqueeze(0)
+        if value.dim() != 2 or value.shape[0] != self.v.shape[0]:
+            raise ValueError(f"{name} must have shape [features] or [batch, features]")
+        return value.to(dtype=self.w_l5.dtype)
+
+    def _prediction_errors(self, target: int, rate: torch.Tensor,
+                           soft_pred: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Build categorical target errors from normalized spike and voltage rates."""
+        if not 0 <= int(target) < self.vocab:
+            raise ValueError("target token is outside the motor vocabulary")
+        rate = rate.clamp_min(0.0)
+        mass = rate.sum()
+        rate_dist = torch.where(
+            mass > 1e-8, rate / mass.clamp_min(1e-8), soft_pred)
+        target_dist = torch.zeros_like(soft_pred)
+        target_dist[int(target)] = 1.0
+        err = target_dist - (0.5 * rate_dist + 0.5 * soft_pred)
+        # Preserve the original 0.85:0.10 evidence ratio while making it a
+        # normalized categorical prediction (the original coefficients summed to 0.95).
+        lat_pred = (0.85 * rate_dist + 0.10 * soft_pred) / 0.95
+        err_lat = target_dist - lat_pred
+        return err, err_lat
 
     def set_prev_token(self, token_id: int) -> None:
         """Установить текущий входной токен как пресинаптический спайк в M1/SMA."""
@@ -214,6 +299,7 @@ class MotorPool:
         """Один мс интеграции проводимостной мембраны + STP-обновление."""
         c = self.cfg
         s_l5 = self._align_l5(s_l5)
+        s_l5_mean = s_l5.mean(0)
         if not hasattr(self, "v_a") or self.v_a.shape != self.v.shape:
             self.v_a = torch.full_like(self.v, c.e_l)
 
@@ -394,11 +480,11 @@ class MotorPool:
             - dt * (self.theta - c.theta0) / c.tau_adapt
         self.counts += bac_burst
         # Адаптивный STP Tsodyks-Markram
-        self.rate_aff = self.rate_aff * 0.98 + s_l5.mean(0) * 0.02
+        self.rate_aff = self.rate_aff * 0.98 + s_l5_mean * 0.02
         self.rate_post = self.rate_post * 0.98 + s.mean(0) * 0.02
         u_eff = (c.stp_u0 * (1.0 + 2.0 * self.rate_aff)).clamp(max=0.95)
         tau_d_eff = c.stp_tau_d / (1.0 + 3.0 * self.rate_aff)  # → ~25-30 мс
-        act = s_l5.mean(0).clamp(0.0, 1.0)                   # [n_l5]
+        act = s_l5_mean.clamp(0.0, 1.0)                     # [n_l5]
         u_rel = u_eff.unsqueeze(0) * self.stp_x              # [V,n_l5]
         self.stp_x = (self.stp_x - u_rel * act.unsqueeze(0)
                       ).clamp(min=0.0)
@@ -421,7 +507,8 @@ class MotorPool:
         if action is None or self.w_bg is None:
             self._bg_decision = None
             return
-        a = int(action.flatten()[0].item()) if torch.is_tensor(action)             else int(action)
+        a = (int(action.flatten()[0].item()) if torch.is_tensor(action)
+             else int(action))
         if a < 0:
             self._bg_decision = None
             return
@@ -485,20 +572,20 @@ class MotorPool:
         до порога доказательства (evidence threshold) → WTA-победитель."""
         c = self.cfg
         s_l5 = self._align_l5(s_l5)
-        self._last_hipp = (hipp_v.detach().mean(0) if hipp_v is not None and hipp_v.dim() == 2
-                           else (hipp_v.detach() if hipp_v is not None else None))
-        self._last_lap = (lap_slow.detach().mean(0) if lap_slow is not None and lap_slow.dim() == 2
-                          else (lap_slow.detach() if lap_slow is not None else None))
-        self._last_gw = (gw_vec.detach().mean(0) if gw_vec is not None and gw_vec.dim() == 2
-                         else (gw_vec.detach() if gw_vec is not None else None))
-        self._last_wm = (wm_vec.detach().mean(0) if wm_vec is not None and wm_vec.dim() == 2
-                         else (wm_vec.detach() if wm_vec is not None else None))
-        self._last_role = (role_vec.detach().mean(0) if role_vec is not None and role_vec.dim() == 2
-                           else (role_vec.detach() if role_vec is not None else None))
-        self._last_concept = (concept_vec.detach().mean(0) if concept_vec is not None and concept_vec.dim() == 2
-                              else (concept_vec.detach() if concept_vec is not None else None))
+        hipp_v = self._align_context(hipp_v, "hipp_v")
+        lap_slow = self._align_context(lap_slow, "lap_slow")
+        gw_vec = self._align_context(gw_vec, "gw_vec")
+        wm_vec = self._align_context(wm_vec, "wm_vec")
+        role_vec = self._align_context(role_vec, "role_vec")
+        concept_vec = self._align_context(concept_vec, "concept_vec")
+        self._last_hipp = hipp_v.detach().mean(0) if hipp_v is not None else None
+        self._last_lap = lap_slow.detach().mean(0) if lap_slow is not None else None
+        self._last_gw = gw_vec.detach().mean(0) if gw_vec is not None else None
+        self._last_wm = wm_vec.detach().mean(0) if wm_vec is not None else None
+        self._last_role = role_vec.detach().mean(0) if role_vec is not None else None
+        self._last_concept = concept_vec.detach().mean(0) if concept_vec is not None else None
 
-        self.counts = torch.zeros_like(self.v)
+        self.counts.zero_()
         for _ in range(c.sub_ticks):
             self._sub_step(s_l5, hipp_v, lap_slow, dt, ou_on,
                            gw_vec=gw_vec, wm_vec=wm_vec, role_vec=role_vec,
@@ -558,6 +645,12 @@ class MotorPool:
               dt: float = 1.0) -> float:
         """Трёхфакторное обновление w_l5 + STDP последовательностей w_lat
         + синтаксических ролей w_role + апикальных синапсов контекста."""
+        target = int(target)
+        if not 0 <= target < self.vocab:
+            raise ValueError("target token is outside the motor vocabulary")
+        dt = float(dt)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt must be finite and non-negative")
         if not plasticity_ok or f_mod <= 0.0:
             return 0.0
         s_l5 = self._align_l5(s_l5)
@@ -566,15 +659,11 @@ class MotorPool:
         # подпороговое предсказание мембраны φ(V_pre_reset), как в Urbanczik-Senn
         v_ref = getattr(self, "v_pre_reset", self.v).mean(0)
         soft_pred = torch.softmax((v_ref - self.theta.mean(0)) * 0.4, dim=0)
-        act_pred = 0.5 * rate + 0.5 * soft_pred
-
-        err = torch.zeros(self.vocab)
-        err[target] = 1.0
-        err = err - act_pred
+        err, err_lat = self._prediction_errors(target, rate, soft_pred)
 
         x = s_l5.mean(0)                                 # пре-след L5
         x_eff = 0.7 * x + 0.3 * self.z_pre
-        self.eligibility = self.eligibility * (1.0 - dt / 500.0) \
+        self.eligibility = self.eligibility * math.exp(-dt / 500.0) \
             + torch.outer(err, x_eff)
 
         # Гомеостаз синаптического насыщения: отслеживаем частоту целевых слов;
@@ -608,9 +697,6 @@ class MotorPool:
         # если токен A предшествовал целевому токену B, синапс A→B потенцируется,
         # а синапс A→ошибочный_спайковый_победитель депрессируется (молчащие альтернативные
         # ветви ветвления не стираются — Bi & Poo 1998)!
-        err_lat = torch.zeros(self.vocab)
-        err_lat[target] = 1.0
-        err_lat = err_lat - (0.85 * rate + 0.10 * soft_pred)
         if self.prev_winner.any() and target != 1:
             # Укрепляем актиновый каркас шипика подтверждённого перехода prev_winner → target
             self.lat_spine_health[target] = (
@@ -623,6 +709,8 @@ class MotorPool:
             self.w_lat = (self.w_lat + dw_lat * (0.30 + 0.70 * lat_shield)).clamp(-2.5, 3.0)
             # Подтверждённые опытом ветви ветвления (lat_spine_health > 0) сохраняют высокую базовую проводимость!
             branch_floor = 0.85 * self.lat_spine_health
+            # Здоровье сохраняет минимум для подтверждённых положительных ветвей;
+            # специальные запреты на self-loop и переход в <unk> применяются ниже.
             self.w_lat = torch.maximum(self.w_lat, branch_floor)
             self.w_lat.fill_diagonal_(-1.5)  # анти-автоповтор
             self.w_lat[1, :] = -1.5          # подавление перехода в <unk>
@@ -631,8 +719,6 @@ class MotorPool:
             self.w_lat_slow.fill_diagonal_(-1.5)
             self.w_lat_slow[1, :] = -1.5
         if self.prev2_winner.any() and target != 1:
-            if not hasattr(self, "lat2_spine_health") or self.lat2_spine_health.shape != self.w_lat2.shape:
-                self.lat2_spine_health = torch.zeros_like(self.w_lat2)
             self.lat2_spine_health[target] = (
                 self.lat2_spine_health[target] + 0.14 * (self.prev2_winner > 0).float()
             ).clamp(0.0, 1.0)
@@ -652,8 +738,6 @@ class MotorPool:
         if (self._last_role is not None
                 and self._last_role.numel() == self.w_role.shape[1]
                 and target != 1):
-            if not hasattr(self, "role_spine_health") or self.role_spine_health.shape != self.w_role.shape:
-                self.role_spine_health = torch.zeros_like(self.w_role)
             self.role_spine_health[target] = (
                 self.role_spine_health[target] + 0.14 * self._last_role.clamp(0.0, 1.0)
             ).clamp(0.0, 1.0)
@@ -669,19 +753,21 @@ class MotorPool:
             self.w_role_slow[1, :] = -1.5
 
         # Обучение апикальных контекстных проекций (Лаплас, Гиппокамп, GW, WM)
-        if self._last_lap is not None and self._last_lap.numel() == self.w_lap.shape[1]:
+        if (target != 1 and self._last_lap is not None
+                and self._last_lap.numel() == self.w_lap.shape[1]):
             dw_lap = eta * 1.5 * torch.outer(err, self._last_lap)
             self.w_lap = (self.w_lap + dw_lap).clamp(-2.0, 2.0)
             self.w_lap_slow = (self.w_lap_slow + 0.10 * dw_lap).clamp(-2.0, 2.0)
-        if self._last_hipp is not None and self._last_hipp.numel() == self.w_hip.shape[1]:
+        if (target != 1 and self._last_hipp is not None
+                and self._last_hipp.numel() == self.w_hip.shape[1]):
             dw_hip = eta * 1.2 * torch.outer(err, self._last_hipp)
             self.w_hip = (self.w_hip + dw_hip).clamp(-2.0, 2.0)
             self.w_hip_slow = (self.w_hip_slow + 0.10 * dw_hip).clamp(-2.0, 2.0)
-        if (self.w_gw is not None and self._last_gw is not None
+        if (target != 1 and self.w_gw is not None and self._last_gw is not None
                 and self._last_gw.numel() == self.w_gw.shape[1]):
             self.w_gw = (self.w_gw + eta * 1.2 * torch.outer(
                 err, self._last_gw)).clamp(-2.0, 2.0)
-        if (self.w_wm is not None and self._last_wm is not None
+        if (target != 1 and self.w_wm is not None and self._last_wm is not None
                 and self._last_wm.numel() == self.w_wm.shape[1]):
             self.w_wm = (self.w_wm + eta * 1.2 * torch.outer(
                 err, self._last_wm)).clamp(-2.0, 2.0)
@@ -693,8 +779,7 @@ class MotorPool:
             self.w_concept_m = (self.w_concept_m + eta * 1.1 * torch.outer(
                 c_err, self._last_concept.to(err.device))).clamp(-2.0, 2.0)
 
-        self.z_pre = self.z_pre * (1.0 - dt / 20.0) + x
-        self.z_post = self.z_post * (1.0 - dt / 20.0) + rate
+        self.z_pre = self.z_pre * math.exp(-dt / 20.0) + x
         if hasattr(self, "syllabary_decoder") and self.syllabary_decoder is not None:
             self.syllabary_decoder.learn(target, x, lr=float(eta), da_rpe=max(0.1, float(reward)))
         return float(dw.abs().mean())
@@ -702,6 +787,9 @@ class MotorPool:
     def consolidate(self, factor: float = 0.35) -> None:
         """Сонная консолидация моторной коры: перенос быстрых весов в структурные
         с актиновой защитой зрелых шипиков (lat_spine_health) от забывания."""
+        factor = float(factor)
+        if not math.isfinite(factor) or not 0.0 <= factor <= 1.0:
+            raise ValueError("factor must be finite and in [0, 1]")
         # Зрелые шипики (lat_spine_health > 0.5) удерживают свой выученный положительный вес
         # и принимают только конструктивное усиление во сне!
         lat_delta = self.w_lat - self.w_lat_slow
@@ -718,8 +806,24 @@ class MotorPool:
                                (1.0 - 0.80 * self.l5_spine_health).clamp(0.15, 1.0),
                                torch.ones_like(self.l5_spine_health))
         self.w_l5_slow = (self.w_l5_slow + factor * l5_delta * l5_guard).clamp(-2.5, 2.5)
-        self.w_lat2_slow = ((1.0 - factor) * self.w_lat2_slow + factor * self.w_lat2).clamp(-2.0, 2.5)
-        self.w_role_slow = ((1.0 - factor) * self.w_role_slow + factor * self.w_role).clamp(-2.5, 2.5)
+        lat2_delta = self.w_lat2 - self.w_lat2_slow
+        lat2_guard = torch.where(
+            lat2_delta < 0,
+            (1.0 - 0.85 * self.lat2_spine_health).clamp(0.10, 1.0),
+            torch.ones_like(self.lat2_spine_health),
+        )
+        self.w_lat2_slow = (
+            self.w_lat2_slow + factor * lat2_delta * lat2_guard
+        ).clamp(-2.0, 2.5)
+        role_delta = self.w_role - self.w_role_slow
+        role_guard = torch.where(
+            role_delta < 0,
+            (1.0 - 0.85 * self.role_spine_health).clamp(0.10, 1.0),
+            torch.ones_like(self.role_spine_health),
+        )
+        self.w_role_slow = (
+            self.w_role_slow + factor * role_delta * role_guard
+        ).clamp(-2.5, 2.5)
         self.w_lap_slow = ((1.0 - factor) * self.w_lap_slow + factor * self.w_lap).clamp(-2.0, 2.0)
         self.w_hip_slow = ((1.0 - factor) * self.w_hip_slow + factor * self.w_hip).clamp(-2.0, 2.0)
         # Слова с близким положительным профилем синтаксических ролей (одна часть речи)
@@ -731,5 +835,7 @@ class MotorPool:
         self.w_pop_inh = (sim * (1.0 - allowed)).clamp(0.0, 1.0)
         self.out_fatigue.fill_(1.0)
         self.stp_x.fill_(1.0)
+        self.stp_u.fill_(self.cfg.stp_u0)
         if hasattr(self, "syllabary_decoder") and self.syllabary_decoder is not None:
             self.syllabary_decoder.consolidate_habit()
+        self._clear_episode_traces()

@@ -1,16 +1,10 @@
-import ast
-from pathlib import Path
-
 import torch
 import torch.nn.functional as F
 
 from ziwago.cognition.language.syntax import BA44AttractorSyntaxBridge
 
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_bridge_learning_uses_external_label_and_reports_disconnected_production():
+def test_bridge_learning_uses_external_label_and_changes_only_labeled_column():
     bridge = BA44AttractorSyntaxBridge(d_vec=64, seed=1444)
     pole1 = F.normalize(torch.randn(64, generator=torch.Generator().manual_seed(1)), dim=0)
     pole2 = F.normalize(torch.randn(64, generator=torch.Generator().manual_seed(2)), dim=0)
@@ -39,25 +33,24 @@ def test_bridge_learning_uses_external_label_and_reports_disconnected_production
     assert torch.allclose(before[:, 3:], after[:, 3:])
     assert after_cos > before_cos
     assert result["learn_events"] == 1
-    assert result["production_connection"] == "disconnected"
+    assert result["production_connection"] == "observed_training_text"
     assert result["supervision_source"] == "externally_supplied_connector_label"
 
     telemetry = bridge.bridge_learning_telemetry()
-    assert telemetry["production_connection"] == "disconnected"
-    assert telemetry["supervision_source"] == "externally_supplied_connector_label"
     connector = telemetry["connectors"][externally_labeled_connector]
     assert connector["learn_events"] == 1
     assert connector["last_cos"] == result["cos_after"]
 
 
-def test_production_does_not_reference_external_only_bridge_learning_primitive():
-    method_references = []
-    for source_file in (ROOT / "ziwago").rglob("*.py"):
-        tree = ast.parse(source_file.read_text(encoding="utf-8"), filename=str(source_file))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and node.attr == "learn_bridge_transition":
-                method_references.append(f"{source_file}:{node.lineno}")
-            elif isinstance(node, ast.Name) and node.id == "learn_bridge_transition":
-                method_references.append(f"{source_file}:{node.lineno}")
-
-    assert method_references == []
+def test_observed_training_transition_requires_connector_and_both_contexts():
+    bridge = BA44AttractorSyntaxBridge(d_vec=64, seed=1444)
+    bridge.connector_trigger_id_sets = {2: {7}}
+    vectors = torch.eye(64)
+    before = bridge.w_ba44_bridge.clone()
+    for ids in ([1, 3], [7, 3], [1, 7]):
+        assert bridge.learn_observed_transitions(vectors[0], ids, vectors.__getitem__)["updates"] == 0
+    torch.testing.assert_close(before, bridge.w_ba44_bridge)
+    result = bridge.learn_observed_transitions(vectors[0], [1, 7, 3], vectors.__getitem__)
+    assert result["updates"] == 1
+    assert result["examples"][0]["supervision_source"] == "gold_train_connector_surface"
+    assert (before != bridge.w_ba44_bridge).any(0).nonzero().flatten().tolist() == [2]

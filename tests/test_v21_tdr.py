@@ -161,6 +161,9 @@ class TDRIntegrationTests(unittest.TestCase):
 
     def test_enabled_tdr_scores_only_selected_columns_and_matches_full_indexed(self):
         core = self._core()
+        # BA44 normalizes its candidate bias by shortlist entropy and spread.
+        # Isolate the per-column kernel whose indexed equality is under test.
+        core.ba44_syntax_enabled = False
         q = F.normalize(torch.randn(64, generator=torch.Generator().manual_seed(12)), dim=0)
         # ЕДИНЫЙ КОНТУР (13.11): логиты зависят не только от матриц коры, но и
         # от состояния биологического драйвера (химия и её часы, SON-колонка,
@@ -185,27 +188,55 @@ class TDRIntegrationTests(unittest.TestCase):
         core.tdr_pool_a = 0
         core.tdr_pool_b = 4
         ids_sub, logits_sub, _, _ = core._language_token_distribution(q, [], 0)
-        self.assertLessEqual(len(ids_sub), 4)
+        # TDR budgets its contextual address/readout work. It never narrows
+        # the single mesh decoder's output vocabulary.
+        self.assertEqual(ids_sub, ids_full)
+        self.assertEqual(len(ids_sub), len(core.spiking_language_loop.token_ids))
         self.assertEqual(logits_sub.numel(), len(ids_sub))
-        cols = [core.dendritic_plateau_readout.tok_to_col[t] for t in ids_sub]
-        torch.testing.assert_close(logits_sub, logits_full[cols], rtol=0, atol=0)
         report = core._last_tdr_report
         self.assertEqual(report["mode"], "candidate_pool")
-        self.assertEqual(report["selected_candidates"], len(ids_sub))
+        self.assertLessEqual(report["selected_candidates"], 4)
         self.assertEqual(report["budget"], 4)
+        self.assertFalse(report["decoder_whitelist"])
 
     def test_zero_signal_returns_empty_pool_and_evaluation_stays_full(self):
         core = self._core()
         core.tdr_enabled = True
         core.tdr_candidate_budget = 4
         ids, logits, _, _ = core._language_token_distribution(torch.zeros(64), [], 0)
-        self.assertEqual(ids, [])
-        self.assertEqual(logits.numel(), 0)
+        self.assertEqual(ids, core.spiking_language_loop.token_ids)
+        self.assertEqual(logits.numel(), len(ids))
         self.assertEqual(core._last_tdr_report["reason"], "no_query_signal")
+        self.assertEqual(core._last_tdr_report["selected_candidates"], 0)
         q = F.normalize(torch.randn(64, generator=torch.Generator().manual_seed(13)), dim=0)
         ids_eval, logits_eval, _, _ = core._language_token_distribution(q, [], 0, use_tdr=False)
         self.assertEqual(ids_eval, core.dendritic_plateau_readout.col_to_tok)
         self.assertEqual(logits_eval.numel(), 8)
+
+    def test_tdr_keeps_eos_scoreable_without_fabricating_it_for_zero_signal(self):
+        core = self._core()
+        core.ba44_syntax_enabled = False
+        core.eos_token_id = 7
+        core.tdr_enabled = True
+        core.tdr_candidate_budget = 1
+        core.tdr_pool_a = 0
+        core.tdr_pool_b = 1
+        core.tdr_pool_c_enabled = False
+
+        # The one-token TDR budget limits contextual retrieval, not decoder IDs.
+        q = core.vsa_encoder.project_token_to_cortex(3)
+        ids, _, _, _ = core._language_token_distribution(q, [], 0)
+        self.assertEqual(ids, core.spiking_language_loop.token_ids)
+        self.assertIn(core.eos_token_id, ids)
+        self.assertLessEqual(core._last_tdr_report["selected_candidates"], 1)
+
+        # An empty TDR query is reported honestly, while the mesh decoder still
+        # emits its learned full-vocabulary distribution (including EOS).
+        ids, logits, _, _ = core._language_token_distribution(torch.zeros(64), [], 0)
+        self.assertEqual(ids, core.spiking_language_loop.token_ids)
+        self.assertIn(core.eos_token_id, ids)
+        self.assertEqual(logits.numel(), len(ids))
+        self.assertEqual(core._last_tdr_report["reason"], "no_query_signal")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import math
 from typing import Dict, List, Optional
 
 import torch
@@ -33,12 +34,21 @@ class LCASparseEncoder:
         self.n, self.d = cfg.n_sdr, input_dim
         g = torch.Generator().manual_seed(seed)
         self.phi = torch.randn(self.d, self.n, generator=g) / (self.d ** 0.5)
+        # Legacy state slots are retained for snapshot/API compatibility. The
+        # current batch encoder is stateless and uses local u/a tensors.
         self.u = torch.zeros(self.n)
         self.a = torch.zeros(self.n)
 
     def reset_state(self) -> None:
         self.u.zero_()
         self.a.zero_()
+
+    def to(self, device: torch.device | str) -> "LCASparseEncoder":
+        """Move the dictionary and retained compatibility slots to a device."""
+        self.phi = self.phi.to(device=device)
+        self.u = self.u.to(device=device)
+        self.a = self.a.to(device=device)
+        return self
 
     def encode(self, x: torch.Tensor, steps: Optional[int] = None,
                learn: bool = True) -> torch.Tensor:
@@ -50,10 +60,23 @@ class LCASparseEncoder:
         а при неизменном входе используется ускоренный шаг релаксации.
         """
         c = self.cfg
+        if x.ndim != 2 or x.shape[1] != self.d:
+            raise ValueError(f"x must have shape [batch, {self.d}], got {tuple(x.shape)}")
+        if x.device != self.phi.device:
+            raise ValueError(
+                f"x is on {x.device}, but the LCA dictionary is on {self.phi.device}; "
+                "call encoder.to(x.device) first"
+            )
+        if not torch.is_floating_point(x) or x.dtype != self.phi.dtype:
+            raise ValueError(f"x must use dictionary floating dtype {self.phi.dtype}")
+        tau_lca = float(c.tau_lca)
+        if not math.isfinite(tau_lca) or tau_lca <= 0.0:
+            raise ValueError(f"tau_lca must be finite and positive, got {tau_lca!r}")
+        # Explicit Euler needs a maximum step for stability, not a minimum.
+        dt_tau = min(0.25, 1.0 / tau_lca)
         n_steps = min(steps if steps is not None else c.lca_steps, 6)
         b = x @ self.phi                                  # [B,N]
         u = b.clone()
-        dt_tau = max(0.25, 1.0 / max(1.0, c.tau_lca))
         for _ in range(n_steps):
             a = torch.relu(u - c.sparsity_lambda)         # soft threshold
             # G = ΦᵀΦ - I  =>  a @ G = (a @ Φᵀ) @ Φ - a
@@ -86,7 +109,8 @@ class HashedCorticalSDREncoder:
         хэш-траекторий h_m(v) адресует локальное окно из W = 16 миниколонок внутри
         каждой гиперколонки m и выполняет локальный k-WTA (w = 5 победителей из 16).
       - Число операций на 1 токен: M × W × 4 ≈ 8 × 16 × 4 = 512 операций (< 1000 ops/token!),
-        а комбинаторная ёмкость равна C(256, 5)^8 > 10^70 (нулевые коллизии на 50k слов).
+        а пространство идеальных кодов имеет размер C(256, 5)^8 > 10^70. Это верхняя оценка
+        ёмкости; универсальное хэширование само по себе не гарантирует нулевые коллизии.
     """
 
     def __init__(
@@ -128,6 +152,15 @@ class HashedCorticalSDREncoder:
         """Общее число обучаемых параметров энкодера (< 1 000 000)."""
         return int(self.micro_weights.numel())
 
+    def to(self, device: torch.device | str) -> "HashedCorticalSDREncoder":
+        """Move learned weights and hash-index buffers together."""
+        for name in (
+            "micro_weights", "hash_primes", "hash_primes2", "hash_offsets",
+            "window_arange", "module_base",
+        ):
+            setattr(self, name, getattr(self, name).to(device=device))
+        return self
+
     def ops_per_token(self) -> int:
         """Верхняя оценка элементарных операций на кодирование одного токена (< 1 000)."""
         # M хэшей + M * W скалярных оценок/сравнений локального окна + top-k
@@ -137,6 +170,11 @@ class HashedCorticalSDREncoder:
         """Быстрое O(M * W) разреженное кодирование батча ID токенов [B] → SDR [B, N_sdr]."""
         if token_ids.dim() == 0:
             token_ids = token_ids.unsqueeze(0)
+        if token_ids.device != self.micro_weights.device:
+            raise ValueError(
+                f"token_ids are on {token_ids.device}, but the hashed SDR encoder is on "
+                f"{self.micro_weights.device}; call encoder.to(token_ids.device) first"
+            )
         t_long = token_ids.long().view(-1, 1) + 1  # [B, 1], смещение от 0
         bsz = t_long.shape[0]
 
@@ -214,7 +252,7 @@ class MorphoSemanticCorticalEncoder:
         однокоренные слова (`walk`, `walked`, `walking`) и морфологически близкие понятия имеют контролируемое
         перекрытие SDR-кодов, обеспечивая мгновенное обобщение на OOV-слова;
       - Модули 5–7 (Индивидуальный лексический хэш Картера–Вегмана via `HashedCorticalSDREncoder`):
-        ортогональное разделение синонимов и точная идентификация каждого из 50 000+ слов без коллизий.
+        лексическое разделение с высокой размерностью кода; абсолютная уникальность хэш-кодов не гарантируется.
     """
 
     def __init__(
@@ -240,9 +278,19 @@ class MorphoSemanticCorticalEncoder:
         self.d_out = int(d_out)
 
         g = torch.Generator().manual_seed(seed + 13)
-        # Ортогональная дендритная проекция из разреженного SDR [2048] в таламический/кортикальный драйв [d_out]
+        # Fixed seeded random projection (reservoir-style), not an orthogonal or
+        # trained matrix. `learn=True` updates the hashed SDR encoder only.
         self.w_proj = torch.randn(self.d_out, self.n_sdr, generator=g) / (self.active_per_module * self.n_modules) ** 0.5
         self._word_sdr_cache: dict[tuple[str, int, int], torch.Tensor] = {}
+
+    def to(self, device: torch.device | str) -> "MorphoSemanticCorticalEncoder":
+        """Move the lexical encoder, projection, and cached SDRs together."""
+        self.base_hashed.to(device)
+        self.w_proj = self.w_proj.to(device=device)
+        self._word_sdr_cache = {
+            key: value.to(device=device) for key, value in self._word_sdr_cache.items()
+        }
+        return self
 
     @staticmethod
     def _extract_stem_and_affix(word: str) -> tuple[str, str]:
@@ -278,9 +326,10 @@ class MorphoSemanticCorticalEncoder:
         """Кодирует слово (включая OOV) в разреженный 2048-мерный SDR с 40 активными нейронами."""
         key = (word, int(token_id), int(role_id))
         if not learn and key in self._word_sdr_cache:
-            return self._word_sdr_cache[key]
+            return self._word_sdr_cache[key].clone()
 
-        base_sdr = self.base_hashed.encode_tokens(torch.tensor([token_id]), learn=learn)[0].clone()
+        token = torch.tensor([token_id], device=self.base_hashed.micro_weights.device)
+        base_sdr = self.base_hashed.encode_tokens(token, learn=learn)[0].clone()
         # Перезаписываем первые 5 гиперколонок морфо-синтаксическими и корневыми кодами,
         # сохраняя модули 5..7 от индивидуального лексического хэша Картера–Вегмана
         base_sdr[: 5 * self.bins_per_module].zero_()
@@ -313,7 +362,8 @@ class MorphoSemanticCorticalEncoder:
             base_sdr[base_off + bin_i] = 1.0
 
         if not learn and len(self._word_sdr_cache) < 8192:
-            self._word_sdr_cache[key] = base_sdr
+            # The cache owns its tensor; callers may safely mask or edit their copy.
+            self._word_sdr_cache[key] = base_sdr.detach().clone()
         return base_sdr
 
     def project_to_cortex(
@@ -323,11 +373,11 @@ class MorphoSemanticCorticalEncoder:
         role_id: int = 2,
         learn: bool = False,
     ) -> torch.Tensor:
-        """Возвращает компактный кортикальный вектор [d_out] из разреженного 2048-мерного SDR."""
+        """Project the SDR to [d_out]; learn=True updates the hashed encoder, not w_proj."""
         sdr = self.encode_word(word, token_id=token_id, role_id=role_id, learn=learn)
         idx = torch.nonzero(sdr > 0.0, as_tuple=False).flatten()
         if idx.numel() == 0:
-            return torch.zeros(self.d_out)
+            return torch.zeros(self.d_out, device=self.w_proj.device)
         return self.w_proj[:, idx].sum(dim=-1)
 
     def sdr_overlap(self, word_a: str, role_a: int, word_b: str, role_b: int, id_a: int = 10, id_b: int = 11) -> float:
@@ -389,10 +439,11 @@ class CompositionalVSABPEEncoder:
 
         # Строим BPE-дерево слияний из merges.txt: token_id -> (left_id, right_id)
         self.bpe_children: dict[int, tuple[int, int]] = {}
+        # Retained as checkpoint/API metadata; inference only needs bpe_children.
         self.bpe_ranks: dict[tuple[str, str], int] = {}
         if m_file.exists():
             lines = m_file.read_text(encoding="utf-8").splitlines()
-            merge_lines = [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")]
+            merge_lines = [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#version:")]
             for rank, ln in enumerate(merge_lines):
                 parts = ln.split(" ")
                 if len(parts) == 2:
@@ -425,6 +476,8 @@ class CompositionalVSABPEEncoder:
         self.base_active_bins = base_bins  # [2048, 8, 5] uint8 — единственная статическая таблица токенов!
 
         g = torch.Generator().manual_seed(seed + 19)
+        # Fixed seeded random projection; this class has no projection-learning
+        # objective, so the matrix remains unchanged during token encoding.
         self.w_proj = (
             torch.randn(self.d_out, self.n_sdr, generator=g)
             / (self.active_per_module * self.n_modules) ** 0.5
@@ -432,23 +485,81 @@ class CompositionalVSABPEEncoder:
         self.module_offsets = (torch.arange(self.n_modules, dtype=torch.long) * self.bins_per_module).view(self.n_modules, 1)
 
     def decompose_to_base_tokens(self, token_id: int) -> List[int]:
-        """Разбивает любой из 50 257 токенов GPT-2 по BPE-дереву `merges.txt` до базовых корней `< 2048`."""
+        """Раскладывает токен по BPE-дереву, сохраняя ID неразрешённых листьев.
+
+        Лист выше ``n_base``, для которого нет записи merge, остаётся явным
+        ID. Вызывающий код может выбрать отдельный fallback, но не должен
+        молча отождествлять его с базовым токеном через modulo.
+        """
         tid = int(token_id)
+        if tid < 0:
+            raise ValueError("token IDs must be non-negative")
         if tid < self.n_base:
-            return [max(0, tid)]
-        if tid not in self.bpe_children:
-            return [tid % self.n_base]
+            return [tid]
         stack = [tid]
         leaves: List[int] = []
         while stack:
             cur = stack.pop()
             if cur < self.n_base or cur not in self.bpe_children:
-                leaves.append(cur if cur < self.n_base else (cur % self.n_base))
+                leaves.append(cur if cur >= 0 else 0)
             else:
                 left_id, right_id = self.bpe_children[cur]
                 stack.append(right_id)
                 stack.append(left_id)
         return leaves
+
+    def _fallback_tag_bins(self) -> tuple[int, ...]:
+        """Find a module-0 pattern absent from every stored base token.
+
+        VSA composites preserve the first base leaf's module-0 pattern. This
+        reserved tag therefore distinguishes unresolved token IDs from both
+        base tokens and complete BPE compositions.
+        """
+        import itertools
+
+        if (self.n_modules < 2 or self.active_per_module < 1
+                or self.active_per_module > self.bins_per_module):
+            raise ValueError("unresolved-token encoding requires at least two modules and one active bin")
+        occupied = {
+            tuple(sorted(int(v) for v in row))
+            for row in self.base_active_bins[:, 0, :].tolist()
+        }
+        for candidate in itertools.combinations(range(self.bins_per_module), self.active_per_module):
+            if candidate not in occupied:
+                return candidate
+        raise RuntimeError("could not reserve a module-0 tag for unresolved BPE tokens")
+
+    def _unresolved_token_bins(self, token_id: int) -> torch.Tensor:
+        """Encode an unresolved BPE ID injectively in the SDR bin coordinates.
+
+        The reserved module-0 pattern separates this namespace from all base
+        and composed tokens. The remaining modules store the token ID as
+        base-``bins_per_module`` digits, so distinct supported IDs cannot
+        alias before the learned 64D projection.
+        """
+        tid = int(token_id)
+        if tid < 0:
+            raise ValueError("token IDs must be non-negative")
+        capacity = self.bins_per_module ** (self.n_modules - 1)
+        if tid >= capacity:
+            raise ValueError(
+                f"unresolved token ID {tid} exceeds the injective fallback capacity {capacity}")
+
+        result = torch.empty(self.n_modules, self.active_per_module, dtype=torch.long)
+        tag = list(self._fallback_tag_bins())
+        result[0] = torch.tensor(tag, dtype=torch.long)
+        remaining_id = tid
+        for module in range(1, self.n_modules):
+            digit = remaining_id % self.bins_per_module
+            remaining_id //= self.bins_per_module
+            chosen = [digit]
+            candidate = (tid * 1103515245 + (module + 1) * 12345 + 0x9E3779B9) % self.bins_per_module
+            while len(chosen) < self.active_per_module:
+                if candidate not in chosen:
+                    chosen.append(candidate)
+                candidate = (candidate + 1) % self.bins_per_module
+            result[module] = torch.tensor(chosen, dtype=torch.long)
+        return result
 
     def _vsa_bind_bins(self, bins_list: List[torch.Tensor]) -> torch.Tensor:
         """Выполняет композиционное VSA-связывание (`Sparse Block-Codes` + циклический сдвиг)
@@ -514,6 +625,8 @@ class CompositionalVSABPEEncoder:
         if 0 <= tid < self.n_base:
             return self._bins_to_sdr(self.base_active_bins[tid])
         base_leaves = self.decompose_to_base_tokens(tid)
+        if any(leaf < 0 or leaf >= self.n_base for leaf in base_leaves):
+            return self._bins_to_sdr(self._unresolved_token_bins(tid))
         bins_list = [self.base_active_bins[leaf] for leaf in base_leaves]
         bound_bins = self._vsa_bind_bins(bins_list)
         return self._bins_to_sdr(bound_bins)
@@ -592,8 +705,11 @@ class CompositionalVSABPEEncoder:
             oov_sdr = morpheme_sdrs[0]
 
         base_leaves_all: List[int] = []
+        unresolved_token_ids: List[int] = []
         for mid in sub_token_ids:
-            base_leaves_all.extend(self.decompose_to_base_tokens(mid))
+            leaves = self.decompose_to_base_tokens(mid)
+            base_leaves_all.extend(leaf for leaf in leaves if 0 <= leaf < self.n_base)
+            unresolved_token_ids.extend(leaf for leaf in leaves if leaf >= self.n_base)
 
         overlaps: Dict[str, float] = {}
         for morph_str, morph_sdr in zip(sub_morphemes, morpheme_sdrs):
@@ -609,6 +725,7 @@ class CompositionalVSABPEEncoder:
             "morphemes": sub_morphemes,
             "morpheme_token_ids": sub_token_ids,
             "base_2048_leaves": base_leaves_all,
+            "unresolved_token_ids": sorted(set(unresolved_token_ids)),
             "sdr": oov_sdr,
             "active_neurons": int(oov_sdr.sum().item()),
             "sdr_total_neurons": self.n_sdr,

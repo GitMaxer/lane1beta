@@ -1,14 +1,14 @@
-"""М-4: оживлённая объёмная химия NO/H2S + пул агентов (opt-in).
+"""М-4: оживлённая объёмная химия NO/H2S + пул агентов.
 
 Измерено до правки (прибор живости, AGENTS.md §7):
   * живая колонка УЖЕ читает эффекторы из mod_ctx (column.py: nmda_gain,
     histamine, vth_shift, gaba_tonic, rate_ceiling, ahp_block, bdnf) и
     _no_ltp_field, но в v20 IntegratedOrganism они НЕ заполнялись → нейтральные
     дефолты (nmda_gain=1.0, _no_ltp_field=None) = мёртвый провод;
-  * ExtendedChemistry/VolumeTransmission живы только в GenesisOrganism.
+  * IntegratedOrganism owns and consumes the extended chemistry and volume fields.
 
 Контракты:
-  * default off → xchem/volume=None, ctx не меняется, бит-идентично v19/v20;
+  * integrated default on; explicit opt-out → xchem/volume=None, ctx не меняется;
   * on → эффекторы в mod_ctx причинно меняют дендритные токи (i_ff/i_fb/v_a);
   * NO LTP поле раздаётся активным колонкам, форма и диапазон верны;
   * телеметрия exposes все концентрации агентов (нет «тихих режекторов»).
@@ -26,6 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -34,6 +35,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from test_v19_spiking_language import tiny_core
 from ziwago.organism.integrated import IntegratedOrganism, IntegrationConfig
+from ziwago.chemistry.volume import VolumeTransmission
 
 
 def _run(enabled, ticks=6):
@@ -63,13 +65,14 @@ class OptInIsolationTests(unittest.TestCase):
         self.assertIsNone(org.xchem)
         self.assertIsNone(org.volume)
         self.assertEqual(org._update_extended_chemistry({"ne": 0.3, "ach": 0.4, "p_release": 1.0},
-                                                        torch.ones(64)), {})
+                                                        torch.ones(64), ne_baseline=0.3), {})
 
     def test_off_ctx_and_columns_unchanged(self):
         core = _run(False)
         col = core.moe_cortex.columns[0]
         self.assertNotIn("nmda_gain", col._mod_ctx)
-        self.assertFalse(hasattr(col, "_no_ltp_field"))
+        self.assertIsNone(getattr(col, "_no_ltp_field", None))
+        self.assertIsNone(getattr(col, "_vol_eject", None))
         self.assertEqual(core.life.telemetry(core)["volume_chemistry"], {"enabled": False})
 
     def test_enabled_constructs_owners(self):
@@ -87,7 +90,8 @@ class CausalEffectorTests(unittest.TestCase):
     def test_effectors_populate_mod_ctx(self):
         core = _run(True)
         mc = core.moe_cortex.columns[0]._mod_ctx
-        for key in ("nmda_gain", "histamine", "vth_shift", "gaba_tonic", "rate_ceiling", "bdnf"):
+        for key in ("nmda_gain", "disinhibition", "histamine", "vth_shift",
+                    "gaba_tonic", "rate_ceiling", "bdnf"):
             self.assertIn(key, mc)
         self.assertNotAlmostEqual(mc["nmda_gain"], 1.0, places=3)
 
@@ -104,6 +108,24 @@ class CausalEffectorTests(unittest.TestCase):
         off = _run(False).moe_cortex.columns[0]._mod_ctx["p_rel"]
         on = _run(True).moe_cortex.columns[0]._mod_ctx["p_rel"]
         self.assertLess(on, off)  # NPY/Dyn/AEA/Gal супрессия P_release
+
+    def test_opioid_disinhibition_reaches_column_and_reduces_inhibitory_gain(self):
+        def run(opioid_level):
+            core = tiny_core()
+            core.enable_integrated_organism(
+                config=IntegrationConfig(volume_chemistry_enabled=True))
+            if opioid_level is not None:
+                core.life.xchem.l.enkephalin = opioid_level
+                core.life.xchem.l.beta_endorphin = opioid_level
+            core.life.tick(core, torch.ones(64) * 0.3)
+            return core.moe_cortex.columns[0].last_phase1_stats
+
+        baseline = run(None)
+        opioid = run(2.0)
+        self.assertGreaterEqual(baseline["opioid_disinhibition"], 0.0)
+        self.assertGreater(opioid["opioid_disinhibition"], 0.9)
+        self.assertLess(opioid["disinhibition_ei_scale"],
+                        baseline["disinhibition_ei_scale"])
 
     def test_relay_upstream_unchanged(self):
         self.assertEqual(_run(False).life.last_relay_norm, _run(True).life.last_relay_norm)
@@ -158,6 +180,19 @@ class VolumeFieldTests(unittest.TestCase):
         self.assertTrue(bool((ecb.w_rec.u_syn < ecb_before).any()))
         self.assertFalse(hasattr(ecb, "_vol_h2s"))
         self.assertFalse(hasattr(ecb, "_vol_ecb_field"))
+
+    def test_batch_state_shape_failure_does_not_partially_expand_fields(self):
+        volume = VolumeTransmission(n=8)
+        before = {name: getattr(volume, name).clone() for name in (
+            "no", "h2s", "ecb_field", "attract_dur", "last_eject")}
+        volume.last_eject = torch.zeros(3, 8)  # invalid late field for batch=2
+
+        with pytest.raises(ValueError, match="cannot collapse or merge"):
+            volume._match_batch_state(2, device=torch.device("cpu"), dtype=torch.float32)
+
+        for name in ("no", "h2s", "ecb_field", "attract_dur"):
+            assert getattr(volume, name).shape == before[name].shape
+            torch.testing.assert_close(getattr(volume, name), before[name])
 
 
 if __name__ == "__main__":

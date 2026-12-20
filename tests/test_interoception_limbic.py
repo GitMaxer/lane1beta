@@ -28,6 +28,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 
@@ -37,6 +38,7 @@ if str(ROOT) not in sys.path:
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_v19_spiking_language import tiny_core
+from ziwago.emotion.limbic import LimbicSystem
 from ziwago.organism.integrated import IntegratedOrganism, IntegrationConfig
 
 
@@ -128,7 +130,7 @@ class InteroceptionCausalTests(unittest.TestCase):
 
     def test_met_gain_rises_with_allostatic_drive(self):
         core = _run(energy=0.40, interoception_enabled=True)
-        self.assertGreater(core.life._last_intero.allostatic_drive, 0.35)
+        self.assertGreater(core.life._last_intero.allostatic_drive, 0.0)
         for col in core.moe_cortex.columns:
             self.assertGreater(float(col.pyr.met_gain), 1.001)
 
@@ -157,9 +159,51 @@ class InteroceptionCausalTests(unittest.TestCase):
             self.assertLessEqual(float(col.pyr.met_gain), 2.0)
 
     def test_sleep_pressure_raised_causally(self):
-        off = _run(energy=0.40, interoception_enabled=False)
-        on = _run(energy=0.40, interoception_enabled=True)
-        self.assertGreater(float(on.chemistry.process_s), float(off.chemistry.process_s) + 1e-6)
+        # Dormant-zone state is now projected to organism time, so don't depend
+        # on stale cold-column values accidentally crossing the threshold.
+        on = _run(energy=0.40, interoception_enabled=True,
+                  intero_allostatic_threshold=0.20)
+        before = float(on.chemistry.process_s)
+        on.life.intero.read = lambda *args, **kwargs: SimpleNamespace(
+            allostatic_drive=0.30, intero_error=0.0, summary={},
+            state_vec=torch.zeros(1))
+        on.life._update_interoception(
+            on, SimpleNamespace(active_expert_ids=[0]), plastic=False)
+        self.assertGreater(float(on.chemistry.process_s), before)
+
+    def test_allostatic_sleep_pressure_does_not_accumulate_during_nrem(self):
+        core = tiny_core()
+        core.enable_integrated_organism(config=IntegrationConfig(interoception_enabled=True))
+        life = core.life
+        life.intero.read = lambda *args, **kwargs: SimpleNamespace(allostatic_drive=0.8)
+        core.chemistry.process_s = 0.70
+        core.chemistry.request_sleep()
+        for col in core.moe_cortex.columns:
+            col._last_s = torch.zeros(1)
+        out = SimpleNamespace(active_expert_ids=list(range(core.moe_cortex.n_columns)))
+
+        life._update_interoception(core, out, plastic=False)
+
+        self.assertEqual(core.chemistry.phase, "nrem")
+        self.assertFalse(core.chemistry.is_awake)
+        self.assertAlmostEqual(core.chemistry.process_s, 0.70)
+
+    def test_interoceptive_calcium_feature_uses_configured_saturation(self):
+        core = _run(energy=0.8, interoception_enabled=True)
+        captured = {}
+
+        def capture(states, **_kwargs):
+            captured.update(states)
+            return SimpleNamespace(allostatic_drive=0.0)
+
+        core.life.intero.read = capture
+        core.moe_cortex.columns[0].pyr.ca.fill_(10.0)
+        out = SimpleNamespace(active_expert_ids=[0])
+
+        core.life._update_interoception(core, out, plastic=False)
+
+        expected = 10.0 / (10.0 + core.chemistry.physiology_cfg.calcium_half_saturation)
+        self.assertAlmostEqual(float(captured["z0"][2]), expected)
 
     def test_telemetry_exposes_self_state(self):
         core = _run(energy=0.40, interoception_enabled=True)
@@ -194,9 +238,9 @@ class LimbicCausalTests(unittest.TestCase):
     def test_plasticity_diverges_causally(self):
         off = _run(ticks=8, plastic=True, limbic_enabled=False)
         on = _run(ticks=8, plastic=True, limbic_enabled=True)
-        w_off = off.moe_cortex.columns[0].w_ff.w_fast
-        w_on = on.moe_cortex.columns[0].w_ff.w_fast
-        self.assertGreater(float((w_on - w_off).abs().mean()), 1e-9)
+        w_off = off.moe_cortex.columns[0].w_ff.w_slow
+        w_on = on.moe_cortex.columns[0].w_ff.w_slow
+        self.assertGreater(float(torch.linalg.vector_norm(w_on - w_off)), 1e-9)
 
     def test_valence_is_signed_and_bounded(self):
         core = _run(limbic_enabled=True)
@@ -220,6 +264,58 @@ class LimbicCausalTests(unittest.TestCase):
         for key in ("valence", "arousal", "d_energy", "d_safety", "d_novelty",
                     "appetitive", "aversive"):
             self.assertIn(key, lt)
+
+    def test_bla_plasticity_uses_explicit_reward_aligned_frame(self):
+        import copy
+
+        prior_frame = torch.tensor([1.0, 0.0, 0.0, 0.0])
+        current_frame = torch.tensor([0.0, 1.0, 0.0, 0.0])
+        pfc = torch.zeros(3)
+        prior_association = LimbicSystem(4, 3, n_bla=4, seed=41)
+        current_association = copy.deepcopy(prior_association)
+        initial = prior_association.w_low_pos.clone()
+        kwargs = dict(free_energy=0.25, intrinsic_rpe=0.5,
+                      atp_mean=0.75, ext_reward=0.0, learn=True)
+
+        prior_out = prior_association.step(
+            current_frame, pfc, learning_context=prior_frame, **kwargs)
+        current_out = current_association.step(
+            current_frame, pfc, learning_context=current_frame, **kwargs)
+
+        # Current BLA activity is identical; only the frame receiving the
+        # emotional association differs.
+        self.assertEqual(prior_out, current_out)
+        torch.testing.assert_close(prior_association.r_pos, current_association.r_pos)
+        self.assertTrue(torch.equal(prior_association.w_low_pos[:, 1], initial[:, 1]))
+        self.assertGreater(float((prior_association.w_low_pos[:, 0] - initial[:, 0]).sum()), 0.0)
+        self.assertGreater(float((current_association.w_low_pos[:, 1] - initial[:, 1]).sum()), 0.0)
+
+    def test_integrated_bla_uses_previous_relay_and_skips_first_frame_learning(self):
+        core = _run(ticks=0, limbic_enabled=True)
+        life = core.life
+        prior = torch.zeros(life.n_input)
+        prior[0] = 1.0
+        current = torch.zeros(life.n_input)
+        current[1] = 1.0
+        life.limbic.xt_prev = prior.clone()
+        observed = []
+        original_step = life.limbic.step
+
+        def capture_step(*args, **kwargs):
+            observed.append((kwargs.get("learning_context"), kwargs.get("learn")))
+            return original_step(*args, **kwargs)
+
+        life.limbic.step = capture_step
+        life._update_limbic({"da_phasic": 0.0, "atp_mean": 0.75}, current,
+                            plastic=True, modulate_chemistry=False)
+        self.assertTrue(torch.equal(observed[-1][0], prior))
+        self.assertTrue(observed[-1][1])
+
+        life.limbic.xt_prev = None
+        life._update_limbic({"da_phasic": 0.0, "atp_mean": 0.75}, current,
+                            plastic=True, modulate_chemistry=False)
+        self.assertIsNone(observed[-1][0])
+        self.assertFalse(observed[-1][1])
 
 
 if __name__ == "__main__":

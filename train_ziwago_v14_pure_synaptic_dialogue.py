@@ -103,7 +103,7 @@ def run_v14_pure_synaptic_dialogue_training(
     pairs_per_wave: int = 3000,
     ngrams_mode: str = "compare",
     workers: int = 32,
-    cpu_threads: int = 32,
+    cpu_threads: Optional[int] = None,
 ) -> Dict[str, object]:
     t0 = time.perf_counter()
     organism = ZiwagoPureSynapticDialogueOrganismV14(root=ROOT, workers=workers, cpu_threads=cpu_threads, seed=42)
@@ -244,6 +244,7 @@ def run_v14_pure_synaptic_dialogue_training(
         flush=True,
     )
     print("=" * 118, flush=True)
+    organism.close()
     return summary
 
 

@@ -148,7 +148,7 @@ class FlatV20Tests(unittest.TestCase):
         rep = flat.sleep_cycle(wave_idx=0)
         self.assertIsInstance(rep, dict)
 
-    def test_nrem_to_rem_reports_swr_disabled_without_cortical_writer(self):
+    def test_nrem_to_rem_skips_swr_without_language_replay_targets(self):
         from ziwago.config import HippocampusCfg
         from ziwago.memory.hippocampus import Hippocampus
 
@@ -172,9 +172,58 @@ class FlatV20Tests(unittest.TestCase):
         swr = life.sleep_report["hippocampus_sleep"]
         self.assertFalse(swr["swr_gate_open"])
         self.assertFalse(swr["swr_cortical_write_connected"])
-        self.assertEqual(swr["swr_skipped_reason"], "no_cortical_write")
+        self.assertFalse(swr["swr_language_replay_connected"])
+        self.assertEqual(swr["swr_language_target_episodes"], 0)
+        self.assertEqual(swr["swr_skipped_reason"], "no_language_replay_targets")
         self.assertEqual(swr["replayed"], [])
         self.assertIn("semantic_bridges", swr["rem"])
+
+    def test_nrem_to_rem_replays_language_episode_into_apical_bank(self):
+        flat = build_flat(integrated=True)
+        core, life = flat.core_organism, flat.core_organism.life
+        readout = core.dendritic_plateau_readout
+        query = torch.nn.functional.normalize(torch.randn(64), dim=0)
+        target_ids = [10, 11, 50256]
+        for tid in target_ids:
+            readout._ensure_token_col(tid)
+        readout.w_ca3_attractors = query.unsqueeze(0).clone()
+        readout.w_ca3_sdr = torch.zeros((1, 2048))
+        readout.w_ca3_salience = torch.tensor([1.0])
+        readout.upsert_episode_trace(0, target_ids)
+
+        h_out = life.hippo.tick(torch.randn(64), ach=0.8, adenosine=0.1)
+        life.hippo.store_episode(
+            h_out.hippo.ec, h_out.hippo.dg, h_out.hippo.ca3,
+            error=0.8, uncertainty=0.2, concepts=["arlington", "schools"],
+            language_payload={"query": query, "target_ids": target_ids, "key": "one-pair"})
+        core.chemistry.s.ado = 0.9
+        core.chemistry.s.ach = 0.2
+        # SWR admission is sourced from local hippocampal-zone adenosine;
+        # the global sleep-pressure state alone is not the gate input.
+        core.chemistry.zone_ado.fill_(0.9)
+
+        with mock.patch.object(flat, "_rem_dream", return_value={"enabled": True}), \
+             mock.patch.object(core, "execute_sws_ca3_apoptotic_pole_sanitization", return_value={}), \
+             mock.patch.object(life.hippo, "sleep_cycle", wraps=life.hippo.sleep_cycle) as swr_cycle:
+            flat._on_sleep_phase("awake", "nrem")
+            flat._on_nrem_tick()
+            flat._on_nrem_tick()
+            flat._on_sleep_phase("nrem", "rem")
+
+        swr_cycle.assert_called_once()
+        report = life.sleep_report["hippocampus_sleep"]
+        writes = life.sleep_report["hippocampus_swr_cortical_write"]
+        gate = life.sleep_report["hippocampus_swr_gate"]
+        self.assertTrue(report["swr_gate_open"])
+        self.assertTrue(report["swr_language_replay_connected"])
+        self.assertEqual(gate["joint_gate_ticks"], 2)
+        self.assertTrue(gate["swr_attempted"])
+        self.assertFalse(report["rem_cortical_bridge_connected"])
+        self.assertEqual(report["rem_cortical_write_updates"], 0)
+        self.assertEqual(writes["episodes_written"], 1)
+        self.assertGreater(writes["apical_replay_updates"], 0)
+        self.assertTrue(core.apical_feedback_enabled)
+        self.assertGreater(float(readout.w_swr_dend_out.abs().sum()), 0.0)
 
     def test_action_and_reward_v20(self):
         flat = build_flat(integrated=True)
@@ -252,7 +301,8 @@ class UnifiedContourTests(unittest.TestCase):
         flat.core_organism.train_wave_with_neuromodulator_reward(
             [TokenizedDialogPair("lab", [1, 3], [1, 2, 3, 4, 5, 6, 7])])
         flat.core_organism.loaded_checkpoint_path = ""
-        with tempfile.TemporaryDirectory(dir=ROOT / "Produce") as tmp:
+        # Produce may be a read-only junction to external artifact storage.
+        with tempfile.TemporaryDirectory(dir=ROOT / "runs") as tmp:
             target = Path(tmp) / "candidate_v22.pt"
             info = flat.save_candidate(target)
             self.assertEqual(info["schema"], flatmod.V20_SCHEMA)

@@ -126,11 +126,51 @@ class SONReflectiveColumn:
         self.last_vte_logs: List[Dict[str, object]] = []
         self.last_vte_d1_go_gate: float = 0.0
 
+    _STATE_TENSORS = (
+        "w_basal_son", "w_apical_son", "w_rec_son", "v_son", "r_son",
+        "w_son_readout", "b_son_readout", "elig_son",
+        "current_stimulus_vec", "running_thought_vec",
+    )
+
+    def _move_state_to(self, device: torch.device) -> None:
+        """Keep the SON reservoir/readout and its persistent vectors co-located."""
+        for name in self._STATE_TENSORS:
+            value = getattr(self, name, None)
+            if isinstance(value, torch.Tensor) and value.device != device:
+                setattr(self, name, value.to(device=device))
+
+    @staticmethod
+    def _finite_vector(value, *, name: str, length: int,
+                       device: torch.device) -> torch.Tensor:
+        vector = torch.as_tensor(value, dtype=torch.float32, device=device).detach().flatten()
+        if vector.numel() == 0 or not bool(torch.isfinite(vector).all()):
+            raise ValueError(f"{name} must be a nonempty finite vector.")
+        if vector.numel() < length:
+            vector = F.pad(vector, (0, length - vector.numel()))
+        return vector[:length]
+
+    @staticmethod
+    def _finite_scalar(value, *, name: str) -> float:
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(f"{name} must be finite.")
+        return result
+
+    @property
+    def total_dissonance_alert_ticks(self) -> int:
+        """Cumulative alert-positive SON ticks (the legacy field name is retained in snapshots)."""
+        return int(getattr(self, "total_dissonance_interventions", 0))
+
     def reset_for_new_stimulus(self, stimulus_vec64: torch.Tensor, initial_epistemic_drive: float = 1.0) -> None:
         """Вызывается в конце фазы восприятия вопроса собеседника перед началом внутренней симуляции ответа."""
-        self.current_stimulus_vec = F.normalize(stimulus_vec64.detach().float().view(-1)[: self.d_vec], p=2, dim=-1)
+        device = stimulus_vec64.device if torch.is_tensor(stimulus_vec64) else self.v_son.device
+        self._move_state_to(device)
+        stimulus = self._finite_vector(stimulus_vec64, name="stimulus_vec64",
+                                       length=self.d_vec, device=device)
+        self.current_stimulus_vec = F.normalize(stimulus, p=2, dim=-1)
         self.running_thought_vec = self.current_stimulus_vec.clone()
-        self.epistemic_drive = float(initial_epistemic_drive)
+        self.epistemic_drive = self._finite_scalar(initial_epistemic_drive,
+                                                   name="initial_epistemic_drive")
         self.prev_free_energy = 0.45
 
     def observe_and_reflect_step(
@@ -147,17 +187,31 @@ class SONReflectiveColumn:
         learn: bool = True,
     ) -> SONReflectionVerdict:
         """Проводит один такт самонаблюдения 1,024 нейронов `SON` за состоянием 16 колонок коры и рождающимся словом."""
+        device = candidate_token_vec64.device if torch.is_tensor(candidate_token_vec64) else self.v_son.device
+        self._move_state_to(device)
+        cand_v = F.normalize(self._finite_vector(
+            candidate_token_vec64, name="candidate_token_vec64",
+            length=self.d_vec, device=device), p=2, dim=-1)
+        if not torch.isfinite(self.current_stimulus_vec).all():
+            raise ValueError("current stimulus state must be finite.")
+        syntax_transition_support = self._finite_scalar(
+            syntax_transition_support, name="syntax_transition_support")
+        domain_conflict_energy = self._finite_scalar(
+            domain_conflict_energy, name="domain_conflict_energy")
+        r16 = self._finite_vector(col_firing_rates, name="col_firing_rates",
+                                  length=self.n_cols, device=device)
+        es16 = self._finite_vector(col_somatic_errors, name="col_somatic_errors",
+                                   length=self.n_cols, device=device)
+        ea16 = self._finite_vector(col_apical_errors, name="col_apical_errors",
+                                   length=self.n_cols, device=device)
+        gw16 = self._finite_vector(col_gating_weights, name="col_gating_weights",
+                                   length=self.n_cols, device=device)
         self.total_son_steps += 1
-        cand_v = F.normalize(candidate_token_vec64.detach().float().view(-1)[: self.d_vec], p=2, dim=-1)
 
         # Плавная интеграция вектора собственной мысли A_self(t)
         self.running_thought_vec = F.normalize(0.78 * self.running_thought_vec + 0.22 * cand_v, p=2, dim=-1)
 
         # 1. Базальный ток SON от состояния 16 соседних колонок коры
-        r16 = col_firing_rates.detach().float().view(-1)[: self.n_cols]
-        es16 = col_somatic_errors.detach().float().view(-1)[: self.n_cols]
-        ea16 = col_apical_errors.detach().float().view(-1)[: self.n_cols]
-        gw16 = col_gating_weights.detach().float().view(-1)[: self.n_cols]
         basal_in = torch.cat([r16, es16, ea16, gw16], dim=0)
         if basal_in.numel() < self.d_basal_in:
             basal_in = F.pad(basal_in, (0, self.d_basal_in - basal_in.numel()))
@@ -174,25 +228,35 @@ class SONReflectiveColumn:
         drive_son = i_basal * apical_gain + 0.35 * i_apical + i_rec
         self.v_son = 0.70 * self.v_son + 0.30 * drive_son
         self.r_son = torch.tanh(F.relu(self.v_son))
-        son_rate_mean = float(self.r_son.mean().item())
+
+        # Collect scalar diagnostics in one transfer to avoid several GPU
+        # synchronization points when SON is run beside an accelerated cortex.
+        observed_stats = torch.stack((
+            self.r_son.mean(), es16.mean(), ea16.mean(),
+            torch.std(es16 + ea16, unbiased=False),
+            torch.dot(self.current_stimulus_vec, cand_v),
+            torch.dot(self.current_stimulus_vec, self.running_thought_vec),
+        )).detach().cpu().tolist()
+        son_rate_mean, mean_somatic_error, mean_apical_error, err_dispersion, sem_cos, thought_cos = map(
+            float, observed_stats)
+        mean_cort_err = 0.5 * (mean_somatic_error + mean_apical_error)
 
         # 4. Глобальное рабочее пространство (GW) + MetaHead (BA10) + AttentionSchema (AST)
-        mean_cort_err = float((es16.mean() + ea16.mean()).item() * 0.5)
         reflection = getattr(self, "organism_reflection", None)
         if reflection is None:
+            # GW and MetaHead are CPU-owned modules in the current organism.
+            # Keep that contract explicit while SON itself can follow its input device.
             gw_out = self.gw.compete(
-                candidates=[self.current_stimulus_vec, self.running_thought_vec, cand_v], ne=0.35)
+                candidates=[self.current_stimulus_vec.cpu(),
+                            self.running_thought_vec.cpu(), cand_v.cpu()], ne=0.35)
             meta_out = self.meta_head.step(gw_out.broadcast, gw_out.content, mean_cort_err, learn=learn)
         else:
             gw_out, meta_out = reflection["gw"], reflection["meta"]
 
         # 5. Вычисление семантического выравнивания с вопросом, когнитивного диссонанса и Свободной Энергии SON
-        sem_cos = float(torch.dot(self.current_stimulus_vec, cand_v).item())
-        thought_cos = float(torch.dot(self.current_stimulus_vec, self.running_thought_vec).item())
         alignment = 0.55 * thought_cos + 0.45 * sem_cos
 
         # Когнитивный диссонанс: высокая дисперсия ошибок между колонками + низкая синтаксическая/фактическая поддержка
-        err_dispersion = float(torch.std(es16 + ea16).item())
         dissonance = min(
             1.0,
             0.40 * err_dispersion + 0.45 * float(domain_conflict_energy) + max(0.0, 0.35 - 0.25 * syntax_transition_support),
@@ -211,11 +275,11 @@ class SONReflectiveColumn:
         # Локальное дельта-обучение синапсов считывания SON (без backprop)
         son_logits = torch.sigmoid(self.w_son_readout @ self.r_son + self.b_son_readout)
         if learn:
-            tgt_son = torch.tensor([
+            tgt_son = son_logits.new_tensor([
                 max(0.0, min(1.0, alignment)),
                 dissonance,
                 1.0 if (is_sentence_boundary_punct and self.epistemic_drive < 0.28) else 0.0,
-            ])
+            ], dtype=torch.float32)
             err_son = tgt_son - son_logits
             self.elig_son = 0.80 * self.elig_son + torch.outer(err_son, self.r_son)
             self.w_son_readout = (self.w_son_readout + 0.12 * self.elig_son).clamp(-3.0, 3.0)
@@ -235,7 +299,8 @@ class SONReflectiveColumn:
                 self.total_motor_stops_triggered += 1
 
         if dissonance_alert:
-            self.total_dissonance_interventions += 1
+            self.total_dissonance_interventions = int(
+                getattr(self, "total_dissonance_interventions", 0)) + 1
 
         # 7. Гомеостатическая оптимизация температуры считывания и гейнов колонок TRN
         conf = round(float(0.6 * meta_out.confidence + 0.4 * max(0.0, alignment)), 4)
@@ -258,6 +323,9 @@ class SONReflectiveColumn:
                 "gw_ignition": round(gw_out.ignition, 4),
                 "meta_epistemic_uncertainty": round(meta_out.epistemic, 4),
                 "son_motor_stops_cumulative": self.total_motor_stops_triggered,
+                "son_dissonance_alert_ticks_cumulative": self.total_dissonance_alert_ticks,
+                # Kept as a legacy telemetry alias; this counter counts alert-positive ticks,
+                # not distinct interventions or actions.
                 "son_dissonance_interventions_cumulative": self.total_dissonance_interventions,
             },
         )
@@ -286,8 +354,31 @@ class SONReflectiveColumn:
         продублировать через `note_vte_selection(idx)`, иначе гейт останется на прежнем победителе.
         Принимает $M$ мысленных черновиков `(domain_label, token_ids, trajectory_vec64, synaptic_coherence, conflict_energy)`
         и выбирает тот, который минимизирует Рефлексивную Свободную Энергию $\mathcal{F}_{	ext{SON}}(	au)$!"""
+        if not isinstance(candidate_trajectories, (list, tuple)) or not candidate_trajectories:
+            raise ValueError("candidate_trajectories must contain at least one candidate.")
+        device = stimulus_vec64.device if torch.is_tensor(stimulus_vec64) else self.v_son.device
+        q_vec = F.normalize(self._finite_vector(
+            stimulus_vec64, name="stimulus_vec64", length=self.d_vec, device=device),
+            p=2, dim=-1)
+        validated = []
+        for candidate_index, candidate in enumerate(candidate_trajectories):
+            if not isinstance(candidate, (list, tuple)) or len(candidate) != 5:
+                raise ValueError(f"candidate {candidate_index} must be a 5-item tuple.")
+            label, tids, traj_vec, syn_coh, conflict_e = candidate
+            if not isinstance(label, str) or not isinstance(tids, (list, tuple)):
+                raise ValueError(f"candidate {candidate_index} has invalid label or token IDs.")
+            try:
+                tids = [int(token_id) for token_id in tids]
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(f"candidate {candidate_index} token IDs must be integers.") from exc
+            trajectory = self._finite_vector(
+                traj_vec, name=f"candidate {candidate_index} trajectory",
+                length=self.d_vec, device=device)
+            syn_coh = self._finite_scalar(syn_coh, name=f"candidate {candidate_index} synaptic coherence")
+            conflict_e = self._finite_scalar(conflict_e, name=f"candidate {candidate_index} conflict energy")
+            validated.append((label, tids, trajectory, syn_coh, conflict_e))
+
         self.total_vte_simulations += 1
-        q_vec = F.normalize(stimulus_vec64.detach().float().view(-1)[: self.d_vec], p=2, dim=-1)
 
         best_idx = 0
         best_f_son = 1e9
@@ -297,8 +388,8 @@ class SONReflectiveColumn:
         # синаптическая когерентность подтверждает план, конфликт домена тормозит.
         w_align_go, w_coh_go, w_conf_go = 2.2, 0.9, 2.0
 
-        for idx, (label, tids, traj_vec, syn_coh, conflict_e) in enumerate(candidate_trajectories):
-            t_vec = F.normalize(traj_vec.detach().float().view(-1)[: self.d_vec], p=2, dim=-1)
+        for idx, (label, tids, traj_vec, syn_coh, conflict_e) in enumerate(validated):
+            t_vec = F.normalize(traj_vec, p=2, dim=-1)
             cos_qa = float(torch.dot(q_vec, t_vec).item())
             unique_ratio = len(set(tids)) / float(max(1, len(tids)))
             loop_penalty = max(0.0, 0.70 - unique_ratio) * 2.5

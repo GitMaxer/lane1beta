@@ -154,6 +154,8 @@ def main() -> int:
     ap.add_argument("--runtime-version", type=int, default=19, choices=(19, 20))
     ap.add_argument("--fresh", action="store_true", help="не грузить чекпоинт (свежий организм)")
     ap.add_argument("--pairs", type=int, default=4)
+    ap.add_argument("--max-tokens", type=int, default=32,
+                    help="ограничить длину профилируемой chat/generate генерации")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -199,12 +201,14 @@ def main() -> int:
                     core.train_wave_with_neuromodulator_reward([pair], wave_idx=index)
             elif phase == "chat":
                 try:
-                    assistant.chat("How can I fix errors in my grammar when writing an essay?")
+                    assistant.chat("How can I fix errors in my grammar when writing an essay?",
+                                   max_tokens=args.max_tokens)
                 except Exception as exc:  # noqa: BLE001 — генерация может отказать
                     print(f"chat raised: {type(exc).__name__}: {exc}")
             else:
                 try:
-                    core.generate_response("How can I fix errors in my grammar?", max_tokens=32)
+                    core.generate_response("How can I fix errors in my grammar?",
+                                           max_tokens=args.max_tokens)
                 except Exception as exc:  # noqa: BLE001
                     print(f"generate_response raised: {type(exc).__name__}: {exc}")
         phase_calls[phase] = dict(recorder.calls)

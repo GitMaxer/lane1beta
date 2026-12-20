@@ -21,6 +21,13 @@ import torch
 from ..config import HippocampusCfg
 
 
+# Production passes the mean zonal extracellular adenosine here (not global
+# Process S). The previous 0.55 threshold was outside the measured NREM range
+# on the current v20 checkpoint (0.329–0.379), so the SWR gate could never open.
+SWR_ADENOSINE_THRESHOLD = 0.35
+SWR_ACH_MAX = 0.40
+
+
 @dataclass
 class HippoOut:
     ec: torch.Tensor
@@ -72,7 +79,9 @@ class Hippocampus:
         self.gamma_slot_ms: float = 25.0                 # Инновация 3: 1 когнитивный шаг = 1 γ-слот (25 мс)
         self.n_stored = 0
         self.capacity = max(8, int(0.14 * cfg.n_ca3))
-        # Эпизодический буфер: (ec, dg, ca3, ошибка, uncertainty)
+        # Эпизодический буфер: (ec, dg, ca3, ошибка, uncertainty[, language_payload]).
+        # Старые снимки с 5-польными записями остаются валидными; языковой replay
+        # хранится только у новых записей без отдельного поля объекта/миграции.
         self.episodes: List[Tuple[torch.Tensor, torch.Tensor,
                                   torch.Tensor, float, float]] = []
         self.episode_epochs: List[int] = []  # число пережитых циклов сна (0 = новый эпизод, >=1 = старый)
@@ -102,7 +111,7 @@ class Hippocampus:
         self.adenosine = 0.0
         self.last_encode_gain = 1.0
         self.sleep_cycles = 0
-        # Фаза 2 (snnscience.docx §3.3, Изъян 3): Композиционный VSA-DHT гиппокамп на 4 шардах (150x ёмкость)
+        # Фаза 2: VSA-DHT с четырьмя модальными индексами одного общего пула эпизодов.
         self.vsa_dht = SBCVSAShardedHippocampus(
             n_shards=4,
             n_blocks=16,
@@ -113,18 +122,15 @@ class Hippocampus:
 
     # ------------------------------------------------------------------
     def theta_osc(self) -> float:
-        """Тета-осциллятор ~7 Гц (Hasselmo 2002; Buzsáki 2006): [-1, 1]."""
-        import math
-        return math.sin(2.0 * math.pi * 7.0 * self.tick_n * 1e-3)
-
-    def theta_gamma_osc(self) -> float:
-        """Инновация 3: Вложенное мультиплексирование θ-γ — каждый когнитивный шаг
-        продвигает слотовые часы на 1 гамма-слот (25 мс => ~6 шагов на полный θ-период 143 мс)."""
-        import math
+        """Тета-фаза ~7 Гц при одном когнитивном тике на gamma-слот (25 мс)."""
         t_bio_ms = self.tick_n * self.gamma_slot_ms
         return math.sin(2.0 * math.pi * 7.0 * t_bio_ms * 1e-3)
 
-    def dg_code(self, ec: torch.Tensor) -> torch.Tensor:
+    def theta_gamma_osc(self) -> float:
+        """Совместимый alias для фазового осциллятора на gamma-слотной базе."""
+        return self.theta_osc()
+
+    def dg_code(self, ec: torch.Tensor, *, track_usage: bool = True) -> torch.Tensor:
         """Паттерн-сепарация: разрежение до dg_sparsity (k-WTA) с учётом возраста.
 
         Каждое реальное применение гранулы учитывается в `dg_usage`: по этому счётчику
@@ -132,10 +138,15 @@ class Hippocampus:
         """
         drive = ec @ self.w_ec_dg.t() - self.dg_thresh.unsqueeze(0)
         k = max(1, int(self.cfg.dg_sparsity * self.cfg.n_dg))
-        thr = drive.topk(k, dim=1).values[:, -1:]
-        act = (drive >= thr).float()
-        with torch.no_grad():
-            self.dg_usage += act.detach().sum(0).to(self.dg_usage.dtype)
+        # Select winners by index rather than threshold comparison: ties at the
+        # kth drive must not expand the active population beyond the configured
+        # sparsity budget (e.g. a silent, all-zero EC input).
+        winners = drive.topk(k, dim=1).indices
+        act = torch.zeros_like(drive)
+        act.scatter_(1, winners, 1.0)
+        if track_usage:
+            with torch.no_grad():
+                self.dg_usage += act.detach().sum(0).to(self.dg_usage.dtype)
         return act
 
     def neurogenesis(self, novelty_level: float = 0.5,
@@ -185,8 +196,29 @@ class Hippocampus:
     def _binarize(self, pattern: torch.Tensor) -> torch.Tensor:
         """[B,N] → биполярный код ±1 по среднему (центрирование Хопфилда)."""
         p = pattern.mean(0) if pattern.dim() == 2 else pattern
-        split = float(p.mean().item())
+        split = p.mean()
         return torch.where(p >= split, torch.ones_like(p), -torch.ones_like(p))
+
+    @staticmethod
+    def _has_informative_ca3_pattern(pattern: torch.Tensor) -> bool:
+        """Whether a CA3 sample contains finite, non-constant population data.
+
+        Mean-threshold bipolarization maps a constant vector to all +1. Such a
+        baseline is not an observed engram and must not enter either the
+        autoassociative or sequence writer.
+        """
+        if not isinstance(pattern, torch.Tensor) or pattern.numel() < 2:
+            return False
+        p = pattern.detach().float()
+        if p.dim() == 2:
+            p = p.mean(0)
+        if p.dim() != 1 or p.numel() < 2 or not bool(torch.isfinite(p).all()):
+            return False
+        return not torch.equal(p, p[:1].expand_as(p))
+
+    def reset_ca3_sequence(self) -> None:
+        """End a sequence-learning segment so later writes cannot bridge it."""
+        self._prev_ca3_act = None
 
 
     def ca3_store(self, ca3: torch.Tensor) -> None:
@@ -199,6 +231,11 @@ class Hippocampus:
         доминировал зажим 0.25·cue, и «pattern completion» было копированием знака
         ключа. Затухание ёмкости (P/(P+1)) оставлено — это забывание, а не масштаб.
         """
+        if not self._has_informative_ca3_pattern(ca3):
+            # A blank/constant physical state breaks temporal adjacency too; do
+            # not let the next valid observation form a spurious long bridge.
+            self.reset_ca3_sequence()
+            return
         c = self.cfg
         xi = self._binarize(ca3)
         p = ca3.mean(0) if ca3.dim() == 2 else ca3
@@ -211,7 +248,7 @@ class Hippocampus:
 
         # P4 (Buzsáki 2015; Foster & Wilson 2006): асимметричная STDP-пластичность
         # связывает предыдущий паттерн CA3 (t-1) с текущим (t) в направленную траекторию
-        cur_act = (p >= float(p.mean().item())).float()
+        cur_act = (p >= p.mean()).float()
         if self._prev_ca3_act is not None and self._prev_ca3_act.shape == cur_act.shape:
             dw_seq = (torch.outer(cur_act, self._prev_ca3_act)
                       - 0.30 * torch.outer(self._prev_ca3_act, cur_act)) / max(1.0, float(cur_act.sum().item()))
@@ -227,6 +264,10 @@ class Hippocampus:
         Автоассоциативная матрица получает только ЦЕЛЬ: если записать и ключ,
         ключ станет собственным аттрактором и при извлечении вернётся сам.
         """
+        if (not self._has_informative_ca3_pattern(cue)
+                or not self._has_informative_ca3_pattern(target)):
+            self.reset_ca3_sequence()
+            return
         xi_cue = self._binarize(cue)
         xi_tgt = self._binarize(target)
         dw = torch.outer(xi_tgt, xi_cue) / max(1, self.cfg.n_ca3)
@@ -301,6 +342,33 @@ class Hippocampus:
         sim = self.w_concept.to(x_norm.device) @ x_norm
         return int(sim.argmax().item())
 
+    def _strengthen_semantic_bridges(
+        self,
+        source_idx: int,
+        trace: torch.Tensor,
+        *,
+        threshold: float,
+        gain: float,
+        reverse_gain: float,
+        salience: float,
+    ) -> None:
+        """Vectorized update of directed semantic bridges from an active trace."""
+        trace_cpu = trace.detach().to(
+            device=self.w_semantic_graph.device,
+            dtype=self.w_semantic_graph.dtype,
+        ).flatten()[:self.n_concepts]
+        active = trace_cpu > float(threshold)
+        active[source_idx] = False
+        if not bool(active.any()):
+            return
+        increments = trace_cpu * (float(gain) * min(2.0, float(salience)))
+        row = self.w_semantic_graph[source_idx]
+        col = self.w_semantic_graph[:, source_idx]
+        row[active] = torch.clamp(row[active] + increments[active], max=2.0)
+        col[active] = torch.clamp(
+            col[active] + float(reverse_gain) * increments[active], max=2.0
+        )
+
     def anchor_or_update_word_concept(
         self,
         word_id: int,
@@ -352,16 +420,10 @@ class Hippocampus:
                 0.88 * float(self.concept_valence[win_idx]) + 0.12 * float(valence)
             )
             trace_ref = pre_clause_trace if pre_clause_trace is not None else self.narrative_concept_trace
-            trace_cpu = trace_ref.detach().cpu()
-            for c_prev in range(self.n_concepts):
-                if c_prev != win_idx and float(trace_cpu[c_prev].item()) > 0.25:
-                    inc = 0.09 * float(trace_cpu[c_prev].item()) * min(2.0, float(salience))
-                    self.w_semantic_graph[win_idx, c_prev] = min(
-                        2.0, float(self.w_semantic_graph[win_idx, c_prev]) + inc
-                    )
-                    self.w_semantic_graph[c_prev, win_idx] = min(
-                        2.0, float(self.w_semantic_graph[c_prev, win_idx]) + 0.80 * inc
-                    )
+            self._strengthen_semantic_bridges(
+                win_idx, trace_ref, threshold=0.25, gain=0.09,
+                reverse_gain=0.80, salience=salience,
+            )
             self.w_semantic_graph.copy_(
                 torch.maximum(self.w_semantic_graph, self.w_semantic_graph_consolidated)
             )
@@ -440,16 +502,10 @@ class Hippocampus:
             # Клаузальное связывание через прямой след narrative_concept_trace:
             # связывает субъект и объект одного предложения ('dragon' <-> 'mountain', 'knight' <-> 'castle')
             # даже если между ними стоят служебные слова ('flew to the')!
-            active_trace = self.narrative_concept_trace.detach().cpu()
-            for c_prev in range(self.n_concepts):
-                if c_prev != win_idx and float(active_trace[c_prev].item()) > 0.30:
-                    bridge_inc = 0.08 * float(active_trace[c_prev].item()) * min(2.0, float(salience))
-                    self.w_semantic_graph[win_idx, c_prev] = min(
-                        2.0, float(self.w_semantic_graph[win_idx, c_prev]) + bridge_inc
-                    )
-                    self.w_semantic_graph[c_prev, win_idx] = min(
-                        2.0, float(self.w_semantic_graph[c_prev, win_idx]) + 0.75 * bridge_inc
-                    )
+            self._strengthen_semantic_bridges(
+                win_idx, self.narrative_concept_trace, threshold=0.30, gain=0.08,
+                reverse_gain=0.75, salience=salience,
+            )
             # Защита консолидированных во сне семантических мостов от стирания
             self.w_semantic_graph.copy_(
                 torch.maximum(self.w_semantic_graph, self.w_semantic_graph_consolidated)
@@ -468,16 +524,33 @@ class Hippocampus:
         ).clamp(0.0, 1.0)
         return self.last_concept_vec
 
-    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, float]:
+    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
         """Инновация 7 (Lewis et al. 2018; Diekelmann & Born 2010; McClelland et al. 1995):
         Фаза REM-сна с Интерливинг-Реплеем (Interleaved Replay):
         при высоком ACh и нулевом NE комбинирует НОВЫЕ эпизоды бодрствования (epoch == 0)
         со СТАРЫМИ консолидированными эпизодами (epoch >= 1), создавая кросс-контекстные
-        семантические мосты и защищая старые связи от катастрофического забывания."""
-        if len(self.episodes) < 2:
-            return {"rem_chimera_similarity": 0.0, "semantic_bridges": 0.0, "interleaved_pairs": 0}
+        семантические мосты и защищая старые связи от катастрофического забывания.
+
+        `interleaved_pairs` counts fresh↔old pairings inside hippocampal memory.
+        It does not count cortical writes; those happen only when a caller supplies
+        `cortical_bridge_fn`. A first REM cycle with only fresh episodes correctly
+        reports zero interleaved pairs and marks those episodes old for the next cycle.
+        `interleaved_episode_pairs` contains the actual fresh/old episode indices
+        selected, allowing another subsystem to consume its own stored traces."""
         while len(self.episode_epochs) < len(self.episodes):
             self.episode_epochs.append(0)
+        if len(self.episodes) < 2:
+            fresh_count = sum(ep == 0 for ep in self.episode_epochs)
+            old_count = sum(ep >= 1 for ep in self.episode_epochs)
+            # A single stored episode still survived a REM cycle. Age it even
+            # though there is not yet a second episode to form a pair, so an
+            # episode recorded before the next sleep can enter the old cohort.
+            self.episode_epochs = [ep + 1 for ep in self.episode_epochs]
+            return {"rem_chimera_similarity": 0.0, "semantic_bridges": 0.0,
+                    "interleaved_pairs": 0, "fresh_episodes": fresh_count,
+                    "old_episodes": old_count, "valid_episodes": len(self.episodes),
+                    "episodes_aged": len(self.episode_epochs),
+                    "interleaved_episode_pairs": []}
         valid_indices = [
             idx for idx, e in enumerate(self.episodes)
             if float(e[0].abs().mean().item()) > 1e-4
@@ -507,16 +580,17 @@ class Hippocampus:
         sim_sum = 0.0
         chimera_act_sum = 0.0
         interleaved_pairs = 0
+        interleaved_episode_pairs = []
         for p_idx in range(n_pairs):
-            if fresh_idx and old_idx and p_idx % 2 == 0:
+            is_interleaved = bool(fresh_idx and old_idx and p_idx % 2 == 0)
+            if is_interleaved:
                 # Явный Interleaved Replay: связываем новый сюжет со старым сюжетом!
                 i_a = fresh_idx[p_idx % len(fresh_idx)]
                 pool_b = old_idx
-                interleaved_pairs += 1
             else:
                 i_a = cand_idx[p_idx % len(cand_idx)]
                 pool_b = cand_idx
-            ec_a, _, ca3_a, err_a, _ = self.episodes[i_a]
+            ec_a, _, ca3_a, err_a, _ = self.episodes[i_a][:5]
             c_a = self.concept_idx_for_ec(ec_a)
             i_b = max(
                 pool_b,
@@ -527,7 +601,13 @@ class Hippocampus:
                     + 0.5 * abs(self.episodes[idx][3])
                 ),
             )
-            ec_b, _, ca3_b, err_b, _ = self.episodes[i_b]
+            if is_interleaved:
+                interleaved_pairs += 1
+                interleaved_episode_pairs.append({
+                    "fresh_episode_index": int(i_a),
+                    "old_episode_index": int(i_b),
+                })
+            ec_b, _, ca3_b, err_b, _ = self.episodes[i_b][:5]
             c_b = self.concept_idx_for_ec(ec_b)
 
             # Химерная суперпозиция (50% эпизод A + 50% эпизод B)
@@ -573,6 +653,11 @@ class Hippocampus:
             "semantic_bridges": float((self.w_semantic_graph > 0.05).sum().item()),
             "chimera_ca3_active": round(chimera_act_sum / max(1, n_pairs), 4),
             "interleaved_pairs": interleaved_pairs,
+            "interleaved_episode_pairs": interleaved_episode_pairs,
+            "fresh_episodes": len(fresh_idx),
+            "old_episodes": len(old_idx),
+            "valid_episodes": len(valid_indices),
+            "episodes_aged": len(self.episode_epochs),
         }
 
     def step(self, ec_in: torch.Tensor, ach: float, adenosine: float,
@@ -580,6 +665,10 @@ class Hippocampus:
              salience_boost: float = 0.0) -> HippoOut:
         """Бодрствование: кодирование/извлечение по θ-фазе; сон: SWR-реплей."""
         self.tick_n += 1
+        if not learn:
+            # Sequence weights are learned only across uninterrupted learning
+            # observations. A read-only physical event breaks that adjacency.
+            self.reset_ca3_sequence()
         self._ach = ach
         # ACh-аденозиновая оппозиция (Hasselmo 1999): высокий аденозин = режим recall,
         # а не кодирования. Раньше аргумент adenosine принимался и игнорировался.
@@ -587,7 +676,7 @@ class Hippocampus:
         self.adenosine = ado
         encode_gain = max(0.25, 1.0 - 0.75 * ado)
         self.last_encode_gain = encode_gain
-        if self.tick_n % self.cfg.neurogenesis_period == 0:
+        if learn and self.tick_n % self.cfg.neurogenesis_period == 0:
             self.neurogenesis()
         # RMS-нормировка входа EC (Genesis EntorhinalCortex): разные амплитуды
         # спайков коры не схлопываются в одну и ту же фазу сетки
@@ -597,13 +686,13 @@ class Hippocampus:
                     * (0.5 + 0.5 * float(max(0.0, min(1.0, ach))))
                     * encode_gain)
         ec = ec_base * (0.6 + 0.4 * enc_gate)
-        dg = self.dg_code(ec)
+        # A read-only/retrieval pass may compute a DG code, but it does not
+        # rewrite the long-lived usage ledger that controls future cell birth.
+        dg = self.dg_code(ec, track_usage=learn)
         ca3_raw = torch.relu(dg @ self.w_dg_ca3.t())
         # ACh + θ-гейт режимов (Hasselmo): пик θ и высокий ACh = encode, спад = recall
         ach_gain = float(torch.clamp(torch.tensor(ach), 0.0, 1.0))
         ca3 = ca3_raw * (0.5 + 0.5 * ach_gain)
-        if learn:
-            self.ca3_store(ca3)
         ca3_full = self.ca3_retrieve(ca3)
         # CA1-компаратор: CA3-реконструкция vs прямой EC_III-вход
         recon = ca3_full @ self.w_ca3_ca1.t() + ec @ self.w_ec_ca1.t()
@@ -611,6 +700,11 @@ class Hippocampus:
         burst_da = float(mismatch > self.cfg.ca1_threshold) * min(
             1.0, mismatch / self.cfg.ca1_threshold)
         burst_ne = burst_da * 0.8
+        # Novelty is evaluated against the pre-observation CA3 state. The
+        # current pattern is committed only after the comparator has produced
+        # its same-tick teaching/modulatory signal.
+        if learn:
+            self.ca3_store(ca3)
         # Обновляем Концептуальные Клетки MTL и Автобиографический Семантический Граф (ровно 1 раз за шаг!)
         self.update_concept_cells(
             ec_base, valence=valence,
@@ -626,7 +720,9 @@ class Hippocampus:
                         adenosine=ado, encode_gain=encode_gain, ec_gated=ec)
 
     def modality_codes(self, ec: torch.Tensor, dg: Optional[torch.Tensor] = None,
-                       ca3: Optional[torch.Tensor] = None) -> List[Tuple[int, ...]]:
+                       ca3: Optional[torch.Tensor] = None, *,
+                       context: Optional[torch.Tensor] = None,
+                       track_usage: bool = False) -> List[Tuple[int, ...]]:
         """4 РАЗНЫЕ модальности одного эпизода — адрес в 4 шардах VSA-DHT.
 
         Раньше все три шарда строились из ОДНОГО вектора `ec` (разные смещения
@@ -641,10 +737,16 @@ class Hippocampus:
         if ec_b.dim() == 1:
             ec_b = ec_b.unsqueeze(0)
         if dg is None:
-            dg = self.dg_code(ec_b)
+            dg = self.dg_code(ec_b, track_usage=track_usage)
         if ca3 is None:
             ca3 = torch.relu(dg @ self.w_dg_ca3.t())
-        temporal = self._context_ema.to(ec_b.device).float().unsqueeze(0)
+        if context is None:
+            temporal = self._context_ema.to(ec_b.device).float().unsqueeze(0)
+        else:
+            temporal = context.detach().to(ec_b.device).float().flatten().unsqueeze(0)
+            if (temporal.shape[-1] != self.cfg.n_ec
+                    or not bool(torch.isfinite(temporal).all())):
+                raise ValueError("episode context must be a finite vector with EC width")
         dht = self.vsa_dht
         return [
             dht.vector_to_block_code(ec_b, shard_idx=0),
@@ -655,13 +757,94 @@ class Hippocampus:
 
     def store_episode(self, ec: torch.Tensor, dg: torch.Tensor,
                       ca3: torch.Tensor, error: float,
-                      uncertainty: float, da_tag: float = 0.0) -> None:
+                      uncertainty: float, da_tag: float = 0.0,
+                      concepts: Optional[List[str]] = None,
+                      language_payload: Optional[Dict[str, object]] = None,
+                      context: Optional[torch.Tensor] = None) -> bool:
+        payload = None
+        if language_payload:
+            query = language_payload.get("query")
+            target_ids = language_payload.get("target_ids")
+            key = language_payload.get("key")
+            if (not isinstance(query, torch.Tensor) or query.numel() != 64
+                    or not isinstance(target_ids, (list, tuple)) or not target_ids
+                    or key is None):
+                raise ValueError("language_payload requires a 64-wide query, target_ids, and a stable key")
+            payload = {
+                "query": query.detach().float().flatten().clone(),
+                "target_ids": [int(t) for t in target_ids],
+                "key": str(key),
+                "concepts": [str(c) for c in (concepts or [])],
+            }
+            receipt = language_payload.get("learning_receipt")
+            if receipt is not None:
+                if not isinstance(receipt, dict):
+                    raise ValueError("learning_receipt must be a mapping")
+                copied_receipt = dict(receipt)
+                position = copied_receipt.get("target_position")
+                target_id = copied_receipt.get("target_token_id")
+                prefix_ids = copied_receipt.get("prefix_ids")
+                status = copied_receipt.get("loss_status")
+                loss = copied_receipt.get("loss")
+                if (not isinstance(position, int) or isinstance(position, bool) or position < 0
+                        or not isinstance(target_id, int) or isinstance(target_id, bool) or target_id < 0
+                        or not isinstance(prefix_ids, (list, tuple))
+                        or any(not isinstance(t, int) or isinstance(t, bool) or t < 0
+                               for t in prefix_ids)
+                        or status not in {"scored", "eventless", "not_computed_by_scope", "not_updated"}
+                        or (loss is not None and
+                            (not isinstance(loss, (int, float)) or not math.isfinite(float(loss))
+                             or float(loss) < 0.0))):
+                    raise ValueError("learning_receipt has invalid target or loss provenance")
+                copied_receipt["prefix_ids"] = [int(t) for t in prefix_ids]
+                copied_receipt["loss"] = None if loss is None else float(loss)
+                payload["learning_receipt"] = copied_receipt
+            payload_context = language_payload.get("query_context", context)
+            if payload_context is not None:
+                if (not isinstance(payload_context, torch.Tensor)
+                        or payload_context.numel() != self.cfg.n_ec
+                        or not bool(torch.isfinite(payload_context).all())):
+                    raise ValueError("query_context must be a finite vector with EC width")
+                payload["query_context"] = payload_context.detach().float().flatten().clone()
+                context = payload["query_context"]
+            query_ca3_prediction = language_payload.get(
+                "query_ca3_prediction", language_payload.get("query_ca3_pattern"))
+            if query_ca3_prediction is not None:
+                if not isinstance(query_ca3_prediction, torch.Tensor):
+                    raise ValueError("query_ca3_prediction must be a tensor when provided")
+                query_ca3_prediction = query_ca3_prediction.detach().float().flatten()
+                if (query_ca3_prediction.numel() != ca3.numel()
+                        or not bool(torch.isfinite(query_ca3_prediction).all())):
+                    raise ValueError(
+                        "query_ca3_prediction must be finite and match the episode CA3 width")
+                payload["query_ca3_prediction"] = query_ca3_prediction.clone()
+            raw_traces = language_payload.get("cortical_traces", {})
+            if raw_traces is not None:
+                if not isinstance(raw_traces, dict):
+                    raise ValueError("cortical_traces must map column ids to activity tensors")
+                traces = {}
+                for raw_cid, activity in raw_traces.items():
+                    if not isinstance(activity, torch.Tensor):
+                        continue
+                    trace = activity.detach().float().flatten()
+                    if not bool(torch.isfinite(trace).all()):
+                        raise ValueError("cortical activity traces must be finite")
+                    traces[int(raw_cid)] = trace.clone()
+                payload["cortical_traces"] = traces
+            # Repeated epochs over the same observed pair do not create more
+            # hippocampal episodes. The first one-shot trace remains the stored
+            # episode; per-token cortical credit is still handled separately.
+            if any(len(ep) > 5 and isinstance(ep[5], dict)
+                   and ep[5].get("key") == payload["key"] for ep in self.episodes):
+                return False
         # DA-тег: дофаминовый бёрст помечает значимые эпизоды —
         # повышает их приоритет в SWR-реплее (вспоминание важного).
-        self.episodes.append((ec.detach().clone(), dg.detach().clone(),
-                              ca3.detach().clone(),
-                              float(error) * (1.0 + da_tag),
-                              float(uncertainty)))
+        episode = (ec.detach().clone(), dg.detach().clone(),
+                   ca3.detach().clone(), float(error) * (1.0 + da_tag),
+                   float(uncertainty))
+        if payload is not None:
+            episode = (*episode, payload)
+        self.episodes.append(episode)
         self.episode_epochs.append(0)
         if len(self.episodes) > self.max_episodes:
             # Вместо слепого удаления самого первого якорного эпизода (FIFO),
@@ -673,14 +856,121 @@ class Hippocampus:
         if hasattr(self, "vsa_dht") and self.vsa_dht is not None:
             # Адрес строится из того же конвейера, что и запрос (modality_codes),
             # иначе модальности записи и чтения расходятся и шард не срабатывает.
-            self.vsa_dht.store_composite_episode(
-                self.modality_codes(ec),
+            dht_id = self.vsa_dht.store_composite_episode(
+                self.modality_codes(ec, dg, ca3, context=context),
                 salience=float(abs(error) * (1.0 + da_tag)),
                 ca1_mismatch=float(uncertainty),
+                concepts=concepts,
             )
+            if payload is not None:
+                payload["dht_episode_id"] = dht_id
+        return True
 
-    def swr_replay(self, cortical_write, learn: bool = True,
-                   direction: str = "auto") -> List[int]:
+    def repair_language_episode_dht_links(self) -> Dict[str, object]:
+        """Restore DHT IDs omitted by legacy episode snapshots.
+
+        Language payloads are decoded from DHT recall IDs. A legacy payload
+        without its `dht_episode_id` can remain physically stored forever while
+        being invisible to Pool C. Reuse an exact EC/DG/CA3 address when it is
+        unique; otherwise register a fresh DHT address for that episode. This
+        migration changes only the index/link metadata, not neural weights.
+        """
+        dht = getattr(self, "vsa_dht", None)
+        if dht is None:
+            return {"status": "unavailable", "reason": "missing_vsa_dht"}
+        episodes = list(getattr(self, "episodes", []))
+        linked = created = ambiguous = invalid = legacy_context_unavailable = 0
+        existing_by_prefix: Dict[Tuple[Tuple[int, ...], ...], List[int]] = {}
+        existing_by_address: Dict[Tuple[Tuple[int, ...], ...], List[int]] = {}
+        for raw_id, slot_codes in getattr(dht, "episode_slot_codes", {}).items():
+            if len(slot_codes) < 3:
+                continue
+            prefix = tuple(tuple(int(value) for value in code) for code in slot_codes[:3])
+            existing_by_prefix.setdefault(prefix, []).append(int(raw_id))
+            if len(slot_codes) >= 4:
+                address = tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
+                existing_by_address.setdefault(address, []).append(int(raw_id))
+
+        claimed_ids = set()
+        for episode in episodes:
+            payload = episode[5] if len(episode) > 5 and isinstance(episode[5], dict) else None
+            if payload is None:
+                continue
+            raw_id = payload.get("dht_episode_id")
+            try:
+                episode_id = int(raw_id) if raw_id is not None else None
+            except (TypeError, ValueError):
+                episode_id = None
+            ec, dg, ca3 = episode[:3]
+            try:
+                query_context = payload.get("query_context")
+                legacy_context_unavailable += int(query_context is None)
+                if query_context is not None and not isinstance(query_context, torch.Tensor):
+                    invalid += 1
+                    continue
+                slot_codes = self.modality_codes(ec, dg, ca3, context=query_context)
+                prefix = tuple(tuple(int(value) for value in code) for code in slot_codes[:3])
+                identity = (tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
+                            if query_context is not None else prefix)
+            except (TypeError, ValueError, RuntimeError):
+                invalid += 1
+                continue
+            codebook = existing_by_address if query_context is not None else existing_by_prefix
+            matches = [candidate for candidate in codebook.get(identity, [])
+                       if candidate not in claimed_ids
+                       and candidate in getattr(dht, "episodes_vsa", {})]
+            existing_codes = getattr(dht, "episode_slot_codes", {}).get(episode_id, ()) \
+                if episode_id is not None else ()
+            expected_existing = (tuple(tuple(int(value) for value in code) for code in existing_codes[:4])
+                                 if query_context is not None and len(existing_codes) >= 4 else
+                                 tuple(tuple(int(value) for value in code) for code in existing_codes[:3])
+                                 if query_context is None and len(existing_codes) >= 3 else None)
+            if (episode_id is not None
+                    and episode_id not in claimed_ids
+                    and episode_id in getattr(dht, "episodes_vsa", {})
+                    and expected_existing == identity):
+                payload["dht_episode_id"] = episode_id
+                claimed_ids.add(episode_id)
+                continue
+            if len(matches) == 1:
+                episode_id = matches[0]
+                linked += 1
+            else:
+                ambiguous += int(len(matches) > 1)
+                error = float(episode[3]) if len(episode) > 3 else 0.0
+                uncertainty = float(episode[4]) if len(episode) > 4 else 0.0
+                episode_id = int(dht.store_composite_episode(
+                    slot_codes,
+                    salience=abs(error),
+                    ca1_mismatch=uncertainty,
+                    concepts=list(payload.get("concepts", [])),
+                ))
+                created += 1
+                existing_by_prefix.setdefault(prefix, []).append(episode_id)
+                address = tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
+                existing_by_address.setdefault(address, []).append(episode_id)
+            payload["dht_episode_id"] = episode_id
+            claimed_ids.add(episode_id)
+
+        return {
+            "status": "completed",
+            "language_payloads": sum(
+                1 for episode in episodes
+                if len(episode) > 5 and isinstance(episode[5], dict)),
+            "linked_to_existing_dht": linked,
+            "new_dht_entries": created,
+            "ambiguous_existing_prefixes": ambiguous,
+            "invalid_episodes": invalid,
+            "legacy_context_unavailable": legacy_context_unavailable,
+            "unlinked_remaining": sum(
+                1 for episode in episodes
+                if len(episode) > 5 and isinstance(episode[5], dict)
+                and episode[5].get("dht_episode_id") not in getattr(dht, "episodes_vsa", {})),
+            "weights_changed": False,
+        }
+
+    def swr_replay(self, cortical_write=None, learn: bool = True,
+                   direction: str = "auto", language_replay_write=None) -> List[int]:
         """P4: Траекторный приоритетный SWR-реплей с Интерливингом старых и новых воспоминаний
         (Foster & Wilson 2006; Buzsáki 2015; McClelland, McNaughton & O'Reilly 1995).
 
@@ -730,10 +1020,14 @@ class Hippocampus:
         self._last_replay_dir = "reverse" if step_dir == -1 else "forward"
         prev_ca3_rep: Optional[torch.Tensor] = None
         for step_num, i in enumerate(idx):
-            ec, dg, ca3, err, unc = self.episodes[i]
+            episode = self.episodes[i]
+            ec, dg, ca3, err, unc = episode[:5]
             # Затухающий вдоль траектории коэффициент TD-консолидации
             td_decay = 0.88 ** step_num
-            cortical_write(ec, err * td_decay)
+            if callable(cortical_write):
+                cortical_write(ec, err * td_decay)
+            if callable(language_replay_write) and len(episode) > 5:
+                language_replay_write(episode[5], err * td_decay)
             if learn and prev_ca3_rep is not None:
                 c1 = ca3.mean(0)
                 c0 = prev_ca3_rep.mean(0)
@@ -749,9 +1043,10 @@ class Hippocampus:
     def sleep_cycle(self, cortical_write=None, *, adenosine: float = 0.0,
                     ach: float = 0.2, rem: bool = True,
                     cortical_bridge_fn=None,
-                    swr_adenosine_threshold: float = 0.55,
-                    swr_ach_max: float = 0.40,
-                    direction: str = "auto") -> Dict[str, object]:
+                    swr_adenosine_threshold: float = SWR_ADENOSINE_THRESHOLD,
+                    swr_ach_max: float = SWR_ACH_MAX,
+                    direction: str = "auto",
+                    language_replay_write=None) -> Dict[str, object]:
         """Единая точка врезки сна для этого модуля (SWS → SWR → REM).
 
         Зачем: `swr_replay` и `rem_recombine` были полноценными механизмами, но
@@ -759,7 +1054,8 @@ class Hippocampus:
         Здесь гейт явный и он же отчитывается в телеметрии:
           1. SWR запускается только при adenosine ≥ swr_adenosine_threshold,
              НИЗКОМ ACh (≤ swr_ach_max: SWR — состояние SWS, а не активного
-             бодрствования, Hasselmo 2002) И наличии cortical_write;
+             бодрствования, Hasselmo 2002) И наличии cortical_write либо
+             языкового replay-писателя с размеченными языковыми эпизодами;
           2. REM-рекомбинация — только если `rem=True` и эпизодов ≥ 2.
         Куда вызвать снаружи (чужая зона): в `organism_core._on_sleep_phase` на
         переходе nrem→rem и в `sleep_cycle()` — `hippo.sleep_cycle(cortical_write,
@@ -770,8 +1066,12 @@ class Hippocampus:
         n_ep = len(self.episodes)
         ado_ok = bool(ado >= float(swr_adenosine_threshold))
         ach_ok = bool(float(ach) <= float(swr_ach_max))
+        language_targets = any(len(ep) > 5 and isinstance(ep[5], dict)
+                               for ep in self.episodes)
         cortical_write_connected = callable(cortical_write)
-        gate_open = bool(ado_ok and ach_ok and n_ep > 0 and cortical_write_connected)
+        language_write_connected = callable(language_replay_write) and language_targets
+        replay_bridge_connected = cortical_write_connected or language_write_connected
+        gate_open = bool(ado_ok and ach_ok and n_ep > 0 and replay_bridge_connected)
         skipped_reason = None
         replayed: List[int] = []
         if n_ep <= 0:
@@ -780,17 +1080,22 @@ class Hippocampus:
             skipped_reason = "adenosine_below_threshold"
         elif not ach_ok:
             skipped_reason = "ach_above_threshold"
-        elif not cortical_write_connected:
-            skipped_reason = "no_cortical_write"
+        elif not replay_bridge_connected:
+            skipped_reason = ("no_language_replay_targets" if callable(language_replay_write)
+                              else "no_cortical_write")
         else:
-            replayed = self.swr_replay(cortical_write, learn=True, direction=direction)
+            replayed = self.swr_replay(
+                cortical_write, learn=True, direction=direction,
+                language_replay_write=language_replay_write)
         rem_out: Dict[str, float] = {}
         rem_reason = None
         if not rem:
             rem_reason = "not_requested"
-        elif n_ep < 2:
-            rem_reason = "too_few_episodes"
+        elif n_ep == 0:
+            rem_reason = "no_episodes"
         else:
+            # rem_recombine() also performs cohort aging when there is only one
+            # episode; the production sleep wrapper must not bypass that work.
             rem_out = self.rem_recombine(cortical_bridge_fn=cortical_bridge_fn)
         self.sleep_cycles += 1
         return {
@@ -804,6 +1109,9 @@ class Hippocampus:
             "episodes": int(n_ep),
             "swr_gate_open": gate_open,
             "swr_cortical_write_connected": cortical_write_connected,
+            "swr_language_replay_connected": language_write_connected,
+            "swr_language_target_episodes": sum(
+                1 for ep in self.episodes if len(ep) > 5 and isinstance(ep[5], dict)),
             "swr_skipped_reason": skipped_reason,
             "replayed": list(replayed),
             "replay_direction": getattr(self, "_last_replay_dir", None),
@@ -869,9 +1177,9 @@ class SBCVSAShardedHippocampus:
          - Шард 1 (`Ventral-Affective`): эмоциональная валентность BLA и метаболическая ценность;
          - Шард 2 (`Lexical-Semantic`): ролевая структура Subject–Verb–Object;
          - Шард 3 (`Causal-Temporal`): траектория переходов состояний (s_t, a_t) -> s_{t+1}.
-         Каждый шард хранит до `shard_capacity = 9600` слотов (суммарно 4 × 9600 = 38,400 эпизодов —
-         ровно в 150× больше плоского буфера из 256 эпизодов!), а поиск внутри шарда идёт за O(M/K)
-         через консистентное LSH-корзинирование.
+         Один логический эпизод индексируется во всех четырёх шардах; поэтому общий
+         потолок уникальных эпизодов равен `shard_capacity = 9600`, а не 4 × 9600.
+         Поиск внутри каждого модального индекса идёт по выбранным LSH-корзинам.
       3. Адаптивный Multi-Probe LSH по сигналу новизны CA1:
          - При низком `ca1_mismatch` используется `1` пробник на шард (минимальная задержка);
          - При высоком `ca1_mismatch` (новизна/неопределённость) число пробников автоматически
@@ -943,8 +1251,8 @@ class SBCVSAShardedHippocampus:
                        for bucket in shard.values()))
 
     def total_capacity(self) -> int:
-        """Суммарная распределённая ёмкость 4 шардов (38,400 эпизодов = 150x от базовых 256)."""
-        return int(self.n_shards * self.shard_capacity)
+        """Максимум уникальных эпизодов в общем реестре, дублируемом по шардам."""
+        return int(self.shard_capacity)
 
     def capacity_expansion_factor(self, flat_baseline: int = 256) -> float:
         return float(self.total_capacity()) / float(max(1, flat_baseline))
@@ -957,8 +1265,19 @@ class SBCVSAShardedHippocampus:
         """Точное обратимое развязывание SBC-VSA за O(B): unbind(bind(A, R), R) == A."""
         return tuple((int(c) - int(r)) % self.block_len for c, r in zip(bound_code, role_code))
 
-    def block_similarity(self, code_a: Tuple[int, ...], code_b: Tuple[int, ...]) -> float:
-        """Доля совпадающих активных линий по B блокам ∈ [0.0, 1.0]."""
+    def block_similarity(self, code_a: Tuple[int, ...], code_b: Tuple[int, ...],
+                         *, sparse_activity: bool = False) -> float:
+        """Compare block codes, excluding shared inactivity for sparse DG cues."""
+        if sparse_activity:
+            zero_quant = int(round(0.5 * (self.block_len - 1)))
+            inactive = tuple((zero_quant + block * 3) % self.block_len
+                             for block in range(self.n_blocks))
+            active_a = {i for i, value in enumerate(code_a[:self.n_blocks])
+                        if int(value) != inactive[i]}
+            active_b = {i for i, value in enumerate(code_b[:self.n_blocks])
+                        if int(value) != inactive[i]}
+            union = active_a | active_b
+            return float(len(active_a & active_b)) / float(len(union)) if union else 0.0
         matches = sum(1 for a, b in zip(code_a, code_b) if int(a) == int(b))
         return float(matches) / float(max(1, self.n_blocks))
 
@@ -1020,7 +1339,8 @@ class SBCVSAShardedHippocampus:
             # Связываем с близкими эпизодами в той же LSH-корзине для графа HippoRAG PPR
             for prev_ep, prev_code, _ in bucket[-8:]:
                 if prev_ep != ep_id:
-                    sim = self.block_similarity(filler_code, prev_code)
+                    sim = self.block_similarity(
+                        filler_code, prev_code, sparse_activity=(s_idx == 1))
                     if sim >= 0.25:
                         neighbor_weights[prev_ep] = max(neighbor_weights.get(prev_ep, 0.0), sim)
             bucket.append((ep_id, filler_code, float(salience)))
@@ -1061,6 +1381,7 @@ class SBCVSAShardedHippocampus:
         self.episodes_vsa.pop(ep_id, None)
         if slot_codes:
             for shard_idx, shard in enumerate(self.shard_buckets):
+                removed_from_shard = False
                 filler_code = slot_codes[shard_idx % len(slot_codes)]
                 bucket_ids = {
                     self._lsh_bucket(filler_code),
@@ -1072,19 +1393,25 @@ class SBCVSAShardedHippocampus:
                     if bucket is None:
                         continue
                     remaining = [entry for entry in bucket if entry[0] != ep_id]
+                    removed_from_shard |= len(remaining) != len(bucket)
                     if remaining:
                         shard[bucket_id] = remaining
                     else:
                         del shard[bucket_id]
+                if removed_from_shard:
+                    self.shard_counts[shard_idx] = max(0, self.shard_counts[shard_idx] - 1)
         else:
-            for shard in self.shard_buckets:
+            for shard_idx, shard in enumerate(self.shard_buckets):
+                removed_from_shard = False
                 for bucket_id, bucket in list(shard.items()):
                     remaining = [entry for entry in bucket if entry[0] != ep_id]
+                    removed_from_shard |= len(remaining) != len(bucket)
                     if remaining:
                         shard[bucket_id] = remaining
                     else:
                         del shard[bucket_id]
-        self.shard_counts = [max(0, count - 1) for count in self.shard_counts]
+                if removed_from_shard:
+                    self.shard_counts[shard_idx] = max(0, self.shard_counts[shard_idx] - 1)
         incoming = self._ensure_ppr_incoming()
         for source_id in incoming.pop(ep_id, set()):
             self.ppr_adj.get(source_id, {}).pop(ep_id, None)
@@ -1168,10 +1495,6 @@ class SBCVSAShardedHippocampus:
             for eid, sc in zip(init_ret["top_episode_ids"], init_ret["top_scores"]):
                 p0_ep[int(eid)] = max(0.1, float(sc))
 
-        if not p0_ep and self.episodes_vsa:
-            first_ep = next(iter(self.episodes_vsa.keys()))
-            p0_ep[int(first_ep)] = 1.0
-
         total_p0 = sum(p0_ep.values())
         if total_p0 <= 0.0:
             return {
@@ -1180,6 +1503,7 @@ class SBCVSAShardedHippocampus:
                 "concept_chain": [],
                 "multi_hop_chain_ids": [],
                 "iterations": 0,
+                "status": "no_seed",
             }
         p0_ep = {k: v / total_p0 for k, v in p0_ep.items()}
 
@@ -1274,6 +1598,7 @@ class SBCVSAShardedHippocampus:
             "concept_chain": concept_chain,
             "multi_hop_chain_ids": multi_hop_ep_chain,
             "iterations": int(max_iters),
+            "status": "seeded",
         }
 
     def store_from_tensors(
@@ -1304,7 +1629,13 @@ class SBCVSAShardedHippocampus:
         ca1_mismatch: float = 0.25,
         top_k: int = 5,
     ) -> Dict[str, object]:
-        """Распределённый поиск по 4 шардам с адаптивным числом LSH-пробников за O(M/K) на шард."""
+        """Поиск по LSH-корзинам четырёх шардов.
+
+        `top_scores` — salience-weighted ranking scores, не вероятности.
+        `speedup_vs_flat_scan` сравнивает число просмотренных записей с полным
+        проходом по каждому эпизоду в каждом шарде; при нуле просмотренных
+        записей отношение математически не определено и возвращается как None.
+        """
         n_probes = self.adaptive_num_probes(ca1_mismatch)
         candidate_scores: Dict[int, float] = {}
         candidate_shards: Dict[int, set] = {}
@@ -1319,15 +1650,23 @@ class SBCVSAShardedHippocampus:
                 b_id2 = (q_code[4] * 131 + q_code[5] * 37 + q_code[6] * 7 + q_code[7]) % self.n_lsh_buckets
                 probed_buckets.add(int(b_id2))
 
+            seen_in_shard = set()
             for b_id in probed_buckets:
                 for ep_id, stored_code, sal in self.shard_buckets[s_idx].get(b_id, ()):
                     inspected_records += 1
-                    sim = self.block_similarity(q_code, stored_code)
+                    if ep_id in seen_in_shard:
+                        continue
+                    seen_in_shard.add(ep_id)
+                    sim = self.block_similarity(
+                        q_code, stored_code, sparse_activity=(s_idx == 1))
                     if sim >= 0.25:
                         candidate_scores[ep_id] = candidate_scores.get(ep_id, 0.0) + sim * (1.0 + 0.05 * sal)
                         candidate_shards.setdefault(ep_id, set()).add(s_idx)
 
         ranked = sorted(candidate_scores.items(), key=lambda kv: kv[1], reverse=True)[: max(1, top_k)]
+        flat_scan_records = len(self.episodes_vsa) * self.n_shards
+        speedup = (round(float(flat_scan_records) / float(inspected_records), 3)
+                   if flat_scan_records > 0 and inspected_records > 0 else None)
         return {
             "top_episode_ids": [ep_id for ep_id, _ in ranked],
             "top_scores": [round(sc / self.n_shards, 4) for _, sc in ranked],
@@ -1336,10 +1675,8 @@ class SBCVSAShardedHippocampus:
             "top_shard_hits": [len(candidate_shards.get(ep_id, ())) for ep_id, _ in ranked],
             "n_probes_used": n_probes,
             "inspected_records": inspected_records,
-            "speedup_vs_flat_scan": round(
-                float(max(1, len(self.episodes_vsa) * self.n_shards)) / float(max(1, inspected_records)),
-                3,
-            ),
+            "flat_scan_records": int(flat_scan_records),
+            "speedup_vs_flat_scan": speedup,
         }
 
     def two_clock_replay_step(self, ep_id: int, reverse: bool = False) -> Dict[str, object]:
@@ -1398,9 +1735,11 @@ class SBCVSAShardedHippocampus:
            сколько эпизодов вообще разворачивается в тишине.
 
         Что здесь измерено, а что нет (2026-11-13, после ревью):
-          * `silent_period_compute_saving` = 1 − `inspected_records` / (`n_stored`·`n_shards`):
-            фактически просмотренные записи LSH против полного свипа. Величина зависит от
-            заполненности корзин, а не от параметров, и возвращает `None` без запроса.
+          * `silent_period_compute_saving` = 1 − `inspected_records` / `index_size()`:
+            просмотренные записи LSH против полного свипа всех bucket memberships.
+            Вторичные корзины входят в оба счётчика; запрос посещает подмножество
+            bucket IDs, поэтому метрика лежит в [0, 1]. Возвращает `None` без запроса
+            или при пустом индексе.
           * `replay_unbind_fidelity` — доля распакованных филлеров, совпавших с исходными
             кодами шарда. Это проверка целостности адреса (checksum), а НЕ точность
             извлечения: SBC-VSA обратим по построению, метрика падает только при порче памяти.
@@ -1415,8 +1754,6 @@ class SBCVSAShardedHippocampus:
             top_k=5,
         )
         ranked_ids = list(ppr_out["ranked_episode_ids"])
-        if not ranked_ids and self.episodes_vsa:
-            ranked_ids = list(self.episodes_vsa.keys())[:4]
 
         # Цена извлечения — измеренная, а не выведенная: сколько записей реально просмотрено.
         retrieval = (self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=5)
@@ -1463,6 +1800,7 @@ class SBCVSAShardedHippocampus:
             "replayed_episode_sequence": ordered_replay_ids,
             "replayed_episode_count": len(replayed_ids),
             "concept_chain": ppr_out["concept_chain"],
+            "ppr_status": str(ppr_out.get("status", "unknown")),
             "theta_phase_locked": bool(any(s["is_theta_composite_sync"] for s in theta_locked_steps)),
             "silent_period_compute_saving": silent_compute_saving,
             "silent_compute_records_inspected": inspected_records,

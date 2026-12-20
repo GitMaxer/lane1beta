@@ -173,6 +173,54 @@ def validate_self_contained_checkpoint(
     if not isinstance(vsa_state, dict) or not all(k in vsa_state for k in ("micro_weights", "base_active_bins", "w_proj")):
         raise CheckpointCompatibilityError("Checkpoint 'vsa_encoder_state' is missing required VSA projector tensors.")
 
+    # v19/v20 restore the nested runtime tree as the authority, then discard
+    # most flat compatibility copies. Validate the readout fields that actually
+    # drive the restored decoder before those outer copies are released.
+    runtime = payload.get("core_runtime_state")
+    if isinstance(runtime, dict):
+        core = runtime.get("core")
+        readout = core.get("dendritic_plateau_readout") if isinstance(core, dict) else None
+        attributes = readout.get("attributes") if isinstance(readout, dict) else None
+        if not isinstance(attributes, dict):
+            raise CheckpointCompatibilityError(
+                "Runtime checkpoint is missing authoritative readout attributes.")
+        runtime_col_to_tok = attributes.get("col_to_tok")
+        runtime_tok_to_col = attributes.get("tok_to_col")
+        runtime_w_dend = attributes.get("w_dend_out")
+        if (not isinstance(runtime_col_to_tok, list)
+                or not isinstance(runtime_tok_to_col, dict)
+                or not isinstance(runtime_w_dend, torch.Tensor)
+                or runtime_w_dend.ndim != 2):
+            raise CheckpointCompatibilityError(
+                "Runtime checkpoint has invalid authoritative readout vocabulary or weights.")
+        if len(runtime_col_to_tok) != len(runtime_tok_to_col):
+            raise CheckpointCompatibilityError(
+                "Runtime readout vocabulary maps have different sizes.")
+        for col_idx, tok_id in enumerate(runtime_col_to_tok):
+            if (not isinstance(tok_id, int) or isinstance(tok_id, bool)
+                    or runtime_tok_to_col.get(tok_id) != col_idx):
+                raise CheckpointCompatibilityError(
+                    f"Runtime readout vocabulary is not bijective at column {col_idx}.")
+        if runtime_w_dend.shape[1] < len(runtime_col_to_tok):
+            raise CheckpointCompatibilityError(
+                "Runtime readout weights are narrower than the authoritative vocabulary.")
+        if len(runtime_col_to_tok) != len(col_to_tok):
+            raise CheckpointCompatibilityError(
+                "Flat and runtime checkpoint vocabularies have different sizes.")
+        if runtime_col_to_tok != col_to_tok:
+            raise CheckpointCompatibilityError(
+                "Flat and runtime checkpoint vocabularies disagree.")
+        for col_idx, tok_id in enumerate(col_to_tok):
+            if runtime_tok_to_col.get(int(tok_id)) != col_idx:
+                raise CheckpointCompatibilityError(
+                    "Flat and runtime checkpoint token-to-column maps disagree.")
+        if runtime_w_dend.shape[0] != w_dend.shape[0]:
+            raise CheckpointCompatibilityError(
+                "Flat and runtime checkpoint readout feature dimensions disagree.")
+        if not bool(torch.isfinite(runtime_w_dend).all()):
+            raise CheckpointCompatibilityError(
+                "Runtime checkpoint readout weights contain non-finite values.")
+
     return {
         "valid": True,
         "schema_version": str(schema_ver),
@@ -603,15 +651,80 @@ def _normal_prompt(text: str) -> str:
 def _response_text(result: object) -> Tuple[str, bool]:
     clarification = False
     if isinstance(result, dict):
-        clarification = bool(result.get("active_inference_clarification_triggered")
-                             or result.get("clarification_triggered") or result.get("grounded") is False
-                             or result.get("model_prediction_uncertain"))
+        # A failed passive grounding check is not a user-facing refusal, and
+        # model uncertainty telemetry is not a clarification action. Count a
+        # grounding rejection as clarification only when enforcement actually
+        # suppressed the response.
+        verification = result.get("generation_verification")
+        if not isinstance(verification, dict):
+            passport = result.get("response_passport")
+            verification = (passport.get("grounding")
+                            if isinstance(passport, dict) else None)
+        grounding_enforced = bool(
+            result.get("grounding_enforced")
+            or (verification.get("enforced") if isinstance(verification, dict) else False)
+        )
+        explicit_clarification = bool(
+            result.get("active_inference_clarification_triggered")
+            or result.get("clarification_triggered")
+        )
         result = result.get("pure_weight_generated_response", result.get("response", ""))
-    text = " ".join(result.split()) if isinstance(result, str) else ""
+        text = " ".join(result.split()) if isinstance(result, str) else ""
+        clarification = explicit_clarification or (
+            grounding_enforced and not text and result is not None
+        )
+    else:
+        text = " ".join(result.split()) if isinstance(result, str) else ""
     clarification = clarification or bool(re.search(
         r"\b(?:clarify|clarification|could you specify|can you specify|i (?:do not|don't) know|"
         r"insufficient (?:context|information)|not enough information)\b", text, re.I))
     return text, clarification
+
+
+def _generation_diagnostics(result: object) -> dict:
+    """Keep a compact causal trace beside each acceptance response."""
+    if not isinstance(result, dict):
+        return {}
+    scalar_keys = (
+        "generation_route", "generation_finish_reason", "initial_segment_finish_reason",
+        "generated_tokens_count", "main_beam_tokens", "selected_beam_idx",
+        "stopped_by_learned_eos", "eos_selected", "decoder_executed",
+        "main_beam_entered", "model_prediction_uncertain",
+    )
+    diagnostics = {key: result[key] for key in scalar_keys if key in result}
+    for key in ("selected_surface_token_ids", "selected_decoder_decision_token_ids"):
+        value = result.get(key)
+        if isinstance(value, (list, tuple)):
+            diagnostics[key] = [int(token) for token in value[:12]]
+    diagnostics["grounded"] = result.get("grounded")
+    verification = result.get("generation_verification")
+    if not isinstance(verification, dict):
+        passport = result.get("response_passport")
+        verification = (passport.get("grounding")
+                        if isinstance(passport, dict) else None)
+    if isinstance(verification, dict):
+        diagnostics["grounding_enforced"] = bool(verification.get("enforced", False))
+        diagnostics["grounding_role"] = verification.get("role")
+        diagnostics["grounding_reason"] = verification.get("reason")
+    evidence = result.get("token_evidence_trace")
+    if isinstance(evidence, (list, tuple)):
+        compact = []
+        for item in evidence[:4]:
+            if not isinstance(item, dict):
+                continue
+            row = {key: item[key] for key in (
+                "position", "prefix", "mesh_event_available", "decision_status",
+                "spike_count", "l5_norm", "winner", "candidate_count",
+            ) if key in item}
+            decision = item.get("decision")
+            if isinstance(decision, dict):
+                row["decision"] = {key: decision[key] for key in (
+                    "status", "selected_token_id", "committed",
+                ) if key in decision}
+            if row:
+                compact.append(row)
+        diagnostics["token_trace_head"] = compact
+    return diagnostics
 
 
 def _concept_matches(text: str, concept: str) -> List[re.Match]:
@@ -638,16 +751,23 @@ def _case_result(case: dict, generated: object) -> dict:
              and all(isinstance(c, str) and c.strip() for c in expected)
              and isinstance(forbidden, (list, tuple))
              and all(isinstance(c, str) and c.strip() for c in forbidden))
-    missing = [c for c in expected if not _positive_concept(text, c)] if valid else []
+    matched = [c for c in expected if _positive_concept(text, c)] if valid else []
+    missing = [c for c in expected if c not in matched] if valid else []
     # An unrelated entity is contamination even when it is negated.
     echoes = [c for c in forbidden if _concept_matches(text, c)] if valid else []
     prompt_echo = bool(text) and _normal_prompt(text) == _normal_prompt(str(case.get("prompt", "")))
-    return {"id": case.get("id", case.get("exam_id", case.get("probe_id"))),
-            "prompt": case.get("prompt", ""), "response": text,
-            "available": valid and bool(text), "missing_expected": missing,
-            "forbidden_matches": echoes, "clarification": clarification,
-            "prompt_echo": prompt_echo,
-            "passed": valid and bool(text) and not (missing or echoes or clarification or prompt_echo)}
+    row = {"id": case.get("id", case.get("exam_id", case.get("probe_id"))),
+           "prompt": case.get("prompt", ""), "response": text,
+           "available": valid and bool(text), "matched_expected": matched,
+           "missing_expected": missing,
+           "forbidden_matches": echoes, "clarification": clarification,
+           "substantive": bool(text) and bool(matched) and not clarification,
+           "prompt_echo": prompt_echo,
+           "passed": valid and bool(text) and not (missing or echoes or clarification or prompt_echo)}
+    diagnostics = _generation_diagnostics(generated)
+    if diagnostics:
+        row["generation_diagnostics"] = diagnostics
+    return row
 
 
 _DOCUMENT_ABBREVIATIONS = frozenset({"Dr", "Mr", "Mrs", "Ms", "Prof", "St", "Jr", "Sr", "vs", "e.g", "i.e", "U.S", "U.K"})
@@ -805,7 +925,7 @@ def evaluate_acceptance_suite(
     # такие кейсы уже не проходят per-case проверку (clarification) и не дают
     # available. Считать их коллапсом делало closed-book гейт непроходимым
     # по построению: любой отказ давал collapse=1.0 независимо от модели.
-    substantive = [r for r in results if not r.get("clarification")]
+    substantive = [r for r in results if r.get("substantive", False)]
     comparisons = [(a, b) for i, a in enumerate(substantive) for b in substantive[:i]]
     collapses = sum(bool(a["response"] and b["response"])
                     and _word_jaccard_similarity(a["response"], b["response"]) >= 0.92
@@ -1129,7 +1249,9 @@ class UnifiedCurriculumGates:
         """Evaluate only inside the core's complete evaluation_context; NEVER train here.
 
         Optional surprise_cases contain prompt/reference for teacher_forced_likelihood,
-        which returns nll_sum/token_count (mean NLL), or token_errors/token_count.
+        which returns nll_sum/scored_token_count (mean NLL), or
+        token_errors/scored_token_count. Eventless targets contribute to coverage,
+        never to a fabricated decoder score.
         Otherwise actual generation token_error_report counts are required.
         Novel experimental evidence may be supplied from an isolated prior experiment.
         """
@@ -1198,22 +1320,35 @@ def _measure_surprise(organism: object, cases: Sequence[dict], outputs: Sequence
             return None, {"available": False, "reason": "real token measurement unavailable"}
         numerator = 0.0
         denominator = 0
+        target_denominator = 0
         kinds = set()
         for measurement in reports:
-            count = measurement.get("token_count")
+            count = measurement.get("scored_token_count", measurement.get("token_count"))
+            target_count = measurement.get("target_token_count", measurement.get("token_count", count))
             kind = "nll_sum" if mode == "teacher_forced" and "nll_sum" in measurement else "token_errors"
             value = measurement.get(kind)
-            if (type(count) is not int or count <= 0 or not isinstance(value, (int, float))
+            if (type(count) is not int or count < 0 or type(target_count) is not int
+                    or target_count < count or not isinstance(value, (int, float))
                     or not math.isfinite(value) or value < 0
                     or (kind == "token_errors" and (value > count or int(value) != value))):
                 return None, {"available": False, "reason": "invalid token measurement"}
             kinds.add(kind)
             numerator += value
             denominator += count
+            target_denominator += target_count
         if len(kinds) != 1:
             return None, {"available": False, "reason": "mixed surprise units"}
+        if denominator <= 0:
+            return None, {"available": False,
+                          "reason": "no mesh events available for a scored token decision",
+                          "target_token_count": target_denominator,
+                          "scored_token_count": 0, "event_coverage": 0.0}
         return numerator / denominator, {"available": True, "method": mode,
                                          "units": next(iter(kinds)), "token_count": denominator,
+                                         "scored_token_count": denominator,
+                                         "target_token_count": target_denominator,
+                                         "event_coverage": (denominator / target_denominator
+                                                            if target_denominator else None),
                                          "reports": reports}
     except Exception as exc:
         return None, {"available": False, "reason": f"{type(exc).__name__}: {exc}"}

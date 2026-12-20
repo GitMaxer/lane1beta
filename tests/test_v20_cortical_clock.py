@@ -3,7 +3,6 @@ from copy import deepcopy
 import math
 from pathlib import Path
 import sys
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -16,7 +15,12 @@ if str(ROOT) not in sys.path:
 from ziwago.config import USSynapseCfg
 from ziwago.core.synapse import GenesisSynapse, SCAFFOLD_PLASTIC
 from ziwago.cortex import moe_cortex as runtime_paths
-from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE
+from ziwago.cortex.moe_cortex import (
+    AstroNMDALinearRecurrence,
+    BlockSparse32x32Connector,
+    ReferenceInvariantLagPLVRouter,
+    SparselyGatedCorticalMoE,
+)
 
 
 def _moe(single_active=True):
@@ -93,11 +97,12 @@ def test_slow_weight_initialization_matches_the_original_seeded_values():
     cfg = USSynapseCfg(density=0.6)
     generator = torch.Generator().manual_seed(seed)
     expected_mask = torch.rand(n_post, n_pre, generator=generator) < cfg.density
-    expected_weights = (
-        torch.rand(n_post, n_pre, generator=generator) * init_scale - init_scale / 2.0
-    ) * (1.0 if cfg.sign == "exc" else -1.0) * expected_mask
-
     syn = GenesisSynapse(n_pre, n_post, cfg, seed=seed, init_scale=init_scale)
+    expected_weights = (
+        torch.rand(n_post, n_pre, generator=generator)
+        * (init_scale / 2.0)
+        * (1.0 if cfg.sign == "exc" else -1.0)
+    ).clamp_(*syn._slow_weight_bounds()).mul_(expected_mask)
     assert torch.equal(syn.mask, expected_mask)
     assert torch.equal(syn.w_slow, expected_weights)
 
@@ -179,6 +184,8 @@ def test_routing_telemetry_restores_router_state_even_after_second_sweep():
     report = cortex.routing_telemetry()
 
     assert report["reference_sweep_invariance_check"]["is_reference_invariant"]
+    assert report["reference_sweep_invariance_check"]["raw_phase_similarity_is_offset_invariant"]
+    assert not report["reference_sweep_invariance_check"]["volume_conduction_mixing_tested"]
     _assert_tree_equal(before, cortex.export_state_dict())
 
 
@@ -186,11 +193,26 @@ def test_routing_telemetry_supports_sixteen_columns():
     cortex = SparselyGatedCorticalMoE(
         n_columns=16, neurons_per_column=32, n_in=32, seed=20,
     )
+    cortex.expert_activation_counts.fill_(1)
 
     report = cortex.routing_telemetry()
 
     assert report["total_columns"] == 16
     assert report["reference_sweep_invariance_check"]["is_reference_invariant"]
+    utilization = report["expert_utilization_distribution"]
+    assert len(utilization) == 16
+    assert sum(utilization.values()) == pytest.approx(1.0)
+    assert len({item["zone_id"] for item in report["zone_identity"]}) == 16
+
+
+def test_vectorized_lag_router_handles_sixteen_columns_without_host_scalar_loops():
+    router = ReferenceInvariantLagPLVRouter(n_columns=16, ring_len=64, seed=17)
+
+    causal = router.step_phases_and_compute_causal_matrix(torch.linspace(0.01, 0.2, 16))
+
+    assert causal.shape == (16, 16)
+    assert torch.count_nonzero(torch.diagonal(causal)) == 0
+    assert router.ptr == 1
 
 
 @pytest.mark.parametrize("fault", ["tick", "dt"])
@@ -251,7 +273,7 @@ def test_global_local_ticks_and_all_synapses_advance_through_dormancy():
             assert col._mod_ctx["is_sleep_tick"] == ctx["is_sleep_tick"]
             assert torch.equal(col.pyr.energy, torch.full_like(col.pyr.energy, float(ctx["zone_atp"][cid])))
             assert torch.equal(col.pyr.ado_i, torch.full_like(col.pyr.ado_i, float(ctx["zone_ado"][cid])))
-            expected_pre[cid] *= 1.0 - 1.0 / col.w_ff.cfg.tau_x
+            expected_pre[cid] *= math.exp(-1.0 / col.w_ff.cfg.tau_x)
             if cid == active:
                 expected_pre[cid] += x
             torch.testing.assert_close(col.w_ff.z_pre, expected_pre[cid])
@@ -262,9 +284,11 @@ def test_global_local_ticks_and_all_synapses_advance_through_dormancy():
             for syn in (col.w_ff, col.w_rec, col.w_fb):
                 assert syn.externally_clocked
                 assert syn.theta_m == pytest.approx(syn.cfg.theta_m0 + expected_bcm[cid])
-                torch.testing.assert_close(syn.tag, torch.full_like(syn.tag, 0.9995 ** elapsed))
-                torch.testing.assert_close(syn.eligibility, torch.full_like(syn.eligibility, 0.5 * 0.999 ** elapsed))
-                torch.testing.assert_close(syn.spine_age, elapsed * syn.mask.float())
+                # Inference advances transmission/resource state, while these
+                # learning-owned traces are frozen for branch-safe snapshots.
+                torch.testing.assert_close(syn.tag, torch.ones_like(syn.tag))
+                torch.testing.assert_close(syn.eligibility, torch.full_like(syn.eligibility, 0.5))
+                torch.testing.assert_close(syn.spine_age, torch.zeros_like(syn.spine_age))
         if elapsed == 5:
             assert out.rehydrated_columns_count == 1
     assert all(value > 0.0 for value in expected_bcm)
@@ -281,7 +305,7 @@ def test_real_context_reaches_neurons_and_owns_recovery_and_spike_energy():
     with patch.object(cortex.columns[0].pyr, "step", wraps=cortex.columns[0].pyr.step) as neuron_step, \
             patch.object(cortex.bio_rwkv, "step", wraps=cortex.bio_rwkv.step) as rwkv_step:
         cortex.step(torch.ones(32), learn=False, organism_context=ctx)
-    assert rwkv_step.call_args.kwargs["ne_phasic"] == ctx["ne"]
+    assert rwkv_step.call_args.kwargs["ne_phasic"] == ctx.get("ne_phasic", 0.0)
     for key in ("ach", "ne", "nmda_gain", "histamine"):
         assert neuron_step.call_args.kwargs[key] == ctx[key]
     assert neuron_step.call_args.kwargs["p_rel"] == ctx["p_release"]
@@ -296,6 +320,44 @@ def test_real_context_reaches_neurons_and_owns_recovery_and_spike_energy():
         torch.testing.assert_close(col.pyr.ado_i, torch.full_like(col.pyr.ado_i, float(ctx["zone_ado"][cid])), rtol=0, atol=0)
 
 
+def test_mesh_ne_gain_uses_zone_prediction_error_and_runtime_ablation():
+    cortex = _moe()
+    enabled_context = _context(
+        1, ne=2.0, ne_baseline=0.3,
+        mesh_ne_surprise_gain_enabled=True,
+    )
+    enabled = cortex.step(
+        torch.ones(32), learn=False, organism_context=enabled_context,
+        routing_bias=_bias(0),
+    )
+    frame = enabled.zone_event_frames[0]
+    assert frame.chemistry.reference_state == {"ne": 0.3, "alpha2a_tonus": 0.0}
+    assert "ne_baseline" not in frame.chemistry.global_state
+    assert frame.prediction_error_by_zone.shape == (2,)
+    torch.testing.assert_close(
+        frame.mesh_ne_surprise_gain,
+        1.0 + (2.0 / 2.3 - 0.5) * frame.prediction_error_by_zone,
+    )
+    zone_row = frame.recurrent_telemetry["zone_channels"][0]
+    assert zone_row["prediction_error"] == pytest.approx(
+        float(frame.prediction_error_by_zone[0]))
+    assert zone_row["mesh_ne_surprise_gain"] == pytest.approx(
+        float(frame.mesh_ne_surprise_gain[0]))
+
+    disabled_context = _context(
+        2, ne=2.0, ne_baseline=0.3,
+        mesh_ne_surprise_gain_enabled=False,
+    )
+    disabled = cortex.step(
+        torch.ones(32), learn=False, organism_context=disabled_context,
+        routing_bias=_bias(0),
+    )
+    torch.testing.assert_close(
+        disabled.zone_event_frames[0].mesh_ne_surprise_gain,
+        torch.ones(2),
+    )
+
+
 def test_a1_quenches_complete_ff_and_recurrent_conductance_once():
     plain = _moe()
     plain.columns[0]._last_s = torch.full((1, 32), 0.3)
@@ -303,6 +365,8 @@ def test_a1_quenches_complete_ff_and_recurrent_conductance_once():
     quenched = deepcopy(plain)
     captured = []
     for cortex, ado in ((plain, 0.0), (quenched, 0.35)):
+        # Keep the Poisson basal-tone draw identical so this isolates the A1 gain.
+        torch.manual_seed(101)
         ctx = _context(1, zone_ado=torch.full((2,), ado), p_release=0.37)
         with patch.object(cortex.columns[0].pyr, "step", wraps=cortex.columns[0].pyr.step) as call:
             cortex.step(torch.ones(32), learn=False, organism_context=ctx, routing_bias=_bias(0))
@@ -319,8 +383,10 @@ def test_broadcast_enters_real_apical_conductance_before_forward():
     plain.columns[0].w_fb.w_slow.fill_(0.2)
     broadcasted = deepcopy(plain)
     ctx = _context(1)
+    torch.manual_seed(103)
     plain.step(torch.zeros(32), learn=False, organism_context=ctx, routing_bias=_bias(0))
     broadcast = torch.full((32,), 0.4)
+    torch.manual_seed(103)
     with patch.object(broadcasted.columns[0].pyr, "step", wraps=broadcasted.columns[0].pyr.step) as call:
         broadcasted.step(torch.zeros(32), learn=False, organism_context=ctx,
                          routing_bias=_bias(0), broadcast=broadcast)
@@ -352,21 +418,265 @@ def test_external_rehydration_uses_only_missed_ticks_and_does_not_recover_atp():
     col.pyr.v_a.fill_(-40.0)
     col.pyr.energy.fill_(0.37)
     col.pyr.ado_i.fill_(0.6)
+    col.pyr.ca.fill_(2.0)
+    col.pyr.refr.fill_(2.0)
+    col.pyr.r_ip.fill_(0.1)
     col.dendrite.branch_v.fill_(-20.0)
     col.dendrite.plateau.fill_(5.0)
+    col.dendrite.bap_time.fill_(2.0)
+    col._last_s = torch.ones(1, col.zcfg.n_neurons)
+    col.v_pv.fill_(1.0)
+    col.astrocyte.ca.fill_(0.8)
     legacy = deepcopy(external)
     col.pyr.external_energy = True
-    for cortex, missed in ((external, 3.0), (legacy, 4.0)):
+    for cortex, missed in ((external, 3.0), (legacy, 3.0)):
         cortex._analytically_rehydrate_column(0, 4)
         c = cortex.columns[0]
         cfg = c.pyr.cfg
         torch.testing.assert_close(c.pyr.v_s, torch.full_like(c.pyr.v_s, cfg.e_l + 30.0 * math.exp(-missed / (cfg.c_m / cfg.g_l))))
         torch.testing.assert_close(c.pyr.v_d, torch.full_like(c.pyr.v_d, cfg.e_l + 30.0 * math.exp(-missed / cfg.tau_d)))
-        torch.testing.assert_close(c.pyr.v_a, c.pyr.v_d)
+        torch.testing.assert_close(c.pyr.v_a, torch.full_like(c.pyr.v_a, cfg.e_l + 30.0 * math.exp(-missed / cfg.tau_d_apical)))
         torch.testing.assert_close(c.dendrite.plateau, torch.full_like(c.dendrite.plateau, 5.0 - missed))
+        torch.testing.assert_close(c.pyr.ca, torch.full_like(c.pyr.ca, 2.0 * math.exp(-missed / cfg.tau_ca)))
+        torch.testing.assert_close(c.pyr.refr, torch.zeros_like(c.pyr.refr))
+        torch.testing.assert_close(c.pyr.r_ip, torch.full_like(c.pyr.r_ip, 0.1 * math.exp(-missed / 400.0)))
+        torch.testing.assert_close(c.dendrite.bap_time, torch.full_like(c.dendrite.bap_time, 2.0 + missed))
+        torch.testing.assert_close(c.v_pv, torch.full_like(c.v_pv, 0.8 ** missed))
+        torch.testing.assert_close(c.astrocyte.ca, torch.full_like(c.astrocyte.ca, 0.8 * math.exp(-missed / c.astrocyte.tau_ca)))
+        expected_gate = c.astrocyte.current_gate().mean()
+        for synapse in (c.w_ff, c.w_fb, c.w_rec):
+            assert synapse.stp_gain == pytest.approx(float(expected_gate))
+        expected_theta = c.dendrite.theta_ca_base + c.astrocyte.theta_ca_shift()
+        assert c.dendrite.theta_ca == pytest.approx(expected_theta)
+        assert c._last_s.count_nonzero() == 0
     torch.testing.assert_close(col.pyr.energy, torch.full_like(col.pyr.energy, 0.37), rtol=0, atol=0)
     torch.testing.assert_close(col.pyr.ado_i, torch.full_like(col.pyr.ado_i, 0.6), rtol=0, atol=0)
-    torch.testing.assert_close(legacy.columns[0].pyr.energy, torch.full_like(col.pyr.energy, 0.37 + 0.008 * 4))
+    torch.testing.assert_close(legacy.columns[0].pyr.energy,
+                               torch.full_like(col.pyr.energy, 1.0 - 0.63 * math.exp(-0.0004 * 3)))
+
+
+def test_dormant_column_events_are_only_available_for_the_next_tick():
+    cortex = _moe()
+    cortex.global_clock_tick = 10
+    cortex.column_last_active_tick = [9, 7]
+    cortex._last_col_spikes = {
+        0: torch.ones(1, cortex.neurons_per_column),
+        1: torch.ones(1, cortex.neurons_per_column),
+    }
+
+    events = cortex._previous_tick_col_spikes()
+
+    assert events[0].sum() == cortex.neurons_per_column
+    assert events[1].sum() == 0
+
+
+def test_external_clock_gap_advances_silent_synaptic_time_once():
+    cortex = _moe()
+    cortex.global_clock_tick = 4
+    cortex.column_last_active_tick = [4, 4]
+    calls = []
+    for column in cortex.columns:
+        original = column._advance_synaptic_clock
+
+        def observe(*args, _original=original, _cid=column.name, **kwargs):
+            calls.append((_cid, float(kwargs.get("dt_ms", 1.0)),
+                          bool(kwargs.get("plasticity_enabled", True)),
+                          bool(kwargs.get("decay_weights", True))))
+            return _original(*args, **kwargs)
+
+        column._advance_synaptic_clock = observe
+    out = cortex.step(torch.zeros(32), organism_context=_context(8, learning_enabled=False),
+                      learn=False, route_lock_ids=[0, 1])
+
+    assert [(dt, plasticity, decay) for _, dt, plasticity, decay in calls] == [
+        (3.0, False, False), (3.0, False, False),
+        (1.0, False, False), (1.0, False, False),
+    ]
+    assert out.zone_spikes.shape == (2, 1, 32)
+
+
+def test_cold_state_relaxes_local_activity_and_breaks_old_lag_pair():
+    col = _moe().columns[0]
+    col._loc_act_mean = 0.5
+    col._loc_act_prev1 = 0.4
+    col._loc_act_prev2 = 0.3
+    col.local_sigma = 1.04
+
+    col.advance_idle(100.0)
+
+    assert col._loc_act_mean < 0.5
+    assert col._loc_act_prev1 == 0.0
+    assert col._loc_act_prev2 == 0.0
+    assert math.isfinite(col.local_sigma)
+
+
+def test_chunk_wkv_matches_scalar_recurrence_at_every_position_and_state():
+    scalar = AstroNMDALinearRecurrence(d_model=8, seed=31)
+    chunked = deepcopy(scalar)
+    x = torch.linspace(-0.04, 0.05, 8).repeat(9, 1)
+    surprises = torch.full((9,), 0.05)
+
+    expected = torch.stack([
+        scalar.step(row, surprise_f=float(surprise), discrete_surprise_pin=0,
+                    ne_phasic=0.1, learn=False)["raw_rwkv_wave"]
+        for row, surprise in zip(x, surprises)
+    ])
+    actual = chunked.step_chunk_vectorized(x, surprises, block_size=4)
+
+    torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
+    for name in ("num_state", "den_state", "max_log_state",
+                 "attractor_fatigue_trace", "current_macro_context"):
+        torch.testing.assert_close(getattr(chunked, name), getattr(scalar, name),
+                                   rtol=1e-5, atol=1e-6)
+    assert chunked.total_steps == scalar.total_steps == len(x)
+
+
+def test_bio_rwkv_fatigue_attenuates_positive_and_negative_activity_symmetrically():
+    sharp = torch.tensor([0.6, -0.6])
+    receptance = torch.tensor([0.5, 0.5])
+    fatigue = torch.tensor([0.6, 0.6])
+
+    actual = AstroNMDALinearRecurrence._apply_symmetric_fatigue(
+        sharp, receptance, fatigue)
+
+    assert actual[0].item() == pytest.approx(-actual[1].item())
+    assert actual.abs().max().item() < (receptance * sharp).abs().max().item()
+
+
+def test_bio_rwkv_telemetry_distinguishes_mode_selection_from_dht_injection():
+    recurrence = AstroNMDALinearRecurrence(d_model=8, seed=51)
+    result = recurrence.step(
+        torch.ones(8), surprise_f=0.8, discrete_surprise_pin=1,
+        ne_phasic=0.0, dht_exact_vec=None, learn=False)
+
+    assert result["arbitration_mode"] == "DHT_EXACT_FACT_OVERRIDE"
+    assert result["arbitration_effective_source"] == "rwkv_only"
+    assert result["dht_exact_vector_present"] is False
+    telemetry = recurrence.telemetry()
+    assert telemetry["arbitration_mode_override_steps"] == 1
+    assert "mode selection fraction" in telemetry["dht_offload_metric_semantics"]
+
+
+def test_explicit_phasic_ne_can_trigger_reset_but_missing_event_cannot():
+    no_event = AstroNMDALinearRecurrence(d_model=8, seed=52)
+    event = AstroNMDALinearRecurrence(d_model=8, seed=52)
+    x = torch.ones(8)
+
+    no_event_out = no_event.step(
+        x, surprise_f=0.8, discrete_surprise_pin=1,
+        ne_phasic=0.0, learn=False)
+    event_out = event.step(
+        x, surprise_f=0.8, discrete_surprise_pin=1,
+        ne_phasic=0.9, learn=False)
+
+    assert no_event_out["flush_mode"] != "HARD_RESET"
+    assert event_out["flush_mode"] == "HARD_RESET"
+
+
+def test_moe_does_not_treat_tonic_ne_as_phasic_and_reports_missing_dht_vector():
+    cortex = _moe()
+    captured = []
+    results = []
+    original_step = cortex.bio_rwkv.step
+
+    def observe_step(*args, **kwargs):
+        captured.append(dict(kwargs))
+        result = original_step(*args, **kwargs)
+        results.append(result)
+        return result
+
+    cortex.bio_rwkv.step = observe_step
+    out = cortex.step(
+        torch.zeros(32), organism_context=_context(1, ne=1.5),
+        learn=False, route_lock_ids=[0, 1])
+
+    assert captured[0]["ne_phasic"] == 0.0
+    rwkv = out.zone_event_frames[0].recurrent_telemetry["bio_rwkv"]
+    assert rwkv["dht_exact_vector_present"] is False
+    assert rwkv["arbitration_effective_source"] == "rwkv_only"
+    assert results[0]["arbitration_effective_source"] == "rwkv_only"
+
+
+def test_dense_connector_fallback_computes_the_same_mapping_as_sparse_path():
+    sparse = BlockSparse32x32Connector(
+        n_pre=64, n_post=64, block_size=8, active_blocks_per_row=4,
+        crossover_density=0.75, seed=9)
+    dense = BlockSparse32x32Connector(
+        n_pre=64, n_post=64, block_size=8, active_blocks_per_row=4,
+        crossover_density=0.45, seed=9)
+    x = torch.randn(3, 64)
+
+    expected = sparse.forward(x)
+    actual = dense.forward(x)
+
+    torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
+    assert sparse.last_execution_mode == "BLOCK_SPARSE_32x32"
+    assert dense.last_execution_mode == "DENSE_GEMM_FALLBACK"
+    assert sparse.last_active_tiles == 32
+    assert dense.last_active_tiles == 64
+    assert sparse.last_flop_efficiency == 0.5
+    assert dense.last_flop_efficiency == 0.0
+
+
+def test_second_hop_connectors_drive_and_learn_at_their_target():
+    cortex = SparselyGatedCorticalMoE(
+        n_columns=4, neurons_per_column=32, n_in=32, seed=23)
+    previous = {i: torch.zeros(1, 32) for i in range(4)}
+    previous[0].fill_(1.0)
+    previous[1].fill_(1.0)
+    cortex._previous_tick_col_spikes = lambda: previous
+    cortex.route_top_k_columns = lambda _x, **_kwargs: (
+        [2], torch.tensor([0.0, 0.0, 1.0, 0.0]))
+
+    reads = {}
+    updates = {}
+    for source, value in ((0, 2.0), (1, 1.0)):
+        connector = cortex.inter_column_32x32[(source, 2)]
+        connector.forward = lambda _x, _value=value: torch.full((1, 32), _value)
+        connector.local_stdp_step = lambda x, _post, f_mod=1.0, _source=source: (
+            updates.setdefault(_source, (x.detach().clone(), f_mod)))
+    original_step = cortex.columns[2].step
+
+    def capture_target_step(*args, **kwargs):
+        reads["drive"] = kwargs["x_fb"].detach().clone()
+        return original_step(*args, **kwargs)
+
+    cortex.columns[2].step = capture_target_step
+    out = cortex.step(torch.ones(1, 32), learn=True)
+
+    assert torch.equal(reads["drive"], torch.full((1, 32), 3.0))
+    assert set(updates) == {0, 1}
+    assert all(torch.count_nonzero(update[0]) > 0 for update in updates.values())
+    assert all(update[1] == pytest.approx(1.0) for update in updates.values())
+    assert out.zone_event_frames[0].recurrent_telemetry["connector_edges_used"] == [
+        [1, 2], [0, 2]]
+
+
+@pytest.mark.parametrize("f_mod", [0.25, 1.0])
+def test_connector_noise_floor_does_not_suppress_the_configured_ltd_branch(f_mod):
+    connector = BlockSparse32x32Connector(
+        n_pre=32, n_post=32, block_size=32, active_blocks_per_row=1, seed=7)
+    before = connector.block_weights.clone()
+
+    connector.local_stdp_step(
+        torch.ones(1, 32), torch.zeros(1, 32), f_mod=f_mod)
+
+    change = connector.block_weights - before
+    assert torch.all(change < 0.0)
+    assert torch.allclose(change, torch.full_like(change, -1e-3 * f_mod * 0.06))
+
+
+def test_light_snapshot_version_guard_detects_in_place_mutation():
+    cortex = _moe()
+    cortex._snapshot_guard_probe = torch.zeros(1024 * 256)
+    versions = {}
+    snapshot = cortex.export_state_dict(reuse_tensors=True, versions=versions)
+    assert versions
+
+    cortex._snapshot_guard_probe.add_(1.0)
+
+    with pytest.raises(RuntimeError, match="light snapshot cannot undo"):
+        cortex.load_state_dict(snapshot, versions=versions)
 
 
 @pytest.mark.parametrize("f_mod", [0.0, 1.0])
@@ -396,8 +706,9 @@ def test_teaching_does_not_repeat_elapsed_decay_or_forward_traces(f_mod):
     torch.testing.assert_close(syn.tag, torch.full_like(syn.tag, 0.9995))
     torch.testing.assert_close(syn.eligibility, torch.full_like(syn.eligibility, 0.8 * 0.999))
     torch.testing.assert_close(syn.spine_age, torch.full_like(syn.spine_age, 6.0))
-    torch.testing.assert_close(syn.z_pre, torch.full_like(syn.z_pre, 0.6 * 0.95 + 1.0))
-    torch.testing.assert_close(syn.z_post, torch.full_like(syn.z_post, 0.4 * 0.95))
+    trace_decay = math.exp(-1.0 / syn.cfg.tau_x)
+    torch.testing.assert_close(syn.z_pre, torch.full_like(syn.z_pre, 0.6 * trace_decay + 1.0))
+    torch.testing.assert_close(syn.z_post, torch.full_like(syn.z_post, 0.4 * trace_decay))
     expected_health = 0.4 * 0.998 + (2 * 0.025 * 0.3 * 0.9995 if f_mod else 0.0)
     torch.testing.assert_close(syn.spine_health, torch.full_like(syn.spine_health, expected_health))
 
@@ -436,14 +747,14 @@ def test_signed_external_da_reaches_delayed_eligibility_even_in_silence():
     changes = {}
     for da in (-1.0, 0.0, 1.0, None):
         syn = _syn()
+        syn.w_slow.fill_(0.1)
         syn.eligibility.fill_(1.0)
         syn.advance_time()
         syn.learn(torch.zeros(1, 1), torch.zeros(1, 2), torch.zeros(1, 1),
                   f_mod=0.7, da_phasic=da)
         changes[da] = syn.w.clone()
-    assert (changes[-1.0] < 0).all()
-    assert (changes[1.0] > 0).all()
-    assert torch.equal(changes[0.0], torch.zeros_like(changes[0.0]))
+    assert (changes[-1.0] < changes[0.0]).all()
+    assert (changes[1.0] > changes[0.0]).all()
     assert torch.equal(changes[None], changes[0.0])  # tonic f_mod is not phasic DA
     immediate = _syn()
     immediate.advance_time(s_pre=torch.ones(1, 2), s_post=torch.ones(1, 1))
@@ -470,9 +781,52 @@ def test_active_forward_and_apical_teaching_share_one_elapsed_tick():
     torch.testing.assert_close(col.w_ff.spine_age, col.w_ff.mask.float())
 
 
+def test_integrated_continuous_f_mod_reaches_columns_and_intercolumn_stdp(monkeypatch):
+    cortex = _moe(single_active=False)
+    column_f_mod = {}
+    for cid, col in enumerate(cortex.columns):
+        original_step = col.step
+
+        def capture_step(*args, _cid=cid, _step=original_step, **kwargs):
+            column_f_mod[_cid] = kwargs["f_mod"]
+            return _step(*args, **kwargs)
+
+        monkeypatch.setattr(col, "step", capture_step)
+
+    connector_f_mod = {}
+    for key, connector in cortex.inter_column_32x32.items():
+        def capture_stdp(x_pre, s_post, f_mod=1.0, _key=key):
+            connector_f_mod[_key] = f_mod
+
+        monkeypatch.setattr(connector, "local_stdp_step", capture_stdp)
+
+    out = cortex.step(
+        torch.ones(32), learn=True,
+        organism_context=_context(
+            1, zone_atp=torch.ones(2), zone_ado=torch.zeros(2), f_mod=0.17),
+    )
+
+    assert set(column_f_mod) == {0, 1}
+    for cid, gate in enumerate(out.gating_weights):
+        assert column_f_mod[cid] == pytest.approx(0.17 * float(gate))
+    assert set(connector_f_mod) == {(1, 0), (0, 1)}
+    for key, value in connector_f_mod.items():
+        dst = key[1]
+        assert value == pytest.approx(0.17 * float(out.gating_weights[dst]))
+
+
 def test_learning_disabled_blocks_teaching_but_not_clock():
     cortex = _moe()
     col = cortex.columns[0]
+    for syn in (col.w_ff, col.w_fb, col.w_rec):
+        syn.tag.fill_(0.8)
+        syn.eligibility.fill_(0.4)
+        syn.spine_age.fill_(3.0)
+        syn.spine_health.fill_(0.5)
+    plasticity_state = {
+        name: getattr(col.w_ff, name).clone()
+        for name in ("tag", "eligibility", "spine_age", "spine_health")
+    }
     ctx = _context(1, learning_enabled=False)
     with patch.object(col.w_ff, "learn", wraps=col.w_ff.learn) as teaching:
         cortex.step(torch.ones(32), learn=True, organism_context=ctx, routing_bias=_bias(0))
@@ -481,15 +835,16 @@ def test_learning_disabled_blocks_teaching_but_not_clock():
     assert teaching.call_count == 0
     assert torch.equal(col.pyr.v_a, before)
     assert torch.count_nonzero(result) == 0
-    torch.testing.assert_close(col.w_ff.spine_age, col.w_ff.mask.float())
+    for name, value in plasticity_state.items():
+        torch.testing.assert_close(getattr(col.w_ff, name), value)
     torch.testing.assert_close(col.w_ff.z_pre, torch.ones_like(col.w_ff.z_pre))
 
 
 def test_tagged_consolidation_is_selective_conservative_bounded_and_rng_free():
     syn = _syn(3, 3)
     syn.mask[1, 0] = False
-    syn.w_slow.copy_(torch.tensor([[1.99, 0.2, 0.3], [0.4, -1.99, 0.5], [2.0, 0.1, -0.1]]))
-    syn.w_fast.copy_(torch.tensor([[0.6, 0.5, 0.4], [0.3, -0.6, 0.2], [0.6, 0.6, -0.6]]))
+    syn.w_slow.copy_(torch.tensor([[1.99, 0.2, 0.3], [0.4, 1.99, 0.5], [2.0, 0.1, 0.1]]))
+    syn.w_fast.copy_(torch.tensor([[0.6, 0.5, 0.4], [0.3, 0.6, 0.2], [0.6, 0.6, 0.6]]))
     syn.tag.copy_(torch.tensor([[1.0, 0.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 0.0]]))
     cue = torch.tensor([1.0, -1.0, 0.0])
     hit = syn.mask & syn.tag.ne(0) & cue.ne(0).unsqueeze(0)
@@ -498,18 +853,22 @@ def test_tagged_consolidation_is_selective_conservative_bounded_and_rng_free():
     rng = torch.random.get_rng_state().clone()
     with patch.object(syn, "drive", side_effect=AssertionError("replay must not forward")):
         count = syn.consolidate_tagged(cue)
-    assert count == int(hit.sum()) == 4
+    transferred = syn.w_slow != slow
+    assert count == int(transferred.sum()) == 3
     assert torch.equal(torch.random.get_rng_state(), rng)
     torch.testing.assert_close(syn.w_slow + syn.w_fast, slow + fast)
     assert torch.equal(syn.w_slow[~hit], slow[~hit])
     assert torch.equal(syn.w_fast[~hit], fast[~hit])
     assert torch.equal(syn.tag[~hit], tags[~hit])
-    assert torch.count_nonzero(syn.tag[hit]) == 0
+    assert syn.tag[0, 0] > 0.0  # slow saturation only accepted part of the request
+    assert syn.tag[1, 1] > 0.0
+    assert syn.tag[2, 0] == tags[2, 0]  # saturated edge accepted no transfer
+    assert syn.tag[2, 1] == 0.0       # entire requested transfer was accepted
     assert torch.equal(syn.u_syn, resource)
     assert syn.w_slow.max() <= syn.cfg.w_max
-    assert syn.w_slow.min() >= syn.cfg.w_min
+    assert syn.w_slow.min() >= syn._slow_weight_bounds()[0]
     assert syn.w_slow[0, 0] == syn.cfg.w_max
-    assert syn.w_slow[1, 1] == syn.cfg.w_min
+    assert syn.w_slow[1, 1] == syn.cfg.w_max
     assert syn.w_fast[2, 0] == fast[2, 0]  # saturated slow component consumes no fast weight
     assert syn.consolidate_tagged(cue) == 0
 
@@ -544,8 +903,45 @@ def test_legacy_synapse_formulas_are_unchanged(da):
     assert syn.z_pre.item() == pytest.approx(0.3)
     assert syn.z_post.item() == pytest.approx(0.1)
     assert syn.spine_age.item() == 1.0
-    spent_resource = 1.0 - 0.15 * 0.1 * 0.3
+    # Legacy and externally clocked STP both spend on the presynaptic release,
+    # regardless of whether a postsynaptic spike follows.
+    spent_resource = 1.0 - 0.15 * 0.3
     assert syn.u_syn.item() == pytest.approx(spent_resource + (1.0 - spent_resource) / 500.0)
+
+
+def test_externally_clocked_stp_depletes_on_presynaptic_transmission_without_learning():
+    syn = _syn(n_pre=2, n_post=2)
+    syn.u_syn.fill_(1.0)
+    syn.w_slow.fill_(0.4)
+    syn.w_fast.fill_(0.1)
+    syn.enable_het_syn = True
+    syn.step_het_syn_traces(torch.ones(1, 2), adapt_tau=False)
+    before = {name: getattr(syn, name).clone() for name in (
+        "w_slow", "w_fast", "tag", "eligibility", "spine_age", "spine_health", "het_trace")}
+
+    syn.advance_time(
+        dt=1.0, s_pre=torch.ones(1, 2), s_post=torch.zeros(1, 2),
+        decay_weights=False, plasticity_enabled=False,
+    )
+
+    assert torch.all(syn.u_syn < 1.0), "presynaptic transmission must spend STP resource without post spikes"
+    for name, value in before.items():
+        torch.testing.assert_close(getattr(syn, name), value)
+
+
+def test_son_rate_adapter_uses_current_zone_spikes_not_diagnostic_cache():
+    from types import SimpleNamespace
+    from test_v19_spiking_language import tiny_core
+
+    core = tiny_core()
+    core.moe_cortex._last_col_spikes = {
+        0: torch.ones(1, 32), 1: torch.ones(1, 32),
+    }
+    out = SimpleNamespace(zone_spikes=torch.stack((torch.ones(1, 32), torch.zeros(1, 32))))
+
+    rates = core._son_firing_rates_from_output(out)
+
+    torch.testing.assert_close(rates, torch.tensor([1.0, 0.0]))
 
 
 def test_v19_default_api_and_explicit_none_are_identical():
@@ -553,7 +949,9 @@ def test_v19_default_api_and_explicit_none_are_identical():
     explicit_none = deepcopy(default)
     assert default.top_k_active == 2
     for _ in range(2):
+        torch.manual_seed(107)
         left = default.step(torch.ones(32))
+        torch.manual_seed(107)
         right = explicit_none.step(torch.ones(32), organism_context=None, broadcast=None, routing_bias=None)
         assert left.active_expert_ids == right.active_expert_ids
         torch.testing.assert_close(left.combined_spikes, right.combined_spikes, rtol=0, atol=0)

@@ -29,13 +29,25 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict
+
+
+def _track(x: float, target: float, dt_s: float, tau_s: float) -> float:
+    """Exact first-order relaxation, stable for large or fractional timesteps."""
+    if dt_s <= 0.0:
+        return float(x)
+    alpha = -math.expm1(-dt_s / tau_s)
+    return float(x + (target - x) * alpha)
 
 
 @dataclass
 class AgentLevels:
-    """Концентрации расширенного пула (условные единицы 0..2)."""
+    """Концентрации расширенного пула (условные единицы 0..2).
+
+    Glycine and AEA are tonic baseline levels for now: ExtendedChemistry has
+    no measured source inputs for either one, so update() leaves them fixed.
+    """
     histamine: float = 0.4      # H1 → ↓sAHP
     npy: float = 0.2            # Y2 → ↓P_release
     substance_p: float = 0.1
@@ -65,6 +77,9 @@ class ExtendedChemistry:
 
     def __init__(self):
         self.l = AgentLevels()
+        # The legacy BDNF update used a 0.12 blend per 1 ms call. Keep that
+        # calibration while expressing it as a time constant for variable dt.
+        self.tau_bdnf_s = -0.001 / math.log(0.88)
         # Мембранная (m_X) и геномная (g_X) фазы гормонов (§3.4)
         self.m_e2, self.g_e2 = 0.3, 0.3
         self.m_cort, self.g_cort = 0.1, 0.1
@@ -75,9 +90,12 @@ class ExtendedChemistry:
                social: float, threat: float, damage: float,
                dt_ms: float = 1.0) -> AgentLevels:
         """Медленный дрейв концентраций к контекстным сетпоинтам."""
+        dt_ms = float(dt_ms)
+        if not math.isfinite(dt_ms) or dt_ms < 0.0:
+            raise ValueError("dt_ms must be finite and nonnegative")
         l, d = self.l, dt_ms / 1000.0
         def track(x, target, tau_s):
-            return x + (-(x - target) * d / tau_s)
+            return _track(x, target, d, tau_s)
         l.histamine = track(l.histamine, 0.2 + 0.6 * arousal, 60.0)
         l.npy = track(l.npy, 0.2 + 0.5 * stress, 30.0)
         l.substance_p = track(l.substance_p, 0.1 + 0.7 * threat, 15.0)
@@ -92,7 +110,7 @@ class ExtendedChemistry:
         l.atp_ext = track(l.atp_ext, 0.5 + 1.0 * damage + 0.2 * spikes, 5.0)
         l.d_serine = track(l.d_serine, 0.8 + 0.1 * spikes, 120.0)
         l.zn = track(l.zn, 0.3 + 0.5 * spikes, 0.5)
-        l.glutamine = track(l.glutamine, 0.9 - 0.3 * spikes, 30.0)
+        l.glutamine = track(l.glutamine, max(0.0, 0.9 - 0.3 * spikes), 30.0)
         l.e2 = track(l.e2, 0.3 + 0.2 * social, 600.0)
         l.testosterone = track(l.testosterone, 0.3 + 0.1 * threat, 3600.0)
         l.dhea = track(l.dhea, 0.3 + 0.2 * arousal, 300.0)
@@ -111,41 +129,65 @@ class ExtendedChemistry:
                 - 0.45 * stress,
             ),
         )
-        l.bdnf = float(0.88 * l.bdnf + 0.12 * bdnf_target)
+        l.bdnf = track(l.bdnf, bdnf_target, self.tau_bdnf_s)
         # Двухмодовые гормоны: мембранная (τ~100с) и геномная (τ~часы)
         self.m_e2 = track(self.m_e2, l.e2, 100.0)
         self.g_e2 = track(self.g_e2, l.e2, 36000.0)
         self.m_test = track(self.m_test, l.testosterone, 100.0)
         self.g_test = track(self.g_test, l.testosterone, 36000.0)
+        # AgentLevels documents a shared 0..2 concentration range. Contextual
+        # targets (e.g. damage plus high firing) can exceed it, so enforce the
+        # range at the state boundary rather than in every downstream reader.
+        for name, value in vars(l).items():
+            setattr(l, name, min(2.0, max(0.0, float(value))))
         return l
 
     # -- Эффектные функции (подключены к контуру) ------------------------
-    def nmda_gain(self) -> float:
-        """Φ_DSer·Ψ_Zn·(1+δ_H2S)·(1+ζ_DHEA) — ко-агонистный гейт NMDA."""
-        l = self.l
+    @staticmethod
+    def _nmda_coagonist_drive(l: AgentLevels) -> float:
         phi_dser = l.d_serine / (l.d_serine + 0.5)
         phi_gly = l.glycine / (l.glycine + 0.4)
         psi_zn = 1.0 / (1.0 + (l.zn / 0.2) ** 2)
         return float(phi_dser * phi_gly * psi_zn * (1.0 + 0.3 * l.dhea))
 
-    def p_release_scale(self) -> float:
-        """Мультипликативный масштаб P_release: NPY, Dyn, Enk, AEA."""
-        l = self.l
+    def nmda_gain(self) -> float:
+        """Relative GluN1/GluN2A co-agonist gain at the reference agent state."""
+        reference = self._nmda_coagonist_drive(AgentLevels())
+        current = self._nmda_coagonist_drive(self.l)
+        return max(0.1, min(2.0, current / max(reference, 1e-12)))
+
+    @staticmethod
+    def _release_drive(l: AgentLevels) -> float:
         return float((1.0 / (1.0 + (l.npy / 0.3) ** 2))
                      * (1.0 - l.dynorphin / (l.dynorphin + 0.5))
                      * (1.0 / (1.0 + (l.aea / 0.6) ** 2))
                      * (1.0 / (1.0 + (l.galanin / 0.4) ** 2)))
 
+    def p_release_scale(self) -> float:
+        """Relative presynaptic release gain; resting agent levels preserve P_release."""
+        reference = self._release_drive(AgentLevels())
+        current = self._release_drive(self.l)
+        return max(0.1, min(2.0, current / max(reference, 1e-12)))
+
     def theta_ltp_shift(self) -> float:
-        """θ_LTP = θ0(1+α1·GR−α2·MR)+α_CRH·CRH — метапластический сдвиг."""
+        """Модельный сдвиг θ_LTP: CRH повышает порог, E2 снижает его."""
         l = self.l
         return float(0.5 * l.crh - 0.3 * l.e2)
 
-    def disinhibition(self) -> float:
-        """Энкефалин/β-эндорфин/VIP-путь: снижение GABA-силы."""
-        l = self.l
+    @staticmethod
+    def _gaba_retention(l: AgentLevels) -> float:
         return float(1.0 / (1.0 + (l.enkephalin / 0.3) ** 2)
                      * 1.0 / (1.0 + (l.beta_endorphin / 0.3) ** 2))
+
+    def disinhibition(self) -> float:
+        """Opioid disinhibition above baseline, in [0, 1].
+
+        Zero at the default agent state; increasing enkephalin or
+        beta-endorphin raises this value and reduces the retained GABA scale.
+        """
+        baseline = self._gaba_retention(AgentLevels())
+        current = self._gaba_retention(self.l)
+        return float(max(0.0, min(1.0, 1.0 - current / max(baseline, 1e-12))))
 
     def ahp_block(self) -> float:
         """H1-гистамин: доля заблокированного sAHP (0..1)."""

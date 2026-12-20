@@ -75,6 +75,53 @@ def test_astrocyte_threshold_is_absolute_and_reset_returns_to_baseline():
     assert tree.theta_ca == base
 
 
+def test_astrocyte_uses_elapsed_time_and_zero_dt_does_not_advance_ca():
+    fast = AstrocyteMicrodomain(n_neurons=3, tau_ca=10.0, diffusion=0.0)
+    slow = AstrocyteMicrodomain(n_neurons=3, tau_ca=10.0, diffusion=0.0)
+    spikes = torch.ones(1, 3)
+    fast.step(spikes, dt=4.0)
+    slow.step(spikes, dt=1.0)
+    assert not torch.allclose(fast.ca, slow.ca)
+
+    before = fast.ca.clone()
+    fast.step(torch.zeros_like(spikes), dt=0.0)
+    torch.testing.assert_close(fast.ca, before)
+
+
+def test_astrocyte_diffusion_uses_reflecting_endpoints_without_wraparound():
+    astro = AstrocyteMicrodomain(n_neurons=3, tau_ca=10.0, diffusion=0.5)
+    astro.ca = torch.tensor([[1.0, 0.0, 0.0]])
+    astro.step(torch.zeros_like(astro.ca), dt=1.0)
+
+    decay = torch.exp(torch.tensor(-0.1))
+    diffusion_fraction = 1.0 - torch.exp(torch.tensor(-0.5))
+    lap = torch.tensor([[-0.5, 0.5, 0.0]])
+    expected = decay * (torch.tensor([[1.0, 0.0, 0.0]]) + diffusion_fraction * lap)
+    torch.testing.assert_close(astro.ca, expected)
+
+
+def test_astrocyte_migrates_parameters_from_legacy_runtime_state():
+    astro = AstrocyteMicrodomain(n_neurons=2)
+    expected_tau = astro.tau_ca
+    del astro.tau_ca
+    del astro.diffusion
+
+    changes = astro.migrate_restored_state()
+    assert "tau_ca" in changes and "diffusion" in changes
+    assert abs(astro.tau_ca - expected_tau) < 1e-6
+    assert astro.diffusion == 0.05
+    assert torch.isfinite(astro.step(torch.zeros(1, 2))).all()
+
+
+def test_astrocyte_gate_helper_updates_all_supplied_synapses():
+    first = GenesisSynapse(n_pre=2, n_post=2, cfg=USSynapseCfg(), seed=3)
+    second = GenesisSynapse(n_pre=2, n_post=2, cfg=USSynapseCfg(), seed=4)
+    touched = AstrocyteMicrodomain(2).apply_to_synapses((first, second), torch.tensor([[1.2, 1.4]]))
+    assert touched == 2
+    assert abs(first.stp_gain - 1.3) < 1e-6
+    assert first.stp_gain == second.stp_gain
+
+
 def test_column_routes_same_tick_neuron_error_to_dendritic_learning():
     col = _column()
     x_ff = torch.ones(1, 4)

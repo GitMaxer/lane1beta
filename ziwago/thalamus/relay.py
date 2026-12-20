@@ -37,6 +37,7 @@ class ThalamusFO:
         "spindle_connected": False,
         "h_t_mean": 0.0,
         "burst_cause": "none",
+        "wake_after_silence": False,
         "spindle_applied": False,
     }
 
@@ -105,6 +106,10 @@ class ThalamusFO:
         boundary = bool(boundary_burst or getattr(self, "_boundary_pending", False))
         self._boundary_pending = False
         active = (x.abs().sum(0) > 1e-3).float()
+        # Retain the pre-event silence age long enough to detect the transition
+        # from a recovered T-type state to a newly active afferent.
+        prior_silence_ms = self.silence_ms.clone()
+        wake_after_silence = (active > 0) & (prior_silence_ms > 50.0)
         self.silence_ms = torch.where(active > 0, torch.zeros_like(active),
                                       self.silence_ms + 1.0)
         vigilance = ach + ne
@@ -114,13 +119,15 @@ class ThalamusFO:
         h_inf = torch.clamp((self.silence_ms / 50.0)
                             + max(0.0, 0.6 - vigilance) + b_drive, 0.0, 1.0)
         self.h_t = 0.88 * self.h_t + 0.12 * h_inf
-        if vigilance < 0.5 or self.silence_ms.mean() > 50.0 or boundary:
+        prolonged_silence = bool(self.silence_ms.mean() > 50.0)
+        if (vigilance < 0.5 or prolonged_silence or boundary
+                or bool(wake_after_silence.any())):
             self.mode = "burst"
         else:
             self.mode = "tonic"
         if self.mode == "burst":
             # Burst: нелинейная амплификация на границе фразы или после молчания
-            gain = torch.where(self.silence_ms > 50.0,
+            gain = torch.where(wake_after_silence,
                                torch.full_like(x[0], 3.0),
                                1.0 + 1.2 * self.h_t)
             out = torch.tanh(x * 2.0) * gain
@@ -139,10 +146,12 @@ class ThalamusFO:
             "b_drive": float(b_drive),
             "mode": self.mode,
             "h_t_mean": float(self.h_t.mean()),
+            "wake_after_silence": bool(wake_after_silence.any()),
             "spindle_applied": spindle_applied,
             "burst_cause": ("boundary" if boundary
                             else "vigilance" if vigilance < 0.5
-                            else "silence" if self.silence_ms.mean() > 50.0
+                            else "silence_onset" if bool(wake_after_silence.any())
+                            else "silence" if prolonged_silence
                             else "none"),
         })
         return out
@@ -190,6 +199,8 @@ class ThalamicHO:
         self.open_gate = bg_release
         self.matrix_coherence = float(max(0.2, min(1.5, lfp_coherence)))
         if bg_release < 0.5:
+            # Keep telemetry causal: a closed gate has no current Core winners.
+            self.winner_mask = torch.zeros_like(self.winner_mask)
             return torch.zeros(l5.shape[0], self.n_out, device=l5.device)
         # Core-путь: отмечает топ-K сильнейших каналов для диагностики
         k = max(1, self.n_in // 4)

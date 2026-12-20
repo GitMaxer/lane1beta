@@ -15,20 +15,10 @@ r"""Задача 2 `upgrade11.txt` + Задачи 1–2 `upgrade12.txt` + Тра
        или срабатывает `Discrete_Surprise == 1`, мгновенно включается **жёсткая стена `Anti-Attractor`**
        (микродействие `PROBE` + сброс застрявшего контекста), физически блокирующая галлюцинации и петли!
 
-  2. **Инвариантный к Электроду Сравнения Фазовый Синхронизм с Задержкой (`Reference-Invariant Lag-Based dwPLI + Directed Transfer`, `upgrade12.txt` #2, `lab2.txt` P4 / F#95 / F#107)**:
-     - При масштабировании MoE до 8–64 колонок сырой `PLV` видит ложную синхронизацию из-за
-       **объёмного проведения (`Volume Conduction`, нулевая задержка $	au = 0$)** и смещения общего
-       электрода сравнения (`Common Reference Distortion`).
-     - Внедрен **`ReferenceInvariantLagPLVRouter`**:
-       * Вычисляет фазовое сцепление в окне реальных аксональных задержек $	au_{ij} \in [10, 50]	ext{ мс}$
-         через **дебиасированный взвешенный индекс фазового запаздывания (`dwPLI`, Vinck et al. 2011)**
-         и мнимую часть когерентности $\operatorname{Im}(e^{i(\Delta	heta_i(t) - \Delta	heta_j(t-	au_{ij}))})$,
-         где $\Delta	heta_i(t) = 	heta_i(t) - 	heta_i(t - \delta t)$ — фазовая скорость, **абсолютно
-         инвариантная к любому сдвигу или замене общего электрода сравнения (`Reference Sweep Invariance = 100%`)**!
-       * Нулевой фазовый лаг ($	au = 0$, объёмное проведение со скоростью света) отсекается в ноль,
-         а направленная причинно-следственная связь подтверждается двухконтурным фильтром
-         `dwPLI × Directed Transfer Function (Granger/DTF)` для Таламического маршрутизатора.
-
+  2. **Lag-based phase router (`Lag-Based dwPLI + Directed Transfer`)**:
+     - The router updates delayed phase relations and directed rate transfer between columns.
+     - `verify_reference_sweep_invariance` checks a shared additive phase offset only.
+     - It does not model volume conduction as a shared temporal signal mixed into channels with different weights.
   3. **Тактовые Домены Спящих Колонок и Аналитическая Регидратация (`Clock-Domain Allocation & Analytic Rehydration`, `lab2.txt` P1 & P2 / F#79 / F#60)**:
      - На каждом такте активны только `2–3` колонки (`Hot State`), а остальные `5–6` колонок находятся
        в `Cold State` (`75%` нейронов не тратят циклы CPU/GPU).
@@ -43,24 +33,101 @@ r"""Задача 2 `upgrade11.txt` + Задачи 1–2 `upgrade12.txt` + Тра
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections import deque
+from contextlib import contextmanager
+from contextvars import ContextVar
+import zlib
+from copy import deepcopy
+from dataclasses import dataclass, field
 import importlib
 import math
-import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 
 
-def export_runtime_tree(value, exclude=(), _tensor_memo=None):
+# Порог «большого» тензора для лёгкого снимка: 1 MiB (1 048 576 байт). Замер показал, что
+# в дереве 358 РАЗЛИЧНЫХ тензоров по ~4.2 МБ (1.57 ГБ) — это буферы обучения
+# синапсов (eligibility, tag, spine_age, si_*, u_syn, branch_kernel, …) по 48
+# синапсам. Ранее порог 4 MiB исключал часть тензоров размером около
+# 4.19·10^6 байт; теперь порог снижен до 1 MiB.
+# ЛЁГКИЙ РЕЖИМ: крупный тензор не клонируется — вместо клона в снимок
+# пишется его счётчик версий (`_versions`), если вызывающий запросил его.
+# Этот низкоуровневый сериализатор сам версии не проверяет: production
+# `evaluation_context` проверяет их после восстановления. Другие callers
+# должны выполнить такую проверку самостоятельно или не включать reuse_tensors.
+# Тензоры, которые меняются обязаны (u_syn — ресурс депрессии, он входит в
+# эффективный вес и влияет на ответ), объявляют себя через
+# `evaluation_volatile_tensors` — их клонируют всегда.
+# Мелкие состояния (химия, зональные тензоры, телеметрия) меняются и остаются
+# клонами: они меньше мегабайта.
+_LIGHT_SNAPSHOT_MIN_BYTES = 1024 * 1024
+
+# Only private, transient generation snapshots use this codec. Neither
+# export_state_dict nor user-facing dynamic snapshots change their format.
+_PACK_GENERATION = ContextVar("pack_generation_synapses", default=False)
+
+
+@contextmanager
+def compact_generation_snapshots():
+    token = _PACK_GENERATION.set(True)
+    try:
+        yield
+    finally:
+        _PACK_GENERATION.reset(token)
+
+
+@dataclass(frozen=True)
+class _PackedSynapse:
+    shape: tuple
+    data: bytes
+
+    def tensor(self):
+        raw = bytearray(zlib.decompress(self.data))
+        if len(raw) != math.prod(self.shape) * 4:
+            raise ValueError("Invalid transient synapse image")
+        return torch.frombuffer(raw, dtype=torch.float32).view(self.shape)
+
+# Мёртвые атрибуты runtime-дерева: они пришли из линии кода с CSR-представлением
+# синапса, которого в текущем коде нет (grep по ziwago/ — пусто). В чекпоинте
+# они занимали 269 МБ (csr_col_idx/csc_row_idx по 4.2 МБ int64 на синапс) и
+# после restore становились атрибутами живого объекта, которых никто не читает:
+# чистый мёртвый вес в RAM и на диске. Их нельзя материализовать и нельзя
+# выгружать дальше.
+_LEGACY_DEAD_RUNTIME_ATTRIBUTES = frozenset({
+    "csr_row_ptr", "csr_col_idx", "csc_col_ptr", "csc_row_idx",
+    # Кэш float32-маски синапса: после 16.11 живёт вне объекта, но в
+    # чекпоинтах, сделанных до этого, остался как поле экземпляра — и тащил
+    # в снимок копию маски (4.19 МБ на синапс). При восстановлении такие
+    # поля не материализуются.
+    "_mask_float_cache",
+})
+
+# Обучающие синаптические матрицы, которые можно не копировать в краткоживущий
+# beam snapshot. `u_syn` влияет на forward path, а `eligibility` является частью
+# восстанавливаемого состояния обучения; оба всегда входят в снимок.
+_SYNAPSE_MATRIX_DYNAMIC_FIELDS = frozenset({
+    "tag", "spine_age", "spine_health", "het_trace",
+})
+
+
+def export_runtime_tree(value, exclude=(), _tensor_memo=None,
+                      reuse_tensors=False, _versions=None, _force_clone=False):
     """Copy data-only state while preserving shared tensors within the snapshot."""
     if _tensor_memo is None:
         _tensor_memo = {}
     if isinstance(value, torch.Tensor):
         if id(value) not in _tensor_memo:
-            _tensor_memo[id(value)] = value.detach().clone()
+            # ЛЁГКИЙ РЕЖИМ: большой тензор не клонируется — в read-only
+            # оценке он не меняется, а клон стоил бы гигабайты RAM.
+            if (reuse_tensors and not _force_clone
+                    and value.numel() * value.element_size() >= _LIGHT_SNAPSHOT_MIN_BYTES):
+                _tensor_memo[id(value)] = value
+                if _versions is not None:
+                    _versions[id(value)] = (value, int(value._version))
+            else:
+                _tensor_memo[id(value)] = value.detach().clone()
         return _tensor_memo[id(value)]
     if value is None or isinstance(value, (bool, int, float, str, bytes)):
         return value
@@ -73,31 +140,46 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None):
     if isinstance(value, (torch.dtype, torch.device)):
         return {"__torch_type__": str(value)}
     if isinstance(value, dict):
-        return {k: export_runtime_tree(v, _tensor_memo=_tensor_memo) for k, v in value.items() if not callable(v)}
+        return {k: export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for k, v in value.items() if not callable(v)}
     if isinstance(value, list):
-        return [export_runtime_tree(v, _tensor_memo=_tensor_memo) for v in value]
+        return [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in value]
     if isinstance(value, (tuple, set)):
         values = sorted(value, key=repr) if isinstance(value, set) else value
-        return {"__sequence__": type(value).__name__, "items": [export_runtime_tree(v, _tensor_memo=_tensor_memo) for v in values]}
+        return {"__sequence__": type(value).__name__, "items": [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in values]}
     if isinstance(value, deque):
         # deque с ограничением длины (окно лавин в мониторе критичности):
         # хранить его содержимое И maxlen, иначе после загрузки окно перестаёт
         # быть ограниченным и метрика лавин меняет смысл.
-        return {"__deque__": [export_runtime_tree(v, _tensor_memo=_tensor_memo) for v in value],
+        return {"__deque__": [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in value],
                 "maxlen": value.maxlen}
     if callable(value):
         raise TypeError("Callables are not runtime checkpoint data")
     if hasattr(value, "__dict__"):
+        object_ids = _tensor_memo.setdefault(_RUNTIME_OBJECT_IDS, {})
+        object_ref = object_ids.get(id(value))
+        if object_ref is not None:
+            return {"__object_ref__": object_ref}
+        object_ref = len(object_ids) + 1
+        object_ids[id(value)] = object_ref
         cls = type(value)
         module = cls.__module__
         if not (module.startswith("ziwago.") or module.startswith("train_ziwago_")
                 or module.startswith("torch.nn.") or module == "types"
                 or (module == "__main__" and cls.__name__ in {"ThetaGammaRoleFillerBinder", "ConversationalDialogueState", "DendriticPlateauMatrixReadout", "BA44AttractorSyntaxBridge"})):
             raise TypeError(f"Unsupported runtime object: {module}.{cls.__name__}")
-        return {"__object__": f"{module}:{cls.__name__}", "attributes": {
-            k: export_runtime_tree(v, _tensor_memo=_tensor_memo) for k, v in vars(value).items()
-            if k not in exclude and not callable(v)
-        }}
+        # Тензоры, которые меняются в read-only оценке, клонируются всегда.
+        volatile = set(getattr(value, "evaluation_volatile_tensors", ()) or ())
+        attributes = {}
+        for key, item in vars(value).items():
+            if key in exclude or callable(item):
+                continue
+            if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES:
+                continue
+            attributes[key] = export_runtime_tree(
+                item, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors,
+                _versions=_versions, _force_clone=(key in volatile))
+        return {"__object_id__": object_ref,
+                "__object__": f"{module}:{cls.__name__}", "attributes": attributes}
     raise TypeError(f"Unsupported runtime state: {type(value).__name__}")
 
 
@@ -116,6 +198,102 @@ _LEGACY_TAG_MODULE = {
 _MAIN_RUNTIME_CLASSES = {"ThetaGammaRoleFillerBinder", "ConversationalDialogueState",
                          "DendriticPlateauMatrixReadout", "BA44AttractorSyntaxBridge"}
 _RUNTIME_TENSOR_TARGETS = "__runtime_tensor_targets__"
+_RUNTIME_OVERLAP_TARGETS = "__runtime_overlap_targets__"
+_RUNTIME_OBJECT_IDS = "__runtime_object_ids__"
+_RUNTIME_OBJECTS = "__runtime_objects__"
+_RUNTIME_OBJECT_TARGETS = "__runtime_object_targets__"
+_RUNTIME_OVERLAP_SOURCE_COPIES = "__runtime_overlap_source_copies__"
+
+
+def _storage_key(tensor: torch.Tensor):
+    if tensor.numel() == 0:
+        return None
+    storage = tensor.untyped_storage()
+    return (tensor.device.type, tensor.device.index, storage.data_ptr())
+
+
+def _iter_runtime_tensors(value, seen=None):
+    """Yield tensors in a live or encoded runtime tree without following cycles."""
+    if seen is None:
+        seen = set()
+    if isinstance(value, torch.Tensor):
+        yield value
+        return
+    if value is None or isinstance(value, (bool, int, float, str, bytes, Path)):
+        return
+    value_id = id(value)
+    if value_id in seen:
+        return
+    seen.add(value_id)
+    if isinstance(value, dict):
+        children = value.values()
+    elif isinstance(value, (list, tuple, set, deque)):
+        children = value
+    elif hasattr(value, "__dict__"):
+        children = (v for v in vars(value).values() if not callable(v))
+    else:
+        return
+    for child in children:
+        yield from _iter_runtime_tensors(child, seen)
+
+
+def _prepare_overlap_safe_sources(current, state, memo) -> None:
+    """Clone snapshot tensors that alias a different restore target.
+
+    Exchanged tensor references can otherwise overwrite a source before the
+    later field is restored. Exact current/source matches stay aliased.
+    """
+    target_storage_owners: Dict[object, set[int]] = {}
+    for tensor in _iter_runtime_tensors(current):
+        key = _storage_key(tensor)
+        if key is not None:
+            target_storage_owners.setdefault(key, set()).add(id(tensor))
+    target_storages = set(target_storage_owners)
+    memo[_RUNTIME_OVERLAP_TARGETS] = {
+        tensor_id for owners in target_storage_owners.values() if len(owners) > 1
+        for tensor_id in owners
+    }
+    copies = {}
+
+    def visit(cur, saved):
+        if isinstance(saved, torch.Tensor):
+            key = _storage_key(saved)
+            if cur is not saved and key is not None and key in target_storages:
+                copies.setdefault(id(saved), saved.detach().clone())
+            return
+        if isinstance(saved, dict):
+            if "__object_ref__" in saved or "__path__" in saved or "__slice__" in saved:
+                return
+            if "__object__" in saved:
+                attrs = saved.get("attributes", {})
+                current_attrs = vars(cur) if hasattr(cur, "__dict__") else {}
+                for name, child in attrs.items():
+                    visit(current_attrs.get(name), child)
+                return
+            if "__sequence__" in saved:
+                saved_items = saved.get("items", [])
+                current_items = list(cur) if isinstance(cur, (list, tuple, set)) else []
+                for index, child in enumerate(saved_items):
+                    visit(current_items[index] if index < len(current_items) else None, child)
+                return
+            if "__deque__" in saved:
+                current_items = list(cur) if isinstance(cur, deque) else []
+                for index, child in enumerate(saved["__deque__"]):
+                    visit(current_items[index] if index < len(current_items) else None, child)
+                return
+            current_map = cur if isinstance(cur, dict) else (
+                vars(cur) if hasattr(cur, "__dict__") else {})
+            for name, child in saved.items():
+                visit(current_map.get(name), child)
+            return
+        if isinstance(saved, list):
+            current_items = cur if isinstance(cur, (list, tuple)) else []
+            for index, child in enumerate(saved):
+                visit(current_items[index] if index < len(current_items) else None, child)
+
+    visit(current, state)
+    if copies:
+        memo[_RUNTIME_OVERLAP_SOURCE_COPIES] = copies
 
 
 def _resolve_runtime_class(module, name):
@@ -138,27 +316,145 @@ def _resolve_runtime_class(module, name):
     return getattr(importlib.import_module(module), name)
 
 
+def validate_runtime_tree_data(state) -> None:
+    """Validate encoded runtime-tree structure without touching a live owner.
+
+    A malformed class tag or dangling shared-object reference must be rejected
+    before ``load_runtime_tree`` starts copying tensors into the current model.
+    This is a structural preflight; it does not claim semantic validation of
+    every module-specific attribute.
+    """
+    object_ids = set()
+
+    def visit(value, path: str) -> None:
+        if isinstance(value, torch.Tensor) or value is None or isinstance(
+                value, (bool, int, float, str, bytes, Path)):
+            return
+        if isinstance(value, (list, tuple, set)):
+            for index, child in enumerate(value):
+                visit(child, f"{path}[{index}]")
+            return
+        if not isinstance(value, dict):
+            raise ValueError(f"Unsupported runtime-tree value at {path}: {type(value).__name__}")
+
+        markers = [key for key in (
+            "__object_ref__", "__object__", "__generator__", "__sequence__",
+            "__deque__", "__path__", "__slice__", "__torch_type__",
+        ) if key in value]
+        if len(markers) > 1:
+            raise ValueError(f"Conflicting runtime-tree markers at {path}")
+        if "__object_ref__" in value:
+            object_ref = value["__object_ref__"]
+            if (isinstance(object_ref, bool) or not isinstance(object_ref, int)
+                    or object_ref <= 0 or object_ref not in object_ids):
+                raise ValueError(f"Unresolved runtime object reference at {path}")
+            return
+        if "__object__" in value:
+            tag = value["__object__"]
+            if not isinstance(tag, str) or ":" not in tag:
+                raise ValueError(f"Invalid runtime object tag at {path}")
+            module, name = tag.split(":", 1)
+            try:
+                _resolve_runtime_class(module, name)
+            except Exception as exc:
+                raise ValueError(f"Invalid runtime object tag at {path}: {tag}") from exc
+            object_id = value.get("__object_id__")
+            if object_id is not None:
+                if (isinstance(object_id, bool) or not isinstance(object_id, int)
+                        or object_id <= 0 or object_id in object_ids):
+                    raise ValueError(f"Invalid or duplicate runtime object id at {path}")
+                object_ids.add(object_id)
+            attrs = value.get("attributes")
+            if not isinstance(attrs, dict):
+                raise ValueError(f"Runtime object attributes must be a mapping at {path}")
+            visit(attrs, f"{path}.attributes")
+            return
+        if "__generator__" in value:
+            generator_state = value["__generator__"]
+            device = value.get("device")
+            if not isinstance(generator_state, torch.Tensor) or not isinstance(device, str):
+                raise ValueError(f"Invalid runtime generator state at {path}")
+            try:
+                torch.Generator(device=device).set_state(generator_state.detach().cpu())
+            except Exception as exc:
+                raise ValueError(f"Invalid runtime generator state at {path}") from exc
+            return
+        if "__sequence__" in value:
+            if value["__sequence__"] not in {"tuple", "set"} or not isinstance(
+                    value.get("items"), list):
+                raise ValueError(f"Invalid runtime sequence at {path}")
+            visit(value["items"], f"{path}.items")
+            return
+        if "__deque__" in value:
+            items, maxlen = value["__deque__"], value.get("maxlen")
+            if (not isinstance(items, list)
+                    or (maxlen is not None and (isinstance(maxlen, bool)
+                        or not isinstance(maxlen, int) or maxlen < 0))):
+                raise ValueError(f"Invalid runtime deque at {path}")
+            visit(items, f"{path}.__deque__")
+            return
+        if "__path__" in value:
+            if not isinstance(value["__path__"], str):
+                raise ValueError(f"Invalid runtime path at {path}")
+            return
+        if "__slice__" in value:
+            raw = value["__slice__"]
+            if not isinstance(raw, list) or len(raw) != 3:
+                raise ValueError(f"Invalid runtime slice at {path}")
+            return
+        if "__torch_type__" in value:
+            name = value["__torch_type__"]
+            if not isinstance(name, str):
+                raise ValueError(f"Invalid runtime torch type at {path}")
+            try:
+                getattr(torch, name[6:]) if name.startswith("torch.") else torch.device(name)
+            except Exception as exc:
+                raise ValueError(f"Invalid runtime torch type at {path}") from exc
+            return
+        for key, child in value.items():
+            visit(child, f"{path}.{key}")
+
+    visit(state, "$runtime")
+
+
 def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=False,
                       _remove_missing_attributes=False):
     """Restore data-only state without breaking shared tensor identity."""
     if _tensor_memo is None:
         _tensor_memo = {}
-    if isinstance(state, torch.Tensor):
+        if _reuse_current_tensors:
+            _prepare_overlap_safe_sources(current, state, _tensor_memo)
+    if isinstance(state, (torch.Tensor, _PackedSynapse)):
+        # Memoize the snapshot owner, never the temporary decompressed view.
         if id(state) not in _tensor_memo:
+            packed = isinstance(state, _PackedSynapse)
+            safe_state = state.tensor() if packed else _tensor_memo.get(
+                _RUNTIME_OVERLAP_SOURCE_COPIES, {}).get(id(state), state)
             targets = (_tensor_memo.setdefault(_RUNTIME_TENSOR_TARGETS, {})
                        if _reuse_current_tensors else {})
             target_owner = targets.get(id(current)) if isinstance(current, torch.Tensor) else None
-            can_reuse = target_owner in (None, id(state))
+            overlapping_target_ids = _tensor_memo.get(_RUNTIME_OVERLAP_TARGETS, set())
+            can_reuse = (target_owner in (None, id(state))
+                         and id(current) not in overlapping_target_ids)
             if (_reuse_current_tensors and can_reuse and isinstance(current, torch.Tensor)
-                    and current.shape == state.shape
-                    and current.dtype == state.dtype
-                    and current.device == state.device):
-                with torch.no_grad():
-                    current.copy_(state)
+                    and current.shape == safe_state.shape
+                    and current.dtype == safe_state.dtype
+                    and current.device == safe_state.device):
+                # Beam/evaluation restores often replay a branch snapshot whose
+                # eligibility and runtime tensors already equal the live value.
+                # Avoid an otherwise redundant in-place copy: besides dirtying
+                # pages, copy_ increments Tensor._version and makes a truly
+                # read-only evaluation look like a mutation to its rollback guard.
+                unchanged = (torch.equal(current.view(torch.int32), safe_state.view(torch.int32))
+                             if packed and current.is_contiguous()
+                             else not packed and (current is state or torch.equal(current, safe_state)))
+                if not unchanged:
+                    with torch.no_grad():
+                        current.copy_(safe_state)
                 value = current
                 targets[id(current)] = id(state)
             else:
-                value = state.clone()
+                value = safe_state if packed else state.clone()
                 if isinstance(current, torch.nn.Parameter):
                     value = torch.nn.Parameter(value, requires_grad=current.requires_grad)
             _tensor_memo[id(state)] = value
@@ -181,6 +477,12 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if "__torch_type__" in state:
         name = state["__torch_type__"]
         return getattr(torch, name[6:]) if name.startswith("torch.") else torch.device(name)
+    if "__object_ref__" in state:
+        objects = _tensor_memo.get(_RUNTIME_OBJECTS, {})
+        object_ref = state["__object_ref__"]
+        if object_ref not in objects:
+            raise ValueError(f"Runtime object reference {object_ref!r} has no owner")
+        return objects[object_ref]
     if "__sequence__" in state:
         old = list(current) if isinstance(current, (tuple, set)) else []
         vals = [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
@@ -196,7 +498,25 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if "__object__" in state:
         module, name = state["__object__"].split(":", 1)
         cls = _resolve_runtime_class(module, name)
-        obj = current if isinstance(current, cls) else cls.__new__(cls)
+        object_id = state.get("__object_id__")
+        objects = _tensor_memo.setdefault(_RUNTIME_OBJECTS, {})
+        object_targets = _tensor_memo.setdefault(_RUNTIME_OBJECT_TARGETS, {})
+        if object_id is not None and object_id in objects:
+            obj = objects[object_id]
+        elif isinstance(current, cls) and id(current) not in object_targets:
+            obj = current
+            if object_id is not None:
+                object_targets[id(obj)] = object_id
+        else:
+            # A current owner may be reused at most once. If two independent
+            # saved objects happen to point at one current object, allocate a
+            # distinct owner for the later saved identity instead of merging
+            # their fields during recursive restore.
+            obj = cls.__new__(cls)
+            if object_id is not None:
+                object_targets[id(obj)] = object_id
+        if object_id is not None:
+            objects[object_id] = obj
         attrs = state["attributes"]
         # B.3: снимок родительского класса (напр. v19 NeuroChemistry/ChemState),
         # восстановленный поверх живого подкласса (OrganismPhysiology/V20ChemState),
@@ -204,11 +524,22 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         # phase, da_phasic и т.д.). Удаляем лишнее только при точном совпадении класса.
         preserve_extra = isinstance(obj, cls) and type(obj) is not cls
         if not preserve_extra:
+            # По умолчанию восстановление СОХРАНЯЕТ атрибуты, которых нет в снимке:
+            # частичные/луч-снимки намеренно исключают общие поля (vsa_dht — общий
+            # эпизодный индекс вне снимка, §8.3), а новые поля кода переживают restore
+            # через ленивую инициализацию / apply_restore_migrations (§8.2). Вырезаем
+            # только транзиентные `_last_*`; точное восстановление (fingerprint,
+            # миграция старого чекпоинта) включает вырезание через _remove_missing_attributes.
             for key in list(vars(obj)):
                 if ((key.startswith("_last_") or _remove_missing_attributes)
                         and key not in attrs and not callable(getattr(obj, key))):
                     delattr(obj, key)
         for key in list(attrs.keys()):
+            if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES:
+                # Мёртвый атрибут из линии кода с CSR-представлением синапса:
+                # в текущем коде такого поля нет, материализовывать его нельзя
+                # (269 МБ мёртвого веса в RAM и в каждом новом чекпоинте).
+                continue
             val = attrs[key]
             setattr(obj, key, load_runtime_tree(getattr(obj, key, None), val, _tensor_memo,
                                                 _reuse_current_tensors, _remove_missing_attributes))
@@ -217,6 +548,21 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     return {k: load_runtime_tree(old.get(k), v, _tensor_memo, _reuse_current_tensors,
                                  _remove_missing_attributes)
             for k, v in state.items()}
+
+
+def verify_runtime_tensor_versions(versions: Dict[int, Tuple[torch.Tensor, int]]) -> None:
+    """Fail if tensors aliased by a light snapshot changed after export.
+
+    Such snapshots cannot undo in-place writes; the check detects the broken
+    read-only contract and prevents callers from silently treating them as a
+    rollback. Production `evaluation_context` performs the same check at the
+    organism boundary.
+    """
+    for tensor, expected_version in versions.values():
+        if int(tensor._version) != expected_version:
+            raise RuntimeError(
+                "read-only evaluation modified a large tensor; "
+                "the light snapshot cannot undo it")
 
 
 def _get_runtime_path(root, path):
@@ -257,7 +603,7 @@ def _delete_runtime_path(root, path) -> None:
         return
 
 
-def export_runtime_paths(root, paths) -> Dict[str, object]:
+def export_runtime_paths(root, paths, *, pack_synapses=False) -> Dict[str, object]:
     paths = [tuple(path) for path in paths]
     values = []
     for path in paths:
@@ -265,11 +611,21 @@ def export_runtime_paths(root, paths) -> Dict[str, object]:
             values.append(_get_runtime_path(root, path))
         except (AttributeError, KeyError, IndexError, TypeError):
             values.append({"__runtime_path_missing__": True})
+    memo = {}
+    if pack_synapses:
+        for path, value in zip(paths, values):
+            if (path[-1] in ("u_syn", "eligibility") and isinstance(value, torch.Tensor)
+                    and value.device.type == "cpu" and value.dtype == torch.float32
+                    and value.numel() * value.element_size() >= _LIGHT_SNAPSHOT_MIN_BYTES
+                    and id(value) not in memo):
+                raw = value.detach().contiguous().numpy()
+                memo[id(value)] = _PackedSynapse(tuple(value.shape), zlib.compress(raw, 1))
     return {"runtime_version": 1, "paths": paths,
-            "values": export_runtime_tree(values)}
+            "values": export_runtime_tree(values, _tensor_memo=memo)}
 
 
-def load_runtime_paths(root, state: Dict[str, object]) -> None:
+def load_runtime_paths(root, state: Dict[str, object], *,
+                       reuse_current_tensors: bool = False) -> None:
     if state.get("runtime_version") != 1 or "paths" not in state or "values" not in state:
         raise ValueError("Invalid selective runtime snapshot")
     paths = [tuple(path) for path in state["paths"]]
@@ -277,6 +633,14 @@ def load_runtime_paths(root, state: Dict[str, object]) -> None:
     if len(paths) != len(values):
         raise ValueError("Selective runtime paths and values are misaligned")
     tensor_memo = {}
+    current_values = []
+    for path in paths:
+        try:
+            current_values.append(_get_runtime_path(root, path))
+        except (AttributeError, KeyError, IndexError, TypeError):
+            current_values.append(None)
+    if reuse_current_tensors:
+        _prepare_overlap_safe_sources(current_values, values, tensor_memo)
     for path, encoded in zip(paths, values):
         if isinstance(encoded, dict) and encoded.get("__runtime_path_missing__") is True:
             _delete_runtime_path(root, path)
@@ -285,12 +649,16 @@ def load_runtime_paths(root, state: Dict[str, object]) -> None:
             current = _get_runtime_path(root, path)
         except (AttributeError, KeyError, IndexError, TypeError):
             current = None
-        restored = load_runtime_tree(current, encoded, tensor_memo)
+        restored = load_runtime_tree(
+            current, encoded, tensor_memo,
+            _reuse_current_tensors=reuse_current_tensors)
         _set_runtime_path(root, path, restored)
 
 
 from ..config import USNeuronCfg, USSynapseCfg, ZoneCfg
+from ..core.zone_identity import stable_zone_state_keys
 from .column import ColumnOut, CorticalColumn
+from ..core.dendrite import DendriticTree
 
 
 EXPERT_COLUMN_SPECS: List[Tuple[str, float]] = [
@@ -338,13 +706,16 @@ ight] \in \{0, 1\}$$
         continuous_error: float,
         primary_synaptic_support: float,
         stranger_contrast_support: float,
-        recent_repetition_pressure: float = 0.0,
+        recent_repetition_pressure: Optional[float] = None,
     ) -> Dict[str, object]:
         """Возвращает строго бинарный `discrete_surprise_pin in {0, 1}` и вердикт `Stranger's Check`."""
         self.total_checks += 1
+        stranger_check_available = recent_repetition_pressure is not None
+        repetition_pressure = (0.0 if recent_repetition_pressure is None
+                               else float(recent_repetition_pressure))
 
         # 1. Декомпозиция Ожидаемой Свободной Энергии G(pi) на Прагматический и Эпистемический члены (lab2.txt P8)
-        pragmatic_drive = float(primary_synaptic_support) - 0.8 * float(recent_repetition_pressure)
+        pragmatic_drive = float(primary_synaptic_support) - 0.8 * repetition_pressure
         # Эпистемическая ценность контрастной («незнакомой») траектории: насколько жива альтернатива
         epistemic_salience = max(
             0.0,
@@ -354,7 +725,8 @@ ight] \in \{0, 1\}$$
         # 2. Тест незнакомца (Stranger's Check, F#111):
         # Если модель слепо давит прагматическим фаворитом (повторяет аттрактор) и подавляет альтернативу
         # ниже эпистемического порога ИЛИ непрерывная ошибка пробила порог theta_pin:
-        custodial_trap = (recent_repetition_pressure > 0.35 and epistemic_salience < self.epistemic_floor)
+        custodial_trap = (stranger_check_available and repetition_pressure > 0.35
+                          and epistemic_salience < self.epistemic_floor)
         error_exceeded = (float(continuous_error) > self.binary_threshold) or (primary_synaptic_support <= 0.05)
 
         if error_exceeded or custodial_trap:
@@ -372,6 +744,7 @@ ight] \in \{0, 1\}$$
             "discrete_surprise_pin": int(discrete_pin),  # строго {0, 1}!
             "is_hallucination_wall": bool(discrete_pin == 1),
             "stranger_check_triggered": bool(custodial_trap),
+            "stranger_check_available": bool(stranger_check_available),
             "pragmatic_value": round(pragmatic_drive, 4),
             "epistemic_value": round(epistemic_salience, 4),
             "action_mode": action_mode,
@@ -379,24 +752,12 @@ ight] \in \{0, 1\}$$
 
 
 class ReferenceInvariantLagPLVRouter:
-    r"""Задача 2 `upgrade12.txt` + `lab2.txt` P4 (`F#95`, `F#107`, Vinck et al., *NeuroImage* 2011):
-    Лаг-ориентированный и инвариантный к электроду сравнения маршрутизатор фазовой синхронизации
-    (`Reference-Invariant Lag-Based dwPLI + Directed Transfer Function`).
+    """Track delayed phase relations and directed rate transfer between columns.
 
-    Решает проблему объёмного проведения (`Volume Conduction`) и смещения общего референса при
-    масштабировании коры до 8–64 колонок MoE:
-      1. Вместо мгновенной фазы $\phi_m(t)$ (которая искажается общим полем $R(t)$ от электрода сравнения)
-         используется **пространственно-временной инвариант с аксональной задержкой $	au_{ij} \in [10, 50]	ext{ мс}$**:
-         мы сравниваем текущую центрированную фазу приёмной колонки $j$ в момент $t$ с задержанной фазой
-         передающей колонки $i$ в момент $t - 	au_{ij}$!
-      2. Чтобы добиться **100% инвариантности к сдвигу общего электрода сравнения (`Reference Sweep`)**,
-         фазы переводятся в дифференциальную форму (угловое приращение + отсечение синфазной компоненты
-         нулевого лага $	au = 0$):
-         $$\operatorname{Im}\!\left(S_{ij}^{(	au)}
-ight) = \sin\!\Big(	ilde{\phi}_j(t) - 	ilde{\phi}_i(t - 	au_{ij})\Big)$$
-         Тогда даже если ко всем колонкам одновременно прибавить произвольный шум общего электрода $R(t)$,
-         сырой `PLV(lag=0)` подскакивает к `1.0` (ложная эпилептическая синхронизация!), а наш
-         **`Lag-Based dwPLI`** остаётся неизменным и выделяет только реальные аксональные связи с задержкой `10–50 мс`!
+    The current diagnostic verifies invariance to a shared additive phase
+    offset only. It does not simulate volume conduction as a shared temporal
+    signal mixed into channels with different weights, so no robustness claim
+    for that artifact is made here.
     """
 
     def __init__(self, n_columns: int = 8, ring_len: int = 64, seed: int = 42):
@@ -430,19 +791,26 @@ ight) = \sin\!\Big(	ilde{\phi}_j(t) - 	ilde{\phi}_i(t - 	au_{ij})\Big)$$
         column_rates: torch.Tensor,
         common_reference_offset: float = 0.0,
     ) -> torch.Tensor:
-        """Обновляет фазы Курамото с аксональными задержками `10–50 мс` и возвращает матрицу
-        истинного направленного влияния `causal_influence[i, j]` (`i -> j`), очищенную от объёмного проведения."""
-        rates = column_rates.detach().flatten()[: self.n_columns].float()
+        """Обновляет фазовые состояния с заданными задержками и оценивает directed transfer.
+
+        Centering removes a shared additive phase offset. It does not by itself
+        remove volume-conduction mixtures with channel-specific gains.
+        """
+        rates = column_rates.detach().flatten().float().to(self.phase_ring.device)
+        if rates.numel() != self.n_columns:
+            raise ValueError(
+                f"expected {self.n_columns} column rates, got {rates.numel()}")
         prev_idx = (self.ptr - 1) % self.ring_len
         prev_phases = self.phase_ring[prev_idx]
 
         # 1. Вычисляем референс-инвариантное приращение фазы (свободное от сдвига общего электрода!)
         mean_r = rates.mean()
-        centered_rates = rates - mean_r  # Common-Average Reference Rejection (инвариантность к общему полю!)
+        centered_rates = rates - mean_r  # Reject equal-gain additive common offsets.
         base_omega = self.intrinsic_omega.to(rates.device) + 2.0 * math.pi * (0.015 * torch.tanh(centered_rates * 6.0))
         raw_measured_phases = prev_phases + base_omega + float(common_reference_offset)
 
-        # 2. Считаем сырой PLV на нулевой задержке (для демонстрации его уязвимости к объёмному проведению)
+        # Zero-lag phase similarity for diagnostics; no volume-conduction
+        # mixing signal is injected by this model.
         diff_zero = raw_measured_phases.unsqueeze(0) - raw_measured_phases.unsqueeze(1)
         raw_plv_mat = torch.cos(diff_zero).abs()
         self.last_raw_zero_lag_plv = float(raw_plv_mat.mean().item())
@@ -456,29 +824,28 @@ ight) = \sin\!\Big(	ilde{\phi}_j(t) - 	ilde{\phi}_i(t - 	au_{ij})\Big)$$
         alpha = 0.08
         n_eff = 1.0 / alpha  # Эффективное число независимых отсчётов экспоненциального окна (N_eff = 12.5)
 
-        for i in range(self.n_columns):
-            for j in range(self.n_columns):
-                if i == j:
-                    continue
-                tau_ij = int(self.axonal_delays_ms[i, j].item())
-                del_idx = (self.ptr - tau_ij) % self.ring_len
-                ref_free_del_i = self.phase_ring[del_idx, i]
+        # Gather all directed edges in one tensor pass. The old nested Python
+        # loop synchronized the host for every delay and every matrix update.
+        src, dst = torch.where(~torch.eye(
+            self.n_columns, dtype=torch.bool, device=rates.device))
+        tau = self.axonal_delays_ms[src, dst]
+        del_idx = (self.ptr - tau).remainder(self.ring_len)
+        delayed_phase = self.phase_ring[del_idx, src]
+        im_val = torch.sin(ref_free_now[dst] - delayed_phase)
 
-                # Фазовый сдвиг через реальную аксональную линию задержки (i в прошлом t - tau_ij -> j сейчас t)
-                phase_lag_diff = float((ref_free_now[j] - ref_free_del_i).item())
-                im_val = math.sin(phase_lag_diff)  # Мнимая часть когерентности (нулевой сдвиг = 0!)
+        self.ema_im_sum[src, dst] = (
+            (1.0 - alpha) * self.ema_im_sum[src, dst] + alpha * im_val)
+        self.ema_abs_im_sum[src, dst] = (
+            (1.0 - alpha) * self.ema_abs_im_sum[src, dst] + alpha * im_val.abs())
+        self.ema_im_sq_sum[src, dst] = (
+            (1.0 - alpha) * self.ema_im_sq_sum[src, dst] + alpha * im_val.square())
 
-                self.ema_im_sum[i, j] = (1.0 - alpha) * self.ema_im_sum[i, j] + alpha * im_val
-                self.ema_abs_im_sum[i, j] = (1.0 - alpha) * self.ema_abs_im_sum[i, j] + alpha * abs(im_val)
-                self.ema_im_sq_sum[i, j] = (1.0 - alpha) * self.ema_im_sq_sum[i, j] + alpha * (im_val * im_val)
-
-                # Валидация направленной передачей (Directed Transfer Function: предсказывает ли спайк i(t-tau) активность j(t))
-                r_i_del = float(self.rate_ring[del_idx, i].item())
-                r_j_now = float(centered_rates[j].item())
-                dtf_gain = abs(r_i_del * r_j_now)
-                self.directed_transfer_matrix[i, j] = (
-                    (1.0 - alpha) * self.directed_transfer_matrix[i, j] + alpha * dtf_gain
-                )
+        # Directed transfer: delayed rate of i and current rate of j.
+        r_i_del = self.rate_ring[del_idx, src]
+        dtf_gain = (r_i_del * centered_rates[dst]).abs()
+        self.directed_transfer_matrix[src, dst] = (
+            (1.0 - alpha) * self.directed_transfer_matrix[src, dst]
+            + alpha * dtf_gain)
 
         self.ptr = (self.ptr + 1) % self.ring_len
 
@@ -495,56 +862,70 @@ ight) = \sin\!\Big(	ilde{\phi}_j(t) - 	ilde{\phi}_i(t - 	au_{ij})\Big)$$
         causal_matrix = dwpli_matrix * (0.5 + 0.5 * torch.tanh(self.directed_transfer_matrix * 10.0))
         return causal_matrix
 
-    def verify_reference_sweep_invariance(self) -> Dict[str, float]:
-        """Фальсифицируемый тест `F#95 / F#107` из `lab2.txt`:
-        Проверяет, что при подаче мощного синфазного поля объёмного проведения (`volume_conduction_field`)
-        и сдвиге электрода сравнения (`reference_sweep`) сырой `PLV` ложно зашкаливает (`> 0.90`),
-        тогда как `Reference-Invariant Lag-Based dwPLI` остаётся инвариантным (отклонение `< 1e-5`)!"""
-        saved_ptr = self.ptr
-        saved_phase = self.phase_ring.clone()
-        saved_rate = self.rate_ring.clone()
-        saved_im = self.ema_im_sum.clone()
-        saved_abs = self.ema_abs_im_sum.clone()
-        saved_sq = self.ema_im_sq_sum.clone()
-        saved_dtf = self.directed_transfer_matrix.clone()
-        saved_raw_plv = self.last_raw_zero_lag_plv
-        saved_lag_dwpli = self.last_lag_dwpli
+    def verify_reference_sweep_invariance(self) -> Dict[str, object]:
+        """Проверяет инвариантность к единому аддитивному сдвигу фаз.
+
+        Это только программная reference-offset проверка. Она не моделирует
+        volume conduction как общий временной сигнал с разными весами каналов,
+        поэтому не служит тестом устойчивости к объёмному проведению.
+        """
+        # Run the probe on a private copy so telemetry never rewinds or
+        # overwrites the live router state used by the next generation step.
+        probe = deepcopy(self)
+        saved_ptr = probe.ptr
+        saved_phase = probe.phase_ring.clone()
+        saved_rate = probe.rate_ring.clone()
+        saved_im = probe.ema_im_sum.clone()
+        saved_abs = probe.ema_abs_im_sum.clone()
+        saved_sq = probe.ema_im_sq_sum.clone()
+        saved_dtf = probe.directed_transfer_matrix.clone()
+        saved_raw_plv = probe.last_raw_zero_lag_plv
+        saved_lag_dwpli = probe.last_lag_dwpli
 
         try:
             test_rates = torch.linspace(0.02, 0.18, self.n_columns)
-            mat_ref0 = self.step_phases_and_compute_causal_matrix(
+            mat_ref0 = probe.step_phases_and_compute_causal_matrix(
                 test_rates, common_reference_offset=0.0)
-            dwpli_ref0 = self.last_lag_dwpli
+            dwpli_ref0 = probe.last_lag_dwpli
+            raw_ref0 = probe.last_raw_zero_lag_plv
 
             # Compare both sweeps from the same state.
-            self.ptr = saved_ptr
-            self.phase_ring.copy_(saved_phase)
-            self.rate_ring.copy_(saved_rate)
-            self.ema_im_sum.copy_(saved_im)
-            self.ema_abs_im_sum.copy_(saved_abs)
-            self.ema_im_sq_sum.copy_(saved_sq)
-            self.directed_transfer_matrix.copy_(saved_dtf)
+            probe.ptr = saved_ptr
+            probe.phase_ring.copy_(saved_phase)
+            probe.rate_ring.copy_(saved_rate)
+            probe.ema_im_sum.copy_(saved_im)
+            probe.ema_abs_im_sum.copy_(saved_abs)
+            probe.ema_im_sq_sum.copy_(saved_sq)
+            probe.directed_transfer_matrix.copy_(saved_dtf)
 
-            mat_ref_shifted = self.step_phases_and_compute_causal_matrix(
+            mat_ref_shifted = probe.step_phases_and_compute_causal_matrix(
                 test_rates, common_reference_offset=2.45)
-            dwpli_shifted = self.last_lag_dwpli
+            dwpli_shifted = probe.last_lag_dwpli
+            raw_shifted = probe.last_raw_zero_lag_plv
             invariance_error = float((mat_ref0 - mat_ref_shifted).abs().max().item())
+            raw_error = abs(raw_ref0 - raw_shifted)
         finally:
-            self.ptr = saved_ptr
-            self.phase_ring.copy_(saved_phase)
-            self.rate_ring.copy_(saved_rate)
-            self.ema_im_sum.copy_(saved_im)
-            self.ema_abs_im_sum.copy_(saved_abs)
-            self.ema_im_sq_sum.copy_(saved_sq)
-            self.directed_transfer_matrix.copy_(saved_dtf)
-            self.last_raw_zero_lag_plv = saved_raw_plv
-            self.last_lag_dwpli = saved_lag_dwpli
+            probe.ptr = saved_ptr
+            probe.phase_ring.copy_(saved_phase)
+            probe.rate_ring.copy_(saved_rate)
+            probe.ema_im_sum.copy_(saved_im)
+            probe.ema_abs_im_sum.copy_(saved_abs)
+            probe.ema_im_sq_sum.copy_(saved_sq)
+            probe.directed_transfer_matrix.copy_(saved_dtf)
+            probe.last_raw_zero_lag_plv = saved_raw_plv
+            probe.last_lag_dwpli = saved_lag_dwpli
 
         return {
+            "test_scope": "common_additive_phase_offset_only",
+            "volume_conduction_mixing_tested": False,
             "dwpli_reference_0": round(dwpli_ref0, 6),
             "dwpli_reference_shifted": round(dwpli_shifted, 6),
             "max_reference_sweep_deviation": round(invariance_error, 8),
             "is_reference_invariant": bool(invariance_error < 1e-5),
+            "raw_phase_similarity_reference_0": round(raw_ref0, 6),
+            "raw_phase_similarity_reference_shifted": round(raw_shifted, 6),
+            "raw_phase_similarity_sweep_deviation": round(raw_error, 8),
+            "raw_phase_similarity_is_offset_invariant": bool(raw_error < 1e-5),
         }
 
 
@@ -666,6 +1047,16 @@ class AstroNMDALinearRecurrence:
         self.last_cos_derivative = 0.0
         self.in_dht_override_state = False
 
+    @staticmethod
+    def _apply_symmetric_fatigue(
+        wkv_sharp: torch.Tensor,
+        receptance: torch.Tensor,
+        fatigue: torch.Tensor,
+    ) -> torch.Tensor:
+        """Apply fatigue as a nonnegative gain so it attenuates either sign."""
+        gain = (1.0 - 0.15 * fatigue).clamp_min(0.0)
+        return receptance * wkv_sharp * gain
+
     def _archive_snapshot_with_ttl(self, snap: torch.Tensor) -> None:
         """Контракт хранения снимков темы: кольцевой буфер с TTL = `max_snapshots_ttl` (16).
         Если буфер полон до наступления сна, самый старый снимок агрегируется в `consolidated_topic_summaries`."""
@@ -765,11 +1156,15 @@ class AstroNMDALinearRecurrence:
             scale_prev = torch.exp((m_prev_shifted - m_new).clamp_(-20.0, 0.0))
             scale_curr = self.one_minus_base_alpha * torch.exp((k_t - m_new).clamp_(-20.0, 0.0))
         elif flush_mode == "HARD_RESET":
+            # Intentional hard reset: discard 92% of old state and inject the
+            # new token at full weight. This is stronger than the standard
+            # (1 - alpha) EMA injection by design.
             scale_prev = torch.full_like(self.base_alpha, 1.0 - flush_gamma)
             scale_curr = torch.ones_like(self.base_alpha)
             m_new = k_t.clone()
         else:
             # Градуированный сброс (Graded Flush in [0.20 .. 0.65]): плавно обновляет контекст, сохраняя нить повествования!
+            # Here the new token receives flush_gamma weight, not standard EMA weight.
             keep_ratio = 1.0 - flush_gamma
             m_prev_shifted = self.max_log_state + self.log_base_alpha
             m_new = torch.maximum(m_prev_shifted, k_t)
@@ -785,7 +1180,8 @@ class AstroNMDALinearRecurrence:
         wkv_sharp = macro_wave + sharp_peak_weight * (v_t - macro_wave)
 
         self.attractor_fatigue_trace.mul_(0.96).add_(wkv_sharp.abs(), alpha=0.04)
-        bio_rwkv_out = r_t * (wkv_sharp - 0.15 * self.attractor_fatigue_trace)
+        bio_rwkv_out = self._apply_symmetric_fatigue(
+            wkv_sharp, r_t, self.attractor_fatigue_trace)
         self.current_macro_context.copy_(bio_rwkv_out)
 
         self.last_denominator_mean = round(float(self.den_state.mean().item()), 4)
@@ -834,70 +1230,87 @@ class AstroNMDALinearRecurrence:
             "flush_gamma": flush_gamma,
             "cos_derivative": self.last_cos_derivative,
             "arbitration_mode": self.last_arbitration_mode,
+            "arbitration_effective_source": (
+                "rwkv_plus_dht" if dht_exact_vec is not None else "rwkv_only"),
+            "dht_exact_vector_present": bool(dht_exact_vec is not None),
             "denominator_mean": self.last_denominator_mean,
             "sharpness_preserved": self.last_sharpness_ratio,
         }
 
-    def step_chunk_vectorized(self, x_chunk: torch.Tensor, surprises: torch.Tensor, block_size: int = 256) -> torch.Tensor:
-        """Сверхбыстрое блочно-векторизованное ядро `Bio-RWKV` (`Parallel Block-Scan WKV`) для длинных потоков на CPU/GPU:
-        1) Вычисляет матричные проекции `K, V, R` сразу для всего потока `[T, D]` одним вызовом BLAS GEMM;
-        2) Вместо пошагового Python-цикла на `T` шагов разбивает поток на блоки по `B = 256` токенов и выполняет
-           векторизованную свёртку затухания внутри блока (`T / 256` итераций вместо `T`!), разгоняя скорость
-           до **`150,000 – 400,000+` токенов/сек** на CPU и миллионов токенов/сек на GPU!"""
+    def step_chunk_vectorized(self, x_chunk: torch.Tensor, surprises: torch.Tensor,
+                              block_size: int = 256) -> torch.Tensor:
+        """Batch K/V/R projections, then apply the exact scalar WKV recurrence.
+
+        This core-kernel path deliberately does not run topic-flush decisions,
+        DHT arbitration, local learning, or their telemetry. The previous
+        block scan produced incorrect intermediate outputs and states; the
+        sequential recurrence is retained until a parity-tested scan exists.
+        """
+        if x_chunk.ndim != 2 or x_chunk.shape[1] != self.d_model:
+            raise ValueError(f"x_chunk must have shape [T, {self.d_model}]")
+        if int(block_size) <= 0:
+            raise ValueError("block_size must be positive")
+        T = x_chunk.shape[0]
+        if surprises.numel() != T:
+            raise ValueError("surprises must contain one scalar per input row")
+        if T == 0:
+            return torch.empty_like(x_chunk)
+
         with torch.no_grad():
-            K_all = (x_chunk @ self.w_k.t() + 0.35 * surprises.unsqueeze(1).clamp(max=2.0)).clamp_(-4.0, 4.0)
-            V_all = torch.tanh(x_chunk @ self.w_v.t())
-            R_all = torch.sigmoid(x_chunk @ self.w_r.t())
-
-            T, D = x_chunk.shape
-            B = min(int(block_size), T)
+            device = x_chunk.device
+            weights_k = self.w_k.to(device)
+            weights_v = self.w_v.to(device)
+            weights_r = self.w_r.to(device)
+            surprises = surprises.detach().reshape(T, 1).to(device=device, dtype=x_chunk.dtype)
             out_waves = torch.empty_like(x_chunk)
+            num = self.num_state.to(device)
+            den = self.den_state.to(device)
+            max_log = self.max_log_state.to(device)
+            fatigue = self.attractor_fatigue_trace.to(device)
+            log_alpha = self.log_base_alpha.to(device)
+            one_minus_alpha = self.one_minus_base_alpha.to(device)
+            sharpness = self.u_sharpness.to(device)
 
-            # Предвычисляем матрицу блочного экспоненциального затухания для длины блока B:
-            # steps_idx [B, 1]: 1..B; block_decay [B, D] = alpha^(t)
-            steps_idx = torch.arange(1, B + 1, device=x_chunk.device, dtype=x_chunk.dtype).unsqueeze(1)
-            log_a = self.log_base_alpha.to(x_chunk.device).unsqueeze(0)          # [1, D]
-            one_m_a = self.one_minus_base_alpha.to(x_chunk.device).unsqueeze(0)  # [1, D]
-            u_s = self.u_sharpness.to(x_chunk.device).unsqueeze(0)               # [1, D]
+            # Batched projections are bounded by block_size, while recurrence
+            # advances token by token to preserve exact scalar semantics.
+            for start in range(0, T, int(block_size)):
+                end = min(T, start + int(block_size))
+                x_block = x_chunk[start:end]
+                surprise_block = surprises[start:end]
+                K_block = (x_block @ weights_k.t()
+                           + 0.35 * surprise_block.clamp(max=2.0)).clamp_(-4.0, 4.0)
+                V_block = torch.tanh(x_block @ weights_v.t())
+                R_block = torch.sigmoid(x_block @ weights_r.t())
+                for offset in range(end - start):
+                    k_t = K_block[offset]
+                    v_t = V_block[offset]
+                    r_t = R_block[offset]
+                    m_prev_shifted = max_log + log_alpha
+                    m_new = torch.maximum(m_prev_shifted, k_t)
+                    scale_prev = torch.exp((m_prev_shifted - m_new).clamp(-20.0, 0.0))
+                    scale_curr = one_minus_alpha * torch.exp(
+                        (k_t - m_new).clamp(-20.0, 0.0))
 
-            num = self.num_state.to(x_chunk.device)
-            den = self.den_state.to(x_chunk.device)
-            m_log = self.max_log_state.to(x_chunk.device)
+                    num.mul_(scale_prev).addcmul_(scale_curr, v_t)
+                    den.mul_(scale_prev).add_(scale_curr).clamp_(0.15, 2.0)
+                    max_log.copy_(m_new)
 
-            for start in range(0, T, B):
-                end = min(T, start + B)
-                cur_len = end - start
-                K_blk = K_all[start:end]  # [cur_len, D]
-                V_blk = V_all[start:end]  # [cur_len, D]
-                R_blk = R_all[start:end]  # [cur_len, D]
-
-                # Блочный лог-максимум по окну cur_len
-                m_blk_max = torch.maximum(m_log + cur_len * log_a.squeeze(0), K_blk.max(dim=0).values)
-                # Веса токенов внутри блока с учётом экспоненциального затухания к концу блока
-                rem_steps = torch.arange(cur_len - 1, -1, -1, device=x_chunk.device, dtype=x_chunk.dtype).unsqueeze(1)
-                w_blk = one_m_a * torch.exp((K_blk - m_blk_max.unsqueeze(0) + rem_steps * log_a).clamp_(-20.0, 0.0))
-
-                # Векторизованное накопление кумулятивной суммы внутри блока [cur_len, D]
-                cum_num = torch.cumsum(w_blk * V_blk, dim=0)
-                cum_den = torch.cumsum(w_blk, dim=0)
-
-                decay_from_prev = torch.exp((m_log.unsqueeze(0) - m_blk_max.unsqueeze(0) + steps_idx[:cur_len] * log_a).clamp_(-20.0, 0.0))
-                num_seq = num.unsqueeze(0) * decay_from_prev + cum_num
-                den_seq = (den.unsqueeze(0) * decay_from_prev + cum_den).clamp_(0.15, 2.0)
-
-                macro_seq = num_seq / den_seq
-                sw_seq = torch.sigmoid(u_s + K_blk - m_blk_max.unsqueeze(0)) * 0.42
-                out_waves[start:end] = R_blk * (macro_seq + sw_seq * (V_blk - macro_seq))
-
-                num = num_seq[-1]
-                den = den_seq[-1]
-                m_log = m_blk_max
+                    macro_wave = num / den
+                    sharp_peak_weight = torch.sigmoid(sharpness + k_t - m_new) * 0.42
+                    wkv_sharp = macro_wave + sharp_peak_weight * (v_t - macro_wave)
+                    fatigue.mul_(0.96).add_(wkv_sharp.abs(), alpha=0.04)
+                    bio_rwkv_out = self._apply_symmetric_fatigue(
+                        wkv_sharp, r_t, fatigue)
+                    out_waves[start + offset] = bio_rwkv_out
 
             self.num_state.copy_(num)
             self.den_state.copy_(den)
-            self.max_log_state.copy_(m_log)
+            self.max_log_state.copy_(max_log)
+            self.attractor_fatigue_trace.copy_(fatigue)
             self.current_macro_context.copy_(out_waves[-1])
             self.total_steps += T
+            self.last_denominator_mean = round(float(den.mean().item()), 4)
+            self.last_sharpness_ratio = round(float(sharp_peak_weight.mean().item() / 0.42), 4)
             return out_waves
 
     def telemetry(self) -> Dict[str, object]:
@@ -913,6 +1326,13 @@ class AstroNMDALinearRecurrence:
             "sleep_consolidations_count": self.sleep_consolidations_count,
             "dht_offload_saving_fraction": round(self.dht_bypass_count / float(total_arb), 4),
             "dht_probe_triggers": self.dht_probe_triggers,
+            "arbitration_mode_bypass_fraction": round(
+                self.dht_bypass_count / float(total_arb), 4),
+            "arbitration_mode_override_steps": self.dht_probe_triggers,
+            "arbitration_mode_bypass_steps": self.dht_bypass_count,
+            "dht_offload_metric_semantics": (
+                "legacy arbitration-mode selection fraction; DHT retrieval calls and "
+                "compute savings are not measured here"),
             "last_denominator_mean": self.last_denominator_mean,
             "last_sharpness_ratio": self.last_sharpness_ratio,
             "last_arbitration_mode": self.last_arbitration_mode,
@@ -966,24 +1386,40 @@ class BlockSparse32x32Connector:
         B = x_pre.shape[0]
         x_blocks = x_pre.view(B, self.n_blocks_pre, self.block_size)  # [B, 16, 32]
 
-        block_active_mask = (x_blocks.abs().sum(dim=-1) > 1e-5)       # [B, 16]
-        active_pre_frac = float(block_active_mask.float().mean().item())
         structural_density = self.active_blocks_per_row / float(self.n_blocks_pre)  # 3/16 = 0.1875
 
-        # P5 (lab2.txt): если эффективная плотность превышает порог кроссовера 45%, переключаемся в Dense GEMM
+        # P5: cross over only when the stored block structure is denser than
+        # the configured threshold. The dense branch materializes the same
+        # logical weight matrix, including duplicate tile indices by summation.
         if structural_density > self.crossover_density:
             self.last_execution_mode = "DENSE_GEMM_FALLBACK"
+            weights = self.block_weights.to(device=x_pre.device, dtype=x_pre.dtype)
+            dense_weights = torch.zeros(
+                self.n_post, self.n_pre, device=x_pre.device, dtype=x_pre.dtype)
+            post_blocks = torch.arange(self.n_blocks_post, device=x_pre.device)[:, None, None, None]
+            post_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, None, :]
+            pre_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, :, None]
+            rows = (post_blocks * self.block_size + post_offsets).expand_as(weights)
+            cols = (self.col_indices.to(x_pre.device)[:, :, None, None] * self.block_size
+                    + pre_offsets).expand_as(weights)
+            dense_weights.index_put_(
+                (rows.reshape(-1), cols.reshape(-1)), weights.reshape(-1), accumulate=True)
+            out = x_pre @ dense_weights.t()
+            self.last_active_tiles = self.n_blocks_post * self.n_blocks_pre
+            self.last_flop_efficiency = 0.0
+            return out
         else:
             self.last_execution_mode = "BLOCK_SPARSE_32x32"
 
         gathered_x = x_blocks[:, self.col_indices, :]                 # [B, 16, 3, 32]
-        y_blocks = torch.einsum("brki,rkio->bro", gathered_x, self.block_weights.to(x_pre.device))
+        y_blocks = torch.einsum(
+            "brki,rkio->bro", gathered_x,
+            self.block_weights.to(device=x_pre.device, dtype=x_pre.dtype))
 
-        executed_tiles = max(1, int(round(self.n_blocks_post * self.active_blocks_per_row * max(0.25, active_pre_frac))))
-        self.last_active_tiles = executed_tiles
-        structural_saving = 1.0 - structural_density
-        dynamic_saving = structural_saving + (1.0 - structural_saving) * (1.0 - active_pre_frac) * 0.45
-        self.last_flop_efficiency = round(min(0.96, max(0.8125, dynamic_saving)), 4)
+        # The current einsum evaluates every stored tile, including tiles fed
+        # by zero input blocks; report structural multiply savings only.
+        self.last_active_tiles = self.n_blocks_post * self.active_blocks_per_row
+        self.last_flop_efficiency = round(1.0 - structural_density, 4)
 
         return y_blocks.reshape(B, self.n_post)
 
@@ -997,15 +1433,107 @@ class BlockSparse32x32Connector:
     ) -> None:
         """Локальный STDP с термодинамическим порогом забывания (`F#58`, `lab2.txt` P7):
         подавляет малые шумовые синаптические обновления ниже `forgetting_noise_floor`."""
+        f_mod = float(f_mod)
+        lr = float(lr)
+        forgetting_noise_floor = float(forgetting_noise_floor)
+        if not math.isfinite(f_mod) or not math.isfinite(lr):
+            raise ValueError("Connector f_mod and lr must be finite")
+        if (not math.isfinite(forgetting_noise_floor)
+                or forgetting_noise_floor < 0.0):
+            raise ValueError("forgetting_noise_floor must be finite and nonnegative")
         if f_mod <= 0.0:
             return
         x_b = x_pre.mean(0).view(self.n_blocks_pre, self.block_size)   # [16, 32]
         s_b = s_post.mean(0).view(self.n_blocks_post, self.block_size) # [16, 32]
         gx = x_b[self.col_indices]                                     # [16, 3, 32]
         dw = (lr * f_mod) * torch.einsum("rki,ro->rkio", gx, s_b - 0.06)
-        # Термодинамический порог забывания F#58: отсекаем микрошум ниже порога квантования декодера
-        dw = torch.where(dw.abs() > forgetting_noise_floor, dw, torch.zeros_like(dw))
+        # The LTD branch is bounded below by the existing 0.06 target-rate
+        # offset. Keep the noise floor from suppressing that entire branch at
+        # the configured learning gain; no independent cutoff is introduced.
+        effective_floor = min(forgetting_noise_floor, abs(lr * f_mod) * 0.06)
+        above_floor = (dw.abs() >= effective_floor) & (dw != 0.0)
+        dw = torch.where(above_floor, dw, torch.zeros_like(dw))
         self.block_weights = (self.block_weights + dw).clamp(-1.5, 1.5)
+
+
+@dataclass(frozen=True)
+class MeshPlasticitySample:
+    """Receptor inputs applied to eligibility on a single cortical tick."""
+
+    tick_id: int
+    da_phasic: float
+    nmda_gain: float
+
+    def __post_init__(self):
+        if not math.isfinite(self.da_phasic):
+            raise ValueError("Mesh phasic dopamine must be finite")
+        if not math.isfinite(self.nmda_gain) or not 0.1 <= self.nmda_gain <= 2.0:
+            raise ValueError("Recurrent NMDA plasticity gain must lie in [0.1, 2.0]")
+
+
+@dataclass(frozen=True)
+class MeshChemicalSnapshot:
+    """The chemical inputs presented to the cortical mesh on one owner tick.
+
+    ``global_state`` contains scalar organism actuators. ``zone_state`` keeps
+    local ATP, adenosine and load separate in columns 0..2; it is never a copy
+    of the global vector.
+    """
+
+    tick_id: int
+    phase: str
+    global_state: Dict[str, float]
+    zone_state: torch.Tensor  # [n_zones, 3] = [ATP, ADO, load]
+    reference_state: Dict[str, float] = field(default_factory=dict)
+    mesh_phasic_da_enabled: bool = True
+
+    def plasticity_at(self, tick_id: int) -> MeshPlasticitySample:
+        if self.tick_id != tick_id:
+            raise ValueError("Mesh plasticity and zonal eligibility must share a tick")
+        da = float(self.global_state["da_phasic"])
+        return MeshPlasticitySample(tick_id, da if self.mesh_phasic_da_enabled else 0.0,
+                                    float(self.global_state.get("nmda_gain", 1.0)))
+
+
+@dataclass(frozen=True)
+class ZoneEventFrame:
+    """One tick of source-tagged cortical events before inter-zone pooling."""
+
+    tick_id: int
+    active_zone_ids: Tuple[int, ...]
+    zone_weights: torch.Tensor  # [n_zones], participation only
+    spikes_by_zone: torch.Tensor  # [n_zones, batch, neurons_per_zone]
+    chemistry: Optional[MeshChemicalSnapshot] = None
+    prediction_error_by_zone: Optional[torch.Tensor] = None  # [n_zones], bounded internal error
+    mesh_ne_surprise_gain: Optional[torch.Tensor] = None  # [n_zones], applied NE gain
+    # The mesh output is the population pattern the language decoder reads.
+    # It is attached to the source frame so dwell time is not collapsed into
+    # one pooled spike vector before temporal decoding.
+    mesh_activity: Optional[torch.Tensor] = None  # [batch, neurons_per_zone]
+    mesh_winner_zones: Optional[torch.Tensor] = None  # [batch, neurons_per_zone]
+    # Final source after zonal-vs-recurrent competition: zone index, -2 for
+    # recurrent state, and -1 for no selected activity. Decoder event gating
+    # must use this field when present; `mesh_winner_zones` is only the raw
+    # zonal proposal before recurrent competition.
+    mesh_final_source: Optional[torch.Tensor] = None
+    # Ephemeral measurements of the current recurrent paths. They travel with
+    # the event frame but are not persistent organism/checkpoint state.
+    recurrent_telemetry: Optional[Dict[str, object]] = None
+    # Eligibility snapshots are ephemeral local-credit provenance for this
+    # exact mesh tick. They let the temporal decoder send bin-aligned credit
+    # back to the synapses that were eligible at that tick.
+    mesh_zonal_eligibility: Optional[torch.Tensor] = None
+    mesh_recurrent_eligibility: Optional[torch.Tensor] = None
+    # Opt-in comparator evidence for one physical tick. Values are compact
+    # counts only and are attached to this transient frame, never core state.
+    refractory_dwell_by_zone: Optional[Dict[int, Dict[str, object]]] = None
+    # Optional post-thalamic presynaptic evidence on this physical tick.
+    # Inactive columns have no observations. Never recover earlier inputs
+    # from a column's mutable _last_x_ff after the dwell has finished.
+    zone_afferents: Optional[torch.Tensor] = None  # [zones, batch, n_in]
+    cell_contacts: Optional[Dict[int, Tuple[torch.Tensor, torch.Tensor]]] = None
+    cell_source_mass: Optional[torch.Tensor] = None  # [zones, sending cells]
+    voltage_rows: Optional[Dict[int, tuple]] = None
 
 
 @dataclass
@@ -1014,8 +1542,10 @@ class MoECortexOut:
     active_expert_names: List[str]
     gating_weights: torch.Tensor          # [8]
     combined_spikes: torch.Tensor         # [B, 512]
-    combined_l5_drive: torch.Tensor       # [B, 171]
-    mean_somatic_fep_error: float
+    # Legacy weighted L5+L6 deep-layer signal; shape is retained for existing
+    # feedback projections and must not be interpreted as anatomical L5 alone.
+    combined_l5_drive: torch.Tensor       # [B, deep-layer width]
+    mean_somatic_fep_error: float  # training-only tree FEP measurement; 0 when unavailable this tick
     mean_apical_fep_error: float
     discrete_surprise_pin: int            # строго {0, 1} (upgrade12.txt #1)
     active_inference_mode: str            # PROBE / ATTEND / STOP (lab2.txt P8)
@@ -1026,6 +1556,566 @@ class MoECortexOut:
     total_neurons: int = 4096
     active_neurons_this_tick: int = 1024
     spike_count_window: Optional[torch.Tensor] = None
+    # Ephemeral per-presentation diagnostics; deliberately not organism state.
+    dwell_telemetry: Optional[Dict] = None
+    # Source/time preserving input contract for the recurrent synaptic mesh.
+    # The mesh output is authoritative for the temporal spike decoder;
+    # combined_l5_drive remains available to non-decoder feedback consumers.
+    zone_event_frames: Tuple[ZoneEventFrame, ...] = ()
+    mesh_activity: Optional[torch.Tensor] = None  # [B, population]
+    zone_spikes: Optional[torch.Tensor] = None  # current tick [zones, B, neurons]
+    zone_prediction_error: Optional[torch.Tensor] = None  # current tick [zones]
+    combined_formal_l5_drive: Optional[torch.Tensor] = None  # [B, formal L5 width]
+    stranger_check_available: bool = False
+    stranger_check_triggered: bool = False
+    # Exact pre-physiology vector delivered to the recurrent mesh for this
+    # presentation. Kept only on the returned event object for replay provenance.
+    presented_input: Optional[torch.Tensor] = None
+
+
+@dataclass(frozen=True)
+class MeshPopulationPattern:
+    """One recurrently integrated population pattern produced by the mesh."""
+
+    tick_id: int
+    activity: torch.Tensor  # [batch, population]
+    winner_zone: torch.Tensor  # [batch, population], -1 when no zone fired
+    final_source: torch.Tensor  # zone index, -2 recurrent, -1 inactive
+    local_chemical_gain: torch.Tensor  # [n_zones]
+    ne_surprise_gain_by_zone: torch.Tensor  # [n_zones], baseline-centered NE response
+    global_release_gain: float
+    recurrent_retention: float
+    telemetry: Dict[str, float]
+    zonal_eligibility: Optional[torch.Tensor] = None  # [zones, source, sparse targets]
+    recurrent_eligibility: Optional[torch.Tensor] = None  # [population, sparse targets]
+
+
+class CorticalSynapticMesh:
+    """Competitive, recurrent convergence of zonal spikes and chemistry.
+
+    Zones remain separate until this boundary. For each population, the mesh
+    selects the strongest chemically qualified zonal event, then combines that
+    event with its decaying recurrent state. It does not sum expert token
+    logits. Decoder credit reaches mesh synapses through a local eligibility
+    trace.
+    """
+
+    def __init__(self, n_zones: int, n_population: int,
+                 seed: int = 0, connections_per_source: int = 4,
+                 learning_rate: float = 0.005, base_retention: float = 0.70):
+        self.n_zones = int(n_zones)
+        self.n_population = int(n_population)
+        self.connections_per_source = max(1, min(int(connections_per_source), self.n_population))
+        self.learning_rate = float(learning_rate)
+        self.base_retention = float(base_retention)
+        generator = torch.Generator().manual_seed(int(seed))
+        targets = torch.rand(self.n_zones, self.n_population, self.n_population,
+                             generator=generator)
+        self.zone_targets = targets.topk(self.connections_per_source, dim=-1).indices
+        self.zone_connection_weights = torch.full(
+            (self.n_zones, self.n_population, self.connections_per_source),
+            1.0 / self.connections_per_source)
+        self.eligibility = torch.zeros_like(self.zone_connection_weights)
+        self.recurrent_targets = torch.rand(self.n_population, self.n_population,
+                                            generator=generator).topk(
+                                                self.connections_per_source, dim=-1).indices
+        self.recurrent_connection_weights = torch.full(
+            (self.n_population, self.connections_per_source),
+            1.0 / self.connections_per_source)
+        self.recurrent_eligibility = torch.zeros_like(self.recurrent_connection_weights)
+        self.population_state = torch.zeros(1, self.n_population)
+        self.last_tick_id = -1
+        self.total_steps = 0
+        self.total_updates = 0
+        self.last_update_norm = 0.0
+        self.last_telemetry: Dict[str, float] = {}
+
+    def project_population_credit_to_zone(self, population_credit: torch.Tensor,
+                                          zone_id: int) -> torch.Tensor:
+        """Back-project mesh credit through one zone's sparse forward map.
+
+        The forward map is ``local[source] * weight -> mesh[target]``. Its
+        transpose therefore assigns a mesh population's credit to each local
+        source using the exact same target indices and connection weights.
+        This is a linear transpose, not a normalized inverse projection.
+        """
+        zone = int(zone_id)
+        if not 0 <= zone < self.n_zones:
+            raise ValueError(f"zone_id must be in [0, {self.n_zones}), got {zone}")
+        credit = torch.as_tensor(population_credit).detach().float()
+        if credit.ndim < 1 or credit.shape[-1] != self.n_population:
+            raise ValueError(
+                "Population credit's final dimension must equal mesh width "
+                f"({self.n_population}), got {tuple(credit.shape)}")
+        if not bool(torch.isfinite(credit).all()):
+            raise ValueError("Population credit must be finite")
+        targets = self.zone_targets[zone].to(device=credit.device, dtype=torch.long)
+        weights = self.zone_connection_weights[zone].to(
+            device=credit.device, dtype=credit.dtype)
+        expected = (self.n_population, self.connections_per_source)
+        if tuple(targets.shape) != expected or tuple(weights.shape) != expected:
+            raise ValueError("Mesh zone projection has an invalid sparse-map shape")
+        if (not bool(torch.isfinite(weights).all())
+                or bool((weights < 0.0).any())
+                or bool((targets < 0).any())
+                or bool((targets >= self.n_population).any())):
+            raise ValueError("Mesh zone projection contains invalid targets or weights")
+        return (credit[..., targets] * weights).sum(dim=-1)
+
+    @torch.no_grad()
+    def integrate(self, spikes_by_zone: torch.Tensor, zone_weights: torch.Tensor,
+                  chemistry: Optional[MeshChemicalSnapshot], tick_id: int,
+                  capture_eligibility: bool = False,
+                  prediction_error_by_zone: Optional[torch.Tensor] = None,
+                  enable_ne_surprise_gain: bool = True,
+                  ) -> MeshPopulationPattern:
+        spikes = spikes_by_zone.detach().float()
+        if spikes.ndim != 3 or spikes.shape[0] != self.n_zones or spikes.shape[2] != self.n_population:
+            raise ValueError("Mesh expects spikes_by_zone with shape [zones, batch, population]")
+        if zone_weights.shape != (self.n_zones,):
+            raise ValueError("Mesh zone_weights must have shape [zones]")
+        if int(tick_id) <= self.last_tick_id:
+            raise ValueError(f"Mesh tick must advance: {tick_id} <= {self.last_tick_id}")
+
+        device = spikes.device
+        self.zone_targets = self.zone_targets.to(device=device)
+        self.zone_connection_weights = self.zone_connection_weights.to(device=device, dtype=torch.float32)
+        self.eligibility = self.eligibility.to(device=device, dtype=torch.float32)
+        self.recurrent_targets = self.recurrent_targets.to(device=device)
+        self.recurrent_connection_weights = self.recurrent_connection_weights.to(
+            device=device, dtype=torch.float32)
+        self.recurrent_eligibility = self.recurrent_eligibility.to(
+            device=device, dtype=torch.float32)
+        batch = int(spikes.shape[1])
+        if (self.population_state.device != device or
+                tuple(self.population_state.shape) != (batch, self.n_population)):
+            self.population_state = torch.zeros(batch, self.n_population, device=device)
+
+        local_gain = torch.ones(self.n_zones, device=device)
+        prediction_error = torch.zeros(self.n_zones, device=device)
+        ne_surprise_gain = torch.ones(self.n_zones, device=device)
+        global_release_gain = 1.0
+        ach = 0.5
+        if prediction_error_by_zone is not None:
+            if prediction_error_by_zone.shape != (self.n_zones,):
+                raise ValueError(
+                    "Mesh prediction_error_by_zone must have shape (n_zones,)"
+                )
+            prediction_error = prediction_error_by_zone.detach().to(
+                device=device, dtype=torch.float32
+            ).clamp(0.0, 1.0)
+        if chemistry is not None:
+            if int(chemistry.tick_id) != int(tick_id):
+                raise ValueError("Mesh chemistry and zonal spikes must share a tick")
+            zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
+            if tuple(zone_state.shape) != (self.n_zones, 3):
+                raise ValueError("Mesh zone chemistry must have shape [zones, 3]")
+            atp = zone_state[:, 0].clamp(0.0, 1.0)
+            ado = zone_state[:, 1].clamp_min(0.0)
+            # ATP controls available transmission; A1 activation gates local
+            # release. Load remains observable but is not used until its scale
+            # has a defined contract in OrganismPhysiology.
+            local_gain = atp / (1.0 + (ado / 0.35).square())
+            global_state = chemistry.global_state
+            p_release = float(global_state.get("p_release", 1.0))
+            global_release_gain = max(0.0, min(2.0, p_release))
+            ach = max(0.0, min(2.0, float(global_state.get("ach", ach))))
+            if prediction_error_by_zone is not None and enable_ne_surprise_gain:
+                # The cortical sender supplies a bounded mean absolute prediction
+                # error in [0, 1]. NE occupancy is centred at the configured tonic
+                # reference, so the nominal state is exactly neutral. The response
+                # changes gain only in proportion to local surprise and cannot mute
+                # a sender below half of its ungated value.
+                ne_reference = float(chemistry.reference_state.get("ne", 0.3))
+                ne_level = float(global_state.get("ne", ne_reference))
+                if not math.isfinite(ne_reference) or ne_reference <= 0.0:
+                    raise ValueError("Mesh NE reference must be finite and positive")
+                if not math.isfinite(ne_level) or ne_level < 0.0:
+                    raise ValueError("Mesh NE level must be finite and nonnegative")
+                ne_occupancy = ne_level / (ne_level + ne_reference)
+                ne_surprise_gain = (
+                    1.0 + (ne_occupancy - 0.5) * prediction_error
+                ).clamp(0.5, 1.5)
+
+        retention = max(0.35, min(0.92,
+                                   self.base_retention * (0.75 + 0.5 * ach)))
+        source_events = (spikes.clamp_min(0.0).unsqueeze(-1)
+                         * self.zone_connection_weights.unsqueeze(1))
+        expanded_targets = self.zone_targets.unsqueeze(1).expand(
+            self.n_zones, batch, self.n_population, self.connections_per_source)
+        projected = torch.zeros(self.n_zones, batch, self.n_population, device=device)
+        projected.scatter_add_(
+            2,
+            expanded_targets.reshape(self.n_zones, batch, -1),
+            source_events.reshape(self.n_zones, batch, -1),
+        )
+        qualified = (projected
+                     * zone_weights.to(device=device, dtype=torch.float32)
+                     .clamp_min(0.0).view(self.n_zones, 1, 1)
+                     * local_gain.view(self.n_zones, 1, 1)
+                     * ne_surprise_gain.view(self.n_zones, 1, 1)
+                     * global_release_gain)
+        winner_activity, winner_zone = qualified.max(dim=0)
+        fired = winner_activity > 0.0
+        winner_zone = torch.where(fired, winner_zone, torch.full_like(winner_zone, -1))
+        recurrent_sources = (self.population_state.unsqueeze(-1)
+                             * self.recurrent_connection_weights.unsqueeze(0))
+        recurrent_field = torch.zeros(batch, self.n_population, device=device)
+        recurrent_field.scatter_add_(
+            1,
+            self.recurrent_targets.unsqueeze(0).expand(
+                batch, self.n_population, self.connections_per_source).reshape(batch, -1),
+            recurrent_sources.reshape(batch, -1),
+        )
+        recurrent_identity = 0.85 * self.population_state
+        recurrent_graph = 0.15 * recurrent_field
+        recurrent = retention * (recurrent_identity + recurrent_graph)
+        recurrent_selected = recurrent > winner_activity
+        recurrent_overridden = winner_activity > recurrent
+        activity = torch.maximum(winner_activity, recurrent).clamp(0.0, 2.0)
+        final_source = torch.where(
+            activity > 0.0,
+            torch.where(recurrent_selected,
+                        torch.full_like(winner_zone, -2), winner_zone),
+            torch.full_like(winner_zone, -1),
+        )
+
+        connection_eligibility = []
+        for zone_id in range(self.n_zones):
+            selected_post = (final_source == zone_id)[:, self.zone_targets[zone_id]]
+            connection_eligibility.append(
+                spikes[zone_id].clamp(0.0, 1.0).unsqueeze(-1)
+                * selected_post.to(spikes.dtype)
+                * self.zone_connection_weights[zone_id])
+        selected_pre_post = torch.stack(connection_eligibility, dim=0).mean(dim=1)
+        self.eligibility.mul_(0.85).add_(selected_pre_post).clamp_(0.0, 8.0)
+        recurrent_post = activity[:, self.recurrent_targets]
+        recurrent_pre = self.population_state.clamp(0.0, 1.0).unsqueeze(-1)
+        recurrent_won = (final_source == -2)[:, self.recurrent_targets]
+        recurrent_event = (
+            recurrent_pre * recurrent_post * recurrent_won.to(spikes.dtype)
+        ).mean(dim=0) * self.recurrent_connection_weights
+        self.recurrent_eligibility.mul_(0.85).add_(recurrent_event).clamp_(0.0, 8.0)
+        self.population_state = activity.detach().clone()
+        self.last_tick_id = int(tick_id)
+        self.total_steps += 1
+
+        winning_zone_count = torch.bincount(
+            winner_zone[winner_zone >= 0], minlength=self.n_zones).gt(0).sum()
+        metric_tensors = torch.stack((
+            spikes.norm(), activity.norm(), (activity > 0).float().mean(),
+            winning_zone_count.to(spikes.dtype), local_gain.mean(),
+            (self.zone_connection_weights > 0).sum().to(spikes.dtype),
+            (self.recurrent_connection_weights > 0).sum().to(spikes.dtype),
+            recurrent.norm(), (retention * recurrent_identity).norm(),
+            (retention * recurrent_graph).norm(),
+            recurrent_selected.to(spikes.dtype).mean(),
+            (retention * recurrent_graph * recurrent_selected).norm(),
+            recurrent_overridden.to(spikes.dtype).mean(),
+            ne_surprise_gain.mean(), ne_surprise_gain.max(),
+            prediction_error.mean(), prediction_error.max(),
+        )).detach().cpu().tolist()
+        telemetry = {
+            "input_event_norm": float(metric_tensors[0]),
+            "output_pattern_norm": float(metric_tensors[1]),
+            "active_population_fraction": float(metric_tensors[2]),
+            "winning_zone_count": float(metric_tensors[3]),
+            "local_gain_mean": float(metric_tensors[4]),
+            "global_release_gain": float(global_release_gain),
+            "recurrent_retention": float(retention),
+            "active_mesh_connections": float(metric_tensors[5]),
+            "active_recurrent_connections": float(metric_tensors[6]),
+            "recurrent_candidate_norm": float(metric_tensors[7]),
+            "recurrent_identity_component_norm": float(metric_tensors[8]),
+            "recurrent_graph_component_norm": float(metric_tensors[9]),
+            "recurrent_graph_l2_fraction": float(
+                metric_tensors[9] / max(metric_tensors[7], 1e-12)),
+            "recurrent_branch_selected_fraction": float(metric_tensors[10]),
+            "recurrent_graph_norm_when_selected": float(metric_tensors[11]),
+            "zonal_winner_overrides_recurrence_fraction": float(metric_tensors[12]),
+            "ne_surprise_gain_mean": float(metric_tensors[13]),
+            "ne_surprise_gain_max": float(metric_tensors[14]),
+            "prediction_error_by_zone_mean": float(metric_tensors[15]),
+            "prediction_error_by_zone_max": float(metric_tensors[16]),
+        }
+        self.last_telemetry = telemetry
+        return MeshPopulationPattern(
+            tick_id=int(tick_id), activity=activity.detach(),
+            winner_zone=winner_zone.detach(),
+            final_source=final_source.detach(),
+            local_chemical_gain=local_gain.detach(),
+            ne_surprise_gain_by_zone=ne_surprise_gain.detach(),
+            global_release_gain=float(global_release_gain),
+            recurrent_retention=float(retention), telemetry=telemetry,
+            zonal_eligibility=(self.eligibility.detach().clone()
+                               if capture_eligibility else None),
+            recurrent_eligibility=(self.recurrent_eligibility.detach().clone()
+                                   if capture_eligibility else None),
+        )
+
+    @torch.no_grad()
+    def learn(self, population_credit: torch.Tensor, dopamine: float = 0.5,
+              eligibility_by_tick: Optional[Sequence[torch.Tensor]] = None,
+              recurrent_eligibility_by_tick: Optional[Sequence[torch.Tensor]] = None,
+              temporal_credit_denominator: Optional[int] = None,
+              recurrent_plasticity_gain_by_tick: Optional[Sequence[float]] = None,
+              plasticity_by_tick: Optional[Sequence[MeshPlasticitySample]] = None,
+              task_modulation: float = 1.0) -> float:
+        task_modulation = float(task_modulation)
+        if not math.isfinite(task_modulation) or task_modulation < 0.0:
+            raise ValueError("Mesh task_modulation must be finite and nonnegative")
+        if task_modulation == 0.0:
+            self.last_update_norm = 0.0
+            return 0.0
+        credit = population_credit.detach().float()
+        time_resolved = credit.ndim == 2
+        if plasticity_by_tick is not None:
+            if (not time_resolved or len(plasticity_by_tick) != credit.shape[0]
+                    or recurrent_plasticity_gain_by_tick is not None):
+                raise ValueError("Expected one chemical sample per credit tick and one NMDA source")
+            if any(b.tick_id <= a.tick_id for a, b in zip(plasticity_by_tick, plasticity_by_tick[1:])):
+                raise ValueError("Mesh plasticity samples must be in increasing tick order")
+        if time_resolved:
+            if credit.shape[1] != self.n_population:
+                raise ValueError("Time-resolved mesh credit width must equal population width")
+            if (eligibility_by_tick is None or recurrent_eligibility_by_tick is None
+                    or len(eligibility_by_tick) != credit.shape[0]
+                    or len(recurrent_eligibility_by_tick) != credit.shape[0]):
+                raise ValueError("Time-resolved mesh credit requires one zonal and recurrent trace per tick")
+            if (recurrent_plasticity_gain_by_tick is not None
+                    and len(recurrent_plasticity_gain_by_tick) != credit.shape[0]):
+                raise ValueError("Recurrent plasticity gain must align with mesh credit ticks")
+            credit = credit.to(self.zone_connection_weights)
+        else:
+            credit = credit.reshape(-1)
+            if credit.numel() != self.n_population:
+                raise ValueError("Mesh credit width must equal population width")
+            credit = credit.to(self.zone_connection_weights)
+        # DA scales eligibility-based updates across mesh paths. The optional
+        # tick-aligned NMDA co-agonist gain is deliberately narrower: it gates
+        # recurrent Hebbian plasticity, not zonal input-edge learning.
+        da_gain = max(0.25, min(2.0, 0.5 + float(dopamine)))
+        weights_before = self.zone_connection_weights.clone()
+        recurrent_before = self.recurrent_connection_weights.clone()
+        delta = torch.zeros_like(self.zone_connection_weights)
+        recurrent_delta = torch.zeros_like(self.recurrent_connection_weights)
+        if time_resolved:
+            denominator = max(1, int(temporal_credit_denominator or credit.shape[0]))
+            for tick_index, tick_credit in enumerate(credit):
+                zonal_trace = eligibility_by_tick[tick_index].to(self.zone_connection_weights)
+                recurrent_trace = recurrent_eligibility_by_tick[tick_index].to(
+                    self.recurrent_connection_weights)
+                if zonal_trace.shape != self.zone_connection_weights.shape:
+                    raise ValueError("Per-tick zonal eligibility shape changed")
+                if recurrent_trace.shape != self.recurrent_connection_weights.shape:
+                    raise ValueError("Per-tick recurrent eligibility shape changed")
+                connection_credit = tick_credit.view(1, 1, self.n_population).expand(
+                    self.n_zones, self.n_population, self.n_population).gather(
+                        2, self.zone_targets)
+                recurrent_credit = tick_credit.view(1, self.n_population).expand(
+                    self.n_population, self.n_population).gather(
+                        1, self.recurrent_targets)
+                if plasticity_by_tick is not None:
+                    sample = plasticity_by_tick[tick_index]
+                    da_gain = max(0.25, min(2.0, 0.5 + sample.da_phasic))
+                    recurrent_gain = sample.nmda_gain
+                else:
+                    recurrent_gain = (1.0 if recurrent_plasticity_gain_by_tick is None else
+                                      float(recurrent_plasticity_gain_by_tick[tick_index]))
+                if (not math.isfinite(recurrent_gain)
+                        or not 0.1 <= recurrent_gain <= 2.0):
+                    raise ValueError("Recurrent NMDA plasticity gain must lie in [0.1, 2.0]")
+                delta.add_(self.learning_rate * task_modulation * da_gain
+                           * zonal_trace * connection_credit,
+                           alpha=1.0 / denominator)
+                recurrent_delta.add_(
+                    self.learning_rate * task_modulation * da_gain * recurrent_gain
+                    * recurrent_trace * recurrent_credit,
+                    alpha=1.0 / denominator)
+        else:
+            connection_credit = credit.view(1, 1, self.n_population).expand(
+                self.n_zones, self.n_population, self.n_population).gather(
+                    2, self.zone_targets)
+            delta.copy_(self.learning_rate * task_modulation * da_gain
+                        * self.eligibility * connection_credit)
+            recurrent_credit = credit.view(1, self.n_population).expand(
+                self.n_population, self.n_population).gather(1, self.recurrent_targets)
+            recurrent_delta.copy_(self.learning_rate * task_modulation * da_gain
+                                  * self.recurrent_eligibility * recurrent_credit)
+        # Eligibility may have been snapshotted before SWS pruning. A zero
+        # weight denotes a free structural slot and ordinary learning must not
+        # silently recreate that edge; only REM sprouting may do so. The
+        # converse also matters: waking task credit must not silently delete an
+        # existing edge. If an additive update would drive any extant edge in a
+        # source row to zero, reject that row's update; structural pruning is
+        # reserved for SWS, where it has explicit telemetry.
+        delta.mul_(self.zone_connection_weights.gt(0.0))
+        recurrent_delta.mul_(self.recurrent_connection_weights.gt(0.0))
+
+        def apply_nonstructural_update(weights: torch.Tensor,
+                                       update: torch.Tensor,
+                                       before: torch.Tensor) -> None:
+            proposed = (weights + update).clamp(0.0, 1.0)
+            would_prune = ((before > 0.0) & (proposed <= 0.0)).any(
+                dim=-1, keepdim=True)
+            proposed = torch.where(would_prune, before, proposed)
+            row_sum = proposed.sum(dim=-1, keepdim=True)
+            normalized = proposed / row_sum.clamp_min(1e-8)
+            weights.copy_(torch.where(row_sum > 1e-8, normalized, proposed))
+
+        apply_nonstructural_update(
+            self.zone_connection_weights, delta, weights_before)
+        apply_nonstructural_update(
+            self.recurrent_connection_weights, recurrent_delta, recurrent_before)
+        self.total_updates += 1
+        # Report the effect after clipping and row normalization, not merely
+        # the unconstrained local update proposal.
+        self.last_update_norm = float(torch.sqrt(
+            (self.zone_connection_weights - weights_before).square().sum()
+            + (self.recurrent_connection_weights - recurrent_before).square().sum()
+        ).item())
+        return self.last_update_norm
+
+    @torch.no_grad()
+    def consolidate_sws(self, factor: float = 0.5,
+                        spindle_gain: float = 1.0,
+                        relative_prune_threshold: float = 0.08) -> Dict[str, object]:
+        """Strengthen tagged mesh edges and prune weak existing edges in SWS."""
+        rate = max(0.0, min(0.10, 0.02 * float(factor) * float(spindle_gain)))
+        pruned_by_path = {}
+        before_l1 = float(self.zone_connection_weights.abs().sum()
+                          + self.recurrent_connection_weights.abs().sum())
+        active_before = int((self.zone_connection_weights > 0).sum()
+                            + (self.recurrent_connection_weights > 0).sum())
+        for name, weights, traces in (
+            ("zonal", self.zone_connection_weights, self.eligibility),
+            ("recurrent", self.recurrent_connection_weights, self.recurrent_eligibility),
+        ):
+            if weights.device != traces.device:
+                traces = traces.to(weights)
+            normalized_trace = traces / traces.amax(dim=-1, keepdim=True).clamp_min(1e-8)
+            weights.mul_(1.0 + rate * normalized_trace)
+            row_max = weights.amax(dim=-1, keepdim=True)
+            keep = (weights >= row_max * float(relative_prune_threshold)) & (weights > 0.0)
+            # Retain the strongest edge per source; REM may later fill zero slots.
+            strongest = weights.argmax(dim=-1, keepdim=True)
+            keep.scatter_(-1, strongest, True)
+            pruned = int(((weights > 0.0) & ~keep).sum().item())
+            weights.mul_(keep)
+            row_sum = weights.sum(dim=-1, keepdim=True)
+            weights.div_(row_sum.clamp_min(1e-8))
+            pruned_by_path[name] = pruned
+            # Pruned slots are vacant, so discard their old eligibility rather
+            # than allowing a later REM rebirth to inherit prior-contact credit.
+            traces.mul_(keep).mul_(0.5)
+        after_l1 = float(self.zone_connection_weights.abs().sum()
+                         + self.recurrent_connection_weights.abs().sum())
+        active_after = int((self.zone_connection_weights > 0).sum()
+                           + (self.recurrent_connection_weights > 0).sum())
+        return {
+            "phase": "SWS", "active_edges_before": active_before,
+            "active_edges_after": active_after,
+            "edges_pruned": int(sum(pruned_by_path.values())),
+            "pruned_by_path": pruned_by_path,
+            "weight_l1_before": before_l1, "weight_l1_after": after_l1,
+            "strengthening_rate": float(rate),
+            "relative_prune_threshold": float(relative_prune_threshold),
+            "sprouting_enabled": False,
+        }
+
+    @torch.no_grad()
+    def sprout_from_episode_traces(self, old_trace, fresh_trace,
+                                   max_new_edges: int = 64) -> Dict[str, int]:
+        """Add mesh connections from old→fresh co-active episode populations in REM."""
+        if not isinstance(old_trace, dict) or not isinstance(fresh_trace, dict):
+            return {"zonal_edges_created": 0, "recurrent_edges_created": 0}
+        common = sorted(set(old_trace).intersection(fresh_trace))
+        if not common:
+            return {"zonal_edges_created": 0, "recurrent_edges_created": 0}
+        device = self.zone_connection_weights.device
+        old_mesh = torch.zeros(self.n_population, device=device)
+        fresh_mesh = torch.zeros(self.n_population, device=device)
+        zonal_created = 0
+        recurrent_created = 0
+        remaining = max(0, int(max_new_edges))
+
+        def add_edge(targets, weights, eligibility, source: int, target: int) -> bool:
+            row_targets = targets[source]
+            row_weights = weights[source]
+            free = torch.nonzero(row_weights <= 0.0, as_tuple=False).flatten()
+            active_duplicate = (row_targets == target) & (row_weights > 0.0)
+            if free.numel() == 0 or bool(active_duplicate.any()):
+                return False
+            slot = int(free[0].item())
+            total = float(row_weights.sum().item())
+            new_weight = min(0.05, 1.0 / float(weights.shape[-1]))
+            if total > 0.0:
+                row_weights.mul_((total - new_weight) / total)
+            else:
+                row_weights.zero_()
+                new_weight = 1.0
+            row_targets[slot] = int(target)
+            row_weights[slot] = new_weight
+            eligibility[source, slot] = 0.0
+            return True
+
+        valid_traces = []
+        for raw_zone in common:
+            try:
+                zone = int(raw_zone)
+                if not 0 <= zone < self.n_zones:
+                    continue
+                old = torch.as_tensor(old_trace[raw_zone], device=device, dtype=torch.float32).flatten()
+                fresh = torch.as_tensor(fresh_trace[raw_zone], device=device, dtype=torch.float32).flatten()
+                if old.numel() != self.n_population or fresh.numel() != self.n_population:
+                    continue
+            except (TypeError, ValueError, RuntimeError):
+                continue
+            old_mesh.scatter_add_(0, self.zone_targets[zone].reshape(-1),
+                                  (old.clamp_min(0.0).unsqueeze(-1)
+                                   * self.zone_connection_weights[zone]).reshape(-1))
+            fresh_mesh.scatter_add_(0, self.zone_targets[zone].reshape(-1),
+                                    (fresh.clamp_min(0.0).unsqueeze(-1)
+                                     * self.zone_connection_weights[zone]).reshape(-1))
+            valid_traces.append((zone, old, fresh))
+
+        # Zone sources use local source coordinates; zone targets are mesh
+        # population coordinates. Project all fresh activity before ranking
+        # target candidates so the two coordinate systems are never mixed.
+        fresh_targets = torch.nonzero(fresh_mesh > 0.0, as_tuple=False).flatten().tolist()
+        ranked_fresh_targets = sorted(
+            fresh_targets, key=lambda idx: (-float(fresh_mesh[idx]), idx))
+        for zone, old, _fresh in valid_traces:
+            if remaining <= 0:
+                break
+            old_sources = torch.nonzero(old > 0.0, as_tuple=False).flatten().tolist()
+            for source in old_sources:
+                if remaining <= 0:
+                    break
+                for target in ranked_fresh_targets:
+                    if add_edge(self.zone_targets[zone],
+                                self.zone_connection_weights[zone],
+                                self.eligibility[zone], source, target):
+                        zonal_created += 1
+                        remaining -= 1
+                        break
+
+        if remaining > 0:
+            sources = torch.nonzero(old_mesh > 0.0, as_tuple=False).flatten().tolist()
+            targets = torch.nonzero(fresh_mesh > 0.0, as_tuple=False).flatten().tolist()
+            ranked_targets = sorted(targets, key=lambda idx: (-float(fresh_mesh[idx]), idx))
+            for source in sources:
+                if remaining <= 0:
+                    break
+                for target in ranked_targets:
+                    if add_edge(self.recurrent_targets,
+                                self.recurrent_connection_weights,
+                                self.recurrent_eligibility, source, target):
+                        recurrent_created += 1
+                        remaining -= 1
+                        break
+        return {"zonal_edges_created": int(zonal_created),
+                "recurrent_edges_created": int(recurrent_created)}
 
 
 class SparselyGatedCorticalMoE:
@@ -1072,7 +2162,6 @@ class SparselyGatedCorticalMoE:
                 scfg=scfg,
                 seed=seed + idx * 17,
             )
-            from ..core.dendrite import DendriticTree
             col.dendrite = DendriticTree(
                 n_neurons=self.neurons_per_column,
                 n_in=self.n_in,
@@ -1081,14 +2170,21 @@ class SparselyGatedCorticalMoE:
                 seed=seed + idx * 31,
             )
             col.enable_phase1_v8(enable_scaffold=True, enable_block_sparse=True, promote_core_quantile=0.90)
-            col.pyr.enable_elif_metabolic_gate = True
             col.reset_state(1)
             self.columns.append(col)
+
+        # Stable MoE mechanism configuration; reset_state() owns only the
+        # dynamic down-phase mask and must not turn this circuit off.
+        self.migrate_metabolic_down_phase_config()
 
         # Межколоночные 32x32 Block-Sparse проекции
         self.inter_column_32x32: Dict[Tuple[int, int], BlockSparse32x32Connector] = {}
         for i in range(self.n_columns):
-            for dst in ((i + 1) % self.n_columns, (i + 2) % self.n_columns):
+            destinations = tuple(dict.fromkeys(
+                (i + offset) % self.n_columns for offset in (1, 2)
+                if (i + offset) % self.n_columns != i
+            ))
+            for dst in destinations:
                 self.inter_column_32x32[(i, dst)] = BlockSparse32x32Connector(
                     n_pre=self.neurons_per_column,
                     n_post=self.neurons_per_column,
@@ -1122,6 +2218,164 @@ class SparselyGatedCorticalMoE:
             i: torch.zeros(1, self.neurons_per_column) for i in range(self.n_columns)
         }
         self._last_active_ids: List[int] = [0, 1]
+        # One convergence owner for source-tagged zonal events. The previous
+        # weighted pooled spikes are no longer the cortical language pattern.
+        self.synaptic_mesh = CorticalSynapticMesh(
+            n_zones=self.n_columns, n_population=self.neurons_per_column,
+            seed=seed + 7001,
+        )
+
+    @torch.no_grad()
+    def release_fast_spike_adaptation(self) -> Dict[str, object]:
+        """Rebase fast ALIF threshold adaptation at a new sensory episode.
+
+        A completed training wave can leave ``theta`` elevated above the slow
+        homeostatic baseline ``theta_base``. That short-lived offset is useful
+        within a continuous neural trajectory, but can silence the first
+        generated token when training is followed immediately by a new input.
+        Release only this fast offset; preserve membrane/mesh state, chemistry,
+        synaptic weights, intrinsic gain and the learned ``theta_base``.
+        """
+        offsets = []
+        pools = 0
+        neurons = 0
+        for column in self.columns:
+            pool = getattr(column, "pyr", None)
+            theta = getattr(pool, "theta", None)
+            theta_base = getattr(pool, "theta_base", None)
+            if not isinstance(theta, torch.Tensor) or not isinstance(theta_base, torch.Tensor):
+                continue
+            if theta.shape != theta_base.shape:
+                raise ValueError("ALIF threshold and homeostatic baseline shapes differ")
+            offset = theta.detach().float() - theta_base.detach().float()
+            offsets.append(offset.reshape(-1))
+            pools += 1
+            neurons += offset.numel()
+            theta.copy_(theta_base)
+        if offsets:
+            all_offsets = torch.cat(offsets)
+            mean_abs = float(all_offsets.abs().mean().item())
+            max_abs = float(all_offsets.abs().max().item())
+            released = int(torch.count_nonzero(all_offsets).item())
+        else:
+            mean_abs = max_abs = 0.0
+            released = 0
+        return {
+            "applied": pools > 0,
+            "mechanism": "theta_copied_from_theta_base_at_new_stimulus_boundary",
+            "neuron_pools": pools,
+            "neurons": neurons,
+            "neurons_with_fast_offset": released,
+            "mean_abs_fast_offset_before_mV": mean_abs,
+            "max_abs_fast_offset_before_mV": max_abs,
+            "preserved": ["theta_base", "membrane_state", "synapses", "mesh", "chemistry"],
+        }
+
+    def consolidate_sws(self, factor: float = 0.5,
+                        spindle_gain: float = 1.0,
+                        microglia_boost: float = 1.0) -> Dict[str, object]:
+        """Consolidate and prune the live cortical synapses during SWS only."""
+        microglia_boost = float(microglia_boost)
+        if not math.isfinite(microglia_boost) or microglia_boost < 0.0:
+            raise ValueError("microglia_boost must be finite and nonnegative")
+        per_column = {}
+        transfer_l1_requested = 0.0
+        transfer_l1_applied = 0.0
+        transfer_synapses = 0
+        edges_pruned = 0
+        synapse_count = 0
+        mesh_consolidation = self.synaptic_mesh.consolidate_sws(
+            factor=factor, spindle_gain=spindle_gain)
+        edges_pruned += int(mesh_consolidation["edges_pruned"])
+        synapse_count += 2
+        with torch.no_grad():
+            for cid, column in enumerate(self.columns):
+                result = column.consolidate(factor=factor,
+                                            spindle_gain=spindle_gain,
+                                            microglia_boost=microglia_boost)
+                per_column[str(cid)] = result
+                for item in result["synapses"].values():
+                    transfer_l1_requested += float(item.get("requested_transfer_l1", 0.0))
+                    transfer_l1_applied += float(item.get("applied_transfer_l1", 0.0))
+                    transfer_synapses += int(item.get("transferred_synapses", 0))
+                    edges_pruned += int(item.get("edges_pruned", 0))
+                    synapse_count += 1
+        return {
+            "phase": "SWS",
+            "columns_visited": len(self.columns),
+            "synapses_visited": synapse_count,
+            "requested_transfer_l1": transfer_l1_requested,
+            "applied_transfer_l1": transfer_l1_applied,
+            "transferred_synapses": transfer_synapses,
+            "edges_pruned": edges_pruned,
+            "edges_sprouted": 0,
+            "pruning_enabled": True,
+            "sprouting_enabled": False,
+            "microglia_boost": microglia_boost,
+            "per_column": per_column,
+            "synaptic_mesh": mesh_consolidation,
+        }
+
+    def sprout_rem_links(self, pair_traces,
+                         max_new_edges_per_column: int = 64) -> Dict[str, object]:
+        """Create bounded recurrent links from old→fresh cortical co-activity."""
+        edges_created = 0
+        pairs_with_traces = 0
+        pairs_skipped_missing_trace = 0
+        columns_considered = 0
+        columns_skipped_invalid = 0
+        mesh_zonal_edges_created = 0
+        mesh_recurrent_edges_created = 0
+        per_column = {}
+        for old_trace, fresh_trace in pair_traces:
+            if not isinstance(old_trace, dict) or not isinstance(fresh_trace, dict):
+                pairs_skipped_missing_trace += 1
+                continue
+            shared = sorted(set(old_trace).intersection(fresh_trace))
+            if not shared:
+                pairs_skipped_missing_trace += 1
+                continue
+            pairs_with_traces += 1
+            mesh_sprouted = self.synaptic_mesh.sprout_from_episode_traces(
+                old_trace, fresh_trace,
+                max_new_edges=max_new_edges_per_column)
+            mesh_zonal_edges_created += int(mesh_sprouted["zonal_edges_created"])
+            mesh_recurrent_edges_created += int(mesh_sprouted["recurrent_edges_created"])
+            for raw_cid in shared:
+                try:
+                    cid = int(raw_cid)
+                    old_post = old_trace[raw_cid]
+                    fresh_post = fresh_trace[raw_cid]
+                    if not (0 <= cid < len(self.columns)):
+                        columns_skipped_invalid += 1
+                        continue
+                    columns_considered += 1
+                    added = self.columns[cid].w_rec.sprout_from_coactivity(
+                        pre_activity=old_post,
+                        post_activity=fresh_post,
+                        max_new_edges=max_new_edges_per_column,
+                    )
+                except (KeyError, TypeError, ValueError, RuntimeError):
+                    columns_skipped_invalid += 1
+                    continue
+                edges_created += added
+                per_column[str(cid)] = per_column.get(str(cid), 0) + added
+        return {
+            "phase": "REM",
+            "pairs_considered": len(pair_traces),
+            "pairs_with_traces": pairs_with_traces,
+            "pairs_skipped_missing_trace": pairs_skipped_missing_trace,
+            "columns_considered": columns_considered,
+            "columns_skipped_invalid": columns_skipped_invalid,
+            "edges_created": edges_created,
+            "synaptic_mesh_edges_created": mesh_zonal_edges_created + mesh_recurrent_edges_created,
+            "synaptic_mesh_zonal_edges_created": mesh_zonal_edges_created,
+            "synaptic_mesh_recurrent_edges_created": mesh_recurrent_edges_created,
+            "max_new_edges_per_column_per_pair": int(max_new_edges_per_column),
+            "per_column_edges_created": per_column,
+            "sprouting_enabled": True,
+            "pruning_enabled": False,
+        }
 
     def _analytically_rehydrate_column(self, col_idx: int, delta_ticks: int) -> None:
         r"""Алгоритм аналитической регидратации спящей колонки (`lab2.txt` P1 & P2, `F#79`, `F#60`):
@@ -1131,28 +2385,33 @@ class SparselyGatedCorticalMoE:
         if delta_ticks <= 1:
             return
         col = self.columns[col_idx]
-        external = getattr(col.pyr, "external_energy", False)
-        # The active forward integrates the current tick itself in v20.
-        dt_jump = float(delta_ticks - 1 if external else delta_ticks)
-        e_l = float(col.pyr.cfg.e_l)
-        tau_m = float(col.pyr.cfg.c_m / max(1e-4, col.pyr.cfg.g_l))
-        tau_d = float(col.pyr.cfg.tau_d)
-        tau_adapt = float(col.pyr.cfg.tau_adapt)
-
-        alpha_m = math.exp(-dt_jump / max(1.0, tau_m))
-        alpha_d = math.exp(-dt_jump / max(1.0, tau_d))
-        rho_adapt = math.exp(-dt_jump / max(1.0, tau_adapt))
-
-        col.pyr.v_s = e_l + (col.pyr.v_s - e_l) * alpha_m
-        col.pyr.v_d = e_l + (col.pyr.v_d - e_l) * alpha_d
-        col.pyr.v_a = e_l + (col.pyr.v_a - e_l) * alpha_d
-        col.pyr.theta = col.pyr.theta_base + (col.pyr.theta - col.pyr.theta_base) * rho_adapt
-        col.dendrite.branch_v = -70.0 + (col.dendrite.branch_v - (-70.0)) * math.exp(-dt_jump / 10.0)
-        col.dendrite.plateau = (col.dendrite.plateau - dt_jump).clamp(min=0.0)
-        # Во время спячки в Cold State колонка восстанавливает метаболический пул АТФ
-        if not external:
-            col.pyr.energy = (col.pyr.energy + 0.008 * min(20.0, dt_jump)).clamp(0.15, 1.0)
+        # Rehydration always happens before `col.step`, which integrates the
+        # current tick in both legacy and externally clocked modes.
+        tick_ms = float(self.columns[col_idx].pyr.cfg.dt)
+        dt_jump = float(delta_ticks - 1) * tick_ms
+        col.advance_idle(dt_jump)
         self.total_analytic_rehydrations += 1
+
+    def _previous_tick_col_spikes(self) -> Dict[int, torch.Tensor]:
+        """Return spike events from exactly the preceding cortical tick.
+
+        `_last_col_spikes` remains available for diagnostics, but events from
+        older active ticks are not replayed as current input.
+        """
+        events: Dict[int, torch.Tensor] = {}
+        for cid in range(self.n_columns):
+            if isinstance(self._last_col_spikes, dict):
+                spikes = self._last_col_spikes.get(cid)
+            else:
+                spikes = (self._last_col_spikes[cid]
+                          if cid < len(self._last_col_spikes) else None)
+            if not isinstance(spikes, torch.Tensor):
+                spikes = torch.zeros(1, self.neurons_per_column)
+            if self.global_clock_tick - self.column_last_active_tick[cid] == 1:
+                events[cid] = spikes
+            else:
+                events[cid] = torch.zeros_like(spikes)
+        return events
 
     def route_top_k_columns(
         self,
@@ -1160,12 +2419,22 @@ class SparselyGatedCorticalMoE:
         domain_tag: Optional[str] = None,
         k: Optional[int] = None,
         routing_bias: Optional[torch.Tensor] = None,
+        forced_expert_ids: Optional[List[int]] = None,
+        previous_col_spikes: Optional[Dict[int, torch.Tensor]] = None,
     ) -> Tuple[List[int], torch.Tensor]:
         """Выбирает `K = 2..3` экспертных колонок из 8 с учётом:
           1) Входного SDR-паттерна `w_router @ x_in`;
           2) Истинного аксонального влияния с задержкой `10–50 мс` (`Lag-Based dwPLI × Directed Transfer`, `upgrade12.txt` #2);
           3) Гомеостатического порога Триша (`homeostatic_expert_theta`)."""
         k_use = self.top_k_active if k is None else max(2, min(3, int(k)))
+        forced_ids = None
+        if forced_expert_ids is not None:
+            forced_ids = [int(cid) for cid in forced_expert_ids]
+            if (not 2 <= len(forced_ids) <= 3
+                    or len(set(forced_ids)) != len(forced_ids)
+                    or any(cid < 0 or cid >= self.n_columns for cid in forced_ids)):
+                raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
+            k_use = len(forced_ids)
         x_vec = x_in[0] if x_in.dim() == 2 else x_in
         raw_logits = (self.w_router.to(x_vec.device) @ x_vec) - self.homeostatic_expert_theta.to(x_vec.device)
         if routing_bias is not None:
@@ -1173,10 +2442,10 @@ class SparselyGatedCorticalMoE:
             raw_logits = raw_logits + routing_bias.to(raw_logits)
 
         # Добавляем вклад Lag-Based dwPLI каузальной матрицы от активных на прошлом такте колонок
-        col_rates = torch.tensor(
-            [float(self._last_col_spikes[c].mean().item()) for c in range(self.n_columns)],
-            device=x_vec.device,
-        )
+        prior_events = (self._previous_tick_col_spikes()
+                        if previous_col_spikes is None else previous_col_spikes)
+        col_spike_tensor = torch.stack([prior_events[c] for c in range(self.n_columns)])
+        col_rates = col_spike_tensor.reshape(self.n_columns, -1).float().mean(dim=1).to(x_vec.device)
         causal_mat = self.lag_plv_router.step_phases_and_compute_causal_matrix(col_rates)
         for prev_c in self._last_active_ids:
             raw_logits = raw_logits + 0.45 * causal_mat[prev_c].to(x_vec.device)
@@ -1196,8 +2465,13 @@ class SparselyGatedCorticalMoE:
                 raw_logits[4] += 0.85  # NARRATIVE_EPISODIC
                 raw_logits[7] += 0.45  # EXECUTIVE_PFC
 
-        top_vals, top_idx = torch.topk(raw_logits, k=k_use)
-        active_ids = [int(i) for i in top_idx.tolist()]
+        if forced_ids is None:
+            top_vals, top_idx = torch.topk(raw_logits, k=k_use)
+            active_ids = [int(i) for i in top_idx.tolist()]
+        else:
+            held = torch.tensor(forced_ids, dtype=torch.long, device=raw_logits.device)
+            top_vals, order = raw_logits.index_select(0, held).sort(descending=True, stable=True)
+            active_ids = held[order].tolist()
         self._last_active_ids = active_ids
 
         gate_weights = torch.zeros(self.n_columns, device=x_vec.device)
@@ -1224,15 +2498,33 @@ class SparselyGatedCorticalMoE:
         organism_context: Optional[dict] = None,
         broadcast: Optional[torch.Tensor] = None,
         routing_bias: Optional[torch.Tensor] = None,
+        route_lock_ids: Optional[List[int]] = None,
+        capture_mesh_eligibility: bool = False,
+        capture_refractory_dwell: bool = False,
     ) -> MoECortexOut:
         """One sparse cortical tick; without context the legacy clock is unchanged.
 
-        v20 context carries scalar chemicals (including p_release and ne),
+        v20 context carries scalar chemicals (including f_mod, p_release and ne),
         zone_atp/zone_ado vectors, the shared end-of-tick index, is_sleep_tick,
         and learning_enabled. The caller seeds global_clock_tick before enabling
         this path and bounds broadcast before supplying it.
         """
+        if route_lock_ids is not None:
+            if not isinstance(route_lock_ids, (list, tuple)):
+                raise TypeError("route_lock_ids must be a list or tuple of expert indices")
+            raw_route_ids = route_lock_ids
+            try:
+                route_lock_ids = [int(cid) for cid in raw_route_ids]
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError("route_lock_ids must contain integer expert indices") from exc
+            if (not 2 <= len(route_lock_ids) <= 3
+                    or any(isinstance(cid, bool) or int(cid) != cid for cid in raw_route_ids)
+                    or len(set(route_lock_ids)) != len(route_lock_ids)
+                    or any(cid < 0 or cid >= self.n_columns for cid in route_lock_ids)):
+                raise ValueError(
+                    "forced_expert_ids must contain 2 or 3 unique valid columns")
         external = organism_context is not None
+        previous_clock_tick = int(self.global_clock_tick)
         if external:
             # Validate the shared clock and fixed neuron dt BEFORE any mutation.
             assert isinstance(organism_context["tick"], int)
@@ -1246,10 +2538,33 @@ class SparselyGatedCorticalMoE:
             assert all(col.pyr.cfg.dt == 1.0 for col in self.columns)
             assert organism_context["zone_atp"].shape == (self.n_columns,)
             assert organism_context["zone_ado"].shape == (self.n_columns,)
+            zone_f_mod = organism_context.get("zone_f_mod")
+            if zone_f_mod is not None:
+                if (not isinstance(zone_f_mod, torch.Tensor)
+                        or tuple(zone_f_mod.shape) != (self.n_columns,)
+                        or not bool(torch.isfinite(zone_f_mod).all())
+                        or bool((zone_f_mod < 0.0).any())):
+                    raise ValueError("organism_context zone_f_mod must be a finite nonnegative zone vector")
+            zone_learning_enabled = organism_context.get("zone_learning_enabled")
+            if zone_learning_enabled is not None:
+                if (not isinstance(zone_learning_enabled, torch.Tensor)
+                        or tuple(zone_learning_enabled.shape) != (self.n_columns,)
+                        or zone_learning_enabled.dtype != torch.bool):
+                    raise ValueError("organism_context zone_learning_enabled must be a boolean zone vector")
             p_release = float(organism_context["p_release"])
-            ne_phasic = float(organism_context["ne"])
+            # Tonic NE concentration is not a phasic LC event. Use a distinct
+            # measured field when a producer supplies one; otherwise no phasic
+            # reset signal is asserted.
+            ne_phasic = float(organism_context.get("ne_phasic", 0.0))
             is_sleep_tick = bool(organism_context["is_sleep_tick"])
             learning_enabled = bool(organism_context["learning_enabled"])
+            # Integrated physiology owns the continuous plasticity gate.
+            # Keep the argument as compatibility fallback for older contexts.
+            if "f_mod" in organism_context:
+                context_f_mod = float(organism_context["f_mod"])
+                if not math.isfinite(context_f_mod) or context_f_mod < 0.0:
+                    raise ValueError("organism_context f_mod must be finite and nonnegative")
+                f_mod = context_f_mod
         if broadcast is not None:
             assert broadcast.shape == (self.neurons_per_column,)
         if routing_bias is not None:
@@ -1262,14 +2577,37 @@ class SparselyGatedCorticalMoE:
             self.global_clock_tick += 1
         if external:
             learn = learn and learning_enabled
+            missed_ticks = max(0, self.global_clock_tick - previous_clock_tick - 1)
+            if missed_ticks:
+                # The integrated clock can advance while this cortex is not
+                # called. Age silent synaptic dynamics across that gap once;
+                # do not invent learning or weight decay without per-tick
+                # evidence for the skipped interval.
+                gap_ms = missed_ticks * float(self.columns[0].pyr.cfg.dt)
+                for col in self.columns:
+                    col._advance_synaptic_clock(
+                        torch.zeros_like(col.w_ff.z_pre),
+                        torch.zeros_like(col.w_fb.z_pre),
+                        torch.zeros_like(col.w_rec.z_pre),
+                        torch.zeros_like(col.pyr.v_s),
+                        decay_weights=False, plasticity_enabled=False,
+                        dt_ms=gap_ms,
+                    )
             scalars = {key: value for key, value in organism_context.items()
-                       if key not in ("zone_atp", "zone_ado")}
+                       if key not in ("zone_atp", "zone_ado", "zone_load",
+                                      "zone_f_mod", "zone_learning_enabled")}
             for cid, col in enumerate(self.columns):
                 atp = float(organism_context["zone_atp"][cid].item())
                 ado = float(organism_context["zone_ado"][cid].item())
-                col._mod_ctx = dict(scalars, lambda_atp=1.0 - atp,
+                local_learning = (bool(zone_learning_enabled[cid])
+                                  if isinstance(zone_learning_enabled, torch.Tensor)
+                                  else learning_enabled)
+                col._mod_ctx = dict(scalars, learning_enabled=local_learning,
+                                    lambda_atp=1.0 - atp,
                                     p_rel=p_release, a1_gain=1.0 / (1.0 + (ado / 0.35) ** 2),
                                     is_sleep_tick=is_sleep_tick, clock_tick=self.global_clock_tick)
+                if "scco_sleep_gains" in scalars:
+                    col._mod_ctx["scco_basal_gain"], col._mod_ctx["scco_apical_gain"] = scalars["scco_sleep_gains"][cid]
                 col.pyr.energy.fill_(atp)
                 col.pyr.ado_i.fill_(ado)
                 col.pyr.external_energy = True
@@ -1286,31 +2624,62 @@ class SparselyGatedCorticalMoE:
                     for syn in (col.w_ff, col.w_rec, col.w_fb):
                         syn.externally_clocked = False
 
-        if routing_bias is None:
-            active_ids, gate_weights = self.route_top_k_columns(x_in, domain_tag=domain_tag, k=k_active)
-        else:
-            active_ids, gate_weights = self.route_top_k_columns(
-                x_in, domain_tag=domain_tag, k=k_active, routing_bias=routing_bias)
+        route_options = {}
+        if routing_bias is not None:
+            route_options["routing_bias"] = routing_bias
+        if route_lock_ids is not None:
+            route_options["forced_expert_ids"] = route_lock_ids
+        previous_col_spikes = self._previous_tick_col_spikes()
+        active_ids, gate_weights = self.route_top_k_columns(
+            x_in, domain_tag=domain_tag, k=k_active,
+            previous_col_spikes=previous_col_spikes, **route_options)
 
         if external:
+            zero_x = torch.zeros_like(x_in)
+            zero_post = torch.zeros_like(self.columns[0].pyr.v_s)
             for cid, col in enumerate(self.columns):
                 if cid not in active_ids:
-                    zero_post = torch.zeros_like(col.pyr.v_s)
-                    col._advance_synaptic_clock(torch.zeros_like(x_in), zero_post,
+                    col._advance_synaptic_clock(zero_x, zero_post,
                                                 zero_post, zero_post,
-                                                decay_weights=learn)
+                                                decay_weights=learn,
+                                                plasticity_enabled=learn,
+                                                dt_ms=float(col.pyr.cfg.dt))
                     col.tick_ladder.tick = self.global_clock_tick - 1
                     col.tick_ladder.step(is_sleep_tick=is_sleep_tick,
                                          lambda_atp=col._mod_ctx["lambda_atp"])
 
 
         combined_s = torch.zeros(x_in.shape[0], self.neurons_per_column, device=x_in.device)
+        zone_spikes = torch.zeros(
+            self.n_columns, x_in.shape[0], self.neurons_per_column,
+            dtype=combined_s.dtype, device=x_in.device)
+        zone_afferents = (x_in.new_zeros(self.n_columns, *x_in.shape)
+                          if getattr(self, "capture_zone_afferents", False) else None)
+        cell_contacts = {} if getattr(self, "capture_cell_contacts", False) else None
+        integration = getattr(self, "_query_integration", None)
+        voltage_rows = {} if integration is not None else None
+        zone_prediction_error = torch.zeros(
+            self.n_columns, dtype=torch.float32, device=x_in.device)
+        refractory_dwell_by_zone: Dict[int, Optional[Dict[str, object]]] = {}
         combined_l5 = None
+        combined_formal_l5 = None
         som_errs: List[float] = []
         ap_errs: List[float] = []
         ca_fracs: List[float] = []
         flop_effs: List[float] = []
+        recurrent_edge_keys: List[Tuple[int, int]] = []
+        recurrent_drive_norms: List[torch.Tensor] = []
+        workspace_broadcast_norms: List[torch.Tensor] = []
+        # Every active zone in this tick must read the same prior-tick state.
+        # Keep the dictionary snapshot because the loop below replaces entries
+        # as each active zone produces its current spikes.
         rehydrated_now = 0
+
+        # A dormant zone's event may still be read by neighbours on this
+        # tick, but must not persist as its local recurrent input next tick.
+        for cid, col in enumerate(self.columns):
+            if cid not in active_ids and hasattr(col, "_last_s"):
+                col._last_s = torch.zeros_like(col._last_s)
 
         for cid in active_ids:
             # 1. Аналитическая регидратация колонки из Cold State при пробуждении (lab2.txt P1/P2, F#79)
@@ -1323,38 +2692,104 @@ class SparselyGatedCorticalMoE:
             col = self.columns[cid]
             w_g = float(gate_weights[cid].item())
 
-            pred_src = (cid - 1) % self.n_columns
-            conn_32 = self.inter_column_32x32.get((pred_src, cid))
-            if conn_32 is not None:
-                x_fb_32 = conn_32.forward(self._last_col_spikes[pred_src].to(x_in.device))
+            # Read every configured incoming edge. For small test topologies,
+            # modulo arithmetic can map the two offsets to the same source;
+            # preserve order while avoiding duplicate transmission/plasticity.
+            pred_sources = tuple(dict.fromkeys((
+                (cid - 1) % self.n_columns,
+                (cid - 2) % self.n_columns,
+            )))
+            incoming_connectors = []
+            x_fb_32 = torch.zeros(
+                x_in.shape[0], self.neurons_per_column, device=x_in.device)
+            for pred_src in pred_sources:
+                conn_32 = self.inter_column_32x32.get((pred_src, cid))
+                if conn_32 is None:
+                    continue
+                source_event = previous_col_spikes[pred_src].to(x_in.device)
+                x_fb_32 = x_fb_32 + conn_32.forward(source_event)
+                incoming_connectors.append((pred_src, conn_32, source_event))
+                recurrent_edge_keys.append((pred_src, cid))
                 flop_effs.append(conn_32.last_flop_efficiency)
-            else:
-                x_fb_32 = torch.zeros(x_in.shape[0], self.neurons_per_column, device=x_in.device)
+            if not incoming_connectors:
                 flop_effs.append(0.84)
+            recurrent_drive_norms.append(x_fb_32.detach().float().norm())
 
             if broadcast is not None:
-                x_fb_32 = x_fb_32 + broadcast.to(x_fb_32).unsqueeze(0)
+                workspace_drive = broadcast.to(x_fb_32).unsqueeze(0)
+                workspace_broadcast_norms.append(workspace_drive.detach().float().norm())
+                x_fb_32 = x_fb_32 + workspace_drive
 
             col_out: ColumnOut = col.step(
                 x_ff=x_in,
                 x_fb=x_fb_32,
-                f_mod=f_mod * w_g,
+                f_mod=(float(zone_f_mod[cid]) if external and isinstance(
+                    organism_context.get("zone_f_mod"), torch.Tensor) else f_mod) * w_g,
                 vip_mod=0.35 * w_g,
                 learn=learn,
+                capture_refractory_dwell=capture_refractory_dwell,
+                **({"capture_cell_contacts": True} if cell_contacts is not None else {}),
+                **({"integration_trace": (integration.setdefault(cid, {}), int(self.global_clock_tick))}
+                   if integration is not None else {}),
             )
+            if voltage_rows is not None:
+                voltage_rows[cid] = col_out.voltage_rows
+            if cell_contacts is not None:
+                cell_contacts[cid] = col_out.cell_contacts
+            zone_spikes[cid] = col_out.s.detach()
+            if zone_afferents is not None:
+                zone_afferents[cid].copy_(col._last_x_ff.detach())
+            if capture_refractory_dwell:
+                summary = getattr(col_out, "refractory_dwell_summary", None)
+                refractory_dwell_by_zone[int(cid)] = (
+                    {**summary, "tick_id": int(self.global_clock_tick)}
+                    if isinstance(summary, dict) else None)
+            # Use the current basal prediction residual, not the dendrite's
+            # last training-only diagnostic (which can be stale in inference).
+            # This is bounded by the binary spike and normalized firing rate.
+            predicted_rate = col_out.rate_d.detach().float() / max(
+                float(col.pyr.cfg.phi_max), 1e-8)
+            zone_prediction_error[cid] = (
+                col_out.s.detach().float() - predicted_rate
+            ).abs().mean().clamp(0.0, 1.0)
             self._last_col_spikes[cid] = col_out.s.detach()
 
-            if learn and conn_32 is not None:
-                conn_32.local_stdp_step(self._last_col_spikes[pred_src], col_out.s, f_mod=f_mod * w_g)
+            for pred_src, conn_32, source_event in incoming_connectors:
+                edge_learning_allowed = learn
+                edge_f_mod = f_mod * w_g
+                if external and isinstance(
+                        organism_context.get("zone_learning_enabled"), torch.Tensor):
+                    source_allowed = bool(
+                        organism_context["zone_learning_enabled"][pred_src])
+                    target_allowed = bool(
+                        organism_context["zone_learning_enabled"][cid])
+                    edge_learning_allowed = (
+                        edge_learning_allowed and source_allowed and target_allowed)
+                    if isinstance(organism_context.get("zone_f_mod"), torch.Tensor):
+                        edge_f_mod = min(
+                            float(organism_context["zone_f_mod"][pred_src]),
+                            float(organism_context["zone_f_mod"][cid])) * w_g
+                if edge_learning_allowed:
+                    conn_32.local_stdp_step(
+                        source_event.to(col_out.s.device), col_out.s,
+                        f_mod=edge_f_mod)
 
             combined_s = combined_s + w_g * col_out.s
             if combined_l5 is None:
                 combined_l5 = w_g * col_out.l5_drive
             else:
                 combined_l5 = combined_l5 + w_g * col_out.l5_drive
+            formal_l5_drive = getattr(col_out, "formal_l5_drive", None)
+            if isinstance(formal_l5_drive, torch.Tensor):
+                if combined_formal_l5 is None:
+                    combined_formal_l5 = w_g * formal_l5_drive
+                else:
+                    combined_formal_l5 = combined_formal_l5 + w_g * formal_l5_drive
 
-            som_errs.append(float(col.dendrite.last_somatic_fep_error))
-            ap_errs.append(float(col.dendrite.last_apical_fep_error))
+            if getattr(col.dendrite, "last_somatic_fep_error_available", False):
+                som_errs.append(float(col.dendrite.last_somatic_fep_error))
+            if getattr(col.dendrite, "last_apical_fep_error_available", False):
+                ap_errs.append(float(col.dendrite.last_apical_fep_error))
             ca_fracs.append(float(col.dendrite.last_ca_spike_fraction))
 
         assert combined_l5 is not None
@@ -1365,27 +2800,221 @@ class SparselyGatedCorticalMoE:
         # Оцениваем дискретный бинарный барьер ошибки (All-or-None Surprise Pin, upgrade12.txt #1)
         top_w = float(gate_weights[active_ids[0]].item())
         second_w = float(gate_weights[active_ids[1]].item()) if len(active_ids) > 1 else 0.25
+        current_prediction_error = float(zone_prediction_error[active_ids].mean().item())
         disc_check = self.discrete_pc_barrier.evaluate_discrete_pin_and_stranger_check(
-            continuous_error=mean_som + mean_ap,
+            continuous_error=current_prediction_error + mean_ap,
             primary_synaptic_support=top_w,
             stranger_contrast_support=second_w,
         )
 
         # Обновляем параллельный контур Bio-RWKV (Astro-NMDA Linear Recurrence) за O(1) памяти
+        bio_input_norm = x_in[0].detach().float().norm()
+        bio_metric_tensors = [bio_input_norm]
+        bio_rwkv_telemetry: Dict[str, object] = {"enabled": bool(self.enable_bio_rwkv)}
         if self.enable_bio_rwkv:
             rwkv_step = self.bio_rwkv.step(
                 x_t=x_in[0],
-                surprise_f=mean_som + mean_ap,
+                surprise_f=current_prediction_error + mean_ap,
                 discrete_surprise_pin=int(disc_check["discrete_surprise_pin"]),
                 ne_phasic=(ne_phasic if external else
-                           (0.80 if int(disc_check["discrete_surprise_pin"]) == 1 else 0.12)),
+                           0.0),
                 learn=learn,
             )
             ap_ctx = rwkv_step["apical_context_vec"]
             # Модулируем апикальный потенциал активных колонок макро-волной Bio-RWKV (не трогая базальный вход!)
-            ap_scalar = float(ap_ctx.mean().item()) * 8.0
+            ap_scalar = ap_ctx.detach().mean() * 8.0
+            apical_delta_norms = []
+            apical_clamp_fractions = []
             for cid in active_ids:
-                self.columns[cid].pyr.v_a = (self.columns[cid].pyr.v_a + ap_scalar).clamp(-85.0, -35.0)
+                v_a = self.columns[cid].pyr.v_a
+                shifted_v_a = (v_a + ap_scalar).clamp(-85.0, -35.0)
+                apical_delta_norms.append((shifted_v_a - v_a).detach().float().norm())
+                apical_clamp_fractions.append(
+                    ((v_a + ap_scalar < -85.0) | (v_a + ap_scalar > -35.0))
+                    .detach().float().mean())
+                self.columns[cid].pyr.v_a = shifted_v_a
+            bio_metric_tensors.extend((
+                rwkv_step["raw_rwkv_wave"].detach().float().norm(),
+                ap_ctx.detach().float().norm(),
+                ap_scalar.detach().reshape(()),
+                torch.stack(apical_delta_norms).mean(),
+                torch.stack(apical_clamp_fractions).mean(),
+            ))
+            bio_rwkv_telemetry.update({
+                "flush_mode": str(rwkv_step["flush_mode"]),
+                "arbitration_mode": str(rwkv_step["arbitration_mode"]),
+                "arbitration_effective_source": str(
+                    rwkv_step["arbitration_effective_source"]),
+                "dht_exact_vector_present": bool(
+                    rwkv_step["dht_exact_vector_present"]),
+            })
+
+        chemical_snapshot = None
+        if external:
+            zone_atp = organism_context["zone_atp"].to(device=x_in.device, dtype=torch.float32)
+            zone_ado = organism_context["zone_ado"].to(device=x_in.device, dtype=torch.float32)
+            raw_zone_load = organism_context.get("zone_load")
+            if raw_zone_load is None:
+                zone_load = torch.zeros_like(zone_atp)
+            else:
+                if not isinstance(raw_zone_load, torch.Tensor) or raw_zone_load.shape != (self.n_columns,):
+                    raise ValueError(f"zone_load must have shape ({self.n_columns},)")
+                zone_load = raw_zone_load.to(device=x_in.device, dtype=torch.float32)
+            zone_state = torch.stack((zone_atp, zone_ado, zone_load), dim=1).detach().clone()
+            global_state = {
+                key: float(value)
+                for key, value in organism_context.items()
+                if key not in ("tick", "time_ms", "zone_atp", "zone_ado", "zone_load",
+                               "ne_baseline", "alpha2a_reference_tonus")
+                and isinstance(value, (int, float)) and not isinstance(value, bool)
+            }
+            chemical_snapshot = MeshChemicalSnapshot(
+                tick_id=self.global_clock_tick,
+                phase=str(organism_context.get("phase", "unknown")),
+                global_state=global_state,
+                zone_state=zone_state,
+                reference_state={
+                    "ne": float(organism_context.get("ne_baseline", 0.3)),
+                    "alpha2a_tonus": float(
+                        organism_context.get("alpha2a_reference_tonus", 0.0)),
+                },
+                mesh_phasic_da_enabled=bool(organism_context.get("mesh_phasic_da_enabled", True)),
+            )
+        mesh_pattern = self.synaptic_mesh.integrate(
+            spikes_by_zone=zone_spikes,
+            zone_weights=gate_weights,
+            chemistry=chemical_snapshot,
+            tick_id=self.global_clock_tick,
+            capture_eligibility=bool(capture_mesh_eligibility),
+            prediction_error_by_zone=zone_prediction_error,
+            enable_ne_surprise_gain=(
+                bool(organism_context.get("mesh_ne_surprise_gain_enabled", True))
+                if external else True
+            ),
+        )
+        # `combined_spikes` now means the mesh's recurrent population pattern,
+        # not a sum of independent cortical-zone outputs.
+        combined_s = mesh_pattern.activity
+        cell_mass = None
+        if cell_contacts is not None or voltage_rows is not None:
+            from ..cognition.language.cell_binding import source_mass
+            cell_mass = source_mass(
+                zone_spikes[:, 0], self.synaptic_mesh.zone_targets,
+                self.synaptic_mesh.zone_connection_weights, combined_s[0],
+                mesh_pattern.final_source[0])
+        # Collect small scalar diagnostics in one device-to-host transfer per
+        # organism tick, avoiding per-zone CUDA synchronization in generation.
+        recurrent_metric_tensors = [
+            (torch.stack(recurrent_drive_norms).mean() if recurrent_drive_norms
+             else x_in.new_zeros(())),
+            (torch.stack(workspace_broadcast_norms).mean() if workspace_broadcast_norms
+             else x_in.new_zeros(())),
+            *bio_metric_tensors,
+        ]
+        recurrent_metric_tensor = torch.stack([
+            value.reshape(()) for value in recurrent_metric_tensors
+        ]).detach()
+        if chemical_snapshot is None:
+            zone_chemistry_for_trace = torch.zeros(
+                self.n_columns, 3, dtype=torch.float32, device=x_in.device)
+        else:
+            zone_chemistry_for_trace = chemical_snapshot.zone_state.to(
+                device=x_in.device, dtype=torch.float32)
+        winner_ids = mesh_pattern.winner_zone.to(device=x_in.device, dtype=torch.long)
+        winner_valid = winner_ids >= 0
+        winner_one_hot = torch.nn.functional.one_hot(
+            winner_ids.clamp_min(0), num_classes=self.n_columns).to(torch.float32)
+        winner_fraction = (winner_one_hot * winner_valid.unsqueeze(-1)).mean(dim=(0, 1))
+        zone_spike_values = zone_spikes.detach().float()
+        zone_metric_tensor = torch.stack((
+            gate_weights.to(device=x_in.device, dtype=torch.float32),
+            zone_spike_values.reshape(self.n_columns, -1).norm(dim=1),
+            (zone_spike_values != 0.0).float().mean(dim=(1, 2)),
+            zone_chemistry_for_trace[:, 0],
+            zone_chemistry_for_trace[:, 1],
+            zone_chemistry_for_trace[:, 2],
+            mesh_pattern.local_chemical_gain.to(device=x_in.device, dtype=torch.float32),
+            winner_fraction,
+            zone_prediction_error,
+            mesh_pattern.ne_surprise_gain_by_zone.to(
+                device=x_in.device, dtype=torch.float32),
+        ), dim=1).detach()
+        # Keep zonal diagnostics in the same device-to-host transfer as global
+        # tick diagnostics; per-zone attribution must not add CUDA sync points.
+        packed_metrics = torch.cat((
+            recurrent_metric_tensor,
+            zone_metric_tensor.reshape(-1),
+        )).cpu().tolist()
+        recurrent_count = int(recurrent_metric_tensor.numel())
+        recurrent_metrics = packed_metrics[:recurrent_count]
+        zone_metric_values = packed_metrics[recurrent_count:]
+        zone_metric_rows = [zone_metric_values[offset:offset + 10]
+                            for offset in range(0, len(zone_metric_values), 10)]
+        bio_metrics = recurrent_metrics[2:]
+        bio_rwkv_telemetry["input_norm"] = float(bio_metrics[0])
+        if self.enable_bio_rwkv:
+            (bio_rwkv_telemetry["raw_output_norm"],
+             bio_rwkv_telemetry["apical_context_norm"],
+             bio_rwkv_telemetry["apical_scalar_offset"],
+             bio_rwkv_telemetry["apical_delta_norm_mean"],
+             bio_rwkv_telemetry["apical_clamped_fraction_mean"]) = map(float, bio_metrics[1:])
+        active_zone_set = set(int(zone_id) for zone_id in active_ids)
+        zone_channels = [{
+            "zone_id": int(zone_id),
+            "zone_name": str(self.columns[zone_id].name),
+            "active": zone_id in active_zone_set,
+            "router_weight": float(row[0]),
+            "spike_norm": float(row[1]),
+            "spike_fraction": float(row[2]),
+            "atp": float(row[3]),
+            "ado": float(row[4]),
+            "load": float(row[5]),
+            "mesh_chemical_gain": float(row[6]),
+            "mesh_winner_fraction": float(row[7]),
+            "prediction_error": float(row[8]),
+            "mesh_ne_surprise_gain": float(row[9]),
+        } for zone_id, row in enumerate(zone_metric_rows)]
+        global_chemistry_trace = {}
+        if chemical_snapshot is not None:
+            global_chemistry_trace = {
+                key: value for key, value in chemical_snapshot.global_state.items()
+                if key in ("da", "da_phasic", "ne", "ach", "ht", "p_release", "f_mod",
+                           "nmda_gain", "d1_nmda_boost", "d2_flexibility",
+                           "network_reset", "snr_boost", "gaba_tonic")
+            }
+        zone_event_frame = ZoneEventFrame(
+            tick_id=self.global_clock_tick,
+            active_zone_ids=tuple(active_ids),
+            zone_weights=gate_weights.detach().clone(),
+            spikes_by_zone=zone_spikes.detach(),
+            zone_afferents=zone_afferents,
+            cell_contacts=cell_contacts,
+            cell_source_mass=cell_mass,
+            voltage_rows=voltage_rows,
+            chemistry=chemical_snapshot,
+            prediction_error_by_zone=zone_prediction_error.detach().clone(),
+            mesh_ne_surprise_gain=mesh_pattern.ne_surprise_gain_by_zone.detach().clone(),
+            mesh_activity=mesh_pattern.activity.detach(),
+            mesh_winner_zones=mesh_pattern.winner_zone.detach(),
+            mesh_final_source=mesh_pattern.final_source.detach(),
+            mesh_zonal_eligibility=mesh_pattern.zonal_eligibility,
+            mesh_recurrent_eligibility=mesh_pattern.recurrent_eligibility,
+            refractory_dwell_by_zone=(
+                refractory_dwell_by_zone if capture_refractory_dwell else None),
+            recurrent_telemetry={
+                "connector_edges_available": int(len(self.inter_column_32x32)),
+                "connector_edges_read": int(len(recurrent_edge_keys)),
+                "connector_edges_used": [list(edge) for edge in recurrent_edge_keys],
+                "connector_drive_norm_mean": float(recurrent_metrics[0]),
+                "workspace_broadcast_norm_mean": float(recurrent_metrics[1]),
+                "global_chemistry": global_chemistry_trace,
+                "mesh_phasic_da_enabled": (
+                    chemical_snapshot.mesh_phasic_da_enabled if chemical_snapshot is not None else None),
+                "zone_channels": zone_channels,
+                "bio_rwkv": bio_rwkv_telemetry,
+                "synaptic_mesh": dict(mesh_pattern.telemetry),
+            },
+        )
 
         return MoECortexOut(
             active_expert_ids=active_ids,
@@ -1403,14 +3032,59 @@ class SparselyGatedCorticalMoE:
             block_sparse_32x32_flop_efficiency=round(mean_flop_eff, 4),
             total_neurons=self.total_neurons,
             active_neurons_this_tick=len(active_ids) * self.neurons_per_column,
+            zone_event_frames=(zone_event_frame,),
+            mesh_activity=mesh_pattern.activity,
+            zone_spikes=zone_spikes.detach(),
+            zone_prediction_error=zone_prediction_error.detach().clone(),
+            combined_formal_l5_drive=combined_formal_l5,
+            stranger_check_available=bool(disc_check["stranger_check_available"]),
+            stranger_check_triggered=bool(disc_check["stranger_check_triggered"]),
         )
 
-    def export_dynamic_state_dict(self) -> Dict[str, object]:
+    def export_dynamic_state_dict(self, include_synapse_matrices: bool = True) -> Dict[str, object]:
+        """Снимок ДИНАМИЧЕСКОГО состояния коры (для ветвления луча).
+
+        `include_synapse_matrices=False` пропускает крупные медленные traces
+        (`tag`, `spine_age`, `spine_health`, `het_trace`), но сохраняет `u_syn`
+        (влияет на effective weight) и `eligibility` (состояние обучения).
+        Луч-поиск экспортирует состояние для каждого луча на каждом токене
+        (до ~768 экспортов за генерацию) — это и был источник «генерация жрёт
+        21 ГБ RAM»: приватная память процесса раздувалась аллокационным
+        шумом, хотя живых тензоров почти не появлялось (замер 16.11: +4.6 ГБ
+        при 3 новых тензорах на 0.11 МБ).
+
+        Пропущенные traces не влияют на прямой проход, а в обычной генерации
+        обучение выключено. `u_syn`, chemistry, eligibility и RNG остаются
+        ветвевыми, поскольку относятся к причинному состоянию траектории.
+        """
+        paths = self._dynamic_state_paths(include_synapse_matrices)
+        return export_runtime_paths(self, paths, pack_synapses=(
+            not include_synapse_matrices and _PACK_GENERATION.get()))
+
+    def _dynamic_state_paths(self, include_synapse_matrices: bool = True) -> List[Tuple]:
+        paths: List[Tuple] = []
+        synapse_fields = (
+            "stp_gain", "u_syn", "eligibility",
+            "last_block_emptiness_ratio", "crossover_density", "last_sparseprop_complexity_ops",
+            "last_dense_complexity_ops", "cum_useful_macs", "cum_issued_macs",
+            "last_flop_efficiency", "sparseprop_heap", "last_pdsr_open_rows",
+            "last_pdsr_all_closed_samples",
+        )
+        if not include_synapse_matrices:
+            synapse_fields = tuple(
+                name for name in synapse_fields
+                if name not in _SYNAPSE_MATRIX_DYNAMIC_FIELDS)
         paths = [(name,) for name in (
             "global_clock_tick", "column_last_active_tick", "total_analytic_rehydrations",
             "homeostatic_expert_theta", "expert_activation_counts", "total_routing_steps",
             "_last_col_spikes", "_last_active_ids",
         )]
+        if hasattr(self, "_query_integration"):
+            paths.append(("_query_integration",))
+        paths.extend(("synaptic_mesh", name) for name in (
+            "eligibility", "recurrent_eligibility", "population_state", "last_tick_id",
+            "total_steps", "total_updates", "last_update_norm", "last_telemetry",
+        ))
         paths.extend(("discrete_pc_barrier", name) for name in (
             "total_checks", "binary_wall_hits", "stranger_check_interventions", "last_action_mode",
         ))
@@ -1434,29 +3108,33 @@ class SparselyGatedCorticalMoE:
         neuron_fields = (
             "v_s", "v_d", "v_a", "theta", "refr", "ca", "energy", "ado_i", "allo", "noise",
             "m_gate", "m_baseline", "r_ip", "ip_gain", "theta_base", "met_gain", "last_i_ff",
-            "last_i_fb", "last_i_inh", "_spikes_hist", "down_phase_mask",
+            "last_i_fb", "last_i_inh", "last_i_inh_soma", "last_i_inh_apical",
+            "_spikes_hist", "down_phase_mask",
             "last_down_phase_fraction", "cum_gated_energy_saved", "cum_total_ticks", "apical_error",
         )
         dendrite_fields = (
             "branch_v", "plateau", "bap_time", "bursts", "_last_branch_act", "_last_on",
             "_last_somatic_pred", "_last_somatic_target", "theta_ca", "theta_ca_base",
-            "last_ca_spike_fraction", "last_somatic_fep_error", "last_apical_fep_error",
-        )
-        synapse_fields = (
-            "stp_gain", "u_syn",
-            "last_block_emptiness_ratio", "crossover_density", "last_sparseprop_complexity_ops",
-            "last_dense_complexity_ops", "cum_useful_macs", "cum_issued_macs",
-            "last_flop_efficiency", "sparseprop_heap",
+            "last_ca_spike_fraction", "last_somatic_fep_error",
+            "last_somatic_fep_error_available", "last_apical_fep_error",
+            "last_apical_fep_error_available",
         )
         for cid, col in enumerate(self.columns):
+            paths.extend(("columns", cid, name) for name in ("w_pv_in", "w_sst_in"))
             paths.extend(("columns", cid, name) for name in (
                 "pv", "sst", "vip", "v_pv", "v_sst", "v_vip", "vip_drive", "_last_s",
-                "_last_x_ff", "_last_x_fb", "_last_sst_gate", "_loc_act_mean", "_loc_act_prev1",
+                "_last_x_ff", "_last_x_fb", "_last_x_rec", "_last_transition_available",
+                "_last_ff_transmission_gate", "_last_fb_transmission_gate",
+                "_last_rec_transmission_gate",
+                "_last_sst_gate", "_loc_act_mean", "_loc_act_prev1",
                 "_loc_act_prev2", "_loc_c0", "_loc_c1", "_loc_c2", "local_sigma", "last_phase1_stats",
                 "last_local_plasticity_gain", "_hipp_in", "_last_resid", "_vol_eject",
-                "_no_ltp_field",
+                "_no_ltp_field", "pathology_state", "pathology_state_restore_status",
+                "last_pathology_report",
+                "last_background_stats",
             ))
             paths.extend(("columns", cid, "pyr", name) for name in neuron_fields)
+            paths.append(("columns", cid, "pyr", "last_scco_ca_removed"))
             paths.extend(("columns", cid, "dendrite", name) for name in dendrite_fields)
             paths.append(("columns", cid, "astrocyte", "ca"))
             paths.extend(("columns", cid, "lfp", name) for name in (
@@ -1468,7 +3146,12 @@ class SparselyGatedCorticalMoE:
             paths.extend(("columns", cid, "minicolumn_hierarchy", name) for name in (
                 "tile_tier", "tile_silence", "tile_t_sleep", "v_sleep", "g_ampa_sleep",
                 "g_nmda_sleep", "g_gaba_sleep", "adapt_sleep", "cum_dense_var_ops",
-                "cum_actual_var_ops", "total_exact_wakeups",
+                "tile_sleep_conductances_known", "pending_wakeup_v", "pending_wakeup_adapt",
+                "pending_wakeup_valid", "last_wakeup", "cum_actual_var_ops",
+                "total_exact_wakeups", "measured_exact_wakeup_neurons",
+                "measured_state_vars_touched", "measured_synaptic_rows_updated",
+                "measured_synaptic_weight_updates", "measured_neuron_updates",
+                "last_causal_cone_check", "_causal_ticks_since_check",
             ))
             for synapse_name in ("w_ff", "w_fb", "w_rec"):
                 paths.extend(("columns", cid, synapse_name, name) for name in synapse_fields)
@@ -1479,31 +3162,59 @@ class SparselyGatedCorticalMoE:
                 for synapse_name in ("w_ff", "w_fb", "w_rec"):
                     syn = getattr(col, synapse_name)
                     fields = ["externally_clocked", "learning_enabled", "theta_m", "_tag_ref_ready",
-                              "tag", "eligibility", "z_pre", "z_post", "r_err", "r_pre",
+                              "tag", "z_pre", "z_post", "r_err", "r_pre",
                               "spine_age", "spine_health", "chabc_window_ticks"]
                     if getattr(syn, "enable_het_syn", False):
                         fields += ["het_trace", "tau_syn_het", "pre_isi_ema", "pre_silence_ticks"]
+                    if not include_synapse_matrices:
+                        fields = [name for name in fields
+                                  if name not in _SYNAPSE_MATRIX_DYNAMIC_FIELDS]
                     paths.extend(("columns", cid, synapse_name, name) for name in fields)
-        return export_runtime_paths(self, paths)
+        return paths
 
     def load_dynamic_state_dict(self, state: Dict[str, object]) -> None:
-        load_runtime_paths(self, state)
+        load_runtime_paths(self, state, reuse_current_tensors=True)
 
-    def export_state_dict(self) -> Dict[str, object]:
-        """All weights, neuron compartments, synapses, clocks and routing state."""
-        return {"runtime_version": 1, "state": export_runtime_tree(self)}
+    def export_state_dict(self, reuse_tensors: bool = False,
+                         versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None
+                         ) -> Dict[str, object]:
+        """All weights, neuron compartments, synapses, clocks and routing state.
+
+        `reuse_tensors=True` — ЛЁГКИЙ режим: крупные тензоры не клонируются
+        (в read-only оценке они не меняются). Именно здесь живут буферы
+        обучения синапсов — 1.57 ГБ на модель.
+        """
+        return {"runtime_version": 2,
+                "state": export_runtime_tree(self, reuse_tensors=reuse_tensors,
+                                             _versions=versions)}
 
     def load_state_dict(self, state: Dict[str, object],
-                        remove_missing_attributes: bool = False) -> None:
+                        remove_missing_attributes: bool = False,
+                        versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None) -> None:
         if "state" not in state:
             raise ValueError("MoE snapshot is missing its complete runtime tree")
+        # `_reuse_current_tensors=True` — восстановление идёт В ЖИВЫЕ тензоры
+        # (копирование внутрь), а не подменой их клонами. Без этого флага
+        # лёгкий снимок (крупные тензоры без клона) при откате всё равно
+        # клонировался бы целиком — 1.76 ГБ вместо нуля.
+        runtime_version = int(state.get("runtime_version", 1))
         load_runtime_tree(self, state["state"],
+                          _reuse_current_tensors=True,
                           _remove_missing_attributes=remove_missing_attributes)
+        if runtime_version < 2:
+            self.migrate_metabolic_down_phase_config()
+        else:
+            for column in self.columns:
+                if not hasattr(column.pyr, "enable_elif_metabolic_gate"):
+                    column.pyr.enable_elif_metabolic_gate = True
+        if versions is not None:
+            verify_runtime_tensor_versions(versions)
 
     def routing_telemetry(self) -> Dict[str, object]:
         total_calls = max(1, int(self.expert_activation_counts.sum().item()))
+        zone_keys = stable_zone_state_keys(col.name for col in self.columns)
         dist = {
-            self.columns[i].name: round(float(self.expert_activation_counts[i].item()) / total_calls, 4)
+            zone_keys[i]: float(self.expert_activation_counts[i].item()) / total_calls
             for i in range(self.n_columns)
         }
         mean_flop = sum(c.last_flop_efficiency for c in self.inter_column_32x32.values()) / max(
@@ -1516,6 +3227,10 @@ class SparselyGatedCorticalMoE:
             "total_cortical_neurons": self.total_neurons,
             "total_dendritic_branches": self.total_neurons * self.n_branch_per_neuron,
             "top_k_active": self.top_k_active,
+            "zone_identity": [
+                {"zone_id": zone_keys[i], "semantic_name": str(self.columns[i].name)}
+                for i in range(self.n_columns)
+            ],
             "active_neurons_per_tick": self.top_k_active * self.neurons_per_column,
             "dormant_cold_state_saving_fraction": round(1.0 - (self.top_k_active / float(self.n_columns)), 4),
             "total_analytic_rehydrations": self.total_analytic_rehydrations,
@@ -1525,6 +3240,28 @@ class SparselyGatedCorticalMoE:
             "reference_sweep_invariance_check": ref_inv,
             "discrete_pc_wall_hits": self.discrete_pc_barrier.binary_wall_hits,
             "stranger_check_interventions": self.discrete_pc_barrier.stranger_check_interventions,
+            "synaptic_mesh": {
+                **dict(self.synaptic_mesh.last_telemetry),
+                "total_steps": int(self.synaptic_mesh.total_steps),
+                "total_updates": int(self.synaptic_mesh.total_updates),
+                "last_update_norm": float(self.synaptic_mesh.last_update_norm),
+            },
             "bio_rwkv_telemetry": self.bio_rwkv.telemetry(),
             "expert_utilization_distribution": dist,
         }
+
+    def migrate_metabolic_down_phase_config(self) -> List[int]:
+        """Enable the v20 cortical gate and return columns changed.
+
+        Older organism snapshots stored the `False` value produced by the
+        reset bug. This explicit configuration migration changes no weights.
+        """
+        changed = []
+        for column_index, column in enumerate(self.columns):
+            pyr = getattr(column, "pyr", None)
+            if pyr is None:
+                continue
+            if not bool(getattr(pyr, "enable_elif_metabolic_gate", False)):
+                changed.append(column_index)
+            pyr.enable_elif_metabolic_gate = True
+        return changed

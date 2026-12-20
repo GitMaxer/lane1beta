@@ -50,8 +50,8 @@ class DendriticPlateauMatrixReadout:
     # экспортировался, но не участвовал ни в прямом пути, ни в обучении, а `w_swr_dend_out`
     # (эпизодическая матрица реплея) оставалась пустой. Поэтому память о эпизоде
     # физически не могла влиять на выбор токена.
-    # Канал включается флагом `apical_feedback_enabled` у организма; по умолчанию выключен —
-    # поведение ранее обученных моделей не меняется.
+    # В v20 канал включён через `apical_feedback_enabled` у организма; слабое
+    # совпадение остаётся закрыто порогом `apical_min_resonance`.
     apical_min_resonance = 0.985   # порог совпадения запроса с полюсом аттрактора CA3
     apical_gate_gain = 1.0         # множитель апикального вклада в логиты
     # Рампа включения по неопределённости коры: ниже `low` гиппокамп молчит
@@ -102,7 +102,16 @@ class DendriticPlateauMatrixReadout:
         self.learning_enabled = True
         self._regulators = ReadoutRegulators(self.d_dend)
         self.shield = self._regulators.shield
-        self.bank_router = CorticalColumnarSubBankRouter(n_banks=min(16, self.d_vec), d_vec=self.d_vec, seed=seed + 19)
+        # Бюджет памяти банка должен вмещать ВЫУЧЕННЫЕ ВЕСА, а их размер
+        # растёт со словарём: ~192 байта на запись (вес) × 32 признака на
+        # токен × число активных токенов. Ставка 8 МБ вмещала словарь ~1.3 тыс.
+        # токенов; при 411 активных токенах веса съедали 4.6 МБ за 29 токенов
+        # (замер 16.11), бюджет исчерпывался через два вопроса, и ВСЕ
+        # обновления отклонялись: `bank_memory_budget_rejections: 1579` при
+        # `bank_token_updates: 0` — модель не записала ни одного ответа.
+        self.bank_router = CorticalColumnarSubBankRouter(
+            n_banks=min(16, self.d_vec), d_vec=self.d_vec, seed=seed + 19,
+            memory_budget_bytes=64 * 1024 * 1024)
         self.router_residual_bound = 0.25
         self.last_sparse_rows = torch.empty(0, dtype=torch.long)
         self.last_ca3_no_match: bool = False
@@ -112,7 +121,6 @@ class DendriticPlateauMatrixReadout:
         self.last_consolidated_boost_applied: bool = False
 
     _REGULATOR_ATTRIBUTES = {
-        "shield": "shield",
         "fisher_anchor_enabled": "fisher_anchor_enabled",
         "fisher_lambda": "fisher_lambda",
         "fisher_eta": "fisher_eta",
@@ -145,6 +153,24 @@ class DendriticPlateauMatrixReadout:
         "_dcc": "dcc",
         "_readout_module_telemetry": "telemetry",
     }
+
+    @property
+    def shield(self):
+        """Live shield owned by the regulator bundle (never a cached mirror)."""
+        regulators = self.__dict__.get("_regulators")
+        if regulators is not None:
+            return regulators.shield
+        if "_shield" in self.__dict__:
+            return self.__dict__["_shield"]
+        raise AttributeError(f"{type(self).__name__!s} has no attribute 'shield'")
+
+    @shield.setter
+    def shield(self, value):
+        regulators = self.__dict__.get("_regulators")
+        if regulators is not None:
+            regulators.shield = value
+        else:
+            self.__dict__["_shield"] = value
 
     def __getattr__(self, name):
         target = type(self)._REGULATOR_ATTRIBUTES.get(name)
@@ -202,6 +228,10 @@ class DendriticPlateauMatrixReadout:
     def _compute_cortical_sdr2048(self, token_ids: List[int], normalize: bool = True) -> torch.Tensor:
         return ReadoutMath.compute_cortical_sdr2048(token_ids, normalize)
 
+    def basal_prefix_state(self, q_vec: torch.Tensor,
+                           prefix_vecs: Sequence[torch.Tensor]):
+        return ReadoutMath.basal_prefix_state(self, q_vec, prefix_vecs)
+
     # ── Апикальная гиппокампальная обратная связь: CA3 → кора ──────────────────
     # Механизм: гиппокамп хранит ПОСЛЕДОВАТЕЛЬНОСТЬ эпизода (временная траектория,
     # Buzsáki time cells), кора — переходы между элементами последовательности.
@@ -228,7 +258,9 @@ class DendriticPlateauMatrixReadout:
 
         Траектория — это гиппокампальная последовательность (theta sequence): список
         элементов ответа по позициям. Хранится по одному индексу на полюс CA3, то
-        есть в жёсткой привязке к эпизоду.
+        есть в жёсткой привязке к эпизоду. Это низкоуровневый безусловный upsert:
+        существующая или ambiguous-запись может быть перезаписана. Для регистрации
+        без потери конфликтного статуса используйте `register_episode_trace`.
         """
         if pole_idx < 0:
             return
@@ -248,7 +280,10 @@ class DendriticPlateauMatrixReadout:
             self.w_episode_trace_len[int(pole_idx)] = len(ids)
 
     def episode_trace(self, pole_idx: int) -> List[int]:
-        """Последовательность эпизода (список id токенов ответа)."""
+        """Вернуть последовательность или [] при отсутствии/ambiguous-трассе.
+
+        Чтобы различить эти случаи, сначала запросите `episode_trace_status`.
+        """
         if pole_idx < 0 or pole_idx >= int(self.w_episode_trace.shape[0]):
             return []
         length = int(self.w_episode_trace_len[int(pole_idx)])
@@ -256,6 +291,84 @@ class DendriticPlateauMatrixReadout:
             return []
         row = self.w_episode_trace[int(pole_idx), :length]
         return [int(t) for t in row.tolist() if int(t) >= 0]
+
+    def episode_trace_status(self, pole_idx: int) -> str:
+        """Expose whether a CA3 pole has one target trace, none, or a collision."""
+        if pole_idx < 0 or pole_idx >= int(self.w_episode_trace_len.shape[0]):
+            return "missing"
+        length = int(self.w_episode_trace_len[int(pole_idx)])
+        if length < 0:
+            return "ambiguous"
+        return "unique" if length > 0 else "missing"
+
+    def retain_ca3_poles(self, keep_indices: Sequence[int]) -> Dict[int, int]:
+        """Compact every pole-addressed tensor and link with one shared index map.
+
+        Episode traces and their status live at the same CA3 row as the pole.
+        Keeping only the attractor tensors aligned would silently make a surviving
+        pole read another episode's answer after pruning. Short legacy trace arrays
+        are padded with an explicit missing state; excess rows are discarded.
+        """
+        old_count = int(self.w_ca3_attractors.shape[0])
+        kept = [int(index) for index in keep_indices]
+        if len(set(kept)) != len(kept) or any(index < 0 or index >= old_count for index in kept):
+            raise ValueError("keep_indices must be unique valid CA3 pole indices")
+        remap = {old: new for new, old in enumerate(kept)}
+
+        def compact_rows(value: torch.Tensor, *, fill: float | int) -> torch.Tensor:
+            if not isinstance(value, torch.Tensor) or value.ndim < 1:
+                raise ValueError("pole-addressed state must be a tensor with a row dimension")
+            value = value[:old_count]
+            missing = old_count - int(value.shape[0])
+            if missing > 0:
+                pad = torch.full(
+                    (missing, *value.shape[1:]), fill, dtype=value.dtype, device=value.device)
+                value = torch.cat((value, pad), dim=0)
+            indices = torch.tensor(kept, dtype=torch.long, device=value.device)
+            return value.index_select(0, indices).contiguous()
+
+        # Prepare all replacements before mutating the readout, so malformed state
+        # cannot leave only part of the pole-indexed representation compacted.
+        compacted = {
+            "w_ca3_attractors": compact_rows(self.w_ca3_attractors, fill=0),
+            "w_ca3_sdr": compact_rows(self.w_ca3_sdr, fill=0),
+            "w_ca3_salience": compact_rows(self.w_ca3_salience, fill=0),
+            "w_episode_trace": compact_rows(self.w_episode_trace, fill=-1),
+            "w_episode_trace_len": compact_rows(self.w_episode_trace_len, fill=0),
+        }
+        links = {}
+        for raw_source, raw_target in getattr(self, "w_ca3_episode_links", {}).items():
+            source, target = int(raw_source), int(raw_target)
+            if source in remap and target in remap:
+                links[remap[source]] = remap[target]
+
+        for name, value in compacted.items():
+            setattr(self, name, value)
+        self.w_ca3_episode_links = links
+        return remap
+
+    def register_episode_trace(self, pole_idx: int, token_ids: List[int]) -> str:
+        """Register an observed trace without silently replacing a conflicting one.
+
+        Several responses can share the same prompt pole. The current apical
+        reader addresses one sequence per pole, so a conflict is marked in the
+        existing length tensor and the reader abstains for that pole.
+        """
+        pole_idx = int(pole_idx)
+        if pole_idx < 0:
+            raise ValueError("pole_idx must be non-negative")
+        incoming = [int(t) for t in token_ids[: self.max_pos]]
+        status = self.episode_trace_status(pole_idx)
+        if status == "ambiguous":
+            return status
+        if status == "unique":
+            if self.episode_trace(pole_idx) == incoming:
+                return "unique"
+            self.w_episode_trace[int(pole_idx)].fill_(-1)
+            self.w_episode_trace_len[int(pole_idx)] = -1
+            return "ambiguous"
+        self.upsert_episode_trace(pole_idx, incoming)
+        return "unique" if incoming else "missing"
 
     def apical_episode_code(self, cue64: torch.Tensor) -> torch.Tensor:
         """Апикальный дендритный код по КУДА-двигаться (элемент траектории).
@@ -334,6 +447,17 @@ class DendriticPlateauMatrixReadout:
         return stats
 
     def resize_output_capacity(self, required_columns: int) -> None:
+        """Расширить выходные матрицы под новый активный словарь.
+
+        Ёмкость растёт блоками по 256 — это КОНТРАКТ модуля: все три матрицы
+        (базовая, защищённое ядро, эпизодическая SWR) обязаны иметь одинаковую
+        ширину, потому что прямой проход склеивает их по dim=1, и проверка
+        ёмкости в тестах требует ровно ceil(tokens/256)·256.
+
+        Попытка сделать рост геометрическим и лениво не растить SWR-матрицу
+        была откачена 16.11: склейка ломалась (ширины 0 против 256), а
+        контракт ёмкости — это то, что защищает прямой проход.
+        """
         if required_columns < len(self.col_to_tok):
             raise ValueError("Output capacity must cover the active vocabulary.")
         block = self.output_capacity_block
@@ -417,10 +541,17 @@ class DendriticPlateauMatrixReadout:
         v_cur: torch.Tensor,    # [64]
         pos_idx: int,
         q_vec: torch.Tensor,    # [64]
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         r"""Вычисляет 8,192-мерный вектор дендритного плато `d_NMDA(t)` через **Голографическое Фазовое Связывание (Circular VSA Binding)**:
           $$\vec{b}_{\text{holo}} = \text{Roll}(\vec{v}_{\text{prev2}}, 3) \odot \text{Roll}(\vec{v}_{\text{prev1}}, 2) \odot \text{Roll}(\vec{v}_{\text{cur}}, 1) \odot \vec{\phi}_{\text{pos}}(t) \odot \vec{Q}_{\text{CA3}}(A)$$"""
-        return ReadoutMath.compute_dendritic_plateau_state(self, v_prev2, v_prev1, v_cur, pos_idx, q_vec)
+        return ReadoutMath.compute_dendritic_plateau_state(self, v_prev2, v_prev1, v_cur, pos_idx, q_vec,
+                                                           h_prev=h_prev, s_emitted=s_emitted)
+
+    def wave_state(self, q_vec: torch.Tensor, traj):
+        return ReadoutMath._wave_state(q_vec, traj)
 
     def imprint_response_sequence(
         self,
@@ -439,8 +570,10 @@ class DendriticPlateauMatrixReadout:
     def _readout_components(
         self, d_nmda: torch.Tensor, q_norm: torch.Tensor, n_active: int,
         candidate_cols: Optional[Sequence[int]] = None,
+        channel_mask: Optional[Dict[str, bool]] = None,
     ) -> Dict[str, torch.Tensor]:
-        return ReadoutMath.readout_components(self, d_nmda, q_norm, n_active, candidate_cols)
+        return ReadoutMath.readout_components(self, d_nmda, q_norm, n_active, candidate_cols,
+                                              channel_mask=channel_mask)
 
     def predict_next_token_logits(
         self,
@@ -450,9 +583,14 @@ class DendriticPlateauMatrixReadout:
         pos_idx: int,
         q_vec: torch.Tensor,
         candidate_cols: Optional[Sequence[int]] = None,
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
+        channel_mask: Optional[Dict[str, bool]] = None,
     ) -> torch.Tensor:
         return ReadoutMath.predict_next_token_logits(
-            self, v_prev2, v_prev1, v_cur, pos_idx, q_vec, candidate_cols)
+            self, v_prev2, v_prev1, v_cur, pos_idx, q_vec, candidate_cols,
+            h_prev=h_prev, s_emitted=s_emitted, channel_mask=channel_mask)
 
     def counterfactual_credit_report(
         self,
@@ -463,9 +601,13 @@ class DendriticPlateauMatrixReadout:
         q_vec: torch.Tensor,
         target_token: int,
         auxiliary_components: Optional[Dict[str, torch.Tensor]] = None,
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> Dict[str, object]:
         return ReadoutMath.counterfactual_credit_report(
-            self, v_prev2, v_prev1, v_cur, pos_idx, q_vec, target_token, auxiliary_components)
+            self, v_prev2, v_prev1, v_cur, pos_idx, q_vec, target_token, auxiliary_components,
+            h_prev=h_prev, s_emitted=s_emitted)
 
     def predict_next_token_scores(
         self,
@@ -474,8 +616,14 @@ class DendriticPlateauMatrixReadout:
         v_cur: torch.Tensor,
         pos_idx: int,
         q_vec: torch.Tensor,
+        *,
+        top_k: int = 48,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> Dict[int, float]:
-        return ReadoutMath.predict_next_token_scores(self, v_prev2, v_prev1, v_cur, pos_idx, q_vec)
+        return ReadoutMath.predict_next_token_scores(self, v_prev2, v_prev1, v_cur, pos_idx, q_vec,
+                                                     top_k=top_k, h_prev=h_prev,
+                                                     s_emitted=s_emitted)
 
     def export_state_dict(self, use_fp16: bool = False) -> Dict[str, object]:
         """Экспортирует самодостаточное состояние дендритной матрицы, защищённого ядра `w_core_dend_out`,
@@ -520,7 +668,9 @@ class DendriticPlateauMatrixReadout:
         появившиеся позже снимка — гиппокампальная траектория эпизода и
         расширенное окно позиций — восстанавливаются отдельно, из
         верхнеуровневых ключей payload. Для старых чекпоинтов их нет, и канал
-        апикальной обратной связи просто молчит.
+        апикальной обратной связи просто молчит. `max_pos` монотонен при overlay;
+        число физических строк `pos_phase_vecs` может быть больше логического окна,
+        но после overlay не должно быть меньше `max_pos`.
         """
         config = payload.get("readout_config", {}) or {}
         if "max_pos" in config:
@@ -594,14 +744,13 @@ class DendriticPlateauMatrixReadout:
         if isinstance(w_core, torch.Tensor) and int(w_core.shape[1]) == n_active:
             self.w_core_dend_out[:, :n_active] = w_core.float()
 
+        swr_poles = state.get("w_swr_poles")
+        if isinstance(swr_poles, torch.Tensor):
+            self.w_swr_poles = swr_poles.float().clone()
         w_swr = state.get("w_swr_dend_out")
         self.w_swr_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
         if isinstance(w_swr, torch.Tensor) and int(w_swr.shape[1]) == n_active:
             self.w_swr_dend_out[:, :n_active] = w_swr.float()
-
-        swr_poles = state.get("w_swr_poles")
-        if isinstance(swr_poles, torch.Tensor):
-            self.w_swr_poles = swr_poles.float().clone()
         ca3_attr = state.get("w_ca3_attractors")
         if isinstance(ca3_attr, torch.Tensor):
             self.w_ca3_attractors = ca3_attr.float().clone()
@@ -675,12 +824,19 @@ class DendriticPlateauMatrixReadout:
 
             d_list: List[torch.Tensor] = []
             col_targets: List[int] = []
+            h_state = q_norm
+            s_sum = torch.zeros_like(q_norm)
             for pos in range(len(seq_ids)):
                 col_targets.append(self.tok_to_col[int(seq_ids[pos])])
                 vp2 = v_zero if pos < 3 else response_vecs[pos - 3]
                 vp1 = v_zero if pos < 2 else response_vecs[pos - 2]
                 vc = v_zero if pos < 1 else response_vecs[pos - 1]
-                d_list.append(self.compute_dendritic_plateau_state(vp2, vp1, vc, pos, q_norm))
+                vc_n = F.normalize(vc, p=2, dim=0)
+                s_sum = s_sum + vc_n
+                s_em = F.normalize(s_sum, p=2, dim=0)
+                d_list.append(self.compute_dendritic_plateau_state(vp2, vp1, vc, pos, q_norm,
+                                                                   h_prev=h_state, s_emitted=s_em))
+                h_state = F.normalize(0.80 * torch.roll(h_state, 1, dims=0) + 0.20 * vc_n, p=2, dim=0)
 
             for d_nmda, target_col in zip(d_list, col_targets):
                 logits = self._sparse_logits(d_nmda, self.w_swr_dend_out, n_active) * 12.0

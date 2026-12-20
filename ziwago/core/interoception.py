@@ -54,6 +54,8 @@ class InteroceptiveField:
         self.energy_trend: float = 1.0
         self.intero_error: float = 0.0
         self.allostatic_drive: float = 0.0
+        # Internal state stays zone-major [Z, N_int]; InteroOut exposes its
+        # flattened [Z*N_int] view to consumers.
         self.state_vec = torch.zeros(len(zone_names), n_int)
 
     def read(self, zone_states: Dict[str, torch.Tensor],

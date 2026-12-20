@@ -162,6 +162,32 @@ def test_dg_usage_counts_real_activation():
     assert int((h.dg_usage > 0).sum()) == int((dg.sum(0) > 0).sum())
 
 
+def test_read_only_modality_codes_do_not_increment_dg_usage():
+    h = Hippocampus(tiny_cfg(), seed=71)
+    ec = torch.randn(2, h.cfg.n_ec)
+    before = h.dg_usage.clone()
+
+    codes = h.modality_codes(ec)
+
+    assert len(codes) == 4
+    torch.testing.assert_close(h.dg_usage, before)
+
+
+def test_read_only_hippocampal_step_does_not_run_neurogenesis_or_usage_write():
+    cfg = tiny_cfg()
+    cfg.neurogenesis_period = 1
+    h = Hippocampus(cfg, seed=13)
+    before_weights = h.w_ec_dg.clone()
+    before_usage = h.dg_usage.clone()
+    before_age = h.dg_age.clone()
+
+    h.step(torch.ones(1, cfg.n_ec), ach=0.5, adenosine=0.0, learn=False)
+
+    torch.testing.assert_close(h.w_ec_dg, before_weights)
+    torch.testing.assert_close(h.dg_usage, before_usage)
+    torch.testing.assert_close(h.dg_age, before_age)
+
+
 # ===========================================================================
 # 3. Метрики: измерение вместо константы
 # ===========================================================================
@@ -206,6 +232,13 @@ def test_sbc_vsa_storage_evicts_oldest_episode_at_shard_capacity():
     assert all(2 not in links for links in dht.ppr_adj.values())
     assert 2 not in dht.ppr_adj
     assert dht.concept_to_episodes["shared"] == [3, 4, 5]
+
+
+def test_sbc_vsa_total_capacity_counts_unique_episodes_once():
+    dht = SBCVSAShardedHippocampus(n_shards=4, n_blocks=16, block_len=64,
+                                   shard_capacity=64, seed=7)
+    assert dht.total_capacity() == 64
+    assert dht.capacity_expansion_factor(flat_baseline=256) == pytest.approx(0.25)
 
 
 def test_sequence_retrieval_accuracy_is_not_invented():
@@ -311,6 +344,54 @@ def test_sleep_cycle_rem_runs_only_with_enough_episodes():
     assert out["sleep_cycle"] == 1
 
 
+def test_rem_interleaving_starts_after_first_consolidation_cycle():
+    cfg = tiny_cfg()
+    h = Hippocampus(cfg, seed=14)
+
+    def store(seed: int) -> None:
+        ec = torch.randn(1, cfg.n_ec, generator=torch.Generator().manual_seed(seed))
+        h.store_episode(ec, h.dg_code(ec), ca3_of(h, ec), error=0.6,
+                        uncertainty=0.3)
+
+    for seed in (61, 62, 63):
+        store(seed)
+    first_rem = h.rem_recombine()
+    assert first_rem["fresh_episodes"] == 3
+    assert first_rem["old_episodes"] == 0
+    assert first_rem["interleaved_pairs"] == 0
+
+    for seed in (64, 65):
+        store(seed)
+    second_rem = h.rem_recombine()
+    assert second_rem["fresh_episodes"] == 2
+    assert second_rem["old_episodes"] == 3
+    assert second_rem["interleaved_pairs"] > 0
+
+
+def test_single_episode_ages_before_a_later_fresh_episode_is_recorded():
+    cfg = tiny_cfg()
+    h = Hippocampus(cfg, seed=15)
+
+    def store(seed: int) -> None:
+        ec = torch.randn(1, cfg.n_ec, generator=torch.Generator().manual_seed(seed))
+        h.store_episode(ec, h.dg_code(ec), ca3_of(h, ec), error=0.6,
+                        uncertainty=0.3)
+
+    store(71)
+    first_rem = h.rem_recombine()
+    assert first_rem["fresh_episodes"] == 1
+    assert first_rem["old_episodes"] == 0
+    assert first_rem["interleaved_pairs"] == 0
+    assert first_rem["episodes_aged"] == 1
+    assert h.episode_epochs == [1]
+
+    store(72)
+    second_rem = h.rem_recombine()
+    assert second_rem["fresh_episodes"] == 1
+    assert second_rem["old_episodes"] == 1
+    assert second_rem["interleaved_pairs"] > 0
+
+
 # ===========================================================================
 # 5. dual_hippocampus: четыре модальности и θ-гейт реколла
 # ===========================================================================
@@ -337,7 +418,7 @@ def test_four_shard_codes_come_from_four_modalities():
     assert after != before, "временной шард — копия EC, а не контекст"
 
 
-def test_exact_query_scores_all_four_shards():
+def test_exact_query_does_not_count_shared_inactive_dg_baseline_as_support():
     cfg = tiny_cfg()
     h = Hippocampus(cfg, seed=14)
     ec = torch.randn(1, cfg.n_ec, generator=torch.Generator().manual_seed(15))
@@ -348,8 +429,12 @@ def test_exact_query_scores_all_four_shards():
     assert res["top_episode_ids"][0] == 0
     # эпизод обязан подтвердиться ВСЕМИ четырьмя шардами (раньше — только двумя,
     # потому что три кода строились из одного вектора ec)
-    assert res["top_shard_hits"][0] == 4
-    assert res["top_scores"][0] > 0.9
+    # DG is sparse and can differ between consecutive encodes of the same EC;
+    # it only counts when sampled active support overlaps, not from shared zeros.
+    assert res["top_shard_hits"][0] >= 3
+    # Three informative shards are sufficient; the old >0.9 expectation was
+    # inflated by counting DG's inactive baseline as a fourth vote.
+    assert 0.7 < res["top_scores"][0] < 0.9
 
 
 def test_theta_gate_allows_one_recall_per_cycle():

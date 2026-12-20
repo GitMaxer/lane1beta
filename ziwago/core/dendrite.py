@@ -1,12 +1,13 @@
-r"""Дендритные ветви Poirazi (Neuron 2003) + 7-уровневый глубокий дендрит Beniaguev et al. (Neuron 2021)
+r"""Дендритные ветви Poirazi (Neuron 2003) + Beniaguev-inspired ветвевой каскад
 + BAC-плато (Larkum 1999) + Active Dendritic Context Gating (ADCG, Ziwago-Prime v10.0).
 
-Задача 1 `upgrade11.txt` (Dendritic Scaling — 7-уровневые пирамидные нейроны Пуарази):
-  1. Каждый пирамидный нейрон коры (`N` нейронов в колонке) обладает `K = 7` независимыми
-     нелинейными дендритными ветвями (`n_branch = 7`, Beniaguev, Segev & London, Neuron 2021:
-     один кортикальный L5 пирамидный нейрон с 5–7 нелинейными NMDA/Ca²⁺ ветвями эквивалентен
-     7-слойной глубокой нейронной сети без квадратичного взрыва O(N²)!).
-  2. На каждой из 7 ветвей вычисляется локальная нелинейная интеграция с ионным гейтом
+Задача 1 `upgrade11.txt` (Dendritic Scaling — ветвевой каскад, K=7 по умолчанию):
+  1. Колонка вычисляет `K` нелинейных веточных каналов на общем базальном шаблоне
+     весов; каждый из `N` нейронов получает их со своими соматическими коэффициентами
+     (`alpha`) и апикальными гейтами. При `K >= 5` к ветвям применяется одна
+     нижнетреугольная матрица каскадного смешивания. Это не семь последовательных
+     нелинейных слоёв и не утверждение об эквивалентности полной модели Beniaguev.
+  2. На каждой из K ветвей вычисляется локальная нелинейная интеграция с ионным гейтом
      Яра–Стивенса Mg²⁺ и локальным Ca²⁺/NMDA-спайком (плато 50–100 мс при превышении θ_Ca).
   3. Инновация v10.0 — **Active Dendritic Context Gating (ADCG)**:
      Апикальный дендрит (`apical_context`) и обратный соматический спайк (`bAP`) не просто
@@ -29,7 +30,7 @@ import torch
 
 @dataclass
 class BranchTree:
-    """Базальное 7-веточное дендритное дерево: K ветвей × N нейронов."""
+    """Схема базального дерева: общий набор K ветвей и N соматических readout-ов."""
     weights: torch.Tensor    # [N,K] веса ветвей α_i
     branch_v: torch.Tensor   # [B,N,K] потенциал ветви
     plateau: torch.Tensor    # [B,N,K] оставшиеся мс плато
@@ -37,9 +38,12 @@ class BranchTree:
 
 
 class DendriticTree:
-    """7-уровневое нелинейное дендритное дерево Пуарази–Бениагева (`n_branch = 7` по умолчанию):
-    суперлинейная интеграция на 7 независимых ветвях + локальные Ca²⁺/NMDA-спайки +
-    соматическая двухступенчатая нелинейная агрегация + FEP/STDP пластичность сомы и апикала."""
+    """K-канальная дендритная модель (по умолчанию K=7) с общим базальным шаблоном весов.
+
+    Ветвевые входы и каскад общие для колонки; `alpha[N,K]` и
+    `w_apical_gate[N,K]` задают отдельные соматические ответы нейронов.
+    Включает локальные Ca²⁺/NMDA-плато, нелинейную агрегацию и FEP/STDP-пластичность.
+    """
 
     def __init__(self, n_neurons: int, n_in: int, n_branch: int = 7,
                  theta_ca: float = -25.0, plateau_ms: float = 60.0,
@@ -75,7 +79,9 @@ class DendriticTree:
 
         self.last_ca_spike_fraction: float = 0.0
         self.last_somatic_fep_error: float = 0.0
+        self.last_somatic_fep_error_available: bool = False
         self.last_apical_fep_error: float = 0.0
+        self.last_apical_fep_error_available: bool = False
         self.reset_state(1)
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32) -> None:
@@ -91,6 +97,32 @@ class DendriticTree:
         self._last_on = z(self.n, self.k)
         self._last_somatic_pred = z(self.n)
         self._last_somatic_target = None
+        self.last_somatic_fep_error = 0.0
+        self.last_somatic_fep_error_available = False
+        self.last_apical_fep_error = 0.0
+        self.last_apical_fep_error_available = False
+
+    @torch.no_grad()
+    def advance_idle(self, dt_ms: float) -> None:
+        """Relax dendritic state across an analytically skipped interval."""
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("idle dt_ms must be finite and nonnegative")
+        if dt == 0.0:
+            return
+        self.branch_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
+        self.plateau = (self.plateau - dt).clamp_min(0.0)
+        self.bap_time = self.bap_time + dt
+        self.bursts = torch.zeros_like(self.bursts)
+        self._last_branch_act = torch.zeros_like(self._last_branch_act)
+        self._last_on = torch.zeros_like(self._last_on)
+        self._last_somatic_pred = torch.zeros_like(self._last_somatic_pred)
+        self._last_somatic_target = None
+        self.last_ca_spike_fraction = 0.0
+        self.last_somatic_fep_error = 0.0
+        self.last_somatic_fep_error_available = False
+        self.last_apical_fep_error = 0.0
+        self.last_apical_fep_error_available = False
 
     def step(self, x_in: torch.Tensor, soma_spikes: torch.Tensor,
              apical_potential: Optional[torch.Tensor] = None,
@@ -126,9 +158,17 @@ class DendriticTree:
         self.branch_v = self.branch_v + (v * 60.0 - 70.0 - self.branch_v) * lam
 
         # 3. BAC-firing + Active Dendritic Context Gating (ADCG):
+        # soma_spikes is the previous neural tick's already available event.
+        # Advance its age before thresholding, so this event can affect this
+        # dendritic tick without introducing a same-tick soma↔dendrite loop.
+        bap_age = torch.where(
+            soma_spikes > 0,
+            torch.full_like(self.bap_time, max(0.0, float(dt))),
+            self.bap_time + float(dt),
+        )
         # Недавний соматический спайк (bAP) и деполяризация апикального дендрита снижают порог θ_Ca
         th = torch.where(
-            self.bap_time.unsqueeze(-1) < self.bac_window,
+            bap_age.unsqueeze(-1) < self.bac_window,
             self.theta_ca - self.theta_drop,
             torch.full_like(self.branch_v, self.theta_ca),
         )
@@ -153,7 +193,14 @@ class DendriticTree:
 
         # 5. Нелинейный отклик каждой из 7 ветвей s_k(V_k) с локальным NMDA/Ca²⁺ усилением
         branch_nonlin = torch.sigmoid(v - th / 50.0) * (1.0 + 1.5 * mg_branch_gate + 2.0 * on)  # [B, N, K]
-        weighted_branches = self.alpha.to(x_in.device).unsqueeze(0) * branch_nonlin              # [B, N, K]
+        # I-06 opt-in: remove the instantaneous zero-drive tonic component
+        # before the saturating sum. Preserve the plateau term and Mg gate.
+        if bool(getattr(self, "center_basal_drive", False)):
+            tonic = torch.sigmoid(-th / 50.0) * (1.0 + 1.5 * mg_branch_gate)
+            branch_drive = (branch_nonlin - tonic).clamp_min(0.0)
+        else:
+            branch_drive = branch_nonlin
+        weighted_branches = self.alpha.to(x_in.device).unsqueeze(0) * branch_drive  # [B, N, K]
 
         # 6. Нелинейная интеграция ветвей на уровне сомы (Poirazi et al., 2003):
         # Сома интегрирует сумму 7 нелинейных ветвей через двухфазную сигмоидально-степенную функцию
@@ -164,17 +211,17 @@ class DendriticTree:
             somatic_integrated = linear_sum.clamp(0.0, 8.0)
 
         self.bursts = on.any(-1).float()
-        self._last_branch_act = branch_nonlin
+        # Local alpha credit must use the same drive that reaches the soma.
+        # In centered mode the tonic baseline is removed (and clamped) above;
+        # crediting raw branch_nonlin would teach alpha from a signal the soma
+        # never received.
+        self._last_branch_act = branch_drive
         self._last_on = on
         self._last_somatic_pred = torch.sigmoid((somatic_integrated - 2.0) * 0.8)
         self._last_somatic_target = soma_spikes.detach().to(
             device=x_in.device, dtype=x_in.dtype
         )
-        self.bap_time = torch.where(
-            soma_spikes > 0,
-            torch.zeros_like(self.bap_time),
-            self.bap_time + dt,
-        )
+        self.bap_time = bap_age
         return somatic_integrated.clamp(0.0, 8.0)
 
     def somatic_prediction(self) -> torch.Tensor:
@@ -198,7 +245,7 @@ class DendriticTree:
         self.theta_ca = self.theta_ca_base + float(shift)
         return self.theta_ca
 
-    def learn(self, error: Optional[torch.Tensor], x_in: torch.Tensor,
+    def learn(self, error: Optional[torch.Tensor] = None, x_in: Optional[torch.Tensor] = None,
               apical_error: Optional[torch.Tensor] = None,
               f_mod: float = 1.0, eta: float = 1.5e-3) -> float:
         r"""Локальная трёхфакторная пластичность 7-уровневого дендритного дерева (Poirazi 2003; Beniaguev 2021):
@@ -208,43 +255,124 @@ class DendriticTree:
           2) синаптические веса 7 дендритных ветвей $W_{\text{syn}}$ `[K, D]`;
           3) апикально-дендритные гейты контекста $W_{\text{apical\_gate}}$ `[N, K]`.
 
-        `error` may be a same-tick teaching signal from the owning column; when
-        omitted, the tree uses its own last-step somatic prediction error.
+        `error` may be a same-tick teaching signal from the owning column. Pass
+        `None` to use the tree's last-step somatic prediction error. `x_in` is
+        always required and accepts `[D]` or `[B,D]`.
         """
+        self.last_somatic_fep_error = 0.0
+        self.last_somatic_fep_error_available = False
+        self.last_apical_fep_error_available = False
+        self.last_apical_fep_error = 0.0
+        if x_in is None:
+            raise ValueError("x_in is required and must have shape [D] or [B,D].")
+        if x_in.dim() == 1:
+            if x_in.shape[0] != self.d:
+                raise ValueError(f"x_in must have last dimension {self.d}.")
+            x = x_in.unsqueeze(0)
+        elif x_in.dim() == 2:
+            if x_in.shape[1] != self.d or x_in.shape[0] == 0:
+                raise ValueError(f"x_in must have shape [B,{self.d}] with B > 0.")
+            x = x_in
+        else:
+            raise ValueError("x_in must have shape [D] or [B,D].")
+        # f_mod=0 and calls before a successful step are valid no-op paths.
+        # Check the cache before reading its shape so a missing cache stays a
+        # no-op rather than raising AttributeError.
         if f_mod <= 0.0 or not hasattr(self, "_last_branch_act"):
             return 0.0
+        batch_size = int(self._last_branch_act.shape[0])
+        if x.shape[0] != batch_size:
+            raise ValueError(
+                f"x_in batch {x.shape[0]} must match the preceding dendrite step batch {batch_size}."
+            )
         if error is None:
             error = self.somatic_error()
-        err_soma = error[0] if error.dim() == 2 and error.shape[0] == 1 else error.mean(0)  # [N]
+        if error.dim() == 1:
+            if error.shape[0] != self.n:
+                raise ValueError(f"error must have last dimension {self.n}.")
+            err_soma = error.unsqueeze(0)
+        elif error.dim() == 2:
+            if error.shape[1] != self.n or error.shape[0] == 0:
+                raise ValueError(f"error must have shape [B,{self.n}] with B > 0.")
+            err_soma = error
+        else:
+            raise ValueError("error must have shape [N] or [B,N].")
+        if err_soma.shape[0] != batch_size:
+            raise ValueError(
+                f"error batch {err_soma.shape[0]} must match the preceding dendrite step batch {batch_size}."
+            )
         if apical_error is not None:
-            err_ap = apical_error[0] if apical_error.dim() == 2 and apical_error.shape[0] == 1 else apical_error.mean(0)
+            if apical_error.dim() == 1:
+                if apical_error.shape[0] != self.n:
+                    raise ValueError(f"apical_error must have last dimension {self.n}.")
+                err_ap = apical_error.unsqueeze(0)
+            elif apical_error.dim() == 2:
+                if apical_error.shape[1] != self.n or apical_error.shape[0] == 0:
+                    raise ValueError(f"apical_error must have shape [B,{self.n}] with B > 0.")
+                err_ap = apical_error
+            else:
+                raise ValueError("apical_error must have shape [N] or [B,N].")
+            if err_ap.shape[0] != batch_size:
+                raise ValueError(
+                    f"apical_error batch {err_ap.shape[0]} must match the preceding dendrite step batch {batch_size}."
+                )
             combined_err = 0.65 * err_soma + 0.35 * err_ap
             self.last_apical_fep_error = float(err_ap.abs().mean().item())
+            self.last_apical_fep_error_available = True
         else:
             combined_err = err_soma
-            self.last_apical_fep_error = float(err_soma.abs().mean().item() * 0.5)
 
         self.last_somatic_fep_error = float(err_soma.abs().mean().item())
-        x = x_in[0] if x_in.dim() == 2 and x_in.shape[0] == 1 else x_in.mean(0)             # [D]
-        b_act = self._last_branch_act.mean(0)                                               # [N, K]
+        self.last_somatic_fep_error_available = True
+        b_act = self._last_branch_act                                               # [B, N, K]
         lr = eta * max(0.1, min(2.5, float(f_mod)))
 
         # 1. Обновление α_{i,k} [N, K] по совместной сомато-апикальной ошибке FEP
-        d_alpha = lr * (combined_err.unsqueeze(1) * b_act)
+        d_alpha = lr * (combined_err.unsqueeze(-1) * b_act).mean(0)
         self.alpha = (self.alpha + d_alpha).clamp(0.1, 2.5)
 
         # 2. Внутриветочная кластеризация w_syn [K, D] с модуляцией от локальных Ca²⁺/NMDA-плато
-        branch_err = (combined_err.unsqueeze(1) * (0.45 + 0.55 * self._last_on.mean(0))).mean(0)  # [K]
+        branch_err = (
+            combined_err.unsqueeze(-1) * (0.45 + 0.55 * self._last_on)
+        ).mean(dim=1)  # [B, K], retain within-example error/activity pairing
         branch_mask = (
             torch.arange(self.k, device=x.device).unsqueeze(1)
             == self.mask.to(x.device).unsqueeze(0)
         ).float()  # [K, D]
-        dw_syn = lr * 1.6 * torch.outer(branch_err, x) * branch_mask
+        dw_syn = lr * 1.6 * torch.einsum("bk,bd->kd", branch_err, x) / batch_size * branch_mask
         self.w_syn = (self.w_syn + dw_syn).clamp(-3.0, 3.0)
 
         # 3. Адаптация ADCG апикального гейта ветвей
         if apical_error is not None:
-            dw_ap = lr * 0.5 * (err_ap.unsqueeze(1) * self._last_on.mean(0))
+            dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * self._last_on).mean(0)
             self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
 
         return float(d_alpha.abs().mean().item() + dw_syn.abs().mean().item())
+
+    @torch.no_grad()
+    def learn_apical_gate(self, apical_error: torch.Tensor,
+                          f_mod: float = 1.0, eta: float = 1.5e-3) -> float:
+        """Update only the branch apical gate from a later token-level target."""
+        if not hasattr(self, "_last_on"):
+            return 0.0
+        f_mod = float(f_mod)
+        if not math.isfinite(f_mod) or f_mod < 0.0:
+            raise ValueError("f_mod must be finite and nonnegative")
+        if f_mod == 0.0:
+            return 0.0
+        if apical_error.dim() == 1:
+            if apical_error.shape[0] != self.n:
+                raise ValueError(f"apical_error must have last dimension {self.n}.")
+            err_ap = apical_error.unsqueeze(0)
+        elif apical_error.dim() == 2:
+            if apical_error.shape[1] != self.n or apical_error.shape[0] == 0:
+                raise ValueError(f"apical_error must have shape [B,{self.n}] with B > 0.")
+            err_ap = apical_error
+        else:
+            raise ValueError("apical_error must have shape [N] or [B,N].")
+        if err_ap.shape[0] != self._last_on.shape[0]:
+            raise ValueError("apical_error batch must match the preceding dendrite step batch.")
+        lr = float(eta) * max(0.1, min(2.5, f_mod))
+        dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * self._last_on).mean(0)
+        self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
+        return float(dw_ap.abs().mean().item())

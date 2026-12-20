@@ -164,21 +164,22 @@ class LiveMeasurementTests(unittest.TestCase):
         self.assertEqual(len(history), 4)
         self.assertAlmostEqual(history[-1], core.life.last_tick["spikes"], places=6)
 
-    def test_measured_criticality_reaches_live_homeostatic_controller(self):
+    def test_stale_criticality_is_not_reapplied_by_live_homeostatic_controller(self):
+        from unittest.mock import patch
+
         core = tiny_core()
         core.enable_integrated_organism(config=IntegrationConfig())
         monitor = core.life._criticality_monitor
-        monitor.k_max = 10_000
         monitor.sigma_hat = 1.5
         monitor.sigma_hat_ready = True
         generator = torch.Generator().manual_seed(28)
-        for _ in range(32):
-            core.life.tick(core, torch.randn(64, generator=generator))
+        with patch.object(monitor, "_mr_estimate", return_value=None):
+            for _ in range(32):
+                core.life.tick(core, torch.randn(64, generator=generator))
         telemetry = core.life.telemetry(core)["homeostasis"]
-        self.assertEqual(core.life.homeostatic._tick, 1)
-        self.assertTrue(telemetry["connected"])
-        self.assertEqual(telemetry["reason"], "measured")
-        self.assertEqual(telemetry["report"]["depression"], len(core.moe_cortex.columns))
+        self.assertEqual(core.life.homeostatic._tick, 0)
+        self.assertFalse(telemetry["connected"])
+        self.assertEqual(telemetry["reason"], "insufficient_window")
 
 
 if __name__ == "__main__":

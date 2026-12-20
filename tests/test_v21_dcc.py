@@ -144,6 +144,22 @@ class DCCDevelopmentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dcc.reopen([4])
 
+    def test_reopen_deduplicates_indices_and_validates_reason(self):
+        dcc = DevelopmentalReadinessController(n_zones=2, window_w=1, min_plastic_fraction=0.0)
+        dcc.tick(ready_obs(2), dt=10.0)
+        self.assertEqual(int(dcc.closed.sum()), 2)
+        self.assertEqual(dcc.reopen([0, 0, 0], reason="shift"), 1)
+        self.assertEqual(dcc.closure_reason[0], "reopened:shift")
+        with self.assertRaises(ValueError):
+            dcc.reopen([1], reason="  ")
+
+    def test_observations_reject_nonfinite_values(self):
+        dcc = DevelopmentalReadinessController(n_zones=2)
+        bad = ready_obs(2)
+        bad["itpc"][0] = float("nan")
+        with self.assertRaisesRegex(ValueError, "itpc.*finite"):
+            dcc.tick(bad, dt=1.0)
+
     def test_export_load_round_trip_and_shape_guard(self):
         dcc = DevelopmentalReadinessController(n_zones=4, window_w=3, tau_mature=[100.0, 200.0, 300.0, 400.0])
         for _ in range(5):
@@ -159,6 +175,10 @@ class DCCDevelopmentTests(unittest.TestCase):
         bad = dict(state)
         bad["age"] = torch.zeros(3)
         with self.assertRaises(ValueError):
+            DevelopmentalReadinessController(n_zones=4).load_state_dict(bad)
+        bad = dict(state)
+        bad["closure_reason"] = [""]
+        with self.assertRaisesRegex(ValueError, "closure_reason"):
             DevelopmentalReadinessController(n_zones=4).load_state_dict(bad)
 
 

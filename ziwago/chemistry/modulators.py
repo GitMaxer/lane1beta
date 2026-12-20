@@ -19,7 +19,8 @@ f_mod(M) = (α_DA·DA + β_NE·NE)·(1 - κ_eCB·2-AG)·Φ_CORT
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import math
+from dataclasses import dataclass
 from typing import Dict
 
 from ..config import ChemistryCfg
@@ -27,6 +28,11 @@ from ..config import ChemistryCfg
 
 def heaviside(x: float, th: float) -> float:
     return 1.0 if x > th else 0.0
+
+
+def _relax(value: float, target: float, tau_ms: float, dt_ms: float) -> float:
+    """Exact first-order relaxation for a held target over ``dt_ms``."""
+    return value + (target - value) * -math.expm1(-dt_ms / tau_ms)
 
 
 @dataclass
@@ -69,14 +75,13 @@ class NeuroChemistry:
         ВИДИМОЙ: иначе «тихое» ограничение состояния меняет поведение
         модели без следа.
         """
-        import math as _math
         report: Dict[str, Dict[str, float]] = {}
         for name, (low, high) in self.STATE_BOUNDS.items():
             try:
                 raw = float(getattr(self.s, name))
             except (AttributeError, TypeError, ValueError):
                 continue
-            if not _math.isfinite(raw):
+            if not math.isfinite(raw):
                 clamped = low
             else:
                 clamped = min(high, max(low, raw))
@@ -117,29 +122,37 @@ class NeuroChemistry:
                spikes: float, dt_ms: float = 1.0) -> ChemState:
         """Один такт облака: все оси, wake/sleep бистабильность."""
         c, s = self.cfg, self.s
-        dt = dt_ms
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt_ms must be finite and nonnegative")
+        if dt == 0.0:
+            return s
         w = 1.0 if self.is_awake else 0.0
-        # DA: фазический отклик на RPE + тонический дрейв к средней награде
-        s.da += dt * (-(s.da - 0.5) / c.da_tau_tonic) + rpe * 0.05
+        # RPE is an event impulse, while novelty and attention are measured
+        # signals held over the interval. Relax the continuous state exactly
+        # over dt, then apply each event once.
+        s.da = _relax(s.da, 0.5, c.da_tau_tonic, dt) + rpe * 0.05
         s.da = max(0.0, min(2.0, s.da))
         # NE: новизна/сюрприз
-        s.ne += dt * (-(s.ne - 0.3) / c.ne_tau) + novelty * 0.1
+        s.ne = _relax(s.ne, 0.3 + novelty * 0.1 * c.ne_tau, c.ne_tau, dt)
         s.ne = max(0.0, min(2.0, s.ne))
         # ACh: внимание/обучение. Кламп обязателен: без него аккумулятор
         # расходился (в кандидате v19 сохранено ach=11.56 при номинальном ~0.4),
         # и все холинергические гейты (muscarinic, f_mod, порог арбитража)
         # насыщались. То же, что у остальных осей (da/ne/ado/ox).
-        s.ach += dt * (-(s.ach - 0.4) / c.ach_tau) + attention * 0.05
+        s.ach = _relax(s.ach, 0.4 + attention * 0.05 * c.ach_tau, c.ach_tau, dt)
         s.ach = max(0.0, min(2.0, s.ach))
         # 5-HT: терпение/ожидание награды
-        s.ht += dt * (-(s.ht - 0.3) / c.ht_tau) + max(0.0, -rpe) * 0.02
+        s.ht = _relax(s.ht, 0.3, c.ht_tau, dt) + max(0.0, -rpe) * 0.02
         s.ht = max(0.0, min(2.0, s.ht))
         # Аденозин: процесс S (Borbely)
-        s.ado += dt * (c.ado_wake_gain * activity * w
-                       - c.ado_sleep_gain * s.ado * (1.0 - w))
+        if w:
+            s.ado += dt * c.ado_wake_gain * activity
+        else:
+            s.ado *= math.exp(-dt * c.ado_sleep_gain)
         s.ado = max(0.0, min(1.0, s.ado))
         # Орексин: поддержка wake-аттрактора, падает при давлении сна
-        s.ox += dt * (-(s.ox - drive) / c.ox_tau)
+        s.ox = _relax(s.ox, drive, c.ox_tau, dt)
         s.ox = max(0.0, min(1.0, s.ox))
         # Wake/sleep: S>θ_sleep и OX<θ_collapse → потеря бодрствования
         if self.is_awake and s.ado > c.sleep_threshold \
@@ -152,11 +165,12 @@ class NeuroChemistry:
         self.ticks_awake += int(self.is_awake)
         self.ticks_asleep += int(not self.is_awake)
         # Кортизол: стресс (негеномный быстрый вход + медленный распад)
-        s.cort += dt * (stress * 0.01 - s.cort / c.cort_tau_nongenomic)
+        s.cort = _relax(s.cort, stress * 0.01 * c.cort_tau_nongenomic,
+                        c.cort_tau_nongenomic, dt)
         s.cort = max(0.0, min(2.0, s.cort))
         # Лактат/ATP: спайки тратят, покой восстанавливает (ANLS-шаттл)
-        s.lactate += dt * (-spikes * c.lactate_spend
-                           + c.lactate_recover * (1.0 - s.lactate))
+        lactate_target = 1.0 - spikes * c.lactate_spend / c.lactate_recover
+        s.lactate = _relax(s.lactate, lactate_target, 1.0 / c.lactate_recover, dt)
         s.lactate = max(0.0, min(1.0, s.lactate))
         # 2-AG: синтез по Ca2+-следу (k_synth·σ(Ca-θ)) - MAGL-гидролиз
         return self.s
@@ -164,11 +178,17 @@ class NeuroChemistry:
     def ecb_update(self, ca_mean: float, dt_ms: float = 1.0) -> float:
         """d[2-AG]/dt = k_synth·max(0, σ([Ca2+]-θ_Ca) - σ(-θ_Ca)) - k_MAGL·[2-AG]."""
         c = self.cfg
-        import math
+        dt = float(dt_ms)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt_ms must be finite and nonnegative")
+        if dt == 0.0:
+            return self.s.ecb
         base = 1.0 / (1.0 + math.exp(0.5 * 8.0))
         raw_sig = 1.0 / (1.0 + math.exp(-(ca_mean - 0.5) * 8.0))
-        synth = c.ecb_synth * max(0.0, raw_sig - base) * (dt_ms / 20.0)
-        self.s.ecb += synth - self.s.ecb * (dt_ms / min(c.ecb_tau, 250.0))
+        drive_rate = c.ecb_synth * max(0.0, raw_sig - base) / 20.0
+        tau = min(c.ecb_tau, 250.0)
+        decay = math.exp(-dt / tau)
+        self.s.ecb = self.s.ecb * decay + drive_rate * tau * (1.0 - decay)
         self.s.ecb = max(0.0, min(1.2, self.s.ecb))
         return self.s.ecb
 

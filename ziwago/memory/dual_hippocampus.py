@@ -9,7 +9,7 @@ theta-timing + explore-recall, nw10 трисинаптический + concept c
                                 нейрогенез, temporal STDP, concept cells, щит Фузи,
                                 SWR/REM) + VSA-DHT multiprobe + HippoRAG PPR
     Arbiter / GW             <- NoveltyArbiter: CA1 mismatch → DA/NE,
-                                CA3 resonance → accept / regenerate / ask / unknown
+                                EC-similarity heuristic → diagnostic proposal
 
 Принципы (целевая архитектура L1→L2):
   * композиция вместо наследования; один механизм = один владелец;
@@ -34,6 +34,8 @@ from .hippocampus import (
     CompositionalThetaGammaIndexer,
     Hippocampus,
     HippoOut,
+    SWR_ADENOSINE_THRESHOLD,
+    SWR_ACH_MAX,
 )
 
 
@@ -50,14 +52,25 @@ class MergedLaplaceBank:
       * context_summary — средний профиль (nw9);
       * slow_profile    — медленная половина спектра → длинный контекст (nw10);
       * estimate_elapsed_time — оценка давности признака по отношению шкал (nw9, У-5).
+
+    `dt`, `tau_min` и `tau_max` выражаются в одинаковых единицах. Шкалы tau
+    геометрически упорядочены и непериодичны; разностный `time_cells()` использует репликацию
+    крайних шкал, а не перенос медленной шкалы к быстрой.
     """
 
     def __init__(self, feature_dim: int, num_scales: int = 8,
                  tau_min: float = 4.0, tau_max: float = 512.0, dt: float = 1.0):
         self.feature_dim = int(feature_dim)
         self.num_scales = max(2, int(num_scales))
-        self.tau_min = max(1.0, float(tau_min))
-        self.tau_max = max(self.tau_min * 2.0, float(tau_max))
+        if self.feature_dim <= 0:
+            raise ValueError("feature_dim must be positive")
+        if (not math.isfinite(float(tau_min)) or not math.isfinite(float(tau_max))
+                or float(tau_min) <= 0.0 or float(tau_max) <= float(tau_min)):
+            raise ValueError("MergedLaplaceBank requires finite 0 < tau_min < tau_max")
+        if not math.isfinite(float(dt)) or float(dt) <= 0.0:
+            raise ValueError("dt must be finite and positive")
+        self.tau_min = float(tau_min)
+        self.tau_max = float(tau_max)
         self.dt = float(dt)
         taus = torch.exp(torch.linspace(
             math.log(self.tau_min), math.log(self.tau_max), self.num_scales))
@@ -66,13 +79,18 @@ class MergedLaplaceBank:
         self.state: Optional[torch.Tensor] = None                # [K,B,F]
 
     def reset_state(self, batch: int = 1, device=None, dtype=torch.float32) -> None:
+        if int(batch) <= 0:
+            raise ValueError("batch must be positive")
+        self.alphas = self.alphas.to(device=device, dtype=dtype)
         self.state = torch.zeros(self.num_scales, batch, self.feature_dim,
                                  device=device, dtype=dtype)
 
     def step(self, x: torch.Tensor) -> torch.Tensor:
         """x [B,F] → обновлённое состояние [K,B,F]."""
+        if x.dim() != 2 or x.shape[1] != self.feature_dim:
+            raise ValueError("MergedLaplaceBank input must have shape [batch, feature_dim]")
         if (self.state is None or self.state.shape[1] != x.shape[0]
-                or self.state.device != x.device):
+                or self.state.device != x.device or self.state.dtype != x.dtype):
             self.reset_state(x.shape[0], x.device, x.dtype)
         self.state = self.alphas * self.state + x.detach().unsqueeze(0)
         return self.state
@@ -80,8 +98,8 @@ class MergedLaplaceBank:
     def time_cells(self) -> torch.Tensor:
         if self.state is None:
             return torch.zeros(self.num_scales, 1, self.feature_dim)
-        left = torch.roll(self.state, 1, 0)
-        right = torch.roll(self.state, -1, 0)
+        left = torch.cat((self.state[:1], self.state[:-1]), dim=0)
+        right = torch.cat((self.state[1:], self.state[-1:]), dim=0)
         return torch.relu(self.state - 0.5 * (left + right))
 
     def context_summary(self) -> torch.Tensor:
@@ -167,9 +185,15 @@ class ThetaClock:
         self._last_phase_sign = 1.0
         self._token_index = 0
 
-    def step(self) -> Dict[str, float]:
+    def step(self, *, token_event: bool = True) -> Dict[str, float]:
+        if not isinstance(token_event, bool):
+            raise TypeError("token_event must be bool")
+        clock_advanced = True
         if self._mode == "token":
-            self._token_index += 1
+            if token_event:
+                self._token_index += 1
+            else:
+                clock_advanced = False
             frac = (self._token_index % self._cycle_steps) / self._cycle_steps
             theta = math.sin(2.0 * math.pi * frac)
             phase = 2.0 * math.pi * frac
@@ -188,6 +212,8 @@ class ThetaClock:
             "is_retrieval": is_retrieval,
             "is_encoding": not is_retrieval,
             "retrieval_ready": is_retrieval and not self._retrieved_in_cycle,
+            "clock_advanced": clock_advanced,
+            "clock_domain": "token" if self._mode == "token" else "physical_time",
         }
 
     def mark_retrieved(self) -> None:
@@ -212,21 +238,21 @@ class ThetaClock:
 
 
 # ---------------------------------------------------------------------------
-# Arbiter / Global Workspace: новизна + резонанс → решение дуальной системы
+# Arbiter / Global Workspace: novelty + EC similarity → heuristic proposal
 # ---------------------------------------------------------------------------
 @dataclass
 class ArbiterCfg:
-    """Пороги протокола Arbiter из hippocampusidea.md."""
-    accept_resonance: float = 0.7    # CA3 resonance > 0.7 → принять черновик
-    unknown_resonance: float = 0.3   # CA3 resonance < 0.3 → «я не знаю»
+    """Legacy-named thresholds for the uncalibrated EC-similarity heuristic."""
+    accept_resonance: float = 0.7    # historical name; this is EC cosine similarity
+    unknown_resonance: float = 0.3   # historical name; this is EC cosine similarity
     stick_entropy: float = 0.15      # энтропия ниже → залипание → NE+2-AG рестарт
     mismatch_regenerate: float = 0.3  # CA1 mismatch выше → перегенерация
 
 
 @dataclass
 class ArbiterDecision:
-    decision: str          # accept | regenerate | ask | unknown
-    confidence: float
+    decision: str          # heuristic label only; no answer-control wiring
+    confidence: float      # uncalibrated heuristic score, not answer confidence
     resonance: float
     mismatch: float
     novelty_da: float
@@ -234,32 +260,45 @@ class ArbiterDecision:
     ne_restart: bool       # сигнал NE+2-AG для выхода из залипания
     reason: str
 
+    @property
+    def ec_similarity(self) -> float:
+        """Compatibility-safe name for the score historically called resonance."""
+        return float(self.resonance)
+
+    @property
+    def similarity_semantics(self) -> str:
+        return "max_cosine_similarity_over_stored_ec"
+
 
 class NoveltyArbiter:
     """SON-подобный арбитр дуальной системы (hippocampusidea.md).
 
-    Принимает черновик Fast Drafter и вердикт Slow Verifier:
-      * resonance ≥ 0.7              → accept (факты совпали);
-      * resonance < 0.3              → unknown («я не знаю», анти-галлюцинация);
-      * 0.3…0.7 + залипание/mismatch → regenerate (NE+2-AG рестарт);
-      * иначе                        → ask (уточняющий вопрос).
-    Новизна CA1 (mismatch) даёт фазический DA (VTA) и NE (LC).
+    Emits a heuristic proposal from EC similarity, mismatch and entropy.
+    The historical ``resonance`` parameter is an alias for max cosine similarity
+    against stored EC vectors; it is not CA3 completion or evidence that a draft
+    is correct. The decision is telemetry and does not control answer acceptance.
     """
 
     def __init__(self, cfg: Optional[ArbiterCfg] = None):
         self.cfg = cfg or ArbiterCfg()
 
-    def decide(self, resonance: float, mismatch: float,
+    def decide(self, resonance: Optional[float] = None, mismatch: float = 0.0,
                novelty_da: float = 0.0, novelty_ne: float = 0.0,
-               entropy: Optional[float] = None) -> ArbiterDecision:
+               entropy: Optional[float] = None, *,
+               ec_similarity: Optional[float] = None) -> ArbiterDecision:
         c = self.cfg
-        r = float(max(0.0, min(1.0, resonance)))
+        if resonance is not None and ec_similarity is not None:
+            raise ValueError("Pass either legacy resonance or ec_similarity, not both")
+        similarity = ec_similarity if ec_similarity is not None else resonance
+        if similarity is None:
+            raise ValueError("An EC similarity score is required")
+        r = float(max(0.0, min(1.0, similarity)))
         m = float(max(0.0, mismatch))
         ne_restart = False
         if r >= c.accept_resonance:
-            decision, confidence, reason = "accept", r, "ca3_resonance_high"
+            decision, confidence, reason = "accept", r, "ec_similarity_high"
         elif r < c.unknown_resonance:
-            decision, confidence, reason = "unknown", 1.0 - r, "ca3_resonance_low"
+            decision, confidence, reason = "unknown", 1.0 - r, "ec_similarity_low"
         else:
             stuck = entropy is not None and float(entropy) < c.stick_entropy
             if stuck:
@@ -300,6 +339,11 @@ class DualHippoOut:
     arbiter: ArbiterDecision
     theta: Dict[str, float] = field(default_factory=dict)
 
+    @property
+    def ec_similarity(self) -> float:
+        """Explicit alias for the legacy `resonance` output field."""
+        return float(self.resonance)
+
 
 class DualHippocampus:
     """Консолидированный гиппокамп дуальной системы (opt-in поверх живого nw10 core).
@@ -309,6 +353,11 @@ class DualHippocampus:
     пишутся; рабочая память (Laplace + θ-γ) и арбитр новизны дают интерфейсы
     Fast Drafter / Slow Verifier / Arbiter из hippocampusidea.md.
     """
+
+    # Prefix disagreement attenuates a prompt-addressed episode instead of
+    # abruptly deleting it after the first wrong BPE. CA3/query recall remains
+    # the episode gate; the continuation is contextual evidence for the mesh.
+    LANGUAGE_PREFIX_MISMATCH_DECAY = 1.0
 
     def __init__(self, cfg: HippocampusCfg, input_dim: int, seed: int = 0,
                  theta_mode: str = "token", theta_cycle_steps: float = 8.0,
@@ -327,6 +376,7 @@ class DualHippocampus:
         # Arbiter / GW
         self.arbiter = NoveltyArbiter(arbiter_cfg)
         self.tick_n = 0
+        self._language_recall = None
         # Телеметрия θ-гейта: сколько тактов гейт закрыл и сколько реколлов прошло
         self.theta_gate_blocks = 0
         self.theta_recalls = 0
@@ -345,10 +395,37 @@ class DualHippocampus:
         return float(torch.dot(a, b).item() / denom)
 
     def _resonance(self, query_ec: torch.Tensor) -> float:
-        """CA3 resonance: максимальное косинусное сходство запроса с известным эпизодом."""
+        """Legacy alias: maximum cosine similarity to stored EC vectors."""
+        return self._ec_similarity(query_ec)
+
+    def _ec_similarity(self, query_ec: torch.Tensor) -> float:
+        """Maximum cosine similarity to stored EC vectors, not CA3 completion."""
+        if not self.episodic.episodes:
+            return 0.0
+        query = query_ec.detach().float().flatten()
+        if query.numel() == 0:
+            return 0.0
+
+        # Epoch snapshots may contain older EC widths. Group by the pairwise
+        # comparison width to preserve the previous min-length cosine contract.
+        groups: Dict[int, List[torch.Tensor]] = {}
+        for episode in self.episodic.episodes:
+            vector = episode[0].detach().float().flatten()
+            width = min(query.numel(), vector.numel())
+            if width:
+                groups.setdefault(width, []).append(vector[:width])
+
         best = 0.0
-        for ep in self.episodic.episodes:
-            best = max(best, self._cosine(query_ec, ep[0]))
+        for width, vectors in groups.items():
+            matrix = torch.stack(vectors)
+            q = query[:width]
+            denom = matrix.norm(dim=1) * q.norm()
+            scores = torch.where(
+                denom >= 1e-8,
+                (matrix @ q) / denom.clamp_min(1e-8),
+                torch.zeros_like(denom),
+            )
+            best = max(best, float(scores.max().item()))
         return best
 
     def _bind_context(self, ec: torch.Tensor, salience: float, learn: bool) -> Tuple[int, ...]:
@@ -380,23 +457,34 @@ class DualHippocampus:
     # -- Slow Verifier (System 2) ------------------------------------------
     def verify(self, query_ec: torch.Tensor,
                concepts: Optional[List[str]] = None,
-               theta_gate: bool = False) -> Dict[str, object]:
-        """Эпизодическая верификация: resonance + распределённый реколл + HippoRAG.
+               theta_gate: bool = False, *,
+               dg: Optional[torch.Tensor] = None,
+               ca3: Optional[torch.Tensor] = None,
+               mismatch: Optional[float] = None) -> Dict[str, object]:
+        """EC-similarity proxy plus distributed recall and HippoRAG.
 
-        Оживает мёртвый путь v19: VSA-DHT multiprobe (38 400 эпизодов) и
+        Оживает мёртвый путь v19: VSA-DHT multiprobe (до 9 600 уникальных эпизодов,
+        один общий логический пул, индексируемый в четырёх шардах) и
         Personalized PageRank по графу концептов (многошаговые цепочки A→B→C).
         θ-гейт (`theta_gate=True`, живой путь из `tick`): реколл только на спаде θ и
         не чаще одного раза за цикл — после успешного реколла вызывается `mark_retrieved`.
         Четыре кода шардов берутся из РАЗНЫХ модальностей (`episodic.modality_codes`),
         а не из одного и того же вектора `ec` с разными смещениями сэмплирования.
+        `ec_similarity` is a query-to-stored-EC cosine proxy; it does not verify
+        answer correctness or measure CA3 attractor completion.
         """
         ec = query_ec.detach().float()
         if ec.dim() == 1:
             ec = ec.unsqueeze(0)
-        resonance = self._resonance(ec)
+        ec_similarity = self._ec_similarity(ec)
         dht = self.episodic.vsa_dht
-        mismatch = float(self.episodic._last_mismatch) if hasattr(self.episodic, "_last_mismatch") else 0.25
-        slot_codes = self.episodic.modality_codes(ec)
+        if mismatch is None:
+            mismatch = (float(self.episodic._last_mismatch)
+                        if hasattr(self.episodic, "_last_mismatch") else 0.25)
+        dg_q = dg if dg is not None else self.episodic.dg_code(ec, track_usage=False)
+        ca3_q = (ca3 if ca3 is not None
+                 else torch.relu(dg_q @ self.episodic.w_dg_ca3.t()))
+        slot_codes = self.episodic.modality_codes(ec, dg=dg_q, ca3=ca3_q)
         gate_allowed = True
         if theta_gate:
             gate_allowed = self.theta.retrieval_allowed()
@@ -416,16 +504,18 @@ class DualHippocampus:
             top_k=5)
         predicted = None
         if self.episodic.n_stored > 0:
-            dg_q = self.episodic.dg_code(ec)
-            ca3_q = torch.relu(dg_q @ self.episodic.w_dg_ca3.t())
             predicted = self.episodic.ca3_predict_next(ca3_q.mean(0))
         return {
-            "resonance": resonance,
+            "ec_similarity": ec_similarity,
+            "similarity_semantics": "max_cosine_similarity_over_stored_ec",
+            # Keep the old result key for callers/checkpoints that expect it.
+            "resonance": ec_similarity,
             "recalled_episode_ids": recall["top_episode_ids"],
             "recall_scores": recall["top_scores"],
             "n_probes_used": recall["n_probes_used"],
             "concept_chain": ppr["concept_chain"],
             "multi_hop_chain_ids": ppr["multi_hop_chain_ids"],
+            "ppr_status": str(ppr.get("status", "unknown")),
             "predicted_next": predicted,
             "theta_gate": {"allowed": bool(gate_allowed),
                            "is_retrieval": bool(self.theta.is_retrieval_phase()),
@@ -437,11 +527,12 @@ class DualHippocampus:
     def tick(self, ec_in: torch.Tensor, ach: float, adenosine: float,
              learn: bool = True, valence: float = 0.0, salience_boost: float = 0.0,
              concepts: Optional[List[str]] = None,
-             entropy: Optional[float] = None) -> DualHippoOut:
+             entropy: Optional[float] = None,
+             token_event: bool = True) -> DualHippoOut:
         """Один когнитивный такт: часы → рабочая память → эпизодический core →
         верификация → арбитр. Возвращает интерфейсы всех трёх систем."""
         self.tick_n += 1
-        theta_st = self.theta.step()
+        theta_st = self.theta.step(token_event=token_event)
         x = ec_in.detach().float()
         if x.dim() == 1:
             x = x.unsqueeze(0)
@@ -455,10 +546,15 @@ class DualHippocampus:
         slots = self._bind_context(hout.ec, salience=0.35 + salience_boost, learn=learn)
         # Верификация (оживлённый VSA-DHT + HippoRAG). θ-гейт включён именно на
         # автоматическом пути: не более одного реколла за тета-цикл.
-        ver = self.verify(hout.ec, concepts=concepts, theta_gate=True)
+        ver = self.verify(
+            hout.ec, concepts=concepts, theta_gate=True,
+            dg=hout.dg, ca3=hout.ca3, mismatch=hout.mismatch,
+        )
+        if ver["theta_gate"]["allowed"] and ver["recalled_episode_ids"]:
+            self._language_recall = (self.tick_n, ver["recalled_episode_ids"], ver["recall_scores"])
         # Arbiter
         decision = self.arbiter.decide(
-            resonance=ver["resonance"], mismatch=hout.mismatch,
+            ec_similarity=ver["ec_similarity"], mismatch=hout.mismatch,
             novelty_da=hout.vta_da_burst, novelty_ne=hout.lc_ne_burst, entropy=entropy)
         elapsed = self.laplace.estimate_elapsed_time(0)
         return DualHippoOut(
@@ -469,7 +565,7 @@ class DualHippocampus:
             elapsed_time=elapsed,
             theta_gamma_slots=slots,
             hippo=hout,
-            resonance=ver["resonance"],
+            resonance=ver["ec_similarity"],
             recalled_episode_ids=ver["recalled_episode_ids"],
             recall_scores=ver["recall_scores"],
             concept_chain=ver["concept_chain"],
@@ -479,36 +575,171 @@ class DualHippocampus:
         )
 
     # -- эпизодическая запись / сон (делегирование живому core) ------------
+    def language_evidence(self, out, query, prefix, *, return_diagnostics: bool = False):
+        """Decode a recall on observed language episodes. DHT ids are not buffer offsets.
+
+        ``return_diagnostics`` is opt-in so existing callers keep the historical
+        two-value contract. The diagnostic reports every gate between an episode
+        recall and a Pool C token vote; it does not change retrieval behavior.
+        """
+        votes = {}
+        diagnostics = {
+            "recalled_episode_ids": [], "recall_scores": [], "retained_previous_tick": False,
+            "language_payload_count": 0, "linked_payload_count": 0,
+            "prefix_matching_payload_count": 0, "compared_episode_count": 0,
+            "prefix_recovery_payload_count": 0, "prefix_mismatch_total": 0,
+            "episode_comparisons": [], "positive_vote_count": 0,
+        }
+
+        def result(status):
+            diagnostics["status"] = status
+            diagnostics["positive_vote_count"] = len(votes)
+            if return_diagnostics:
+                return votes, status, diagnostics
+            return votes, status
+
+        if out is None:
+            return result("no_recall")
+        ids, scores = out.recalled_episode_ids, out.recall_scores
+        diagnostics["recalled_episode_ids"] = [int(i) for i in ids]
+        diagnostics["recall_scores"] = [float(v) for v in scores]
+        retained = False
+        if not ids:
+            recall = getattr(self, "_language_recall", None)
+            cycle = (self.theta._cycle_steps if self.theta.mode == "token"
+                     else 1000.0 / (self.theta.freq_hz * self.theta.dt))
+            if recall and self.tick_n - recall[0] < cycle:
+                ids, scores = recall[1:]
+                retained = bool(ids)
+                diagnostics["recalled_episode_ids"] = [int(i) for i in ids]
+                diagnostics["recall_scores"] = [float(v) for v in scores]
+                diagnostics["retained_previous_tick"] = retained
+            if not ids:
+                return result("no_recall")
+        predicted = out.predicted_next
+        if predicted is None:
+            return result("no_ca3_prediction")
+        predicted = predicted.detach().float().flatten()
+        predicted = predicted - predicted.mean()
+        if not bool(predicted.any()):
+            return result("uninformative_ca3_prediction")
+        recalled = dict(zip(ids, scores))
+        linked = continuation = recovered_prefix = False
+        max_continuation = 16
+        for episode_idx, episode in enumerate(self.episodic.episodes):
+            if len(episode) <= 5 or not isinstance(episode[5], dict):
+                continue
+            payload = episode[5]
+            diagnostics["language_payload_count"] += 1
+            weight = recalled.get(payload.get("dht_episode_id"))
+            if weight is None:
+                continue
+            linked = True
+            diagnostics["linked_payload_count"] += 1
+            targets = payload["target_ids"]
+            if len(prefix) >= len(targets):
+                continue
+            mismatch_count = sum(
+                int(int(expected) != int(actual))
+                for expected, actual in zip(targets[:len(prefix)], prefix))
+            continuation = True
+            diagnostics["prefix_mismatch_total"] += mismatch_count
+            if mismatch_count == 0:
+                diagnostics["prefix_matching_payload_count"] += 1
+            else:
+                diagnostics["prefix_recovery_payload_count"] += 1
+            stored_query_ca3 = payload.get(
+                "query_ca3_prediction", payload.get("query_ca3_pattern"))
+            if isinstance(stored_query_ca3, torch.Tensor):
+                pattern = stored_query_ca3.detach().float().flatten().to(predicted)
+                pattern_source = ("query_ca3_prediction"
+                                  if "query_ca3_prediction" in payload
+                                  else "legacy_query_ca3_pattern")
+            else:
+                # Earlier episodes stored the CA3 end-state only. Keep reading
+                # them, but new language episodes should use the matched query
+                # state written alongside their language payload.
+                pattern = episode[2].detach().float().flatten().to(predicted)
+                pattern_source = "episode_ca3_state"
+            if pattern.numel() != predicted.numel():
+                diagnostics["episode_comparisons"].append({
+                    "episode_idx": int(episode_idx),
+                    "dht_episode_id": int(payload.get("dht_episode_id", -1)),
+                    "recall_weight": float(weight),
+                    "prefix_match": mismatch_count == 0,
+                    "prefix_mismatch_count": int(mismatch_count),
+                    "ca3_pattern_source": pattern_source,
+                    "status": "ca3_dimension_mismatch",
+                })
+                continue
+            ca3_match = float(torch.nn.functional.cosine_similarity(
+                predicted, pattern - pattern.mean(), dim=0))
+            query_match = float(torch.nn.functional.cosine_similarity(
+                query.flatten(), payload["query"].flatten().to(query), dim=0))
+            prefix_recovery_gain = 1.0 / (
+                1.0 + float(self.LANGUAGE_PREFIX_MISMATCH_DECAY) * mismatch_count)
+            strength = (min(1.0, max(0.0, weight)) * max(0.0, ca3_match)
+                        * max(0.0, query_match) * prefix_recovery_gain)
+            diagnostics["compared_episode_count"] += 1
+            diagnostics["episode_comparisons"].append({
+                "episode_idx": int(episode_idx),
+                "dht_episode_id": int(payload.get("dht_episode_id", -1)),
+                "recall_weight": float(weight),
+                "prefix_match": mismatch_count == 0,
+                "prefix_mismatch_count": int(mismatch_count),
+                "prefix_recovery_gain": prefix_recovery_gain,
+                "ca3_pattern_source": pattern_source,
+                "ca3_match": ca3_match, "query_match": query_match,
+                "strength": strength,
+                "status": "positive" if strength > 0 else "nonpositive_similarity",
+            })
+            if strength > 0:
+                recovered_prefix = recovered_prefix or mismatch_count > 0
+                # Pool C is a short candidate horizon, not an unbounded replay
+                # of the stored response. The CA3 match gates the episode;
+                # decaying rank weight preserves its sequential continuation.
+                for offset, token in enumerate(targets[len(prefix):len(prefix) + max_continuation]):
+                    continuation_score = strength * (0.85 ** offset)
+                    votes[token] = max(votes.get(token, 0.0), continuation_score)
+        if votes:
+            if recovered_prefix:
+                return result("recovered_previous_prefix")
+            return result("supported_previous_tick" if retained else "supported")
+        if continuation:
+            return result("no_positive_similarity")
+        return result("no_matching_continuation" if linked else "no_linked_language_payload")
+
     def store_episode(self, ec: torch.Tensor, dg: torch.Tensor, ca3: torch.Tensor,
                       error: float, uncertainty: float, da_tag: float = 0.0,
-                      concepts: Optional[List[str]] = None) -> None:
-        self.episodic.store_episode(ec, dg, ca3, error, uncertainty, da_tag=da_tag)
-        if concepts:
-            dht = self.episodic.vsa_dht
-            ep_id = dht._last_stored_ep_id
-            if ep_id is not None:
-                dht.episode_to_concepts[ep_id] = list(concepts)
-                for cname in concepts:
-                    dht.concept_to_episodes.setdefault(cname, []).append(ep_id)
-                for i in range(len(concepts) - 1):
-                    dht.bind_concept_edge(concepts[i], concepts[i + 1], weight=0.90)
+                      concepts: Optional[List[str]] = None,
+                      language_payload: Optional[Dict[str, object]] = None,
+                      context: Optional[torch.Tensor] = None) -> bool:
+        return self.episodic.store_episode(
+            ec, dg, ca3, error, uncertainty, da_tag=da_tag,
+            concepts=concepts, language_payload=language_payload, context=context)
 
-    def swr_replay(self, cortical_write, learn: bool = True,
-                   direction: str = "auto") -> List[int]:
-        return self.episodic.swr_replay(cortical_write, learn=learn, direction=direction)
+    def swr_replay(self, cortical_write=None, learn: bool = True,
+                   direction: str = "auto", language_replay_write=None) -> List[int]:
+        return self.episodic.swr_replay(
+            cortical_write, learn=learn, direction=direction,
+            language_replay_write=language_replay_write)
 
-    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, float]:
+    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
         return self.episodic.rem_recombine(cortical_bridge_fn=cortical_bridge_fn)
 
     def sleep_cycle(self, cortical_write=None, *, adenosine: float = 0.0,
                     ach: float = 0.2, rem: bool = True,
                     cortical_bridge_fn=None,
-                    swr_adenosine_threshold: float = 0.55) -> Dict[str, object]:
+                    swr_adenosine_threshold: float = SWR_ADENOSINE_THRESHOLD,
+                    swr_ach_max: float = SWR_ACH_MAX,
+                    language_replay_write=None) -> Dict[str, object]:
         """Точка врезки сна дуальной системы (делегирует живому episodic core)."""
         return self.episodic.sleep_cycle(
             cortical_write, adenosine=adenosine, ach=ach, rem=rem,
             cortical_bridge_fn=cortical_bridge_fn,
-            swr_adenosine_threshold=swr_adenosine_threshold)
+            swr_adenosine_threshold=swr_adenosine_threshold,
+            swr_ach_max=swr_ach_max,
+            language_replay_write=language_replay_write)
 
     def neurogenesis(self, novelty_level: float = 0.5, cortisol: float = 0.2,
                      bdnf: float = 0.35) -> int:
@@ -522,7 +753,8 @@ class DualHippocampus:
         `query_ec` — код запроса (EC): без него маршрутизация идёт только по сидам,
         а метрики извлечения честно возвращают `None` (измерять нечего).
         """
-        query_codes = self.episodic.modality_codes(query_ec) if query_ec is not None else None
+        query_codes = (self.episodic.modality_codes(query_ec, track_usage=False)
+                       if query_ec is not None else None)
         return self.episodic.vsa_dht.route_contextual_replay(
             cue_modality=cue_modality, seed_concepts=seed_concepts,
             query_slot_codes=query_codes)

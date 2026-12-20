@@ -22,6 +22,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 import torch
+from unittest.mock import patch
 
 from ziwago.config import HomeostasisCfg, USNeuronCfg, USSynapseCfg, ZoneCfg
 from ziwago.core.criticality import CriticalityMonitor
@@ -32,6 +33,7 @@ from ziwago.core.multirate import (
     TickLadderScheduler,
     TickLadderStep,
 )
+from ziwago.core.neuron import USNeuronPool
 from ziwago.homeostasis.controller import HomeostaticController
 
 
@@ -153,17 +155,15 @@ def test_cascade_ladder_step_carries_its_own_degenerate_flag():
 # Пункт 2 — причинный конус: настоящее возмущение + вызов из живого пути
 # ---------------------------------------------------------------------------
 
-def test_causal_cone_check_detects_a_real_perturbation():
-    """Возмущение начальных условий обязано оставлять ненулевой хвост в окне ДО t_pert."""
+def test_causal_cone_check_isolates_a_perturbation_until_its_event_time():
+    """До события траектории идентичны; после него возмущённая ветвь расходится."""
     h = MinicolumnStateHierarchy(n_neurons=8, tile_size=8)
     res = h.verify_causal_cone_transport(
         total_horizon_ms=40.0, perturbation_time_ms=20.0, perturbation_amp=1.5)
-    assert res["pre_causal_cone_error"] > 0.0, (
-        "разные начальные условия обязаны давать ненулевую разницу в окне до возмущения")
-    assert res["pre_causal_cone_leak_ratio"] > 0.0
+    assert res["pre_causal_cone_error"] == 0.0
+    assert res["pre_causal_cone_leak_ratio"] == 0.0
     assert res["inside_causal_cone_response"] > 0.01, "возмущение обязано доходить до окна после t_pert"
-    assert res["causality_preserved"] == 0.0, (
-        "экспоненциальный транспорт имеет бесконечную память: строгая изоляция конуса ломается")
+    assert res["causality_preserved"] == 1.0
     assert res["perturbation_registered"] == 1.0
 
 
@@ -183,8 +183,8 @@ def test_causal_cone_check_runs_inside_the_live_update_tiers_path():
     stats = h.update_tiers(tick=1, **_quiet_kwargs(8))
     assert isinstance(h.last_causal_cone_check, dict)
     assert "causal_cone_leak_ratio" in stats
-    assert stats["causal_cone_leak_ratio"] > 0.0
-    assert stats["causal_cone_preserved"] == 0.0
+    assert stats["causal_cone_leak_ratio"] == 0.0
+    assert stats["causal_cone_preserved"] == 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -226,6 +226,44 @@ def test_ladder_cost_ratio_is_a_target_model_recomputed_from_the_schedule():
     # 10 тиков: 4 переменных Класса I на каждом + 4 переменных Класса II на 10-м тике
     assert sched.target_cost_compression_ratio() == pytest.approx(150.0 / 44.0)
     assert sched.ladder_compression_ratio() == pytest.approx(150.0 / 44.0)
+
+
+def test_retention_curve_advances_fractional_time_points():
+    cascade = BennaFusiCascade(shape=(2,), n_stages=4, tau_base=10.0)
+    report = cascade.retention_curve(torch.tensor([1.0, 0.5]), [0.0, 0.3, 0.7])
+    assert report["time_points"] == [0.0, 0.3, 0.7]
+    assert len(report["retentions"]) == 3
+    assert all(np.isfinite(report["retentions"]))
+
+
+def test_reset_does_not_depolarize_when_chemical_threshold_crosses_resting_reset_level():
+    cfg = USNeuronCfg(dt=0.001, stochastic=False)
+    pool = USNeuronPool(1, cfg)
+    pool.reset_state(1)
+    pool.v_s.fill_(-76.0)
+    pool.theta.fill_(-75.0)
+    pool.theta_base.fill_(-75.0)
+    pool.refr.zero_()
+
+    out = pool.step(
+        torch.zeros(1, 1), torch.zeros(1, 1), torch.zeros(1, 1),
+        ach=2.0,
+    )
+    assert float(out.s.item()) == 1.0
+    assert float(out.v_s_pre_reset.item()) < -75.0
+    assert torch.equal(out.v_s, out.v_s_pre_reset), (
+        "a spike with a negative raw reset_drop must not depolarize the membrane"
+    )
+
+
+def test_inference_clears_stale_apical_teaching_error():
+    col = _tiny_column()
+    col.dendrite.last_apical_fep_error = 0.75
+    col.dendrite.last_apical_fep_error_available = True
+    col.step(torch.zeros(1, 4), torch.zeros(1, 8), f_mod=1.0, vip_mod=0.35,
+             learn=False)
+    assert col.dendrite.last_apical_fep_error == 0.0
+    assert col.dendrite.last_apical_fep_error_available is False
 
 
 # ---------------------------------------------------------------------------
@@ -361,6 +399,19 @@ def test_global_sigma_hat_is_a_measurement_and_keeps_its_target_separate():
     assert mon.target == pytest.approx(0.97), "цель σ≈1 обязана быть отдельной величиной"
 
 
+def test_invalid_latest_mr_estimate_clears_global_measurement_readiness():
+    mon = CriticalityMonitor(k_max=4)
+    mon.activity.extend([1.0] * 8)
+    with patch.object(mon, "_mr_estimate", side_effect=[0.99, None]):
+        mon.push(torch.tensor([1.0]), torch.tensor([1.0]))
+        assert mon.sigma_hat_ready is True
+        previous_value = mon.sigma_hat
+        mon.push(torch.tensor([0.0]), torch.tensor([1.0]))
+
+    assert mon.sigma_hat_ready is False
+    assert mon.sigma_hat == pytest.approx(previous_value)  # telemetry only, no longer control-ready
+
+
 # ---------------------------------------------------------------------------
 # Пункт 6 — контроллер σ̂-регуляции: рабочий, переносимый, единственный владелец
 # ---------------------------------------------------------------------------
@@ -375,8 +426,12 @@ def test_controller_regulates_a_real_moe_style_cortex():
     assert rep["sigma"] == pytest.approx(1.5)
     assert rep["depression"] == 1.0, "перекритичность обязана вызывать депрессию"
     assert float(col.w_ff.u_syn.mean()) < u_before
-    assert float(col.pyr.theta.mean()) > theta_before
+    assert float(col.pyr.theta.mean()) == pytest.approx(theta_before), (
+        "criticality controller must not compete with the neuron's local IP threshold owner")
     assert rep["sigma_target"] == pytest.approx(ctrl.cfg.target_sigma)
+    ip = rep["intrinsic_plasticity"]["by_column"]["SENS"]
+    assert ip["owner"] == "USNeuronPool.step"
+    assert ip["controller_wrote_theta"] is False
 
 
 def test_controller_potentiates_when_sigma_is_subcritical():
@@ -386,8 +441,8 @@ def test_controller_potentiates_when_sigma_is_subcritical():
     pv_before = float(col.w_pv_in.mean())
     rep = ctrl.regulate([col], sigma=0.5)
     assert rep["potentiation"] == 1.0
-    # субкритичность → порог снижается (больше спайков), торможение PV ослабевает
-    assert float(col.pyr.theta.mean()) < theta_before
+    # Threshold belongs to local intrinsic plasticity; criticality control changes E/I/resource paths.
+    assert float(col.pyr.theta.mean()) == pytest.approx(theta_before)
     assert float(col.w_pv_in.mean()) < pv_before
     # ресурс u_syn ограничен сверху единицей (он и так насыщен) — регулятор не обязан его двигать
     assert float(col.w_ff.u_syn.mean()) <= 1.0

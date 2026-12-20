@@ -8,7 +8,8 @@ r_k = m^k → фит log r_k = k·log m̂ по истории активност
 
 Лавины: эпизод A(t)>θ_aval между тихими кадрами; P(S)~S^{-3/2},
 P(T)~T^{-2}; новизна — лавина выше скользящего квантиля.
-Динамический диапазон: Δ = 10·log10(F_0.9/F_0.1) (Kinouchi-Copelli).
+Динамический диапазон: Δ = 10·log10(I_90/I_10) для ответов на 10%/90%
+измеренного диапазона выходного отклика (Kinouchi-Copelli).
 
 ЧЕСТНОСТЬ ОЦЕНКИ (трек A, v22):
   * σ̂ — ИЗМЕРЕНИЕ (MR-оценка по суррогатной автокорреляции). Никакого клампа
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+import math
 from typing import Deque, Dict, List, Optional
 
 import torch
@@ -39,11 +41,21 @@ class CriticalityMonitor:
     """σ̂ по автокорреляционной регрессии + статистика лавин."""
 
     def __init__(self, k_max: int = 20, novel_quantile: float = 0.95,
-                 target_sigma: float = 0.97):
+                 target_sigma: float = 0.97, window_size: int = 2000):
+        if (not isinstance(k_max, int) or isinstance(k_max, bool)
+                or k_max < 1):
+            raise ValueError("k_max must be a positive integer")
+        if (not isinstance(window_size, int) or isinstance(window_size, bool)
+                or window_size <= k_max + 2):
+            raise ValueError("window_size must exceed k_max + 2")
+        if not math.isfinite(float(novel_quantile)) or not 0.0 <= float(novel_quantile) <= 1.0:
+            raise ValueError("novel_quantile must lie in [0, 1]")
+        if not math.isfinite(float(target_sigma)) or float(target_sigma) <= 0.0:
+            raise ValueError("target_sigma must be positive and finite")
         self.k_max = k_max
         self.novel_q = novel_quantile
         self.target = target_sigma
-        self.activity: Deque[float] = deque(maxlen=2000)
+        self.activity: Deque[float] = deque(maxlen=window_size)
         self.aval_sizes: Deque[float] = deque(maxlen=512)
         self.aval_durs: Deque[int] = deque(maxlen=512)
         self._cur_size, self._cur_dur = 0.0, 0
@@ -60,15 +72,65 @@ class CriticalityMonitor:
         # Средняя активность зоны в той же единице, что и очередь (СУММА спайков за тик)
         self.zone_activity_mean: Dict[str, float] = {}
 
+    def configure_window(self, window_size: int) -> None:
+        """Set global and zonal history lengths, retaining the newest samples.
+
+        Older runtime snapshots may contain deques created before
+        ``criticality_window`` was wired to this monitor.
+        """
+        if (not isinstance(window_size, int) or isinstance(window_size, bool)
+                or window_size <= self.k_max + 2):
+            raise ValueError("window_size must exceed k_max + 2")
+        if self.activity.maxlen != window_size:
+            self.activity = deque(self.activity, maxlen=window_size)
+        for name, history in list(self.zone_activity.items()):
+            if history.maxlen != window_size:
+                self.zone_activity[name] = deque(history, maxlen=window_size)
+
+    def migrate_duplicate_zone_keys(self, legacy_to_zone_ids: Dict[str, List[str]]) -> int:
+        """Split legacy name-keyed measurements when labels identify multiple zones.
+
+        Older checkpoints can contain one shared entry for several physical
+        columns with the same semantic label. Copy that starting measurement
+        into each new stable zone key, then let subsequent observations evolve
+        independently. The migration is idempotent and reports copied values.
+        """
+        migrated = 0
+        for legacy_name, zone_ids in legacy_to_zone_ids.items():
+            if not zone_ids:
+                continue
+            for state_name in ("zone_sigmas", "zone_sigma_ready",
+                               "zone_activity_mean", "zone_activity"):
+                state = getattr(self, state_name, None)
+                if not isinstance(state, dict) or legacy_name not in state:
+                    continue
+                legacy_value = state.pop(legacy_name)
+                for zone_id in zone_ids:
+                    if zone_id in state:
+                        continue
+                    if state_name == "zone_activity":
+                        state[zone_id] = deque(
+                            legacy_value,
+                            maxlen=getattr(legacy_value, "maxlen", self.activity.maxlen),
+                        )
+                    else:
+                        state[zone_id] = legacy_value
+                    migrated += 1
+        return migrated
+
     def push(self, spikes_now: torch.Tensor,
              spikes_prev: torch.Tensor) -> float:
-        a_t1 = float(spikes_now.sum())
+        # Validate both inputs before the history or avalanche state is touched.
+        a_t1 = self._validated_activity_total(spikes_now, "spikes_now")
+        self._validated_activity_total(spikes_prev, "spikes_prev")
         self.activity.append(a_t1)
         if len(self.activity) > self.k_max + 2:
             estimate = self._mr_estimate(self.activity)
+            self.sigma_hat_ready = estimate is not None
             if estimate is not None:
                 self.sigma_hat = estimate
-                self.sigma_hat_ready = True
+        else:
+            self.sigma_hat_ready = False
         if a_t1 > self.theta_aval:
             if not self._in_avalanche:
                 self._in_avalanche, self._cur_size, self._cur_dur = True, 0.0, 0
@@ -92,23 +154,35 @@ class CriticalityMonitor:
             помечается как НЕ измеренное (`zone_sigma_ready[zone] == False`);
           * после — σ̂ зоны равна MR-оценке без клампа к цели.
         """
+        if not isinstance(zone_spikes, dict):
+            raise TypeError("zone_spikes must be a mapping of zone names to tensors")
+        # Validate the complete batch first so one bad zone cannot partially
+        # advance the histories of earlier zones in mapping order.
+        activity_by_zone = {}
         for name, sp in zone_spikes.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("zone names must be non-empty strings")
+            activity_by_zone[name] = self._validated_activity_total(
+                sp, f"zone_spikes[{name!r}]")
+        window_size = self.activity.maxlen or 2000
+        for name, act_total in activity_by_zone.items():
             if name not in self.zone_activity:
-                self.zone_activity[name] = deque(maxlen=600)
+                self.zone_activity[name] = deque(maxlen=window_size)
                 self.zone_sigmas[name] = self.target          # априор, не измерение
                 self.zone_sigma_ready[name] = False
                 self.zone_activity_mean[name] = 0.0
             q = self.zone_activity[name]
             # ЕДИНИЦА: сумма спайков зоны за тик (не среднее по нейронам!)
-            act_total = float(sp.sum().item()) if sp.numel() > 0 else 0.0
             q.append(act_total)
             self.zone_activity_mean[name] = sum(q) / max(1, len(q))
             if len(q) > self.k_max + 2:
                 # МЕРКА: MR-оценка автокорреляции, без клампа к «~1»
                 estimate = self._mr_estimate(q)
+                self.zone_sigma_ready[name] = estimate is not None
                 if estimate is not None:
                     self.zone_sigmas[name] = estimate
-                    self.zone_sigma_ready[name] = True
+            else:
+                self.zone_sigma_ready[name] = False
             # При недостатке данных значение остаётся априорным (target):
             # подменять измерение «тонусом» нельзя — это была бы выдумка.
         return dict(self.zone_sigmas)
@@ -117,16 +191,41 @@ class CriticalityMonitor:
         """D3 (archnext.txt): Вычисление критичности без глобального readout спайков!
         Каждая колонка передаёт только одно скалярное число local_sigma (O(1) на колонку),
         а общемозговая критичность получается усреднением без синхронизации спайковых массивов."""
+        if not isinstance(local_sigmas, dict):
+            raise TypeError("local_sigmas must be a mapping of zone names to scalars")
         if not local_sigmas:
             return self.sigma_hat
-        for zname, lsig in local_sigmas.items():
-            self.zone_sigmas[zname] = float(lsig)
+        validated = {}
+        for zname, value in local_sigmas.items():
+            if not isinstance(zname, str) or not zname:
+                raise ValueError("zone names must be non-empty strings")
+            try:
+                sigma = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"local sigma for {zname!r} must be finite in [0, 3]") from exc
+            if not math.isfinite(sigma) or not 0.0 <= sigma <= 3.0:
+                raise ValueError(f"local sigma for {zname!r} must be finite in [0, 3]")
+            validated[zname] = sigma
+        for zname, lsig in validated.items():
+            self.zone_sigmas[zname] = lsig
             # локальные σ̂ приходят из колонок как ИЗМЕРЕНИЕ (а не априор)
             self.zone_sigma_ready[zname] = True
-        mean_loc = float(sum(local_sigmas.values()) / len(local_sigmas))
+        mean_loc = float(sum(validated.values()) / len(validated))
         self.sigma_hat = float(0.85 * self.sigma_hat + 0.15 * mean_loc)
         self.sigma_hat_ready = True
         return mean_loc
+
+    @staticmethod
+    def _validated_activity_total(activity: torch.Tensor, name: str) -> float:
+        if not isinstance(activity, torch.Tensor):
+            raise TypeError(f"{name} must be a torch.Tensor")
+        if activity.numel() == 0:
+            return 0.0
+        if not bool(torch.isfinite(activity).all()):
+            raise ValueError(f"{name} must contain only finite values")
+        if bool((activity < 0).any()):
+            raise ValueError(f"{name} must contain non-negative spike counts")
+        return float(activity.detach().sum().item())
 
     # ------------------------------------------------------------------
     # Явная ЦЕЛЬ σ̂ (отделена от измерения)
@@ -139,6 +238,14 @@ class CriticalityMonitor:
         (см. `ziwago/homeostasis/controller.py`), но никогда не подмешивается в него.
         """
         return float(self.target)
+
+    def zone_measurement(self, zone: str) -> Optional[float]:
+        """Return an actually measured zone σ̂, or ``None`` while only prior data exists."""
+        name = str(zone)
+        if not self.zone_sigma_ready.get(name, False):
+            return None
+        value = self.zone_sigmas.get(name)
+        return None if value is None else float(value)
 
     def sigma_error(self, zone: Optional[str] = None) -> float:
         """Отклонение измеренного σ̂ от цели (σ̂_измеренное − цель).
@@ -188,13 +295,38 @@ class CriticalityMonitor:
 
     def dynamic_range(self, responses: List[float],
                       inputs: List[float]) -> float:
-        """Δ = 10·log10(F(0.9)/F(0.1)) (Kinouchi & Copelli 2006)."""
-        if len(responses) < 4:
-            return 0.0
+        """Return 10 log10(I90 / I10) for a monotonic input-response curve.
+
+        I10/I90 are the input intensities at 10%/90% of the measured response
+        range. The curve is sorted by input before linear interpolation.
+        """
         import numpy as np
-        r = np.sort(np.asarray(responses, dtype=float))
-        f90, f10 = r[int(0.9 * (len(r) - 1))], r[int(0.1 * (len(r) - 1))]
-        return float(10.0 * np.log10((f90 + 1e-9) / (f10 + 1e-9)))
+        r = np.asarray(responses, dtype=float)
+        x = np.asarray(inputs, dtype=float)
+        if r.ndim != 1 or x.ndim != 1 or r.size != x.size:
+            raise ValueError("responses and inputs must be one-dimensional and equally sized")
+        if not bool(np.isfinite(r).all()) or not bool(np.isfinite(x).all()):
+            raise ValueError("responses and inputs must be finite")
+        if bool((r < 0.0).any()) or bool((x < 0.0).any()):
+            raise ValueError("responses and input intensities must be non-negative")
+        if r.size < 4:
+            return 0.0
+        order = np.argsort(x, kind="stable")
+        x, r = x[order], r[order]
+        if bool((np.diff(x) <= 0.0).any()):
+            raise ValueError("input intensities must be unique")
+        if bool((np.diff(r) < 0.0).any()):
+            raise ValueError("responses must be non-decreasing with input intensity")
+        response_span = float(r[-1] - r[0])
+        if response_span <= 0.0:
+            return 0.0
+        response_10 = float(r[0] + 0.1 * response_span)
+        response_90 = float(r[0] + 0.9 * response_span)
+        input_10 = float(np.interp(response_10, r, x))
+        input_90 = float(np.interp(response_90, r, x))
+        if input_10 <= 0.0 or input_90 <= 0.0:
+            raise ValueError("dynamic range is undefined when I10 or I90 is zero")
+        return float(10.0 * np.log10(input_90 / input_10))
 
     def stats(self) -> Dict[str, float]:
         return {"sigma_hat": self.sigma_hat,

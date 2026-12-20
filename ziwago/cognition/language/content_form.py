@@ -17,6 +17,7 @@ existing render_fn hook and is not duplicated here.
 from __future__ import annotations
 
 import math
+from numbers import Integral, Real
 import re
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Set
@@ -38,7 +39,7 @@ class RoleFiller:
 
 
 class ContentFormComposer:
-    ROLE_SLOT_NAMES = ThetaGammaSpikingPhaseMultiplexer.ROLE_SLOT_NAMES
+    ROLE_SLOT_NAMES = tuple(ThetaGammaSpikingPhaseMultiplexer.ROLE_SLOT_NAMES)
 
     def __init__(self, d_vec: int = 64, n_gamma_slots: int = 6, bins_per_gamma: int = 20,
                  value_scale: float = 0.5, availability_threshold: float = 0.5,
@@ -56,6 +57,9 @@ class ContentFormComposer:
         self.recovery_threshold = float(recovery_threshold)
         self.closure_threshold = float(closure_threshold)
         self.enabled = bool(enabled)
+        self.allow_dynamic_roles = bool(allow_dynamic_roles)
+        # A supplied multiplexer owns its slot count/bin configuration; constructor
+        # count arguments configure only the default-created multiplexer.
         self.multiplexer = multiplexer if multiplexer is not None else ThetaGammaSpikingPhaseMultiplexer(
             d_vec=self.d_vec, n_gamma_slots=int(n_gamma_slots),
             bins_per_gamma=int(bins_per_gamma), value_scale=self.value_scale)
@@ -66,7 +70,7 @@ class ContentFormComposer:
     @staticmethod
     def build_role_dictionary_from_bindings(
         role_bindings: Dict[str, str],
-        encode_fn: Callable[[str], torch.Tensor | Sequence[int] | List[int]],
+        encode_fn: Callable[[str], torch.Tensor | Sequence[float]],
         d_vec: int = 64,
     ) -> Dict[str, Dict[str, torch.Tensor]]:
         """Convert a learned role map (`filler -> role`) into a role->label->vector dictionary.
@@ -84,10 +88,22 @@ class ContentFormComposer:
             if isinstance(encoded, torch.Tensor):
                 vec = encoded.detach().float().reshape(-1)
             elif isinstance(encoded, (list, tuple)):
+                if not encoded:
+                    continue
+                if all(isinstance(value, Integral) and not isinstance(value, bool)
+                       for value in encoded):
+                    raise TypeError(
+                        "encode_fn returned an integer sequence; return an embedding vector, "
+                        "not tokenizer IDs"
+                    )
+                if any(isinstance(value, bool) or not isinstance(value, Real)
+                       for value in encoded):
+                    raise TypeError("encode_fn sequences must contain real-valued embedding components")
                 vec = torch.as_tensor(list(encoded), dtype=torch.float32).reshape(-1)
             else:
-                continue
-            if vec.numel() == 0:
+                raise TypeError("encode_fn must return a tensor or real-valued embedding sequence")
+            if (vec.numel() == 0 or not bool(torch.isfinite(vec).all())
+                    or float(vec.norm()) <= 1e-12):
                 continue
             if vec.numel() < int(d_vec):
                 vec = F.pad(vec, (0, int(d_vec) - vec.numel()))
@@ -102,15 +118,40 @@ class ContentFormComposer:
         Silence decodes to a zero vector (cosine 0) and recovers nothing, so a lost
         filler cannot be silently replaced by an arbitrary vocabulary entry.
         """
-        q = F.normalize(decoded, p=2, dim=0)
-        best_label: Optional[str] = None
-        best_cos = -1.0
+        q = torch.as_tensor(decoded).detach().float().reshape(-1)
+        if (q.shape != (self.d_vec,) or not bool(torch.isfinite(q).all())
+                or float(q.norm()) <= 1e-12):
+            return None, -1.0
+        q = F.normalize(q, p=2, dim=0)
+        labels: List[str] = []
+        vectors: List[torch.Tensor] = []
+        vector_devices = set()
         for label, vec in vocab_role.items():
-            v = F.normalize(vec.to(device=q.device, dtype=q.dtype), p=2, dim=0)
-            cos = float(torch.dot(q, v))
-            if cos > best_cos:
-                best_cos, best_label = cos, label
-        if best_label is None or best_cos < self.recovery_threshold:
+            label_text = str(label).strip()
+            if not label_text:
+                continue
+            v = torch.as_tensor(vec).detach().reshape(-1)
+            if v.shape != q.shape:
+                continue
+            labels.append(label_text)
+            vectors.append(v)
+            vector_devices.add(v.device)
+        if not vectors:
+            return None, -1.0
+        source_device = next(iter(vector_devices)) if len(vector_devices) == 1 else torch.device("cpu")
+        matrix = torch.stack([v.to(device=source_device, dtype=torch.float32)
+                              for v in vectors]).to(device=q.device, dtype=q.dtype)
+        norms = matrix.norm(dim=1)
+        valid = torch.isfinite(matrix).all(dim=1) & (norms > 1e-12)
+        if not bool(valid.any()):
+            return None, -1.0
+        matrix = F.normalize(matrix, p=2, dim=-1)
+        similarities = matrix @ q
+        similarities = similarities.masked_fill(~valid, float("-inf"))
+        best_index = int(similarities.argmax().item())
+        best_cos = float(similarities[best_index].item())
+        best_label = labels[best_index]
+        if not best_label or best_cos < self.recovery_threshold:
             return None, best_cos
         return best_label, best_cos
 
@@ -134,11 +175,13 @@ class ContentFormComposer:
         plan: List[RoleFiller] = list(fillers)
         if not plan:
             return self._refusal("empty_content")
-        names = self.ROLE_SLOT_NAMES[:self.multiplexer.n_gamma_slots]
+        names = tuple(self.ROLE_SLOT_NAMES[:self.multiplexer.n_gamma_slots])
         seen: set[str] = set()
         role_vectors: Dict[str, torch.Tensor] = {}
         for f in plan:
-            if f.role not in names:
+            if not isinstance(f.role, str) or not f.role.strip():
+                raise ValueError("Role names must be non-empty strings.")
+            if f.role not in names and not self.allow_dynamic_roles:
                 raise ValueError(f"Unknown or unconfigured role slot: {f.role}")
             if f.role in seen:
                 raise ValueError(f"Duplicate role slot: {f.role}")
@@ -148,13 +191,42 @@ class ContentFormComposer:
             vec = f.vector.detach().to(device="cpu", dtype=torch.float32)
             if vec.shape != (self.d_vec,) or not bool(torch.isfinite(vec).all()):
                 raise ValueError("Filler vector must be finite and match d_vec.")
-            role_vectors[f.role] = vec
+        if len(plan) > len(names):
+            return self._refusal("too_many_roles", role_count=len(plan), slot_count=len(names))
+        # Fixed roles retain their dedicated gamma slots. When enabled, unknown
+        # semantic roles are assigned to remaining physical slots for this frame.
+        role_slot_by_name = {f.role: f.role for f in plan if f.role in names}
+        free_slots = [name for name in names if name not in role_slot_by_name.values()]
+        for filler in plan:
+            if filler.role not in role_slot_by_name:
+                role_slot_by_name[filler.role] = free_slots.pop(0)
+        for f in plan:
+            role_vectors[role_slot_by_name[f.role]] = f.vector.detach().to(
+                device="cpu", dtype=torch.float32)
 
         raster, windows = self.multiplexer.encode_roles_into_theta_spike_train(role_vectors)
         decoded, report = self.multiplexer.decode_roles_from_theta_spike_train(raster, return_report=True)
         # Availability over the SUPPLIED roles only: intentional absent slots are not
         # transmission loss (the multiplexer cannot distinguish them without a mask).
-        avail = [float(report["roles"][f.role]["availability_fraction"]) for f in plan]
+        role_reports = report.get("roles") if isinstance(report, dict) else None
+        avail = []
+        for f in plan:
+            slot = role_slot_by_name[f.role]
+            role_report = role_reports.get(slot) if isinstance(role_reports, dict) else None
+            fraction = (role_report.get("availability_fraction")
+                        if isinstance(role_report, dict) else None)
+            if fraction is None:
+                return self._refusal("multiplexer_missing_role", role=f.role, slot=slot,
+                                     stage="availability")
+            try:
+                fraction = float(fraction)
+            except (TypeError, ValueError):
+                return self._refusal("multiplexer_invalid_role_report", role=f.role,
+                                     slot=slot, stage="availability")
+            if not math.isfinite(fraction) or not 0.0 <= fraction <= 1.0:
+                return self._refusal("multiplexer_invalid_role_report", role=f.role,
+                                     slot=slot, stage="availability")
+            avail.append(fraction)
         availability = sum(avail) / len(avail)
         if availability < self.availability_threshold:
             return self._refusal("temporal_loss", availability_fraction=availability,
@@ -164,7 +236,15 @@ class ContentFormComposer:
         recovery_cosine: Dict[str, float] = {}
         fidelity_hits = 0
         for f in plan:
-            label, cos = self._recover(decoded[f.role], vocabulary.get(f.role, {}))
+            slot = role_slot_by_name[f.role]
+            decoded_vector = decoded.get(slot) if isinstance(decoded, dict) else None
+            if not isinstance(decoded_vector, torch.Tensor):
+                return self._refusal("multiplexer_missing_role", role=f.role, slot=slot,
+                                     stage="decode")
+            if not bool(torch.isfinite(decoded_vector).all()):
+                return self._refusal("decoded_non_finite", role=f.role, slot=slot,
+                                     availability_fraction=availability)
+            label, cos = self._recover(decoded_vector, vocabulary.get(f.role, {}))
             recovery_cosine[f.role] = round(cos, 4)
             if label is None:
                 return self._refusal("filler_lost", role=f.role,
@@ -173,6 +253,13 @@ class ContentFormComposer:
             if label == f.label:
                 fidelity_hits += 1
         fidelity = fidelity_hits / len(plan)
+        if fidelity < 1.0:
+            mismatched_roles = [f.role for f in plan if content.get(f.role) != f.label]
+            return self._refusal(
+                "filler_identity_mismatch", recovery_fidelity=fidelity,
+                mismatched_roles=mismatched_roles, content=dict(content),
+                availability_fraction=availability,
+                recovery_cosine=recovery_cosine)
 
         text = render_fn(dict(content))
         covered = sum(1 for label in content.values()
@@ -197,6 +284,7 @@ class ContentFormComposer:
     def telemetry(self) -> Dict[str, object]:
         return {
             "enabled": self.enabled, "d_vec": self.d_vec,
+            "allow_dynamic_roles": self.allow_dynamic_roles,
             "availability_threshold": self.availability_threshold,
             "recovery_threshold": self.recovery_threshold,
             "closure_threshold": self.closure_threshold,
@@ -209,6 +297,7 @@ class ContentFormComposer:
     def export_state_dict(self) -> Dict[str, object]:
         return {
             "d_vec": self.d_vec, "value_scale": self.value_scale,
+            "allow_dynamic_roles": self.allow_dynamic_roles,
             "availability_threshold": self.availability_threshold,
             "recovery_threshold": self.recovery_threshold,
             "closure_threshold": self.closure_threshold, "enabled": self.enabled,
@@ -216,11 +305,19 @@ class ContentFormComposer:
         }
 
     def load_state_dict(self, state: Dict[str, object]) -> None:
+        mux_state = state.get("multiplexer")
+        if not isinstance(mux_state, dict):
+            raise ValueError("Content/form state must contain a multiplexer configuration")
+        shared_multiplexer = self.multiplexer
         restored = type(self)(
             d_vec=int(state["d_vec"]), value_scale=float(state["value_scale"]),
             availability_threshold=float(state["availability_threshold"]),
             recovery_threshold=float(state["recovery_threshold"]),
             closure_threshold=float(state["closure_threshold"]),
-            enabled=bool(state["enabled"]))
-        restored.multiplexer.load_state_dict(state["multiplexer"])
+            enabled=bool(state["enabled"]),
+            allow_dynamic_roles=bool(state.get("allow_dynamic_roles", False)),
+            n_gamma_slots=int(mux_state.get("n_gamma_slots", 6)),
+            bins_per_gamma=int(mux_state.get("bins_per_gamma", 20)),
+            multiplexer=shared_multiplexer)
+        restored.multiplexer.load_state_dict(mux_state)
         self.__dict__.update(restored.__dict__)

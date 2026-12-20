@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import torch
+from types import SimpleNamespace
 
-from ziwago.cortex.moe_cortex import load_runtime_tree
+from ziwago.cortex.moe_cortex import export_runtime_tree, load_runtime_tree
 from ziwago.organism.flat import release_redundant_runtime_payload_fields
 
 
@@ -27,6 +28,43 @@ def test_runtime_restore_preserves_shared_tensor_identity():
 
     assert restored["left"] is restored["right"]
     assert torch.equal(restored["left"], shared)
+
+
+def test_runtime_roundtrip_preserves_shared_python_object_identity_and_cycles():
+    shared = SimpleNamespace(value=torch.tensor([3.0]))
+    shared.self_ref = shared
+    snapshot = export_runtime_tree({"left": shared, "right": shared})
+
+    restored = load_runtime_tree(None, snapshot)
+
+    assert restored["left"] is restored["right"]
+    assert restored["left"].self_ref is restored["left"]
+    torch.testing.assert_close(restored["left"].value, torch.tensor([3.0]))
+
+
+def test_runtime_restore_handles_cross_field_overlapping_sources():
+    left = torch.tensor([1.0, 2.0])
+    right = torch.tensor([3.0, 4.0])
+    current = {"left": left, "right": right}
+    source = {"left": right, "right": left}
+
+    restored = load_runtime_tree(current, source, _reuse_current_tensors=True)
+
+    assert restored["left"] is left and restored["right"] is right
+    torch.testing.assert_close(left, torch.tensor([3.0, 4.0]))
+    torch.testing.assert_close(right, torch.tensor([1.0, 2.0]))
+
+
+def test_runtime_restore_clones_partially_overlapping_storage_before_copy():
+    backing = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    current = {"left": backing[:4], "right": backing[2:]}
+    source = {"left": backing[2:].clone(), "right": backing[:4].clone()}
+    expected_left, expected_right = source["left"].clone(), source["right"].clone()
+
+    restored = load_runtime_tree(current, source, _reuse_current_tensors=True)
+
+    torch.testing.assert_close(restored["left"], expected_left)
+    torch.testing.assert_close(restored["right"], expected_right)
 
 
 def test_runtime_restore_does_not_preserve_unrecorded_target_aliases():

@@ -41,8 +41,15 @@ def test_reward_is_one_signed_impulse_and_has_100ms_decay(rpe):
     assert result["da_phasic"] == pytest.approx(impulse)
     assert body.time_ms == body.tick == body.phase_elapsed_ms == 0
     assert body.s.da == before["da"]
-    assert {k: v for k, v in asdict(body.s).items() if k != "da_phasic"} == {
-        k: v for k, v in before.items() if k != "da_phasic"
+    unchanged_axes = {"da_phasic"}
+    if rpe < 0.0:
+        # Negative RPE also owns the existing 5HT patience/punishment impulse.
+        unchanged_axes.add("ht")
+        assert body.s.ht == pytest.approx(before["ht"] + (-rpe) * 0.02)
+    else:
+        assert body.s.ht == before["ht"]
+    assert {k: v for k, v in asdict(body.s).items() if k not in unchanged_axes} == {
+        k: v for k, v in before.items() if k not in unchanged_axes
     }
     torch.testing.assert_close(body.zone_atp, atp, rtol=0, atol=0)
     torch.testing.assert_close(body.zone_ado, ado, rtol=0, atol=0)
@@ -112,12 +119,13 @@ def test_ach_coupled_source_converges_at_second_order(sleeping):
         p = PhysiologyConfig(integration_step_ms=step, ach_ado_half_saturation=0.3)
         tau_s = p.process_s_sleep_tau_ms if sleeping else p.process_s_tau_ms
         tau = tau_s / 2.0
+        p.ach_nrem_tau_ms = tau
         body = OrganismPhysiology(1, cfg=p, chemistry_cfg=ChemistryCfg(ach_tau=tau))
         body.process_s = pressure
         if sleeping:
             body.request_sleep()
         initial = body.s.ach
-        source = p.ach_baseline + p.ach_attention_gain * attention
+        source = p.ach_baseline + p.ach_attention_gain * (0.0 if sleeping else attention)
         q, x = (pressure / p.ach_ado_half_saturation) ** 2, duration / tau
         decay = math.exp(-x)
         expected = (source + (initial - source) * decay
@@ -210,7 +218,7 @@ def test_ach_recovers_as_pressure_releases_without_changing_attention(sleeping):
     body = OrganismPhysiology(1)
     p = body.physiology_cfg
     attention, pressure = 0.7, 0.5
-    source = p.ach_baseline + p.ach_attention_gain * attention
+    source = p.ach_baseline + p.ach_attention_gain * (0.0 if sleeping else attention)
     body.process_s = pressure
     body.s.ach = source / (1.0 + (pressure / p.ach_ado_half_saturation) ** 2)
     initial = body.s.ach
@@ -294,7 +302,8 @@ def test_energy_and_zonal_adenosine_follow_measured_load_and_ca_then_recover():
     load = torch.tensor([0.0, 1.0, 4.0], dtype=torch.float64)
     body.advance(load, ca_mean=0.5, dt_ms=1200.0)
     assert body.phase == "awake"
-    effective = load + p.calcium_load_gain * 0.5
+    ca_load_signal = 0.5 / (0.5 + p.calcium_half_saturation)
+    effective = load + p.calcium_load_gain * ca_load_signal
     recovery = 1.0 / p.atp_recovery_tau_ms
     rate = recovery + p.atp_burn_per_ms * effective
     target = recovery / rate
@@ -315,6 +324,23 @@ def test_energy_and_zonal_adenosine_follow_measured_load_and_ca_then_recover():
     torch.testing.assert_close(body.zone_atp, expected_recovery, rtol=1e-12, atol=1e-12)
     assert bool((body.zone_atp > previous_atp).all())
     assert bool((body.zone_ado < previous_ado).all())
+
+
+def test_calcium_trace_is_saturated_before_metabolic_load_and_sleep_can_recover():
+    body = OrganismPhysiology(1)
+    p = body.physiology_cfg
+    raw_ca = 6.727
+    ca_signal = raw_ca / (raw_ca + p.calcium_half_saturation)
+    body.zone_atp.fill_(0.75)
+    body.request_sleep()
+    for _ in range(2000):
+        body.advance(torch.tensor([0.14]), ca_mean=raw_ca)
+
+    assert body.last_inputs["ca_mean"] == pytest.approx(raw_ca)
+    assert body.last_inputs["calcium_load_signal"] == pytest.approx(ca_signal)
+    assert p.calcium_load_gain * ca_signal <= p.calcium_load_gain
+    assert float(body.zone_atp.mean()) >= p.atp_wake_threshold
+    assert body.phase == "rem"
 
 
 def test_sleep_recovery_is_three_times_faster_but_load_is_not_invented():
@@ -439,13 +465,16 @@ def test_bundle_and_telemetry_are_json_safe_detached_and_keep_legacy_owner():
     assert isinstance(body.s, V20ChemState)
     assert body.cfg is chemistry_cfg
     assert body.update.__func__ is NeuroChemistry.update
+    assert body.is_awake is True
     body.advance(torch.tensor([0.1, 0.4]), dt_ms=12.5)
     body.request_sleep()
     bundle = body.bundle()
     assert set(bundle) == {
         "ach", "ne", "da", "da_phasic", "ht", "ox", "ado", "cort", "ecb", "no",
-        "lactate", "p_release", "f_mod", "awake", "phase", "time_ms", "tick",
+        "lactate", "atp_mean", "p_release", "f_mod", "awake", "phase", "time_ms", "tick",
     }
+    assert bundle["atp_mean"] == float(body.zone_atp.mean())
+    assert bundle["lactate"] == body.s.lactate  # legacy alias retained
     assert isinstance(bundle["awake"], bool)
     assert isinstance(bundle["tick"], int)
     json.dumps(bundle, allow_nan=False)
@@ -459,15 +488,28 @@ def test_bundle_and_telemetry_are_json_safe_detached_and_keep_legacy_owner():
     body.process_s = theta
     assert body.telemetry()["ach_pressure_suppression"] == 0.5
     assert report["ach_pressure_suppression"] > 0.5  # Detached earlier value.
-    report["zone_atp"][0] = -1.0
-    report["physiology_config"]["atp_recovery_tau_ms"] = -1.0
     report["physiology_config"]["ach_ado_half_saturation"] = -1.0
     report["phase_events"][0]["reason"] = "changed"
-    assert body.zone_atp[0] >= 0.0
-    assert body.physiology_cfg.atp_recovery_tau_ms == 6000.0
     assert body.physiology_cfg.ach_ado_half_saturation == theta
     assert body.phase_events[0]["reason"] == "requested"
     assert "owner" not in vars(body) and "core" not in vars(body)
+    report["zone_atp"][0] = -1.0
+    report["physiology_config"]["atp_recovery_tau_ms"] = -1.0
+    assert body.zone_atp[0] >= 0.0
+    assert body.physiology_cfg.atp_recovery_tau_ms == 6000.0
+
+
+def test_expired_restored_rem_state_is_reconciled_before_integration():
+    body = OrganismPhysiology(1)
+    body.phase = "rem"
+    body.is_awake = False
+    body.phase_elapsed_ms = body.physiology_cfg.rem_duration_ms + 1.0
+
+    result = body.advance(torch.zeros(1), dt_ms=1.0)
+
+    assert result["phase"] in {"awake", "nrem"}
+    assert body.time_ms == 1.0
+    assert body.zone_atp[0] >= 0.0
 
 
 @pytest.mark.parametrize("fresh", [True, False])
@@ -518,7 +560,9 @@ def test_legacy_config_and_runtime_state_use_default_ach_pressure_scale(fresh):
     payload = export_runtime_tree(body)
     payload["attributes"]["physiology_cfg"]["attributes"].pop("ach_ado_half_saturation")
     current = OrganismPhysiology(1, cfg=PhysiologyConfig(ach_ado_half_saturation=0.9)) if fresh else None
-    restored = load_runtime_tree(current, payload)
+    # Точное восстановление (strict): старого снимка cfg нет theta — вырезанное
+    # поле наследует default датакласса (0.6), а не live-значение 0.9.
+    restored = load_runtime_tree(current, payload, _remove_missing_attributes=True)
     # Old object snapshots inherit the dataclass default, even when restoring
     # into an owner that previously used another theta. No ACh state is reset.
     assert restored.physiology_cfg.ach_ado_half_saturation == 0.6

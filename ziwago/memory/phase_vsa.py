@@ -22,8 +22,9 @@
      удерживающий семантическую связь между Субъектом и Предикатом!
 
 Честные границы (2026-11-13):
-  * `theta_hz`/`gamma_hz` — реальные часы: θ-фаза выводится из `t_ms*theta_hz`, γ-индекс
-    из `t_ms*gamma_hz` (раньше оба параметра не использовались, а `t_ms` был мёртв);
+  * `theta_hz`/`gamma_hz` — реальные часы: θ-фаза выводится из `t_ms*theta_hz`,
+    gamma-индекс считает окна `gamma_hz` внутри θ-периода (цикл длины
+    `round(gamma_hz/theta_hz)`); `slot_clock` отдельно задаёт слот из θ-фазы;
   * роль выбирается конкуренцией Лотки–Вольтерры с асимметричным торможением
     (`_wlc_step`), а не argmax по таблице переходов: популяции сосуществуют, а без
     стимула победителя НЕТ (`gamma_slot == -1`);
@@ -63,6 +64,11 @@ class ThetaGammaStoryBinder:
     def __init__(self, dim: int, n_slots: int = 7,
                  theta_hz: float = 8.0, gamma_hz: float = 40.0,
                  decay: float = 0.96, seed: int = 42):
+        if int(dim) <= 0 or int(n_slots) <= 0:
+            raise ValueError("dim and n_slots must be positive")
+        if (not math.isfinite(float(theta_hz)) or float(theta_hz) <= 0.0
+                or not math.isfinite(float(gamma_hz)) or float(gamma_hz) <= 0.0):
+            raise ValueError("theta_hz and gamma_hz must be finite and positive")
         self.dim = dim
         self.n_slots = n_slots
         self.theta_hz = theta_hz
@@ -108,7 +114,6 @@ class ThetaGammaStoryBinder:
         self.t_ms: float = 0.0
         self.clause_pos: int = 0
         self._last_boundary: bool = False
-        self._last_x_norm: Optional[torch.Tensor] = None
         self._gamma_index: int = -1
         # Параметры конкуренции (Lotka–Volterra): самоторможение 1.0, латеральное — wlc_inh
         self.wlc_inh: float = 1.4
@@ -122,6 +127,14 @@ class ThetaGammaStoryBinder:
     def _ensure_device(self, device, dtype) -> None:
         """Все буферы живут там же, где вход (CUDA-падение `learn_role`)."""
         cdtype = torch.complex128 if dtype == torch.float64 else torch.complex64
+        real_buffers = (self.w_angle, self.w_lex_role, self.w_trans,
+                        self.role_state, self.slots, self.slot_age,
+                        self.subject_trace)
+        if (self.roles.device == device and self.roles.dtype == cdtype
+                and self.clause_frame.device == device and self.clause_frame.dtype == cdtype
+                and self.story_frame.device == device and self.story_frame.dtype == cdtype
+                and all(t.device == device and t.dtype == dtype for t in real_buffers)):
+            return
         self.roles = self.roles.to(device=device, dtype=cdtype)
         self.w_angle = self.w_angle.to(device=device, dtype=dtype)
         self.w_lex_role = self.w_lex_role.to(device=device, dtype=dtype)
@@ -145,7 +158,6 @@ class ThetaGammaStoryBinder:
         self.t_ms = 0.0
         self.clause_pos = 0
         self._last_boundary = False
-        self._last_x_norm = None
         self._gamma_index = -1
 
     def notify_boundary(self) -> None:
@@ -153,8 +165,11 @@ class ThetaGammaStoryBinder:
         сбрасывает синтаксический аттрактор ролей в Role 0 (Субъект/Зачин)
         и переносит тему предложения в долговременный story_frame."""
         self.story_frame = 0.85 * self.story_frame + 0.15 * self.clause_frame
-        mag = self.story_frame.abs().clamp(min=1e-6)
-        self.story_frame = self.story_frame / mag
+        if float(self.story_frame.abs().max()) <= 1e-3:
+            self.story_frame.zero_()
+        else:
+            mag = self.story_frame.abs().clamp(min=1e-6)
+            self.story_frame = self.story_frame / mag
         self.clause_frame.mul_(0.25)
         self.role_state.zero_()
         self.role_state[0] = 1.0
@@ -200,6 +215,8 @@ class ThetaGammaStoryBinder:
         if f_mod <= 0.0 or not (0 <= role_idx < self.n_slots):
             return
         x_mean = x_spikes.detach().mean(0) if x_spikes.dim() == 2 else x_spikes.detach()
+        if x_mean.dtype not in (torch.float32, torch.float64):
+            x_mean = x_mean.float()
         if x_mean.numel() != self.dim:
             if x_mean.numel() > self.dim:
                 x_mean = x_mean[:self.dim]
@@ -229,6 +246,11 @@ class ThetaGammaStoryBinder:
         """Один шаг: распознаёт синтаксическую роль текущего слова через
         гетероклинический аттрактор Winnerless Competition (W_trans + лексический вход),
         связывает слово с его ролью в PhaseVSA и выдаёт вектор ожидаемых следующих ролей."""
+        dt = float(dt)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt must be finite and non-negative")
+        if x_spikes.dtype not in (torch.float32, torch.float64):
+            x_spikes = x_spikes.float()
         self._ensure_device(x_spikes.device, x_spikes.dtype)
         self.t_ms += dt
         b_sz = x_spikes.shape[0] if x_spikes.dim() == 2 else 1
@@ -239,14 +261,14 @@ class ThetaGammaStoryBinder:
             else:
                 x_mean = torch.nn.functional.pad(x_mean, (0, self.dim - x_mean.numel()))
         x_norm = x_mean.detach() / x_mean.detach().norm().clamp(min=1e-6)
-        self._last_x_norm = x_norm
         act_level = float(x_mean.abs().mean().item())
 
         # --- часы: θ задаёт фазу, γ — индекс гамма-окна -------------------
         frac = (self.t_ms * self.theta_hz * 1e-3) % 1.0
         theta_phase = 2.0 * math.pi * frac
-        slot_clock = int(frac * self.n_slots) % self.n_slots
-        self._gamma_index = int(self.t_ms * self.gamma_hz * 1e-3) % self.n_slots
+        slot_clock = int(frac * self.n_slots)
+        gamma_per_theta = max(1, int(round(self.gamma_hz / max(1e-6, self.theta_hz))))
+        self._gamma_index = int(self.t_ms * self.gamma_hz * 1e-3) % gamma_per_theta
 
         # Пассивное старение буфера: скорость забывания зависит от ВОЗРАСТА слота
         # (старый след распадается быстрее — интерференция рабочей памяти).

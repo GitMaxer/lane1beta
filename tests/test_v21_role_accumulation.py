@@ -39,13 +39,11 @@ def test_role_binding_is_discovered_from_training_corpus_not_from_prompt():
     # 2. Второе наблюдение мира: заполнитель ВИДЕН, но схемы на него нет
     #    (в ответе слово не повторяется — общих ядер нет). Именно такие слова
     #    Закон Невязки Схемы объявляет кандидатами в заполнители.
-    ontology.register_training_pair(
+    discovery = ontology.register_training_pair(
         "I am making hollandaise and it has become runny",
         "Add more egg yolk to thicken the sauce")
 
-    # 3. Новая реплика с новым заполнителем: связь открывается из корпуса.
-    discovery = ontology.discover_emergent_role_bindings(
-        "I am making hollandaise and it has become runny")
+    # 3. Связь открылась до добавления пары B в словарь активных схем.
     assert discovery, "из корпуса должна открыться связь с новым заполнителем"
     slot, (filler, similarity) = next(iter(discovery.items()))
     assert slot == "mayonnaise"
@@ -63,6 +61,29 @@ def test_role_binding_is_discovered_from_training_corpus_not_from_prompt():
         "please help with the hollandaise sauce", bindings)
     assert "mayonnaise" in rewritten
     assert "hollandaise" not in rewritten
+
+
+def test_repeated_filler_in_response_is_discovered_before_its_schema_is_registered():
+    """The current pair cannot make its own novel filler non-residual."""
+    ontology = _ontology()
+    ontology.register_training_pair(
+        "I am making mayonnaise and it has become runny",
+        "Add more mayonnaise to thicken the sauce")
+
+    # The response repeats the new filler, so registering this pair first would
+    # activate its own schema and put hollandaise into active_vocabulary.
+    discovery = ontology.register_training_pair(
+        "I am making hollandaise and it has become runny",
+        "Add more hollandaise to thicken the sauce")
+
+    assert set(discovery) == {"mayonnaise"}
+    assert discovery["mayonnaise"][0] == "hollandaise"
+    assert discovery["mayonnaise"][1] >= 0.34
+    assert len(ontology.schema_records) == 2
+    # Once registered, the filler is no longer residual relative to its own
+    # schema. The caller must retain the discovery returned during ingestion.
+    assert ontology.discover_emergent_role_bindings(
+        "I am making hollandaise and it has become runny") == {}
 
 
 def test_role_map_stays_empty_without_training_corpus():

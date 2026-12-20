@@ -29,6 +29,8 @@ class PredictiveCodingCorticalReadout:
         предсказания коры с `7.85` бит до `< 1.95` бит!"""
 
     def __init__(self, vocab_size: int = 50257, d_token: int = 64, d_state: int = 256, seed: int = 42):
+        if int(vocab_size) < 1 or int(d_token) < 1 or int(d_state) != 4 * int(d_token):
+            raise ValueError("d_state must equal 4 * d_token for the four concatenated state blocks.")
         g = torch.Generator().manual_seed(seed + 500)
         self.vocab_size = int(vocab_size)
         self.d_token = int(d_token)
@@ -42,6 +44,8 @@ class PredictiveCodingCorticalReadout:
         self.w_readout = F.normalize(torch.randn(d_state, vocab_size, generator=g), p=2, dim=0)
         self.token_freq_hits = torch.ones(vocab_size, dtype=torch.float32)
 
+        # Counts supervised target positions, not calls/batches: a B-row batch
+        # contributes B and one counterfactual row contributes one.
         self.total_pc_updates: int = 0
         self.initial_pc_loss: Optional[float] = None
         self.last_pc_loss: float = 6.5
@@ -54,12 +58,35 @@ class PredictiveCodingCorticalReadout:
         topic_vecs64: torch.Tensor,  # [B, 64]
         l5_vecs64: torch.Tensor,     # [B, 64]
     ) -> torch.Tensor:
-        """Строит пакет 256-мерных векторов кортикального состояния `z(t)` размерности `[B, 256]`."""
+        """Build normalized `[B, d_state]` vectors from four shape-checked blocks."""
+        device = self.token_embed.device
+        if self.w_readout.device != device:
+            raise ValueError("token_embed and w_readout must reside on the same device")
+        if self.token_freq_hits.device != device:
+            raise ValueError("token_freq_hits and readout weights must reside on the same device")
+        id_vectors = []
+        for name, ids in (("prev2_ids", prev2_ids), ("prev1_ids", prev1_ids),
+                          ("cur_ids", cur_ids)):
+            value = torch.as_tensor(ids, dtype=torch.long, device=device)
+            if value.ndim != 1:
+                raise ValueError(f"{name} must have shape [B], got {tuple(value.shape)}")
+            id_vectors.append(value)
+        batch = int(id_vectors[0].shape[0])
+        if any(int(value.shape[0]) != batch for value in id_vectors[1:]):
+            raise ValueError("prev2_ids, prev1_ids, and cur_ids must have the same batch size")
+        topic = torch.as_tensor(topic_vecs64, dtype=self.token_embed.dtype, device=device)
+        l5 = torch.as_tensor(l5_vecs64, dtype=self.token_embed.dtype, device=device)
+        expected = (batch, self.d_token)
+        if tuple(topic.shape) != expected:
+            raise ValueError(f"topic_vecs64 must have shape {expected}, got {tuple(topic.shape)}")
+        if tuple(l5.shape) != expected:
+            raise ValueError(f"l5_vecs64 must have shape {expected}, got {tuple(l5.shape)}")
+        prev2_ids, prev1_ids, cur_ids = id_vectors
         e_cur = self.token_embed.index_select(0, cur_ids)
         e_p1 = self.token_embed.index_select(0, prev1_ids)
         e_p2 = self.token_embed.index_select(0, prev2_ids)
         e_syn = 0.65 * e_p1 + 0.35 * e_p2
-        z = torch.cat([topic_vecs64, l5_vecs64, e_cur, e_syn], dim=-1)  # [B, 256]
+        z = torch.cat([topic, l5, e_cur, e_syn], dim=-1)
         return F.normalize(z, p=2, dim=-1)
 
     def train_predictive_coding_step_on_batch(
@@ -75,11 +102,17 @@ class PredictiveCodingCorticalReadout:
         r"""Векторизованный шаг обучения Predictive Coding (`Urbanczik-Senn / Rao-Ballard Delta Rule`)
         с Гомеостатической L2-Нормализацией Тёрриджано (`||W_readout[:, c]||_2 = 1`) и IDF-взвешиванием:
           - Вычисляет косинусные логиты `logits = 10.0 * (z @ W_sub)` строго в `[-10, +10]`;
+          - Масштаб 10 — температура локального train-softmax, не обещание калиброванных вероятностей на inference;
           - Поворачивает столбцы `W_readout[:, uniq]` в сторону контекстного вектора `z(t)`, после чего
             восстанавливает единичную L2-норму каждого столбца, исключая доминирование частых предлогов!"""
         with torch.no_grad():
+            target_ids = torch.as_tensor(target_ids, dtype=torch.long, device=self.w_readout.device)
+            if target_ids.ndim != 1:
+                raise ValueError(f"target_ids must have shape [B], got {tuple(target_ids.shape)}")
             uniq_targets, inv_idx = torch.unique(target_ids, sorted=True, return_inverse=True)
             z = self.build_state_vectors_batch(prev2_ids, prev1_ids, cur_ids, topic_vecs64, l5_vecs64)  # [B, 256]
+            if int(target_ids.shape[0]) != int(z.shape[0]):
+                raise ValueError("target_ids batch size must match the state-vector batch")
 
             w_sub = self.w_readout.index_select(1, uniq_targets)  # [256, K]
             logits = (z @ w_sub) * 10.0                           # [B, K]
@@ -96,10 +129,13 @@ class PredictiveCodingCorticalReadout:
             err.scatter_add_(1, inv_idx.unsqueeze(1), torch.ones_like(inv_idx, dtype=err.dtype).unsqueeze(1))
 
             # IDF-гейт пластичности: редкие содержательные слова обучаются быстрее, частые предлоги — мягче
-            ones_cnt = torch.ones_like(target_ids, dtype=torch.float32)
-            self.token_freq_hits.index_add_(0, target_ids, ones_cnt)
-            freq_sub = self.token_freq_hits.index_select(0, uniq_targets)
+            # Use counts before this batch so the initial pseudo-count of one
+            # gives the first observation full IDF gain (1.0).
+            freq_sub = self.token_freq_hits.index_select(0, uniq_targets).clone()
             idf_gain = (1.0 / torch.pow(freq_sub, 0.22)).unsqueeze(0)  # [1, K]
+            ones_cnt = torch.ones_like(target_ids, dtype=self.token_freq_hits.dtype,
+                                       device=self.token_freq_hits.device)
+            self.token_freq_hits.index_add_(0, target_ids, ones_cnt)
 
             bsz = float(max(1, z.shape[0]))
             scale = float(lr) / math.sqrt(bsz / 16.0)
@@ -108,7 +144,8 @@ class PredictiveCodingCorticalReadout:
             w_updated = F.normalize(w_sub + delta_w, p=2, dim=0)
             self.w_readout.index_copy_(1, uniq_targets, w_updated)
 
-            # Обратная дендритная проекция ошибки на семантический эмбеддинг текущего слова e(w_t)
+            # Local reverse-projection plasticity for e(w_t), not the exact
+            # Jacobian gradient of the full-vector L2 normalization.
             grad_z_cur = (err @ w_updated[128:192, :].t()) * (scale * 0.25)  # [B, 64]
             self.token_embed.index_add_(0, cur_ids, grad_z_cur)
             uniq_cur = torch.unique(cur_ids)
@@ -135,13 +172,23 @@ class PredictiveCodingCorticalReadout:
         if auxiliary_logits.numel() != len(candidate_ids):
             raise ValueError("Auxiliary logits must align with candidate token_ids.")
         with torch.no_grad():
-            p2 = torch.tensor([int(prev2_id)], dtype=torch.long)
-            p1 = torch.tensor([int(prev1_id)], dtype=torch.long)
-            cur = torch.tensor([int(cur_id)], dtype=torch.long)
-            z = self.build_state_vectors_batch(p2, p1, cur, topic_vec64.unsqueeze(0), l5_vec64.unsqueeze(0))
-            columns = torch.tensor(candidate_ids, dtype=torch.long)
+            device = self.w_readout.device
+            p2 = torch.tensor([int(prev2_id)], dtype=torch.long, device=device)
+            p1 = torch.tensor([int(prev1_id)], dtype=torch.long, device=device)
+            cur = torch.tensor([int(cur_id)], dtype=torch.long, device=device)
+            topic = torch.as_tensor(topic_vec64, device=device, dtype=self.token_embed.dtype)
+            l5 = torch.as_tensor(l5_vec64, device=device, dtype=self.token_embed.dtype)
+            if tuple(topic.shape) != (self.d_token,) or tuple(l5.shape) != (self.d_token,):
+                raise ValueError(f"topic_vec64 and l5_vec64 must each have shape [{self.d_token}]")
+            z = self.build_state_vectors_batch(p2, p1, cur, topic.unsqueeze(0), l5.unsqueeze(0))
+            columns = torch.tensor(candidate_ids, dtype=torch.long, device=device)
             w_sub = self.w_readout.index_select(1, columns)
-            logits = (z @ w_sub).squeeze(0) * 2.2 + auxiliary_logits.to(z)
+            logits = (z @ w_sub).squeeze(0) * 2.2
+            auxiliary = torch.as_tensor(auxiliary_logits, device=logits.device,
+                                        dtype=logits.dtype)
+            if auxiliary.ndim != 1:
+                raise ValueError("Auxiliary logits must be a vector aligned with candidate token_ids.")
+            logits = logits + auxiliary
             target_position = candidate_ids.index(int(target_id))
             error = -torch.softmax(logits, dim=0)
             error[target_position] += 1.0
@@ -150,15 +197,16 @@ class PredictiveCodingCorticalReadout:
                 self.initial_pc_loss = loss_val
             self.last_pc_loss = round(loss_val, 4)
 
+            idf_gain = 1.0 / torch.pow(self.token_freq_hits.index_select(0, columns).clone(), 0.22)
             self.token_freq_hits[int(target_id)] += 1.0
-            idf_gain = 1.0 / torch.pow(self.token_freq_hits.index_select(0, columns), 0.22)
             delta_w = z.t() @ error.unsqueeze(0) * float(lr) * idf_gain.unsqueeze(0)
             w_updated = F.normalize(w_sub + delta_w, p=2, dim=0)
             self.w_readout.index_copy_(1, columns, w_updated)
 
             grad_cur = (error.unsqueeze(0) @ w_updated[128:192, :].t()) * (float(lr) * 0.25)
             self.token_embed.index_add_(0, cur, grad_cur)
-            self.token_embed[cur] = F.normalize(self.token_embed[cur], p=2, dim=-1)
+            self.token_embed.index_copy_(
+                0, cur, F.normalize(self.token_embed.index_select(0, cur), p=2, dim=-1))
             self.total_pc_updates += 1
             return loss_val
 
@@ -171,14 +219,19 @@ class PredictiveCodingCorticalReadout:
         l5_vec64: torch.Tensor,
         candidate_ids: List[int],
     ) -> Dict[int, float]:
-        """Оценивает кандидатов через нормированный косинусный резонанс коры `z(t) @ W_readout[:, c] in [-1, +1]`."""
+        """Return raw cosine scores for ranking/fusion, not calibrated probabilities.
+
+        Production fusion applies its explicit 2.2 pathway scale. Candidate
+        indices and state vectors are aligned to the readout's device here.
+        """
         if not candidate_ids:
             return {}
         with torch.no_grad():
-            c_tensor = torch.tensor(candidate_ids, dtype=torch.long)
-            p2_t = torch.tensor([prev2_id], dtype=torch.long)
-            p1_t = torch.tensor([prev1_id], dtype=torch.long)
-            cur_t = torch.tensor([cur_id], dtype=torch.long)
+            device = self.w_readout.device
+            c_tensor = torch.tensor(candidate_ids, dtype=torch.long, device=device)
+            p2_t = torch.tensor([prev2_id], dtype=torch.long, device=device)
+            p1_t = torch.tensor([prev1_id], dtype=torch.long, device=device)
+            cur_t = torch.tensor([cur_id], dtype=torch.long, device=device)
             z = self.build_state_vectors_batch(
                 p2_t, p1_t, cur_t, topic_vec64.unsqueeze(0), l5_vec64.unsqueeze(0)
             )  # [1, 256]

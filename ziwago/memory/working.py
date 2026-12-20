@@ -15,13 +15,20 @@ PFC держит информацию не в персистентном огн�
     который на ничьей отдавал больше k); нулевой отклик активностью не считается.
   * NMDA-бамп затухает с τ≈100 мс; при `active_hold=True` он удерживается
     нормированным рекуррентным током и без внешнего входа не гаснет.
+  * активное удержание допустимо, пока максимальная сумма столбца фацилитации
+    > 1e-3; ниже этого остаточного уровня нормировка иначе скрыла бы абсолютное
+    угасание связи. Без удержания bump пассивно затухает с τ=20 мс.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+import math
 
 import torch
+
+
+_FACIL_HOLD_MIN_COLUMN_SUM = 1e-3
+_PASSIVE_BUMP_TAU_MS = 20.0
 
 
 @dataclass
@@ -37,6 +44,11 @@ class SilentWorkingMemory:
     def __init__(self, n: int, tau_facil: float = 3000.0,
                  nmda_tau: float = 100.0, probe_gain: float = 0.5,
                  threshold: float = 0.0):
+        if int(n) <= 0:
+            raise ValueError("n must be positive")
+        if (not math.isfinite(float(tau_facil)) or float(tau_facil) <= 0.0
+                or not math.isfinite(float(nmda_tau)) or float(nmda_tau) <= 0.0):
+            raise ValueError("tau_facil and nmda_tau must be finite and positive")
         self.n = n
         self.tau_facil = tau_facil      # фацилитация живёт секунды
         self.nmda_tau = nmda_tau        # бамп-удержание 100 мс
@@ -61,16 +73,27 @@ class SilentWorkingMemory:
 
         При `active_hold=True` бамп поддерживается рекуррентным током через
         фацилитированные связи (нормировка на максимальную колонку — иначе
-        амплитуда зависела бы от числа записей). Без удержания — пассивная утечка.
+        амплитуда зависела бы от числа записей), пока связь выше порога 1e-3.
+        При угасшей связи и без удержания работает пассивная утечка с τ=20 мс;
+        NMDA-поддерживаемый режим использует `nmda_tau`.
         """
-        self.facil *= 1.0 - dt / self.tau_facil
-        if active_hold and float(self.facil.sum()) > 0.0:
-            scale = self.facil.sum(0).max().clamp(min=1e-6)
+        dt = float(dt)
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("dt must be finite and non-negative")
+        # Exact exponential decay remains positive for dt >= tau_facil; explicit
+        # Euler decay would cross zero and invert every facilitation weight.
+        self.facil *= math.exp(-dt / self.tau_facil)
+        col_max = self.facil.sum(0).max()
+        if active_hold and float(col_max) > _FACIL_HOLD_MIN_COLUMN_SUM:
+            # Normalization removes absolute scale, so do not let a nearly
+            # decayed matrix continue to support a full-amplitude bump.
+            scale = col_max
             drive = (self.facil @ self.bump) / scale
-            leak = min(1.0, dt / self.nmda_tau)
+            leak = 1.0 - math.exp(-dt / self.nmda_tau)
             self.bump = self.bump * (1.0 - leak) + leak * drive
         else:
-            self.bump *= 1.0 - dt / 20.0   # без удержания бамп гаснет
+            # Passive reset is intentionally faster than NMDA-supported hold.
+            self.bump *= math.exp(-dt / _PASSIVE_BUMP_TAU_MS)
         self.bump.clamp_(0.0, 1.0)
 
     # ------------------------------------------------------------------

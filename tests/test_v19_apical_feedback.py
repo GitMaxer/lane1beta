@@ -65,6 +65,25 @@ class ApicalFeedbackTests(unittest.TestCase):
         # неизвестный эпизод даёт пустую траекторию, а не исключение
         self.assertEqual(ro.episode_trace(7), [])
 
+    def test_conflicting_responses_mark_a_pole_ambiguous(self):
+        ro = readout_with_episode()
+        self.assertEqual(ro.register_episode_trace(0, [10, 11]), "unique")
+        self.assertEqual(ro.register_episode_trace(0, [10, 11]), "unique")
+        self.assertEqual(ro.register_episode_trace(0, [12, 13]), "ambiguous")
+        self.assertEqual(ro.episode_trace_status(0), "ambiguous")
+        self.assertEqual(ro.episode_trace(0), [])
+
+    def test_training_batch_associates_ca3_pole_with_target_sequence(self):
+        ro = readout_with_episode()
+        pole = ro.w_ca3_attractors[0].clone()
+        response_ids = [10, 11, 12]
+        response_vecs = [F.normalize(torch.randn(64, generator=torch.Generator().manual_seed(i)), dim=0)
+                         for i in response_ids]
+        ro.imprint_response_batch_vectorized(
+            [(pole, response_vecs, response_ids, 1.0, [10], [11, 12])],
+            memory_query_vecs=[pole])
+        self.assertEqual(ro.episode_trace(0), response_ids)
+
     def test_trace_is_truncated_to_position_budget(self):
         ro = readout_with_episode()
         ro.upsert_episode_trace(0, list(range(10, 10 + ro.max_pos + 5)))
@@ -155,6 +174,13 @@ class ApicalFeedbackTests(unittest.TestCase):
         self.assertTrue(torch.equal(cue1, core.get_vec64(1)))
         # за пределами траектории канал молчит
         self.assertIsNone(core._language_apical_cue(context, 9))
+
+        # A second, conflicting response for the same pole invalidates the
+        # one-trace address; the apical reader abstains rather than using stale data.
+        ro.register_episode_trace(0, [4, 5, 6])
+        ambiguous = core._language_apical_context(pole + 1e-7)
+        self.assertEqual(ambiguous["trace_status"], "ambiguous")
+        self.assertIsNone(core._language_apical_cue(ambiguous, 0))
 
     def test_episode_conflict_is_bounded_and_zero_for_identical_evidence(self):
         core = tiny_core()

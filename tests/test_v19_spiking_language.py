@@ -19,7 +19,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ziwago.organism.physiology import OrganismPhysiology
-from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE
+from ziwago.cortex.moe_cortex import (
+    DiscretePredictiveCodingBarrier, SparselyGatedCorticalMoE,
+)
 from ziwago.cortex.son_reflection import SONReflectiveColumn
 from ziwago.cortex.spiking_language import SpikingLanguageLoop
 from train_ziwago_v14_pure_synaptic_dialogue import (
@@ -95,6 +97,10 @@ def tiny_core():
     core.synaptic_bigram_g, core.synaptic_trigram_g = {}, {}
     core.synaptic_trigram_ctx, core.synaptic_fourgram_g = {}, {}
     core.use_ngrams = False
+    core.chemistry_actuation_enabled = True
+    core.chemistry_path_policy_enabled = True
+    core.evidence_log_scales = torch.zeros(4)
+    core.last_token_evidence_trace = []
     core.total_pairs_trained, core.total_tokens_trained, core.cumulative_da_reward = 0, 0, 0.0
     core.language_memory_records = []
     core.external_grounding_verifier_fn = None
@@ -198,9 +204,12 @@ class V19Tests(unittest.TestCase):
         self.assertEqual(report["token_count"], 4)
         self.assertGreaterEqual(report["nll_sum"], 0)
         self.assert_tree_equal(before, core.export_runtime_state())
-        self.assertFalse(core.teacher_forced_likelihood("neurons", "quux")["available"])
+        mesh_only = core.teacher_forced_likelihood("neurons", "quux")
+        self.assertTrue(mesh_only["available"])
+        self.assertTrue(all(not row["target_in_dendritic_bank"]
+                            for row in mesh_only["token_rank_trace"]))
 
-    def test_both_real_spikes_and_l5_change_token_scores(self):
+    def test_real_mesh_frame_drives_token_scores_without_aggregate_bypass(self):
         moe = small_moe(selective=True)
         loop = SpikingLanguageLoop(moe)
         loop.ensure_tokens([1, 2])
@@ -208,26 +217,44 @@ class V19Tests(unittest.TestCase):
         loop.w_projector[:, 0] = torch.arange(loop.d_features).float() / loop.d_features
         loop.w_projector[:, 1] = -loop.w_projector[:, 0]
         reference = loop.predict(out, [1, 2])
-        for field in ("combined_spikes", "combined_l5_drive"):
-            altered = SimpleNamespace(**vars(out))
-            setattr(altered, field, torch.zeros_like(getattr(out, field)))
-            self.assertFalse(torch.allclose(reference, loop.predict(altered, [1, 2])))
+        # The decoder consumes physical per-tick Mesh frames. Changing only
+        # aggregate compatibility fields must not bypass that event path.
+        aggregates_only = SimpleNamespace(**vars(out))
+        aggregates_only.combined_spikes = torch.zeros_like(out.combined_spikes)
+        aggregates_only.combined_l5_drive = torch.zeros_like(out.combined_l5_drive)
+        torch.testing.assert_close(reference, loop.predict(aggregates_only, [1, 2]))
+
+        frames = list(out.zone_event_frames)
+        altered_frame = SimpleNamespace(**vars(frames[0]))
+        altered_frame.mesh_activity = frames[0].mesh_activity * 0.5
+        physical_change = SimpleNamespace(**vars(out))
+        physical_change.zone_event_frames = (altered_frame, *frames[1:])
+        changed = loop.predict(physical_change, [1, 2])
+        self.assertTrue(loop.last_spike_nonzero)
+        self.assertFalse(torch.allclose(reference, changed))
 
     def test_teacher_error_reaches_real_apical_compartments_and_synapses(self):
         moe = small_moe(selective=True)
         loop = SpikingLanguageLoop(moe)
         loop.ensure_tokens([1, 2])
         out = moe.step(torch.eye(8)[2], learn=False)
-        before = [(c.pyr.v_a.clone(), c.w_sst_in.clone(), c.dendrite.w_syn.clone()) for c in moe.columns]
+        before = [(c.pyr.v_a.clone(), c.w_sst_in.clone(), c.dendrite.w_syn.clone(),
+                   float(c.sst.abs().max())) for c in moe.columns]
         result = loop.learn(out, 2, [1, 2], task_modulation=1.5)
         self.assertGreater(result["apical_error_norm"], 0)
         for cid in out.active_expert_ids:
             col = moe.columns[cid]
             self.assertFalse(torch.equal(before[cid][0], col.pyr.v_a))
-            self.assertFalse(torch.equal(before[cid][1], col.w_sst_in))
+            if before[cid][3] > 1e-5:
+                self.assertFalse(torch.equal(before[cid][1], col.w_sst_in))
+            else:
+                # Apical error may update the compartment and excitatory
+                # pathways, but a silent SST population owns no SST weight
+                # update (I05-F09).
+                torch.testing.assert_close(col.w_sst_in, before[cid][1])
             self.assertFalse(torch.equal(before[cid][2], col.dendrite.w_syn))
 
-    def test_spiking_learning_uses_shared_counterfactual_error(self):
+    def test_spiking_learning_uses_its_own_cross_entropy(self):
         moe = small_moe(selective=True)
         loop = SpikingLanguageLoop(moe)
         loop.ensure_tokens([1, 2])
@@ -235,15 +262,27 @@ class V19Tests(unittest.TestCase):
         features = loop.cortical_features(out)
         before = loop.w_projector.clone()
         auxiliary = torch.tensor([4.0, -4.0])
-        total = features @ before + auxiliary
-        expected_error = -torch.softmax(total, dim=0)
+        # Auxiliary readouts cannot substitute their logits for this decoder's
+        # own cross entropy or change the synaptic update.
+        with self.assertRaises(TypeError):
+            loop.learn(out, 1, [1, 2], task_modulation=1.5,
+                       auxiliary_logits=auxiliary)
+        self.assertTrue(torch.equal(loop.w_projector, before))
+        own_logits = features @ before
+        expected_error = -torch.softmax(own_logits, dim=0)
         expected_error[0] += 1.0
-        expected_loss = float(-torch.log_softmax(total, dim=0)[0])
-        result = loop.learn(out, 1, [1, 2], task_modulation=1.5, auxiliary_logits=auxiliary)
+        expected_loss = float(-torch.log_softmax(own_logits, dim=0)[0])
+        substituted_error = -torch.softmax(own_logits + auxiliary, dim=0)
+        substituted_error[0] += 1.0
+        self.assertFalse(torch.allclose(expected_error, substituted_error))
+        result = loop.learn(out, 1, [1, 2], task_modulation=1.5)
         expected_update = torch.outer(features, expected_error) * loop.learning_rate * 1.5
         self.assertEqual(result["loss"], expected_loss)
         torch.testing.assert_close(loop.last_token_error, expected_error)
-        torch.testing.assert_close(loop.w_projector, before + expected_update)
+        actual_update = loop.w_projector - before
+        torch.testing.assert_close(actual_update, expected_update)
+        self.assertGreater(float(actual_update.norm()), 0.0)
+        torch.testing.assert_close(loop.last_features, features)
 
     def test_invalid_ablation_rejected_and_no_ablated_learning(self):
         loop = SpikingLanguageLoop(small_moe())
@@ -345,7 +384,10 @@ class V19Tests(unittest.TestCase):
         with core.evaluation_context():
             intrinsic = core.moe_cortex.columns[0].pyr.theta_base.clone()
             core.moe_cortex.step(q, learn=True)
-            self.assertTrue(torch.equal(intrinsic, core.moe_cortex.columns[0].pyr.theta_base))
+            # Homeostatic threshold adaptation is a transient physiological
+            # state update during the rollout; the read-only context restores
+            # the complete organism state when the rollout exits.
+            self.assertFalse(torch.equal(intrinsic, core.moe_cortex.columns[0].pyr.theta_base))
             core.spiking_language_loop.step(q, [1, 2], target_token=2, learn=True)
             core.role_filler_binder.register_emergent_stdp_bindings({"role": ("novel", 0.9)})
             core.dialogue_state.record_turn_and_poles(q, [q], "observed", "generated")
@@ -379,11 +421,39 @@ class V19Tests(unittest.TestCase):
         self.assertEqual(len(core.language_memory_records), 1)
         record = core.language_memory_records[0]
         self.assertEqual(record["source"], "synthetic_train")
-        self.assertEqual((record["split"], record["status"]), ("train", "asserted"))
+        self.assertEqual((record["split"], record["status"]), ("train", "observed"))
         self.assertIn("observed_at", record)
         with core.evaluation_context():
             self.assertEqual(core.train_wave_with_neuromodulator_reward([train])["pairs"], 0)
         self.assertEqual(len(core.language_memory_records), 1)
+
+    def test_new_stimulus_releases_only_fast_alif_offset(self):
+        moe = small_moe()
+        for column in moe.columns:
+            column.pyr.theta_base.fill_(-51.0)
+            column.pyr.theta.fill_(-49.0)
+            column.pyr.v_s.fill_(-57.0)
+        moe.synaptic_mesh.population_state.fill_(0.25)
+        column = moe.columns[0]
+        baseline = column.pyr.theta_base.clone()
+        preserved_state = {
+            name: getattr(column.pyr, name).clone()
+            for name in ("v_s", "v_d", "v_a", "refr", "ca", "energy", "ado_i")
+        }
+        mesh_state = moe.synaptic_mesh.population_state.clone()
+        weights = column.w_ff.w_slow.clone()
+
+        report = moe.release_fast_spike_adaptation()
+
+        self.assertTrue(torch.equal(column.pyr.theta, column.pyr.theta_base))
+        self.assertTrue(torch.equal(column.pyr.theta_base, baseline))
+        for name, value in preserved_state.items():
+            self.assertTrue(torch.equal(getattr(column.pyr, name), value), name)
+        self.assertTrue(torch.equal(moe.synaptic_mesh.population_state, mesh_state))
+        self.assertTrue(torch.equal(column.w_ff.w_slow, weights))
+        self.assertEqual(report["neuron_pools"], len(moe.columns))
+        self.assertEqual(report["neurons_with_fast_offset"], moe.total_neurons)
+        self.assertAlmostEqual(report["mean_abs_fast_offset_before_mV"], 2.0)
 
     def test_checkpoint_persists_loop_ledger_shield_bank_and_moe(self):
         core = tiny_core()
@@ -401,6 +471,10 @@ class V19Tests(unittest.TestCase):
                 "What sensory signals?", max_tokens=8, enable_active_inference=False)
             self.assertIn("pure_weight_generated_response", generated)
             self.assertTrue(str(generated["pure_weight_generated_response"]).strip())
+            self.assertGreater(generated["main_beam_tokens"], 0)
+            release = generated["cortical_fast_adaptation_release"]
+            self.assertTrue(release["applied"])
+            self.assertGreater(release["mean_abs_fast_offset_before_mV"], 0.0)
 
     def test_external_grounding_hook_is_mandatory_and_fail_closed(self):
         core = tiny_core()
@@ -429,11 +503,14 @@ class V19Tests(unittest.TestCase):
         binder.register_emergent_stdp_bindings({"mechanism": ("quux", 0.8)})
         self.assertEqual(binder.extract_slot_bindings("explain quux"), {"mechanism": "quux"})
 
-    def test_think_and_disabled_active_inference_cannot_bypass_verifier_or_write_swr(self):
+    def test_grounding_is_passive_and_cannot_rewrite_or_train_on_generated_text(self):
         core = tiny_core()
         core.dendritic_plateau_readout.imprint_response_sequence(
             core._vec64_cache[1], [core._vec64_cache[t] for t in [1, 2, 3, 4, 5, 6, 7]],
             [1, 2, 3, 4, 5, 6, 7], stimulus_ids=[1, 3])
+        # Current production decoding requires the mesh vocabulary to be
+        # initialized independently of dendritic readout token columns.
+        core.spiking_language_loop.ensure_tokens([1, 2, 3, 4, 5, 6, 7])
         core._attempt_endogenous_cortical_think_reformulation = lambda **kwargs: {
             "response_text": "Pyramidal neurons receive sensory signals on basal dendrites.",
             "think_trace": "external graph", "bindings": {}}
@@ -441,8 +518,11 @@ class V19Tests(unittest.TestCase):
         core.external_grounding_verifier_fn = lambda p, r: calls.append(r) or {"grounded": False}
         before = core.dendritic_plateau_readout.w_swr_dend_out.clone()
         result = core.pure_neural_generate_response("What sensory signals?", max_tokens=8, enable_active_inference=False)
-        self.assertGreaterEqual(len(calls), 2)
-        self.assertTrue(result["active_inference_clarification_triggered"])
+        self.assertGreaterEqual(len(calls), 1)
+        self.assertEqual(result["generation_route"], "beam_decoder")
+        self.assertTrue(result["main_beam_entered"])
+        self.assertEqual(result["generation_verification"]["enforced"], False)
+        self.assertFalse(result["active_inference_clarification_triggered"])
         self.assertFalse(result["endogenous_cortical_think_triggered"])
         self.assertFalse(result["swr_consolidated_into_nmda_matrix"])
         self.assertTrue(torch.equal(before, core.dendritic_plateau_readout.w_swr_dend_out))
@@ -682,7 +762,7 @@ class V19TokenizerTests(unittest.TestCase):
     def test_missing_symbols_raise_instead_of_inventing_id_zero(self):
         for piece, vocab in (("?", {"!": 0}), ("ab", {"a": 8, "!": 0}), ("Ж", {"!": 0})):
             cache = {}
-            with self.subTest(piece=piece), self.assertRaises(KeyError):
+            with self.subTest(piece=piece), self.assertRaisesRegex(ValueError, "BPE vocabulary is missing token"):
                 gpt2_tokenizer._bpe_encode_piece(piece, vocab, {}, cache)
             self.assertNotIn(piece, cache)
 
@@ -711,6 +791,34 @@ class V19TokenizerTests(unittest.TestCase):
             TokenizedDialogPair("utf8", [1, 2, 3], [1, 2, 3, 4, 5, 6, 7])])
         self.assertEqual(core.language_memory_records[-1]["prompt"], "Ж sensory")
         self.assertEqual(core.language_memory_records[-1]["response"], "Ж sensory signals basal dendrites.")
+
+
+def test_stranger_check_reports_missing_production_repetition_signal():
+    barrier = DiscretePredictiveCodingBarrier()
+    unavailable = barrier.evaluate_discrete_pin_and_stranger_check(
+        continuous_error=0.1,
+        primary_synaptic_support=0.8,
+        stranger_contrast_support=0.1,
+    )
+    available = barrier.evaluate_discrete_pin_and_stranger_check(
+        continuous_error=0.1,
+        primary_synaptic_support=0.8,
+        stranger_contrast_support=0.1,
+        recent_repetition_pressure=0.5,
+    )
+
+    assert unavailable["stranger_check_available"] is False
+    assert unavailable["stranger_check_triggered"] is False
+    assert available["stranger_check_available"] is True
+    assert available["stranger_check_triggered"] is True
+
+
+def test_production_moe_exposes_stranger_check_as_unavailable_without_signal():
+    moe = small_moe(n_in=8)
+    out = moe.step(torch.zeros(1, 8), learn=False)
+
+    assert out.stranger_check_available is False
+    assert out.stranger_check_triggered is False
 
 
 if __name__ == "__main__":

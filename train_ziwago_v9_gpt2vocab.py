@@ -24,7 +24,8 @@ r"""ZIWAGO-PRIME v9.0 (GPT-2 50,257-TOKEN VOCABULARY EDITION) — `train_ziwago_
      - `0% Cross-Entropy`, `0% Backpropagation`, ни одного вызова `loss.backward()`.
      - Обучение через локальный `FEP Surprise F(t)`, трёхфакторный STDP, `Synaptic Intelligence` ($\Omega_{ij}$)
        и `CT-PNN` (`PLASTIC -> SOFT -> HARD`).
-     - Сохранены `Surprise-Driven Replay` в 4-шардовом гиппокампе `SBC-VSA-DHT` (`38,400` слотов) +
+     - Сохранены `Surprise-Driven Replay` в 4-шардовом гиппокампе `SBC-VSA-DHT` (до `9,600` уникальных эпизодов,
+       индексируемых во всех четырёх шардах) +
        `HippoRAG PPR`, `Progressive Context Window` и `Anti-Attractor (eLIF Down-Phase Hysteresis Latch)`
        против зацикливаний.
 
@@ -316,7 +317,7 @@ class ZiwagoGPT2VocabTrainer:
                 syn.enable_het_syn = True
 
 
-        # 4. Шардированный VSA-DHT Гиппокамп (38,400 слотов) + HippoRAG PPR + Тета-Гамма Индексатор (16.77M связок)
+        # 4. Шардированный VSA-DHT Гиппокамп (до 9,600 уникальных эпизодов) + HippoRAG PPR + Тета-Гамма Индексатор (16.77M связок)
         self.dht = SBCVSAShardedHippocampus(
             n_shards=4, n_blocks=16, block_len=64, shard_capacity=9600, seed=seed
         )

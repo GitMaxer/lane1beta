@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import ast
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -85,6 +86,29 @@ def test_ast_gain_is_competitive_priority_not_flat_softmax():
     assert float(gain.max()) >= 0.9
     assert float(gain.max() - gain.min()) > 0.5
     assert 0.0 <= float(gain.min()) and float(gain.max()) <= 1.0
+
+
+def test_ast_no_evidence_uses_floor_baseline_and_reports_reason_and_runner_up():
+    ast = AttentionSchema(AttentionSchemaCfg(d_schema=8, n_modules=5), seed=7)
+    floor = float(ast.cfg.alpha_ast)
+    torch.testing.assert_close(
+        ast._competitive_priority(torch.zeros(5)), torch.full((5,), floor))
+    out = ast.step(novelty=0.0, error=0.0, drive=0.0,
+                   actual_gain=0.0, actual_focus=0, learn=False)
+    assert out.reason == "baseline"
+    assert out.runner_up == out.prediction
+    assert out.report["attention_state"]["runner_up"] == out.runner_up
+    tied = ast.step(novelty=0.4, error=0.4, drive=0.1,
+                    actual_gain=0.0, actual_focus=0, learn=False)
+    assert tied.reason == "mixed"
+
+
+def test_ast_expected_accuracy_stays_a_probability():
+    cfg = AttentionSchemaCfg(d_schema=8, n_modules=5, lr=2.0)
+    ast = AttentionSchema(cfg, seed=8)
+    ast.step(novelty=0.0, error=0.0, drive=0.0,
+             actual_gain=1.0, actual_focus=0, learn=True)
+    assert 0.0 <= ast.exp_acc <= 1.0
 
 
 def test_trn_gate_competes_by_ast_priority_and_differs_between_profiles():
@@ -188,6 +212,23 @@ def test_meta_head_calibration_metric_is_named_by_its_real_meaning():
     assert float(out.calibration_corr) > 0.3
 
 
+def test_meta_head_bounds_direct_history_and_reports_raw_ensemble_variance(monkeypatch):
+    monkeypatch.setattr(MetaHead, "HISTORY_LIMIT", 4)
+    meta = MetaHead(MetaHeadCfg(d_hidden=16), d_gw=8, seed=17)
+    gw = torch.linspace(0.0, 1.0, 8)
+    cpu_rng_before = torch.get_rng_state().clone()
+    out = None
+    for i in range(8):
+        out = meta.step(gw, [gw], i / 8.0, learn=False)
+    assert out is not None
+    assert len(meta.err_hist) == len(meta.conf_hist) == 4
+    assert torch.equal(torch.get_rng_state(), cpu_rng_before)
+    assert out.ensemble_variance >= 0.0
+    telemetry = meta.telemetry(out)
+    assert telemetry["ensemble_variance"] == pytest.approx(out.ensemble_variance)
+    assert telemetry["epistemic_variance_gain"] == MetaHead.EPISTEMIC_VARIANCE_GAIN
+
+
 # ---------------------------------------------------------------------------
 # 4. Global Workspace
 # ---------------------------------------------------------------------------
@@ -205,7 +246,8 @@ def test_workspace_threshold_depends_on_norepinephrine():
     assert float(out_high.ignition) > float(out_low.ignition) + 0.01
 
 
-def test_workspace_energy_is_monotone_and_full_history_is_kept():
+def test_workspace_energy_is_monotone_and_history_is_bounded(monkeypatch):
+    monkeypatch.setattr(GlobalWorkspace, "ENERGY_HISTORY_LIMIT", 2)
     gw = GlobalWorkspace(WorkspaceCfg(d_gw=32, n_slots=4))
     cands = _gw_candidates()
     out = gw.compete(cands, ne=0.5)
@@ -218,7 +260,29 @@ def test_workspace_energy_is_monotone_and_full_history_is_kept():
     assert len(gw.energy_hist) == 1
     gw.compete(cands, ne=0.5)
     gw.compete(cands, ne=0.5)
-    assert len(gw.energy_hist) == 3, "история энергий должна храниться полностью"
+    assert len(gw.energy_hist) == 2
+
+
+def test_workspace_empty_input_decays_content_and_gate():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=32, n_slots=4))
+    gw.compete(_gw_candidates(), ne=0.5)
+    old_x, old_gate = gw.x.clone(), gw.gate.clone()
+    result = gw.compete([], ne=0.5)
+    torch.testing.assert_close(gw.x, old_x * gw.cfg.decay)
+    torch.testing.assert_close(gw.gate, old_gate * gw.cfg.decay)
+    assert gw.ignition == 0.0
+    assert gw.last_coherence == []
+    assert torch.count_nonzero(result.broadcast) == 0
+
+
+def test_workspace_rejects_invalid_candidates_without_mutating_state():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=32, n_slots=4))
+    gw.compete(_gw_candidates(), ne=0.5)
+    old_x, old_gate = gw.x.clone(), gw.gate.clone()
+    with pytest.raises(ValueError, match="nonempty and finite"):
+        gw.compete([torch.full((32,), float("nan"))], ne=0.5)
+    torch.testing.assert_close(gw.x, old_x)
+    torch.testing.assert_close(gw.gate, old_gate)
 
 
 def test_workspace_ignition_matches_slot_activations():
@@ -229,6 +293,172 @@ def test_workspace_ignition_matches_slot_activations():
     assert float(out.ignition) == pytest.approx(max(acts), abs=1e-6)
     if out.winner_zone >= 0:
         assert int(max(range(len(acts)), key=lambda i: acts[i])) == int(out.winner_zone)
+
+
+def test_workspace_coherence_telemetry_reports_scores_not_ignition():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+    out = gw.compete(_gw_candidates(dim=16, n=2), ne=0.5)
+
+    assert out.coherence_weights == gw.last_coherence
+    assert len(out.coherence_weights) == 2
+    assert out.coherence_weights != pytest.approx(out.slot_activations)
+
+
+def test_workspace_over_capacity_candidates_do_not_change_admitted_scores():
+    a = torch.zeros(16); a[0] = 1.0
+    b = torch.zeros(16); b[1] = 1.0
+    overflow = -a
+    baseline = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+    with_overflow = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+
+    out_base = baseline.compete([a, b], ne=0.5)
+    out_extra = with_overflow.compete([a, b, overflow], ne=0.5)
+
+    assert out_extra.slot_activations == pytest.approx(out_base.slot_activations)
+    assert out_extra.coherence_weights[:2] == pytest.approx(out_base.coherence_weights)
+    torch.testing.assert_close(with_overflow.x[:2], baseline.x[:2])
+
+
+def test_workspace_overflow_only_signal_cannot_reactivate_existing_workspace():
+    cfg = WorkspaceCfg(d_gw=16, n_slots=1)
+    overflow_only = GlobalWorkspace(cfg)
+    absent = GlobalWorkspace(cfg)
+    initial = _gw_candidates(dim=16, n=1)
+    overflow_only.compete(initial, ne=0.5)
+    absent.compete(initial, ne=0.5)
+
+    out = overflow_only.compete([torch.zeros(16), _gw_candidates(dim=16, n=1)[0]], ne=0.5)
+    expected = absent.compete([], ne=0.5)
+
+    torch.testing.assert_close(overflow_only.x, absent.x)
+    torch.testing.assert_close(overflow_only.gate, absent.gate)
+    torch.testing.assert_close(out.broadcast, expected.broadcast)
+    assert out.ignition == expected.ignition == 0.0
+
+
+def test_workspace_circular_phase_is_invariant_to_two_pi_wrap():
+    candidates = _gw_candidates(dim=16, n=2)
+    direct = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+    wrapped = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+
+    out_direct = direct.compete(candidates, ne=0.5, lfp_phases=[0.0, 0.0])
+    out_wrapped = wrapped.compete(candidates, ne=0.5, lfp_phases=[0.0, 2.0 * math.pi])
+
+    assert out_wrapped.slot_activations == pytest.approx(out_direct.slot_activations, abs=1e-6)
+    torch.testing.assert_close(wrapped.x, direct.x, rtol=0.0, atol=1e-6)
+
+
+def test_workspace_zero_and_missing_inputs_have_same_decay_contract():
+    cfg = WorkspaceCfg(d_gw=16, n_slots=3)
+    zero_input = GlobalWorkspace(cfg)
+    empty_input = GlobalWorkspace(cfg)
+    initial = _gw_candidates(dim=16, n=3)
+    zero_input.compete(initial, ne=0.5)
+    empty_input.compete(initial, ne=0.5)
+    zeros = [torch.zeros(16)]
+
+    zero_out = zero_input.compete(zeros, ne=0.5)
+    empty_out = empty_input.compete([], ne=0.5)
+
+    torch.testing.assert_close(zero_input.x, empty_input.x)
+    torch.testing.assert_close(zero_input.gate, empty_input.gate)
+    torch.testing.assert_close(zero_out.broadcast, empty_out.broadcast)
+    assert zero_out.content == empty_out.content == []
+    assert zero_out.ignition == empty_out.ignition == 0.0
+
+
+def test_workspace_decays_slots_missing_from_shorter_candidate_batch():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=4))
+    gw.x[1:].fill_(0.25)
+    gw.gate[1:].fill_(5e-4)  # below the retrieval threshold, isolate lifecycle decay
+    old_x, old_gate = gw.x.clone(), gw.gate.clone()
+
+    gw.compete([torch.ones(16)], ne=0.5)
+
+    torch.testing.assert_close(gw.x[1:], old_x[1:] * gw.cfg.decay)
+    torch.testing.assert_close(gw.gate[1:], old_gate[1:] * gw.cfg.decay)
+
+
+def test_workspace_masks_inactive_keys_and_returns_immutable_content_snapshots():
+    cfg = WorkspaceCfg(d_gw=16, n_slots=3)
+    query = _gw_candidates(dim=16, n=1)[0]
+    with_hidden_key = GlobalWorkspace(cfg)
+    clean = GlobalWorkspace(cfg)
+    with_hidden_key.x[1] = -query
+    with_hidden_key.gate[0] = clean.gate[0] = 1.0
+    with_hidden_key.gate[1] = clean.gate[1] = 5e-4
+
+    hidden_out = with_hidden_key.compete([query], ne=0.5)
+    clean_out = clean.compete([query], ne=0.5)
+    old_content = hidden_out.content[0].clone()
+    with_hidden_key.compete([-query], ne=0.5)
+
+    torch.testing.assert_close(hidden_out.broadcast, clean_out.broadcast)
+    torch.testing.assert_close(hidden_out.content[0], old_content)
+
+
+def test_workspace_final_energy_matches_final_active_memory_residual():
+    cfg = WorkspaceCfg(d_gw=16, n_slots=3)
+    gw = GlobalWorkspace(cfg)
+    out = gw.compete(_gw_candidates(dim=16, n=3), ne=0.5)
+    active = gw.gate > 1e-3
+    keys = gw.x[active]
+    beta = cfg.beta_gw * (1.0 + 0.5 * 0.5)
+    residuals = []
+    for xi in keys:
+        h = keys.t() @ torch.softmax(beta * (keys @ xi), dim=0)
+        residuals.append(((xi - h) ** 2).sum())
+    expected = float(torch.stack(residuals).sum()) if residuals else 0.0
+    assert out.energy == pytest.approx(expected, abs=1e-8)
+
+
+def test_workspace_rejects_malformed_phases_before_state_mutation():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=3))
+    gw.compete(_gw_candidates(dim=16, n=2), ne=0.5)
+    old_x, old_gate = gw.x.clone(), gw.gate.clone()
+    old_energy = list(gw.energy_hist)
+
+    with pytest.raises(ValueError, match="one phase per candidate"):
+        gw.compete(_gw_candidates(dim=16, n=2), ne=0.5, lfp_phases=[0.0])
+    with pytest.raises(ValueError, match="one phase per candidate"):
+        gw.compete([], ne=0.5, lfp_phases=[0.0])
+    with pytest.raises(ValueError, match="finite"):
+        gw.compete([torch.tensor([1.0, 1.0, float("nan")])], ne=0.5)
+    with pytest.raises(ValueError, match="finite"):
+        gw.compete(_gw_candidates(dim=16, n=2), ne=0.5, beta_boost=float("inf"))
+    gw.cfg.retrieval_steps = 1.5
+    with pytest.raises(ValueError, match="must be integers"):
+        gw.compete(_gw_candidates(dim=16, n=2), ne=0.5)
+
+    torch.testing.assert_close(gw.x, old_x, rtol=0.0, atol=0.0)
+    torch.testing.assert_close(gw.gate, old_gate, rtol=0.0, atol=0.0)
+    assert gw.energy_hist == old_energy
+
+
+def test_workspace_pads_ragged_candidate_widths_after_validating_all_values():
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=16, n_slots=2))
+    out = gw.compete([torch.ones(5), torch.ones(11)], ne=0.5)
+
+    assert gw.x.shape == (2, 16)
+    assert len(out.slot_activations) == 2
+
+
+@pytest.mark.skipif(
+    not torch.cuda.is_available() or os.environ.get("ZIWAGO_TEST_CUDA") != "1",
+    reason="CUDA integration smoke test is opt-in under the project memory cap",
+)
+def test_workspace_and_meta_head_align_state_and_targets_to_cuda():
+    device = torch.device("cuda")
+    gw = GlobalWorkspace(WorkspaceCfg(d_gw=8, n_slots=2))
+    gw_out = gw.compete([torch.ones(8, device=device)], ne=0.5)
+    assert gw.x.device == gw.gate.device == gw_out.broadcast.device == device
+
+    meta = MetaHead(MetaHeadCfg(d_hidden=16), d_gw=8, seed=23)
+    cuda_rng_before = torch.cuda.get_rng_state(device).clone()
+    out = meta.step(gw_out.broadcast, gw_out.content, 0.4, learn=True)
+    assert torch.equal(torch.cuda.get_rng_state(device), cuda_rng_before)
+    assert meta.w_out.device == meta.trace_pre.device == device
+    assert math.isfinite(out.ensemble_variance)
 
 
 # ---------------------------------------------------------------------------
@@ -343,6 +573,67 @@ def test_son_has_minimal_dopamine_d1_go_gate():
             assert float(log["d1_go_gate"]) > 0.0
         else:
             assert float(log["d1_go_gate"]) == 0.0
+
+
+def test_son_rejects_missing_or_malformed_vte_candidates_without_counting_a_run():
+    son = _son_column()
+    q = _random_unit(64, 90)
+    with pytest.raises(ValueError, match="at least one candidate"):
+        son.evaluate_vte_inner_speech_trajectories(q, [])
+    with pytest.raises(ValueError, match="5-item tuple"):
+        son.evaluate_vte_inner_speech_trajectories(q, [("short", [1], torch.ones(64))])
+    assert son.total_vte_simulations == 0
+
+
+def test_son_reflection_rejects_nonfinite_observations_and_reports_alert_ticks():
+    son = _son_column()
+    thought_before = son.running_thought_vec.clone()
+    with pytest.raises(ValueError, match="col_firing_rates.*finite"):
+        son.observe_and_reflect_step(
+            col_firing_rates=torch.full((16,), float("nan")),
+            col_somatic_errors=torch.zeros(16), col_apical_errors=torch.zeros(16),
+            col_gating_weights=torch.ones(16), candidate_token_vec64=torch.ones(64),
+            is_sentence_boundary_punct=False, tokens_generated_so_far=1,
+        )
+    assert son.total_son_steps == 0
+    torch.testing.assert_close(son.running_thought_vec, thought_before)
+
+    son.observe_and_reflect_step(
+        col_firing_rates=torch.ones(16), col_somatic_errors=torch.full((16,), 10.0),
+        col_apical_errors=torch.zeros(16), col_gating_weights=torch.ones(16),
+        candidate_token_vec64=torch.ones(64), is_sentence_boundary_punct=False,
+        tokens_generated_so_far=1, syntax_transition_support=0.0,
+        domain_conflict_energy=1.0, learn=False,
+    )
+    verdict = son.observe_and_reflect_step(
+        col_firing_rates=torch.ones(16), col_somatic_errors=torch.full((16,), 10.0),
+        col_apical_errors=torch.zeros(16), col_gating_weights=torch.ones(16),
+        candidate_token_vec64=torch.ones(64), is_sentence_boundary_punct=False,
+        tokens_generated_so_far=1, syntax_transition_support=0.0,
+        domain_conflict_energy=1.0, learn=False,
+    )
+    telemetry = verdict.introspection_telemetry
+    assert telemetry["son_dissonance_alert_ticks_cumulative"] == 2
+    assert telemetry["son_dissonance_interventions_cumulative"] == 2
+
+
+@pytest.mark.skipif(
+    not torch.cuda.is_available() or os.environ.get("ZIWAGO_TEST_CUDA") != "1",
+    reason="CUDA smoke test is opt-in; the project memory cap cannot initialize CUDA safely",
+)
+def test_son_learning_targets_follow_the_reservoir_device():
+    son = _son_column()
+    device = torch.device("cuda")
+    son.observe_and_reflect_step(
+        col_firing_rates=torch.ones(16, device=device),
+        col_somatic_errors=torch.zeros(16, device=device),
+        col_apical_errors=torch.zeros(16, device=device),
+        col_gating_weights=torch.ones(16, device=device),
+        candidate_token_vec64=torch.randn(64, device=device),
+        is_sentence_boundary_punct=False, tokens_generated_so_far=1, learn=True,
+    )
+    assert son.w_son_readout.device == device
+    assert son.elig_son.device == device
 
 
 # ---------------------------------------------------------------------------

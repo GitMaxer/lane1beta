@@ -47,6 +47,11 @@ class ReadoutMath:
         beta: float = 18.0,
         recent_poles: Optional[List[torch.Tensor]] = None,
     ):
+        """Retrieve CA3 poles using cosine, SDR overlap, salience and habituation.
+
+        ``beta`` is retained for callers of the older signature; the current
+        retrieval rule uses the explicit weights below and does not consume it.
+        """
         q_norm = F.normalize(q_raw, p=2, dim=0)
         readout.last_ca3_no_match = False
         readout.last_consolidated_boost_applied = False
@@ -109,6 +114,12 @@ class ReadoutMath:
                 if readout.w_ca3_salience.shape[0] > best_p_idx
                 else 1.0
             )
+            # This telemetry flag mirrors the salience multiplier actually used
+            # in ``sims``; high-salience poles receive a multiplicative boost.
+            readout.last_consolidated_boost_applied = bool(
+                readout.w_ca3_salience.shape[0] > best_p_idx
+                and float(salience_gate[best_p_idx].item()) > 1.0
+            ) if readout.w_ca3_salience.shape[0] == turn_relevance.shape[0] else False
             return poles[0][1], poles
 
     @staticmethod
@@ -125,6 +136,11 @@ class ReadoutMath:
             p1_norm = F.normalize(first_pole_vec, p=2, dim=0)
             cos_p1 = readout.w_ca3_attractors @ p1_norm
             p1_idx = int(torch.argmax(cos_p1).item())
+            # A second hop is admitted only from a pole that was actually
+            # selected by CA3 cleanup. A raw query fallback is not evidence
+            # for the nearest attractor and must not be silently promoted.
+            if float(cos_p1[p1_idx].item()) < 0.9999:
+                return None
             sdr_p1 = readout.w_ca3_sdr[p1_idx]
             delta_sdr_b = torch.clamp(sdr_p1 - 0.85 * stimulus_sdr2048, min=0.0)
             if float(delta_sdr_b.sum().item()) < 1e-4:
@@ -168,13 +184,20 @@ class ReadoutMath:
         w: torch.Tensor,
         n_active: int,
         candidate_cols: Optional[Sequence[int]] = None,
+        *,
+        rows: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
-        rows = torch.nonzero(d_nmda, as_tuple=False).flatten()
+        if rows is None:
+            rows = torch.nonzero(d_nmda, as_tuple=False).flatten()
+        elif rows.ndim != 1 or rows.dtype != torch.long or rows.device != d_nmda.device:
+            raise ValueError("Sparse row indices must be a device-aligned long vector.")
         readout.last_sparse_rows = rows.clone()
         sub = w[:, :n_active].index_select(0, rows)
         cols = readout._validate_candidate_cols(candidate_cols, n_active)
         if cols is not None:
-            sub = sub.index_select(1, cols.to(sub.device))
+            if cols.device != sub.device:
+                cols = cols.to(sub.device)
+            sub = sub.index_select(1, cols)
         return d_nmda.index_select(0, rows) @ sub
 
     @staticmethod
@@ -184,29 +207,41 @@ class ReadoutMath:
         q_norm: torch.Tensor,
         n_active: int,
         candidate_cols: Optional[Sequence[int]] = None,
+        channel_mask: Optional[Dict[str, bool]] = None,
     ) -> Dict[str, torch.Tensor]:
         r = readout
+        mask = channel_mask or {}
         cols = r._validate_candidate_cols(candidate_cols, n_active)
         if cols is not None and cols.numel() == 0:
             empty = d_nmda.new_empty(0)
             return {name: empty.clone() for name in ("dendritic", "core", "swr", "bank")}
-        dendritic = ReadoutMath.sparse_logits(r, d_nmda, r.w_dend_out, n_active, candidate_cols)
+        rows = torch.nonzero(d_nmda, as_tuple=False).flatten()
+        r.last_sparse_rows = rows.clone()
+        if mask.get("readout_basal", True):
+            dendritic = ReadoutMath.sparse_logits(
+                r, d_nmda, r.w_dend_out, n_active, candidate_cols, rows=rows)
+        else:
+            width = n_active if candidate_cols is None else len(candidate_cols)
+            dendritic = r.w_dend_out.new_zeros(width)
         core = torch.zeros_like(dendritic)
         swr = torch.zeros_like(dendritic)
-        if r.w_core_dend_out.shape[1] >= n_active:
+        if mask.get("readout_core", True) and r.w_core_dend_out.shape[1] >= n_active:
             core = r.core_readout_gain * ReadoutMath.sparse_logits(
-                r, d_nmda, r.w_core_dend_out, n_active, candidate_cols)
-        if r.w_swr_poles.shape[0] > 0 and r.w_swr_dend_out.shape[1] >= n_active:
+                r, d_nmda, r.w_core_dend_out, n_active, candidate_cols, rows=rows)
+        if (mask.get("readout_swr", True) and r.w_swr_poles.shape[0] > 0
+                and r.w_swr_dend_out.shape[1] >= n_active):
             swr_sim = float((r.w_swr_poles @ q_norm).max().item())
             if swr_sim > 0.90:
                 swr = (swr_sim * 1.15) * ReadoutMath.sparse_logits(
-                    r, d_nmda, r.w_swr_dend_out, n_active, candidate_cols)
-        bank_tokens = (r.col_to_tok[:n_active] if candidate_cols is None
-                       else [r.col_to_tok[int(c)] for c in candidate_cols])
-        bank_logits = r.bank_router.predict_sparse(q_norm, d_nmda, bank_tokens).to(dendritic)
-        if bank_logits.shape != dendritic.shape:
-            raise ValueError("Sparse bank prediction must align with token_ids")
-        bank = r.router_residual_bound * torch.tanh(bank_logits)
+                    r, d_nmda, r.w_swr_dend_out, n_active, candidate_cols, rows=rows)
+        bank = torch.zeros_like(dendritic)
+        if mask.get("readout_bank", True):
+            bank_tokens = (r.col_to_tok[:n_active] if candidate_cols is None
+                           else [r.col_to_tok[int(c)] for c in candidate_cols])
+            bank_logits = r.bank_router.predict_sparse(q_norm, d_nmda, bank_tokens).to(dendritic)
+            if bank_logits.shape != dendritic.shape:
+                raise ValueError("Sparse bank prediction must align with token_ids")
+            bank = r.router_residual_bound * torch.tanh(bank_logits)
         return {"dendritic": dendritic, "core": core, "swr": swr, "bank": bank}
 
     @staticmethod
@@ -264,16 +299,66 @@ class ReadoutMath:
             q_norm = F.normalize(q_vec, p=2, dim=0)
             d_probe = r.compute_dendritic_plateau_state(q_norm, q_norm, q_norm, 0, q_norm)
             n_cols = min(16, int(expert_gates.shape[0]))
-            bank_sz = r.d_dend // n_cols
+            if n_cols <= 0:
+                return {}
             profile: Dict[str, float] = {}
             for c_i in range(n_cols):
                 g_val = float(expert_gates[c_i].item())
                 if g_val > 0.01:
-                    branch_slice = d_probe[c_i * bank_sz : (c_i + 1) * bank_sz]
+                    start = c_i * int(r.d_dend) // n_cols
+                    end = (c_i + 1) * int(r.d_dend) // n_cols
+                    branch_slice = d_probe[start:end]
                     b_energy = float(branch_slice.norm().item()) * (1.0 + 0.5 * g_val)
                     col_name = str(expert_names[c_i]) if c_i < len(expert_names) else f"Col{c_i}"
                     profile[col_name] = round(b_energy, 4)
             return profile
+
+    @staticmethod
+    def _wave_state(q_vec: torch.Tensor, traj: Sequence[torch.Tensor]):
+        """Shift-invariant BA46 recurrent wave h_{t-1} + IOR remainder s_emitted
+        reconstructed from the emitted trajectory (no absolute pos_idx)."""
+        h = F.normalize(q_vec, p=2, dim=0)
+        s = torch.zeros_like(q_vec)
+        for v in traj[:-1]:
+            vn = F.normalize(v, p=2, dim=0)
+            h = F.normalize(0.80 * torch.roll(h, 1, dims=0) + 0.20 * vn, p=2, dim=0)
+            s = s + vn
+        if len(traj) >= 1:
+            s = s + F.normalize(traj[-1], p=2, dim=0)
+        s_emitted = F.normalize(s, p=2, dim=0) if float(s.norm()) > 0 else torch.zeros_like(q_vec)
+        return h, s_emitted
+
+    @staticmethod
+    def basal_prefix_state(readout, q_vec: torch.Tensor,
+                           prefix_vecs: Sequence[torch.Tensor]):
+        """Build the exact lag slots and recurrent state for a target position.
+
+        The empty-prefix case uses the query only in the current lag slot and
+        as the initial wave trajectory, matching production decoding. Missing
+        older lags are zeros; the query is never replayed as an emitted token.
+        Training writers and inference must call this same builder.
+        """
+        q_norm = F.normalize(q_vec.detach().float().flatten(), p=2, dim=0)
+        history = []
+        for value in prefix_vecs:
+            vector = torch.as_tensor(value).detach().to(q_norm).flatten()
+            if vector.numel() != q_norm.numel():
+                raise ValueError("Every basal prefix vector must match the query width")
+            # Preserve the emitted token vector in the multiplicative lag
+            # slots. ``_wave_state`` performs its own normalization for the
+            # recurrent and inhibition traces, matching the old inference path.
+            history.append(vector)
+        zero = torch.zeros_like(q_norm)
+        if history:
+            v_prev2 = history[-3] if len(history) >= 3 else zero
+            v_prev1 = history[-2] if len(history) >= 2 else zero
+            v_cur = history[-1]
+            trajectory = history
+        else:
+            v_prev2, v_prev1, v_cur = zero, zero, q_norm
+            trajectory = [q_norm]
+        h_prev, s_emitted = ReadoutMath._wave_state(q_norm, trajectory)
+        return (v_prev2, v_prev1, v_cur), h_prev, s_emitted
 
     @staticmethod
     def compute_dendritic_plateau_state(
@@ -283,13 +368,23 @@ class ReadoutMath:
         v_cur: torch.Tensor,
         pos_idx: int,
         q_vec: torch.Tensor,
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         r = readout
-        p_vec = r.pos_phase_vecs[min(pos_idx, r.max_pos - 1)]
-        b_holo1 = torch.roll(v_prev1, shifts=2, dims=0) * torch.roll(v_cur, shifts=1, dims=0) * p_vec * q_vec
-        b_holo2 = torch.roll(v_prev2, shifts=3, dims=0) * torch.roll(v_cur, shifts=1, dims=0) * torch.roll(q_vec, shifts=4, dims=0)
-        b_holo3 = v_cur * p_vec * torch.roll(q_vec, shifts=2, dims=0)
-        b_holo4 = torch.roll(v_prev1, shifts=1, dims=0) * p_vec * q_vec
+        # Shift-invariant keying: a continuous BA46 recurrent wave replaces the
+        # absolute pos_phase_vecs[pos_idx]; an inhibition-of-return remainder
+        # depletes the epistemic intent as tokens are emitted. pos_idx is unused.
+        h0 = F.normalize(q_vec, p=2, dim=0) if h_prev is None else h_prev
+        v_cur_n = F.normalize(v_cur, p=2, dim=0)
+        h_cur = F.normalize(0.80 * torch.roll(h0, 1, dims=0) + 0.20 * v_cur_n, p=2, dim=0)
+        s0 = torch.zeros_like(q_vec) if s_emitted is None else s_emitted
+        q_rem = F.normalize(q_vec - 0.35 * s0, p=2, dim=0)
+        b_holo1 = torch.roll(v_prev1, shifts=2, dims=0) * torch.roll(v_cur, shifts=1, dims=0) * h_cur * q_rem
+        b_holo2 = torch.roll(v_prev2, shifts=3, dims=0) * torch.roll(v_cur, shifts=1, dims=0) * torch.roll(q_rem, shifts=4, dims=0)
+        b_holo3 = v_cur * h_cur * torch.roll(q_rem, shifts=2, dims=0)
+        b_holo4 = torch.roll(v_prev1, shifts=1, dims=0) * h_cur * q_rem
         holo_in = F.normalize(torch.cat([b_holo1, b_holo2, b_holo3, b_holo4], dim=0), p=2, dim=0)
         raw_drive = F.relu(holo_in @ r.w_basal_branch)
         top_vals, top_idx = torch.topk(raw_drive, k=min(32, r.d_dend))
@@ -306,15 +401,26 @@ class ReadoutMath:
         pos_idx: int,
         q_vec: torch.Tensor,
         candidate_cols: Optional[Sequence[int]] = None,
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
+        channel_mask: Optional[Dict[str, bool]] = None,
     ) -> torch.Tensor:
+        """Return the unscaled sum of active evidence channels.
+
+        Production fusion applies ``readout.logit_scale`` at its call site; keeping
+        this primitive raw also makes candidate ranking invariant to that gain.
+        """
         r = readout
         n_active = len(r.col_to_tok)
         if n_active == 0 or (candidate_cols is not None and len(candidate_cols) == 0):
             return r.w_dend_out.new_empty(0)
         with torch.no_grad():
             q_norm = F.normalize(q_vec, p=2, dim=0)
-            d_nmda = r.compute_dendritic_plateau_state(v_prev2, v_prev1, v_cur, pos_idx, q_norm)
-            components = r._readout_components(d_nmda, q_norm, n_active, candidate_cols)
+            d_nmda = r.compute_dendritic_plateau_state(v_prev2, v_prev1, v_cur, pos_idx, q_norm,
+                                                       h_prev=h_prev, s_emitted=s_emitted)
+            components = r._readout_components(d_nmda, q_norm, n_active, candidate_cols,
+                                               channel_mask=channel_mask)
             return sum(components.values())
 
     @staticmethod
@@ -327,13 +433,17 @@ class ReadoutMath:
         q_vec: torch.Tensor,
         target_token: int,
         auxiliary_components: Optional[Dict[str, torch.Tensor]] = None,
+        *,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> Dict[str, object]:
         r = readout
         if int(target_token) not in r.tok_to_col:
             raise ValueError("Target token is absent from the active vocabulary.")
         with torch.no_grad():
             q_norm = F.normalize(q_vec, p=2, dim=0)
-            d_nmda = r.compute_dendritic_plateau_state(v_prev2, v_prev1, v_cur, pos_idx, q_norm)
+            d_nmda = r.compute_dendritic_plateau_state(v_prev2, v_prev1, v_cur, pos_idx, q_norm,
+                                                       h_prev=h_prev, s_emitted=s_emitted)
             n_active = len(r.col_to_tok)
             components = {name: r.logit_scale * value for name, value in
                           r._readout_components(d_nmda, q_norm, n_active).items()}
@@ -376,8 +486,15 @@ class ReadoutMath:
         v_cur: torch.Tensor,
         pos_idx: int,
         q_vec: torch.Tensor,
+        *,
+        top_k: int = 48,
+        h_prev: Optional[torch.Tensor] = None,
+        s_emitted: Optional[torch.Tensor] = None,
     ) -> Dict[int, float]:
+        if int(top_k) <= 0:
+            return {}
         r = readout
-        logits = r.predict_next_token_logits(v_prev2, v_prev1, v_cur, pos_idx, q_vec)
-        top_v, top_i = torch.topk(logits, k=min(48, logits.numel()))
+        logits = r.predict_next_token_logits(v_prev2, v_prev1, v_cur, pos_idx, q_vec,
+                                             h_prev=h_prev, s_emitted=s_emitted)
+        top_v, top_i = torch.topk(logits, k=min(int(top_k), logits.numel()))
         return {r.col_to_tok[idx]: float(val) for val, idx in zip(top_v.tolist(), top_i.tolist())}

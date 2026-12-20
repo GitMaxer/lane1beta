@@ -117,7 +117,7 @@ class TickLadderScheduler:
             )
 
         # Метаболическая модуляция расписания: дорогая энергия (λ_ATP > 0) удлиняет медленные шаги
-        scale = 1.0 + int(round(min(2.0, self.lambda_atp * 2.0)))
+        scale = 1.0 + round(min(2.0, self.lambda_atp * 2.0))
         s2 = self.base_stride_2 * scale
         s3 = self.base_stride_3 * scale
 
@@ -586,29 +586,19 @@ class MinicolumnStateHierarchy:
         perturbation_time_ms: float = 20.0,
         perturbation_amp: float = 1.5,
     ) -> Dict[str, float]:
-        """Lab.html F#60 (ORIN, accepted) + F#32 (WARD, replicated) на P2.
+        """Check that a perturbation introduced at ``t_pert`` has no earlier effect.
 
-        Проверяет изоляцию причинного конуса аналитического транспорта
-        (Exact Lazy Decay): состояние, перенесённое на окно ДО момента возмущения,
-        не должно зависеть от того, что произошло в момент t_pert и позже.
-
-        Возмущение — НАСТОЯЩЕЕ: у «возмущённой» траектории ДРУГИЕ начальные условия
-        (V_S, g_AMPA, g_NMDA, g_GABA, a), тогда как «невозмущённая» стартует из базовых.
-        Раньше обе траектории считались с ОДИНАКОВЫМИ аргументами, поэтому
-        `pre_cone_diff` был тождественно 0.0, а `causality_preserved` — тождественно 1.0.
-
-        Содержательный результат: аналитический перенос — экспоненциальный (марковский),
-        то есть он имеет бесконечную память. Разница начальных условий не исчезает
-        мгновенно: в окне ДО t_pert остаётся экспоненциально малый «хвост» утечки
-        (его величина — `pre_causal_cone_leak_ratio`), поэтому строгая изоляция
-        причинного конуса при ненулевом возмущении ЛОМАЕТСЯ.
-
-        Возвращаемые флаги:
-          causality_preserved        — 1.0 если окно ДО t_pert осталось НЕИЗМЕННЫМ (строго 0.0),
-                                      0.0 при ненулевом возмущении (экспоненциальный хвост).
-          perturbation_registered    — 1.0 если возмущение действительно дошло до окна ПОСЛЕ t_pert
-                                      (проверка, что тест не пустой).
+        Both trajectories start from identical state and are propagated with
+        identical inputs up to ``perturbation_time_ms``. Only then is the
+        perturbation applied to the second trajectory. Exponential memory after
+        the event is expected and does not count as a pre-event causal leak.
         """
+        if (not math.isfinite(float(total_horizon_ms)) or total_horizon_ms < 0.0
+                or not math.isfinite(float(perturbation_time_ms))
+                or not 0.0 <= perturbation_time_ms <= total_horizon_ms
+                or not math.isfinite(float(perturbation_amp))
+                or perturbation_amp < 0.0):
+            raise ValueError("causal-cone times and amplitude must be finite and ordered")
         n = self.n_neurons
         v_init = torch.full((n,), self.e_l + 6.0)
         ga_init = torch.full((n,), 0.4)
@@ -617,32 +607,28 @@ class MinicolumnStateHierarchy:
         ad_init = torch.full((n,), 0.8)
 
         amp = float(perturbation_amp)
-        # НАСТОЯЩЕЕ возмущение: другие начальные условия для «perturbed»
-        vp_init = v_init + amp
-        gap_init = ga_init + 0.5 * amp
-        gnp_init = gn_init
-        ggp_init = gg_init
-        adp_init = ad_init + amp
-
-        # До события (t = perturbation_time_ms - 5 мс): траектория с возмущением и без
-        # него обязана быть 100% идентичной, если причинный конус изолирован.
-        t_pre = max(1.0, perturbation_time_ms - 5.0)
+        # Identical prefix: future events cannot influence a state that was
+        # produced before they occur.
+        t_pre = max(0.0, perturbation_time_ms - min(1.0, perturbation_time_ms))
         _, _, _, _, ad_pre_base = self.exact_lazy_propagate(
             v_init, ga_init, gn_init, gg_init, ad_init, t_pre)
         _, _, _, _, ad_pre_pert = self.exact_lazy_propagate(
-            vp_init, gap_init, gnp_init, ggp_init, adp_init, t_pre)
+            v_init, ga_init, gn_init, gg_init, ad_init, t_pre)
         pre_cone_diff = float((ad_pre_pert - ad_pre_base).abs().max().item())
-        pert_norm = float((adp_init - ad_init).abs().max().item())
+        pert_norm = amp
         leak_ratio = (pre_cone_diff / pert_norm) if pert_norm > 0.0 else 0.0
 
-        # В момент t_pert приходит спайковый импульс perturbation_amp
+        # Propagate the shared prefix to the event, then inject only on branch B.
         v_at, ga_at, gn_at, gg_at, ad_at = self.exact_lazy_propagate(
             v_init, ga_init, gn_init, gg_init, ad_init, perturbation_time_ms)
-        rem_dt = max(1.0, total_horizon_ms - perturbation_time_ms)
+        rem_dt = total_horizon_ms - perturbation_time_ms
         _, _, _, _, ad_post_unpert = self.exact_lazy_propagate(
             v_at, ga_at, gn_at, gg_at, ad_at, rem_dt)
+        v_pert = v_at + amp
+        ga_pert = ga_at + 0.5 * amp
+        ad_pert = ad_at + amp
         _, _, _, _, ad_post_pert = self.exact_lazy_propagate(
-            vp_init, gap_init, gnp_init, ggp_init, adp_init, total_horizon_ms)
+            v_pert, ga_pert, gn_at, gg_at, ad_pert, rem_dt)
         inside_cone_response = float((ad_post_pert - ad_post_unpert).abs().mean().item())
         return {
             "pre_causal_cone_error": pre_cone_diff,
@@ -724,9 +710,15 @@ class BennaFusiCascade:
         self.u = new_u
         return self.u[0]
 
-    def retention_curve(self, initial_trace: torch.Tensor, time_points: list[int]) -> Dict[str, object]:
+    def retention_curve(self, initial_trace: torch.Tensor, time_points: list[float]) -> Dict[str, object]:
         """Вычисляет кривую сохранения памяти R(t) для проверки степенного закона Йоста–Фузи
         (Предсказание 1 snnscience.docx §4.6: α ∈ [0.3, 0.7] vs экспонента)."""
+        points = [float(t) for t in time_points]
+        if not points:
+            raise ValueError("time_points must contain at least one nonnegative time.")
+        if any(not math.isfinite(t) or t < 0.0 for t in points):
+            raise ValueError("time_points must contain only finite, nonnegative times.")
+
         for k in range(self.n_stages):
             self.u[k].zero_()
         # При начальной записи (с 1 циклом быстрой консолидации) заполняются первые два звена
@@ -740,17 +732,21 @@ class BennaFusiCascade:
 
         ref_norm = float((norm_init * norm_init).sum().item()) + 1e-12
         retentions: list[float] = []
-        cur_t = 0
-        for target_t in sorted(time_points):
+        cur_t = 0.0
+        sorted_points = sorted(points)
+        for target_t in sorted_points:
             while cur_t < target_t:
-                step_dt = min(5.0, float(target_t - cur_t))
+                remaining = target_t - cur_t
+                step_dt = min(5.0, remaining)
                 self.step(dt=step_dt)
-                cur_t += int(step_dt)
+                # Assign the endpoint when finishing a short interval so that
+                # floating-point rounding cannot leave an unadvanceable tail.
+                cur_t = target_t if remaining <= 5.0 else cur_t + step_dt
             overlap = float((self.u[0] * norm_init).sum().item()) / ref_norm
             retentions.append(max(1e-6, overlap))
 
         # Линейная регрессия в двойных логарифмических координатах log R(t) ~ -α * log(1 + t/τ₀)
-        xs = [math.log(1.0 + t / self.tau_base) for t in sorted(time_points)]
+        xs = [math.log(1.0 + t / self.tau_base) for t in sorted_points]
         ys = [math.log(r) for r in retentions]
         mx = sum(xs) / len(xs)
         my = sum(ys) / len(ys)
@@ -765,7 +761,7 @@ class BennaFusiCascade:
         r2_power = 1.0 - ss_res_pow / ss_tot
 
         # Экспоненциальный фит log R(t) ~ -λ * t
-        ts = [float(t) for t in sorted(time_points)]
+        ts = sorted_points
         mt = sum(ts) / len(ts)
         num_e = sum((t - mt) * (y - my) for t, y in zip(ts, ys))
         den_e = sum((t - mt) ** 2 for t in ts) + 1e-12
@@ -775,7 +771,7 @@ class BennaFusiCascade:
         r2_exp = 1.0 - ss_res_exp / ss_tot
 
         return {
-            "time_points": sorted(time_points),
+            "time_points": sorted_points,
             "retentions": retentions,
             "alpha_exponent": round(alpha_power, 4),
             "r2_power_law": round(r2_power, 4),

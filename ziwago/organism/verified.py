@@ -11,6 +11,7 @@ validate_v19_envelope / validate_verified_envelope / accept_candidate и V19_SCH
 from __future__ import annotations
 
 import copy
+import base64
 import hashlib
 import json
 import os
@@ -34,8 +35,51 @@ def file_sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _jsonable(value: object):
+    """Encode common provenance values without weakening checkpoint loading."""
+    if isinstance(value, torch.Tensor):
+        tensor = value.detach().cpu()
+        if tensor.is_complex():
+            return {"__torch_tensor__": {"real": tensor.real.tolist(),
+                                          "imag": tensor.imag.tolist()},
+                    "dtype": str(tensor.dtype),
+                    "shape": list(tensor.shape)}
+        return {"__torch_tensor__": tensor.tolist(), "dtype": str(tensor.dtype),
+                "shape": list(tensor.shape)}
+    if isinstance(value, Path):
+        return {"__path__": str(value)}
+    if isinstance(value, datetime):
+        return {"__datetime__": value.isoformat()}
+    if isinstance(value, bytes):
+        return {"__bytes__": base64.b64encode(value).decode("ascii")}
+    if isinstance(value, complex):
+        return {"__complex__": [value.real, value.imag]}
+    if isinstance(value, (set, frozenset)):
+        items = list(value)
+        items.sort(key=lambda item: json.dumps(
+            item, sort_keys=True, ensure_ascii=False, default=_jsonable, allow_nan=False))
+        return {"__set__": items}
+    # Avoid a mandatory NumPy import in this low-level checkpoint module while
+    # still supporting NumPy scalar/array provenance when NumPy is installed.
+    value_type = type(value)
+    if value_type.__module__.startswith("numpy") and hasattr(value, "tolist"):
+        raw = value.tolist()
+        dtype = getattr(value, "dtype", None)
+        if dtype is not None and getattr(dtype, "kind", None) == "c":
+            return {"__numpy_complex__": [value.real.tolist(), value.imag.tolist()],
+                    "dtype": str(dtype),
+                    "shape": list(getattr(value, "shape", ()))}
+        if hasattr(value, "shape") and hasattr(value, "dtype"):
+            return {"__numpy__": value_type.__name__, "dtype": str(value.dtype),
+                    "shape": list(value.shape), "value": raw}
+        return {"__numpy_scalar__": value_type.__name__, "value": raw}
+    raise TypeError(f"stable_hash cannot encode {value_type.__name__}")
+
+
 def stable_hash(value: object) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    payload = json.dumps(value, sort_keys=True, ensure_ascii=False,
+                         default=_jsonable, allow_nan=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
 
 
 def content_words(text: str) -> set[str]:
@@ -56,7 +100,7 @@ def _document_qa_from_state(state: dict | None):
         ranker.load_state_dict(state["ranker"])
         if not ranker.trained or ranker.support_threshold is None:
             raise ValueError("Document QA checkpoint requires trained, calibrated weights")
-    except ValueError as exc:
+    except (ValueError, KeyError, TypeError, RuntimeError) as exc:
         raise CheckpointCompatibilityError(str(exc)) from exc
     return ranker, copy.deepcopy(state["metadata"])
 
@@ -147,15 +191,25 @@ class SourceGroundingAuthority:
 
     def add_record(self, prompt: str, response: str, source: str, split: str = "train",
                    status: str = "asserted", family_id: str = "", provenance: Optional[dict] = None) -> dict:
+        if int(getattr(self.organism, "_evaluation_depth", 0)) > 0:
+            raise RuntimeError("Evidence records cannot be added during evaluation.")
         record = {"prompt": prompt, "response": response, "source": source, "split": split,
                   "status": status, "family_id": family_id, "provenance": copy.deepcopy(provenance or {}),
                   "observed_at": datetime.now(timezone.utc).isoformat()}
         record["record_id"] = stable_hash({k: record[k] for k in ("prompt", "response", "source", "split", "provenance")})
         existing = next((r for r in self.records if r["record_id"] == record["record_id"]), None)
         if existing is not None:
+            # Identity excludes review status; allow monotonic asserted→verified
+            # promotion while keeping quarantined conflicts permanently closed.
+            if existing.get("status") == "asserted" and status == "verified":
+                existing["status"] = "verified"
+            elif existing.get("status") == "superseded" and status in {"asserted", "verified"}:
+                existing["status"] = status
             return existing
         negatives = {"not", "no", "never", "cannot"}
         for other in self.records:
+            if other.get("status") == "superseded":
+                continue
             left, right = content_words(other["response"]), content_words(response)
             same_prompt = " ".join(other["prompt"].casefold().split()) == " ".join(prompt.casefold().split())
             if same_prompt and left - negatives == right - negatives and bool(left & negatives) != bool(right & negatives):
@@ -163,6 +217,16 @@ class SourceGroundingAuthority:
                 self.quarantine.append({"record_ids": [other["record_id"], record["record_id"]], "reason": "Opposing source assertions."})
         self.records.append(record)
         return record
+
+    def supersede_user_identity_assertions(self) -> int:
+        """Retain prior identity statements as history while removing them from current evidence."""
+        changed = 0
+        for record in self.records:
+            if (record.get("source") == "user_identity"
+                    and record.get("status") in {"asserted", "verified"}):
+                record["status"] = "superseded"
+                changed += 1
+        return changed
 
     def ground(self, query: str, response: str) -> dict:
         normalized = lambda s: " ".join(re.findall(r"[\w'-]+", s.lower()))
@@ -199,14 +263,16 @@ class SourceGroundingAuthority:
                     continue
                 if len(qw) >= 3 and len(qw & anchors) / len(qw) < 0.5:
                     continue
-                if not cw.issubset(fw):
-                    continue
                 negative = re.compile(r"\b(?:not|never|cannot|without|no|lack|lacks)\b", re.I)
                 if bool(negative.search(clause)) != bool(negative.search(fact)):
                     continue
-                # Word sets are insufficient evidence for exchanging subject and object.
-                clause_text, fact_text = normalized(clause), normalized(fact)
-                if clause_text != fact_text and (clause_text not in fact_text or len(cw) < 3 or len(clause_text.split()) < 5):
+                # Substring/word-subset support can erase a restrictive clause
+                # ("only during supervised treatment") and make a stronger claim.
+                # Accept only a complete source clause; graph entailment above is
+                # the separate path for structured deductions.
+                clause_text = normalized(clause)
+                fact_clauses = [normalized(part) for part in re.split(r"[.!?;]+", fact) if part.strip()]
+                if clause_text not in fact_clauses:
                     continue
                 matched = record
                 break
@@ -220,11 +286,35 @@ class SourceGroundingAuthority:
                 "sources": selected, "reasons": [], "evidence_kind": "source_text",
                 "truth_verified_externally": all(s["status"] == "verified" for s in selected)}
 
-    def ground_analogy(self, dreamer, source: str, target: str, match: dict) -> dict:
+    def ground_analogy(self, dreamer, source: str, target: str, match: dict,
+                       current_world_graph=None) -> dict:
         if match.get("ambiguous") or not match.get("proof") or source not in dreamer.graphs or target not in dreamer.graphs:
             return self._reject("Ambiguous or unsupported graph correspondence.")
         mapping = match["mapping"]
         sg, tg = dreamer.graphs[source], dreamer.graphs[target]
+        live_source_ids = []
+        if current_world_graph is not None:
+            live_edges = {str(edge.edge_id): edge for edge in current_world_graph.edges
+                          if getattr(edge, "edge_id", None)}
+            for name, graph in ((source, sg), (target, tg)):
+                provenance = graph.get("provenance", {})
+                ledger = provenance.get("edge_ledger", []) if isinstance(provenance, dict) else []
+                expected_count = int(provenance.get("registered_edge_count", -1)) if isinstance(provenance, dict) else -1
+                if not isinstance(ledger, list) or not ledger or len(ledger) != expected_count:
+                    return self._reject(f"Dream graph {name} has no complete live source ledger.")
+                seen = set()
+                for row in ledger:
+                    edge_id = str(row.get("edge_id", "")) if isinstance(row, dict) else ""
+                    edge = live_edges.get(edge_id)
+                    if not edge_id or edge_id in seen or edge is None:
+                        return self._reject(f"Dream graph {name} references missing or duplicate source evidence.")
+                    seen.add(edge_id)
+                    if (getattr(edge, "status", "") not in {"asserted", "verified"}
+                            or bool(getattr(edge, "conflict_ids", ()))
+                            or str(getattr(edge, "source", "")) != str(row.get("source", ""))
+                            or str(getattr(edge, "observed_at", "")) != str(row.get("observed_at", ""))):
+                        return self._reject(f"Dream graph {name} includes stale, disputed, or non-current evidence.")
+                    live_source_ids.append(edge_id)
         if set(mapping) != set(sg["node_types"]) or set(mapping.values()) != set(tg["node_types"]):
             return self._reject("Graph correspondence omits nodes.")
         if len(set(mapping.values())) != len(mapping) or len(match["proof"]) != len(sg["edges"]):
@@ -245,6 +335,9 @@ class SourceGroundingAuthority:
                 return self._reject("Correspondence changes edge semantics.")
         return {"grounded": True, "semantic_closure_score": 1.0, "reasons": [],
                 "sources": [{"model": source, "hash": stable_hash(sg)}, {"model": target, "hash": stable_hash(tg)}],
+                "current_source_edge_ids": sorted(live_source_ids),
+                "verification_scope": ("live_source_provenance_and_graph_correspondence"
+                                        if current_world_graph is not None else "stored_graph_correspondence_only"),
                 "evidence_kind": "formal_graph_correspondence", "truth_verified_externally": False}
 
     def ground_simulation(self, query: str, simulation: dict, simulator) -> dict:
@@ -332,7 +425,9 @@ class IndependentHypothesisSleep:
         checks = self._check_hypotheses(hypotheses)
         if not all(c["passed"] for c in checks):
             return {"accepted": False, "mutated": False, "reason": "Source-based hypothesis controls failed.", "hypotheses": checks}
-        with tempfile.TemporaryDirectory(prefix="ziwago-v19-sleep-", dir=self.runtime.root / "Produce") as temp:
+        produce_dir = self.runtime.root / "Produce"
+        produce_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="ziwago-v19-sleep-", dir=produce_dir) as temp:
             snapshot = Path(temp) / "snapshot.pt"
             original_path = self.runtime.core_organism.loaded_checkpoint_path
             self.runtime.save_candidate(snapshot)
@@ -373,7 +468,10 @@ class IndependentHypothesisSleep:
                     core.loaded_checkpoint_path = original_path
         return {"accepted": accepted, "mutated": accepted, "hypotheses": checks,
                 "source_records_replayed": replayed_sources if accepted else 0,
-                "baseline": before, "candidate": after, "self_generated_facts_consolidated": 0}
+                "baseline": before, "candidate": after,
+                # Kept for report-schema compatibility; self-generated facts
+                # are intentionally not replayed or accepted by this pathway.
+                "self_generated_facts_consolidated": 0}
 
 
 
@@ -396,8 +494,9 @@ def accept_candidate(path: Path, report: dict, destination: Path) -> dict:
             for chunk in iter(lambda: source.read(1024 * 1024), b""):
                 digest.update(chunk)
                 snapshot.write(chunk)
-        if report.get("checkpoint_sha256") != digest.hexdigest():
-            raise ValueError("Acceptance is not bound to the candidate hash.")
+        expected_hash = report.get("checkpoint_sha256")
+        if not isinstance(expected_hash, str) or expected_hash != digest.hexdigest():
+            raise ValueError("Acceptance is missing a valid candidate checkpoint SHA-256.")
         snapshot.seek(0)
         payload = torch.load(snapshot, map_location="cpu", weights_only=True)
     validate_v19_envelope(payload)

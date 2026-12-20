@@ -181,9 +181,42 @@ class DendriticSomaticErrorTests(unittest.TestCase):
         spikes = torch.tensor([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]])
         tree.step(x, spikes)
         alpha_before = tree.alpha.clone()
-        magnitude = tree.learn(error=None, x_in=x)
+        magnitude = tree.learn(x_in=x)
         self.assertGreater(float(magnitude), 0.0)
         self.assertFalse(torch.equal(tree.alpha, alpha_before))
+        self.assertFalse(tree.last_apical_fep_error_available)
+        self.assertEqual(tree.last_apical_fep_error, 0.0)
+
+    def test_learn_accepts_rank_one_error_input_and_apical_error(self):
+        tree = self._tree()
+        x = torch.randn(5)
+        tree.step(x, torch.tensor([1.0, 0.0, 0.0]))
+        magnitude = tree.learn(
+            torch.tensor([0.2, -0.1, 0.3]), x,
+            apical_error=torch.tensor([0.1, 0.2, -0.2]),
+        )
+        self.assertGreater(float(magnitude), 0.0)
+        self.assertTrue(tree.last_apical_fep_error_available)
+        self.assertGreater(tree.last_apical_fep_error, 0.0)
+
+    def test_apical_error_availability_survives_runtime_snapshot(self):
+        from ziwago.cortex.moe_cortex import export_runtime_tree, load_runtime_tree
+
+        tree = self._tree()
+        tree.last_apical_fep_error = 0.4
+        tree.last_apical_fep_error_available = True
+        snapshot = export_runtime_tree(tree)
+        restored = load_runtime_tree(tree, snapshot)
+        self.assertEqual(restored.last_apical_fep_error, 0.4)
+        self.assertTrue(restored.last_apical_fep_error_available)
+
+    def test_learn_rejects_mismatched_vector_shapes(self):
+        tree = self._tree()
+        tree.step(torch.randn(1, 5), torch.zeros(1, 3))
+        with self.assertRaisesRegex(ValueError, "error must have last dimension 3"):
+            tree.learn(error=torch.zeros(2), x_in=torch.zeros(5))
+        with self.assertRaisesRegex(ValueError, "x_in must have last dimension 5"):
+            tree.learn(error=torch.zeros(3), x_in=torch.zeros(4))
 
     def test_alpha_update_follows_sign_of_internal_somatic_error(self):
         """Внутренняя соматическая ошибка реально потребляется правилом обучения."""

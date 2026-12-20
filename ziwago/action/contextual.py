@@ -368,6 +368,19 @@ class ContextualActionGate:
         """Consume the pending ticket without reward or learning; repeated calls no-op."""
         return self._noop() if self.pending is None else self._consume("cancelled")
 
+    @torch.no_grad()
+    def clear_uncommitted_accumulator(self) -> bool:
+        """Discard partial evidence only when no decision ticket owns it.
+
+        The organism calls this when a bounded selection request ends without
+        commitment. A pending action keeps its state until settlement, cancel,
+        or expiry.
+        """
+        if self.pending is not None:
+            return False
+        self.acc.zero_()
+        return True
+
     def telemetry(self) -> dict:
         """Independent JSON-safe snapshot; no tensors, callbacks, or parent links."""
         p = self.pending

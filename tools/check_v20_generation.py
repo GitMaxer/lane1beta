@@ -13,12 +13,21 @@ from __future__ import annotations
 
 import gc
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(r"C:\Users\yarma\Desktop\Ziwago18")
 sys.path.insert(0, str(ROOT))
+
+# Консоль Windows по умолчанию cp1251, а в ответах есть «Beyoncé» — без
+# перенастройки вывода прибор падал с UnicodeEncodeError на первом же
+# вопросе с «é».
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:                                        # noqa: BLE001
+    pass
 
 import torch  # noqa: E402
 
@@ -33,13 +42,14 @@ def emit(payload: dict) -> None:
     print(json.dumps(payload, ensure_ascii=False), flush=True)
 
 
-def load_rows() -> list[dict]:
-    return [json.loads(line) for line in CURRICULUM.read_text(encoding="utf-8").splitlines() if line.strip()]
+def load_rows(curriculum: Path = CURRICULUM) -> list[dict]:
+    return [json.loads(line) for line in curriculum.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def run_version(version: int, rows: list[dict]) -> dict:
+def run_version(version: int, rows: list[dict], questions: int = QUESTIONS,
+                checkpoint: Path = CKPT) -> dict:
     started = time.perf_counter()
-    assistant = ZiwagoBiologicalSNNAssistant(root=ROOT, checkpoint_path=CKPT, workers=1,
+    assistant = ZiwagoBiologicalSNNAssistant(root=ROOT, checkpoint_path=checkpoint, workers=1,
                                             cpu_threads=6, seed=20261109, runtime_version=version)
     core = assistant.organism
     ro = core.dendritic_plateau_readout
@@ -70,7 +80,7 @@ def run_version(version: int, rows: list[dict]) -> dict:
     results = []
     exact = 0
     stopped = 0
-    for index, row in enumerate(rows[:QUESTIONS]):
+    for index, row in enumerate(rows[:questions]):
         prompt = str(row["prompt"])
         reference = str(row["response"])
         t0 = time.perf_counter()
@@ -114,17 +124,48 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--versions", default="19,20",
                         help="Какие рантаймы проверять: 19,20 или 20")
+    parser.add_argument("--questions", type=int, default=QUESTIONS)
+    parser.add_argument("--checkpoint", type=Path, default=CKPT)
+    parser.add_argument("--curriculum", type=Path, default=CURRICULUM)
     args = parser.parse_args()
     wanted = [int(part) for part in args.versions.split(",") if part.strip()]
-    rows = load_rows()
-    emit({"stage": "start", "checkpoint": str(CKPT), "questions": QUESTIONS,
+    rows = load_rows(args.curriculum)
+    emit({"stage": "start", "checkpoint": str(args.checkpoint), "questions": args.questions,
           "rows": len(rows), "versions": wanted,
           "free_ram_note": "generation без арбитража и без обрезки"})
-    summaries = []
-    for version in wanted:
-        summary = run_version(version, rows)
-        emit({"stage": "summary", **summary})
-        summaries.append(summary)
+    if len(wanted) > 1:
+        # ОДИН рантайм на процесс: два организма в одном процессе держали
+        # вдвое больше RAM (организм ~3.9 ГБ + восстановленный чекпоинт),
+        # и это был источник «21 ГБ на генерацию». Каждый рантайм — отдельный
+        # дочерний процесс с отдельной памятью; итог собирается из файлов.
+        summaries = []
+        for version in wanted:
+            out_path = Path(f"D:\Ziwago18-storage\Produce\gencheck_v{version}_r1.json")
+            cmd = [sys.executable, str(Path(__file__).resolve()),
+                   "--versions", str(version), "--questions", str(args.questions),
+                   "--checkpoint", str(args.checkpoint), "--curriculum", str(args.curriculum)]
+            completed = subprocess.run(cmd, capture_output=True, text=True,
+                                       encoding="utf-8", errors="replace")
+            for line in completed.stdout.splitlines():
+                line = line.strip()
+                if line.startswith("{"):
+                    try:
+                        payload = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if payload.get("stage") == "summary":
+                        summaries.append(payload)
+                        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2),
+                                            encoding="utf-8")
+                    else:
+                        emit(payload)
+            if completed.returncode != 0:
+                emit({"stage": "child_failed", "version": version,
+                      "returncode": completed.returncode,
+                      "stderr": completed.stderr[-2000:]})
+    else:
+        summaries = [run_version(wanted[0], rows, args.questions, args.checkpoint)]
+        emit({"stage": "summary", **summaries[0]})
     emit({"stage": "verdict",
           **{f"v{summary['runtime_version']}_exact":
              f"{summary['exact_matches']}/{summary['cases']}" for summary in summaries},

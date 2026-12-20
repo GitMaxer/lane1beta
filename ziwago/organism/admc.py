@@ -23,6 +23,7 @@ backprop, без n-грамм. Opt-in: curiosity_gain=0 → нулевой др�
 from __future__ import annotations
 
 import math
+from numbers import Real
 from typing import Optional
 
 
@@ -32,6 +33,15 @@ def _sigmoid(x: float) -> float:
         return 1.0 / (1.0 + math.exp(-x))
     e = math.exp(x)
     return e / (1.0 + e)
+
+
+def _finite_real(name: str, value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real scalar")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{name} must be finite")
+    return result
 
 
 class AllostaticCuriosityController:
@@ -45,6 +55,24 @@ class AllostaticCuriosityController:
                  allo_max: float = 100.0, depth_reduce_max: float = 0.5,
                  conf_add_max: float = 0.3, phrase_reduce_max: float = 0.5,
                  curiosity_gain: float = 1.0):
+        values = {
+            "tau_ref": tau_ref, "lambda_atp": lambda_atp, "atp_safe": atp_safe,
+            "atp_width": atp_width, "tau_allo": tau_allo, "w_ado": w_ado,
+            "w_pat": w_pat, "w_err": w_err, "allo_threshold": allo_threshold,
+            "allo_width": allo_width, "allo_max": allo_max,
+            "depth_reduce_max": depth_reduce_max, "conf_add_max": conf_add_max,
+            "phrase_reduce_max": phrase_reduce_max, "curiosity_gain": curiosity_gain,
+        }
+        values = {name: _finite_real(name, value) for name, value in values.items()}
+        tau_ref, lambda_atp, atp_safe, atp_width = (
+            values[name] for name in ("tau_ref", "lambda_atp", "atp_safe", "atp_width"))
+        tau_allo, w_ado, w_pat, w_err = (
+            values[name] for name in ("tau_allo", "w_ado", "w_pat", "w_err"))
+        allo_threshold, allo_width, allo_max = (
+            values[name] for name in ("allo_threshold", "allo_width", "allo_max"))
+        depth_reduce_max, conf_add_max, phrase_reduce_max, curiosity_gain = (
+            values[name] for name in ("depth_reduce_max", "conf_add_max",
+                                      "phrase_reduce_max", "curiosity_gain"))
         if tau_ref <= 0.0 or tau_allo <= 0.0:
             raise ValueError("tau_ref and tau_allo must be positive")
         if lambda_atp < 0.0:
@@ -57,8 +85,8 @@ class AllostaticCuriosityController:
                           ("phrase_reduce_max", phrase_reduce_max)):
             if not 0.0 <= val <= 1.0:
                 raise ValueError(f"{name} must be in [0, 1]")
-        if conf_add_max < 0.0:
-            raise ValueError("conf_add_max must be non-negative")
+        if conf_add_max < 0.0 or curiosity_gain < 0.0:
+            raise ValueError("conf_add_max and curiosity_gain must be non-negative")
         if min(w_ado, w_pat, w_err) < 0.0:
             raise ValueError("allostatic weights must be non-negative")
         self.tau_ref = float(tau_ref)
@@ -212,13 +240,49 @@ class AllostaticCuriosityController:
         }
 
     def load_state_dict(self, sd: dict) -> None:
+        if not isinstance(sd, dict) or not isinstance(sd.get("config"), dict):
+            raise ValueError("Malformed ADMC state: config must be a mapping")
+        current_config = self.export_state_dict()["config"]
         cfg = sd["config"]
-        if float(cfg["allo_max"]) != self.allo_max:
+        unknown = set(cfg) - set(current_config)
+        if unknown:
+            raise ValueError(f"Unknown ADMC configuration fields: {sorted(unknown)}")
+        # Older snapshots may omit newly added configuration fields; keep this
+        # instance's current defaults for those fields, then validate everything
+        # through the same constructor contract before mutating live state.
+        validated_config = {**current_config, **cfg}
+        candidate = AllostaticCuriosityController(**validated_config)
+        if candidate.allo_max != self.allo_max:
             raise ValueError("ADMC allo_max mismatch")
-        for key, val in cfg.items():
-            setattr(self, key, float(val))
-        self.error_ref = sd["error_ref"]
-        self.prev_error = sd["prev_error"]
-        self.last_progress = float(sd["last_progress"])
-        self.allo_load = float(sd["allo_load"])
-        self.last_policy = sd.get("last_policy")
+
+        error_ref = sd.get("error_ref")
+        prev_error = sd.get("prev_error")
+        if (error_ref is None) != (prev_error is None):
+            raise ValueError("ADMC error_ref and prev_error must be jointly initialized")
+        if error_ref is not None:
+            error_ref = _finite_real("error_ref", error_ref)
+            prev_error = _finite_real("prev_error", prev_error)
+            if error_ref < 0.0 or prev_error < 0.0:
+                raise ValueError("ADMC error state must be non-negative")
+        last_progress = _finite_real("last_progress", sd.get("last_progress"))
+        allo_load = _finite_real("allo_load", sd.get("allo_load"))
+        if not 0.0 <= allo_load <= candidate.allo_max:
+            raise ValueError("ADMC allo_load must lie in [0, allo_max]")
+        last_policy = sd.get("last_policy")
+        if last_policy is not None:
+            if not isinstance(last_policy, dict):
+                raise TypeError("ADMC last_policy must be a mapping or None")
+            for key, value in last_policy.items():
+                if isinstance(value, bool):
+                    continue
+                _finite_real(f"last_policy.{key}", value)
+
+        # Commit only after the complete snapshot has passed validation.
+        for key, value in validated_config.items():
+            setattr(self, key, float(value))
+        self.error_ref = error_ref
+        self.prev_error = prev_error
+        self.last_progress = last_progress
+        self.allo_load = allo_load
+        self.last_policy = dict(last_policy) if last_policy is not None else None
+        self.last_regulation = None

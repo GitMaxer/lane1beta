@@ -32,10 +32,8 @@ class BasalGangliaActionSelector:
     ACTION_DIRECT_SYNAPTIC_RESPONSE = "ACTION_DIRECT_SYNAPTIC_RESPONSE"
 
     def __init__(self, resonance_gate_enabled: bool = False, unknown_resonance: float = 0.3):
-        # Opt-in гиппокампальный NoGo-гейт (гиперпрямой путь STN): при низком
-        # CA3-резонансе (< unknown_resonance) уверенный DIRECT_SYNAPTIC_RESPONSE
-        # заменяется на ACTIVE_INFERENCE_CLARIFY («не знаю» / уточнение).
-        # Default off → select_action игнорирует резонанс как раньше (bit-identical).
+        # Возвращает диагностическое предложение действия. chat() не использует
+        # ACTIVE_INFERENCE_CLARIFY как запрет на запуск нейронного декодера.
         if not 0.0 <= unknown_resonance <= 1.0:
             raise ValueError("unknown_resonance must lie in [0, 1]")
         self.resonance_gate_enabled = bool(resonance_gate_enabled)
@@ -60,7 +58,7 @@ class BasalGangliaActionSelector:
 
 class ZiwagoBiologicalSNNAssistant:
     def __init__(self, root: Path = ROOT, checkpoint_path: Optional[Path] = None, workers: int = 4,
-                 cpu_threads: int = 8, seed: int = 42, knowledge_dir: Optional[Path] = None,
+                 cpu_threads: Optional[int] = None, seed: int = 42, knowledge_dir: Optional[Path] = None,
                  auto_load_checkpoint: bool = True, expected_checkpoint_sha256: Optional[str] = None,
                  runtime_version: int = 19, resonance_action_gate: bool = False,
                  unknown_resonance: float = 0.3):
@@ -86,59 +84,149 @@ class ZiwagoBiologicalSNNAssistant:
         self.consciousness_dashboard = self.genesis.consciousness_dashboard
         self.organism.dialogue_writes_enabled = False
 
+    def close(self) -> None:
+        close = getattr(self.genesis, "close", None)
+        if callable(close):
+            close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+        return False
+
     @contextmanager
     def evaluation_context(self):
         with self.genesis.evaluation_context():
             yield self
 
-    def teach_multi_sentence_episode(self, teaching_text: str, source: str = "user") -> dict:
+    def reset_session(self) -> None:
+        """Clear session-scoped dialogue and deactivate prior user-identity assertions.
+
+        General source knowledge is retained. Historical identity records remain in
+        provenance, but `superseded` records are not eligible as current evidence.
+        """
+        self.organism.dialogue_state.reset_session()
+        self.genesis.authority.supersede_user_identity_assertions()
+
+    @staticmethod
+    def _render_grounded_analogy(source: str, target: str, match: dict, check: dict) -> Optional[str]:
+        """Render only a unique mapping that has passed the corresponding proof check."""
+        if match.get("ambiguous") or not check.get("grounded"):
+            return None
+        mapping = match.get("mapping")
+        if not isinstance(mapping, dict) or not mapping:
+            return None
+        pairs = "; ".join(
+            f"{node} corresponds to {other}" for node, other in sorted(mapping.items()))
+        return f"Typed graph correspondence between {source} and {target}: {pairs}."
+
+    def _observed_history_recall(self, prompt: str, max_tokens: int) -> tuple[dict, dict]:
+        dialogue = self.organism.dialogue_state
+        observed = [r for r in dialogue.observed_turns
+                    if isinstance(r, dict) and (str(r.get("utterance", "")).strip()
+                                                or str(r.get("response", "")).strip())]
+        text = dialogue.synthesize_observed_history_response(prompt)
+        if max_tokens >= 0:
+            token_ids = self.organism.encode_text(text)
+            if len(token_ids) > max_tokens:
+                text = self.organism.decode_tokens(token_ids[:max_tokens]).strip()
+        turn_ids = [int(r.get("turn_id", 0)) for r in observed[-8:]]
+        result = {
+            "pure_weight_generated_response": text,
+            "generation_route": "assistant_history_recall",
+            "generation_kind": "observed_conversation_recall",
+            "decoder_executed": False,
+            "physical_metrics_available": False,
+            "history_turn_ids": turn_ids,
+        }
+        check = {
+            "grounded": False,
+            "semantic_closure_score": 0.0,
+            "sources": [{"record_kind": "observed_conversation",
+                         "turn_id": int(r.get("turn_id", 0)),
+                         "route": str(r.get("route", ""))}
+                        for r in observed[-8:]],
+            "evidence_kind": "observed_conversation_history",
+            "verification_scope": "recall_of_utterances_not_factual_entailment",
+            "truth_verified_externally": False,
+        }
+        return result, check
+
+    def teach_multi_sentence_episode(self, teaching_text: str, source: str = "user", waves: int = 3) -> dict:
         if self.genesis.evaluation_depth:
             raise RuntimeError("Teaching is forbidden during evaluation.")
         clean = re.sub(r"^(?:remember that|note that|learn that|fact:)\s*", "", teaching_text.strip(), flags=re.I)
         sentences = [s + "." if not s.endswith((".", "!", "?")) else s
                      for s, _, _ in split_sentences(clean) if len(s.split()) >= 3]
         tokens, trained, edges = 0, 0, 0
+        training_diagnostics = {
+            "grammar_incoherent": 0,
+            "bcm_gate_would_close": 0,
+            "source_unsupported_before_ingest": 0,
+            "admission_policy": "grammar, BCM novelty, and source grounding are diagnostic-only",
+        }
         poles, records = [], []
         for sentence in sentences:
             ids = self.organism.encode_text(sentence)
+            p_strip = " .,!?;:'()[]{}" + chr(34)
+            stop = getattr(self.organism, "CONTENT_STOP", set())
+            content_tids = [t for t in ids
+                            if len(self.organism.decode_token(t).strip(p_strip)) >= 3
+                            and self.organism.decode_token(t).strip(p_strip).lower() not in stop]
+            s_ids = content_tids[:5] or ids
             sdr = self.organism.dendritic_plateau_readout._compute_cortical_sdr2048(ids, normalize=False)
             grammar = evaluate_grammar_and_artifacts(sentence, min_words=3)
             gate = self.bcm_gate.evaluate_neuromodulatory_gate(sdr, grammar_ok=bool(grammar["grammar_coherent"]))
-            record = self.genesis.authority.add_record(sentence, sentence, source)
+            training_diagnostics["grammar_incoherent"] += int(
+                not bool(grammar["grammar_coherent"]))
+            training_diagnostics["bcm_gate_would_close"] += int(not bool(gate["accepted"]))
+            source_supported_before_ingest = bool(
+                self.genesis.authority.ground(sentence, sentence)["grounded"])
+            training_diagnostics["source_unsupported_before_ingest"] += int(
+                not source_supported_before_ingest)
+            record = self.genesis.authority.add_record(
+                sentence, sentence, source, status="observed")
             records.append(record["record_id"])
             edges += len(self.genesis.world_graph.extract_and_consolidate_sentence(sentence, source=source, status="asserted"))
-            if not gate["accepted"] or not self.genesis.authority.ground(sentence, sentence)["grounded"]:
-                continue
-            pair = TokenizedDialogPair(source, ids, ids, quality_reward_hint=2.0)
-            self.organism.train_wave_with_neuromodulator_reward([pair], wave_idx=1)
+            pair = TokenizedDialogPair(source, s_ids, ids, quality_reward_hint=2.0)
+            for _ in range(waves):
+                self.organism.train_wave_with_neuromodulator_reward([pair], wave_idx=1)
             tokens += len(ids)
             trained += 1
             poles.append(self.organism.compute_stimulus_vec64(ids))
         return {"sentences_imprinted": trained, "tokens_imprinted": tokens, "episode_links_created": 0,
                 "source_assertions_recorded": len(records), "records": records, "graph_edges_added": edges,
-                "pole_vecs": poles, "clean_fact": " ".join(sentences), "truth_verified_externally": False}
+                "pole_vecs": poles, "clean_fact": " ".join(sentences), "truth_verified_externally": False,
+                "training_diagnostics": training_diagnostics}
 
     def _finalize(self, prompt: str, result: dict, started: float, action: str,
-                  check: Optional[dict] = None, remember: bool = True) -> dict:
+                  check: Optional[dict] = None, *, grounding_enforced: bool = False) -> dict:
         text = str(result.get("pure_weight_generated_response", ""))
         check = check if check is not None else self.genesis.authority.ground(prompt, text)
         grounded = bool(check.get("grounded"))
-        if not grounded:
-            if text and not self.genesis.evaluation_depth:
-                self.genesis.authority.quarantine.append({"query": prompt, "candidate": text, "reasons": check.get("reasons", [])})
-            text = "I do not have source-supported knowledge for this question."
-            result["active_inference_clarification_triggered"] = True
-            action = self.basal_ganglia.ACTION_ACTIVE_INFERENCE_CLARIFY
         passport = result.setdefault("response_passport", {})
-        passport.update({"version": getattr(self.genesis, "version", "19.0"), "grounding_enforced": True, "grounded": grounded,
-                         "grounding": check, "sources": check.get("sources", []), "selected_action": action})
+        grounding_report = {
+            **check,
+            "enforced": bool(grounding_enforced),
+            "role": "task_constraint" if grounding_enforced else "passive_diagnostic_only",
+        }
+        passport.update({"version": getattr(self.genesis, "version", "19.0"),
+                         "grounding_enforced": bool(grounding_enforced),
+                         "grounding": grounding_report, "sources": check.get("sources", []),
+                         "selected_action": action})
         trace = getattr(self.organism, "last_cortical_trajectory_trace", [])
         spikes = getattr(getattr(self.organism, "spiking_language_loop", None), "last_spike_raster", None)
-        passport["consciousness_metrics"] = self.consciousness_dashboard.compute_turn_consciousness_metrics(
-            ca3_resonance=float(result.get("ca3_top1_resonance", 0.0)),
-            epistemic_uncertainty=1.0 - float(check.get("semantic_closure_score", 0.0)),
-            cortical_trajectory_trace=trace, spike_raster=spikes,
-            total_columns=self.organism.moe_cortex.n_columns)
+        if result.get("physical_metrics_available", True):
+            passport["consciousness_metrics"] = self.consciousness_dashboard.compute_turn_consciousness_metrics(
+                ca3_resonance=float(result.get("ca3_top1_resonance", 0.0)),
+                epistemic_uncertainty=1.0 - float(check.get("semantic_closure_score", 0.0)),
+                cortical_trajectory_trace=trace, spike_raster=spikes,
+                total_columns=self.organism.moe_cortex.n_columns)
+        else:
+            passport["consciousness_metrics"] = {
+                "available": False, "reason": "route_did_not_execute_physical_decoder"}
         calibration = self.genesis.confidence_calibration.estimate(result.get("prediction_confidence"))
         passport["confidence_calibration"] = calibration
         if hasattr(self.organism, "life"):
@@ -148,12 +236,40 @@ class ZiwagoBiologicalSNNAssistant:
                        "uncertainty_status": calibration["status"],
                        "grounded": grounded, "swr_consolidated_into_nmda_matrix": False,
                        "assistant_turn_latency_ms": round((time.perf_counter() - started) * 1000, 2)})
-        if remember and not self.genesis.evaluation_depth:
-            vec = self.organism.compute_stimulus_vec64(self.organism.encode_text(prompt))
-            self.organism.dialogue_state.record_turn_and_poles(
-                stimulus_vec64=vec, activated_poles=[vec] if grounded else [], utterance=prompt,
-                response_text=text, is_grounded_conclusion=grounded, role_filler_bindings={},
-                was_clarification_request=not grounded, response_passport=passport)
+        result["generation_verification"] = grounding_report
+        # Save the interaction for conversational recall, but keep this
+        # observational log separate from the verified episodic knowledge graph.
+        if not int(getattr(self.genesis, "evaluation_depth", 0)) and not int(
+                getattr(self.organism, "_evaluation_depth", 0)):
+            dialogue = getattr(self.organism, "dialogue_state", None)
+            record_observed = getattr(dialogue, "record_observed_turn", None)
+            if callable(record_observed):
+                stimulus_vec64 = None
+                activated_poles = []
+                try:
+                    stimulus_vec64 = self.organism.compute_stimulus_vec64(
+                        self.organism.encode_text(prompt))
+                    attractors = self.organism.dendritic_plateau_readout.w_ca3_attractors
+                    for index in result.get("selected_ca3_pole_indices", ()):
+                        index = int(index)
+                        if 0 <= index < int(attractors.shape[0]):
+                            activated_poles.append(attractors[index])
+                    if not activated_poles and bool(getattr(
+                            self.organism, "last_identity_profile_used", False)):
+                        identity_pole = getattr(dialogue, "identity_pole_vec", None)
+                        if isinstance(identity_pole, torch.Tensor):
+                            activated_poles.append(identity_pole)
+                except (AttributeError, IndexError, RuntimeError, TypeError, ValueError):
+                    # The observation log remains useful when a route has no cortical pole.
+                    stimulus_vec64 = None
+                record_observed(
+                    prompt, text, grounded=grounded,
+                    evidence_kind=str(check.get("evidence_kind", "")),
+                    route=str(result.get("generation_route", "")),
+                    response_passport=passport,
+                    stimulus_vec64=stimulus_vec64,
+                    activated_poles=activated_poles,
+                )
         return result
 
     @staticmethod
@@ -165,13 +281,19 @@ class ZiwagoBiologicalSNNAssistant:
         action-контекста, и маршрутизация падала на каждом запросе с сильным
         резонансом. Поэтому резонанс прижимается в [0, 1]
         (max/min устойчивы к NaN: nan → 0.0).
+
+        ACTION_ACTIVE_INFERENCE_CLARIFY — диагностическое предложение;
+        `chat()` не использует его как запрет на neural generation.
         """
         resonance_gate = min(1.0, max(0.0, float(resonance)))
         return [0., 0., 0., 0.,
                 (1.0 - resonance_gate) * 0.5 if enable_active_inference else 0.,
                 0., 0.6 + 0.4 * resonance_gate]
 
-    def chat(self, user_utterance: str, max_tokens: int = 64, enable_active_inference: bool = True) -> dict:
+    def chat(self, user_utterance: str, max_tokens: int = 64,
+             enable_active_inference: bool = True,
+             mesh_recovery_extra_windows: int = 0,
+             query_preparation_mode: str = "native") -> dict:
         started = time.perf_counter()
         prompt = user_utterance.strip()
         if not prompt:
@@ -181,7 +303,8 @@ class ZiwagoBiologicalSNNAssistant:
         loop.last_spike_raster = loop.last_spike_raster[:0]
         low = prompt.lower()
         explicit_teach = bool(re.match(r"^(?:remember that|note that|learn that|fact:)\s", prompt, re.I))
-        identity = re.search(r"\bmy name is\s+([\w'-]+)\b", prompt, re.I) if "?" not in prompt else None
+        dialogue = self.organism.dialogue_state
+        identity = dialogue.extract_user_name_declaration(prompt)
         history = self.organism.dialogue_state.is_episodic_history_query(prompt)
         cf = self.genesis.counterfactual_simulator.is_counterfactual_query(prompt)
         analogy = bool(re.search(r"\b(?:compare|analogy|analogous|isomorphism)\b", low))
@@ -189,7 +312,10 @@ class ZiwagoBiologicalSNNAssistant:
         action, scores = self.basal_ganglia.select_action(prompt, history, explicit_teach or bool(identity), multi, 0.0,
                                                          endogenous_think_triggered=analogy,
                                                          counterfactual_triggered=cf)
-        result = {"basal_ganglia_d1_scores": scores}
+        result = {"basal_ganglia_d1_scores": scores,
+                  "generation_route": "chat_dispatch",
+                  "main_beam_entered": False,
+                  "main_beam_tokens": 0}
         if hasattr(self.organism, "life"):
             life = self.organism.life
             abandoned = life.actions.cancel()
@@ -212,42 +338,52 @@ class ZiwagoBiologicalSNNAssistant:
             decision = self.genesis.select_action(q, evidence)
             result.update({"organism_decision": decision, "abandoned_decision": abandoned,
                            "ca3_top1_resonance": resonance})
-            if not decision["committed"] or decision["action"] == 4:
-                result["pure_weight_generated_response"] = ""
-                result["organism_deferred"] = True
-                return self._finalize(prompt, result, started, self.basal_ganglia.ACTION_ACTIVE_INFERENCE_CLARIFY)
-            action = actions[decision["action"]]
-            history, cf, analogy, multi = (decision["action"] == i for i in (0, 2, 3, 5))
+            chosen_action = int(decision.get("action", 6))
+            if not decision["committed"] or chosen_action == 4:
+                result["generation_gate_bypassed"] = {
+                    "gate": "organism_action_commit_or_epistemic_clarify",
+                    "committed": bool(decision["committed"]),
+                    "proposed_action": chosen_action,
+                    "effect": "diagnostic_only",
+                }
+                action = self.basal_ganglia.ACTION_DIRECT_SYNAPTIC_RESPONSE
+            else:
+                action = actions[chosen_action]
+                history, cf, analogy, multi = (chosen_action == i for i in (0, 2, 3, 5))
         if identity:
             if self.genesis.evaluation_depth:
                 raise RuntimeError("Identity writes are forbidden during evaluation.")
-            name = identity.group(1)
-            self.organism.dialogue_state.user_name = name
+            name = identity
+            identity_vec = self.organism.compute_stimulus_vec64(self.organism.encode_text(prompt))
+            dialogue.register_user_identity(prompt, identity_vec)
+            self.genesis.authority.supersede_user_identity_assertions()
             record = self.genesis.authority.add_record("What is my name?", f"Your name is {name}.", "user_identity")
             result["pure_weight_generated_response"] = f"Your name is {name}."
+            result["generation_route"] = "user_identity_recording"
             check = {"grounded": True, "semantic_closure_score": 1.0, "sources": [record],
                      "evidence_kind": "user_assertion", "truth_verified_externally": False}
             return self._finalize(prompt, result, started, action, check)
         if explicit_teach:
             teaching = self.teach_multi_sentence_episode(prompt)
             result.update({"pure_weight_generated_response": "Recorded your source-attributed assertion; external truth is unverified.",
+                           "generation_route": "source_assertion_recording",
                            "episode_teaching_telemetry": {k: v for k, v in teaching.items() if k != "pole_vecs"},
                            "online_dopamine_imprinted_tokens": teaching["tokens_imprinted"]})
             check = {"grounded": bool(teaching["source_assertions_recorded"]), "semantic_closure_score": 1.0,
                      "sources": teaching["records"], "evidence_kind": "observed_write", "truth_verified_externally": False}
-            return self._finalize(prompt, result, started, action, check, remember=False)
-        if re.search(r"\b(?:my name|what.*name)\b", low):
+            return self._finalize(prompt, result, started, action, check)
+        if dialogue.is_user_name_query(prompt):
             name = self.organism.dialogue_state.user_name
-            result["pure_weight_generated_response"] = f"Your name is {name}." if name else ""
-            return self._finalize(prompt, result, started, action)
+            if name:
+                result["pure_weight_generated_response"] = f"Your name is {name}."
+                result["generation_route"] = "identity_query"
+                return self._finalize(prompt, result, started, action)
+            result["special_route_fallback"] = "identity_memory_empty"
+            result["basal_ganglia_proposed_action"] = action
+            action = self.basal_ganglia.ACTION_DIRECT_SYNAPTIC_RESPONSE
         if history:
-            facts = [r for r in self.genesis.authority.records
-                     if r.get("source", "").startswith("user") and r.get("status") in ("asserted", "verified")
-                     and self.genesis.authority.ground(r["prompt"], r["response"])["grounded"]]
-            result["pure_weight_generated_response"] = " ".join(r["response"] for r in facts[-8:])
-            check = {"grounded": bool(facts), "semantic_closure_score": 1.0 if facts else 0.0,
-                     "sources": [{"source": r["source"], "record_id": r["record_id"]} for r in facts[-8:]],
-                     "evidence_kind": "source_attributed_history", "truth_verified_externally": False}
+            history_result, check = self._observed_history_recall(prompt, max_tokens)
+            result.update(history_result)
             return self._finalize(prompt, result, started, action, check)
         if cf:
             simulation = self.genesis.counterfactual_simulator.simulate_counterfactual_intervention(
@@ -257,23 +393,40 @@ class ZiwagoBiologicalSNNAssistant:
                 check = self.genesis.authority.ground_simulation(prompt, simulation, self.genesis.counterfactual_simulator)
                 result.update({"pure_weight_generated_response": simulation["counterfactual_response"],
                                "counterfactual_simulation_triggered": True, "counterfactual_telemetry": simulation,
-                               "model_prediction_uncertain": simulation["uncertain"], "generation_kind": "constrained_model_surface"})
-                return self._finalize(prompt, result, started, action, check, remember=False)
-            result["pure_weight_generated_response"] = ""
-            return self._finalize(prompt, result, started, action)
+                               "model_prediction_uncertain": simulation["uncertain"], "generation_kind": "constrained_model_surface",
+                               "generation_route": "counterfactual_model_surface"})
+                return self._finalize(prompt, result, started, action, check)
+            result["special_route_fallback"] = "counterfactual_module_unavailable"
+            result["basal_ganglia_proposed_action"] = action
+            action = self.basal_ganglia.ACTION_DIRECT_SYNAPTIC_RESPONSE
         if analogy:
             match = self.isomorphism_dreamer.resolve_cross_domain_isomorphism(prompt)
             if match:
                 source, target = match["domains_bridged"]
-                check = self.genesis.authority.ground_analogy(self.isomorphism_dreamer, source, target, match)
-                pairs = "; ".join(f"{node} corresponds to {other}" for node, other in sorted(match["mapping"].items()))
-                result.update({"pure_weight_generated_response": f"Typed graph correspondence between {source} and {target}: {pairs}.",
-                               "isomorphism_telemetry": match, "generation_kind": "constrained_graph_correspondence"})
-                return self._finalize(prompt, result, started, action, check, remember=False)
-            result["pure_weight_generated_response"] = ""
-            return self._finalize(prompt, result, started, action)
-        raw = self.genesis.generate_response(prompt, max_tokens=max_tokens, enable_active_inference=enable_active_inference,
-                                            enable_multi_hop=multi)
+                check = self.genesis.authority.ground_analogy(
+                    self.isomorphism_dreamer, source, target, match,
+                    current_world_graph=self.genesis.world_graph)
+                analogy_text = self._render_grounded_analogy(source, target, match, check)
+                if analogy_text is not None:
+                    result.update({"pure_weight_generated_response": analogy_text,
+                                   "isomorphism_telemetry": match, "generation_kind": "constrained_graph_correspondence",
+                                   "generation_route": "world_graph_isomorphism"})
+                    return self._finalize(prompt, result, started, action, check)
+                result["isomorphism_telemetry"] = {
+                    **match, "rendered": False,
+                    "rejection_reason": (check.get("reasons", ["ambiguous_or_unverified"])[0]
+                                         if check.get("reasons") else "ambiguous_or_unverified")}
+                result["special_route_fallback"] = "isomorphism_ambiguous_or_stale"
+            else:
+                result["special_route_fallback"] = "isomorphism_module_no_match"
+            result["basal_ganglia_proposed_action"] = action
+            action = self.basal_ganglia.ACTION_DIRECT_SYNAPTIC_RESPONSE
+        raw = self.genesis.generate_response(
+            prompt, max_tokens=max_tokens,
+            enable_active_inference=enable_active_inference,
+            enable_multi_hop=multi,
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+            query_preparation_mode=query_preparation_mode)
         result.update(raw)
         if not hasattr(self.organism, "life"):
             resonance = float(result.get("ca3_top1_resonance", 1.0))
@@ -298,16 +451,15 @@ class ZiwagoBiologicalSNNAssistant:
             except Exception as exc:
                 result["larkum_bac_burst"] = False
                 result["consciousness_metrics"] = {"unavailable": f"{type(exc).__name__}: {exc}"}
-            action, scores = self.basal_ganglia.select_action(
+            proposed_action, scores = self.basal_ganglia.select_action(
                 prompt, history, explicit_teach or bool(identity), multi, resonance,
                 endogenous_think_triggered=analogy, counterfactual_triggered=cf)
+            action = (self.basal_ganglia.ACTION_DIRECT_SYNAPTIC_RESPONSE
+                      if proposed_action == self.basal_ganglia.ACTION_ACTIVE_INFERENCE_CLARIFY
+                      else proposed_action)
+            result["basal_ganglia_proposed_action"] = proposed_action
             result["basal_ganglia_d1_scores"] = scores
         result["basal_ganglia_selected_action"] = action
-        if not self.genesis.authority.ground(prompt, str(result.get("pure_weight_generated_response", ""))).get("grounded"):
-            graph = self.genesis.world_graph.synthesize_novel_sentence_from_graph(prompt)
-            if graph:
-                result.update({"pure_weight_generated_response": graph["synthesized_sentence"],
-                               "graph_telemetry": graph, "generation_kind": "constrained_graph_rendering"})
         return self._finalize(prompt, result, started, action)
 
     def chat_with_document(self, question: str, document: str, max_sentences: int = OPEN_BOOK_MAX_SENTENCES) -> dict:
@@ -365,7 +517,8 @@ class ZiwagoBiologicalSNNAssistant:
                   "sentence_scores": [{"sentence": s, "score": round(sc, 4)} for sc, s, _, _ in scored[:5]]}
         check = {"grounded": grounded, "semantic_closure_score": 1.0 if grounded else 0.0,
                  "sources": sources, "evidence_kind": "verbatim_document_span", "truth_verified_externally": False}
-        return self._finalize(question, result, started, "ACTION_DOCUMENT_QA", check, remember=False)
+        return self._finalize(question, result, started, "ACTION_DOCUMENT_QA", check,
+                              grounding_enforced=True)
 
     def sleep_and_consolidate(self, save_checkpoint_path: Optional[Path] = None, validator=None) -> dict:
         if self.genesis.evaluation_depth:
@@ -389,21 +542,24 @@ def main() -> None:
                                             workers=args.workers, cpu_threads=args.cpu_threads,
                                             runtime_version=args.runtime_version)
     print(f"ZIWAGO v{args.runtime_version} experimental runtime; /exit, /status, /sleep")
-    while True:
-        try:
-            prompt = input("> ").strip()
-        except (EOFError, KeyboardInterrupt):
-            break
-        if prompt == "/exit":
-            break
-        if prompt == "/status":
-            print(json.dumps({"version": assistant.genesis.version, "checkpoint": assistant.loaded_checkpoint_info,
-                              "organism": assistant.organism.life.telemetry(assistant.organism)
-                              if hasattr(assistant.organism, "life") else None}, ensure_ascii=False))
-        elif prompt == "/sleep":
-            print(json.dumps(assistant.sleep_and_consolidate(), ensure_ascii=False))
-        elif prompt:
-            print(assistant.chat(prompt)["pure_weight_generated_response"])
+    try:
+        while True:
+            try:
+                prompt = input("> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                break
+            if prompt == "/exit":
+                break
+            if prompt == "/status":
+                print(json.dumps({"version": assistant.genesis.version, "checkpoint": assistant.loaded_checkpoint_info,
+                                  "organism": assistant.organism.life.telemetry(assistant.organism)
+                                  if hasattr(assistant.organism, "life") else None}, ensure_ascii=False))
+            elif prompt == "/sleep":
+                print(json.dumps(assistant.sleep_and_consolidate(), ensure_ascii=False))
+            elif prompt:
+                print(assistant.chat(prompt)["pure_weight_generated_response"])
+    finally:
+        assistant.close()
 
 
 if __name__ == "__main__":

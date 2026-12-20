@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -122,7 +123,7 @@ class NoveltyArbiterTests(unittest.TestCase):
     def test_low_resonance_unknown(self):
         d = self.arb.decide(resonance=0.1, mismatch=0.05)
         self.assertEqual(d.decision, "unknown")
-        self.assertEqual(d.reason, "ca3_resonance_low")
+        self.assertEqual(d.reason, "ec_similarity_low")
 
     def test_low_entropy_triggers_ne_restart(self):
         d = self.arb.decide(resonance=0.5, mismatch=0.1, entropy=0.05)
@@ -213,6 +214,24 @@ class DualHippocampusTests(unittest.TestCase):
         rem = self.dh.rem_recombine()
         self.assertIn("semantic_bridges", rem)
 
+    def test_sleep_cycle_uses_language_episode_as_swr_cortical_bridge(self):
+        out = self.dh.tick(self.x, ach=0.8, adenosine=0.1)
+        payload = {"query": torch.randn(64), "target_ids": [11, 12, 50256],
+                   "key": "prompt-response"}
+        self.dh.store_episode(
+            out.hippo.ec, out.hippo.dg, out.hippo.ca3,
+            error=0.8, uncertainty=0.2, concepts=["subject", "predicate"],
+            language_payload=payload)
+        writes = []
+        report = self.dh.sleep_cycle(
+            adenosine=0.8, ach=0.1, rem=False,
+            language_replay_write=lambda episode, error: writes.append((episode, error)))
+        self.assertTrue(report["swr_gate_open"])
+        self.assertTrue(report["swr_language_replay_connected"])
+        self.assertEqual(report["swr_language_target_episodes"], 1)
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(writes[0][0]["target_ids"], [11, 12, 50256])
+
     def test_contextual_replay_router_alive(self):
         out = self.dh.tick(self.x, ach=0.8, adenosine=0.1)
         self.dh.store_episode(out.hippo.ec, out.hippo.dg, out.hippo.ca3,
@@ -224,8 +243,33 @@ class DualHippocampusTests(unittest.TestCase):
     def test_report_exposes_capacities(self):
         self.dh.tick(self.x, ach=0.8, adenosine=0.1)
         rep = self.dh.report()
-        self.assertEqual(rep["vsa_capacity"], 38400)
+        self.assertEqual(rep["vsa_capacity"], self.dh.episodic.vsa_dht.shard_capacity)
         self.assertEqual(rep["theta_mode"], "token")
+
+    def test_hippocampal_theta_uses_25ms_cognitive_tick(self):
+        self.dh.episodic.tick_n = 1
+        expected = math.sin(2.0 * math.pi * 7.0 * 0.025)
+        self.assertAlmostEqual(self.dh.episodic.theta_osc(), expected, places=6)
+        self.assertAlmostEqual(self.dh.episodic.theta_gamma_osc(), expected, places=6)
+
+    def test_tick_reuses_dg_and_ca3_outputs_during_verification(self):
+        calls = 0
+        original = self.dh.episodic.dg_code
+
+        def counted_dg_code(ec, **kwargs):
+            nonlocal calls
+            calls += 1
+            return original(ec, **kwargs)
+
+        self.dh.episodic.dg_code = counted_dg_code
+        usage_before = self.dh.episodic.dg_usage.clone()
+        out = self.dh.tick(self.x, ach=0.8, adenosine=0.1)
+
+        self.assertEqual(calls, 1)
+        self.assertTrue(torch.equal(
+            self.dh.episodic.dg_usage - usage_before,
+            out.hippo.dg.detach().sum(0),
+        ))
 
 
 class DualSystemProtocolTests(unittest.TestCase):

@@ -156,6 +156,29 @@ class ADMCRegulationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bad.load_state_dict(sd)
 
+    def test_constructor_and_restore_reject_invalid_config_transactionally(self):
+        with self.assertRaises(ValueError):
+            AllostaticCuriosityController(curiosity_gain=-1.0)
+        with self.assertRaises(ValueError):
+            AllostaticCuriosityController(atp_width=float("nan"))
+
+        controller = AllostaticCuriosityController()
+        controller.step(error_now=3.0, atp_cost=0.2, atp_level=0.8,
+                        ado=0.1, pat_flag=False, dt=1.0)
+        before = controller.export_state_dict()
+        corrupt = controller.export_state_dict()
+        corrupt["config"]["atp_width"] = 0.0
+        with self.assertRaises(ValueError):
+            controller.load_state_dict(corrupt)
+        self.assertEqual(controller.export_state_dict(), before)
+
+    def test_restore_rejects_state_outside_configured_bounds(self):
+        controller = AllostaticCuriosityController(allo_max=5.0)
+        corrupt = controller.export_state_dict()
+        corrupt["allo_load"] = 6.0
+        with self.assertRaises(ValueError):
+            controller.load_state_dict(corrupt)
+
 
 if __name__ == "__main__":
     unittest.main()

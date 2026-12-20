@@ -100,7 +100,8 @@ class ReadoutRegulators:
         return self.dcc.tick(obs, dt=self.acl_dt)
 
     def acl_row_gain(
-        self, readout, d_nmda: torch.Tensor, rows: torch.Tensor, target_prob: float
+        self, readout, d_nmda: torch.Tensor, rows: torch.Tensor, target_prob: float,
+        readiness: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """ACL-гейт на строки в единой объявленной точке row_gain."""
         from ziwago.cortex.tiled_glia import TiledGlialControl
@@ -119,10 +120,8 @@ class ReadoutRegulators:
         padded = torch.zeros(n_tiles * ts, dtype=d_nmda.dtype, device=d_nmda.device)
         padded[: readout.d_dend] = d_nmda
         spikes = padded.view(n_tiles, ts)
-        readiness = (
-            self.dcc_readiness(readout, d_nmda, rows, target_prob, n_tiles, ts)
-            if bool(getattr(self, "dcc_enabled", True)) else None
-        )
+        if readiness is None and bool(getattr(self, "dcc_enabled", True)):
+            readiness = self.dcc_readiness(readout, d_nmda, rows, target_prob, n_tiles, ts)
         gate_tiles = self.acl.step(spikes, dt=self.acl_dt, awake=True, readiness=readiness)
         return gate_tiles.index_select(0, rows // ts)
 
@@ -196,6 +195,16 @@ class ReadoutRegulators:
             set_module_presence()
             return stats
 
+        target_prob = 1.0 - float(error[target_col])
+        readiness = None
+        if self.dcc_enabled:
+            tile_size = max(1, int(self.acl_tile_size))
+            n_tiles = (r.d_dend + tile_size - 1) // tile_size
+            # DCC owns exactly one developmental tick per supervised token,
+            # whether ACL consumes readiness or is disabled for an ablation.
+            readiness = self.dcc_readiness(
+                r, d_nmda, rows, target_prob, n_tiles, tile_size)
+
         fisher_stats = None
         if self.fisher_anchor_enabled:
             from ziwago.learning.local_fisher import SparseFisherAnchor
@@ -225,8 +234,8 @@ class ReadoutRegulators:
 
         acl_stats = None
         if self.acl_enabled:
-            target_prob = 1.0 - float(error[target_col])
-            acl_gain = self.acl_row_gain(r, d_nmda, rows, target_prob)
+            acl_gain = self.acl_row_gain(
+                r, d_nmda, rows, target_prob, readiness=readiness)
             row_gain = acl_gain if row_gain is None else row_gain * acl_gain.to(row_gain)
             acl_stats = {
                 "min_gate": float(acl_gain.min()) if acl_gain.numel() else 1.0,
@@ -235,26 +244,7 @@ class ReadoutRegulators:
 
         dcc_stats = None
         if self.dcc_enabled:
-            if self.dcc is None:
-                from ziwago.cortex.dcc import DevelopmentalReadinessController
-
-                n_tiles = (r.d_dend + self.acl_tile_size - 1) // self.acl_tile_size
-                self.dcc = DevelopmentalReadinessController(
-                    n_zones=n_tiles, tau_mature=self.dcc_tau_mature,
-                    theta_r=self.dcc_theta_r, window_w=self.dcc_window_w)
-            if self.dcc.age.sum().item() == 0:
-                n_tiles = self.dcc.n_zones
-                tile_size = max(1, int(self.acl_tile_size))
-                tile_of_row = rows // tile_size
-                n_events = torch.bincount(tile_of_row, minlength=n_tiles).to(d_nmda.dtype)
-                exc = torch.zeros(n_tiles, dtype=d_nmda.dtype, device=d_nmda.device)
-                exc.index_add_(0, tile_of_row, d_nmda.index_select(0, rows))
-                exc = exc / tile_size
-                itpc = (exc / (exc + self.acl_itpc_half_sat)).clamp(0.0, 1.0)
-                inh = torch.full_like(exc, self.acl_inh_tone)
-                pred = torch.full_like(exc, 1.0 - float(error[target_col]))
-                self.dcc.tick({"itpc": itpc, "pred_accuracy": pred, "exc": exc,
-                               "inh": inh, "n_events": n_events}, dt=self.acl_dt)
+            assert self.dcc is not None and readiness is not None
             plasticity = self.dcc.effective_plasticity()
             tile_of_row = (rows // max(1, int(self.acl_tile_size))).clamp_max(
                 max(0, int(plasticity.numel()) - 1))
@@ -277,7 +267,7 @@ class ReadoutRegulators:
         core_scale = r.logit_scale * r.core_readout_gain * 0.65 * float(f_mod) if protected else 0.0
         max_gain = float(gain.max()) * r.logit_scale * (
             plastic_scale + r.core_readout_gain * core_scale)
-        step = min(1.0, 2.0 / max_gain) if max_gain > 0 else 1.0
+        step = min(1.0, 200.0 / max_gain) if max_gain > 0 else 1.0
         self.apply_local_update(
             r, r.w_dend_out, d_nmda, error, plastic_scale * step, row_gain=row_gain)
         if protected:

@@ -139,6 +139,114 @@ class CausalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.g.add_or_strengthen_edge("alpha", "activate", "beta", conditions=("warm", "not warm"))
 
+    def test_sufficient_rendering_preserves_predicate_round_trip(self):
+        positive = self.g.add_or_strengthen_edge("alpha", "release", "beta", causal_kind="sufficient")
+        rendered = self.g._render_edge(positive)
+        self.assertEqual(rendered, "Alpha is sufficient to release beta.")
+        self.assertTrue(self.g.ground_response("alpha beta", rendered)["grounded"])
+        negative = self.g.add_or_strengthen_edge("switch", "activate", "lamp",
+                                                 causal_kind="sufficient", polarity=-1)
+        rendered_negative = self.g._render_edge(negative)
+        self.assertEqual(rendered_negative, "Switch is not sufficient to activate lamp.")
+        self.assertTrue(self.g.ground_response("switch lamp", rendered_negative)["grounded"])
+
+    def test_ground_response_trims_punctuation_from_fallback_clauses(self):
+        self.g.extract_and_consolidate_sentence("Alpha releases beta.", source="one")
+        self.g.extract_and_consolidate_sentence("Gamma activates delta.", source="two")
+        result = self.g.ground_response(
+            "alpha beta gamma delta", "Alpha releases beta, and gamma activates delta.")
+        self.assertTrue(result["grounded"])
+        self.assertEqual(result["semantic_closure_score"], 1.0)
+
+    def test_nonconvergent_intervention_preserves_observations(self):
+        self.g.add_or_strengthen_edge("alpha", "cause", "beta", causal_kind="sufficient")
+        with patch.object(ENGINE, "max", return_value=0, create=True):
+            result = self.g.intervene({}, observed={"beta": True})
+        self.assertFalse(result["converged"])
+        self.assertIs(result["values"]["beta"], True)
+        self.assertIsNone(result["values"]["alpha"])
+
+    def test_valence_generator_compacts_legacy_projection_rows_and_reserves(self):
+        generator = ENGINE.SyntacticValenceWaveGenerator(d_vec=4, d_dend=16, top_k_wta=2)
+        legacy = generator.export_state_dict()
+        legacy["w_basal_valence"] = torch.cat((legacy["w_basal_valence"],
+                                                   torch.zeros(12, 16)), dim=0)
+        legacy["w_apical_goal"] = torch.cat((legacy["w_apical_goal"],
+                                                 torch.zeros(3, 16)), dim=0)
+        restored = ENGINE.SyntacticValenceWaveGenerator(d_vec=4, d_dend=16, top_k_wta=2)
+        restored.load_state_dict(legacy)
+        self.assertEqual(tuple(restored.w_basal_valence.shape), (4, 16))
+        self.assertEqual(tuple(restored.w_apical_goal.shape), (4, 16))
+        for token_id in range(5000):
+            restored._ensure_token_col(token_id)
+        self.assertGreaterEqual(restored.w_valence_dend_out.shape[1], 5000)
+        self.assertLessEqual(restored.w_valence_dend_out.shape[1], 6144)
+
+    def test_valence_projection_norms_are_not_diluted_by_unused_rows(self):
+        generator = ENGINE.SyntacticValenceWaveGenerator(d_vec=4, d_dend=16, top_k_wta=2)
+        torch.testing.assert_close(
+            generator.w_basal_valence.norm(dim=0), torch.full((16,), 2.5), rtol=1e-5, atol=1e-5)
+        torch.testing.assert_close(
+            generator.w_apical_goal.norm(dim=0), torch.full((16,), 3.0), rtol=1e-5, atol=1e-5)
+
+        compact_legacy = generator.export_state_dict()
+        compact_legacy["w_apical_goal"] = compact_legacy["w_apical_goal"][:1]
+        restored = ENGINE.SyntacticValenceWaveGenerator(d_vec=4, d_dend=16, top_k_wta=2)
+        restored.load_state_dict(compact_legacy)
+        self.assertEqual(tuple(restored.w_apical_goal.shape), (1, 16))
+
+    def test_meaning_closure_requires_episode_reconstruction(self):
+        verifier = ENGINE.BidirectionalMeaningClosureVerifier()
+        ids_by_word = {"alpha": 0, "beta": 1}
+
+        def encode(text):
+            return [ids_by_word[word] for word in text.lower().split() if word in ids_by_word]
+
+        def compute_sdr(ids, _):
+            result = torch.zeros(4)
+            if ids:
+                result[torch.tensor(ids)] = 1.0
+            return result
+
+        no_episode = verifier.evaluate_and_close_meaning_loop(
+            "alpha beta", "alpha", torch.empty(0, 1), torch.empty(0, 4), compute_sdr, encode)
+        self.assertEqual(no_episode["meaning_closure_score"], 0.0)
+
+        retrieved_episode = verifier.evaluate_and_close_meaning_loop(
+            "alpha beta", "alpha", torch.zeros(1, 1), torch.tensor([[1.0, 1.0, 0.0, 0.0]]),
+            compute_sdr, encode)
+        self.assertEqual(retrieved_episode["meaning_closure_score"], 1.0)
+
+    def test_role_resolver_uses_learned_shared_schema_slots(self):
+        resolver = ENGINE.EmergentOntologicalRoleDiscovery(n_bins=32)
+        resolver.register_schema_pair("Please explain quirk.", "Quirk helps novelty.")
+        resolver.word_context_sdr["treatise"] = torch.ones(32)
+        resolver.word_context_sdr["quirk"] = torch.ones(32)
+
+        result = resolver.think_and_resolve_known_concept("treatise")
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["canonical_concept_y"], "quirk")
+
+    def test_thalamic_router_rejects_incompatible_weights_atomically(self):
+        router = ENGINE.MDThalamusSynapticSpeechActRouter(
+            encode_fn=lambda text: list(range(4)),
+            compute_sdr_fn=lambda ids, _: torch.ones(8),
+            n_sdr=8,
+        )
+        w_md_before = router.w_md_thal.clone()
+        w_contour_before = router.w_contour.clone()
+        payload = {
+            "w_md_thal": torch.ones(7, 7),
+            "w_contour": torch.zeros_like(router.w_contour),
+        }
+
+        with self.assertRaisesRegex(ValueError, "w_md_thal"):
+            router.load_state_dict(payload)
+
+        torch.testing.assert_close(router.w_md_thal, w_md_before)
+        torch.testing.assert_close(router.w_contour, w_contour_before)
+
     def test_conditions_filter_paths_and_inference(self):
         self.g.extract_and_consolidate_sentence("Alpha causes beta if warm and dry.", source="conditional")
         self.g.extract_and_consolidate_sentence("Beta causes gamma.")
@@ -227,10 +335,11 @@ class CausalTests(unittest.TestCase):
         args = (self.g, self.g.encode_fn, forbidden, forbidden, forbidden)
         with patch.object(self.g, "imprint_edges_into_dedicated_valence_matrix", side_effect=forbidden):
             result = simulator.simulate_counterfactual_intervention("What happens to gamma if alpha fails to release beta?", *args)
-            self.assertEqual(result["intervention_result"]["interventions"], {"beta": False})
-            self.assertIs(result["intervention_result"]["values"]["gamma"], False)
-            self.assertTrue(result["proof_edge_ids"])
-            # Alpha presence is not resolved by failure to produce beta.
+            self.assertEqual(result["intervention_result"]["interventions"], {})
+            self.assertIsNone(result["intervention_result"]["values"]["gamma"])
+            self.assertEqual(result["proof_edge_ids"], [])
+            self.assertEqual(result["intervention_parse_status"], "unsupported_relation_intervention")
+            # Failure of one source is not global absence of its target.
             self.assertTrue(result["uncertain"])
             unknown = simulator.simulate_counterfactual_intervention("What happens to beta without alpha?", *args)
             self.assertTrue(unknown["uncertain"])
