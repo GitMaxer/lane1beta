@@ -433,7 +433,10 @@ class DendriticPlateauMatrixReadout:
                 # Доверительный регион: ограничиваем МАКСИМАЛЬНОЕ изменение логита
                 # за один шаг (тот же принцип, что в базовом ридеауте: ограничивается
                 # проекция шага, а не каждая матрица отдельно).
-                w_absmax = float(self.w_swr_dend_out[:, :n_active].abs().max())
+                # Same global trust bound without allocating abs(W) for
+                # every replay token. Both extrema include inactive rows.
+                lo, hi = torch.aminmax(self.w_swr_dend_out[:, :n_active])
+                w_absmax = float(torch.maximum(lo.abs(), hi.abs()))
                 d_absmax = float(d_apical[rows].abs().max())
                 max_logit_step = d_absmax * w_absmax * float(self.apical_replay_gain) * scale
                 step = min(1.0, 0.5 / max_logit_step) if max_logit_step > 0 else 1.0

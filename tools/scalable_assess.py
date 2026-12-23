@@ -16,6 +16,27 @@ def compare(model, other):
     return {k:float((model[k]-other[k]).abs().max()) for k in ("gram","cross","W","unseen")}
 
 
+def live_fingerprints(core, fingerprint) -> dict:
+    loop=core.spiking_language_loop
+    mesh=core.moe_cortex.synaptic_mesh
+    return {name:fingerprint(*xs) for name,xs in dict(
+        W=[loop.w_projector],E=[loop.mesh_vector_encoder],T=[loop.temporal_encoder],
+        Z=[mesh.zone_connection_weights],R=[mesh.recurrent_connection_weights],
+        fast=[c.w_ff.w_fast for c in core.moe_cortex.columns],
+        slow=[c.w_ff.w_slow for c in core.moe_cortex.columns],
+        fb_rec=[w for c in core.moe_cortex.columns for syn in (c.w_fb,c.w_rec)
+                for w in (syn.w_slow,syn.w_fast)],
+        synaptic_clock=[w for c in core.moe_cortex.columns for syn in (c.w_ff,c.w_fb,c.w_rec)
+                        for w in (syn.u_syn,syn.eligibility,syn.tag,syn.z_pre,syn.z_post)]).items()}
+
+
+def wake_residency(core, device, ordered):
+    from contextlib import nullcontext
+    from ziwago.cortex.column_accelerator import resident_synapses
+    return (resident_synapses(core.moe_cortex.columns,device,host_matvec=not ordered,ordered=ordered)
+            if device.type=="cuda" else nullcontext({}))
+
+
 class PackedDecoder:
     """Teacher audit of a folded W. All unseen BPE columns share one weight.
 
@@ -183,16 +204,6 @@ def wake(a,io,core,model):
     wave=1
     loop=core.spiking_language_loop
     mesh=core.moe_cortex.synaptic_mesh
-    def hashes():
-        return {name:io.voice.fingerprint(*xs) for name,xs in dict(
-            W=[loop.w_projector],E=[loop.mesh_vector_encoder],T=[loop.temporal_encoder],
-            Z=[mesh.zone_connection_weights],R=[mesh.recurrent_connection_weights],
-            fast=[c.w_ff.w_fast for c in core.moe_cortex.columns],
-            slow=[c.w_ff.w_slow for c in core.moe_cortex.columns],
-            fb_rec=[w for c in core.moe_cortex.columns for syn in (c.w_fb,c.w_rec)
-                    for w in (syn.w_slow,syn.w_fast)],
-            synaptic_clock=[w for c in core.moe_cortex.columns for syn in (c.w_ff,c.w_fb,c.w_rec)
-                            for w in (syn.u_syn,syn.eligibility,syn.tag,syn.z_pre,syn.z_post)]).items()}
     if a.resume_wake:
         state=io.load(a.resume_wake)
         if (state["format"]!="zsl-wake-1" or state["fit"]!=fit_hash or state["cursor"]<=cursor
@@ -202,7 +213,7 @@ def wake(a,io,core,model):
         core.load_runtime_state(state.pop("runtime"))
         loop=core.spiking_language_loop
         mesh=core.moe_cortex.synaptic_mesh
-        if (hashes()!=state["weights"] or core.chemistry.tick!=state["tick"]
+        if (live_fingerprints(core,io.voice.fingerprint)!=state["weights"] or core.chemistry.tick!=state["tick"]
                 or core.moe_cortex.global_clock_tick!=state["tick"]
                 or len(core.life.replay)!=state["pending"] or loop.token_ids!=model["ids"]):
             raise ValueError("Live state did not reproduce saved weights, replay, vocabulary or clocks")
@@ -237,11 +248,9 @@ def wake(a,io,core,model):
         if a.track:
             old_rows=list(islice(rows_for(a,io,model,"train"),a.track))
             free(a,io,core,model,phase,cohorts={"old":old_rows,"new":rows[:a.track]})
-    old=hashes()
+    old=live_fingerprints(core,io.voice.fingerprint)
     track("pre_wake")
     t=time.perf_counter()
-    from contextlib import nullcontext
-    from ziwago.cortex.column_accelerator import resident_synapses
     from scalable_reduce import device_for
     device=device_for(a.wake_device)
     prep=model["basis"]["cfg"]["query_preparation_mode"]
@@ -252,14 +261,12 @@ def wake(a,io,core,model):
     ordered=getattr(a,"wake_ordered",False)
     if ordered and device.type!="cuda":
         raise ValueError("Ordered projection requires CUDA")
-    staging=(resident_synapses(core.moe_cortex.columns,device,host_matvec=not ordered,ordered=ordered)
-             if device.type=="cuda"
-             else nullcontext({}))
+    staging=wake_residency(core,device,ordered)
     with staging as residency:
         report=core.train_wave_with_neuromodulator_reward(
             pairs,wave_idx=wave,query_preparation_mode=prep,mesh_recovery_extra_windows=recovery)
     elapsed=time.perf_counter()-t
-    after=hashes()
+    after=live_fingerprints(core,io.voice.fingerprint)
     io.voice.record(stage="adapt",elapsed=elapsed,device=str(device),residency=residency,
                     query_preparation_mode=prep,wake_ordered=ordered,
                     ticks=core.chemistry.tick-before_tick,extra_windows_cap=recovery,

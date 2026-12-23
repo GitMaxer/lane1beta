@@ -17,6 +17,58 @@ from .moe_cortex import export_runtime_paths, export_runtime_tree, load_runtime_
 _PREDICTIONS = weakref.WeakKeyDictionary()
 
 
+def _update_projector(weights, features, error, gain, *,
+                      optimizer: str = "sgd",
+                      weight_decay: float = 0.0,
+                      rms_state: Optional[torch.Tensor] = None,
+                      rms_decay: float = 0.99,
+                      rms_eps: float = 1e-4):
+    """Apply one local rank-one update after credit has read the old W.
+
+    Bound each scratch matrix to 4 MiB (or one row). Keep the original
+    multiply-then-add order and measure the actual rounded change in W.
+    When ``optimizer="rmsprop"``, tracks per-column squared error EMA so
+    frequent tokens cannot dominate column norms and collapse argmax.
+    """
+    x, e = features.to(weights), error.to(weights)
+    if optimizer == "rmsprop":
+        if rms_state is None or rms_state.shape != (weights.size(1),):
+            raise ValueError("rmsprop requires a per-column squared-gradient state")
+        col_sq = (x.square().sum() / max(1.0, float(x.numel()))) * e.square()
+        rms_state.mul_(rms_decay).add_(col_sq.to(rms_state), alpha=1.0 - rms_decay)
+        e_eff = e / (rms_state.to(e).sqrt() + rms_eps)
+    elif optimizer == "sgd":
+        e_eff = e
+    else:
+        raise ValueError(f"Unknown projector optimizer: {optimizer!r}")
+    rows = max(1, (4 << 20) // (weights.element_size() * weights.size(1)))
+    raw, applied = [], []
+    # Keep both workspaces bounded by a tile. The same CUDA stream orders
+    # reduction before reuse. No tensor from a previous update is retained.
+    if weights.is_cuda:
+        old_buf = torch.empty_like(weights[:rows])
+        outer_buf = torch.empty_like(old_buf)
+    decay_factor = 1.0 - float(weight_decay) * float(gain) if weight_decay > 0.0 else 1.0
+    for start in range(0, weights.size(0), rows):
+        tile = weights[start:start + rows]
+        if weights.is_cuda:
+            before = old_buf[:len(tile)].copy_(tile)
+            update = torch.outer(x[start:start + rows], e_eff, out=outer_buf[:len(tile)])
+        else:
+            before = tile.clone()
+            update = torch.outer(x[start:start + rows], e_eff)
+        raw.append(update.norm())
+        if decay_factor != 1.0:
+            tile.mul_(decay_factor)
+        tile.add_(update, alpha=gain)
+        applied.append(before.sub_(tile).norm())
+        del before, update
+    if weights.is_cuda:
+        measured = torch.stack([torch.stack(raw).norm(), torch.stack(applied).norm()]).tolist()
+        return measured[0] * gain, measured[1]
+    return float(torch.stack(raw).norm()) * gain, float(torch.stack(applied).norm())
+
+
 def _stamp(tensor):
     return (id(tensor), tensor._version)
 
@@ -31,6 +83,8 @@ def _credit_stamp(loop, out, scores):
     # consumes that stored observation, so pin its version then.
     if code is not None and code==getattr(loop,"SCENE",None) and not out.language_onset:
         basis+=(_stamp(loop.partner_trace),_stamp(loop.partner_gate))
+    if getattr(loop, "decoder_axis", None) is not None:
+        basis += (_stamp(loop.decoder_axis),)
     return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
@@ -64,9 +118,20 @@ class SpikingLanguageLoop:
         return 0
 
     def __init__(self, moe_cortex, seed: int = 19, learning_rate: float = 0.1,
-                 pool_before_projection: bool = False):
+                 pool_before_projection: bool = False,
+                 projector_optimizer: str = "sgd",
+                 projector_weight_decay: float = 0.0,
+                 projector_rms_decay: float = 0.99,
+                 projector_rms_eps: float = 1e-4):
         if not isinstance(pool_before_projection, bool):
             raise TypeError("pool_before_projection must be a bool")
+        if projector_optimizer not in ("sgd", "rmsprop"):
+            raise ValueError(f"Unknown projector_optimizer: {projector_optimizer!r}")
+        self.projector_optimizer = projector_optimizer
+        self.projector_weight_decay = float(projector_weight_decay)
+        self.projector_rms_decay = float(projector_rms_decay)
+        self.projector_rms_eps = float(projector_rms_eps)
+        self._projector_rms_state: Optional[torch.Tensor] = None
         self.moe_cortex = moe_cortex
         # The explicit 256D MeshVectorFrame changes the encoder topology;
         # earlier layouts are rejected rather than partially restored.
@@ -128,6 +193,32 @@ class SpikingLanguageLoop:
         if mode not in self.MODES:
             raise ValueError(f"Unknown cortical ablation mode: {mode}")
         self.mode = mode
+
+    def _validate_axis(self, axis):
+        if (not torch.is_tensor(axis) or axis.shape != (self.d_features,)
+                or axis.dtype != torch.float32 or not torch.isfinite(axis).all()
+                or not torch.isclose(axis.norm(), axis.new_tensor(1.0))):
+            raise ValueError("Invalid unit direction for the local decoder")
+
+    def set_decoder_axis(self, axis: torch.Tensor) -> None:
+        """Bind one frozen, training-only population direction to this decoder."""
+        self._validate_axis(axis)
+        if getattr(self, "decoder_axis", None) is not None:
+            raise ValueError("A calibrated decoder cannot be implicitly rebased")
+        _PREDICTIONS.pop(self, None)
+        self.decoder_axis = axis.detach().clone()
+
+    def decoder_input(self, vector):
+        """P = I - uuᵀ. Use the same symmetric operator for the transpose credit.
+
+        Keep the physiological observation intact for recurrent history. An
+        absent event stays zero. Old snapshots have no axis and use identity.
+        """
+        axis = getattr(self, "decoder_axis", None)
+        if axis is None:
+            return vector
+        u = axis.to(vector)
+        return vector - (vector @ u).unsqueeze(-1) * u
 
     def ensure_tokens(self, token_ids: Sequence[int]) -> None:
         if not self.learning_enabled:
@@ -285,12 +376,13 @@ class SpikingLanguageLoop:
             self.last_spike_nonzero)
         self.eventless_tokens = int(getattr(self, "eventless_tokens", 0)) + int(
             not self.last_spike_nonzero)
+        read = self.decoder_input(features)
         # A gather over the complete ordered vocabulary copies the entire
         # projector for each token. Keep the sparse/reordered contract below.
         if self.token_ids and (token_ids is self.token_ids or
                                (isinstance(token_ids, (list, tuple))
                                 and list(token_ids) == self.token_ids)):
-            scores = features @ self.w_projector.to(features)
+            scores = (read.to(self.w_projector) @ self.w_projector).to(features)
             if (self.learning_enabled and (mode or self.mode) == "normal"
                     and not torch.is_inference_mode_enabled()):
                 cortical_out._scored_for_credit = True
@@ -301,7 +393,8 @@ class SpikingLanguageLoop:
         known = [(i, self.token_to_col[int(t)]) for i, t in enumerate(token_ids) if int(t) in self.token_to_col]
         if known:
             positions, cols = zip(*known)
-            scores[list(positions)] = features @ self.w_projector[:, list(cols)].to(features)
+            scores[list(positions)] = (read.to(self.w_projector)
+                                       @ self.w_projector[:, list(cols)]).to(features)
         return scores
 
     @staticmethod
@@ -427,15 +520,17 @@ class SpikingLanguageLoop:
             # This decoder learns from the mesh population pattern alone.
             # Readout, PC and memory evidence are not injected as auxiliary
             # token logits into its local learning signal.
-            weights = self.w_projector.to(features)
+            weights = self.w_projector
+            read = self.decoder_input(features)
             logits = (coincidence[1] if coincidence is not None else
-                      predicted if predicted is not None else features @ weights)
+                      predicted if predicted is not None else (read.to(weights) @ weights).to(features))
             target_position = self.token_to_col[int(target_token)]
             error = -torch.softmax(logits, dim=0)
             error[target_position] += 1.0
             self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
             # Local transpose credit assignment at the token synapse; no global BPTT.
-            credit = weights @ error
+            device_error = error.to(weights)
+            credit = self.decoder_input((weights @ device_error).to(features))
             if coincidence is None:
                 pattern_credit = credit[:self.pattern_feature_dim]
                 rate_credit = credit[self.pattern_feature_dim:]
@@ -552,16 +647,25 @@ class SpikingLanguageLoop:
                 mesh_update_norm = self.moe_cortex.synaptic_mesh.learn(
                     population_credit_by_tick.mean(dim=0), dopamine=dopamine,
                     task_modulation=mod)
-            update = torch.outer(features.to(self.w_projector), error.to(self.w_projector))
-            readout_update_norm = float(update.norm()) * self.learning_rate * mod
-            projector_before = self.w_projector.clone()
-            self.w_projector.add_(update, alpha=self.learning_rate * mod)
-            readout_applied_delta_norm = float((self.w_projector - projector_before).norm())
+            opt = getattr(self, "projector_optimizer", "sgd")
+            rms_state = getattr(self, "_projector_rms_state", None)
+            if opt == "rmsprop" and (rms_state is None or rms_state.shape != (self.w_projector.size(1),)):
+                rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
+                                        device=self.w_projector.device)
+                self._projector_rms_state = rms_state
+            readout_update_norm, readout_applied_delta_norm = _update_projector(
+                self.w_projector, read, device_error, self.learning_rate * mod,
+                optimizer=opt,
+                weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+                rms_state=rms_state,
+                rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
+                rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
             self.last_features = features.clone()
             self.last_token_error = error.clone()
             self.last_apical_error = apical.clone()
             self.total_updates += 1
         return {"loss": self.last_loss, "loss_status": "scored",
+                "predicted_before_update": int(self.token_ids[int(logits.argmax())]),
                 "apical_error_norm": float(apical.norm()),
                 "feature_norm": float(features.detach().float().norm()),
                 "pattern_direction_norm": float(
@@ -709,6 +813,8 @@ class SpikingLanguageLoop:
                 and not isinstance(state["pool_before_projection"], bool)):
             raise ValueError("pool_before_projection checkpoint setting must be bool")
         projector = state.get("w_projector")
+        if "decoder_axis" in state:
+            self._validate_axis(state["decoder_axis"])
         mesh_vector_encoder = state.get("mesh_vector_encoder")
         encoder = state.get("temporal_encoder")
         if (not isinstance(projector, torch.Tensor) or projector.ndim != 2
@@ -785,3 +891,7 @@ class SpikingLanguageLoop:
             setattr(self, key, val)
         if "pool_before_projection" not in state:
             self.pool_before_projection = pool_before_projection
+        # A restore over a calibrated owner must never contaminate an old
+        # checkpoint. The default non-strict loader retains missing fields.
+        if "decoder_axis" not in state:
+            vars(self).pop("decoder_axis", None)

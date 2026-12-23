@@ -51,6 +51,8 @@ def head_only_update(loop,features,target):
         raise ValueError('invalid head-only update')
     if features.shape!=(w.shape[0],) or not bool(torch.isfinite(features).all()):raise ValueError('features')
     with torch.no_grad():
+        if getattr(loop,"decoder_axis",None) is not None:
+            features=loop.decoder_input(features)
         x=features.to(w);logits=x@w;idx=loop.token_to_col[target]
         err=-logits.softmax(0);err[idx]+=1
         loss=float(-logits.log_softmax(0)[idx]);w.add_(torch.outer(x,err),alpha=loop.learning_rate)

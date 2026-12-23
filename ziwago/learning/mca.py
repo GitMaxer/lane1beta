@@ -16,6 +16,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 
+from .local_observation import LocalObservation
+
 
 class MetaplasticSusceptibility:
     def __init__(self, max_entries: int = 4096, tau_m: float = 1000.0,
@@ -45,29 +47,16 @@ class MetaplasticSusceptibility:
                 rows: Sequence[int], target_col: int, dt: float,
                 top_columns: int = 32) -> Dict[str, int]:
         """Observe local activity; weights, drives and errors must be finite and aligned."""
-        if (w.ndim != 2 or error.ndim != 1 or d_rows.ndim != 1
-                or not bool(torch.isfinite(w).all())
-                or not bool(torch.isfinite(error).all())
-                or not bool(torch.isfinite(d_rows).all())):
-            raise ValueError("w must be finite and 2D; error/drive must be finite 1D tensors.")
+        return self.observe_local(LocalObservation(w, d_rows, error, rows, target_col), dt, top_columns)
+
+    def observe_local(self, observation: LocalObservation, dt: float, top_columns: int) -> Dict[str, int]:
         if not math.isfinite(dt) or dt <= 0:
             raise ValueError("dt must be finite and positive.")
-        rows_t = torch.as_tensor(list(rows), dtype=torch.long, device=w.device)
-        if d_rows.numel() != rows_t.numel():
-            raise ValueError("rows and d_rows must have the same length.")
-        if rows_t.numel() == 0:
+        w, d_rows = observation.weights, observation.drive
+        rows_t = observation.rows
+        if not rows_t.numel():
             return {"selected": 0, "evicted": 0}
-        # error покрывает ВЕДУЩИЕ (активные) столбцы w; ёмкость w может быть шире.
-        if error.numel() > w.shape[1] or not 0 <= int(target_col) < error.numel():
-            raise ValueError("error must cover the leading columns of w and target_col must be inside it.")
-        if bool(((rows_t < 0) | (rows_t >= w.shape[0])).any()):
-            raise ValueError("rows must index existing rows of w.")
-        if error.device != w.device or d_rows.device != w.device:
-            raise ValueError("w, error and d_rows must be on the same device.")
-        k = min(max(1, int(top_columns)), error.numel())
-        cols = torch.topk(error.abs(), k=k).indices
-        if int(target_col) not in cols.tolist():
-            cols = torch.cat((cols, torch.tensor([int(target_col)], dtype=torch.long)))
+        cols = observation.columns(top_columns)
         w_sel = w[rows_t.unsqueeze(1), cols.unsqueeze(0)]
         contrib_sq = (d_rows.unsqueeze(1) * w_sel).square()
         target = self.activity_target(contrib_sq)

@@ -8,6 +8,7 @@ from typing import Dict, Optional
 import torch
 
 from ziwago.cortex.next16_core import FusiZenkeCascadeMetaplasticityShield
+from ziwago.learning.local_observation import LocalObservation
 
 
 class ReadoutRegulators:
@@ -206,15 +207,17 @@ class ReadoutRegulators:
                 r, d_nmda, rows, target_prob, n_tiles, tile_size)
 
         fisher_stats = None
+        if self.fisher_anchor_enabled or self.mca_enabled:
+            observation = LocalObservation(
+                r.w_dend_out, d_nmda.index_select(0, rows), error, rows, target_col)
         if self.fisher_anchor_enabled:
             from ziwago.learning.local_fisher import SparseFisherAnchor
 
             if self.fisher_anchor is None:
                 self.fisher_anchor = SparseFisherAnchor(
                     self.fisher_max_entries, self.fisher_decay)
-            fisher_stats = self.fisher_anchor.observe(
-                r.w_dend_out, d_nmda.index_select(0, rows), error, r.logit_scale,
-                rows.tolist(), target_col, self.fisher_top_columns)
+            fisher_stats = self.fisher_anchor.observe_local(
+                observation, r.logit_scale, self.fisher_top_columns)
 
         mca_stats = None
         row_gain = None
@@ -225,9 +228,7 @@ class ReadoutRegulators:
                 self.mca = MetaplasticSusceptibility(
                     self.mca_max_entries, self.mca_tau_m, self.mca_beta_m,
                     self.mca_theta0, self.mca_half_sat)
-            mca_stats = self.mca.observe(
-                r.w_dend_out, d_nmda.index_select(0, rows), error,
-                rows.tolist(), target_col, self.mca_dt, self.mca_top_columns)
+            mca_stats = self.mca.observe_local(observation, self.mca_dt, self.mca_top_columns)
             row_gain = self.mca.row_susceptibility(rows.tolist(), n_active)
             mca_stats["min_row_susceptibility"] = (
                 float(row_gain.min()) if row_gain.numel() else 1.0)

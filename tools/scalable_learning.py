@@ -27,7 +27,7 @@ def key(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def atomic(path, value):
+def atomic(path, value, *, replace_owned=False):
     """Flush payload before publishing its name. No accidental replacement of evidence."""
     import torch
     tmp = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
@@ -35,14 +35,18 @@ def atomic(path, value):
         torch.save(value, f)
         f.flush()
         os.fsync(f.fileno())
-    if path.exists():
+    if path.exists() and not replace_owned:
         raise FileExistsError(path)
     os.replace(tmp, path)
 
 
 def load(path):
     import torch
-    return torch.load(path, weights_only=True, map_location="cpu")
+    data = torch.load(path, weights_only=True, map_location="cpu")
+    if isinstance(data, dict) and "bank_pages" in data:
+        from tools.scalable_pages import unpack
+        return unpack(Path(path),data)
+    return data
 
 
 def protocol(a):
@@ -96,12 +100,14 @@ def signature(core, cfg):
                 frozen=voice.frozen(core), initial=voice.fingerprint(*params))
 
 
-def episodes(core, row, limit):
+def episodes(core, row, limit, *, start_part=0):
     """Preserve every target BPE. A long record starts a continuation with the preceding context."""
     ids = core.encode_text(row.answer)
     if not ids or core.eos_token_id in ids:
         raise ValueError(f"Invalid content at {row.cursor}")
-    for i in range(0,len(ids),limit):
+    if start_part < 0:
+        raise ValueError("Negative continuation index")
+    for i in range(start_part*limit,len(ids),limit):
         tokens = ids[i:i+limit]
         if i+limit >= len(ids):
             tokens = [*tokens, core.eos_token_id]
@@ -297,7 +303,40 @@ def main():
     check.add_argument("--resume-wake",type=Path,help="continue an ordered live stream, never merge its features into the old fit")
     check.add_argument("--use-rebase",type=Path,help="install a train-only W measured on this exact saved body")
     check.add_argument("--track",type=int,default=0,help="old and new free answers around wake and NREM")
-    for p in (cap,fit,check):
+    live = sp.add_parser("live", help="Stream training into one persistent organism, including sleep")
+    live.add_argument("--source", type=Path, required=True)
+    live.add_argument("--resume", action="store_true", help="Continue this directory's live.pt")
+    live.add_argument("--extend", action="store_true", help="Allow new JSONL rows after the exact saved source prefix")
+    live.add_argument("--waves", type=int, default=0, help="Additional waves, 0 to EOF")
+    live.add_argument("--seconds", type=int, default=0, help="Soft wall budget between complete operations, 0 unlimited")
+    live.add_argument("--revisit-windows", type=int, help="Deferred windows per completed sleep (default one group, 0 queues only)")
+    live.add_argument("--recover-addresses", type=Path, help="Verified eventless manifest for a legacy parent snapshot")
+    live.add_argument("--index-events", action="store_true", help="Verify and index the committed training prefix on resume")
+    live.add_argument("--event-recall", action="store_true", help="Use addressed preparation on a new live lineage")
+    live.add_argument("--retain-adaptation", action="store_true", help="Preserve the current ALIF offsets during live replies")
+    live.add_argument("--bank-pages", action="store_true",
+                      help="Persist immutable aligned bank pages alongside live.pt (keep its .banks directory)")
+    live.add_argument("--selectivity-profile", type=Path,
+                      help="Bind a training-only direction at its exact parent commit (use a fork)")
+    live.add_argument("--save-every", type=int, default=16, help="Maximum waves between rolling saves")
+    live.add_argument("--sleep-every", type=int, help="Request sleep every N waves, 0 disables scheduled sleep")
+    live.add_argument("--sleep-on-backlog", action=argparse.BooleanOptionalAction, default=None,
+                      help="Request sleep when new deferred windows fill the next revisit budget")
+    live.add_argument("--replay-policy", choices=("preserve","fifo"),
+                      help="Sleep before the replay bank can overflow (default), or allow native eviction")
+    live.add_argument("--finish-cycle", action="store_true", help="Consolidate outstanding wake experience before returning")
+    live.add_argument("--sleep-budget", type=int, help="Maximum physical ticks per sleep bout in this invocation")
+    live.add_argument("--device", choices=("cpu","cuda"), default="cpu")
+    live.add_argument("--projector-device", choices=("cpu","cuda"), default="cpu",
+                      help="Stage the one SLL token matrix for a wake group independently of cortical residency")
+    live.add_argument("--ordered", action="store_true", help="Use the ordered CUDA projection")
+    live.add_argument("--prompt", action="append", default=[], help="Generate a live reply after learning")
+    live.add_argument("--reply-only", action="store_true", help="Resume for interaction without consuming new training data")
+    live.add_argument("--limit", type=int, default=32, help="Maximum generated BPE per reply")
+    for arg in ("seed","width","columns","recovery","group-size","chunk"):
+        # None on resume inherits the saved setting. Explicit changes are checked.
+        live.add_argument("--"+arg, type=int)
+    for p in (cap,fit,check,live):
         p.add_argument("directory",type=Path)
     for p in (cap,check):
         p.add_argument("--scene-profile",type=Path,help="paired scene calibration, pinned for this epoch")
@@ -314,6 +353,23 @@ def main():
             parser.error("Invalid reduction limits")
         from scalable_reduce import reduce
         reduce(a,sys.modules[__name__])
+    elif a.action=="live":
+        if (a.waves<0 or a.save_every<1 or (a.sleep_every is not None and a.sleep_every<0) or a.limit<1
+                or a.seconds<0 or (a.revisit_windows is not None and a.revisit_windows<0)
+                or (a.sleep_budget is not None and a.sleep_budget<1)):
+            parser.error("Invalid live training, generation or sleep budget")
+        if a.ordered and a.device!="cuda":
+            parser.error("--ordered requires --device cuda")
+        if a.extend and (not a.resume or a.reply_only):
+            parser.error("--extend is for resuming training on a strictly appended corpus")
+        if a.recover_addresses and (not a.resume or a.reply_only or a.extend):
+            parser.error("--recover-addresses requires --resume on the unchanged training source")
+        if a.selectivity_profile and (not a.resume or a.extend or a.recover_addresses):
+            parser.error("--selectivity-profile requires --resume on the unchanged parent")
+        if a.reply_only and (not a.resume or not a.prompt or a.waves):
+            parser.error("--reply-only requires --resume and --prompt, without --waves")
+        from scalable_live import run
+        run(a,sys.modules[__name__])
     else:
         if a.free<0 or a.limit<1 or a.wake<0 or a.track<0:
             parser.error("Invalid evaluation limits")

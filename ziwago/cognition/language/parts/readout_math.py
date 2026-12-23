@@ -192,13 +192,15 @@ class ReadoutMath:
         elif rows.ndim != 1 or rows.dtype != torch.long or rows.device != d_nmda.device:
             raise ValueError("Sparse row indices must be a device-aligned long vector.")
         readout.last_sparse_rows = rows.clone()
-        sub = w[:, :n_active].index_select(0, rows)
+        drives = d_nmda.index_select(0, rows)
         cols = readout._validate_candidate_cols(candidate_cols, n_active)
-        if cols is not None:
-            if cols.device != sub.device:
-                cols = cols.to(sub.device)
-            sub = sub.index_select(1, cols)
-        return d_nmda.index_select(0, rows) @ sub
+        if cols is None:
+            sub = w[:, :n_active].index_select(0, rows)
+        else:
+            # Gather the Cartesian intersection directly. Materializing all
+            # active columns first defeats the memory bound of TDR proposals.
+            sub = w[:, :n_active][rows[:, None], cols.to(w.device)[None, :]]
+        return drives @ sub
 
     @staticmethod
     def readout_components(

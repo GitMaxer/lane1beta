@@ -752,7 +752,8 @@ class CorticalColumn:
         pyr_s = self._last_s if hasattr(self, "_last_s") \
             else torch.zeros(x_ff.shape[0], self.zcfg.n_neurons)
         # 1) VIP-интернейроны возбуждаются никотиновым ACh и верхнеуровневым vip_mod
-        vip_in = pyr_s.mean(0)[:self.zcfg.n_vip].mean() * 0.4 + vip_mod + 0.6 * ach_val
+        pyr_mean = pyr_s[0] if pyr_s.size(0) == 1 else pyr_s.mean(0)
+        vip_in = pyr_mean[:self.zcfg.n_vip].mean() * 0.4 + vip_mod + 0.6 * ach_val
         self.v_vip = self.v_vip * 0.85 + vip_in * 0.25
         vip_s = (self.v_vip > 0.45).float()
         self.v_vip = self.v_vip * (1.0 - vip_s * 0.5)
@@ -764,7 +765,8 @@ class CorticalColumn:
         #    но подавляются активностью VIP: g_SST = g0 / (1 + ([VIP]/Kd)^n)
         sst_gate = 1.0 / (1.0 + (vip_mean / self.kd_vip) ** self.n_vip_hill)
         self._last_sst_gate = sst_gate
-        sst_drive = (g_nmda.mean(0) @ self.w_sst_in.t() * 0.15) - (self.vip @ self.w_vip_in) * 0.4
+        nmda_mean = g_nmda[0] if g_nmda.size(0) == 1 else g_nmda.mean(0)
+        sst_drive = (nmda_mean @ self.w_sst_in.t() * 0.15) - (self.vip @ self.w_vip_in) * 0.4
         self.v_sst = (self.v_sst * 0.88 + sst_drive * 0.20).clamp(min=0.0)
         self.sst = self.v_sst * sst_gate
         g_sst = (self.sst.unsqueeze(0) @ self.w_sst_in) * sst_gate
@@ -772,7 +774,8 @@ class CorticalColumn:
 
         # 3) PV-интернейроны (быстрые корзинчатые клетки): перисоматический k-WTA тормоз
         pv_drive = (pyr_s @ self.w_pv).clamp(min=0.0)
-        self.v_pv = self.v_pv * 0.80 + pv_drive.mean(0) * 0.30
+        pv_mean = pv_drive[0] if pv_drive.size(0) == 1 else pv_drive.mean(0)
+        self.v_pv = self.v_pv * 0.80 + pv_mean * 0.30
         self.pv = self.v_pv
         k = max(1, int(0.3 * self.zcfg.n_neurons))
         # Construct the spared set from indices rather than a value threshold:
@@ -813,8 +816,8 @@ class CorticalColumn:
         sst_weight_updates = 0
         sst_rows_updated = 0
         if learn and inhibitory_f_mod > 0.0 and pv_drive.abs().max() > 0:
-            post_err = pyr_s.mean(0) - rho0                  # [N_pyr]
-            pre_pv = pv_drive.mean(0).clamp(0.0, 2.0)        # [N_pv]
+            post_err = pyr_mean - rho0                       # [N_pyr]
+            pre_pv = pv_mean.clamp(0.0, 2.0)                 # [N_pv]
             dw_istdp = (0.0015 * inhibitory_f_mod
                         * torch.outer(pre_pv, post_err))
             w_pv_before = self.w_pv_in
@@ -1033,6 +1036,11 @@ class CorticalColumn:
             g_nmda=g_nmda,
             g_gaba=g_gaba,
         )
+        # Batch both diagnostic quantiles. The physiological homeostat
+        # still acts on the independent pre-reset voltage in neuron.step.
+        voltage_p99 = torch.quantile(torch.stack((
+            out.v_s.detach().float().flatten(), out.v_s_pre_reset.detach().float().flatten()
+        )), 0.99, dim=1).tolist()
         self.last_phase1_stats.update(
             measured_neuron_step_elements=int(out.s.numel()),
             measured_neuron_updates=batch_size * self.zcfg.n_neurons,
@@ -1063,11 +1071,10 @@ class CorticalColumn:
             threshold_base_mean=float(self.pyr.theta_base.detach().float().mean().item()),
             threshold_eff_mean=float(out.theta_eff.detach().float().mean().item()),
             soma_voltage_mean=float(out.v_s.detach().float().mean().item()),
-            soma_voltage_p99=float(torch.quantile(out.v_s.detach().float().flatten(), 0.99).item()),
+            soma_voltage_p99=voltage_p99[0],
             soma_voltage_pre_reset_mean=float(
                 out.v_s_pre_reset.detach().float().mean().item()),
-            soma_voltage_pre_reset_p99=float(torch.quantile(
-                out.v_s_pre_reset.detach().float().flatten(), 0.99).item()),
+            soma_voltage_pre_reset_p99=voltage_p99[1],
             soma_threshold_near_fraction=float(
                 (out.v_s_pre_reset.detach().float()
                  > (out.theta_eff.detach().float() - 5.0))

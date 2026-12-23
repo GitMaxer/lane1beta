@@ -19,7 +19,9 @@ def fingerprint(*arrays):
     h = hashlib.sha256()
     for a in arrays:
         h.update(str((a.shape, a.dtype)).encode())
-        h.update(a.detach().cpu().contiguous().numpy().tobytes())
+        # Feed the contiguous byte buffer directly. A large live dendritic
+        # bank would otherwise require a second, Python-owned copy.
+        h.update(a.detach().cpu().contiguous().numpy())
     return h.hexdigest()
 
 
@@ -133,12 +135,14 @@ def fit(core, cfg, pairs, base=None, *, continuous=False, observer=None, retract
     return result
 
 
-def collect(core, cfg, pairs, targets, learner, continuous, *, observer=None, emit_trace=True):
+def collect(core, cfg, pairs, targets, learner, continuous, *, observer=None, emit_trace=True,
+            release_adaptation=True):
     loop = core.spiking_language_loop
     for (prompt, _), tokens in zip(pairs, targets, strict=True):
         trace = []
         with nullcontext() if continuous else core.evaluation_context():
-            core.moe_cortex.release_fast_spike_adaptation()
+            if release_adaptation:
+                core.moe_cortex.release_fast_spike_adaptation()
             raw = core.compute_stimulus_vec64(core.encode_text(prompt))
             q, poles, _ = core._prepare_language_query(
                 prompt, raw, fast=True,
@@ -338,11 +342,13 @@ def generate(core, prompt, cfg, max_tokens, *, continuous=False):
         r = core.pure_neural_generate_response(
             prompt, max_tokens=max_tokens, mesh_recovery_extra_windows=cfg["recovery"],
             query_preparation_mode=cfg.get("query_preparation_mode", "native"),
+            release_adaptation=cfg.get("release_adaptation", True),
             use_ngrams=False, beam_width=1, branch_factor=1)
         if r["generation_finish_reason"] == "observed_memory_recall":
             raise ValueError("Prompt took the dialogue history route outside this neural experiment")
         return dict(prompt=prompt, answer=r["pure_weight_generated_response"],
                     support=getattr(core, "last_cue_support", None),
+                    adaptation=r.get("cortical_fast_adaptation_release"),
                     finish=r["generation_finish_reason"], poles=core.last_selected_ca3_pole_indices,
                     resonance=core.last_selected_ca3_pole_resonances,
                     ids=r["selected_decoder_decision_token_ids"],

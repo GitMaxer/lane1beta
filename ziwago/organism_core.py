@@ -181,7 +181,8 @@ class ZiwagoOrganism:
                  expected_checkpoint_sha256: Optional[str] = None,
                  integration_config: IntegrationConfig | None = None,
                  physiology_config: PhysiologyConfig | None = None,
-                 integrated: bool = True):
+                 integrated: bool = True, *, cortical_shape=None,
+                 speech_representation: str = "population"):
         # `integrated` больше НЕ выбирает контур: контур всегда биологический
         # (13.11.2026, ЕДИНЫЙ КОНТУР). Параметр оставлен для совместимости
         # вызовов; на что он влияет — только на предпочтительную СХЕМУ
@@ -195,6 +196,9 @@ class ZiwagoOrganism:
             cpu_threads=cpu_threads,
             seed=seed,
             physiology_config=physiology_config,
+            integration_config=integration_config,
+            cortical_shape=cortical_shape,
+            speech_representation=speech_representation,
         )
         self.core_organism.use_ngrams = False
 
@@ -252,7 +256,8 @@ class ZiwagoOrganism:
         self.core_organism.online_learning_enabled = True
         # Configure the live driver before restoring a checkpoint. An explicit
         # config may replace the fresh driver, but must not replace restored state.
-        self.core_organism.enable_integrated_organism(integration_config, physiology_config)
+        if integration_config is None:
+            self.core_organism.enable_integrated_organism(None, physiology_config)
         # Clean Slate (H1): no master fallback. checkpoint_path=None → fresh organism
         # (v20 trains from scratch); the archived v18 master is never auto-loaded.
         if auto_load_checkpoint and checkpoint_path:
@@ -305,7 +310,9 @@ class ZiwagoOrganism:
         return disc
 
     def train_wave_with_neuromodulator_reward(self, pairs, wave_idx: int = 1,
-                                             training_modules=None) -> Dict[str, object]:
+                                             training_modules=None, *,
+                                             query_preparation_mode: str = "native",
+                                             mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
         """Обучение волной + накопление ролевых связей ПО КОРПУСУ.
 
         До 2026-11-13 `sync_emergent_ontology_into_role_binder` не вызывался
@@ -323,7 +330,11 @@ class ZiwagoOrganism:
         """
         pairs = list(pairs)
         result = self.core_organism.train_wave_with_neuromodulator_reward(
-            pairs, wave_idx=wave_idx, training_modules=training_modules)
+            pairs, wave_idx=wave_idx, training_modules=training_modules,
+            **({} if query_preparation_mode == "native" else
+               {"query_preparation_mode": query_preparation_mode}),
+            **({} if mesh_recovery_extra_windows == 0 else
+               {"mesh_recovery_extra_windows": mesh_recovery_extra_windows}))
         registered = 0
         schemas_added = 0
         decode_errors = []
@@ -345,7 +356,8 @@ class ZiwagoOrganism:
                     trained_pair_ids.add(pair_id)
         for pair_index, pair in enumerate(pairs if learn_role_ontology else ()):
             if (getattr(pair, "split", "train") != "train"
-                    or len(getattr(pair, "response_ids", ())) < 2):
+                    or getattr(pair, "is_continuation", False)
+                    or not getattr(pair, "is_final", True)):
                 continue
             pair_id = hashlib.sha256(
                 (str(pair.source_dataset) + "\0" + ",".join(map(str, pair.stimulus_ids))
@@ -985,6 +997,9 @@ class ZiwagoOrganism:
             replay_strength = max(0.1, min(2.2, 0.5 + abs(float(error))))
             replay = core.dendritic_plateau_readout.imprint_apical_replay(
                 cues, ids, f_mod=replay_strength)
+            from .cognition.language.event_address import report_replay
+            report_replay(swr_language_stats, payload.get("learning_receipt"), episode_ids=ids,
+                          transfer={"apical_replay_updates": int(replay.get("apical_replay_updates", 0))})
             swr_language_stats["episodes_seen"] += 1
             swr_language_stats["episodes_written"] += int(
                 replay.get("apical_replay_updates", 0) > 0)
@@ -1071,7 +1086,8 @@ class ZiwagoOrganism:
         swr_language_stats = {
             "episodes_seen": 0, "episodes_written": 0,
             "apical_replay_updates": 0, "apical_replay_rows": 0,
-            "apical_replay_skipped": 0,
+            "apical_replay_skipped": 0, "locators": [],
+            "locator_status_counts": {},
         }
         result = hippo.sleep_cycle(
             cortical_write=None, adenosine=local_adenosine, ach=ach, rem=False,
@@ -1112,7 +1128,8 @@ class ZiwagoOrganism:
                 "hippocampus_swr_cortical_write": {
                     "episodes_seen": 0, "episodes_written": 0,
                     "apical_replay_updates": 0, "apical_replay_rows": 0,
-                    "apical_replay_skipped": 0,
+                    "apical_replay_skipped": 0, "locators": [],
+                    "locator_status_counts": {},
                 },
                 "cortical_tagged_replay": {
                     "events": 0, "matching_synapses": 0,

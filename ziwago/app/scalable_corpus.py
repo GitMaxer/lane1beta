@@ -14,6 +14,7 @@ class Record:
     answer: str
     key: str
     cursor: int
+    instruction: str = ""
 
 
 def _text(x):
@@ -56,11 +57,12 @@ def records(path, *, split, rank=0, world=1, start=0):
         f.seek(start)
         while raw := f.readline():
             try:
-                prompt, answer, key = _decode(json.loads(raw))
+                row = json.loads(raw)
+                prompt, answer, key = _decode(row)
             except (KeyError, ValueError, TypeError) as exc:
                 raise ValueError(f"Invalid record at byte {start}") from exc
             start = f.tell()
             if (int(key[:16], 16) % 10 == 0) != (split == "heldout"):
                 continue
             if int(key[16:32], 16) % world == rank:
-                yield Record(prompt, answer, key, start)
+                yield Record(prompt, answer, key, start, row.get("instruction", prompt).strip())

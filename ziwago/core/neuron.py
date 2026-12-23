@@ -511,8 +511,19 @@ class USNeuronPool:
         # checkpoints a real recovery path; a tiny rate error alone could need
         # thousands of tokens to close the observed membrane/threshold gap.
         target_quantile = 1.0 - rho_tgt
-        target_voltage = torch.quantile(v_s_for_homeostasis, target_quantile,
-                                        dim=1, keepdim=True)
+        n_pop = int(v_s_for_homeostasis.size(1))
+        if n_pop <= 1:
+            target_voltage = v_s_for_homeostasis
+        else:
+            q_pos = max(0.0, min(1.0, target_quantile)) * (n_pop - 1)
+            q_lo = int(q_pos)
+            q_frac = q_pos - q_lo
+            v_lo = v_s_for_homeostasis.kthvalue(q_lo + 1, dim=1, keepdim=True).values
+            if q_frac > 0.0 and q_lo + 1 < n_pop:
+                v_hi = v_s_for_homeostasis.kthvalue(q_lo + 2, dim=1, keepdim=True).values
+                target_voltage = v_lo + (v_hi - v_lo) * q_frac
+            else:
+                target_voltage = v_lo
         chemical_offset = (theta_eff.detach() - self.theta.detach())
         theta_target = (target_voltage - chemical_offset).expand_as(self.theta_base)
         # Keep Triesch's information-seeking term, and retain a slow rate-error

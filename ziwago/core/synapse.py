@@ -910,8 +910,12 @@ class GenesisSynapse:
         c = self.cfg
         x = torch.zeros_like(self.z_pre) if s_pre is None else s_pre.detach()
         post = torch.zeros_like(self.z_post) if s_post is None else s_post.detach()
-        x = _batch_mean(x, self.n_pre, name="s_pre")
-        post = _batch_mean(post, self.n_post, name="s_post")
+        # A singleton mean is a copy. Preserve the independence of the input
+        # even when a caller passed an alias of a trace modified below.
+        x = (x[0].clone() if x.shape == (1, self.n_pre) and x.is_floating_point()
+             else _batch_mean(x, self.n_pre, name="s_pre"))
+        post = (post[0].clone() if post.shape == (1, self.n_post) and post.is_floating_point()
+                else _batch_mean(post, self.n_post, name="s_post"))
         # Заморозка следов в read-only оценке. tag/eligibility/spine_age/
         # spine_health НЕ участвуют в прямом проходе (эффективный вес — это
         # w_slow + w_fast, маска, u_syn и stp_gain), поэтому в оценке, где

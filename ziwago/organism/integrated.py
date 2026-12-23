@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 import math
+import random
 
 import torch
 import torch.nn.functional as F
@@ -167,10 +168,35 @@ def resample_sector_gain(vector: torch.Tensor, width: int) -> torch.Tensor:
     return vector.detach().float().reshape(-1).index_select(0, idx.clamp_(0, n - 1))
 
 
+class TornOrganismTickError(RuntimeError):
+    """A tick failed mid-update; the organism refuses service until recovery.
+
+    The latch is fail-stop, never silent: the report records which owners
+    advanced (chemistry clock, cortical clock, phase) so the partial tick
+    stays diagnosable. Recovery is either an explicit snapshot restore
+    (`restore_tick_snapshot`) or an acknowledged reset (`clear_torn_state`).
+    """
+
+    def __init__(self, api: str, report: dict):
+        self.report = dict(report)
+        cause = (f"{self.report.get('error_type', 'Unknown')}: "
+                 f"{self.report.get('error_message', '')}")
+        super().__init__(
+            f"{api} refused: the organism tick is torn ({cause}). Recover with "
+            "restore_tick_snapshot() or clear_torn_state() before driving the "
+            "organism again.")
+
+
 class IntegratedOrganism:
     # Runtime-only experimental switch. Class default keeps legacy behavior and
     # adds no serialized checkpoint field; tests may opt in on one instance.
     dwell_refractory_continuation_enabled = False
+    # Fail-stop latch for a tick that raised mid-update (Phase 1, 2026-12-20).
+    # Class defaults keep restored legacy checkpoints migration-free
+    # (AGENTS.md §8.2): the instance attributes appear only when a tick
+    # actually starts mutating or fails.
+    _torn_tick = None
+    _tick_mutating = False
 
     def __init__(self, n_zones: int, n_input: int, n_neurons: int,
                  seed: int = 20, cfg: IntegrationConfig | None = None):
@@ -298,6 +324,7 @@ class IntegratedOrganism:
         The downstream ``tick`` is under ``torch.no_grad()``; plasticity comes
         from the organism's local update rules, not autograd through this path.
         """
+        self._assert_tick_consistent("present")
         previous_training_active = self.training_active
         spike_sum = l5_sum = gate_sum = None
         formal_l5_sum = None
@@ -752,6 +779,7 @@ class IntegratedOrganism:
         thalamic, limbic, hippocampal, workspace, meta-control or chemistry
         updates; those remain the same pathway used by ``present``.
         """
+        self._assert_tick_consistent("present_fast")
         previous_training_active = self.training_active
         self.training_active = False
         try:
@@ -767,6 +795,111 @@ class IntegratedOrganism:
         }
         return out
 
+    # ── Tick transaction contract (Phase 1, 2026-12-20) ─────────────────────
+    # Direct ticks are fail-stop: a mid-tick exception latches a torn-state
+    # report and the organism refuses further driving until it is restored or
+    # the reset is acknowledged. `atomic_tick` is the opt-in all-or-nothing
+    # form. The generation decoder keeps its own wider transaction; this
+    # closes the uncovered direct-tick/training-wave gap from the Phase 1
+    # registry (TECHNICAL_DEBT_PLAN, раздел A).
+    _TICK_SNAPSHOT_RUNTIME_VERSION = 1
+
+    def _assert_tick_consistent(self, api: str) -> None:
+        report = self._torn_tick
+        if report is not None:
+            raise TornOrganismTickError(api, report)
+
+    def _build_torn_report(self, exc: BaseException, core) -> dict:
+        chem = getattr(core, "chemistry", None)
+        cortex = getattr(core, "moe_cortex", None)
+        return {
+            "error_type": type(exc).__name__,
+            "error_message": str(exc),
+            "chemistry_tick": int(getattr(chem, "tick", -1)),
+            "chemistry_time_ms": float(getattr(chem, "time_ms", float("nan"))),
+            "chemistry_phase": str(getattr(chem, "phase", "unknown")),
+            "cortex_global_clock_tick": int(getattr(cortex, "global_clock_tick", -1)),
+            "contract": "fail_stop",
+        }
+
+    @property
+    def torn_tick_report(self) -> Optional[dict]:
+        """Diagnostics of a mid-tick failure, or None while consistent."""
+        report = self._torn_tick
+        return dict(report) if report is not None else None
+
+    def clear_torn_state(self) -> None:
+        """Acknowledge a torn tick and resume service without a state restore."""
+        self._torn_tick = None
+
+    def export_tick_snapshot(self, core) -> dict:
+        """Capture the full dynamic state one tick can mutate.
+
+        The four roots are exactly the tick-mutating owners: the integrated
+        driver, physiology (clocks, phase, zones, extended chemistry), the SON
+        column and the cortical columns (including eligibility and u_syn,
+        which a plastic tick mutates). One shared export memo keeps tensors
+        shared across roots shared in the snapshot; RNG states make a
+        rollback replay deterministic.
+        """
+        from ..cortex.moe_cortex import export_runtime_tree
+        roots = {"life": self, "chemistry": core.chemistry,
+                 "son_column": core.son_column, "moe_cortex": core.moe_cortex}
+        return {
+            "runtime_version": self._TICK_SNAPSHOT_RUNTIME_VERSION,
+            "roots": export_runtime_tree(roots),
+            "torch_rng": torch.get_rng_state(),
+            "python_rng": random.getstate(),
+        }
+
+    def restore_tick_snapshot(self, core, state: dict) -> None:
+        """Restore a snapshot produced by `export_tick_snapshot`, in place."""
+        from ..cortex.moe_cortex import load_runtime_tree
+        if (not isinstance(state, dict)
+                or state.get("runtime_version") != self._TICK_SNAPSHOT_RUNTIME_VERSION):
+            raise ValueError("Unsupported organism tick snapshot")
+        roots = {"life": self, "chemistry": core.chemistry,
+                 "son_column": core.son_column, "moe_cortex": core.moe_cortex}
+        memo = {}
+        for name, current in roots.items():
+            load_runtime_tree(current, state["roots"][name], memo)
+        torch.set_rng_state(state["torch_rng"])
+        random.setstate(load_runtime_tree(None, state["python_rng"], memo))
+
+    def atomic_tick(self, core, x: torch.Tensor, **tick_kwargs):
+        """Run one organism tick as an all-or-nothing transaction.
+
+        The pre-tick dynamic state is exported first; if the tick raises after
+        mutating state, the snapshot is restored and the torn latch cleared,
+        so the organism stays exactly at its pre-tick state and the original
+        error propagates. If the rollback itself fails, the latch stays set
+        with rollback diagnostics. The snapshot cost is deliberate: this is
+        the opt-in contract for callers needing single-tick atomicity; the
+        default `tick` remains fail-stop with zero happy-path overhead.
+        """
+        self._assert_tick_consistent("atomic_tick")
+        snapshot = self.export_tick_snapshot(core)
+        try:
+            return self.tick(core, x, **tick_kwargs)
+        except BaseException as tick_error:
+            if self.torn_tick_report is None:
+                # State-neutral rejection (input validation): nothing to undo.
+                raise
+            try:
+                self.restore_tick_snapshot(core, snapshot)
+                self.clear_torn_state()
+            except BaseException as rollback_error:
+                self._torn_tick = {
+                    **self._build_torn_report(tick_error, core),
+                    "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
+                    "contract": "fail_stop_rollback_failed",
+                }
+                raise RuntimeError(
+                    "organism tick failed and rollback was incomplete: "
+                    f"{type(rollback_error).__name__}: {rollback_error}"
+                ) from rollback_error
+            raise
+
     @torch.no_grad()
     def tick(self, core, x: torch.Tensor,
              concepts: Optional[List[str]] = None,
@@ -775,13 +908,46 @@ class IntegratedOrganism:
              token_event: bool = False,
              _auto_route_lock_phase: Optional[str] = None,
              capture_refractory_dwell: bool = False):
+        """Run one local-rule organism tick (fail-stop contract).
+
+        On success every subsystem update commits. If the tick raises after
+        its first state mutation, the organism latches a torn-state report and
+        every subsequent tick/present refuses service until
+        `restore_tick_snapshot()` or `clear_torn_state()`; see `atomic_tick()`
+        for the all-or-nothing single-tick form. Input validation stays
+        state-neutral: a rejected input does not latch anything.
+        """
+        self._assert_tick_consistent("tick")
+        self._tick_mutating = False
+        try:
+            return self._tick_impl(core, x, concepts=concepts,
+                                   route_lock_ids=route_lock_ids,
+                                   hippocampal_learning_override=hippocampal_learning_override,
+                                   token_event=token_event,
+                                   _auto_route_lock_phase=_auto_route_lock_phase,
+                                   capture_refractory_dwell=capture_refractory_dwell)
+        except BaseException as exc:
+            if self._tick_mutating:
+                self._torn_tick = self._build_torn_report(exc, core)
+            raise
+        finally:
+            self.__dict__.pop("_tick_mutating", None)
+
+    @torch.no_grad()
+    def _tick_impl(self, core, x: torch.Tensor,
+                   concepts: Optional[List[str]] = None,
+                   route_lock_ids: Optional[List[int]] = None,
+                   hippocampal_learning_override: Optional[bool] = None,
+                   token_event: bool = False,
+                   _auto_route_lock_phase: Optional[str] = None,
+                   capture_refractory_dwell: bool = False):
         """Run one local-rule organism tick without building an autograd graph.
 
         This primitive mutates subsystem state in place and is not an atomic
-        transaction. Public read-only evaluation wraps it in the organism
-        runtime transaction; training-wave rollback is a separate contract.
-        If this method raises after its first state update, its caller must not
-        assume that the organism was restored.
+        transaction by itself. Public read-only evaluation wraps it in the
+        organism runtime transaction; the public `tick` wrapper adds the
+        fail-stop latch, and `atomic_tick` provides the all-or-nothing
+        single-tick form.
         """
         self.validate_spatial_contract(core)
         x = x.detach().float().flatten()
@@ -811,6 +977,9 @@ class IntegratedOrganism:
         # evidence remains an explicit upstream input until the seven action
         # indices have a verified mapping to internal proposals; its request
         # lifetime ends at commitment or an uncommitted bounded-selection exit.
+        # Everything above this line is validation/planning: a failure there
+        # is state-neutral and must not latch the fail-stop contract.
+        self._tick_mutating = True
         self.action_context = x.detach().clone()
         self._begin_meta_replay_priority_tick()
         chem = core.chemistry
@@ -1053,6 +1222,8 @@ class IntegratedOrganism:
                     "applied_transfer_l1": 0.0,
                 })
                 report["events"] += 1
+                from ..cognition.language.event_address import report_replay
+                report_replay(report, replay_item.get("learning_receipt"), transfer=tagged_stats)
                 for key in ("matching_synapses", "requested_transfer_l1",
                             "applied_transfer_l1"):
                     report[key] += tagged_stats[key]

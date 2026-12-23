@@ -23,8 +23,16 @@ class TokenizedDialogPair:
     response_ids: List[int]
     quality_reward_hint: float = 1.0
     split: str = "train"
+    # A bounded language window may cover only part of a source answer.
+    # The final window alone owns EOS. A continuation has no new reply onset.
+    is_continuation: bool = False
+    is_final: bool = True
+    # Optional source provenance. Does not participate in decoder token IDs.
+    event_address: dict | None = None
 
     def __post_init__(self) -> None:
+        if type(self.is_continuation) is not bool or type(self.is_final) is not bool:
+            raise TypeError("Window boundaries must be boolean")
         if not isinstance(self.source_dataset, str) or not self.source_dataset.strip():
             raise ValueError("source_dataset must be a nonempty string.")
         if not isinstance(self.split, str) or self.split not in {"train", "valid", "test"}:

@@ -9,6 +9,7 @@ import torch
 import pytest
 
 import ziwago.organism.flat as flat
+import ziwago.organism.dialog_streamer as dialog_streamer
 
 
 def _streamer(root: Path):
@@ -185,7 +186,7 @@ def test_single_worker_uses_inline_tokenization_and_remains_open(monkeypatch, tm
             "daily_dialog_cornell": "_sample_daily_dialog_cornell",
         }[name], lambda _count, source=name: [(source, "prompt", "response", 1.0)])
     monkeypatch.setattr(
-        flat, "_bpe_tokenize_raw_pairs_worker",
+        dialog_streamer, "_bpe_tokenize_raw_pairs_worker",
         lambda batch: [(src, [1, 2, 3, 4], [5, 6, 7, 8, 9], score)
                        for src, _prompt, _response, score in batch])
 

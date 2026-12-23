@@ -412,16 +412,21 @@ class MinicolumnStateHierarchy:
                     (self.last_causal_cone_check or {}).get("pre_causal_cone_error", 0.0)),
             }
 
-        aff_1d = afferent_drive.detach().abs().mean(0) if afferent_drive.dim() > 1 else afferent_drive.detach().abs()
-        spk_1d = spikes.detach().abs().mean(0) if spikes.dim() > 1 else spikes.detach().abs()
-        v_1d = v_s.detach().mean(0) if v_s.dim() > 1 else v_s.detach()
-        ad_1d = adapt.detach().mean(0) if adapt.dim() > 1 else adapt.detach()
-
-        def _as_1d(t: Optional[torch.Tensor]) -> Optional[torch.Tensor]:
+        def _as_1d(t: Optional[torch.Tensor], *, absolute=False) -> Optional[torch.Tensor]:
             if t is None:
                 return None
-            return t.detach().mean(0) if t.dim() > 1 else t.detach()
+            x = t.detach()
+            if absolute:
+                x = x.abs()
+            if x.dim() < 2:
+                return x
+            # Only read from these views. Sleep traces copy into owned storage.
+            return x[0] if x.size(0) == 1 and x.is_floating_point() else x.mean(0)
 
+        aff_1d = _as_1d(afferent_drive, absolute=True)
+        spk_1d = _as_1d(spikes, absolute=True)
+        v_1d = _as_1d(v_s)
+        ad_1d = _as_1d(adapt)
         ga_1d = _as_1d(g_ampa)
         gn_1d = _as_1d(g_nmda)
         gg_1d = _as_1d(g_gaba)

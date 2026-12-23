@@ -12,6 +12,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 
+from .local_observation import LocalObservation
+
 
 class SparseFisherAnchor:
     def __init__(self, max_entries: int = 4096, decay: float = 0.9):
@@ -37,28 +39,16 @@ class SparseFisherAnchor:
     def observe(self, w: torch.Tensor, d_rows: torch.Tensor, error: torch.Tensor, a: float,
                 rows: Sequence[int], target_col: int, top_columns: int = 32) -> Dict[str, int]:
         """Observe one local categorical update; all scores, drives and weights must be finite."""
-        if (w.ndim != 2 or error.ndim != 1 or d_rows.ndim != 1
-                or not bool(torch.isfinite(w).all())
-                or not bool(torch.isfinite(error).all())
-                or not bool(torch.isfinite(d_rows).all())
-                or not math.isfinite(a)):
-            raise ValueError("w must be finite and 2D; error/drive must be finite 1D tensors; scale finite.")
-        rows_t = torch.as_tensor(list(rows), dtype=torch.long, device=w.device)
-        if d_rows.numel() != rows_t.numel():
-            raise ValueError("rows and d_rows must have the same length.")
-        if rows_t.numel() == 0:
+        return self.observe_local(LocalObservation(w, d_rows, error, rows, target_col), a, top_columns)
+
+    def observe_local(self, observation: LocalObservation, a: float, top_columns: int) -> Dict[str, int]:
+        if not math.isfinite(a):
+            raise ValueError("Scale must be finite.")
+        w, d_rows, error = observation.weights, observation.drive, observation.error
+        rows_t = observation.rows
+        if not rows_t.numel():
             return {"selected": 0, "evicted": 0}
-        # error покрывает ВЕДУЩИЕ (активные) столбцы w; ёмкость w может быть шире.
-        if error.numel() > w.shape[1] or not 0 <= int(target_col) < error.numel():
-            raise ValueError("error must cover the leading columns of w and target_col must be inside it.")
-        if bool(((rows_t < 0) | (rows_t >= w.shape[0])).any()):
-            raise ValueError("rows must index existing rows of w.")
-        if error.device != w.device or d_rows.device != w.device:
-            raise ValueError("w, error and d_rows must be on the same device.")
-        k = min(max(1, int(top_columns)), error.numel())
-        cols = torch.topk(error.abs(), k=k).indices
-        if int(target_col) not in cols.tolist():
-            cols = torch.cat((cols, torch.tensor([int(target_col)], dtype=torch.long)))
+        cols = observation.columns(top_columns)
         g = self.score_gradient(d_rows, error[cols], a)
         flat = g.abs().flatten()
         keep = min(self.max_entries, flat.numel())
@@ -67,13 +57,14 @@ class SparseFisherAnchor:
         col_sel = cols[sel % cols.numel()]
         g_sel = g.flatten()[sel]
         added = 0
-        for r, c, gv in zip(row_sel.tolist(), col_sel.tolist(), g_sel.tolist()):
+        selected_weights = w.detach()[row_sel, col_sel].tolist()
+        for r, c, gv, weight in zip(row_sel.tolist(), col_sel.tolist(), g_sel.tolist(), selected_weights):
             key = (int(r), int(c))
             value = float(gv) * float(gv)
             old = self.fisher.get(key)
             self.fisher[key] = value if old is None else self.decay * old + (1.0 - self.decay) * value
             if key not in self.anchor:
-                self.anchor[key] = float(w[int(r), int(c)].detach().item())
+                self.anchor[key] = float(weight)
                 added += 1
         self.observations += 1
         evicted = 0
@@ -94,6 +85,21 @@ class SparseFisherAnchor:
         if strength == 0.0:
             return {"applied": 0, "max_displacement": 0.0}
         with torch.no_grad():
+            # Each key owns one distinct contact. Gather only those contacts,
+            # preserve Python's double-precision intermediates, scatter once.
+            if w.is_contiguous() and w.ndim == 2 and w.dtype in (torch.float32, torch.float64):
+                entries = [(r, c, strength * f, self.anchor[(r,c)])
+                           for (r,c), f in self.fisher.items() if f > 0.0]
+                if not entries:
+                    return {"applied": 0, "max_displacement": 0.0}
+                rows, cols, gain, anchor = zip(*entries)
+                if min(rows) >= 0 and min(cols) >= 0:
+                    index = torch.tensor((rows, cols), dtype=torch.long, device=w.device)
+                    scale, base = torch.tensor((gain, anchor), dtype=torch.float64, device=w.device)
+                    old = w[index[0], index[1]].double()
+                    new = (old + scale * base) / (1.0 + scale)
+                    w[index[0], index[1]] = new.to(w.dtype)
+                    return {"applied": len(entries), "max_displacement": float((new-old).abs().max())}
             for (r, c), importance in self.fisher.items():
                 if importance <= 0.0:
                     continue
