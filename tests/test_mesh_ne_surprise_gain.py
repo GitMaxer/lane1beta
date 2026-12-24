@@ -16,6 +16,7 @@ def _chemistry(tick_id: int, *, ne: float, n_zones: int = 2):
 def _mesh() -> CorticalSynapticMesh:
     mesh = CorticalSynapticMesh(
         n_zones=2, n_population=2, seed=7, connections_per_source=1,
+        collect_telemetry=True,
     )
     mesh.zone_targets.copy_(torch.arange(2).view(1, 2, 1).expand(2, 2, 1))
     mesh.zone_connection_weights.fill_(1.0)

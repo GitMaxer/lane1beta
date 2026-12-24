@@ -16,6 +16,7 @@ def _column():
         ncfg=USNeuronCfg(stochastic=False),
         scfg=USSynapseCfg(density=1.0),
         seed=13,
+        collect_telemetry=True,
     )
     col.reset_state(1)
     col._mod_ctx = {"ach": 0.5, "ne": 0.3}

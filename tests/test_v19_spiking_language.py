@@ -35,7 +35,11 @@ from train_ziwago_v14_pure_synaptic_dialogue import _bpe_tokenize_raw_pairs_work
 
 
 def small_moe(n_in=8, selective=False):
-    moe = SparselyGatedCorticalMoE(n_columns=2, neurons_per_column=32, n_in=n_in, seed=19)
+    # This helper backs tests that inspect telemetry; runtime constructors keep
+    # telemetry disabled unless explicitly requested.
+    moe = SparselyGatedCorticalMoE(
+        n_columns=2, neurons_per_column=32, n_in=n_in, seed=19,
+        collect_telemetry=True)
     for col in moe.columns:
         col.pyr.cfg.stochastic = False
         col.pyr.cfg.c_m = 0.1
@@ -57,6 +61,7 @@ def small_moe(n_in=8, selective=False):
 def tiny_core():
     core = ZiwagoPureSynapticDialogueOrganismV14.__new__(ZiwagoPureSynapticDialogueOrganismV14)
     core.root, core.seed = ROOT, 19
+    core.collect_telemetry = True
     core.moe_cortex = small_moe(64)
     core.spiking_language_loop = SpikingLanguageLoop(core.moe_cortex, seed=20)
     core.son_column = SONReflectiveColumn(n_son_neurons=32, n_observed_columns=2, d_vec=64, seed=19)

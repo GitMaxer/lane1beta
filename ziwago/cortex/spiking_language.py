@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import weakref
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
+from typing import Dict, Optional, Sequence, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -122,12 +122,14 @@ class SpikingLanguageLoop:
                  projector_optimizer: str = "sgd",
                  projector_weight_decay: float = 0.0,
                  projector_rms_decay: float = 0.99,
-                 projector_rms_eps: float = 1e-4):
+                 projector_rms_eps: float = 1e-4,
+                 collect_telemetry: bool = False):
         if not isinstance(pool_before_projection, bool):
             raise TypeError("pool_before_projection must be a bool")
         if projector_optimizer not in ("sgd", "rmsprop"):
             raise ValueError(f"Unknown projector_optimizer: {projector_optimizer!r}")
         self.projector_optimizer = projector_optimizer
+        self.collect_telemetry = bool(collect_telemetry)
         self.projector_weight_decay = float(projector_weight_decay)
         self.projector_rms_decay = float(projector_rms_decay)
         self.projector_rms_eps = float(projector_rms_eps)
@@ -276,7 +278,10 @@ class SpikingLanguageLoop:
         ], dim=0)
         if mesh_population_ticks.shape[1] != self.mesh_population_size:
             raise ValueError("Mesh population width changed; create a new decoder for the new architecture")
-        self.last_raw_spike_norm = float(mesh_population_ticks.norm().item())
+        if self.collect_telemetry:
+            self.last_raw_spike_norm = float(mesh_population_ticks.norm().item())
+        else:
+            self.last_raw_spike_norm = 0.0
         # A nonzero recurrent membrane pattern is not, by itself, a zonal
         # event. Gate on the final source after zonal/recurrent competition,
         # not on the raw zonal proposal; otherwise a tiny recurrent residue
@@ -284,38 +289,48 @@ class SpikingLanguageLoop:
         zonal_spike_count = 0
         mesh_winner_count = 0
         winner_observed = False
+        has_any_mesh_winner = False
+        has_zonal_event = False
         has_mesh_winner_by_tick = []
         for frame in frame_inputs:
             zonal = getattr(frame, "spikes_by_zone", None)
-            if isinstance(zonal, torch.Tensor):
+            if self.collect_telemetry and isinstance(zonal, torch.Tensor):
                 zonal_spike_count += int(torch.count_nonzero(zonal).item())
             zonal_source_mask = self._final_zonal_source_mask(frame)
             if isinstance(zonal_source_mask, torch.Tensor):
                 winner_observed = True
-                tick_winners = int(zonal_source_mask.sum().item())
-                mesh_winner_count += tick_winners
-                has_mesh_winner_by_tick.append(tick_winners > 0)
+                has_winner = bool(zonal_source_mask.any().item())
+                has_any_mesh_winner = has_any_mesh_winner or has_winner
+                if self.collect_telemetry:
+                    mesh_winner_count += int(zonal_source_mask.sum().item())
+                has_mesh_winner_by_tick.append(has_winner)
             else:
+                if isinstance(zonal, torch.Tensor):
+                    has_zonal_event = has_zonal_event or bool(zonal.any().item())
                 has_mesh_winner_by_tick.append(None)
         if not frame_inputs:
+            self.last_spike_nonzero = False
             # Compatibility for callers that supply a legacy cortical result
             # without event frames: the raster is the direct source-spike
             # record. `combined_spikes` is intentionally not used here; it
             # can contain continuous recurrent mesh activity.
             raster = getattr(cortical_out, "spike_count_window", None)
             if isinstance(raster, torch.Tensor):
-                zonal_spike_count = int(torch.count_nonzero(raster).item())
+                has_zonal_event = bool(raster.any().item())
+                self.last_spike_nonzero = has_zonal_event
+                if self.collect_telemetry:
+                    zonal_spike_count = int(torch.count_nonzero(raster).item())
         self.last_zonal_spike_count = zonal_spike_count
         self.last_mesh_winner_count = mesh_winner_count
         if winner_observed:
-            self.last_spike_nonzero = mesh_winner_count > 0
+            self.last_spike_nonzero = has_any_mesh_winner
             for tick_index, has_winner in enumerate(has_mesh_winner_by_tick):
                 if has_winner is False:
                     mesh_population_ticks[tick_index].zero_()
         else:
             # Older result objects have no mesh winner trace. Use actual
             # source spikes as the conservative event indicator.
-            self.last_spike_nonzero = zonal_spike_count > 0
+            self.last_spike_nonzero = has_zonal_event
             if not self.last_spike_nonzero:
                 mesh_population_ticks.zero_()
         self.last_mesh_population_ticks = mesh_population_ticks.detach().clone()
@@ -344,10 +359,9 @@ class SpikingLanguageLoop:
         self.temporal_encoder = self.temporal_encoder.to(mesh_vector_bins)
         latent = mesh_vector_bins @ self.temporal_encoder
         pattern_direction = latent.reshape(-1)
-        if self.last_spike_nonzero and float(pattern_direction.norm().item()) > 0.0:
-            pattern_direction = F.normalize(pattern_direction, dim=0)
-        else:
-            pattern_direction = torch.zeros_like(pattern_direction)
+        # F.normalize maps the zero vector to zero, so a separate scalar norm
+        # readback is unnecessary. Eventless frames were zeroed above.
+        pattern_direction = F.normalize(pattern_direction, dim=0)
         # Preserve a compact per-bin population-rate signal beside the
         # normalized pattern direction. Unlike the direction block, this
         # block intentionally retains amplitude for NE/other gain effects.
@@ -361,7 +375,10 @@ class SpikingLanguageLoop:
             features = self.constant_features.to(features)
         elif mode == "shuffled":
             features = features.index_select(0, self.shuffle_indices.to(features.device))
-        self.last_feature_norm = float(features.norm().item())
+        if self.collect_telemetry:
+            self.last_feature_norm = float(features.norm().item())
+        else:
+            self.last_feature_norm = 0.0
         return features
 
     def predict(self, cortical_out, token_ids: Sequence[int], mode: Optional[str] = None) -> torch.Tensor:
@@ -370,12 +387,13 @@ class SpikingLanguageLoop:
                  if self.requires_prediction_credit else None)
         features = self.cortical_features(cortical_out, mode)
         self.last_features = features.clone()
-        self.nonzero_feature_tokens = int(getattr(self, "nonzero_feature_tokens", 0)) + int(
-            self.last_feature_norm > 0.0)
-        self.neural_spike_tokens = int(getattr(self, "neural_spike_tokens", 0)) + int(
-            self.last_spike_nonzero)
-        self.eventless_tokens = int(getattr(self, "eventless_tokens", 0)) + int(
-            not self.last_spike_nonzero)
+        if self.collect_telemetry:
+            self.nonzero_feature_tokens = int(getattr(self, "nonzero_feature_tokens", 0)) + int(
+                self.last_feature_norm > 0.0)
+            self.neural_spike_tokens = int(getattr(self, "neural_spike_tokens", 0)) + int(
+                self.last_spike_nonzero)
+            self.eventless_tokens = int(getattr(self, "eventless_tokens", 0)) + int(
+                not self.last_spike_nonzero)
         read = self.decoder_input(features)
         # A gather over the complete ordered vocabulary copies the entire
         # projector for each token. Keep the sparse/reordered contract below.
@@ -714,8 +732,12 @@ class SpikingLanguageLoop:
         counts = getattr(cortical_out, "spike_count_window", None)
         if counts is None:
             active = set(cortical_out.active_expert_ids)
+            count_device = getattr(
+                getattr(cortical_out, "combined_spikes", None), "device",
+                self.moe_cortex.w_router.device)
             counts = torch.tensor([[float(self.moe_cortex._last_col_spikes[i].sum()) if i in active else 0.0
-                                    for i in range(self.moe_cortex.n_columns)]])
+                                    for i in range(self.moe_cortex.n_columns)]],
+                                  device=count_device)
         self.last_spike_raster = torch.cat((self.last_spike_raster, counts.to(self.last_spike_raster)), dim=0)[-512:]
         self.total_steps += 1
         if do_learn and target_token is not None:

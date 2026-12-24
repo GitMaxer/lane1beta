@@ -26,6 +26,7 @@ from ziwago.cortex.moe_cortex import (
 def _moe(single_active=True):
     cortex = SparselyGatedCorticalMoE(
         n_columns=2, neurons_per_column=32, n_in=32, seed=20,
+        collect_telemetry=True,
     )
     # Keep the legacy constructor's >=2 policy unchanged. Its existing mutable
     # routing setting permits exercising dormancy on a real 2x32 circuit.
@@ -620,7 +621,8 @@ def test_dense_connector_fallback_computes_the_same_mapping_as_sparse_path():
 
 def test_second_hop_connectors_drive_and_learn_at_their_target():
     cortex = SparselyGatedCorticalMoE(
-        n_columns=4, neurons_per_column=32, n_in=32, seed=23)
+        n_columns=4, neurons_per_column=32, n_in=32, seed=23,
+        collect_telemetry=True)
     previous = {i: torch.zeros(1, 32) for i in range(4)}
     previous[0].fill_(1.0)
     previous[1].fill_(1.0)

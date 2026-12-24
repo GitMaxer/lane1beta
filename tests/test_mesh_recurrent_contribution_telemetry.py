@@ -9,6 +9,7 @@ def test_recurrent_telemetry_separates_identity_and_graph_contributions():
         n_population=4,
         seed=3,
         connections_per_source=1,
+        collect_telemetry=True,
     )
     mesh.zone_targets.copy_(torch.arange(4).view(1, 4, 1))
     mesh.zone_connection_weights.fill_(1.0)

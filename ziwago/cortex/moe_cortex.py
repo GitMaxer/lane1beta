@@ -1602,9 +1602,11 @@ class CorticalSynapticMesh:
 
     def __init__(self, n_zones: int, n_population: int,
                  seed: int = 0, connections_per_source: int = 4,
-                 learning_rate: float = 0.005, base_retention: float = 0.70):
+                 learning_rate: float = 0.005, base_retention: float = 0.70,
+                 collect_telemetry: bool = False):
         self.n_zones = int(n_zones)
         self.n_population = int(n_population)
+        self.collect_telemetry = bool(collect_telemetry)
         self.connections_per_source = max(1, min(int(connections_per_source), self.n_population))
         self.learning_rate = float(learning_rate)
         self.base_retention = float(base_retention)
@@ -1800,44 +1802,46 @@ class CorticalSynapticMesh:
         self.last_tick_id = int(tick_id)
         self.total_steps += 1
 
-        winning_zone_count = torch.bincount(
-            winner_zone[winner_zone >= 0], minlength=self.n_zones).gt(0).sum()
-        metric_tensors = torch.stack((
-            spikes.norm(), activity.norm(), (activity > 0).float().mean(),
-            winning_zone_count.to(spikes.dtype), local_gain.mean(),
-            (self.zone_connection_weights > 0).sum().to(spikes.dtype),
-            (self.recurrent_connection_weights > 0).sum().to(spikes.dtype),
-            recurrent.norm(), (retention * recurrent_identity).norm(),
-            (retention * recurrent_graph).norm(),
-            recurrent_selected.to(spikes.dtype).mean(),
-            (retention * recurrent_graph * recurrent_selected).norm(),
-            recurrent_overridden.to(spikes.dtype).mean(),
-            ne_surprise_gain.mean(), ne_surprise_gain.max(),
-            prediction_error.mean(), prediction_error.max(),
-        )).detach().cpu().tolist()
-        telemetry = {
-            "input_event_norm": float(metric_tensors[0]),
-            "output_pattern_norm": float(metric_tensors[1]),
-            "active_population_fraction": float(metric_tensors[2]),
-            "winning_zone_count": float(metric_tensors[3]),
-            "local_gain_mean": float(metric_tensors[4]),
-            "global_release_gain": float(global_release_gain),
-            "recurrent_retention": float(retention),
-            "active_mesh_connections": float(metric_tensors[5]),
-            "active_recurrent_connections": float(metric_tensors[6]),
-            "recurrent_candidate_norm": float(metric_tensors[7]),
-            "recurrent_identity_component_norm": float(metric_tensors[8]),
-            "recurrent_graph_component_norm": float(metric_tensors[9]),
-            "recurrent_graph_l2_fraction": float(
-                metric_tensors[9] / max(metric_tensors[7], 1e-12)),
-            "recurrent_branch_selected_fraction": float(metric_tensors[10]),
-            "recurrent_graph_norm_when_selected": float(metric_tensors[11]),
-            "zonal_winner_overrides_recurrence_fraction": float(metric_tensors[12]),
-            "ne_surprise_gain_mean": float(metric_tensors[13]),
-            "ne_surprise_gain_max": float(metric_tensors[14]),
-            "prediction_error_by_zone_mean": float(metric_tensors[15]),
-            "prediction_error_by_zone_max": float(metric_tensors[16]),
-        }
+        telemetry = {}
+        if self.collect_telemetry:
+            winning_zone_count = torch.bincount(
+                winner_zone[winner_zone >= 0], minlength=self.n_zones).gt(0).sum()
+            metric_tensors = torch.stack((
+                spikes.norm(), activity.norm(), (activity > 0).float().mean(),
+                winning_zone_count.to(spikes.dtype), local_gain.mean(),
+                (self.zone_connection_weights > 0).sum().to(spikes.dtype),
+                (self.recurrent_connection_weights > 0).sum().to(spikes.dtype),
+                recurrent.norm(), (retention * recurrent_identity).norm(),
+                (retention * recurrent_graph).norm(),
+                recurrent_selected.to(spikes.dtype).mean(),
+                (retention * recurrent_graph * recurrent_selected).norm(),
+                recurrent_overridden.to(spikes.dtype).mean(),
+                ne_surprise_gain.mean(), ne_surprise_gain.max(),
+                prediction_error.mean(), prediction_error.max(),
+            )).detach().cpu().tolist()
+            telemetry = {
+                "input_event_norm": float(metric_tensors[0]),
+                "output_pattern_norm": float(metric_tensors[1]),
+                "active_population_fraction": float(metric_tensors[2]),
+                "winning_zone_count": float(metric_tensors[3]),
+                "local_gain_mean": float(metric_tensors[4]),
+                "global_release_gain": float(global_release_gain),
+                "recurrent_retention": float(retention),
+                "active_mesh_connections": float(metric_tensors[5]),
+                "active_recurrent_connections": float(metric_tensors[6]),
+                "recurrent_candidate_norm": float(metric_tensors[7]),
+                "recurrent_identity_component_norm": float(metric_tensors[8]),
+                "recurrent_graph_component_norm": float(metric_tensors[9]),
+                "recurrent_graph_l2_fraction": float(
+                    metric_tensors[9] / max(metric_tensors[7], 1e-12)),
+                "recurrent_branch_selected_fraction": float(metric_tensors[10]),
+                "recurrent_graph_norm_when_selected": float(metric_tensors[11]),
+                "zonal_winner_overrides_recurrence_fraction": float(metric_tensors[12]),
+                "ne_surprise_gain_mean": float(metric_tensors[13]),
+                "ne_surprise_gain_max": float(metric_tensors[14]),
+                "prediction_error_by_zone_mean": float(metric_tensors[15]),
+                "prediction_error_by_zone_max": float(metric_tensors[16]),
+            }
         self.last_telemetry = telemetry
         return MeshPopulationPattern(
             tick_id=int(tick_id), activity=activity.detach(),
@@ -2132,7 +2136,9 @@ class SparselyGatedCorticalMoE:
         n_branch_per_neuron: int = 7,
         top_k_active: int = 2,
         seed: int = 42,
+        collect_telemetry: bool = False,
     ):
+        self.collect_telemetry = bool(collect_telemetry)
         self.n_columns = int(n_columns)
         self.neurons_per_column = int(neurons_per_column)
         self.total_neurons = self.n_columns * self.neurons_per_column  # 4096
@@ -2161,6 +2167,7 @@ class SparselyGatedCorticalMoE:
                 ncfg=ncfg,
                 scfg=scfg,
                 seed=seed + idx * 17,
+                collect_telemetry=self.collect_telemetry,
             )
             col.dendrite = DendriticTree(
                 n_neurons=self.neurons_per_column,
@@ -2223,6 +2230,7 @@ class SparselyGatedCorticalMoE:
         self.synaptic_mesh = CorticalSynapticMesh(
             n_zones=self.n_columns, n_population=self.neurons_per_column,
             seed=seed + 7001,
+            collect_telemetry=self.collect_telemetry,
         )
 
     @torch.no_grad()
@@ -2392,12 +2400,14 @@ class SparselyGatedCorticalMoE:
         col.advance_idle(dt_jump)
         self.total_analytic_rehydrations += 1
 
-    def _previous_tick_col_spikes(self) -> Dict[int, torch.Tensor]:
+    def _previous_tick_col_spikes(self, device=None) -> Dict[int, torch.Tensor]:
         """Return spike events from exactly the preceding cortical tick.
 
         `_last_col_spikes` remains available for diagnostics, but events from
         older active ticks are not replayed as current input.
         """
+        if device is None:
+            device = self.columns[0].pyr.v_s.device
         events: Dict[int, torch.Tensor] = {}
         for cid in range(self.n_columns):
             if isinstance(self._last_col_spikes, dict):
@@ -2406,7 +2416,9 @@ class SparselyGatedCorticalMoE:
                 spikes = (self._last_col_spikes[cid]
                           if cid < len(self._last_col_spikes) else None)
             if not isinstance(spikes, torch.Tensor):
-                spikes = torch.zeros(1, self.neurons_per_column)
+                spikes = torch.zeros(
+                    1, self.neurons_per_column, device=device,
+                    dtype=self.columns[cid].pyr.v_s.dtype)
             if self.global_clock_tick - self.column_last_active_tick[cid] == 1:
                 events[cid] = spikes
             else:
@@ -2442,7 +2454,7 @@ class SparselyGatedCorticalMoE:
             raw_logits = raw_logits + routing_bias.to(raw_logits)
 
         # Добавляем вклад Lag-Based dwPLI каузальной матрицы от активных на прошлом такте колонок
-        prior_events = (self._previous_tick_col_spikes()
+        prior_events = (self._previous_tick_col_spikes(device=x_in.device)
                         if previous_col_spikes is None else previous_col_spikes)
         col_spike_tensor = torch.stack([prior_events[c] for c in range(self.n_columns)])
         col_rates = col_spike_tensor.reshape(self.n_columns, -1).float().mean(dim=1).to(x_vec.device)
@@ -2629,7 +2641,12 @@ class SparselyGatedCorticalMoE:
             route_options["routing_bias"] = routing_bias
         if route_lock_ids is not None:
             route_options["forced_expert_ids"] = route_lock_ids
-        previous_col_spikes = self._previous_tick_col_spikes()
+        # Keep the no-argument hook compatible with diagnostic/test providers;
+        # the caller input owns the device for this forward pass.
+        previous_col_spikes = {
+            cid: spikes.to(device=x_in.device)
+            for cid, spikes in self._previous_tick_col_spikes().items()
+        }
         active_ids, gate_weights = self.route_top_k_columns(
             x_in, domain_tag=domain_tag, k=k_active,
             previous_col_spikes=previous_col_spikes, **route_options)
@@ -2713,11 +2730,13 @@ class SparselyGatedCorticalMoE:
                 flop_effs.append(conn_32.last_flop_efficiency)
             if not incoming_connectors:
                 flop_effs.append(0.84)
-            recurrent_drive_norms.append(x_fb_32.detach().float().norm())
+            if self.collect_telemetry:
+                recurrent_drive_norms.append(x_fb_32.detach().float().norm())
 
             if broadcast is not None:
                 workspace_drive = broadcast.to(x_fb_32).unsqueeze(0)
-                workspace_broadcast_norms.append(workspace_drive.detach().float().norm())
+                if self.collect_telemetry:
+                    workspace_broadcast_norms.append(workspace_drive.detach().float().norm())
                 x_fb_32 = x_fb_32 + workspace_drive
 
             col_out: ColumnOut = col.step(
@@ -2808,9 +2827,11 @@ class SparselyGatedCorticalMoE:
         )
 
         # Обновляем параллельный контур Bio-RWKV (Astro-NMDA Linear Recurrence) за O(1) памяти
-        bio_input_norm = x_in[0].detach().float().norm()
-        bio_metric_tensors = [bio_input_norm]
-        bio_rwkv_telemetry: Dict[str, object] = {"enabled": bool(self.enable_bio_rwkv)}
+        bio_metric_tensors = []
+        bio_rwkv_telemetry: Optional[Dict[str, object]] = (
+            {"enabled": bool(self.enable_bio_rwkv)} if self.collect_telemetry else None)
+        if self.collect_telemetry:
+            bio_metric_tensors.append(x_in[0].detach().float().norm())
         if self.enable_bio_rwkv:
             rwkv_step = self.bio_rwkv.step(
                 x_t=x_in[0],
@@ -2823,31 +2844,33 @@ class SparselyGatedCorticalMoE:
             ap_ctx = rwkv_step["apical_context_vec"]
             # Модулируем апикальный потенциал активных колонок макро-волной Bio-RWKV (не трогая базальный вход!)
             ap_scalar = ap_ctx.detach().mean() * 8.0
-            apical_delta_norms = []
-            apical_clamp_fractions = []
+            apical_delta_norms = [] if self.collect_telemetry else None
+            apical_clamp_fractions = [] if self.collect_telemetry else None
             for cid in active_ids:
                 v_a = self.columns[cid].pyr.v_a
                 shifted_v_a = (v_a + ap_scalar).clamp(-85.0, -35.0)
-                apical_delta_norms.append((shifted_v_a - v_a).detach().float().norm())
-                apical_clamp_fractions.append(
-                    ((v_a + ap_scalar < -85.0) | (v_a + ap_scalar > -35.0))
-                    .detach().float().mean())
+                if self.collect_telemetry:
+                    apical_delta_norms.append((shifted_v_a - v_a).detach().float().norm())
+                    apical_clamp_fractions.append(
+                        ((v_a + ap_scalar < -85.0) | (v_a + ap_scalar > -35.0))
+                        .detach().float().mean())
                 self.columns[cid].pyr.v_a = shifted_v_a
-            bio_metric_tensors.extend((
-                rwkv_step["raw_rwkv_wave"].detach().float().norm(),
-                ap_ctx.detach().float().norm(),
-                ap_scalar.detach().reshape(()),
-                torch.stack(apical_delta_norms).mean(),
-                torch.stack(apical_clamp_fractions).mean(),
-            ))
-            bio_rwkv_telemetry.update({
-                "flush_mode": str(rwkv_step["flush_mode"]),
-                "arbitration_mode": str(rwkv_step["arbitration_mode"]),
-                "arbitration_effective_source": str(
-                    rwkv_step["arbitration_effective_source"]),
-                "dht_exact_vector_present": bool(
-                    rwkv_step["dht_exact_vector_present"]),
-            })
+            if self.collect_telemetry:
+                bio_metric_tensors.extend((
+                    rwkv_step["raw_rwkv_wave"].detach().float().norm(),
+                    ap_ctx.detach().float().norm(),
+                    ap_scalar.detach().reshape(()),
+                    torch.stack(apical_delta_norms).mean(),
+                    torch.stack(apical_clamp_fractions).mean(),
+                ))
+                bio_rwkv_telemetry.update({
+                    "flush_mode": str(rwkv_step["flush_mode"]),
+                    "arbitration_mode": str(rwkv_step["arbitration_mode"]),
+                    "arbitration_effective_source": str(
+                        rwkv_step["arbitration_effective_source"]),
+                    "dht_exact_vector_present": bool(
+                        rwkv_step["dht_exact_vector_present"]),
+                })
 
         chemical_snapshot = None
         if external:
@@ -2902,85 +2925,101 @@ class SparselyGatedCorticalMoE:
                 zone_spikes[:, 0], self.synaptic_mesh.zone_targets,
                 self.synaptic_mesh.zone_connection_weights, combined_s[0],
                 mesh_pattern.final_source[0])
-        # Collect small scalar diagnostics in one device-to-host transfer per
-        # organism tick, avoiding per-zone CUDA synchronization in generation.
-        recurrent_metric_tensors = [
-            (torch.stack(recurrent_drive_norms).mean() if recurrent_drive_norms
-             else x_in.new_zeros(())),
-            (torch.stack(workspace_broadcast_norms).mean() if workspace_broadcast_norms
-             else x_in.new_zeros(())),
-            *bio_metric_tensors,
-        ]
-        recurrent_metric_tensor = torch.stack([
-            value.reshape(()) for value in recurrent_metric_tensors
-        ]).detach()
-        if chemical_snapshot is None:
-            zone_chemistry_for_trace = torch.zeros(
-                self.n_columns, 3, dtype=torch.float32, device=x_in.device)
-        else:
-            zone_chemistry_for_trace = chemical_snapshot.zone_state.to(
-                device=x_in.device, dtype=torch.float32)
-        winner_ids = mesh_pattern.winner_zone.to(device=x_in.device, dtype=torch.long)
-        winner_valid = winner_ids >= 0
-        winner_one_hot = torch.nn.functional.one_hot(
-            winner_ids.clamp_min(0), num_classes=self.n_columns).to(torch.float32)
-        winner_fraction = (winner_one_hot * winner_valid.unsqueeze(-1)).mean(dim=(0, 1))
-        zone_spike_values = zone_spikes.detach().float()
-        zone_metric_tensor = torch.stack((
-            gate_weights.to(device=x_in.device, dtype=torch.float32),
-            zone_spike_values.reshape(self.n_columns, -1).norm(dim=1),
-            (zone_spike_values != 0.0).float().mean(dim=(1, 2)),
-            zone_chemistry_for_trace[:, 0],
-            zone_chemistry_for_trace[:, 1],
-            zone_chemistry_for_trace[:, 2],
-            mesh_pattern.local_chemical_gain.to(device=x_in.device, dtype=torch.float32),
-            winner_fraction,
-            zone_prediction_error,
-            mesh_pattern.ne_surprise_gain_by_zone.to(
-                device=x_in.device, dtype=torch.float32),
-        ), dim=1).detach()
-        # Keep zonal diagnostics in the same device-to-host transfer as global
-        # tick diagnostics; per-zone attribution must not add CUDA sync points.
-        packed_metrics = torch.cat((
-            recurrent_metric_tensor,
-            zone_metric_tensor.reshape(-1),
-        )).cpu().tolist()
-        recurrent_count = int(recurrent_metric_tensor.numel())
-        recurrent_metrics = packed_metrics[:recurrent_count]
-        zone_metric_values = packed_metrics[recurrent_count:]
-        zone_metric_rows = [zone_metric_values[offset:offset + 10]
-                            for offset in range(0, len(zone_metric_values), 10)]
-        bio_metrics = recurrent_metrics[2:]
-        bio_rwkv_telemetry["input_norm"] = float(bio_metrics[0])
-        if self.enable_bio_rwkv:
-            (bio_rwkv_telemetry["raw_output_norm"],
-             bio_rwkv_telemetry["apical_context_norm"],
-             bio_rwkv_telemetry["apical_scalar_offset"],
-             bio_rwkv_telemetry["apical_delta_norm_mean"],
-             bio_rwkv_telemetry["apical_clamped_fraction_mean"]) = map(float, bio_metrics[1:])
-        active_zone_set = set(int(zone_id) for zone_id in active_ids)
-        zone_channels = [{
-            "zone_id": int(zone_id),
-            "zone_name": str(self.columns[zone_id].name),
-            "active": zone_id in active_zone_set,
-            "router_weight": float(row[0]),
-            "spike_norm": float(row[1]),
-            "spike_fraction": float(row[2]),
-            "atp": float(row[3]),
-            "ado": float(row[4]),
-            "load": float(row[5]),
-            "mesh_chemical_gain": float(row[6]),
-            "mesh_winner_fraction": float(row[7]),
-            "prediction_error": float(row[8]),
-            "mesh_ne_surprise_gain": float(row[9]),
-        } for zone_id, row in enumerate(zone_metric_rows)]
-        global_chemistry_trace = {}
-        if chemical_snapshot is not None:
-            global_chemistry_trace = {
-                key: value for key, value in chemical_snapshot.global_state.items()
-                if key in ("da", "da_phasic", "ne", "ach", "ht", "p_release", "f_mod",
-                           "nmda_gain", "d1_nmda_boost", "d2_flexibility",
-                           "network_reset", "snr_boost", "gaba_tonic")
+        recurrent_telemetry = None
+        if self.collect_telemetry:
+            # Collect small scalar diagnostics in one device-to-host transfer per
+            # organism tick, avoiding per-zone CUDA synchronization in generation.
+            recurrent_metric_tensors = [
+                (torch.stack(recurrent_drive_norms).mean() if recurrent_drive_norms
+                 else x_in.new_zeros(())),
+                (torch.stack(workspace_broadcast_norms).mean() if workspace_broadcast_norms
+                 else x_in.new_zeros(())),
+                *bio_metric_tensors,
+            ]
+            recurrent_metric_tensor = torch.stack([
+                value.reshape(()) for value in recurrent_metric_tensors
+            ]).detach()
+            if chemical_snapshot is None:
+                zone_chemistry_for_trace = torch.zeros(
+                    self.n_columns, 3, dtype=torch.float32, device=x_in.device)
+            else:
+                zone_chemistry_for_trace = chemical_snapshot.zone_state.to(
+                    device=x_in.device, dtype=torch.float32)
+            winner_ids = mesh_pattern.winner_zone.to(device=x_in.device, dtype=torch.long)
+            winner_valid = winner_ids >= 0
+            winner_one_hot = torch.nn.functional.one_hot(
+                winner_ids.clamp_min(0), num_classes=self.n_columns).to(torch.float32)
+            winner_fraction = (winner_one_hot * winner_valid.unsqueeze(-1)).mean(dim=(0, 1))
+            zone_spike_values = zone_spikes.detach().float()
+            zone_metric_tensor = torch.stack((
+                gate_weights.to(device=x_in.device, dtype=torch.float32),
+                zone_spike_values.reshape(self.n_columns, -1).norm(dim=1),
+                (zone_spike_values != 0.0).float().mean(dim=(1, 2)),
+                zone_chemistry_for_trace[:, 0],
+                zone_chemistry_for_trace[:, 1],
+                zone_chemistry_for_trace[:, 2],
+                mesh_pattern.local_chemical_gain.to(device=x_in.device, dtype=torch.float32),
+                winner_fraction,
+                zone_prediction_error,
+                mesh_pattern.ne_surprise_gain_by_zone.to(
+                    device=x_in.device, dtype=torch.float32),
+            ), dim=1).detach()
+            # Keep zonal diagnostics in the same device-to-host transfer as global
+            # tick diagnostics; per-zone attribution must not add CUDA sync points.
+            packed_metrics = torch.cat((
+                recurrent_metric_tensor,
+                zone_metric_tensor.reshape(-1),
+            )).cpu().tolist()
+            recurrent_count = int(recurrent_metric_tensor.numel())
+            recurrent_metrics = packed_metrics[:recurrent_count]
+            zone_metric_values = packed_metrics[recurrent_count:]
+            zone_metric_rows = [zone_metric_values[offset:offset + 10]
+                                for offset in range(0, len(zone_metric_values), 10)]
+            bio_metrics = recurrent_metrics[2:]
+            bio_rwkv_telemetry["input_norm"] = float(bio_metrics[0])
+            if self.enable_bio_rwkv:
+                (bio_rwkv_telemetry["raw_output_norm"],
+                 bio_rwkv_telemetry["apical_context_norm"],
+                 bio_rwkv_telemetry["apical_scalar_offset"],
+                 bio_rwkv_telemetry["apical_delta_norm_mean"],
+                 bio_rwkv_telemetry["apical_clamped_fraction_mean"]) = map(float, bio_metrics[1:])
+            active_zone_set = set(int(zone_id) for zone_id in active_ids)
+            zone_channels = [{
+                "zone_id": int(zone_id),
+                "zone_name": str(self.columns[zone_id].name),
+                "active": zone_id in active_zone_set,
+                "router_weight": float(row[0]),
+                "spike_norm": float(row[1]),
+                "spike_fraction": float(row[2]),
+                "atp": float(row[3]),
+                "ado": float(row[4]),
+                "load": float(row[5]),
+                "mesh_chemical_gain": float(row[6]),
+                "mesh_winner_fraction": float(row[7]),
+                "prediction_error": float(row[8]),
+                "mesh_ne_surprise_gain": float(row[9]),
+            } for zone_id, row in enumerate(zone_metric_rows)]
+            global_chemistry_trace = {}
+            if chemical_snapshot is not None:
+                global_chemistry_trace = {
+                    key: value for key, value in chemical_snapshot.global_state.items()
+                    if key in ("da", "da_phasic", "ne", "ach", "ht", "p_release", "f_mod",
+                               "nmda_gain", "d1_nmda_boost", "d2_flexibility",
+                               "network_reset", "snr_boost", "gaba_tonic")
+                }
+            recurrent_telemetry = {
+                "connector_edges_available": int(len(self.inter_column_32x32)),
+                "connector_edges_read": int(len(recurrent_edge_keys)),
+                "connector_edges_used": [list(edge) for edge in recurrent_edge_keys],
+                "connector_drive_norm_mean": float(recurrent_metrics[0]),
+                "workspace_broadcast_norm_mean": float(recurrent_metrics[1]),
+                "global_chemistry": global_chemistry_trace,
+                "mesh_phasic_da_enabled": (
+                    chemical_snapshot.mesh_phasic_da_enabled
+                    if chemical_snapshot is not None else None),
+                "zone_channels": zone_channels,
+                "bio_rwkv": bio_rwkv_telemetry,
+                "synaptic_mesh": dict(mesh_pattern.telemetry),
             }
         zone_event_frame = ZoneEventFrame(
             tick_id=self.global_clock_tick,
@@ -3001,19 +3040,7 @@ class SparselyGatedCorticalMoE:
             mesh_recurrent_eligibility=mesh_pattern.recurrent_eligibility,
             refractory_dwell_by_zone=(
                 refractory_dwell_by_zone if capture_refractory_dwell else None),
-            recurrent_telemetry={
-                "connector_edges_available": int(len(self.inter_column_32x32)),
-                "connector_edges_read": int(len(recurrent_edge_keys)),
-                "connector_edges_used": [list(edge) for edge in recurrent_edge_keys],
-                "connector_drive_norm_mean": float(recurrent_metrics[0]),
-                "workspace_broadcast_norm_mean": float(recurrent_metrics[1]),
-                "global_chemistry": global_chemistry_trace,
-                "mesh_phasic_da_enabled": (
-                    chemical_snapshot.mesh_phasic_da_enabled if chemical_snapshot is not None else None),
-                "zone_channels": zone_channels,
-                "bio_rwkv": bio_rwkv_telemetry,
-                "synaptic_mesh": dict(mesh_pattern.telemetry),
-            },
+            recurrent_telemetry=recurrent_telemetry,
         )
 
         return MoECortexOut(

@@ -12,7 +12,7 @@ def _column():
     col = CorticalColumn(
         zcfg=ZoneCfg(name="SENS", g=0.5, n_neurons=8, n_pv=2, n_sst=2, n_vip=2),
         n_in=4, n_fb=8, ncfg=USNeuronCfg(stochastic=False),
-        scfg=USSynapseCfg(density=1.0), seed=3)
+        scfg=USSynapseCfg(density=1.0), seed=3, collect_telemetry=True)
     col.reset_state(1)
     return col
 

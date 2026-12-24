@@ -30,11 +30,13 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
     requires_language_onset = True
     stop_on_zonal_event = False
 
-    def __init__(self, moe_cortex, seed: int = 19):
+    def __init__(self, moe_cortex, seed: int = 19,
+                 collect_telemetry: bool = False):
         if (moe_cortex.n_in != 64 or moe_cortex.neurons_per_column < 128
                 or moe_cortex.neurons_per_column % 128):
             raise ValueError("Coincidence SLL requires 64 inputs and whole groups of 128 Mesh cells")
-        super().__init__(moe_cortex, seed=seed)
+        super().__init__(moe_cortex, seed=seed,
+                         collect_telemetry=collect_telemetry)
         self.architecture_id = self.ARCHITECTURE
         self.moe_cortex.capture_zone_afferents = True
         self.trace_control = "native"

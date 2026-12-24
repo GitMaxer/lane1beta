@@ -14,6 +14,7 @@ def _column() -> CorticalColumn:
         ncfg=USNeuronCfg(stochastic=False, background_poisson_hz=0.0),
         scfg=USSynapseCfg(density=1.0),
         seed=59,
+        collect_telemetry=True,
     )
     column.reset_state(1)
     return column

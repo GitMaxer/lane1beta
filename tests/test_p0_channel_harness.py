@@ -679,7 +679,7 @@ def test_restore_upgrades_pathology_detector_state_and_preserves_counters():
 
 def test_spiking_features_are_normalized_and_zero_remains_zero():
     moe = small_moe()
-    loop = SpikingLanguageLoop(moe)
+    loop = SpikingLanguageLoop(moe, collect_telemetry=True)
     activity = torch.zeros(1, loop.mesh_population_size)
     activity[0, ::2] = 1.0
     nonzero = SimpleNamespace(mesh_activity=activity, spike_count_window=activity, tick_id=1)
@@ -702,6 +702,7 @@ def test_column_records_chemically_gated_poisson_background():
     moe = small_moe()
     column = moe.columns[0]
     column.reset_state(1)
+    column.collect_telemetry = True
     column.pyr.cfg.background_poisson_hz = 1000.0  # λ is explicitly capped at 0.25/tick.
     column.step(torch.ones(1, moe.n_in), torch.zeros(1, moe.neurons_per_column),
                 f_mod=0.0, vip_mod=0.0, learn=False)
