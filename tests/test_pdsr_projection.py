@@ -9,7 +9,8 @@ from ziwago.core.synapse import GenesisSynapse, USSynapseCfg
 
 def _check_case(x: torch.Tensor, gate_hint: torch.Tensor | None) -> None:
     # Odd dimensions exercise padding in both block dimensions.
-    syn = GenesisSynapse(7, 9, USSynapseCfg(density=0.55), seed=19)
+    syn = GenesisSynapse(7, 9, USSynapseCfg(density=0.55), seed=19,
+                         collect_telemetry=True)
     syn.block_size = 4
     syn.enable_block_sparse = True
     # Hand-set a reproducible mask with active and inactive connections.

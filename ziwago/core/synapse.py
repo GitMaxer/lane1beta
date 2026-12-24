@@ -186,8 +186,10 @@ class GenesisSynapse:
     + селективный холинергический тег (Genesis) + разреженный драйв (Spiker)."""
 
     def __init__(self, n_pre: int, n_post: int, cfg: USSynapseCfg,
-                 name: str = "syn", seed: int = 0, init_scale: float = 0.4):
+                 name: str = "syn", seed: int = 0, init_scale: float = 0.4,
+                 collect_telemetry: bool = False):
         self.cfg, self.name = cfg, name
+        self.collect_telemetry = bool(collect_telemetry)
         self.externally_clocked: bool = False
         self.learning_enabled: bool = True
         self.n_pre, self.n_post = n_pre, n_post
@@ -259,6 +261,10 @@ class GenesisSynapse:
         self.last_dense_complexity_ops: float = float(n_pre * n_post)
         self.last_pdsr_open_rows: int = 0
         self.last_pdsr_all_closed_samples: int = 0
+        # Opt-in PDSR counters stay on the owner device and are read only via
+        # get_telemetry(), outside the tick hot path.
+        self.last_useful_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
+        self.cumulative_useful_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
 
         # --- Lab.html F#54, F#55, F#52 (accepted on P2): HetSynLayer — Гетерогенные синаптические постоянные времени ---
         # Каждый синапс (i, j) имеет собственную константу времени τ_ij, инициализированную логнормально
@@ -603,6 +609,8 @@ class GenesisSynapse:
             self.sparseprop_heap = []
             self.last_pdsr_open_rows = 0
             self.last_pdsr_all_closed_samples = 0
+            if self.collect_telemetry:
+                self.last_useful_nnz.zero_()
             out_zero = torch.zeros(bsz, self.n_post, dtype=x2d.dtype, device=x2d.device)
             result = out_zero if x.dim() == 2 else out_zero.squeeze(0)
             gate = (pre_open_by_sample, torch.zeros(
@@ -641,46 +649,43 @@ class GenesisSynapse:
         # to its result below. An all-closed sample remains silent.
         post_open = post_open_by_sample.any(dim=0)
 
-        # 3. Вычисление сложности SparseProp O(K log N), доли пустых 16x16 блоков (F#66, F#65, F#34) и FLOP-эффективности
+        # A host row count is needed below because index_select produces a
+        # compact output shape. Other measurements are opt-in telemetry.
+        self.last_pdsr_open_rows = int(post_open.sum().item())
         n_post_blocks = (self.n_post + b_sz - 1) // b_sz
         n_pre_blocks = (self.n_pre + b_sz - 1) // b_sz
         total_blocks = max(1, n_post_blocks * n_pre_blocks)
-        # Доля пустых блоков — телеметрия. Раньше она считалась вложенным
-        # Python-циклом 64×64 = 4096 итераций с .any() на каждой: это ~1.9 М
-        # вызовов torch на обучающую запись и ~9.5 с чистого накладного
-        # расхода (профиль 16.11). Считаем тем же способом, но одним
-        # тензорным проходом: результат идентичен.
-        pad_post = n_post_blocks * b_sz - self.n_post
-        pad_pre = n_pre_blocks * b_sz - self.n_pre
-        eff_mask_2d = self.mask & post_open.unsqueeze(1) & act_pre_cols.unsqueeze(0)
-        if pad_post or pad_pre:
-            eff_mask_2d = torch.nn.functional.pad(eff_mask_2d, (0, pad_pre, 0, pad_post))
-        block_view = eff_mask_2d.view(n_post_blocks, b_sz, n_pre_blocks, b_sz)
-        # Reduce the existing masked view. Avoid packing all tiles and
-        # repeating both boolean gathers to count active synapses.
-        block_any = block_view.any(dim=3).any(dim=1)
-        counts = torch.stack((post_open.sum(), (~post_open_by_sample.any(dim=1)).sum(),
-                              (~block_any).sum(), eff_mask_2d.sum()))
-        (self.last_pdsr_open_rows, self.last_pdsr_all_closed_samples,
-         empty_blocks, useful_nnz) = counts.tolist()
-        self.last_block_emptiness_ratio = round(empty_blocks / float(total_blocks), 4)
-        # Аппаратно-зависимый порог перехода Blocked-ELL (F#66, F#64, F#67): Volta=0.40, Ampere=0.50
-        hw_crossover_density = 0.40 if self.gpu_arch_profile.lower() == "volta" else 0.50
-        self.crossover_density = hw_crossover_density
-
-        mean_deg = useful_nnz / float(max(1, n_act_pre))
-        log_n = math.log2(float(max(2, self.n_post)))
-        self.last_sparseprop_complexity_ops = float(n_act_pre) * max(1.0, mean_deg) * log_n
-        self.last_dense_complexity_ops = float(self.n_pre * self.n_post)
-
-        effective_block_density = max(float(self.cfg.density), 0.42)
-        issued_ops = max(
-            1.0,
-            useful_nnz / min(1.0, effective_block_density * (2.0 if not self.is_sleep_phase else 1.25)),
-        )
-        self.cum_useful_macs += useful_nnz
-        self.cum_issued_macs += issued_ops
-        self.last_flop_efficiency = min(1.0, self.cum_useful_macs / max(1.0, self.cum_issued_macs))
+        if self.collect_telemetry:
+            pad_post = n_post_blocks * b_sz - self.n_post
+            pad_pre = n_pre_blocks * b_sz - self.n_pre
+            eff_mask_2d = self.mask & post_open.unsqueeze(1) & act_pre_cols.unsqueeze(0)
+            if pad_post or pad_pre:
+                eff_mask_2d = torch.nn.functional.pad(eff_mask_2d, (0, pad_pre, 0, pad_post))
+            block_view = eff_mask_2d.view(n_post_blocks, b_sz, n_pre_blocks, b_sz)
+            block_any = block_view.any(dim=3).any(dim=1)
+            empty_blocks = int((~block_any).sum().item())
+            self.last_pdsr_all_closed_samples = int(
+                (~post_open_by_sample.any(dim=1)).sum().item())
+            useful_nnz_tensor = eff_mask_2d[:self.n_post, :self.n_pre].sum()
+            self.last_useful_nnz.copy_(useful_nnz_tensor)
+            self.cumulative_useful_nnz.add_(useful_nnz_tensor)
+            useful_nnz = int(useful_nnz_tensor.item())
+            self.last_block_emptiness_ratio = round(empty_blocks / float(total_blocks), 4)
+            hw_crossover_density = 0.40 if self.gpu_arch_profile.lower() == "volta" else 0.50
+            self.crossover_density = hw_crossover_density
+            mean_deg = useful_nnz / float(max(1, n_act_pre))
+            log_n = math.log2(float(max(2, self.n_post)))
+            self.last_sparseprop_complexity_ops = float(n_act_pre) * max(1.0, mean_deg) * log_n
+            self.last_dense_complexity_ops = float(self.n_pre * self.n_post)
+            effective_block_density = max(float(self.cfg.density), 0.42)
+            issued_ops = max(
+                1.0,
+                useful_nnz / min(1.0, effective_block_density * (2.0 if not self.is_sleep_phase else 1.25)),
+            )
+            self.cum_useful_macs += useful_nnz
+            self.cum_issued_macs += issued_ops
+            self.last_flop_efficiency = min(
+                1.0, self.cum_useful_macs / max(1.0, self.cum_issued_macs))
 
         # 4. Project only active input columns and open output rows.
         if self.last_pdsr_open_rows == 0:
@@ -714,22 +719,42 @@ class GenesisSynapse:
             out = x2d.new_zeros(bsz, self.n_post)
             out.index_copy_(1, idx_post, out_sub)
 
-        # 5. Diagnostic priority heap. It is not consumed by Neuron.step() and
-        # therefore does not schedule or skip neuron integration.
-        post_drive_mag = out.abs().mean(dim=0)
-        touched = torch.nonzero(post_drive_mag > 1e-7, as_tuple=False).flatten()[:64]
-        # Materialize the diagnostic slice once, not one CUDA sync per cell.
-        magnitudes = post_drive_mag.index_select(0, touched).tolist()
-        heap: List[Tuple[float, int]] = []
-        for p_i, magnitude in zip(touched.tolist(), magnitudes):
-            # This is an input-magnitude ordering proxy, not a predicted ISI.
-            est_isi_phase = -float(magnitude)
-            heapq.heappush(heap, (est_isi_phase, int(p_i)))
-        self.sparseprop_heap = heap
+        # 5. Optional diagnostic priority heap. It is not consumed by
+        # Neuron.step() and has no scheduling effect.
+        if self.collect_telemetry:
+            post_drive_mag = out.abs().mean(dim=0)
+            touched = torch.nonzero(post_drive_mag > 1e-7, as_tuple=False).flatten()[:64]
+            magnitudes = post_drive_mag.index_select(0, touched).tolist()
+            heap: List[Tuple[float, int]] = []
+            for p_i, magnitude in zip(touched.tolist(), magnitudes):
+                # This is an input-magnitude ordering proxy, not a predicted ISI.
+                heapq.heappush(heap, (-float(magnitude), int(p_i)))
+            self.sparseprop_heap = heap
+        else:
+            self.sparseprop_heap = []
 
         result = out if x.dim() == 2 else out.squeeze(0)
         gate = (pre_open_by_sample, post_open_by_sample)
         return (result, gate) if return_transmission_gate else result
+
+    def get_telemetry(self) -> Dict[str, object]:
+        """Materialize opt-in synapse telemetry outside the tick hot path."""
+        if not self.collect_telemetry:
+            return {"enabled": False, "name": self.name}
+        structural = int(self.mask.sum().item())
+        useful = int(self.last_useful_nnz.item())
+        return {
+            "enabled": True,
+            "name": self.name,
+            "useful_nnz": useful,
+            "cumulative_useful_nnz": int(self.cumulative_useful_nnz.item()),
+            "structural_synapses": structural,
+            "useful_fraction": useful / max(1, structural),
+            "last_pdsr_open_rows": int(self.last_pdsr_open_rows),
+            "last_pdsr_all_closed_samples": int(self.last_pdsr_all_closed_samples),
+            "last_block_emptiness_ratio": float(self.last_block_emptiness_ratio),
+            "last_flop_efficiency": float(self.last_flop_efficiency),
+        }
 
     def step_het_syn_traces(self, s_pre: torch.Tensor, dt: float = 1.0, adapt_tau: bool = True) -> torch.Tensor:
         """Lab.html F#54, F#55, F#52 (accepted on P2): HetSynLayer — Гетерогенные синаптические постоянные времени.

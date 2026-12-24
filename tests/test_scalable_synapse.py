@@ -9,7 +9,8 @@ from ziwago.core.synapse import GenesisSynapse, USSynapseCfg
 
 def test_sparseprop_diagnostics_match_the_first_64_active_drives():
     import heapq
-    syn = GenesisSynapse(16, 96, USSynapseCfg(density=1.), seed=31)
+    syn = GenesisSynapse(16, 96, USSynapseCfg(density=1.), seed=31,
+                         collect_telemetry=True)
     output = syn.drive_pdsr(torch.ones(1,16))
     expected = []
     for i, value in enumerate(output.abs().mean(0)):
