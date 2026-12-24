@@ -171,10 +171,11 @@ class HashedCorticalSDREncoder:
         if token_ids.dim() == 0:
             token_ids = token_ids.unsqueeze(0)
         if token_ids.device != self.micro_weights.device:
-            raise ValueError(
-                f"token_ids are on {token_ids.device}, but the hashed SDR encoder is on "
-                f"{self.micro_weights.device}; call encoder.to(token_ids.device) first"
-            )
+            # Token IDs are metadata inputs, not learned state. Keep them on
+            # the encoder's owner device so callers such as the BPE VSA binder
+            # can pass their natural CPU IDs after Flat.to(cuda). The encoded
+            # SDR remains on the encoder device and is consumed there.
+            token_ids = token_ids.to(device=self.micro_weights.device)
         t_long = token_ids.long().view(-1, 1) + 1  # [B, 1], смещение от 0
         bsz = t_long.shape[0]
 
@@ -194,7 +195,9 @@ class HashedCorticalSDREncoder:
 
         # 3. Детерминированная фазовая модуляция внутри подмножества W (без O(V) таблицы):
         phase_key = (((h1 >> 8) ^ (h2 >> 4)) % self.d_micro).unsqueeze(-1)  # [B, M, 1]
-        mod_idx = torch.arange(self.n_modules, dtype=torch.long).view(1, self.n_modules, 1)
+        mod_idx = torch.arange(
+            self.n_modules, dtype=torch.long, device=self.micro_weights.device
+        ).view(1, self.n_modules, 1)
         local_scores = self.micro_weights[mod_idx, win_bins, (phase_key + w_idx * 5) % self.d_micro]
 
         # 4. Локальный k-WTA внутри каждого окна размера W = 16: [B, M, k]
@@ -545,9 +548,11 @@ class CompositionalVSABPEEncoder:
             raise ValueError(
                 f"unresolved token ID {tid} exceeds the injective fallback capacity {capacity}")
 
-        result = torch.empty(self.n_modules, self.active_per_module, dtype=torch.long)
+        device = self.base_active_bins.device
+        result = torch.empty(self.n_modules, self.active_per_module,
+                             dtype=torch.long, device=device)
         tag = list(self._fallback_tag_bins())
-        result[0] = torch.tensor(tag, dtype=torch.long)
+        result[0] = torch.tensor(tag, dtype=torch.long, device=device)
         remaining_id = tid
         for module in range(1, self.n_modules):
             digit = remaining_id % self.bins_per_module
@@ -558,7 +563,7 @@ class CompositionalVSABPEEncoder:
                 if candidate not in chosen:
                     chosen.append(candidate)
                 candidate = (candidate + 1) % self.bins_per_module
-            result[module] = torch.tensor(chosen, dtype=torch.long)
+            result[module] = torch.tensor(chosen, dtype=torch.long, device=device)
         return result
 
     def _vsa_bind_bins(self, bins_list: List[torch.Tensor]) -> torch.Tensor:
@@ -572,7 +577,9 @@ class CompositionalVSABPEEncoder:
 
         first_b = bins_list[0].long()
         last_b = bins_list[-1].long()
-        out_bins = torch.zeros(self.n_modules, self.active_per_module, dtype=torch.long)
+        device = first_b.device
+        out_bins = torch.zeros(self.n_modules, self.active_per_module,
+                               dtype=torch.long, device=device)
 
         # Модули 0..1: первый корень морфемы (префикс/основа)
         out_bins[0] = first_b[0]
@@ -596,13 +603,15 @@ class CompositionalVSABPEEncoder:
                 while cand in uniq:
                     cand = (cand + 37) % self.bins_per_module
                 uniq.append(cand)
-            out_bins[m_idx] = torch.tensor(uniq[: self.active_per_module], dtype=torch.long)
+            out_bins[m_idx] = torch.tensor(
+                uniq[: self.active_per_module], dtype=torch.long, device=device)
 
         # Вычисляем композитный VSA-ключ и подаём его на вход HashedCorticalSDREncoder для модулей 5..7
         vsa_hash_key = 0
         for pos, b_item in enumerate(bins_list):
             vsa_hash_key = (vsa_hash_key * 1315423911 + int(b_item.long().sum().item()) + (pos + 1) * 2654435761) & 0x7FFFFFFF
-        hashed_sdr = self.hashed_sdr.encode_tokens(torch.tensor([vsa_hash_key % self.vocab_size]), learn=False)[0]
+        hashed_sdr = self.hashed_sdr.encode_tokens(
+            torch.tensor([vsa_hash_key % self.vocab_size], device=device), learn=False)[0]
         for m in range(5, self.n_modules):
             m_slice = hashed_sdr[m * self.bins_per_module : (m + 1) * self.bins_per_module]
             out_bins[m] = m_slice.topk(self.active_per_module).indices.long()
@@ -611,7 +620,7 @@ class CompositionalVSABPEEncoder:
 
     def _bins_to_sdr(self, bins: torch.Tensor) -> torch.Tensor:
         """Преобразует матрицу активных бинов `[8, 5]` в разреженный 2048-мерный SDR (ровно 40 единиц)."""
-        sdr = torch.zeros(self.n_sdr, dtype=torch.float32)
+        sdr = torch.zeros(self.n_sdr, dtype=torch.float32, device=bins.device)
         global_idx = (bins.long() + self.module_offsets).reshape(-1)
         sdr[global_idx] = 1.0
         return sdr
@@ -738,7 +747,7 @@ class CompositionalVSABPEEncoder:
         sdr = self.encode_token_id(token_id)
         idx = torch.nonzero(sdr > 0.0, as_tuple=False).flatten()
         if idx.numel() == 0:
-            return torch.zeros(self.d_out)
+            return torch.zeros(self.d_out, device=self.w_proj.device)
         return self.w_proj[:, idx].sum(dim=-1)
 
     def memory_footprint_report(self) -> Dict[str, object]:

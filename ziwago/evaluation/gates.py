@@ -40,6 +40,7 @@ import re
 import secrets
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
 import torch
 
 CHECKPOINT_SCHEMA_VERSION = "ziwago.checkpoint.v16.2"
@@ -50,6 +51,44 @@ MASTER_CKPT = Path(__file__).resolve().parents[2] / MASTER_CKPT_REL_PATH
 class CheckpointCompatibilityError(ValueError):
     """Выбрасывается при нарушении контракта самодостаточного чекпоинта (отсутствие карты колонок,
     проекторов, состояния коры/SON/химии, несовпадение версии схемы, SHA-256 токенизатора или размерностей)."""
+
+
+def copy_checkpoint_tensor(source: torch.Tensor, *, dtype=None, out=None) -> torch.Tensor:
+    """Copy checkpoint storage without invoking Torch on a read-only mmap.
+
+    On Windows, Torch clone/copy kernels can raise an access violation when
+    their source is backed by ``torch.load(..., mmap=True)``. NumPy reads the
+    mapping and copies bytes into ordinary owned memory. ``out`` allows large
+    banks to stream into already allocated organism buffers.
+    """
+    if not isinstance(source, torch.Tensor):
+        raise TypeError("checkpoint tensor source must be a torch.Tensor")
+    src = source.detach()
+    if src.device.type != "cpu":
+        src = src.to(device="cpu", copy=True)
+    if out is not None:
+        if not isinstance(out, torch.Tensor) or tuple(out.shape) != tuple(src.shape):
+            raise ValueError("checkpoint tensor destination shape mismatch")
+        if out.device.type != "cpu":
+            owned = copy_checkpoint_tensor(src, dtype=dtype)
+            out.copy_(owned.to(device=out.device, dtype=out.dtype if dtype is None else dtype))
+            return out
+    try:
+        source_array = src.numpy()
+    except (TypeError, RuntimeError):
+        # NumPy has no bfloat16 dtype. Copy its raw bytes, then restore the
+        # Torch dtype from the independent byte buffer.
+        source_array = src.view(torch.uint8).numpy()
+        copied = torch.from_numpy(np.array(source_array, copy=True, order="C"))
+        copied = copied.view(src.dtype).reshape(tuple(src.shape))
+    else:
+        if out is not None:
+            np.copyto(out.detach().numpy(), source_array, casting="unsafe")
+            return out
+        copied = torch.from_numpy(np.array(source_array, copy=True, order="C"))
+    if dtype is not None and copied.dtype != dtype:
+        copied = copied.to(dtype=dtype)
+    return copied
 
 
 def resolve_master_checkpoint_path(root: Optional[Path] = None, explicit_path: Optional[Path] = None) -> Path:
@@ -217,7 +256,7 @@ def validate_self_contained_checkpoint(
         if runtime_w_dend.shape[0] != w_dend.shape[0]:
             raise CheckpointCompatibilityError(
                 "Flat and runtime checkpoint readout feature dimensions disagree.")
-        if not bool(torch.isfinite(runtime_w_dend).all()):
+        if not _tensor_is_finite_chunked(runtime_w_dend):
             raise CheckpointCompatibilityError(
                 "Runtime checkpoint readout weights contain non-finite values.")
 
@@ -227,6 +266,41 @@ def validate_self_contained_checkpoint(
         "tokenizer_sha256": str(tok_hash),
         "active_vocab_columns": len(col_to_tok),
     }
+
+
+def _tensor_is_finite_chunked(tensor: torch.Tensor,
+                              chunk_elements: int = 1 << 20) -> bool:
+    """Check finiteness without allocating a full-size boolean tensor.
+
+    Checkpoint tensors can be multi-gigabyte memory-mapped arrays.  A direct
+    ``torch.isfinite(tensor)`` allocates one boolean per element and can exceed
+    the memory needed by the live organism itself.  This preserves the same
+    validation while bounding temporary storage to at most ``chunk_elements``.
+    """
+    if not isinstance(tensor, torch.Tensor):
+        return False
+    chunk_elements = max(1, int(chunk_elements))
+
+    def finite_block(block: torch.Tensor) -> bool:
+        if block.numel() == 0:
+            return True
+        if block.is_contiguous():
+            flat = block.view(-1)
+            for start in range(0, flat.numel(), chunk_elements):
+                if not bool(torch.isfinite(flat[start:start + chunk_elements]).all()):
+                    return False
+            return True
+        if block.ndim == 0:
+            return bool(torch.isfinite(block))
+        if block.ndim == 1:
+            for start in range(0, block.numel(), chunk_elements):
+                if not bool(torch.isfinite(block[start:start + chunk_elements]).all()):
+                    return False
+            return True
+        return all(finite_block(block.select(0, index))
+                   for index in range(block.shape[0]))
+
+    return finite_block(tensor)
 
 
 # ============================================================================

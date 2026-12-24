@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from .config import ACTIONS, ASSETS, CONTENT_ROLES, HARD, INPUTS, NONE, OTHER, ROLES
+from .config import ACTIONS, ASSETS, HARD, INPUTS, ROLES
 from .state import BOUNDARY_WORDS, EOS_TOKEN, PUSH_ROLES, State, input_class, onehot
 
 

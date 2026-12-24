@@ -2,7 +2,6 @@
 Not a host hook. Caller must report topology replacement (including ABA) and
 supply the committed physical clock. No claim of causal credit or host rollback.
 """
-from collections import OrderedDict
 import copy
 import hashlib
 import json

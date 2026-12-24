@@ -21,6 +21,7 @@ import torch
 from ..config import PathologyCfg, USNeuronCfg, USSynapseCfg, ZoneCfg
 from ..core.multirate import MinicolumnStateHierarchy, TickLadderScheduler
 from ..core.neuron import USNeuronPool
+from ..core.local_rng import generator_for
 from ..core.synapse import GenesisSynapse
 from .lfp import EphapticLFP
 from . import afferent_delivery
@@ -353,8 +354,8 @@ class ColumnOut:
     v_s: torch.Tensor
     ca: torch.Tensor          # Ca2+ → 2-AG/NO
     rate_d: torch.Tensor
-    local_sigma: float = 0.97 # D3: локальный коэффициент ветвления колонки O(1) без глобального readout
-    local_sigma_gain: float = 1.0
+    local_sigma: float | torch.Tensor = 0.97 # D3: локальный коэффициент ветвления колонки O(1) без глобального readout
+    local_sigma_gain: float | torch.Tensor = 1.0
     # Strict anatomical L5 output. Optional so external/legacy ColumnOut
     # producers keep their construction contract.
     formal_l5_drive: Optional[torch.Tensor] = None
@@ -379,6 +380,7 @@ class CorticalColumn:
         self.last_pathology_report = _pathology_snapshot(self.pathology_state, self.pathology_cfg)
         n = zcfg.n_neurons
         self.pyr = USNeuronPool(n, ncfg, name=zcfg.name)
+        self.pyr._noise_seed = int(seed) + 9770
         self.pv = torch.zeros(zcfg.n_pv)
         self.sst = torch.zeros(zcfg.n_sst)
         self.vip = torch.zeros(zcfg.n_vip)
@@ -421,7 +423,7 @@ class CorticalColumn:
         self.dendrite = DendriticTree(n, n_in, n_branch=7, seed=seed + 3)
         self.astrocyte = AstrocyteMicrodomain(n, tau_ca=2500.0, gamma_gli=0.65,
                                             theta_ca=0.20, diffusion=0.05, ne_boost=1.5)        # D3 (archnext.txt): O(1) Локальный оценщик критичности колонки без глобального readout
-        self.local_sigma: float = 0.97
+        self.local_sigma: float | torch.Tensor = 0.97
         self._loc_act_mean: float = 0.06
         self._loc_act_prev1: float = 0.06
         self._loc_act_prev2: float = 0.06
@@ -439,6 +441,19 @@ class CorticalColumn:
         )
         self.last_phase1_stats: dict[str, float] = {}
         self._bcm_post_activity: float = 0.0
+        self.ticks_per_token = 4
+        self.apical_feedback_learning_enabled = False
+        # Set only by Flat.freeze_internal_warmup(); live state and chemistry
+        # still flow, while column-local synaptic/dendritic learning is held.
+        self.freeze_internal_warmup = False
+        self._reset_credit_ring()
+
+    def _reset_credit_ring(self):
+        size = getattr(self, "ticks_per_token", 4)
+        self.ticks_per_token = size
+        self._trace_ring = [None] * size
+        self._trace_ring_tick_id = [-1] * size
+        self._trace_ring_ptr = 0
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32,
                     *, reset_synaptic_physiology: bool = False) -> None:
@@ -463,6 +478,7 @@ class CorticalColumn:
                                       device=state_device, dtype=state_dtype)
         self._last_x_rec = torch.zeros_like(self._last_s)
         self._last_transition_available = False
+        self._reset_credit_ring()
         self._last_ff_transmission_gate = None
         self._last_fb_transmission_gate = None
         self._last_rec_transmission_gate = None
@@ -517,7 +533,26 @@ class CorticalColumn:
         alpha_tick = min(tick_ms / self.pyr.cfg.tau_ca, 1.0)
         elapsed_ticks = dt_ms / tick_ms
         alpha = 1.0 - (1.0 - alpha_tick) ** elapsed_ticks
-        measured = float(s_post.mean().item()) ** 2
+        # Батч редукций по зонам (ff/fb/rec): BCM-среднее s_post и гейты
+        # пресинаптической активности всех трёх зон собираются в ОДИН тензор
+        # и читаются на хост одним вызовом .tolist() — вместо четырёх
+        # независимых .item()/float() синхронизаций на такт (одна на BCM-статистику
+        # и по одной на каждый float(x.max()) внутри advance_time каждой зоны).
+        zone_pres = (x_ff, x_fb, x_rec)
+        zone_active: list = [None, None, None]
+        same_device = len({t.device for t in zone_pres} | {s_post.device}) == 1
+        if same_device and all(t.ndim == 2 for t in zone_pres):
+            reductions = [s_post.mean()]
+            # Гейт зоны должен совпадать с внутренней проверкой advance_time:
+            # max по батч-усреднённому s_pre (dim=0), а не по сырому входу.
+            reductions += [t.mean(dim=0).max() for t in zone_pres]
+            host_vals = torch.stack(reductions).tolist()
+            measured = float(host_vals[0]) ** 2
+            zone_active = [float(v) > 0.0 for v in host_vals[1:]]
+        else:
+            # Редкий смешанный случай: зоны сами вычисляют гейт внутри
+            # advance_time (прежнее поведение, с внутренней синхронизацией).
+            measured = float(s_post.mean().item()) ** 2
         self._bcm_post_activity = (
             (1.0 - alpha) * getattr(self, "_bcm_post_activity", 0.0) + alpha * measured
         )
@@ -525,39 +560,84 @@ class CorticalColumn:
         external = isinstance(mod_ctx, dict) and "clock_tick" in mod_ctx
         chemical_theta_shift = (
             float(mod_ctx.get("theta_ltp_shift", 0.0)) if external else 0.0)
-        for syn, pre in ((self.w_ff, x_ff), (self.w_fb, x_fb), (self.w_rec, x_rec)):
+        for (syn, pre), zone_gate in zip(
+                ((self.w_ff, x_ff), (self.w_fb, x_fb), (self.w_rec, x_rec)),
+                zone_active):
             syn.theta_m = (syn.cfg.theta_m0 + self._bcm_post_activity
                            + chemical_theta_shift)
             device = syn.w_fast.device
             syn.advance_time(dt=dt_ms, s_pre=pre.to(device), s_post=s_post.to(device),
                              decay_weights=decay_weights,
                              plasticity_enabled=plasticity_enabled,
-                             spend_resource=True)
+                             spend_resource=True,
+                             pre_active=zone_gate)
 
-    def _update_local_activity_statistics(self, act_c: float,
-                                          elapsed_ticks: float = 1.0) -> float:
-        """Update the local activity proxy for observed or silent cortical time."""
+    def advance_idle_synaptic_clock(self, dt_ms: float, *, decay_weights: bool = True,
+                                    plasticity_enabled: Optional[bool] = None) -> None:
+        """Age a silent interval; callers must preserve changes in learning gates."""
+        dt_ms = float(dt_ms)
+        if not math.isfinite(dt_ms) or dt_ms < 0.0:
+            raise ValueError("idle synaptic dt_ms must be finite and nonnegative")
+        if dt_ms == 0.0:
+            return
+        tick_ms = float(self.pyr.cfg.dt)
+        alpha_tick = min(tick_ms / self.pyr.cfg.tau_ca, 1.0)
+        self._bcm_post_activity *= (1.0 - alpha_tick) ** (dt_ms / tick_ms)
+        mod_ctx = getattr(self, "_mod_ctx", {})
+        shift = float(mod_ctx.get("theta_ltp_shift", 0.0)) if "clock_tick" in mod_ctx else 0.0
+        for syn in (self.w_ff, self.w_fb, self.w_rec):
+            syn.theta_m = syn.cfg.theta_m0 + self._bcm_post_activity + shift
+            syn.advance_idle(dt_ms, decay_weights=decay_weights,
+                             plasticity_enabled=plasticity_enabled, per_tick_ms=tick_ms)
+
+    def _update_local_activity_statistics(self, act_c,
+                                          elapsed_ticks: float = 1.0):
+        """Update the local activity proxy for observed or silent cortical time.
+
+        Вся арифметика — в float64-тензорах (act_c может быть тензором с шага
+        или числом из advance_idle): без хостовых синхронизаций, значения
+        поразрядно совпадают с прежним python-float путём (IEEE-754 double,
+        тот же порядок операций; min/max — через clamp).
+        """
         elapsed_ticks = float(elapsed_ticks)
         if not math.isfinite(elapsed_ticks) or elapsed_ticks <= 0.0:
             raise ValueError("elapsed_ticks must be positive and finite")
+        # These statistics persist between active steps and idle intervals.
+        # Keep every scalar on the neuron-state device so a CUDA step followed
+        # by advance_idle(0.0) never mixes a CPU literal with CUDA history.
+        stat_names = ("_loc_act_mean", "_loc_act_prev1", "_loc_act_prev2",
+                      "_loc_c0", "_loc_c1", "_loc_c2", "local_sigma")
+        state_device = self.pyr.v_s.device
+        for name in stat_names:
+            value = getattr(self, name)
+            if torch.is_tensor(value):
+                if value.device != state_device or value.dtype != torch.float64:
+                    setattr(self, name, value.to(device=state_device, dtype=torch.float64))
+            else:
+                setattr(self, name, torch.as_tensor(
+                    float(value), device=state_device, dtype=torch.float64))
+        if not torch.is_tensor(act_c):
+            act_c = torch.as_tensor(float(act_c), device=state_device, dtype=torch.float64)
+        elif act_c.device != state_device or act_c.dtype != torch.float64:
+            act_c = act_c.to(device=state_device, dtype=torch.float64)
         alpha_c = 1.0 - (1.0 - 0.025) ** elapsed_ticks
-        self._loc_act_mean = (1.0 - alpha_c) * self._loc_act_mean + alpha_c * float(act_c)
-        d0 = float(act_c) - self._loc_act_mean
+        self._loc_act_mean = (1.0 - alpha_c) * self._loc_act_mean + alpha_c * act_c
+        d0 = act_c - self._loc_act_mean
         d1 = self._loc_act_prev1 - self._loc_act_mean
         d2 = self._loc_act_prev2 - self._loc_act_mean
         self._loc_c0 = (1.0 - alpha_c) * self._loc_c0 + alpha_c * (d0 * d0) + 1e-8 * elapsed_ticks
         self._loc_c1 = (1.0 - alpha_c) * self._loc_c1 + alpha_c * abs(d0 * d1) + 0.97e-8 * elapsed_ticks
         self._loc_c2 = (1.0 - alpha_c) * self._loc_c2 + alpha_c * abs(d1 * d2) + 0.94e-8 * elapsed_ticks
         self._loc_act_prev2 = self._loc_act_prev1
-        self._loc_act_prev1 = float(act_c)
-        r1_loc = min(1.08, max(0.86, self._loc_c1 / max(1e-8, self._loc_c0)))
-        r2_loc = min(1.08, max(0.86, self._loc_c2 / max(1e-8, self._loc_c1)))
+        self._loc_act_prev1 = act_c
+        r1_loc = (self._loc_c1 / self._loc_c0.clamp(min=1e-8)).clamp(0.86, 1.08)
+        r2_loc = (self._loc_c2 / self._loc_c1.clamp(min=1e-8)).clamp(0.86, 1.08)
         mr_loc = 0.5 * (r1_loc + r2_loc)
-        act_tone = 0.935 + 0.65 * min(0.18, max(0.0, float(act_c)))
+        act_tone = 0.935 + 0.65 * act_c.clamp(0.0, 0.18)
         inst_loc_sigma = 0.40 * mr_loc + 0.60 * act_tone
         sigma_alpha = 1.0 - (1.0 - 0.12) ** elapsed_ticks
         self.local_sigma = (1.0 - sigma_alpha) * self.local_sigma + sigma_alpha * inst_loc_sigma
-        local_plasticity_gain = float(max(0.6, min(1.8, 0.75 + 0.9 * self.local_sigma)))
+        local_plasticity_gain = (0.75 + 0.9 * self.local_sigma).clamp(0.6, 1.8)
         self.last_local_plasticity_gain = local_plasticity_gain
         return local_plasticity_gain
 
@@ -609,7 +689,8 @@ class CorticalColumn:
              learn: bool = True, dt: float = 1.0,
              capture_refractory_dwell: bool = False,
              capture_cell_contacts: bool = False,
-             integration_trace: Optional[tuple] = None) -> ColumnOut:
+             integration_trace: Optional[tuple] = None,
+             role_vsa_basal_drive: Optional[torch.Tensor] = None) -> ColumnOut:
         """x_ff [B,n_in] → basal AMPA; x_fb [B,n_fb] → apical NMDA.
         hipp_drive — CA1→L5 через NMDA+Mg²⁺-гейт (прайминг, не спайк).
         The column's shared NO field is postsynaptic by construction; only a
@@ -716,7 +797,8 @@ class CorticalColumn:
                    * zone_gain * ach_gain * (1.0 - 0.55 * lambda_atp)
                    * local_ado_gain * energy_gain)
         bg_rate_per_tick = (rate_hz * max(0.0, float(dt)) / 1000.0).clamp(0.0, 0.25)
-        bg_events = torch.poisson(bg_rate_per_tick)
+        bg_events = torch.bernoulli(
+            bg_rate_per_tick, generator=generator_for(self.pyr, bg_rate_per_tick.device))
         bg_conductance = float(getattr(self.pyr.cfg, "background_event_conductance", 0.08))
         g_ampa = (g_ampa + bg_events * bg_conductance).clamp_min(0.0)
         if self.collect_telemetry:
@@ -769,12 +851,20 @@ class CorticalColumn:
         vip_s = (self.v_vip > 0.45).float()
         self.v_vip = self.v_vip * (1.0 - vip_s * 0.5)
         self.vip = 0.8 * self.vip + 0.2 * (0.5 * vip_s + 0.5 * self.v_vip.clamp(0.0, 1.5))
-        vip_mean = float(self.vip.mean().item())
+        # Среднее [VIP] остаётся 0-мерным тензором на устройстве (без .item()):
+        # .double() от float32-редукции побитово равен прежнему
+        # float(self.vip.mean().item()).
+        vip_mean = self.vip.mean().double()
         self.vip_drive = vip_mean
 
         # 2) SST-интернейроны (клетки Мартинотти): тормозят апикальный дендрит,
         #    но подавляются активностью VIP: g_SST = g0 / (1 + ([VIP]/Kd)^n)
-        sst_gate = 1.0 / (1.0 + (vip_mean / self.kd_vip) ** self.n_vip_hill)
+        # Хилловский гейт вычисляется в float64 (как прежний python-float) и
+        # приводится к float32 перед умножением на float32-состояния
+        # популяций — и dtype, и значения множителей совпадают со старым
+        # скалярным путём.
+        sst_gate = (1.0 / (1.0 + (vip_mean / self.kd_vip) ** self.n_vip_hill)
+                    ).to(torch.float32)
         self._last_sst_gate = sst_gate
         nmda_mean = g_nmda[0] if g_nmda.size(0) == 1 else g_nmda.mean(0)
         sst_drive = (nmda_mean @ self.w_sst_in.t() * 0.15) - (self.vip @ self.w_vip_in) * 0.4
@@ -845,6 +935,17 @@ class CorticalColumn:
         # Базальный вход идёт через 7-уровневые ветви Poirazi/Beniaguev: суперлинейная сумма + Ca2+/NMDA-плато + ADCG
         g_tree = self.dendrite.step(x_ff, pyr_s, apical_potential=self.pyr.v_a, dt=dt)
         g_ampa = (g_ampa + g_tree).clamp(0.0, None)
+        if role_vsa_basal_drive is not None:
+            if (not isinstance(role_vsa_basal_drive, torch.Tensor)
+                    or tuple(role_vsa_basal_drive.shape) != tuple(g_ampa.shape)
+                    or not bool(torch.isfinite(role_vsa_basal_drive).all())
+                    or bool((role_vsa_basal_drive < 0.0).any())):
+                raise ValueError(
+                    "role_vsa_basal_drive must be a finite nonnegative [batch, neurons] tensor")
+            # Experimental sparse role sender enters the same basal AMPA
+            # conductance before the existing ACh/energy/astrocyte/neuron and
+            # Mesh paths. It never writes the apical _hipp_in receiver.
+            g_ampa = (g_ampa + role_vsa_basal_drive.to(g_ampa)).clamp(0.0, None)
         # A1 quenches the complete FF (including tree) and REC conductance once;
         # the independent release-probability path remains inside pyr.step.
         if external:
@@ -928,6 +1029,19 @@ class CorticalColumn:
         self._last_x_fb = x_fb.detach()
         self._last_x_rec = pyr_s.detach()
         self._last_transition_available = True
+        if not hasattr(self, "_trace_ring"):
+            self._reset_credit_ring()
+        slot = self._trace_ring_ptr % self.ticks_per_token
+        def copy_gate(gate):
+            return (tuple(t.detach().clone() for t in gate) if gate is not None else None)
+        self._trace_ring[slot] = (
+            x_ff.detach().clone(), x_fb.detach().clone(), pyr_s.detach().clone(),
+            out.s.detach().clone(), copy_gate(self._last_ff_transmission_gate),
+            copy_gate(self._last_fb_transmission_gate), copy_gate(self._last_rec_transmission_gate),
+            float(self._last_sst_gate),
+        )
+        self._trace_ring_tick_id[slot] = int(mod_ctx.get("clock_tick", self.tick_ladder.tick))
+        self._trace_ring_ptr += 1
 
         astro = self._ensure_astrocyte()
         astro_gate = astro.step(out.s, ne=ne_val, dt=dt)
@@ -944,8 +1058,12 @@ class CorticalColumn:
         predicted_rate_fraction = (
             out.rate_d.float() / max(float(self.pyr.cfg.phi_max), 1e-8)
         ).clamp(0.0, 1.0)
-        act_c = float((0.5 * out.s.float().clamp(0.0, 1.0).mean()
-                       + 0.5 * predicted_rate_fraction.mean()).item())
+        # Активность остаётся на устройстве: .double() от float32-редукции
+        # побитово равен прежнему float(...item()). Вся локальная статистика
+        # дальше ведётся в float64-тензорах — арифметика поразрядно совпадает
+        # с прежней python-float арифметикой.
+        act_c = (0.5 * out.s.float().clamp(0.0, 1.0).mean()
+                 + 0.5 * predicted_rate_fraction.mean()).double()
         local_plasticity_gain = self._update_local_activity_statistics(act_c)
         met_conductance = self.pyr.met_gain * (
             self.pyr.cfg.k_atp * (1.0 - self.pyr.energy).pow(2)
@@ -1002,8 +1120,29 @@ class CorticalColumn:
         synaptic_weight_updates = 0
         if learn:
             lam_atp = float(mod_ctx.get("lambda_atp", 0.0))
-            effective_error = out.error * local_plasticity_gain
-            effective_f_mod = max(0.0, float(f_mod) * local_plasticity_gain)
+            # Локальный множитель остаётся тензором на устройстве: приведение
+            # к float32 перед умножением на float32-состояния даёт те же
+            # значения, что и прежний python-float скаляр (float64 -> float32).
+            gain32 = local_plasticity_gain.to(torch.float32)
+            effective_error = out.error * gain32
+            # Гейт обучения решается на хосте по исходному f_mod: локальный
+            # множитель всегда в [0.6, 1.8] > 0 и знака не меняет, поэтому
+            # max(0, f_mod*gain) == max(0, f_mod)*gain. Тензорный effective_f_mod
+            # уходит в learn() без хостового чтения; при закрытом гейте
+            # передаётся число 0.0 (путь early-return в learn не меняется).
+            f_mod_host = float(f_mod)
+            effective_f_mod = (f_mod_host * gain32 if f_mod_host > 0.0 else 0.0)
+            # Дендритная химия и фаза сна передаются в правило пластичности
+            # как отдельные факторы. Доля Ca2+-плато читается лениво (одна
+            # синхронизация на такт вместо одной на дерево), шунт SST
+            # приходит из уже посчитанного гейта интернейронов.
+            ca_frac_teach = float(self.dendrite.last_ca_spike_fraction)
+            # Шунт SST идёт тензором (гейт уже лежит в [0, 1]): learn()
+            # принимает скалярный тензор без хостовой синхронизации.
+            last_sst_gate = getattr(self, "_last_sst_gate", 0.0)
+            sst_shunt = (last_sst_gate.clamp(0.0, 1.0) if torch.is_tensor(last_sst_gate)
+                         else max(0.0, min(1.0, float(last_sst_gate))))
+            sleep_phase_teach = bool(mod_ctx.get("is_sleep_tick", False))
             # pyr_s was captured before the neuron step, so it is the actual
             # recurrent presynaptic state for this transition in both clock
             # modes. self._last_s is updated to out.s above and is post-state.
@@ -1015,7 +1154,8 @@ class CorticalColumn:
                 _column_learn(syn, effective_error, pre, out.s, effective_f_mod, ltp_field, dt,
                           ach=ach_val, da_phasic=da_phasic, lambda_atp=lam_atp,
                           transmission_gate=transmission_gate,
-                          ltp_field_axis="post")
+                          ltp_field_axis="post", ca_plateau_fraction=ca_frac_teach,
+                          ltd_shunt=sst_shunt, sleep_phase=sleep_phase_teach)
                 if self.collect_telemetry:
                     changed = ((syn.w_fast + syn.w_slow) != before) & syn.mask
                     synaptic_rows_updated += int(changed.any(dim=1).sum().item())
@@ -1204,6 +1344,7 @@ class CorticalColumn:
             if isinstance(value, torch.Tensor):
                 setattr(self, name, torch.zeros_like(value))
         self._last_transition_available = False
+        self._reset_credit_ring()
         self._last_sst_gate = 1.0 / (1.0 + (self.vip_drive / self.kd_vip)
                                      ** self.n_vip_hill)
 
@@ -1248,7 +1389,8 @@ class CorticalColumn:
     def inject_apical_error(self, apical_err: torch.Tensor,
                             f_mod: float = 1.0,
                             ach: float = 0.5,
-                            da_phasic: Optional[float] = None) -> torch.Tensor:
+                            da_phasic: Optional[float] = None,
+                            tick_id: Optional[int] = None) -> torch.Tensor:
         """P1 (Sacramento et al. 2018 / Urbanczik-Senn 2014):
         Инжекция нисходящего целевого сигнала ошибки в апикальные дендриты колонки.
         Деполяризует/гиперполяризует V_A, обучает базальные FF/REC/ветви Poirazi
@@ -1263,16 +1405,39 @@ class CorticalColumn:
         if (f_mod <= 0.0 or not hasattr(self, "_last_x_ff")
                 or not bool(getattr(self, "_last_transition_available", False))):
             return torch.zeros_like(self.pyr.v_a)
+        ring = getattr(self, "_trace_ring", None)
+        if not ring:
+            return torch.zeros_like(self.pyr.v_a)
+        if tick_id is None:
+            slot = (self._trace_ring_ptr - 1) % self.ticks_per_token
+        else:
+            slot = next((i for i, t in enumerate(self._trace_ring_tick_id)
+                         if t == int(tick_id)), None)
+        trace = ring[slot] if slot is not None else None
+        if trace is None:
+            return torch.zeros_like(self.pyr.v_a)
+        if len(trace) >= 8:
+            (x_ff_trace, x_fb_trace, x_rec_trace, s_post, ff_gate, fb_gate,
+             rec_gate, sst_g) = trace[:8]
+        else:  # compatibility with runtime snapshots from the first ring version
+            x_ff_trace, x_fb_trace, x_rec_trace, s_post, ff_gate, fb_gate, rec_gate = trace
+            sst_g = float(getattr(self, "_last_sst_gate", 0.5))
         if apical_err.dim() == 1:
             apical_err = apical_err.unsqueeze(0)
         # Гейтинг через VIP/SST: при высоком внимании/новизне (VIP↑ → sst_gate↓)
         # апикальный дендрит открыт для приёма обучающей ошибки сверху!
-        sst_g = float(getattr(self, "_last_sst_gate", 0.5))
+        sst_g = float(sst_g)
         apical_open = 1.0 - 0.5 * sst_g
         eff_err = (apical_err * apical_open).clamp(-1.5, 1.5)
         # Сдвигаем потенциал апикального дендрита V_A
         self.pyr.v_a = (self.pyr.v_a + eff_err * 6.0).clamp(-100.0, 40.0)
         self.pyr.apical_error = eff_err
+        if bool(getattr(self, "freeze_internal_warmup", False)):
+            # Keep the error available to the SLL-owned apical-gate receiver.
+            # The warmup permits Mesh junction and DendriticTree.w_apical_gate
+            # updates; it freezes local column synapses, SST weights, and the
+            # basal dendritic tree's broader local learning rule.
+            return eff_err
         # SST-интернейроны адаптируются к апикальной ошибке (Mikulasch et al. 2023)
         # Only SST activity that actually occurred can own this local credit.
         # A positive floor here taught silent SST populations from unrelated
@@ -1283,16 +1448,18 @@ class CorticalColumn:
                 sst_act, eff_err.mean(0)
             )).clamp(0.02, 1.5)
         # Локальное трёхфакторное обновление синапсов колонки по апикальному градиенту
-        s_post = getattr(self, "_last_s", torch.zeros_like(eff_err))
-        s_pre_rec = getattr(self, "_last_x_rec", torch.zeros_like(s_post))
         lam_atp = float(mod_ctx["lambda_atp"]) if external else 0.0
-        self.w_ff.learn(eff_err, self._last_x_ff, s_post, f_mod * 0.65,
+        _column_learn(self.w_ff, eff_err, x_ff_trace, s_post, f_mod * 0.65,
                         ach=ach, da_phasic=da_phasic, lambda_atp=lam_atp,
-                        transmission_gate=getattr(self, "_last_ff_transmission_gate", None))
-        _column_learn(self.w_rec, eff_err, s_pre_rec, s_post, f_mod * 0.45,
+                        transmission_gate=ff_gate)
+        _column_learn(self.w_rec, eff_err, x_rec_trace, s_post, f_mod * 0.45,
                          ach=ach, da_phasic=da_phasic, lambda_atp=lam_atp,
-                         transmission_gate=getattr(self, "_last_rec_transmission_gate", None))
-        self.dendrite.learn(eff_err, self._last_x_ff, f_mod=f_mod * 0.65)
+                         transmission_gate=rec_gate)
+        if getattr(self, "apical_feedback_learning_enabled", False):
+            _column_learn(self.w_fb, eff_err, x_fb_trace, s_post, f_mod * 0.55,
+                          ach=ach, da_phasic=da_phasic, lambda_atp=lam_atp,
+                          transmission_gate=fb_gate)
+        self.dendrite.learn(eff_err, x_ff_trace, f_mod=f_mod * 0.65)
         return eff_err
 
     def l6_output(self) -> float:

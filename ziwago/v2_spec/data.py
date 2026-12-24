@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from .config import HARD, NONE
-from .state import EOS_TOKEN, Token
+from .state import Token
 
 CACHE = Path("D:/Ziwago18-storage/v1_spec/annotated_ud2000.json")
 CACHE_SHA256 = "a8232689754b4e3222073cbc92f57fe9c5a0c617a4510730789c256ddf3fe6ba"

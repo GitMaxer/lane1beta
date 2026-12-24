@@ -17,7 +17,7 @@ sub-step; this module provides the readiness signal that ACL consumes.
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Sequence
 
 import torch
 

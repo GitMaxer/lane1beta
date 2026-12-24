@@ -80,7 +80,7 @@ def test_parquet_cursor_resumes_at_sibling_pair_in_same_row(tmp_path, monkeypatc
         str(ultra_file): [messages],
         str(persona_file): [utterances],
     }
-    monkeypatch.setattr(flat.pq, "ParquetFile", _FakeParquetFile)
+    monkeypatch.setattr(dialog_streamer.pq, "ParquetFile", _FakeParquetFile)
 
     first = streamer._sample_ultrachat(1)
     second = streamer._sample_ultrachat(1)
@@ -223,6 +223,9 @@ def test_legacy_u_slow_migration_only_changes_metaplasticity_shield_state():
     report = flat.drop_legacy_shield_trace(payload)
 
     assert report["dropped"] == 1
+    assert report["bytes_saved"] == (
+        shield_state["d_dend"] * shield_state["n_cols"] * unrelated.element_size()
+    )
     assert shield_state["u_slow"].shape == (3,)
     assert torch.count_nonzero(shield_state["u_slow"]) == 0
     assert shield_state["u_slow_semantics"] == "reinforcement_v2"

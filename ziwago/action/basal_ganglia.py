@@ -23,6 +23,7 @@ from typing import Optional
 import torch
 
 from ..config import BasalGangliaCfg
+from ..core.local_rng import randn_like
 
 
 @dataclass
@@ -48,6 +49,8 @@ class BasalGanglia:
 
         self.cfg = cfg
         self._seed = int(seed)
+        self._noise_seed = self._seed + 23
+        self._noise_streams = {}
         g = torch.Generator(device="cpu").manual_seed(self._seed)
         self.w_go = torch.randn(cfg.n_actions, cfg.n_actions, generator=g) * 0.1
         self.w_nogo = torch.randn(cfg.n_actions, cfg.n_actions, generator=g) * 0.1
@@ -142,7 +145,7 @@ class BasalGanglia:
         # A2A-D2: adenosine weakens the indirect pathway; DA shifts flexibility.
         v = v + (c.k_het * ado - 0.35 * float(da_d2_shift)) * nogo * -0.5
         conflict = self._conflict(v)
-        noise = torch.randn_like(self.acc) * (c.sigma_ddm * math.sqrt(dt))
+        noise = randn_like(self.acc, self) * (c.sigma_ddm * math.sqrt(dt))
         self.acc = self.acc + dt * (v - c.leak * self.acc) + noise
         self._pending_ms += dt
 

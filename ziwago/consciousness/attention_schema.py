@@ -28,9 +28,9 @@ v22 — устранено «притворство» гейна:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import math
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 import torch
 

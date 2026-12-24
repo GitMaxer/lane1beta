@@ -42,11 +42,12 @@ calibration_corr = corr(confidence, 1−err) — мера КАЛИБРОВКИ �
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import math
 from typing import Dict, List, Optional
 
 import torch
+from ..core.local_rng import randn_like
 
 from ..config import MetaHeadCfg
 
@@ -97,6 +98,8 @@ class MetaHead:
 
     def __init__(self, cfg: MetaHeadCfg, d_gw: int, seed: int = 0):
         self.cfg = cfg
+        self._noise_seed = int(seed) + 17
+        self._noise_streams = {}
         g = torch.Generator().manual_seed(seed)
         # Фиксированный reservoir: эти входная и рекуррентная проекции задают
         # нелинейные признаки, но не обновляются локальным правилом или backprop.
@@ -191,12 +194,8 @@ class MetaHead:
 # The variance gain is a heuristic; `ensemble_variance` is exposed so it can be
 # calibrated against actual activation distributions instead of assumed.
         # Observation must not advance the cortical noise stream.
-        rng_devices = ([drive.device.index if drive.device.index is not None
-                        else torch.cuda.current_device()]
-                       if drive.device.type == "cuda" else [])
-        with torch.random.fork_rng(devices=rng_devices):
-            ens = [self._readout(torch.tanh(drive + torch.randn_like(drive) * 0.45))
-                   for _ in range(c.n_ensemble)]
+        ens = [self._readout(torch.tanh(drive + randn_like(drive, self) * 0.45))
+               for _ in range(c.n_ensemble)]
         ens_var = float(torch.stack(ens).var(0, unbiased=False).mean())
         epistemic = float(min(
             1.0, ens_var * self.EPISTEMIC_VARIANCE_GAIN

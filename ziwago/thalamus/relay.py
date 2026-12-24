@@ -15,7 +15,6 @@ HO (higher order, Pulvinar/MD): релей кортико-кортикально
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from typing import Optional
 
 import torch

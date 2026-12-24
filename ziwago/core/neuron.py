@@ -28,6 +28,7 @@ from typing import Optional
 import torch
 
 from ..config import DEFAULT_TARGET_SPIKE_RATE, USNeuronCfg
+from .local_rng import randn_like
 
 
 def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
@@ -57,6 +58,8 @@ class USNeuronPool:
 
     def __init__(self, n: int, cfg: USNeuronCfg, name: str = "pyr"):
         self.n, self.cfg, self.name = n, cfg, name
+        self._noise_seed = None
+        self._noise_streams = {}
         self.register_buffer = None  # не nn.Module — лёгкие пулы
         self.external_energy: bool = False  # v20: ATP/Ado are owned by the organism clock
         # Stable mechanism configuration. reset_state() resets physiology, not
@@ -373,7 +376,7 @@ class USNeuronPool:
             ou_innovation_scale = sigma_eff * math.sqrt(
                 -math.expm1(-2.0 * dt / c.tau_ou) / 2.0)
             self.noise = self.noise * ou_retention + \
-                torch.randn_like(B) * ou_innovation_scale
+                randn_like(B, self) * ou_innovation_scale
         else:
             self.noise = torch.zeros_like(B)
 

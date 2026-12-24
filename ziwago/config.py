@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 # Fraction of neurons expected to emit a spike per 1 ms tick (not a rate in Hz).
 DEFAULT_TARGET_SPIKE_RATE = 0.03
@@ -84,6 +84,15 @@ class USSynapseCfg:
     # Вогельс iSTDP (только inh): Δw на пре-спайк = η(x_post-α), на пост = η·x_pre
     istdp_eta: float = 1e-4
     istdp_rho0: float = 0.05    # целевая частота пост-нейрона
+    # Узкое окно пластичности: обновляются только контакты, чей текущий вклад
+    # в след допустимости (коинциденция err_i · x_j с гейтами передачи) не
+    # ниже порога. 0.0 — окно полностью открыто, поведение побитово
+    # совпадает с прежним плотным путём.
+    eligibility_threshold: float = 0.0
+    # Подавление гетеросинаптической LTD на неактивные пресвязи (режим узкого
+    # окна): компенсаторная волна не затрагивает связи без пресинаптической
+    # активности. False — прежнее поведение без изменений.
+    hetero_ltd_suppress_inactive_pre: bool = False
 
 
 @dataclass

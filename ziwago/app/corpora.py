@@ -21,7 +21,6 @@ import pyarrow.parquet as pq
 from ziwago.app.tokenizer import (
     _GPT2_PAT, _bpe_encode_piece, _init_bpe_worker, _worker_bpe_state,
 )
-import ziwago.app.tokenizer as _gpt2_mod
 
 
 @dataclass

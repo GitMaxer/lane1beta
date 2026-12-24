@@ -6,7 +6,7 @@ until grouped held-out evidence can justify a reliability gate.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 
 PAIR_SCHEMA = "ziwago.mesh_source_reliability_pairs.v2"

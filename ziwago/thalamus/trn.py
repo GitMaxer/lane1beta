@@ -70,9 +70,19 @@ class TRN:
         it preserves the historical L6-only call contract.
 
         Возвращает gate [S]: 0=закрыт, 1=открыт."""
+        # Sensory input owns the device for this transition. The integrated
+        # driver may retain its feedback buffer on CPU while the cortex is on
+        # CUDA; move state before any arithmetic so both routes stay aligned.
+        device = (sensory_drive.device if isinstance(sensory_drive, torch.Tensor)
+                  else l6_drive.device)
+        l6_drive = l6_drive.to(device=device)
+        if ast_priority is not None:
+            ast_priority = ast_priority.to(device=device)
+        for name in ("act", "l6_dc", "elec_dc", "w_lat", "w_elec", "gate"):
+            setattr(self, name, getattr(self, name).to(device=device))
         l6_raw = l6_drive.clamp(0.0, 1.0)
         sensory_raw = (torch.zeros_like(l6_raw) if sensory_drive is None
-                       else sensory_drive.abs().clamp(0.0, 1.0))
+                       else sensory_drive.to(device=device).abs().clamp(0.0, 1.0))
         # High-pass only the cortical feedback source. Sensory collateral
         # activity can drive TRN, but it does not rewrite the L6 DC baseline.
         self.l6_dc = 0.995 * self.l6_dc + 0.005 * l6_raw

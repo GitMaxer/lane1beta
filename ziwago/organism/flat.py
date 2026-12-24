@@ -8,16 +8,13 @@ train_ziwago_v14_pure_synaptic_dialogue.py (этап B.2). Тренер v14 ре
 from __future__ import annotations
 
 import copy
-from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from collections import deque
 from contextlib import contextmanager
 import datetime
 import hashlib
 import inspect
 import gc
-import gzip
 import json
-import logging
 import math
 import os
 from pathlib import Path
@@ -26,10 +23,10 @@ import re
 import tempfile
 import time
 import threading
+import zipfile
 from functools import wraps
 from typing import Dict, List, Optional, Tuple
 
-import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
 
@@ -44,11 +41,11 @@ from ziwago.cortex.moe_cortex import (
 from ziwago.cortex.spiking_language import SpikingLanguageLoop
 from ziwago.cortex.afferent_delivery import recovery_window
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
-from ziwago.cortex.next16_core import FusiZenkeCascadeMetaplasticityShield, CorticalColumnarSubBankRouter
 from ziwago.cortex.son_reflection import SONReflectiveColumn
 from ziwago.evaluation.gates import (
     CHECKPOINT_SCHEMA_VERSION,
     CheckpointCompatibilityError,
+    copy_checkpoint_tensor,
     compute_tokenizer_sha256,
     evaluate_grammar_and_artifacts,
     validate_self_contained_checkpoint,
@@ -58,7 +55,6 @@ from ziwago.app.tokenizer import (
 )
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
-from ziwago.app.corpora import PairedDialogueStreamer
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
 
@@ -78,6 +74,89 @@ _EVALUATION_PATCH_PLAN_CACHE: Dict[type, Tuple[Tuple[str, str, object], ...]] = 
 
 _EVALUATION_BACKUP_CHUNK_BYTES = 8 * 1024 * 1024
 _ORGANISM_INIT_RNG_LOCK = threading.RLock()
+_LANGUAGE_SON_DYNAMIC_PATHS_BASE = (
+    ("current_stimulus_vec",), ("running_thought_vec",), ("v_son",),
+    ("r_son",), ("epistemic_drive",), ("prev_free_energy",),
+    ("total_son_steps",), ("total_motor_stops_triggered",),
+    ("total_vte_simulations",), ("total_dissonance_interventions",),
+    ("elig_son",),
+    ("gw", "x"), ("gw", "gate"), ("gw", "ignition"),
+    ("gw", "last_coherence"), ("gw", "energy_hist"), ("gw", "telemetry"),
+    ("meta_head", "w_out"), ("meta_head", "b_out"),
+    ("meta_head", "gw_centroid"), ("meta_head", "h_state"),
+    ("meta_head", "trace_gw"), ("meta_head", "trace_pre"),
+    ("meta_head", "err_hist"), ("meta_head", "conf_hist"),
+    ("meta_head", "_noise_streams"),
+)
+_LANGUAGE_SON_DYNAMIC_PATHS_RESERVOIR = (
+    ("meta_head", "w_in"), ("meta_head", "w_rec"),
+)
+
+
+def _move_runtime_tree(value, device, memo=None, skip_ids=None):
+    """Move tensor state in a project object graph, preserving exact aliases.
+
+    Random generators are deliberately left on their construction device:
+    the live stochastic call sites use CPU factories without a ``device``
+    argument. Moving those generators would make the existing calls invalid
+    and cross-device generator state is not a portable bit stream.
+    """
+    if memo is None:
+        memo = {}
+    if skip_ids is None:
+        skip_ids = set()
+    object_id = id(value)
+    if object_id in skip_ids:
+        memo[object_id] = value
+        return value
+    if object_id in memo:
+        return memo[object_id]
+    if isinstance(value, torch.Tensor):
+        moved = value.to(device=device)
+        memo[object_id] = moved
+        return moved
+    if isinstance(value, torch.Generator):
+        memo[object_id] = value
+        return value
+    if value is None or isinstance(value, (bool, int, float, str, bytes, Path)):
+        return value
+    if isinstance(value, torch.nn.Module):
+        moved = value.to(device=device)
+        memo[object_id] = moved
+        return moved
+    if isinstance(value, dict):
+        memo[object_id] = value
+        for key, child in tuple(value.items()):
+            value[key] = _move_runtime_tree(child, device, memo, skip_ids)
+        return value
+    if isinstance(value, list):
+        memo[object_id] = value
+        for index, child in enumerate(value):
+            value[index] = _move_runtime_tree(child, device, memo, skip_ids)
+        return value
+    if isinstance(value, deque):
+        moved = deque((_move_runtime_tree(child, device, memo, skip_ids) for child in value),
+                      maxlen=value.maxlen)
+        memo[object_id] = moved
+        return moved
+    if isinstance(value, tuple):
+        moved_items = tuple(_move_runtime_tree(child, device, memo, skip_ids) for child in value)
+        moved = type(value)(*moved_items) if hasattr(value, "_fields") else moved_items
+        memo[object_id] = moved
+        return moved
+    if isinstance(value, set):
+        moved = {_move_runtime_tree(child, device, memo, skip_ids) for child in value}
+        memo[object_id] = moved
+        return moved
+    if hasattr(value, "__dict__") and type(value).__module__.startswith("ziwago."):
+        memo[object_id] = value
+        attributes = vars(value)
+        for name, child in tuple(attributes.items()):
+            moved = _move_runtime_tree(child, device, memo, skip_ids)
+            if moved is not child:
+                attributes[name] = moved
+        return value
+    return value
 
 
 def _preserve_constructor_rng(initializer):
@@ -139,6 +218,109 @@ def _clone_checkpoint_containers(value, memo=None):
         memo[ident] = result
         return result
     return value
+
+
+def _release_matching_checkpoint_tensor_owners(current, state, *,
+                                                min_bytes: int = 1 << 20,
+                                                _seen: Optional[set] = None,
+                                                _stats: Optional[Dict[str, int]] = None):
+    """Free fresh constructor tensors that an explicit restore will replace.
+
+    This is only used by disposable, non-transactional knowledge-pack loads.
+    Leaving an empty placeholder prevents ``load_runtime_tree`` from comparing
+    an old random bank with its mmap source (which faults both into RAM) and
+    lets the checkpoint storage become the live owner directly.
+    """
+    if _seen is None:
+        _seen = set()
+    if _stats is None:
+        _stats = {"tensors": 0, "bytes": 0}
+    if isinstance(state, torch.Tensor):
+        if (isinstance(current, torch.Tensor)
+                and int(current.numel()) * int(current.element_size()) >= int(min_bytes)):
+            empty = torch.empty((0,), dtype=current.dtype, device=current.device)
+            _stats["tensors"] = _stats.get("tensors", 0) + 1
+            _stats["bytes"] = _stats.get("bytes", 0) + int(current.numel()) * int(current.element_size())
+            if isinstance(current, torch.nn.Parameter):
+                empty = torch.nn.Parameter(empty, requires_grad=current.requires_grad)
+            return empty
+        return current
+    if isinstance(state, dict):
+        if "__object_ref__" in state:
+            return current
+        if "state" in state and "runtime_version" in state:
+            return _release_matching_checkpoint_tensor_owners(
+                current, state["state"], min_bytes=min_bytes, _seen=_seen,
+                _stats=_stats)
+        if state.get("__object__") and isinstance(state.get("attributes"), dict):
+            object_id = state.get("__object_id__")
+            if object_id is not None:
+                if object_id in _seen:
+                    return current
+                _seen.add(object_id)
+            if current is None:
+                return current
+            for name, child_state in state["attributes"].items():
+                child_current = getattr(current, name, None)
+                replacement = _release_matching_checkpoint_tensor_owners(
+                    child_current, child_state, min_bytes=min_bytes, _seen=_seen,
+                    _stats=_stats)
+                if replacement is not child_current:
+                    setattr(current, name, replacement)
+            return current
+        if isinstance(current, dict):
+            for name, child_state in state.items():
+                child_current = current.get(name)
+                replacement = _release_matching_checkpoint_tensor_owners(
+                    child_current, child_state, min_bytes=min_bytes, _seen=_seen,
+                    _stats=_stats)
+                if replacement is not child_current:
+                    current[name] = replacement
+        elif current is not None:
+            for name, child_state in state.items():
+                child_current = getattr(current, name, None)
+                replacement = _release_matching_checkpoint_tensor_owners(
+                    child_current, child_state, min_bytes=min_bytes, _seen=_seen)
+                if replacement is not child_current:
+                    setattr(current, name, replacement)
+        return current
+    if isinstance(state, list) and isinstance(current, list):
+        for index, child_state in enumerate(state[:len(current)]):
+            child_current = current[index]
+            replacement = _release_matching_checkpoint_tensor_owners(
+                child_current, child_state, min_bytes=min_bytes, _seen=_seen,
+                _stats=_stats)
+            if replacement is not child_current:
+                current[index] = replacement
+    return current
+
+
+def _sha256_checkpoint_file(ckpt_path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(ckpt_path).open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _load_checkpoint_payload(ckpt_path: Path, *, mmap: bool = False):
+    """Load a checkpoint, using read-only file-backed tensors when supported.
+
+    The runtime restore path only mutates copied Python containers; tensors are
+    read as sources and copied into live owners.  Keep ordinary loading as the
+    default for legacy callers, and use mmap only for zip-format files when the
+    installed Torch exposes that option.  Unsupported mmap formats fall back
+    explicitly; allocation errors do not silently trigger a higher-memory retry.
+    """
+    ckpt_path = Path(ckpt_path)
+    if mmap and zipfile.is_zipfile(ckpt_path):
+        try:
+            return torch.load(str(ckpt_path), map_location="cpu", weights_only=True, mmap=True), True
+        except (TypeError, RuntimeError) as exc:
+            message = str(exc).lower()
+            if not any(marker in message for marker in ("mmap", "memory map", "zip")):
+                raise
+    return torch.load(str(ckpt_path), map_location="cpu", weights_only=True), False
 
 
 def _merge_checkpoint_metadata(payload: Dict[str, object], extra_metadata) -> None:
@@ -342,25 +524,42 @@ def _validate_runtime_rng_state(rng_state: object) -> None:
 
 
 def _evaluation_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
-    """Cache read-only method patch metadata once per concrete module class."""
+    """Cache read-only method patch metadata without evaluating properties."""
     cls = type(obj)
     cached = _EVALUATION_PATCH_PLAN_CACHE.get(cls)
     if cached is not None:
         return cached
     plan = []
-    for name in dir(cls):
-        method = getattr(obj, name, None)
-        if not callable(method):
-            continue
-        if name.startswith(_EVALUATION_MUTATORS):
-            plan.append((name, "noop", None))
-            continue
-        try:
-            signature = inspect.signature(method)
-        except (TypeError, ValueError):
-            continue
-        if "learn" in signature.parameters:
-            plan.append((name, "learn_false", signature))
+    seen = set()
+    for owner in cls.__mro__:
+        for name, descriptor in vars(owner).items():
+            if name in seen:
+                continue
+            seen.add(name)
+            if name.startswith("__"):
+                continue
+            # Reading a property here can execute arbitrary code while merely
+            # building the evaluation guard. Only bind actual method-like
+            # descriptors after inspecting the class dictionary statically.
+            if not (callable(descriptor)
+                    or isinstance(descriptor, (staticmethod, classmethod))):
+                continue
+            method = getattr(obj, name, None)
+            if not callable(method):
+                continue
+            if name.startswith(_EVALUATION_MUTATORS):
+                plan.append((name, "noop", None))
+                continue
+            try:
+                signature = inspect.signature(method)
+            except (TypeError, ValueError):
+                continue
+            parameters = signature.parameters
+            has_learn = "learn" in parameters or any(
+                parameter.kind == inspect.Parameter.VAR_KEYWORD
+                for parameter in parameters.values())
+            if has_learn:
+                plan.append((name, "learn_false", signature))
     cached = tuple(plan)
     _EVALUATION_PATCH_PLAN_CACHE[cls] = cached
     return cached
@@ -369,7 +568,8 @@ from ziwago.cognition.language.readout import DendriticPlateauMatrixReadout
 from ziwago.app.data import TokenizedDialogPair
 
 from ziwago.organism.dialog_streamer import (
-    SixDialogCorporaStreamer, _bpe_tokenize_raw_pairs_worker,
+    SixDialogCorporaStreamer,
+    _bpe_tokenize_raw_pairs_worker,
 )
 
 
@@ -403,7 +603,11 @@ def drop_legacy_shield_trace(payload: Dict[str, object]) -> Dict[str, object]:
             return False
         rows = int(state.get("d_dend", raw.shape[0]))
         old_shape = [int(size) for size in raw.shape]
+        released_bytes = int(raw.numel() * raw.element_size())
         state["u_slow"] = torch.zeros((rows,), dtype=raw.dtype, device=raw.device)
+        # The payload entry is already replaced; release this final local
+        # reference before the rest of the migration report is assembled.
+        del raw
         state["u_slow_semantics"] = "reinforcement_v2"
         state["u_slow_layout"] = "row_trace"
         state["last_migration"] = {
@@ -417,10 +621,10 @@ def drop_legacy_shield_trace(payload: Dict[str, object]) -> Dict[str, object]:
             "weights_changed": False,
         }
         report["dropped"] = int(report["dropped"]) + 1
-        report["bytes_saved"] = int(report["bytes_saved"]) + int(
-            raw.numel() * raw.element_size())
+        report["bytes_saved"] = int(report["bytes_saved"]) + released_bytes
         migrations = report["migrations"]
-        assert isinstance(migrations, list)
+        if not isinstance(migrations, list):
+            raise TypeError("migration report is corrupted")
         migrations.append({"path": path, **state["last_migration"]})
         return True
 
@@ -510,10 +714,32 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     }
 
     @_preserve_constructor_rng
+    def _materialize_pc_readout(self):
+        if self.pc_readout is None:
+            readout = PredictiveCodingCorticalReadout(
+                vocab_size=50257, d_token=64, d_state=256,
+                seed=getattr(self, "_pc_readout_seed", self.seed))
+            device = self.moe_cortex.columns[0].pyr.v_s.device
+            self.pc_readout = _move_runtime_tree(readout, device)
+        return self.pc_readout
+
+    def _materialize_onset_matrix(self, device=None):
+        if self.w_stimulus_to_onset is None:
+            generator = torch.Generator(device="cpu")
+            state = getattr(self, "_onset_generator_state", None)
+            if state is None:
+                generator.manual_seed(int(self.seed) + 1401)
+            else:
+                generator.set_state(state.cpu())
+            matrix = F.normalize(torch.randn(64, 50257, generator=generator), p=2, dim=0) * 0.1
+            self.w_stimulus_to_onset = matrix.to(device=device) if device is not None else matrix
+        return self.w_stimulus_to_onset
+
     def __init__(self, root: Path, workers: int = 32, cpu_threads: Optional[int] = None, seed: int = 42,
                  physiology_config=None, integration_config=None, *,
                  cortical_shape: Optional[Tuple[int, int]] = None,
-                 speech_representation: str = "population"):
+                 speech_representation: str = "population",
+                 collect_telemetry: bool = False):
         columns, width = (16, 1024) if cortical_shape is None else cortical_shape
         if speech_representation not in ("population", "coincidence"):
             raise ValueError("Unknown speech representation")
@@ -533,6 +759,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         random.seed(seed)
         self.root = root
         self.seed = int(seed)
+        self.collect_telemetry = bool(collect_telemetry)
         self._python_rng = random.Random(int(seed) + 1907)
 
         vocab_path = root / "data" / "gpt2" / "vocab.json"
@@ -561,6 +788,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             n_branch_per_neuron=7,
             top_k_active=2,
             seed=seed,
+            collect_telemetry=self.collect_telemetry,
         )
         self.son_column = SONReflectiveColumn(
             n_son_neurons=width,
@@ -576,7 +804,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                             chemistry_cfg=ChemistryCfg())
 
         # 4. Матричный декодер коры Predictive Coding [256, 50257] + Нелинейный Дендритный Плато-Декодер [8192, V_act] (для режима --ngrams off!)
-        self.pc_readout = PredictiveCodingCorticalReadout(vocab_size=50257, d_token=64, d_state=256, seed=seed)
+        self._pc_readout_seed = int(seed)
+        self.pc_readout = None
         self.dendritic_plateau_readout = DendriticPlateauMatrixReadout(
             d_vec=64, d_dend=8192, max_pos=int(self.language_position_window), seed=seed + 1405)
         self.use_ngrams: bool = False  # Чистая Матрица Дендритных Плато 8192 NMDA-ветвей по умолчанию (0% N-грамм!)
@@ -588,7 +817,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
         g = torch.Generator().manual_seed(seed + 1401)
         # Матрица инициации ответа (каким первым/вторым словом начать ответ на вектор стимула Q(A))
-        self.w_stimulus_to_onset = F.normalize(torch.randn(64, 50257, generator=g), p=2, dim=0) * 0.1
+        self._onset_generator_state = g.get_state()
+        self.w_stimulus_to_onset = None
         self.onset_pair_synapses: Dict[int, Dict[int, float]] = {}  # first_tok -> {second_tok: conductance}
         self.onset_pair_ctx_vec: Dict[Tuple[int, int], torch.Tensor] = {}
 
@@ -603,6 +833,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         with open(vocab_path, "r", encoding="utf-8") as vf:
             v_map = json.load(vf)
         self._id_to_token_raw: Dict[int, str] = {int(v): str(k) for k, v in v_map.items()}
+        self._decoded_token_cache: Dict[int, str] = {}
 
         self._vec64_cache: Dict[int, torch.Tensor] = {}
         for bid in range(2048):
@@ -634,7 +865,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if speech_representation == "coincidence":
             from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
             speech_loop = CoincidenceLanguageLoop
-        self.spiking_language_loop = speech_loop(self.moe_cortex, seed=seed + 19)
+        self.spiking_language_loop = speech_loop(
+            self.moe_cortex, seed=seed + 19,
+            collect_telemetry=self.collect_telemetry)
+        self.spiking_language_loop.set_token_code_provider(self.vsa_encoder.encode_token_id)
         self.language_memory_records: List[Dict[str, object]] = []
         self._language_memory_record_index: Dict[str, int] = {}
         self._language_memory_indexed_count = 0
@@ -663,6 +897,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Теперь контур один и всегда биологический; версия чекпоинта
         # (v19/v20) различает только ФОРМАТ состояния, а не способ шагать.
         self.enable_integrated_organism(integration_config, physiology_config)
+        # Freeze the initial chemical operating point before any concurrent
+        # generation or evaluation can be the first caller of neuromodulation.
+        self._neuromod_reference = dict(self._raw_neuromod_gains())
 
     def close(self) -> None:
         """Release owned corpus worker processes deterministically."""
@@ -694,7 +931,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         import numpy as np
         excluded = {"root", "dialog_streamer", "moe_cortex", "spiking_language_loop",
                      "restore_migrations", "_language_memory_record_index",
-                     "_language_memory_indexed_count", "_python_rng"}
+                     "_language_memory_indexed_count", "_python_rng",
+                     "_decoded_token_cache"}
         core = {k: v for k, v in vars(self).items() if k not in excluded and not k.startswith("external_") and not callable(v)}
         np_state = np.random.get_state()
         dialog_streamer = getattr(self, "dialog_streamer", None)
@@ -726,10 +964,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
     def load_runtime_state(self, state: Dict[str, object],
                            remove_missing_attributes: bool = False, *,
-                           _transactional: bool = True) -> None:
+                           _transactional: bool = True,
+                           mmap_backed: bool = False,
+                           checkpoint_mmap: bool = False) -> None:
         self._validate_runtime_state_snapshot(state)
         if not _transactional or int(getattr(self, "_evaluation_depth", 0)) > 0:
-            self._apply_runtime_state_snapshot(state, remove_missing_attributes)
+            self._apply_runtime_state_snapshot(state, remove_missing_attributes,
+                                               mmap_backed=mmap_backed,
+                                               checkpoint_mmap=checkpoint_mmap)
             return
 
         # Keep a lightweight before-image: tensors >= 1 MiB alias the live owner
@@ -751,7 +993,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         external_epoch_present = hasattr(self, "external_scco_epoch")
         previous_external_epoch = getattr(self, "external_scco_epoch", None)
         try:
-            self._apply_runtime_state_snapshot(state, remove_missing_attributes)
+            self._apply_runtime_state_snapshot(state, remove_missing_attributes,
+                                               mmap_backed=mmap_backed,
+                                               checkpoint_mmap=checkpoint_mmap)
         except BaseException as restore_error:
             rollback_errors = []
             if backup_path is not None:
@@ -831,12 +1075,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             cursor_validator(streamer_state)
 
     def _apply_runtime_state_snapshot(self, state: Dict[str, object],
-                                      remove_missing_attributes: bool = False) -> None:
+                                      remove_missing_attributes: bool = False, *,
+                                      mmap_backed: bool = False,
+                                      checkpoint_mmap: bool = False) -> None:
         import numpy as np
         core_state = state["core"]
         excluded = {"root", "dialog_streamer", "moe_cortex", "spiking_language_loop",
                      "restore_migrations", "_language_memory_record_index",
-                     "_language_memory_indexed_count", "_python_rng"}
+                     "_language_memory_indexed_count", "_python_rng",
+                     "_decoded_token_cache"}
         # A legacy checkpoint is only a partial description of today's object.
         # Preserve constructor-created fields unless this is an exact in-process
         # rollback; strict deletion is reserved for that explicit mode.
@@ -852,16 +1099,25 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         for key, val in core_state.items():
             setattr(self, key, load_runtime_tree(
                 getattr(self, key, None), val, memo, _reuse_current_tensors=True,
-                _remove_missing_attributes=remove_missing_attributes))
-        self._rebuild_language_memory_record_index()
+                _remove_missing_attributes=remove_missing_attributes,
+                _adopt_checkpoint_tensors=mmap_backed,
+                _copy_checkpoint_tensors=checkpoint_mmap))
+        if "language_memory_records" in core_state or remove_missing_attributes:
+            self._rebuild_language_memory_record_index()
+        token_cache = getattr(self, "_decoded_token_cache", None)
+        if isinstance(token_cache, dict):
+            token_cache.clear()
         if hasattr(self, "dendritic_plateau_readout"):
             router = getattr(self.dendritic_plateau_readout, "bank_router", None)
             if router is not None and not hasattr(router, "prune_threshold"):
                 router.prune_threshold = 1e-4
         self.moe_cortex.load_state_dict(
-            state["moe_cortex"], remove_missing_attributes=remove_missing_attributes)
+            state["moe_cortex"], remove_missing_attributes=remove_missing_attributes,
+            adopt_checkpoint_tensors=mmap_backed,
+            copy_checkpoint_tensors=checkpoint_mmap)
         self.spiking_language_loop.load_state_dict(
-            state["spiking_language_loop"], remove_missing_attributes=remove_missing_attributes)
+            state["spiking_language_loop"], remove_missing_attributes=remove_missing_attributes,
+            copy_checkpoint_tensors=checkpoint_mmap)
         self.spiking_language_loop.moe_cortex = self.moe_cortex
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
@@ -889,23 +1145,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self.external_scco_epoch += 1
 
     @staticmethod
-    def _language_son_dynamic_paths(include_reservoir: bool = False) -> List[Tuple]:
+    def _language_son_dynamic_paths(include_reservoir: bool = False) -> Tuple[Tuple[str, ...], ...]:
         """Mutable SON paths; fixed MetaHead reservoir tensors are full-snapshot only."""
-        paths = [(name,) for name in (
-            "current_stimulus_vec", "running_thought_vec", "v_son", "r_son", "epistemic_drive",
-            "prev_free_energy", "total_son_steps", "total_motor_stops_triggered",
-            "total_vte_simulations", "total_dissonance_interventions", "elig_son",
-        )]
-        paths.extend(("gw", name) for name in (
-            "x", "gate", "ignition", "last_coherence", "energy_hist", "telemetry",
-        ))
-        paths.extend(("meta_head", name) for name in (
-            "w_out", "b_out", "gw_centroid", "h_state", "trace_gw", "trace_pre",
-            "err_hist", "conf_hist",
-        ))
         if include_reservoir:
-            paths.extend(("meta_head", name) for name in ("w_in", "w_rec"))
-        return paths
+            return _LANGUAGE_SON_DYNAMIC_PATHS_BASE + _LANGUAGE_SON_DYNAMIC_PATHS_RESERVOIR
+        return _LANGUAGE_SON_DYNAMIC_PATHS_BASE
 
     def export_language_branch_overlay(self) -> Dict[str, object]:
         """Save only state that a selected token branch changes after scoring.
@@ -1222,6 +1466,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             elif isinstance(obj, SparselyGatedCorticalMoE):
                 frozen = ("homeostatic_expert_theta",)
                 step_name = "route_top_k_columns"
+            # Inspect the original methods before installing the read-only
+            # wrapper below. The wrapper's **kwargs signature can otherwise
+            # make the planner inject learn=False into route_top_k_columns(),
+            # whose API has no learn parameter.
+            plan = _evaluation_patch_plan(obj)
             if frozen:
                 original = getattr(obj, step_name)
                 had_instance = step_name in vars(obj)
@@ -1236,7 +1485,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                             setattr(_obj, k, val)
 
                 setattr(obj, step_name, read_only_step)
-            for name, action, signature in _evaluation_patch_plan(obj):
+            for name, action, signature in plan:
                 if action == "noop":
                     had_instance = name in vars(obj)
                     previous = vars(obj).get(name)
@@ -1252,7 +1501,16 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
                     def no_learning_call(*args, _method=method, _signature=signature, **kwargs):
                         bound = _signature.bind_partial(*args, **kwargs)
-                        bound.arguments["learn"] = False
+                        if "learn" in _signature.parameters:
+                            bound.arguments["learn"] = False
+                        else:
+                            kwargs_name = next(
+                                parameter.name
+                                for parameter in _signature.parameters.values()
+                                if parameter.kind == inspect.Parameter.VAR_KEYWORD)
+                            call_kwargs = dict(bound.arguments.get(kwargs_name, {}))
+                            call_kwargs["learn"] = False
+                            bound.arguments[kwargs_name] = call_kwargs
                         return _method(*bound.args, **bound.kwargs)
 
                     setattr(obj, name, no_learning_call)
@@ -1408,20 +1666,113 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         events, _ = self.temporal_codec.encode_roles_into_theta_spike_train({name: vector})
         if self.temporal_mode == "jitter":
             times, neurons = events.nonzero(as_tuple=True)
-            noise = torch.randint(-2, 3, times.shape, generator=self.temporal_generator)
+            noise = torch.randint(-2, 3, times.shape,
+                                  generator=self.temporal_generator).to(events.device)
             events.zero_()
             events[(times + noise).clamp(0, events.shape[0] - 1), neurons] = 1
         elif self.temporal_mode == "drop":
-            events *= torch.rand(events.shape, generator=self.temporal_generator) >= 0.3
+            keep = (torch.rand(events.shape, generator=self.temporal_generator) >= 0.3)
+            events *= keep.to(events.device)
         elif self.temporal_mode == "shuffle":
-            events = events[torch.randperm(events.shape[0], generator=self.temporal_generator)]
+            order = torch.randperm(events.shape[0], generator=self.temporal_generator)
+            events = events[order.to(events.device)]
         decoded, report = self.temporal_codec.decode_roles_from_theta_spike_train(events, return_report=True)
         self.last_temporal_report = {"mode": self.temporal_mode, "event_count": int(events.count_nonzero()),
                                      "availability_fraction": report["availability_fraction"], "loss_fraction": report["loss_fraction"]}
         return F.normalize(decoded[name].to(vector), dim=0)
 
+    def to(self, device):
+        """Move all live tensor state owned by this Flat organism to ``device``.
+
+        Unlike ``nn.Module.to``, this organism owns plain Python module
+        objects, dictionaries, and dynamic tensor buffers. The tree walker
+        moves those tensors recursively and memoizes aliases so shared state
+        remains shared. CPU-backed random generators stay CPU-backed because
+        their call sites intentionally create CPU random tensors.
+        """
+        # OrganismPhysiology deliberately owns CPU float64 zonal chemistry;
+        # its integration validates and advances CPU vectors. It remains the
+        # CPU producer while cortical consumers are moved by the tree walk.
+        # ContextualActionGate and DualHippocampus retain CPU-owned runtime
+        # contracts: the action gate explicitly copies inputs to CPU, while
+        # hippocampal concept/episode state uses CPU-owned banks and traces.
+        # Moving only some of either owner's tensors would split computations
+        # across devices. The cortical path can still receive their CPU outputs.
+        skip_ids = {id(getattr(self, "chemistry", None))}
+        life = getattr(self, "life", None)
+        for owner_name in ("actions", "hippo"):
+            owner = getattr(life, owner_name, None)
+            if owner is not None:
+                skip_ids.add(id(owner))
+        _move_runtime_tree(self, torch.device(device),
+                           skip_ids=skip_ids)
+        # InteroceptiveField creates this projection lazily on its first PFC
+        # observation. If that first observation happens after Flat.to(cuda),
+        # its default CPU factory would leave a CPU weight beside CUDA errors
+        # and PFC spikes. Materialize the exact existing seeded initialization
+        # on the destination device before the first tick; the matrix values,
+        # shape and learning equation remain unchanged.
+        target_device = torch.device(device)
+        intero = getattr(life, "intero", None)
+        if (target_device.type != "cpu" and intero is not None
+                and getattr(intero, "w_pfc_to_insula", None) is None):
+            pfc_width = int(life.ho.n_in)
+            generator = torch.Generator().manual_seed(17)
+            projection = torch.randn(
+                int(intero.total_dim), pfc_width, generator=generator
+            ) * (0.15 / max(1.0, pfc_width ** 0.5))
+            intero.w_pfc_to_insula = projection.to(device=target_device)
+        # CA3 SDR imprints and episode token traces are CPU-owned metadata:
+        # SDR vectors come from `ReadoutMath.compute_cortical_sdr2048`, and
+        # episode-trace pads/IDs are created as CPU integer tensors. Keep those
+        # fields with their producers; continuous attractor vectors and the
+        # rest of the dendritic readout still follow `target_device`.
+        readout = getattr(self, "dendritic_plateau_readout", None)
+        if readout is not None:
+            for name in ("sdr_column_usage", "w_ca3_sdr",
+                         "w_episode_trace", "w_episode_trace_len"):
+                value = getattr(readout, name, None)
+                if isinstance(value, torch.Tensor) and value.device.type != "cpu":
+                    setattr(readout, name, value.to(device="cpu"))
+        return self
+
+    def set_collect_telemetry(self, enabled: bool) -> None:
+        """Set the runtime telemetry switch consistently across the live path."""
+        value = bool(enabled)
+        self.collect_telemetry = value
+        moe = getattr(self, "moe_cortex", None)
+        if moe is not None:
+            moe.collect_telemetry = value
+            mesh = getattr(moe, "synaptic_mesh", None)
+            if mesh is not None:
+                mesh.collect_telemetry = value
+            for column in getattr(moe, "columns", ()):
+                column.collect_telemetry = value
+                for synapse_name in ("w_ff", "w_fb", "w_rec"):
+                    synapse = getattr(column, synapse_name, None)
+                    if synapse is not None:
+                        synapse.collect_telemetry = value
+        loop = getattr(self, "spiking_language_loop", None)
+        if loop is not None:
+            loop.collect_telemetry = value
+        life = getattr(self, "life", None)
+        if life is not None:
+            life.collect_telemetry = value
+
     def decode_token(self, tid: int) -> str:
-        return self.decode_tokens([tid])
+        token_id = int(tid)
+        cache = getattr(self, "_decoded_token_cache", None)
+        if not isinstance(cache, dict):
+            cache = {}
+            self._decoded_token_cache = cache
+        cached = cache.get(token_id)
+        if cached is not None:
+            return cached
+        decoded = self.decode_tokens([token_id])
+        if (token_id in self._id_to_token_raw
+                and len(cache) < len(self._id_to_token_raw)):
+            cache[token_id] = decoded
+        return decoded
 
     def decode_tokens(self, ids: List[int]) -> str:
         """Decode UTF-8 only after joining bytes, including split multibyte tokens."""
@@ -1471,11 +1822,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "what", "how", "why", "where", "when", "who", "tell", "me", "about",
         }
         p_strip = " .,!?;:'()[]{}" + chr(34)
-        weighted_sum = torch.zeros(64)
+        weighted_sum = None
         total_w = 0.0
 
         for pos, tid in enumerate(token_ids):
             v = self.get_vec64(tid)
+            if weighted_sum is None:
+                weighted_sum = torch.zeros_like(v)
             w_str = self.decode_token(tid).strip(p_strip).lower()
             # Редкие и именные слова получают высокий холинергический вес ACh (3.5x), служебные — низкий (0.25x)
             if len(w_str) >= 4 and w_str not in stop_words:
@@ -1491,10 +1844,6 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def enable_integrated_organism(self, config=None, physiology_config=None):
         from ziwago.organism.integrated import IntegratedOrganism
         previous_life = getattr(self, "life", None)
-        # An equivalent explicit configuration is idempotent: replacing the
-        # driver would discard episodic, interoceptive and local runtime state.
-        if previous_life is not None and config is None:
-            return
         chemistry_tick = int(self.chemistry.tick)
         cortex_tick = int(self.moe_cortex.global_clock_tick)
         if chemistry_tick != cortex_tick:
@@ -1502,6 +1851,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 "Cannot enable or reconfigure the integrated organism while "
                 f"chemistry tick {chemistry_tick} and cortical tick {cortex_tick} "
                 "differ; reconcile the shared event clock explicitly first.")
+        # An equivalent explicit configuration is idempotent: replacing the
+        # driver would discard episodic, interoceptive and local runtime state.
+        if previous_life is not None and config is None:
+            return
         if (previous_life is not None and config is not None
                 and type(config) is type(previous_life.cfg)
                 and config == previous_life.cfg
@@ -1518,7 +1871,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Preserve chemistry.time_ms and require the shared tick counter to
         # have been aligned before entering/rebuilding this runtime.
         self.life = IntegratedOrganism(self.moe_cortex.n_columns, self.moe_cortex.n_in,
-                                       self.moe_cortex.neurons_per_column, self.seed, config)
+                                       self.moe_cortex.neurons_per_column, self.seed, config,
+                                       collect_telemetry=bool(
+                                           getattr(self, "collect_telemetry", False)))
+        # A caller may have moved the organism before explicitly enabling or
+        # rebuilding its integrated driver. Keep the new owner on the cortex
+        # device in that case.
+        _move_runtime_tree(self.life, self.moe_cortex.w_router.device)
         self.moe_cortex.integrated_clock_enabled = True
         runtime_reset = previous_life is not None
         self.life.migration = {
@@ -1611,7 +1970,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             if type(scco_shadow) is not ShadowSession:
                 raise TypeError("scco_shadow must be a ShadowSession")
             scco_shadow.check_owner(self)
-        x = torch.zeros(self.moe_cortex.n_in) if sensory_input is None else sensory_input
+        x = (torch.zeros(self.moe_cortex.n_in, device=self.moe_cortex.w_router.device,
+                         dtype=self.moe_cortex.w_router.dtype)
+             if sensory_input is None else sensory_input)
         for _ in range(int(dt_ms)):
             if scco_shadow is None:
                 life.tick(self, x)
@@ -1984,9 +2345,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         """
         raw = self._raw_neuromod_gains()
         ref = getattr(self, "_neuromod_reference", None)
-        if not ref:
-            ref = raw
-            self._neuromod_reference = dict(raw)  # первый вызов фиксирует «дом» модели
+        if not isinstance(ref, dict) or not ref:
+            raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
         gains = {}
         for key, value in raw.items():
             base = float(ref.get(key, value)) or 1.0
@@ -2006,8 +2368,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         """
         if logits is None or not logits.numel():
             return 1.0
-        probs = logits.softmax(0)
-        p1 = float(probs.max())
+        # Only the largest candidate probability is needed. Avoid materializing
+        # a full vocabulary-sized probability vector for a scalar confidence.
+        log_p1 = logits.max() - torch.logsumexp(logits, dim=0)
+        p1 = float(log_p1.exp())
         n = int(logits.numel())
         uniform = 1.0 / max(1, n)
         confidence = (p1 - uniform) / max(1e-9, 1.0 - uniform)
@@ -3653,7 +4017,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 auxiliary_batch_items.append(auxiliary_items)
 
             # 2. Трёхфакторное обучение синаптического моста завязки ответа (Q(A) -> первые 2 токена B)
-            if learn_onset and not continuation:
+            if learn_onset and self.use_ngrams and not continuation:
                 onset_q_vecs.append(q_vec * (f_mod if life is not None else 1.0))
                 onset_first_ids.append(r_ids[0])
                 pair_status["module_updates"]["onset"] = 1
@@ -3752,11 +4116,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if learn_onset and onset_q_vecs:
             with torch.no_grad():
                 q_mat_on = torch.stack(onset_q_vecs)  # [N, 64]
-                f_t = torch.tensor(onset_first_ids, dtype=torch.long)
-                self.w_stimulus_to_onset.index_add_(1, f_t, q_mat_on.t() * 0.35)
+                onset = self._materialize_onset_matrix(q_mat_on.device)
+                f_t = torch.tensor(onset_first_ids, dtype=torch.long, device=onset.device)
+                q_mat_on = q_mat_on.to(onset.device)
+                onset.index_add_(1, f_t, q_mat_on.t() * 0.35)
                 uniq_f = torch.unique(f_t)
-                self.w_stimulus_to_onset.index_copy_(
-                    1, uniq_f, F.normalize(self.w_stimulus_to_onset.index_select(1, uniq_f), p=2, dim=0)
+                onset.index_copy_(
+                    1, uniq_f, F.normalize(onset.index_select(1, uniq_f), p=2, dim=0)
                 )
 
 
@@ -4113,7 +4479,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # В. Вклад матрицы PredictiveCodingCorticalReadout W_readout [256, 50257]
             if ngrams_enabled and cur is not None and prev1 is not None and prev2 is not None:
                 top_cand_ids = [cid for cid, _ in sorted(cands.items(), key=lambda kv: kv[1], reverse=True)[:48]]
-                pc_scores = self.pc_readout.score_candidates(
+                pc_scores = self._materialize_pc_readout().score_candidates(
                     prev2_id=prev2,
                     prev1_id=prev1,
                     cur_id=cur,
@@ -4173,7 +4539,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             total_syn_support += max(0.1, min(3.0, best_score * 0.1))
             # Д. Рефлексивное наблюдение 17-й колонки SON и проверка естественного стоп-крана SON_MOTOR_STOP
             is_end_punct = self._mark_fo_phrase_boundary(best_nxt)
-            verdict = self.son_column.observe_and_reflect_step(
+            # The verdict's side effects (recurrent context) are kept; its motor
+            # stop signal is intentionally not a termination criterion here.
+            self.son_column.observe_and_reflect_step(
                 col_firing_rates=col_rates,
                 col_somatic_errors=col_som_err,
                 col_apical_errors=col_api_err,
@@ -4762,7 +5130,6 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Domain membership and pole strength are never factual evidence. Hosts can
         replace this fallback with a source-backed external verifier.
         """
-        import re
         stop = {"what", "how", "why", "where", "when", "who", "does", "do", "is", "are", "was", "were",
                 "the", "a", "an", "in", "of", "to", "with", "can", "you", "your", "my", "his", "her",
                 "and", "or", "for", "from", "that", "this", "have", "has", "explain", "please", "tell",
@@ -5636,7 +6003,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         saved_dend = saved_core["dendritic_plateau_readout"]["attributes"]
         saved_vsa = saved_core["vsa_encoder"]["attributes"]
         saved_son = saved_core["son_column"]["attributes"]
-        saved_pc = saved_core["pc_readout"]["attributes"]
+        saved_pc_state = saved_core.get("pc_readout")
+        saved_pc = saved_pc_state["attributes"] if isinstance(saved_pc_state, dict) else {}
+        def optional_tensor(value):
+            return value.half() if use_fp16 and isinstance(value, torch.Tensor) else value
         n_active = len(saved_dend["col_to_tok"])
         # Состояние химии живёт в chemistry.s (ChemState). Раньше читались
         # несуществующие атрибуты самой chemistry (da/ne/ach/sht/...) ⇒ в чекпоинт
@@ -5677,9 +6047,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "w_ba44_bridge": saved_core["ba44_syntax_bridge"]["attributes"]["w_ba44_bridge"],
             "son_w_basal": saved_son["w_basal_son"],
             "son_w_apical": saved_son["w_apical_son"],
-            "w_stimulus_to_onset": saved_core["w_stimulus_to_onset"].half() if use_fp16 else saved_core["w_stimulus_to_onset"],
-            "w_readout": saved_pc["w_readout"].half() if use_fp16 else saved_pc["w_readout"],
-            "token_embed": saved_pc["token_embed"].half() if use_fp16 else saved_pc["token_embed"],
+            "w_stimulus_to_onset": optional_tensor(saved_core.get("w_stimulus_to_onset")),
+            "w_readout": optional_tensor(saved_pc.get("w_readout")),
+            "token_embed": optional_tensor(saved_pc.get("token_embed")),
             "conversational_state": self.dialogue_state.state_dict(),
             "spiking_language_state": snapshot["spiking_language_loop"],
             "language_memory_records": saved_core["language_memory_records"],
@@ -5730,6 +6100,178 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def drop_legacy_shield_trace(self, payload: Dict[str, object]) -> Dict[str, object]:
         """Не материализовать legacy-трассу щита (см. модульную функцию)."""
         return drop_legacy_shield_trace(payload)
+
+    def load_knowledge_pack(self, pack_path: Path,
+                            strict_schema: bool = True, *,
+                            transactional: bool = True,
+                            mmap: bool = False,
+                            adopt_checkpoint_tensors: bool = False) -> Dict[str, object]:
+        """Load a compiled SLL knowledge pack after checking its live contract.
+
+        The file remains a normal self-contained Ziwago checkpoint.  The extra
+        contract pins the 16x1024 topology, 516-D SLL, role operators, unit
+        projector columns, and the per-instance synapse policy before the
+        existing rollback-safe checkpoint restore is entered.
+        """
+        pack_path = Path(pack_path)
+        if not pack_path.is_file():
+            raise CheckpointCompatibilityError(f"Knowledge pack not found: {pack_path}")
+        payload, mmap_used = _load_checkpoint_payload(pack_path, mmap=mmap)
+        if not isinstance(payload, dict):
+            raise CheckpointCompatibilityError("Knowledge pack must contain a checkpoint mapping")
+        contract = payload.get("knowledge_pack_contract")
+        if not isinstance(contract, dict) or contract.get("format") != "ziwago.knowledge-pack.v1":
+            raise CheckpointCompatibilityError("Missing or unsupported knowledge-pack contract")
+        live_columns = int(getattr(self.moe_cortex, "n_columns", -1))
+        live_width = int(getattr(self.moe_cortex, "neurons_per_column", -1))
+        topology = contract.get("topology")
+        if (topology != {"columns": 16, "neurons_per_column": 1024}
+                or live_columns != 16 or live_width != 1024):
+            raise CheckpointCompatibilityError(
+                "Knowledge pack requires a live 16x1024 cortical topology")
+        loop = self.spiking_language_loop
+        if int(contract.get("d_vsa", -1)) != 2048 or int(contract.get("d_features", -1)) != 516:
+            raise CheckpointCompatibilityError("Knowledge pack has incompatible VSA/SLL dimensions")
+        if int(getattr(loop, "d_features", -1)) != 516:
+            raise CheckpointCompatibilityError("Live SLL is not the 516-D coincidence decoder")
+        if contract.get("sll_architecture_id") != getattr(loop, "architecture_id", None):
+            raise CheckpointCompatibilityError("Knowledge pack SLL architecture does not match the live loop")
+        runtime_contract = contract.get("runtime_constraints")
+        if (not isinstance(runtime_contract, dict)
+                or runtime_contract.get("use_ngrams") is not False
+                or runtime_contract.get("use_manual_domain_bias") is not False
+                or runtime_contract.get("router_credit_enabled") is not False):
+            raise CheckpointCompatibilityError("Knowledge pack runtime ablation contract is invalid")
+        from ziwago.cognition.language.role_vsa import operator_sha256
+        live_role_sha = operator_sha256()
+        if contract.get("role_operator_sha256") != live_role_sha:
+            raise CheckpointCompatibilityError(
+                "Knowledge pack role-VSA operator SHA-256 does not match this source tree")
+
+        sll_state = payload.get("spiking_language_state")
+        if (not isinstance(sll_state, dict)
+                or sll_state.get("architecture_id") != contract.get("sll_architecture_id")
+                or sll_state.get("d_features") != 516):
+            raise CheckpointCompatibilityError("Knowledge pack checkpoint SLL state contradicts its manifest")
+        projector = sll_state.get("w_projector") if isinstance(sll_state, dict) else None
+        token_ids = sll_state.get("token_ids") if isinstance(sll_state, dict) else None
+        if (not isinstance(projector, torch.Tensor) or projector.ndim != 2
+                or projector.shape[0] != 516 or not isinstance(token_ids, list)
+                or projector.shape[1] != len(token_ids) or not bool(torch.isfinite(projector).all())):
+            raise CheckpointCompatibilityError("Knowledge pack contains an invalid SLL projector/vocabulary")
+        norms = projector.float().norm(dim=0)
+        nonzero = norms[norms > 1e-12]
+        if nonzero.numel() and not bool(torch.isclose(
+                nonzero, torch.ones_like(nonzero), rtol=2e-4, atol=2e-5).all()):
+            raise CheckpointCompatibilityError("Knowledge-pack projector columns are not L2-normalized")
+
+        moe_state = payload.get("moe_cortex_state")
+        state = moe_state.get("state") if isinstance(moe_state, dict) else None
+        attributes = state.get("attributes") if isinstance(state, dict) else None
+        columns = attributes.get("columns") if isinstance(attributes, dict) else None
+        if not isinstance(columns, list) or len(columns) != 16:
+            raise CheckpointCompatibilityError("Knowledge pack does not contain 16 complete cortical columns")
+        checked_synapses = 0
+        for column in columns:
+            col_attrs = column.get("attributes") if isinstance(column, dict) else None
+            if not isinstance(col_attrs, dict):
+                raise CheckpointCompatibilityError("Knowledge pack has malformed cortical-column state")
+            for name in ("w_ff", "w_fb", "w_rec"):
+                synapse = col_attrs.get(name)
+                syn_attrs = synapse.get("attributes") if isinstance(synapse, dict) else None
+                if (not isinstance(syn_attrs, dict)
+                        or float(syn_attrs.get("eligibility_threshold", -1.0)) != 0.15
+                        or syn_attrs.get("hetero_ltd_suppress_inactive_pre") is not True):
+                    raise CheckpointCompatibilityError(
+                        f"Knowledge pack has incompatible {name} learning policy")
+                checked_synapses += 1
+        if checked_synapses != 48:
+            raise CheckpointCompatibilityError("Knowledge pack is missing per-instance synapse settings")
+        val_info = self.load_self_contained_checkpoint(
+            pack_path, strict_schema=strict_schema, preloaded_payload=payload,
+            mmap=mmap_used, transactional=transactional,
+            adopt_checkpoint_tensors=adopt_checkpoint_tensors)
+        # These fields are live-run policy. Keep them OFF after a checkpoint
+        # restore without changing USSynapseCfg or its global defaults.
+        self.use_ngrams = False
+        self.moe_cortex.use_manual_domain_bias = False
+        self.spiking_language_loop.router_credit_enabled = False
+        result = {**val_info, "knowledge_pack_loaded": True,
+                "role_operator_sha256": live_role_sha,
+                "base_checkpoint_sha256": contract.get("base_checkpoint_sha256"),
+                "feature_data_sha256": contract.get("feature_data_sha256"),
+                "columns": live_columns, "neurons_per_column": live_width,
+                "sll_d_features": int(loop.d_features),
+                "synapse_instances_checked": checked_synapses,
+                "projector_nonzero_columns": int(nonzero.numel()),
+                "checkpoint_mmap_used": bool(mmap_used)}
+        # All live owners have received their state. Drop every local view of
+        # mapped storage before any 16x1024 forward can allocate its activations.
+        del projector, token_ids, sll_state, moe_state, state, attributes, columns, payload
+        gc.collect()
+        return result
+
+    @contextmanager
+    def freeze_internal_warmup(self):
+        """Temporarily allow Mesh/apical-gate adaptation under live physiology.
+
+        During this context the SLL projector, encoder/router, and all column
+        synaptic/basal-dendritic learners are frozen.  The existing SLL credit
+        path may update the recurrent Mesh junctions and each column's
+        ``DendriticTree.w_apical_gate``.  Normal forward chemistry and the
+        astrocyte-controlled Ca threshold continue to run; this context does
+        not invent or retune physiological constants.
+        """
+        if int(getattr(self, "_evaluation_depth", 0)) > 0:
+            raise RuntimeError("Internal warmup is forbidden inside evaluation_context")
+        if bool(getattr(self, "_knowledge_pack_warmup_active", False)):
+            raise RuntimeError("Internal warmup context cannot be nested")
+        loop = self.spiking_language_loop
+        loop_flags = {
+            "representation_updates_enabled": getattr(loop, "representation_updates_enabled", True),
+            "mesh_synapse_updates_enabled": getattr(loop, "mesh_synapse_updates_enabled", True),
+            "projector_updates_enabled": getattr(loop, "projector_updates_enabled", True),
+            "freeze_vocab_growth": getattr(loop, "freeze_vocab_growth", False),
+            "router_credit_enabled": getattr(loop, "router_credit_enabled", False),
+        }
+        columns = list(getattr(self.moe_cortex, "columns", ()))
+        column_flags = [(column, bool(getattr(column, "freeze_internal_warmup", False)))
+                        for column in columns]
+        synapse_flags = []
+        for column in columns:
+            for synapse in (column.w_ff, column.w_fb, column.w_rec):
+                synapse_flags.append((synapse, bool(getattr(synapse, "learning_enabled", True))))
+        loop.representation_updates_enabled = False
+        loop.mesh_synapse_updates_enabled = True
+        loop.projector_updates_enabled = False
+        loop.freeze_vocab_growth = True
+        loop.router_credit_enabled = False
+        for column, _old in column_flags:
+            column.freeze_internal_warmup = True
+        for synapse, _old in synapse_flags:
+            synapse.learning_enabled = False
+        self._knowledge_pack_warmup_active = True
+        receipt = {
+            "mode": "freeze_internal_warmup",
+            "allowed_learning_receivers": ["synaptic_mesh", "dendrite.w_apical_gate"],
+            "frozen_receivers": ["SLL.w_projector", "SLL encoders/router",
+                                 "column w_ff/w_fb/w_rec", "column SST weights",
+                                 "dendrite.w_syn/alpha"],
+            "live_threshold_path": "existing astrocyte theta_ca_shift; no new constants",
+            "started": True,
+        }
+        try:
+            yield receipt
+        finally:
+            for synapse, old in synapse_flags:
+                synapse.learning_enabled = old
+            for column, old in column_flags:
+                column.freeze_internal_warmup = old
+            for name, old in loop_flags.items():
+                setattr(loop, name, old)
+            self._knowledge_pack_warmup_active = False
+            receipt["started"] = False
+            receipt["closed"] = True
 
     def apply_restore_migrations(self) -> Dict[str, object]:
         """МИГРАЦИИ ПОСЛЕ ВОССТАНОВЛЕНИЯ (единая точка).
@@ -6290,35 +6832,105 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         ckpt_path: Path,
         strict_schema: bool = True,
         preloaded_payload: Optional[Dict[str, object]] = None,
+        mmap: bool = False,
+        progress_callback=None,
+        transactional: bool = True,
+        adopt_checkpoint_tensors: bool = False,
+        trusted_sha256: Optional[str] = None,
+        vsa_state_override: Optional[Dict[str, object]] = None,
     ) -> Dict[str, object]:
         """Validate and restore a checkpoint as one rollback-safe operation."""
         if int(getattr(self, "_evaluation_depth", 0)) > 0:
             raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
         ckpt_path = Path(ckpt_path)
+        mmap_used = False
         if preloaded_payload is None:
             if not ckpt_path.exists():
                 raise CheckpointCompatibilityError(f"Checkpoint file not found: {ckpt_path}")
-            # Keep the Windows-compatible eager loader. The old mmap path is
-            # intentionally disabled because in-place restore writes fault on
-            # read-only mappings on this platform.
-            raw_payload = torch.load(str(ckpt_path), map_location="cpu", weights_only=True)
+            raw_payload, mmap_used = _load_checkpoint_payload(ckpt_path, mmap=mmap)
         else:
             raw_payload = preloaded_payload
+            mmap_used = bool(mmap)
+        # mmap selects how source storage is read; only the explicit adoption
+        # option may leave a live owner backed by that mapping.  By default we
+        # copy checkpoint bytes into ordinary organism-owned buffers so later
+        # forward mutations cannot touch mmap pages.
+        mmap_backed = bool(adopt_checkpoint_tensors)
+        if trusted_sha256 is not None:
+            actual_sha256 = _sha256_checkpoint_file(ckpt_path)
+            if actual_sha256.lower() != str(trusted_sha256).lower():
+                raise CheckpointCompatibilityError(
+                    "Checkpoint bytes do not match the explicitly trusted SHA-256")
+        if callable(progress_callback):
+            progress_callback("payload_ready")
         payload = _clone_checkpoint_containers(raw_payload)
-        validate_self_contained_checkpoint(
+        if vsa_state_override is not None:
+            if not isinstance(payload.get("vsa_encoder_state"), dict):
+                raise CheckpointCompatibilityError(
+                    "VSA sidecar override requires a legacy top-level VSA state")
+            payload["vsa_encoder_state"] = vsa_state_override
+        # Keep the torch.load owner alive through every mmap-backed copy.
+        # On Windows, retaining only the shallow-cloned tensor references can
+        # invalidate the mapping when the top-level payload is collected.
+        # A pinned SHA may avoid duplicate work below, never the canonical
+        # schema/tokenizer/finite-value validation of checkpoint contents.
+        validation_info = validate_self_contained_checkpoint(
             payload,
             expected_tokenizer_sha256=self.tokenizer_sha256,
             strict_schema=strict_schema,
         )
-        with _checkpoint_restore_transaction(self):
-            return self._load_self_contained_checkpoint_impl(
-                ckpt_path, strict_schema=strict_schema, preloaded_payload=payload)
+        if callable(progress_callback):
+            progress_callback("payload_validated")
+        if adopt_checkpoint_tensors and not transactional:
+            released = {"tensors": 0, "bytes": 0}
+            runtime_snapshot = payload.get("core_runtime_state")
+            if isinstance(runtime_snapshot, dict):
+                _release_matching_checkpoint_tensor_owners(self, runtime_snapshot, _stats=released)
+            else:
+                moe_snapshot = payload.get("moe_cortex_state")
+                if isinstance(moe_snapshot, dict):
+                    _release_matching_checkpoint_tensor_owners(
+                        self.moe_cortex, moe_snapshot, _stats=released)
+            gc.collect()
+            if callable(progress_callback):
+                progress_callback("constructor_tensor_owners_released",
+                                  released_tensors=released["tensors"],
+                                  released_bytes=released["bytes"])
+        try:
+            def restore_payload():
+                if callable(progress_callback):
+                    progress_callback("restore_start")
+                restored = self._load_self_contained_checkpoint_impl(
+                    ckpt_path, strict_schema=strict_schema, preloaded_payload=payload,
+                    mmap_backed=mmap_backed, progress_callback=progress_callback,
+                    trusted_sha256=trusted_sha256, validation_info=validation_info,
+                    checkpoint_mmap=mmap_used)
+                if callable(progress_callback):
+                    progress_callback("restore_complete")
+                return restored
+            if transactional:
+                with _checkpoint_restore_transaction(self):
+                    result = restore_payload()
+            else:
+                result = restore_payload()
+            result["checkpoint_mmap_used"] = bool(mmap_used or preloaded_payload is not None and mmap)
+            return result
+        finally:
+            del payload
+            if raw_payload is not preloaded_payload:
+                del raw_payload
+            gc.collect()
 
     def _load_self_contained_checkpoint_impl(
         self,
         ckpt_path: Path,
         strict_schema: bool = True,
         preloaded_payload: Optional[Dict[str, object]] = None,
+        mmap_backed: bool = False,
+        progress_callback=None,
+        trusted_sha256: Optional[str] = None,
+        validation_info: Optional[Dict[str, object]] = None,
+        checkpoint_mmap: bool = False,
     ) -> Dict[str, object]:
         """Загружает и валидирует самодостаточный чекпоинт (за один вызов `torch.load`!), восстанавливая проекторы
         `vsa_encoder_state`, `DendriticPlateauMatrixReadout`, `BA44AttractorSyntaxBridge`, `moe_cortex_state`,
@@ -6330,19 +6942,26 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             payload = torch.load(str(ckpt_path), map_location="cpu", weights_only=True)
         else:
             payload = preloaded_payload
-        val_info = validate_self_contained_checkpoint(
-            payload,
-            expected_tokenizer_sha256=self.tokenizer_sha256,
-            strict_schema=strict_schema,
-        )
+        # The public loader has already validated the complete payload before
+        # entering this implementation; reuse the receipt to avoid a second
+        # full scan of mmap-backed storages.
+        val_info = (validation_info if validation_info is not None else
+                    validate_self_contained_checkpoint(
+                        payload, expected_tokenizer_sha256=self.tokenizer_sha256,
+                        strict_schema=strict_schema))
         if isinstance(payload.get("core_runtime_state"), dict):
+            if callable(progress_callback):
+                progress_callback("runtime_tree_restore_start")
             # Плоские дубликаты тензоров верхнего уровня (w_dend_out и прочие)
             # в v19-пути не используются — состояние берётся из
             # core_runtime_state. Ключи positional/branch/episode, используемые
             # checkpoint overlay, сохраняются.
             release_redundant_runtime_payload_fields(payload)
             shield_report = self.drop_legacy_shield_trace(payload)
-            self.load_runtime_state(payload["core_runtime_state"], _transactional=False)
+            self.load_runtime_state(payload["core_runtime_state"], _transactional=False,
+                                    mmap_backed=mmap_backed)
+            if callable(progress_callback):
+                progress_callback("runtime_tree_restore_complete")
             # Миграции после восстановления (новые поля, границы осей химии):
             # единая точка + видимый отчёт.
             self.apply_restore_migrations()
@@ -6354,44 +6973,83 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # Наложение слоёв, которых нет в runtime-снимке (гиппокампальная
             # траектория эпизода, расширенное окно позиций): восстановление
             # снимка удаляет атрибуты, которых в нём не было.
-            readout.apply_checkpoint_overlay(payload)
-            readout.resize_output_capacity(len(readout.col_to_tok))
+            readout.apply_checkpoint_overlay(
+                payload, adopt_checkpoint_tensors=mmap_backed)
+            if not mmap_backed:
+                readout.resize_output_capacity(len(readout.col_to_tok))
             self.loaded_checkpoint_path = str(ckpt_path)
             return val_info
 
         # 1. Восстанавливаем проекторы VSA-энкодера и перестраиваем кэш 64-мерных векторов (полная независимость от seed!)
         vsa_state = payload.get("vsa_encoder_state")
         if isinstance(vsa_state, dict):
+            if callable(progress_callback):
+                progress_callback("vsa_restore_start")
             if isinstance(vsa_state.get("micro_weights"), torch.Tensor):
-                self.vsa_encoder.hashed_sdr.micro_weights = vsa_state["micro_weights"].float().clone()
+                micro_weights = vsa_state["micro_weights"]
+                self.vsa_encoder.hashed_sdr.micro_weights = (
+                    micro_weights.to(dtype=torch.float32)
+                    if mmap_backed else copy_checkpoint_tensor(micro_weights, dtype=torch.float32))
+                if callable(progress_callback):
+                    progress_callback("vsa_micro_weights_complete")
             if isinstance(vsa_state.get("base_active_bins"), torch.Tensor):
-                self.vsa_encoder.base_active_bins = vsa_state["base_active_bins"].to(torch.uint8).clone()
+                base_active_bins = vsa_state["base_active_bins"]
+                self.vsa_encoder.base_active_bins = (
+                    base_active_bins.to(dtype=torch.uint8)
+                    if mmap_backed else copy_checkpoint_tensor(base_active_bins, dtype=torch.uint8))
+                if callable(progress_callback):
+                    progress_callback("vsa_base_bins_complete")
             if isinstance(vsa_state.get("w_proj"), torch.Tensor):
-                self.vsa_encoder.w_proj = vsa_state["w_proj"].float().clone()
+                w_proj = vsa_state["w_proj"]
+                self.vsa_encoder.w_proj = (
+                    w_proj.to(dtype=torch.float32)
+                    if mmap_backed else copy_checkpoint_tensor(w_proj, dtype=torch.float32))
+                if callable(progress_callback):
+                    progress_callback("vsa_projector_complete")
             self._vec64_cache.clear()
             for bid in range(2048):
                 self._vec64_cache[bid] = self.vsa_encoder.project_token_to_cortex(bid)
+                if callable(progress_callback) and (bid + 1) % 256 == 0:
+                    progress_callback("vsa_cache_rebuilt_{}".format(bid + 1))
             for idx, trig_tid in self.ba44_syntax_bridge.connector_trigger_ids.items():
                 self.ba44_syntax_bridge.connector_trigger_vecs[idx] = self.get_vec64(trig_tid)
+        if callable(progress_callback):
+            progress_callback("vsa_restore_complete")
 
         # 2. Восстанавливаем матрицу дендритных плато, проекторы pos_phase_vecs, w_basal_branch, w_apical_branch и CA3
         shield_report = self.drop_legacy_shield_trace(payload)
         if shield_report["dropped"]:
             self.legacy_shield_trace_dropped = shield_report
-        self.dendritic_plateau_readout.load_state_dict(payload)
+        if callable(progress_callback):
+            progress_callback("readout_restore_start")
+        self.dendritic_plateau_readout.load_state_dict(
+            payload, adopt_checkpoint_tensors=mmap_backed)
+        if callable(progress_callback):
+            progress_callback("readout_restore_complete")
 
         # 3. Восстанавливаем состояние коры, мотора SON и нейрохимии
         moe_state = payload.get("moe_cortex_state")
         if isinstance(moe_state, dict):
             if "state" in moe_state:
-                self.moe_cortex.load_state_dict(moe_state)
+                if callable(progress_callback):
+                    progress_callback("moe_restore_start")
+                self.moe_cortex.load_state_dict(
+                    moe_state, adopt_checkpoint_tensors=mmap_backed,
+                    copy_checkpoint_tensors=checkpoint_mmap)
+                if callable(progress_callback):
+                    progress_callback("moe_restore_complete")
             if isinstance(moe_state.get("homeostatic_expert_theta"), torch.Tensor):
-                self.moe_cortex.homeostatic_expert_theta = moe_state["homeostatic_expert_theta"].float().clone()
+                theta = moe_state["homeostatic_expert_theta"]
+                self.moe_cortex.homeostatic_expert_theta = (
+                    theta.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(theta, dtype=torch.float32))
             last_spikes = moe_state.get("last_col_spikes")
             if isinstance(last_spikes, dict):
                 for k, v in last_spikes.items():
                     if isinstance(v, torch.Tensor):
-                        self.moe_cortex._last_col_spikes[int(k)] = v.float().clone()
+                        self.moe_cortex._last_col_spikes[int(k)] = (
+                            v.to(dtype=torch.float32) if mmap_backed
+                            else copy_checkpoint_tensor(v, dtype=torch.float32))
             som_errs = moe_state.get("col_somatic_errors")
             api_errs = moe_state.get("col_apical_errors")
             if isinstance(som_errs, list) and isinstance(api_errs, list):
@@ -6404,18 +7062,36 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         son_state = payload.get("son_motor_state")
         if isinstance(son_state, dict):
             if isinstance(son_state.get("w_basal_son"), torch.Tensor):
-                self.son_column.w_basal_son = son_state["w_basal_son"].float().clone()
+                value = son_state["w_basal_son"]
+                self.son_column.w_basal_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
             if isinstance(son_state.get("w_apical_son"), torch.Tensor):
-                self.son_column.w_apical_son = son_state["w_apical_son"].float().clone()
+                value = son_state["w_apical_son"]
+                self.son_column.w_apical_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
             if isinstance(son_state.get("w_rec_son"), torch.Tensor):
-                self.son_column.w_rec_son = son_state["w_rec_son"].float().clone()
+                value = son_state["w_rec_son"]
+                self.son_column.w_rec_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
             if isinstance(son_state.get("v_son"), torch.Tensor):
-                self.son_column.v_son = son_state["v_son"].float().clone()
+                value = son_state["v_son"]
+                self.son_column.v_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
         else:
             if isinstance(payload.get("son_w_basal"), torch.Tensor):
-                self.son_column.w_basal_son = payload["son_w_basal"].float().clone()
+                value = payload["son_w_basal"]
+                self.son_column.w_basal_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
             if isinstance(payload.get("son_w_apical"), torch.Tensor):
-                self.son_column.w_apical_son = payload["son_w_apical"].float().clone()
+                value = payload["son_w_apical"]
+                self.son_column.w_apical_son = (
+                    value.to(dtype=torch.float32) if mmap_backed
+                    else copy_checkpoint_tensor(value, dtype=torch.float32))
 
         chem_state = payload.get("chemistry_state")
         if isinstance(chem_state, dict):
@@ -6441,13 +7117,27 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self._neuromod_reference = self._raw_neuromod_gains()
 
         if isinstance(payload.get("w_ba44_bridge"), torch.Tensor):
-            self.ba44_syntax_bridge.w_ba44_bridge = payload["w_ba44_bridge"].float().clone()
+            value = payload["w_ba44_bridge"]
+            self.ba44_syntax_bridge.w_ba44_bridge = (
+                value.to(dtype=torch.float32) if mmap_backed
+                else copy_checkpoint_tensor(value, dtype=torch.float32))
         if isinstance(payload.get("w_stimulus_to_onset"), torch.Tensor):
-            self.w_stimulus_to_onset = payload["w_stimulus_to_onset"].float().clone()
+            value = payload["w_stimulus_to_onset"]
+            self.w_stimulus_to_onset = (
+                value.to(dtype=torch.float32) if mmap_backed
+                else copy_checkpoint_tensor(value, dtype=torch.float32))
         if isinstance(payload.get("w_readout"), torch.Tensor):
-            self.pc_readout.w_readout = payload["w_readout"].float().clone()
+            pc = self._materialize_pc_readout()
+            value = payload["w_readout"]
+            converted = (value.to(device=pc.w_readout.device, dtype=torch.float32)
+                         if mmap_backed else copy_checkpoint_tensor(value, dtype=torch.float32))
+            pc.w_readout = converted
         if isinstance(payload.get("token_embed"), torch.Tensor):
-            self.pc_readout.token_embed = payload["token_embed"].float().clone()
+            pc = self._materialize_pc_readout()
+            value = payload["token_embed"]
+            converted = (value.to(device=pc.token_embed.device, dtype=torch.float32)
+                         if mmap_backed else copy_checkpoint_tensor(value, dtype=torch.float32))
+            pc.token_embed = converted
         if isinstance(payload.get("conversational_state"), dict):
             self.dialogue_state.load_state_dict(payload["conversational_state"])
         self.total_pairs_trained = int(payload.get("total_pairs_trained", payload.get("total_elite_pairs_consolidated", 0)))
@@ -6457,12 +7147,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self._rebuild_language_memory_record_index()
         loop_state = payload.get("spiking_language_state")
         if isinstance(loop_state, dict):
-            self.spiking_language_loop.load_state_dict(loop_state)
+            if callable(progress_callback):
+                progress_callback("sll_restore_start")
+            self.spiking_language_loop.load_state_dict(
+                loop_state, copy_checkpoint_tensors=checkpoint_mmap)
+            if callable(progress_callback):
+                progress_callback("sll_restore_complete")
         runtime = payload.get("core_runtime_state")
         if isinstance(runtime, dict):
             # Копия обязательна: mmap-отображение на Windows доступно только
-            # для чтения, а модель пишет в веса на месте.
-            self.load_runtime_state(runtime, _transactional=False)
+            # для чтения; explicit mmap-backed loads use private COW storages.
+            self.load_runtime_state(runtime, _transactional=False,
+                                    mmap_backed=mmap_backed,
+                                    checkpoint_mmap=checkpoint_mmap)
             # Те же миграции, что и в v19-пути (новые поля, границы химии).
             self.apply_restore_migrations()
         self.loaded_checkpoint_path = str(ckpt_path)

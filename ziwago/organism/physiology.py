@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import math
 from numbers import Integral, Real
+from typing import Dict
 
 import torch
 

@@ -77,12 +77,60 @@ class DendriticTree:
         self.bac_window = float(bac_window)
         self.theta_drop = float(theta_drop)
 
+        self._ca_fraction_last = None
+        self._branch_mask_cache = None
+        self._branch_mask_key = None
         self.last_ca_spike_fraction: float = 0.0
-        self.last_somatic_fep_error: float = 0.0
         self.last_somatic_fep_error_available: bool = False
         self.last_apical_fep_error: float = 0.0
         self.last_apical_fep_error_available: bool = False
         self.reset_state(1)
+
+    @property
+    def last_ca_spike_fraction(self) -> float:
+        """Доля активных Ca²⁺-плато, читаемая лениво.
+
+        `step()` больше не вызывает `.item()` на каждом такте: значение
+        копится как 0-мерный тензор и переводится в float только когда
+        телеметрия действительно запрашивается (MoE собирает её пачкой).
+        """
+        value = getattr(self, "_ca_fraction_last", None)
+        if value is None:
+            return 0.0
+        return float(value)
+
+    @last_ca_spike_fraction.setter
+    def last_ca_spike_fraction(self, value) -> None:
+        self._ca_fraction_last = torch.as_tensor(
+            float(value) if isinstance(value, (int, float)) else value,
+            dtype=torch.float32)
+
+    def ca_spike_fraction_tensor(self) -> torch.Tensor:
+        """0-мерный тензор доли плато без синхронизации с хостом."""
+        value = getattr(self, "_ca_fraction_last", None)
+        if value is None:
+            return torch.zeros(())
+        return value
+
+    def _branch_affinity(self, device, dtype) -> torch.Tensor:
+        """Привязка афферентов к ветвям [K, D] с кэшем по устройству и типу.
+
+        Раньше маска пересобиралась на каждом такте через `arange`+`==` и
+        `.to()` — это две аллокации [K, D] и копирование на каждом шаге.
+        """
+        # Inference tensors do not expose a version counter. Do not cache
+        # those masks: they could have changed since the preceding call.
+        if self.mask.is_inference():
+            return (torch.arange(self.k, device=device).unsqueeze(1)
+                    == self.mask.to(device).unsqueeze(0)).to(dtype)
+        key = (torch.device(device), dtype, id(self.mask), self.mask._version)
+        cached = getattr(self, "_branch_mask_cache", None)
+        if cached is not None and self._branch_mask_key == key:
+            return cached
+        mask = (torch.arange(self.k, device=device).unsqueeze(1)
+                == self.mask.to(device).unsqueeze(0)).to(dtype)
+        self._branch_mask_cache, self._branch_mask_key = mask, key
+        return mask
 
     def reset_state(self, batch: int, device=None, dtype=torch.float32) -> None:
         if not hasattr(self, "theta_ca_base"):
@@ -123,6 +171,10 @@ class DendriticTree:
         self.last_somatic_fep_error_available = False
         self.last_apical_fep_error = 0.0
         self.last_apical_fep_error_available = False
+        # Межтактовая пауза снимает астроцитарный сдвиг порога: иначе после
+        # пробуждения дерево сохраняло θ_Ca прошлого цикла, хотя все прочие
+        # состояния уже релаксированы.
+        self.theta_ca = self.theta_ca_base
 
     def step(self, x_in: torch.Tensor, soma_spikes: torch.Tensor,
              apical_potential: Optional[torch.Tensor] = None,
@@ -141,10 +193,7 @@ class DendriticTree:
             self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
 
         # 1. Вход на каждую из K=7 ветвей + 7-уровневый каскад Beniaguev et al. (2021)
-        branch_mask = (
-            torch.arange(self.k, device=x_in.device).unsqueeze(1)
-            == self.mask.to(x_in.device).unsqueeze(0)
-        ).to(x_in.dtype)
+        branch_mask = self._branch_affinity(x_in.device, x_in.dtype)
         n_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
         if self.enable_deep_7level and self.k >= 5:
             # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
@@ -152,10 +201,17 @@ class DendriticTree:
 
         v = n_branch_in.unsqueeze(1).expand(-1, self.n, -1)  # [B, N, K]
 
-        # 2. Экспоненциальный Эйлер мембранного потенциала каждой ветви к -70 мВ
+        # 2. Экспоненциальный Эйлер мембранного потенциала каждой ветви к -70 мВ.
+        # Целевой потенциал считается на [B, K] и разворачивается по нейронам
+        # уже внутри in-place обновления: раньше на каждом такте создавались
+        # два временных тензора [B, N, K] (v*60 и вся разность).
         tau = 10.0
         lam = 1.0 - math.exp(-float(dt) / tau)
-        self.branch_v = self.branch_v + (v * 60.0 - 70.0 - self.branch_v) * lam
+        branch_target = n_branch_in * 60.0 - 70.0                 # [B, K]
+        # Replace rather than mutate: light runtime snapshots may alias this
+        # tensor until the next tick.
+        self.branch_v = torch.add(self.branch_v * (1.0 - lam),
+                                  branch_target.unsqueeze(1), alpha=lam)
 
         # 3. BAC-firing + Active Dendritic Context Gating (ADCG):
         # soma_spikes is the previous neural tick's already available event.
@@ -189,7 +245,8 @@ class DendriticTree:
             (self.plateau - dt).clamp(min=0.0),
         )
         on = (self.plateau > 0).float()
-        self.last_ca_spike_fraction = float(on.mean().item())
+        # Без `.item()`: синхронизация снимается только читателем телеметрии.
+        self._ca_fraction_last = on.mean()
 
         # 5. Нелинейный отклик каждой из 7 ветвей s_k(V_k) с локальным NMDA/Ca²⁺ усилением
         branch_nonlin = torch.sigmoid(v - th / 50.0) * (1.0 + 1.5 * mg_branch_gate + 2.0 * on)  # [B, N, K]
@@ -259,10 +316,10 @@ class DendriticTree:
         `None` to use the tree's last-step somatic prediction error. `x_in` is
         always required and accepts `[D]` or `[B,D]`.
         """
-        self.last_somatic_fep_error = 0.0
-        self.last_somatic_fep_error_available = False
-        self.last_apical_fep_error_available = False
-        self.last_apical_fep_error = 0.0
+        # Значения прошлого такта НЕ обнуляются заранее: закрытый
+        # пластический гейт — это отсутствие обучения, а не отсутствие
+        # измерения. Раньше `learn()` с f_mod=0 стирал соматическую и
+        # апикальную ошибку, и потребитель (MoE) всегда видел 0.
         if x_in is None:
             raise ValueError("x_in is required and must have shape [D] or [B,D].")
         if x_in.dim() == 1:
@@ -327,8 +384,14 @@ class DendriticTree:
         b_act = self._last_branch_act                                               # [B, N, K]
         lr = eta * max(0.1, min(2.5, float(f_mod)))
 
-        # 1. Обновление α_{i,k} [N, K] по совместной сомато-апикальной ошибке FEP
-        d_alpha = lr * (combined_err.unsqueeze(-1) * b_act).mean(0)
+        # 1. Обновление α_{i,k} [N, K] по совместной сомато-апикальной ошибке FEP.
+        # Молчащая ветвь (нет ни драйва, ни Ca²⁺-плато) не должна
+        # «учиться» на чужой ошибке: коэффициент передачи такой ветви
+        # сдвигался в сторону шума. Кредит ограничен ветвями с реальным
+        # участием, поэтому K=7 ветвей сохраняют раздельные роли.
+        branch_participation = ((b_act > 0.0) | (self._last_on > 0.0)).to(b_act.dtype)
+        branch_participation = branch_participation.amax(dim=0)          # [N, K]
+        d_alpha = lr * (combined_err.unsqueeze(-1) * b_act).mean(0) * branch_participation
         self.alpha = (self.alpha + d_alpha).clamp(0.1, 2.5)
 
         # 2. Внутриветочная кластеризация w_syn [K, D] с модуляцией от локальных Ca²⁺/NMDA-плато

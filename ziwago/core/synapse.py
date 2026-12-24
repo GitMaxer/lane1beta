@@ -20,7 +20,6 @@ Eligibility-экспонента: z_pre/z_post — O(N) следы (Izhikevich 2
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
 import heapq
 import math
@@ -45,6 +44,8 @@ _HET_DECAY_CACHE: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 # Буфер эффективного веса синапса (вне объекта по той же причине).
 _W_EFF_CACHE: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 _BRANCH_SPANS = weakref.WeakKeyDictionary()
+_BRANCH_CSR_GPU = weakref.WeakKeyDictionary()
+_MASK_INDICES = weakref.WeakKeyDictionary()
 
 # Existing sparse-forward tolerance, now named so its approximation contract
 # is explicit and shared by the dense active-column shortcut and PDSR.
@@ -153,13 +154,42 @@ SCAFFOLD_SOFT: int = 1      # Незрелая PNN: ограничение ск�
 SCAFFOLD_HARD: int = 2      # Грибовидные шипики + зрелая PNN: Δw = 0, иммунитет к забыванию и прунингу
 
 
-@lru_cache(maxsize=8)
-def _branch_kernel(n_pre: int) -> torch.Tensor:
-    idx = torch.arange(n_pre, dtype=torch.float32)
+# Общий реестр неизменяемых внутриветочных ядер: ключ (n_pre, тип устройства).
+# Хранится сильно (ядро больше нигде не удерживается), но с жёстким потолком,
+# чтобы не расти при смене ширин входа между экспериментами.
+_BRANCH_KERNELS: Dict[Tuple[int, str], torch.Tensor] = {}
+_BRANCH_KERNELS_MAX = 16
+
+
+def _branch_kernel(n_pre: int, device=None) -> torch.Tensor:
+    """Гауссово внутриветочное ядро [n_pre, n_pre] по ширине и устройству.
+
+    Ядро зависит только от ширины входа и устройства, поэтому живёт в общем
+    реестре, а не копией в каждом синапсе: 48 синапсов держали 48 одинаковых
+    матриц float32 (по 576 КБ при n_pre=384) и каждая попадала в runtime-снимок
+    как «большой тензор». Рекуррентные синапсы с той же шириной теперь делят
+    одну неизменяемую матрицу.
+    """
+    device = torch.device("cpu" if device is None else device)
+    key = (int(n_pre), str(device))
+    cached = _BRANCH_KERNELS.get(key)
+    if cached is not None:
+        return cached
+    if len(_BRANCH_KERNELS) >= _BRANCH_KERNELS_MAX:
+        _BRANCH_KERNELS.clear()
+    if device.type != "cpu":
+        # Legacy kernels were constructed on CPU before moving the organism.
+        kernel = _branch_kernel(n_pre, "cpu").to(device=device)
+        _BRANCH_KERNELS[key] = kernel
+        return kernel
+    idx = torch.arange(n_pre, dtype=torch.float32, device=device)
     dist = (idx[:, None] - idx[None, :]).abs()
     kernel = torch.exp(-0.5 * (dist / 1.5) ** 2)
     kernel.fill_diagonal_(0.0)
-    return kernel / kernel.sum(dim=1, keepdim=True).clamp(min=1e-6)
+    kernel = kernel / kernel.sum(dim=1, keepdim=True).clamp(min=1e-6)
+    kernel.requires_grad_(False)
+    _BRANCH_KERNELS[key] = kernel
+    return kernel
 
 
 @dataclass
@@ -217,11 +247,12 @@ class GenesisSynapse:
         self.theta_m = cfg.theta_m0         # метапластический порог BCM
         self.u_syn = torch.ones(n_post, n_pre)  # ресурс депрессии (SOC)
         self.stp_gain = 1.0          # изменяемое состояние астроцитарного гейта
-        # Ядро внутриветочного дендритного соседства (Уровень 1: кластерная гетеро-STDP)
-        self.branch_kernel = _branch_kernel(n_pre)
+        # Ядро внутриветочного дендритного соседства (Уровень 1: кластерная
+        # гетеро-STDP). Матрица общая для всех синапсов той же ширины; в
+        # экземпляре её нет, чтобы не дублировать 576 КБ и снимок состояния.
         self.spine_age = torch.zeros(n_post, n_pre)  # возраст шипиков (для прунинга)
         self.spine_health = self.mask.to(dtype=torch.float32).mul_(0.5)  # актиновый каркас H_ij
-        self.last_hetero_ltd: float = 0.0
+        self._hetero_ltd_last = None
         self.last_pruned: int = 0
         self.last_sprouted: int = 0
         self.total_pruned: int = 0
@@ -243,6 +274,8 @@ class GenesisSynapse:
         self.si_importance = torch.zeros((n_post, n_pre), dtype=torch.float32)
         self.si_w_anchor = self.w_slow.clone()
         self.si_xi: float = 1e-3
+        self.last_ca_gain: float = 1.0
+        self.last_shunt_gain: float = 1.0
         self.si_soft_threshold: float = 0.02
         self.si_hard_threshold: float = 0.08
 
@@ -265,6 +298,18 @@ class GenesisSynapse:
         # get_telemetry(), outside the tick hot path.
         self.last_useful_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
         self.cumulative_useful_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
+        # --- Узкое окно пластичности (опциональный режим) ---
+        # Копируется в экземпляр, чтобы режим включался на уже созданном
+        # синапсе без пересборки конфига. eligibility_threshold == 0.0 — окно
+        # полностью открыто, путь побитово совпадает с прежним поведением.
+        self.eligibility_threshold: float = float(
+            getattr(cfg, "eligibility_threshold", 0.0))
+        self.hetero_ltd_suppress_inactive_pre: bool = bool(
+            getattr(cfg, "hetero_ltd_suppress_inactive_pre", False))
+        # Счётчик контактов, реально получивших обновление в learn() в режиме
+        # окна; живёт на устройстве владельца, материализуется из телеметрии.
+        self.last_updated_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
+        self.cumulative_updated_nnz = torch.zeros((), dtype=torch.int64, device=self.w_slow.device)
 
         # --- Lab.html F#54, F#55, F#52 (accepted on P2): HetSynLayer — Гетерогенные синаптические постоянные времени ---
         # Каждый синапс (i, j) имеет собственную константу времени τ_ij, инициализированную логнормально
@@ -277,6 +322,31 @@ class GenesisSynapse:
 
         # --- Lab.html F#58 (accepted on P7) & F#43 / F#49 (on P8): Термодинамический порог и KL-Custody ---
         self.readout_approx_noise_floor: float = 0.0
+
+    @property
+    def last_hetero_ltd(self) -> float:
+        """Последняя средняя компенсаторная гетеро-LTD (ленивое чтение)."""
+        value = getattr(self, "_hetero_ltd_last", None)
+        return 0.0 if value is None else float(value)
+
+    @last_hetero_ltd.setter
+    def last_hetero_ltd(self, value) -> None:
+        self._hetero_ltd_last = torch.as_tensor(
+            value, dtype=torch.float32, device=self.w_slow.device)
+
+    @property
+    def branch_kernel(self) -> torch.Tensor:
+        """Общее внутриветочное ядро для этой ширины входа (только чтение)."""
+        return _branch_kernel(self.n_pre, self.w_slow.device)
+
+    @branch_kernel.setter
+    def branch_kernel(self, value: torch.Tensor) -> None:
+        # Older runtime snapshots stored the deterministic kernel per synapse.
+        # Accept that representation only when it matches the shared kernel.
+        expected = self.branch_kernel
+        if (not isinstance(value, torch.Tensor) or value.shape != expected.shape
+                or not torch.equal(value.to(expected), expected)):
+            raise ValueError("legacy branch_kernel differs from the shared kernel")
 
     @property
     def w(self) -> torch.Tensor:
@@ -649,13 +719,13 @@ class GenesisSynapse:
         # to its result below. An all-closed sample remains silent.
         post_open = post_open_by_sample.any(dim=0)
 
-        # A host row count is needed below because index_select produces a
-        # compact output shape. Other measurements are opt-in telemetry.
-        self.last_pdsr_open_rows = int(post_open.sum().item())
         n_post_blocks = (self.n_post + b_sz - 1) // b_sz
         n_pre_blocks = (self.n_pre + b_sz - 1) // b_sz
         total_blocks = max(1, n_post_blocks * n_pre_blocks)
         if self.collect_telemetry:
+            # A host row count is needed below for the compaction path and the
+            # block diagnostics; the .item() here is diagnostic-only cost.
+            self.last_pdsr_open_rows = int(post_open.sum().item())
             pad_post = n_post_blocks * b_sz - self.n_post
             pad_pre = n_pre_blocks * b_sz - self.n_pre
             eff_mask_2d = self.mask & post_open.unsqueeze(1) & act_pre_cols.unsqueeze(0)
@@ -686,38 +756,63 @@ class GenesisSynapse:
             self.cum_issued_macs += issued_ops
             self.last_flop_efficiency = min(
                 1.0, self.cum_useful_macs / max(1.0, self.cum_issued_macs))
+        else:
+            # Отложенный счётчик открытых строк: число остаётся на устройстве,
+            # контрольный путь ниже больше не зависит от хостового значения
+            # (и вообще не читает его без телеметрии).
+            self._pdsr_open_rows_deferred = post_open.sum()
 
         # 4. Project only active input columns and open output rows.
-        if self.last_pdsr_open_rows == 0:
-            out = x2d.new_zeros(bsz, self.n_post)
-            self.sparseprop_heap = []
-            result = out if x.dim() == 2 else out.squeeze(0)
-            gate = (pre_open_by_sample, post_open_by_sample)
-            return (result, gate) if return_transmission_gate else result
-        # A silent projection needs no effective weight buffer. Full gates
-        # can use the native row order without copying the matrix twice.
-        w_sub = self._effective_weight()
-        idx_post = None
-        if self.last_pdsr_open_rows != self.n_post:
-            idx_post = torch.nonzero(post_open, as_tuple=False).flatten()
-            w_sub = w_sub.index_select(0, idx_post)
-        if n_act_pre == self.n_pre:
-            x_sub = x2d
-        else:
-            w_sub = w_sub.index_select(1, idx_pre)
-            x_sub = x2d.index_select(1, idx_pre)
-        if host_projection is None:
-            out_sub = x_sub @ w_sub.t()
-        else:
-            # Only the already-gated reduction moves. All effective weights,
-            # resource clocks, eligibility and learning stay on their owner.
-            out_sub = host_projection(x_sub, w_sub)
-        if idx_post is None:
+        if not self.collect_telemetry:
+            # Фиксированный буфер + маска (режим без хостовых синхронизаций):
+            # без чтения числа открытых строк, без nonzero/index_select по
+            # строкам и без index_copy_ — закрытые строки/сэмплы гасятся
+            # пост-гейтом, результат побитово совпадает с индексным путём
+            # (0 * g = 0), а полностью закрытая колонка даёт те же нули.
+            w_sub = self._effective_weight()
+            if n_act_pre == self.n_pre:
+                x_sub = x2d
+            else:
+                w_sub = w_sub.index_select(1, idx_pre)
+                x_sub = x2d.index_select(1, idx_pre)
+            if host_projection is None:
+                out_sub = x_sub @ w_sub.t()
+            else:
+                # Only the already-gated reduction moves. All effective weights,
+                # resource clocks, eligibility and learning stay on their owner.
+                out_sub = host_projection(x_sub, w_sub)
             out = out_sub * post_open_by_sample.to(out_sub.dtype)
         else:
-            out_sub = out_sub * post_open_by_sample.index_select(1, idx_post).to(out_sub.dtype)
-            out = x2d.new_zeros(bsz, self.n_post)
-            out.index_copy_(1, idx_post, out_sub)
+            if self.last_pdsr_open_rows == 0:
+                out = x2d.new_zeros(bsz, self.n_post)
+                self.sparseprop_heap = []
+                result = out if x.dim() == 2 else out.squeeze(0)
+                gate = (pre_open_by_sample, post_open_by_sample)
+                return (result, gate) if return_transmission_gate else result
+            # A silent projection needs no effective weight buffer. Full gates
+            # can use the native row order without copying the matrix twice.
+            w_sub = self._effective_weight()
+            idx_post = None
+            if self.last_pdsr_open_rows != self.n_post:
+                idx_post = torch.nonzero(post_open, as_tuple=False).flatten()
+                w_sub = w_sub.index_select(0, idx_post)
+            if n_act_pre == self.n_pre:
+                x_sub = x2d
+            else:
+                w_sub = w_sub.index_select(1, idx_pre)
+                x_sub = x2d.index_select(1, idx_pre)
+            if host_projection is None:
+                out_sub = x_sub @ w_sub.t()
+            else:
+                # Only the already-gated reduction moves. All effective weights,
+                # resource clocks, eligibility and learning stay on their owner.
+                out_sub = host_projection(x_sub, w_sub)
+            if idx_post is None:
+                out = out_sub * post_open_by_sample.to(out_sub.dtype)
+            else:
+                out_sub = out_sub * post_open_by_sample.index_select(1, idx_post).to(out_sub.dtype)
+                out = x2d.new_zeros(bsz, self.n_post)
+                out.index_copy_(1, idx_post, out_sub)
 
         # 5. Optional diagnostic priority heap. It is not consumed by
         # Neuron.step() and has no scheduling effect.
@@ -743,6 +838,7 @@ class GenesisSynapse:
             return {"enabled": False, "name": self.name}
         structural = int(self.mask.sum().item())
         useful = int(self.last_useful_nnz.item())
+        updated = int(self.last_updated_nnz.item())
         return {
             "enabled": True,
             "name": self.name,
@@ -754,6 +850,11 @@ class GenesisSynapse:
             "last_pdsr_all_closed_samples": int(self.last_pdsr_all_closed_samples),
             "last_block_emptiness_ratio": float(self.last_block_emptiness_ratio),
             "last_flop_efficiency": float(self.last_flop_efficiency),
+            "updated_nnz": updated,
+            "cumulative_updated_nnz": int(self.cumulative_updated_nnz.item()),
+            "updated_fraction": updated / max(1, structural),
+            "eligibility_threshold": float(self.eligibility_threshold),
+            "hetero_ltd_suppress_inactive_pre": bool(self.hetero_ltd_suppress_inactive_pre),
         }
 
     def step_het_syn_traces(self, s_pre: torch.Tensor, dt: float = 1.0, adapt_tau: bool = True) -> torch.Tensor:
@@ -919,7 +1020,8 @@ class GenesisSynapse:
                      s_post: Optional[torch.Tensor] = None,
                      decay_weights: Optional[bool] = None,
                      plasticity_enabled: Optional[bool] = None,
-                     spend_resource: Optional[bool] = None) -> None:
+                     spend_resource: Optional[bool] = None,
+                     pre_active: Optional[bool] = None) -> None:
         """External elapsed-time update, after forward and before any teaching.
 
         Pre/post activity enters traces once here, even without teaching. The
@@ -928,6 +1030,12 @@ class GenesisSynapse:
         structural traces can be frozen for speculative inference. Every
         decaying state uses its continuous-time exponential constant; no
         forward or RNG is performed.
+
+        ``pre_active`` — готовое хостовое решение «есть ли пресинаптические
+        события» для гейта расхода ресурса (max по батч-усреднённому s_pre).
+        Передаётся батчем по зонам из _advance_synaptic_clock: одна общая
+        редукция на такт вместо неявного float(x.max()) внутри каждого синапса.
+        None — прежнее поведение с внутренней редукцией.
         """
         dt = _elapsed_time(dt)
         if dt == 0.0:
@@ -986,7 +1094,8 @@ class GenesisSynapse:
         should_spend_resource = (
             bool(getattr(self, "externally_clocked", False))
             if spend_resource is None else bool(spend_resource))
-        if should_spend_resource and float(x.max()) > 0.0:
+        if should_spend_resource and (
+                pre_active if pre_active is not None else float(x.max()) > 0.0):
             # Vesicle resources are consumed by presynaptic transmission. A
             # postsynaptic spike is not required for release, and coupling
             # depletion to post activity made the read-only path silent for
@@ -996,6 +1105,30 @@ class GenesisSynapse:
         if self.enable_scaffold and self.chabc_window_ticks > 0:
             self.chabc_window_ticks = max(0, self.chabc_window_ticks - dt)
 
+    @torch.no_grad()
+    def advance_idle(self, dt: float, *, decay_weights: Optional[bool] = None,
+                     plasticity_enabled: Optional[bool] = None,
+                     per_tick_ms: Optional[float] = None) -> None:
+        """Advance a silent interval with the same elapsed-time rules as advance_time.
+
+        A resource value below the floor must undergo the first tick's clamp
+        before composing the remaining recovery. No presynaptic resource is spent.
+        """
+        dt = _elapsed_time(dt)
+        if dt == 0.0:
+            return
+        if per_tick_ms is not None and (not math.isfinite(float(per_tick_ms))
+                                        or float(per_tick_ms) <= 0.0):
+            raise ValueError("per_tick_ms must be finite and positive")
+        if per_tick_ms is not None and dt > float(per_tick_ms) and bool((self.u_syn < 0.05).any()):
+            first = float(per_tick_ms)
+            self.advance_time(first, decay_weights=decay_weights,
+                              plasticity_enabled=plasticity_enabled, spend_resource=False)
+            dt -= first
+        if dt > 0.0:
+            self.advance_time(dt, decay_weights=decay_weights,
+                              plasticity_enabled=plasticity_enabled, spend_resource=False)
+
     def _cooperative_drive(self, positive):
         """Skip exactly zero bands of the stored lateral kernel on large CPUs.
 
@@ -1003,9 +1136,12 @@ class GenesisSynapse:
         after restore. No Gaussian cutoff. Kernel version invalidates spans.
         """
         kernel = self.branch_kernel
-        if (kernel.device.type != "cpu" or kernel.shape[1] < 256
-                or positive.requires_grad or kernel.requires_grad or kernel.is_inference()
-                or not torch.isfinite(positive).all()):
+        if (kernel.shape[1] < 256 or positive.requires_grad
+                or kernel.requires_grad or kernel.is_inference()):
+            return positive @ kernel
+        if kernel.device.type == "cuda":
+            return self._cooperative_drive_gpu(positive, kernel)
+        if kernel.device.type != "cpu":
             return positive @ kernel
         cached = _BRANCH_SPANS.get(self)
         if cached is None or cached[0] is not kernel or cached[1] != kernel._version:
@@ -1017,10 +1153,53 @@ class GenesisSynapse:
                     spans.append((lo, hi, int(used[0]), int(used[-1])+1))
             cached = (kernel, kernel._version, spans)
             _BRANCH_SPANS[self] = cached
+        full = self.n_pre
         result = positive.new_zeros(positive.size(0), kernel.size(1))
         for lo,hi,start,end in cached[2]:
-            torch.mm(positive[:,start:end], kernel[start:end,lo:hi], out=result[:,lo:hi])
+            torch.mm(positive[:,start:end], self._branch_kernel_tile(start, end, lo, hi),
+                     out=result[:,lo:hi])
+        if full != kernel.size(1):
+            raise RuntimeError("branch kernel width drifted from the synapse input width")
         return result
+
+    def _cooperative_drive_gpu(self, positive, kernel):
+        """Multiply by a cached CSR representation of the transposed kernel."""
+        if positive.dtype not in (torch.float32, torch.float64):
+            return positive @ kernel
+        cached = _BRANCH_CSR_GPU.get(self)
+        if cached is None or cached[0] is not kernel or cached[1] != kernel._version:
+            symmetric = torch.equal(kernel, kernel.t())
+            source = kernel if symmetric else kernel.t().contiguous()
+            cached = (kernel, kernel._version, source.to_sparse_csr())
+            _BRANCH_CSR_GPU[self] = cached
+        return torch.sparse.mm(cached[2], positive.t()).t()
+
+    def _invalidate_mask_cache(self):
+        _MASK_INDICES.pop(self, None)
+
+    def _ensure_mask_cache(self):
+        mask = self.mask
+        if mask.is_inference():
+            return mask.nonzero(as_tuple=True)
+        cached = _MASK_INDICES.get(self)
+        if cached is None or cached[0] is not mask or cached[1] != mask._version:
+            rows, cols = mask.nonzero(as_tuple=True)
+            cached = (mask, mask._version, rows, cols)
+            _MASK_INDICES[self] = cached
+        return cached[2], cached[3]
+
+    def _branch_kernel_tile(self, row_lo: int, row_hi: int,
+                            col_lo: int, col_hi: int) -> torch.Tensor:
+        """Срез общего ядра [row_lo:row_hi, col_lo:col_hi] без копирования на такт.
+
+        Полная матрица остаётся неизменяемой и общей; нарезка адресуется
+        базовому тензору и переиспользует его память. Раньше здесь
+        индексировался `kernel` напрямую — это работало, но каждый вызов
+        среза создавал новый тензор-представление, а сам кэш ядра жил в
+        экземпляре на каждый синапс.
+        """
+        kernel = self.branch_kernel
+        return kernel[row_lo:row_hi, col_lo:col_hi]
 
     def learn(self,
               error: torch.Tensor,      # [B,N_post] S_i - φ(V*_D) - spike_cost
@@ -1033,13 +1212,48 @@ class GenesisSynapse:
               da_phasic: Optional[float] = None,
               lambda_atp: float = 0.0,
               transmission_gate: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
-              ltp_field_axis: Optional[str] = None) -> SynOut:
+              ltp_field_axis: Optional[str] = None,
+              ca_plateau_fraction: float = 0.0,
+              ltd_shunt: float = 0.0,
+              sleep_phase: bool = False) -> SynOut:
         """Трёхфакторное обновление с гетеросинаптической пластичностью (hetero-STDP),
         дофаминовым 3-м фактором на след допустимости и холинергическим тегом.
         NO coordinate fields require an explicit `ltp_field_axis` because a
         square synapse has no shape-based way to distinguish pre from post."""
         dt = _elapsed_time(dt)
         c = self.cfg
+        # Дендритная химия и фаза сна входят в правило как отдельные
+        # факторы, а не как замена химического гейта f_mod:
+        #   * локальные Ca2+/NMDA-плато ветвей масштабируют коинциденцию
+        #     (каузальный предиктор — реальный постсинаптический кальций);
+        #   * шунт торможения SST гасит ассоциативную, но не гомеостатическую
+        #     часть;
+        #   * на SWS-такте элиджибилити не накапливается заново, поэтому
+        #     ночной replay не переучивает по дневным следам.
+        for name, value in (("ca_plateau_fraction", ca_plateau_fraction),
+                            ("ltd_shunt", ltd_shunt)):
+            if torch.is_tensor(value):
+                # Тензорный путь без хостовых синхронизаций: значение живёт
+                # на устройстве и проверяется тензорно; диапазон дополнительно
+                # гарантируется clamp'ом ниже (колонка передаёт уже
+                # ограниченный гейт).
+                if value.numel() != 1:
+                    raise ValueError(f"{name} must be a scalar tensor")
+            elif not math.isfinite(float(value)) or not 0.0 <= float(value) <= 1.0:
+                raise ValueError(f"{name} must be finite and lie in [0, 1]")
+        if not math.isfinite(float(self.eligibility_threshold)) \
+                or float(self.eligibility_threshold) < 0.0:
+            raise ValueError("eligibility_threshold must be finite and nonnegative")
+        if torch.is_tensor(ca_plateau_fraction):
+            ca_gain = 0.6 + 0.8 * ca_plateau_fraction.clamp(0.0, 1.0)
+        else:
+            ca_gain = 0.6 + 0.8 * float(ca_plateau_fraction)
+        if torch.is_tensor(ltd_shunt):
+            shunt_gain = 1.0 - 0.5 * ltd_shunt.clamp(0.0, 1.0)
+        else:
+            shunt_gain = 1.0 - 0.5 * float(ltd_shunt)
+        self.last_ca_gain = ca_gain
+        self.last_shunt_gain = shunt_gain
         x = _batch_mean(s_pre, self.n_pre, name="s_pre")
         no_field = None
         if ltp_field is not None:
@@ -1072,7 +1286,11 @@ class GenesisSynapse:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.spine_age.add_(self._mask_float(), alpha=dt)
             self.spine_health.mul_(math.exp(dt * math.log(0.998)))
-        if f_mod <= 0.0:
+        # Тензорный f_mod (режим без хостовых синхронизаций) считается
+        # открытым по контракту вызываемой стороны: колонка решает гейт на
+        # хосте по исходному f_mod и передаёт тензор только когда гейт открыт
+        # (локальный множитель всегда положителен). Числовой путь не меняется.
+        if not torch.is_tensor(f_mod) and f_mod <= 0.0:
             if not external:
                 # The legacy API has no caller-owned clock. Still advance
                 # elapsed physiology when the teaching gate is closed; the
@@ -1154,14 +1372,24 @@ class GenesisSynapse:
         hom_coinc = hom_coinc.div_(float(err_batch.shape[0])).mul_(mask_float)
         if not external:
             self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
-        self.eligibility.add_(hom_coinc, alpha=0.5 + 0.5 * ach)
+        if not bool(sleep_phase):
+            self.eligibility.add_(hom_coinc, alpha=0.5 + 0.5 * ach)
+        else:
+            # SWS: зрелые следы не усиливаются новой коинциденцией; слабые
+            # источники и так отсекаются по абсолютной величине.
+            self.eligibility.add_(hom_coinc, alpha=0.15 * (0.5 + 0.5 * ach))
 
         # External DA is a signed phasic signal, never a tonic f_mod alias.
         if external:
             da_gate = 0.0 if da_phasic is None else float(da_phasic)
+        elif da_phasic is None:
+            # Тензорный f_mod остаётся на устройстве (без float()).
+            da_gate = f_mod if torch.is_tensor(f_mod) else float(f_mod)
+        elif torch.is_tensor(f_mod):
+            da_gate = (f_mod * (0.5 + max(0.0, float(da_phasic)))).clamp(min=0.05)
         else:
-            da_gate = float(f_mod) if da_phasic is None else max(0.05, float(f_mod) * (0.5 + max(0.0, da_phasic)))
-        dw_hom = (c.eta * f_mod) * self.stp_gain * (
+            da_gate = max(0.05, float(f_mod) * (0.5 + max(0.0, da_phasic)))
+        dw_hom = (c.eta * f_mod * ca_gain * shunt_gain) * self.stp_gain * (
             0.65 * hom_coinc + 0.35 * da_gate * self.eligibility
         ) * mask_float
 
@@ -1182,12 +1410,37 @@ class GenesisSynapse:
         # 2) Компенсаторная гетеро-LTD (кальциневриновая волна): когда на нейроне происходит
         #    сильная гомосинаптическая LTP, НЕАКТИВНЫЕ синапсы (1 - x_j) того же нейрона
         #    испытывают пропорциональную депрессию, сохраняя общий синаптический баланс!
-        inactive_pre = (1.0 - x_trace.clamp(0.0, 1.0)).unsqueeze(0)  # [1, N_pre]
-        row_ltp_sum = dw_pos.sum(dim=1, keepdim=True)                # [N_post, 1]
-        hetero_ltd = 0.25 * row_ltp_sum * inactive_pre * self.w_slow.clamp(min=0.0) * mask_float
-        self.last_hetero_ltd = float(hetero_ltd.abs().mean().item())
-
-        dw = (dw_hom + coop_ltp - hetero_ltd) * mask_float
+        row_ltp_sum = dw_pos.sum(dim=1)
+        inactive_pre = 1.0 - x_trace.clamp(0.0, 1.0)
+        if self.hetero_ltd_suppress_inactive_pre:
+            # Режим узкого окна: компенсаторная волна не расходуется на
+            # пресвязи без активности — гейт пропорционален активности x_j.
+            inactive_pre = inactive_pre * x_trace.clamp(0.0, 1.0)
+        if self.w_slow.device.type == "cuda":
+            # Индексная сборка только для CUDA: gather по кэшу маски
+            # (self._mask_i/self._mask_j) и scatter-обновление.
+            i_idx, j_idx = self._ensure_mask_cache()
+            hetero_vals = (0.25 * row_ltp_sum[i_idx]
+                           * inactive_pre[j_idx]
+                           * self.w_slow[i_idx, j_idx].clamp_min(0.0))
+            # Keep the original mean over the full matrix, including absent edges.
+            self._hetero_ltd_last = hetero_vals.abs().sum() / self.mask.numel()
+            dw = dw_hom + coop_ltp
+            dw[i_idx, j_idx] -= hetero_vals
+        else:
+            # Плотный векторизованный расчёт (CPU и прочие не-CUDA устройства):
+            # внешнее произведение вместо gather/scatter снимает ~+6% CPU-
+            # регрессию индексного пути. Порядок множителей совпадает с
+            # индексной сборкой — значения побитово идентичны; множитель
+            # mask_float гасит отсутствующие рёбра так же, как scatter по
+            # индексам маски.
+            hetero_dense = ((0.25 * row_ltp_sum).unsqueeze(1)
+                            * inactive_pre.unsqueeze(0)
+                            * self.w_slow.clamp_min(0.0)).mul_(mask_float)
+            # Keep the original mean over the full matrix, including absent edges.
+            self._hetero_ltd_last = hetero_dense.abs().sum() / self.mask.numel()
+            dw = dw_hom + coop_ltp
+            dw.sub_(hetero_dense)
         # Coordinate ownership is part of the signal contract, never inferred
         # from tensor length: square recurrent matrices have both dimensions
         # equal but a VolumeTransmission NO field is indexed by postsynaptic
@@ -1195,12 +1448,30 @@ class GenesisSynapse:
         # field remains possible only when the caller names that axis.
         if no_field is not None:
             lf = no_field.to(device=err.device, dtype=err.dtype)
+            # Форма «матрица * множитель» вместо add_(..., alpha=...): alpha
+            # обязан быть числом на хосте, а тензорный f_mod живёт на
+            # устройстве. Для числового f_mod значения совпадают с alpha-формой.
+            ltp_scale = c.eta * f_mod * 0.12
             if ltp_field_axis == "pre":
-                dw.add_(torch.outer(err.abs(), lf) * self.mask,
-                        alpha=c.eta * f_mod * 0.12)
+                dw.add_(torch.outer(err.abs(), lf) * self.mask * ltp_scale)
             else:
-                dw.add_(torch.outer(err.abs() * lf, x_trace) * self.mask,
-                        alpha=c.eta * f_mod * 0.12)
+                dw.add_(torch.outer(err.abs() * lf, x_trace) * self.mask * ltp_scale)
+
+        # --- Узкое окно пластичности (опциональный режим) ---
+        # Обновляются только контакты, чей ТЕКУЩИЙ вклад в след допустимости
+        # (коинциденция hom_coinc, уже включает PDSR-гейты передачи) не ниже
+        # порога. Накопленный след self.eligibility растёт с τ=1000 и его
+        # абсолютный порог зависел бы от длины прогона; окно по текущей
+        # коинциденции самонормируется активностью и держит стабильное узкое
+        # множество обновляемых контактов. Химия (ACh/NE/DA-гейты, Ca-плато,
+        # шунт SST, метаболический порог λ_ATP) уже вошла в dw выше — окно
+        # сужает только множество контактов, не отменяя химические факторы.
+        # Порог 0.0 — окно открыто полностью: ветка не выполняется вовсе,
+        # путь побитово совпадает с прежним поведением (гейт паритета).
+        if self.eligibility_threshold > 0.0:
+            window = (hom_coinc.abs()
+                      >= float(self.eligibility_threshold)).to(dw.dtype)
+            dw.mul_(window)
 
         # Запись: 70% в быстрый синаптический след w_fast, 30% в структурный w_slow.
         # Структурная защита от катастрофического забывания (Fusi et al. 2005):
@@ -1248,6 +1519,13 @@ class GenesisSynapse:
         local_grad = hom_coinc.detach()
         si_contrib = (local_grad * step_delta_w).clamp(min=0.0)
         self.si_omega.add_(si_contrib * mask_float)
+        if self.collect_telemetry:
+            # Реальное число контактов, получивших ненулевое обновление веса
+            # в этом вызове (в режиме узкого окна — выжившие после гейта).
+            updated = ((dw_fast_step != 0) | (dw_slow_step != 0)) & self.mask
+            updated_nnz = updated.sum()
+            self.last_updated_nnz.copy_(updated_nnz)
+            self.cumulative_updated_nnz.add_(updated_nnz)
 
         _lsc = _lsc_before(self, "learn", delta=dw_fast_step)
         self.w_fast.add_(dw_fast_step).clamp_(*self._fast_weight_bounds()).mul_(mask_float)
@@ -1375,6 +1653,7 @@ class GenesisSynapse:
         if rows.numel() == 0:
             return
         self.mask[rows, cols] = bool(connected)
+        self._invalidate_mask_cache()
         weight = float(initial_weight) if connected else 0.0
         self.w_slow[rows, cols] = weight
         self.w_fast[rows, cols] = 0.0
@@ -1532,7 +1811,6 @@ class GenesisSynapse:
         if not math.isfinite(factor) or not math.isfinite(spindle_gain):
             raise ValueError("consolidation factor and spindle gain must be finite")
         factor = min(1.0, max(0.0, factor))
-        c = self.cfg
         tag_boost = (1.0 + 0.6 * self.tag) * max(0.2, spindle_gain)
         replay_hit_mask = torch.zeros_like(self.mask, dtype=torch.bool)
         if replay_x is not None:
@@ -1554,7 +1832,6 @@ class GenesisSynapse:
         # Обновление нормализованной оценки важности Synaptic Intelligence (Zenke et al. 2017):
         #   Δw_ij = (w_slow_new - si_w_anchor),   Ω_ij += relu(ω_ij) / ((Δw_ij)^2 + ξ)
         slow_bounds = self._slow_weight_bounds()
-        fast_bounds = self._fast_weight_bounds()
         w_slow_candidate = ((self.w_slow * 0.995) + transfer).clamp(*slow_bounds) * self.mask
         delta_w_task = (w_slow_candidate - self.si_w_anchor) * self.mask.float()
         omega_norm = torch.relu(self.si_omega) / (delta_w_task.pow(2) + self.si_xi)

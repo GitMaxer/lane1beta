@@ -3,7 +3,6 @@ An action changes a toy world, not a supervised label. No native weight writes.
 Randomization test is a global-null diagnostic, not general causal identification.
 """
 from dataclasses import dataclass
-from itertools import combinations
 import numpy as np
 
 @dataclass(frozen=True)

@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# The full suite is a local gate: it needs a lot of RAM, real checkpoints and
+# long spiking runs. CI keeps the cheap but real checks: every test module is
+# imported (collection), and the CPU contract files with verified fast runs
+# are executed.
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Compile source and tests
+        run: python -m compileall -q ziwago tests run_ziwago_v19.py
+      - name: Import every test module
+        run: python -m pytest tests -q --collect-only
+      - name: Run CPU contract tests
+        run: >
+          python -m pytest -q
+          tests/test_v20_physiology.py
+          tests/test_v21_dcc.py
+          tests/test_v22_readout_parts.py
+          tests/test_v22_memory_honesty.py

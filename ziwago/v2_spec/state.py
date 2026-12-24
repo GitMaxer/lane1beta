@@ -9,7 +9,7 @@ import math
 import numpy as np
 import yaml
 
-from .config import ACTIONS, ASSETS, CONTENT_ROLES, HARD, INPUTS, NONE, OTHER, ROLES, Config
+from .config import ACTIONS, ASSETS, CONTENT_ROLES, HARD, INPUTS, NONE, OTHER, ROLES
 
 CONTENT_UPOS = frozenset({"NOUN", "PROPN", "VERB", "ADJ", "ADV", "PRON", "NUM"})
 TYPES = ("NOUN", "VERB", "ADJ", "ADV", "PRON", "NUM", "OTHER", "NONE")

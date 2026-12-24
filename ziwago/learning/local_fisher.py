@@ -8,7 +8,7 @@ entry first becomes important. Storage is capped and evictions are reported.
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Sequence, Tuple
 
 import torch
 

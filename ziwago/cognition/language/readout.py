@@ -15,7 +15,7 @@ import torch.nn.functional as F
 
 from ziwago.cortex.moe_cortex import export_runtime_tree, load_runtime_tree
 from ziwago.cortex.next16_core import CorticalColumnarSubBankRouter
-from ziwago.evaluation.gates import CheckpointCompatibilityError
+from ziwago.evaluation.gates import CheckpointCompatibilityError, copy_checkpoint_tensor
 from ziwago.cognition.language.parts.readout_math import ReadoutMath
 from ziwago.cognition.language.parts.regulators import ReadoutRegulators
 from ziwago.cognition.language.parts.banks import ReadoutBanks
@@ -663,7 +663,8 @@ class DendriticPlateauMatrixReadout:
             "module_presence": self._regulators.export_state_dict(),
         }
 
-    def apply_checkpoint_overlay(self, payload: Dict[str, object]) -> None:
+    def apply_checkpoint_overlay(self, payload: Dict[str, object], *,
+                                 adopt_checkpoint_tensors: bool = False) -> None:
         """Наложение слоёв, добавленных после runtime-снимка, поверх восстановленного состояния.
 
         v19-путь загрузки восстанавливает организм ЦЕЛИКОМ из runtime-снимка и
@@ -680,7 +681,8 @@ class DendriticPlateauMatrixReadout:
             self.max_pos = max(int(self.max_pos), int(config["max_pos"]))
         pos_vecs = payload.get("pos_phase_vecs")
         if isinstance(pos_vecs, torch.Tensor):
-            loaded_pos = pos_vecs.float().clone()
+            loaded_pos = (pos_vecs.to(dtype=torch.float32) if adopt_checkpoint_tensors
+                          else copy_checkpoint_tensor(pos_vecs, dtype=torch.float32))
             if int(loaded_pos.shape[0]) < self.max_pos:
                 # Достраиваем фазовые векторы расширенного окна. Детерминированно
                 # (свой генератор), чтобы повторная загрузка давала то же самое.
@@ -691,20 +693,25 @@ class DendriticPlateauMatrixReadout:
             self.pos_phase_vecs = loaded_pos
         w_api = payload.get("w_apical_branch")
         if isinstance(w_api, torch.Tensor):
-            self.w_apical_branch = w_api.float().clone()
+            self.w_apical_branch = (w_api.to(dtype=torch.float32) if adopt_checkpoint_tensors
+                                    else copy_checkpoint_tensor(w_api, dtype=torch.float32))
         w_bas = payload.get("w_basal_branch")
         if isinstance(w_bas, torch.Tensor):
-            self.w_basal_branch = w_bas.float().clone()
+            self.w_basal_branch = (w_bas.to(dtype=torch.float32) if adopt_checkpoint_tensors
+                                   else copy_checkpoint_tensor(w_bas, dtype=torch.float32))
         trace = payload.get("w_episode_trace")
         trace_len = payload.get("w_episode_trace_len")
         if isinstance(trace, torch.Tensor) and isinstance(trace_len, torch.Tensor):
-            loaded_trace = trace.to(torch.int32).clone()
+            loaded_trace = (trace.to(dtype=torch.int32) if adopt_checkpoint_tensors
+                            else copy_checkpoint_tensor(trace, dtype=torch.int32))
             if int(loaded_trace.shape[1]) < self.max_pos:
                 pad = torch.full((loaded_trace.shape[0], self.max_pos - int(loaded_trace.shape[1])),
                                  -1, dtype=torch.int32)
                 loaded_trace = torch.cat([loaded_trace, pad], dim=1)
             self.w_episode_trace = loaded_trace
-            self.w_episode_trace_len = trace_len.to(torch.int32).clone()
+            self.w_episode_trace_len = (
+                trace_len.to(dtype=torch.int32) if adopt_checkpoint_tensors
+                else copy_checkpoint_tensor(trace_len, dtype=torch.int32))
             n_trace = min(int(self.w_episode_trace.shape[0]), int(self.w_episode_trace_len.shape[0]))
             self.w_episode_trace = self.w_episode_trace[:n_trace].contiguous()
             self.w_episode_trace_len = self.w_episode_trace_len[:n_trace].contiguous()
@@ -712,7 +719,8 @@ class DendriticPlateauMatrixReadout:
             self.w_episode_trace = torch.zeros((0, self.max_pos), dtype=torch.int32)
             self.w_episode_trace_len = torch.zeros((0,), dtype=torch.int32)
 
-    def load_state_dict(self, state: Dict[str, object]) -> None:
+    def load_state_dict(self, state: Dict[str, object], *,
+                        adopt_checkpoint_tensors: bool = False) -> None:
         """Восстанавливает состояние дендритной матрицы, защищённого ядра, проекторов, карт колонок и аттракторов CA3."""
         config = state.get("readout_config", {})
         for key in ("d_vec", "d_dend"):
@@ -735,34 +743,59 @@ class DendriticPlateauMatrixReadout:
 
         # Окно позиций, фазовые векторы, апикальная ветвь и гиппокампальная
         # траектория восстанавливаются единым наложением (см. apply_checkpoint_overlay).
-        self.apply_checkpoint_overlay(state)
+        self.apply_checkpoint_overlay(
+            state, adopt_checkpoint_tensors=adopt_checkpoint_tensors)
 
         w_dend = state["w_dend_out"]
         assert isinstance(w_dend, torch.Tensor)
-        self.w_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
-        self.w_dend_out[:, :n_active] = w_dend.float()
-
         w_core = state.get("w_core_dend_out")
-        self.w_core_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
-        if isinstance(w_core, torch.Tensor) and int(w_core.shape[1]) == n_active:
-            self.w_core_dend_out[:, :n_active] = w_core.float()
-
         swr_poles = state.get("w_swr_poles")
         if isinstance(swr_poles, torch.Tensor):
-            self.w_swr_poles = swr_poles.float().clone()
+            self.w_swr_poles = (swr_poles.to(dtype=torch.float32)
+                                if adopt_checkpoint_tensors
+                                else copy_checkpoint_tensor(swr_poles, dtype=torch.float32))
         w_swr = state.get("w_swr_dend_out")
-        self.w_swr_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
-        if isinstance(w_swr, torch.Tensor) and int(w_swr.shape[1]) == n_active:
-            self.w_swr_dend_out[:, :n_active] = w_swr.float()
+        can_adopt_checkpoint_banks = bool(
+            adopt_checkpoint_tensors
+            and all(isinstance(bank, torch.Tensor)
+                    and tuple(bank.shape) == (self.d_dend, n_active)
+                    and bank.dtype == torch.float32 and bank.is_contiguous()
+                    for bank in (w_dend, w_core, w_swr)))
+        if can_adopt_checkpoint_banks:
+            # An explicitly disposable checkpoint load may adopt these source
+            # tensors instead of creating three full in-RAM copies.  Their
+            # active widths remain equal; later capacity growth materializes
+            # writable, capacity-rounded banks through resize_output_capacity.
+            self.w_dend_out = w_dend
+            self.w_core_dend_out = w_core
+            self.w_swr_dend_out = w_swr
+        else:
+            self.w_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
+            copy_checkpoint_tensor(w_dend, dtype=torch.float32,
+                                   out=self.w_dend_out[:, :n_active])
+            self.w_core_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
+            if isinstance(w_core, torch.Tensor) and int(w_core.shape[1]) == n_active:
+                copy_checkpoint_tensor(w_core, dtype=torch.float32,
+                                       out=self.w_core_dend_out[:, :n_active])
+            self.w_swr_dend_out = torch.zeros(self.d_dend, cap, dtype=torch.float32)
+            if isinstance(w_swr, torch.Tensor) and int(w_swr.shape[1]) == n_active:
+                copy_checkpoint_tensor(w_swr, dtype=torch.float32,
+                                       out=self.w_swr_dend_out[:, :n_active])
         ca3_attr = state.get("w_ca3_attractors")
         if isinstance(ca3_attr, torch.Tensor):
-            self.w_ca3_attractors = ca3_attr.float().clone()
+            self.w_ca3_attractors = (ca3_attr.to(dtype=torch.float32)
+                                     if adopt_checkpoint_tensors
+                                     else copy_checkpoint_tensor(ca3_attr, dtype=torch.float32))
         ca3_sdr = state.get("w_ca3_sdr")
         if isinstance(ca3_sdr, torch.Tensor):
-            self.w_ca3_sdr = ca3_sdr.float().clone()
+            self.w_ca3_sdr = (ca3_sdr.to(dtype=torch.float32)
+                              if adopt_checkpoint_tensors
+                              else copy_checkpoint_tensor(ca3_sdr, dtype=torch.float32))
         ca3_sal = state.get("w_ca3_salience")
         if isinstance(ca3_sal, torch.Tensor):
-            self.w_ca3_salience = ca3_sal.float().clone()
+            self.w_ca3_salience = (ca3_sal.to(dtype=torch.float32)
+                                   if adopt_checkpoint_tensors
+                                   else copy_checkpoint_tensor(ca3_sal, dtype=torch.float32))
         if self.w_ca3_attractors.shape[0] > 0:
             n_ca3 = min(
                 int(self.w_ca3_attractors.shape[0]),
@@ -774,14 +807,20 @@ class DendriticPlateauMatrixReadout:
             self.w_ca3_salience = self.w_ca3_salience[:n_ca3].contiguous()
         sdr_usage = state.get("sdr_column_usage")
         if isinstance(sdr_usage, torch.Tensor):
-            self.sdr_column_usage = sdr_usage.float().clone()
+            self.sdr_column_usage = (sdr_usage.to(dtype=torch.float32)
+                                     if adopt_checkpoint_tensors
+                                     else copy_checkpoint_tensor(sdr_usage, dtype=torch.float32))
         ep_links = state.get("w_ca3_episode_links")
         if isinstance(ep_links, dict):
             self.w_ca3_episode_links = {int(k): int(v) for k, v in ep_links.items()}
         if isinstance(state.get("shield_state"), dict):
-            self.shield = load_runtime_tree(self.shield, state["shield_state"])
+            self.shield = load_runtime_tree(
+                self.shield, state["shield_state"],
+                _adopt_checkpoint_tensors=adopt_checkpoint_tensors)
         if isinstance(state.get("bank_router_state"), dict):
-            self.bank_router = load_runtime_tree(self.bank_router, state["bank_router_state"])
+            self.bank_router = load_runtime_tree(
+                self.bank_router, state["bank_router_state"],
+                _adopt_checkpoint_tensors=adopt_checkpoint_tensors)
             if not hasattr(self.bank_router, "prune_threshold"):
                 self.bank_router.prune_threshold = 1e-4
         self.router_residual_bound = float(state.get("router_residual_bound", 0.25))

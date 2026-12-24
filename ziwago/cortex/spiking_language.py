@@ -134,6 +134,28 @@ class SpikingLanguageLoop:
         self.projector_rms_decay = float(projector_rms_decay)
         self.projector_rms_eps = float(projector_rms_eps)
         self._projector_rms_state: Optional[torch.Tensor] = None
+        # Router closes its own learning loop from tick-aligned credit. The
+        # rates stay separate from the readout so router ablation can be run
+        # without touching decoder plasticity.
+        self.router_credit_enabled = False
+        # Installed by the owning Flat organism. The callback maps a token ID
+        # to its native VSA SDR and is deliberately outside checkpoint state.
+        self.token_code_provider = None
+        self.token_vsa_initialized_count = 0
+        # Measurement-only switch: freeze the two representation encoders and
+        # the mesh/router so a readout parity gate can compare learn_batch with
+        # a sequential learn() on a fixed sequence and fixed weights.
+        # Acceptance gate needs fixed encoders: parity between learn_batch and
+        # a sequential learn() is only defined when the window rows are the
+        # same features both paths actually consumed.
+        self.representation_updates_enabled = True
+        # Separate gates let a post-load warmup adapt only the recurrent Mesh
+        # junctions while keeping the learned temporal encoders fixed.
+        self.mesh_synapse_updates_enabled = True
+        self.projector_updates_enabled = True
+        self.freeze_vocab_growth = False
+        self.router_credit_lr = 0.01
+        self.last_router_credit: Dict[str, object] = {}
         self.moe_cortex = moe_cortex
         # The explicit 256D MeshVectorFrame changes the encoder topology;
         # earlier layouts are rejected rather than partially restored.
@@ -228,12 +250,36 @@ class SpikingLanguageLoop:
         new = [int(t) for t in dict.fromkeys(token_ids) if int(t) not in self.token_to_col]
         if not new:
             return
+        if bool(getattr(self, "freeze_vocab_growth", False)):
+            raise RuntimeError("Vocabulary growth is frozen during internal warmup")
+        provider = getattr(self, "token_code_provider", None)
+        if callable(provider):
+            from ziwago.cognition.language.role_vsa import token_code_to_projector_column
+            columns = [token_code_to_projector_column(
+                provider(tid), self.d_features, scale=1.0).to(self.w_projector.device)
+                for tid in new]
+            init = torch.stack(columns, dim=1)
+        else:
+            init = torch.randn(self.d_features, len(new), generator=self.generator) * 0.001
         start = len(self.token_ids)
         for i, tid in enumerate(new, start):
             self.token_to_col[tid] = i
             self.token_ids.append(tid)
-        init = torch.randn(self.d_features, len(new), generator=self.generator) * 0.001
         self.w_projector = torch.cat((self.w_projector, init.to(self.w_projector.device)), dim=1)
+        # Cosine readout: a newly registered token cannot lose to an older
+        # column solely because the latter accumulated a larger weight norm.
+        # Preserve zero columns, but put every nonzero vocabulary column on the
+        # same unit L2 sphere whenever the vocabulary grows.
+        column_norms = self.w_projector.norm(dim=0, keepdim=True)
+        self.w_projector = self.w_projector / column_norms.clamp_min(1e-12)
+        if callable(provider):
+            self.token_vsa_initialized_count += len(new)
+
+    def set_token_code_provider(self, provider) -> None:
+        """Set the owner-supplied token VSA source used by future W columns."""
+        if not callable(provider):
+            raise TypeError("token code provider must be callable")
+        self.token_code_provider = provider
 
     @staticmethod
     def _final_zonal_source_mask(frame) -> Optional[torch.Tensor]:
@@ -292,21 +338,43 @@ class SpikingLanguageLoop:
         has_any_mesh_winner = False
         has_zonal_event = False
         has_mesh_winner_by_tick = []
+        # Keep raw source activity separate from the final source selected by
+        # recurrent mesh competition. A zonal spike can be present while no
+        # final Mesh cell is zone-sourced; both facts must remain observable.
+        zonal_source_mask_any = False
+        zonal_source_mask_count = 0
         for frame in frame_inputs:
             zonal = getattr(frame, "spikes_by_zone", None)
-            if self.collect_telemetry and isinstance(zonal, torch.Tensor):
-                zonal_spike_count += int(torch.count_nonzero(zonal).item())
-            zonal_source_mask = self._final_zonal_source_mask(frame)
-            if isinstance(zonal_source_mask, torch.Tensor):
+            if isinstance(zonal, torch.Tensor):
+                # This mask answers whether the observer's actual cortical
+                # source raster fired on this physical tick. It intentionally
+                # does not mean that the Mesh selected a zonal source.
+                zonal_source_mask = zonal != 0
+                # The boolean was already read for every diagnostic pass, so
+                # derive it from one count reduction. Keep count telemetry
+                # truthful even when the optional verbose telemetry is off;
+                # otherwise `any=True, count=0` falsely looks like a reset bug.
+                tick_source_count = int(torch.count_nonzero(zonal).item())
+                tick_has_zonal_source = tick_source_count > 0
+                zonal_source_mask_any = zonal_source_mask_any or tick_has_zonal_source
+                zonal_spike_count += tick_source_count
+                zonal_source_mask_count += tick_source_count
+            else:
+                tick_has_zonal_source = False
+
+            # This second mask is downstream of recurrent competition. It is
+            # still the event gate for Mesh features; do not conflate it with
+            # raw zone spikes in observer diagnostics.
+            final_mesh_zonal_source_mask = self._final_zonal_source_mask(frame)
+            if isinstance(final_mesh_zonal_source_mask, torch.Tensor):
                 winner_observed = True
-                has_winner = bool(zonal_source_mask.any().item())
+                has_winner = bool(final_mesh_zonal_source_mask.any().item())
                 has_any_mesh_winner = has_any_mesh_winner or has_winner
                 if self.collect_telemetry:
-                    mesh_winner_count += int(zonal_source_mask.sum().item())
+                    mesh_winner_count += int(final_mesh_zonal_source_mask.sum().item())
                 has_mesh_winner_by_tick.append(has_winner)
             else:
-                if isinstance(zonal, torch.Tensor):
-                    has_zonal_event = has_zonal_event or bool(zonal.any().item())
+                has_zonal_event = has_zonal_event or tick_has_zonal_source
                 has_mesh_winner_by_tick.append(None)
         if not frame_inputs:
             self.last_spike_nonzero = False
@@ -317,11 +385,15 @@ class SpikingLanguageLoop:
             raster = getattr(cortical_out, "spike_count_window", None)
             if isinstance(raster, torch.Tensor):
                 has_zonal_event = bool(raster.any().item())
+                zonal_source_mask_any = has_zonal_event
                 self.last_spike_nonzero = has_zonal_event
-                if self.collect_telemetry:
-                    zonal_spike_count = int(torch.count_nonzero(raster).item())
+                zonal_spike_count = int(torch.count_nonzero(raster).item())
+                zonal_source_mask_count = zonal_spike_count
         self.last_zonal_spike_count = zonal_spike_count
         self.last_mesh_winner_count = mesh_winner_count
+        self.last_zonal_source_mask_any = zonal_source_mask_any
+        self.last_zonal_source_mask_count = zonal_source_mask_count
+        self.last_final_mesh_zonal_source_mask_any = has_any_mesh_winner
         if winner_observed:
             self.last_spike_nonzero = has_any_mesh_winner
             for tick_index, has_winner in enumerate(has_mesh_winner_by_tick):
@@ -595,9 +667,22 @@ class SpikingLanguageLoop:
                 mask = torch.tensor(forward_event_mask, device=population_credit_by_tick.device,
                                     dtype=population_credit_by_tick.dtype)
                 population_credit_by_tick = population_credit_by_tick * mask.unsqueeze(-1)
-            apical = population_credit_by_tick.mean(dim=0).clone()
-            apical = apical.clamp(-1.5, 1.5)
+            if event_frames and population_credit_by_tick.shape[0] != len(event_frames):
+                raise ValueError("Apical credit must retain one row per physical mesh tick")
             mod = min(2.5, max(0.0, float(task_modulation)))
+            # Пункт 1: замыкание цикла обучения на маршрутизаторе. Каждый тик несёт
+            # собственный «pre-physiology» вход и собственный набор активных зон,
+            # поэтому кредит уходит в строки `w_router` по точному tick_id, а не в
+            # мутируемый вход колонки, который к концу dwell уже перезаписан.
+            router_credit = ({"rows_updated": 0, "ticks_applied": 0, "credit_abs_total": 0.0,
+                              "skipped": ["representation_frozen"]}
+                             if not bool(getattr(self, "representation_updates_enabled", True))
+                             else self._apply_router_credit(
+                                 event_frames, population_credit_by_tick, mod))
+            self.last_router_credit = router_credit
+            # Keep the aggregate diagnostic for compatibility, but apply each
+            # row to the column trace captured at that same physical tick.
+            apical = population_credit_by_tick.mean(dim=0).clone().clamp(-1.5, 1.5)
             # Нейрохимия доходит до синапса СВОИМИ каналами, а не одним
             # скаляром: ацетилхолин (мускариновый гейт колонки) и фазовая
             # дофаминовая передача (D1/D2-гейт) идут в апикальную инъекцию
@@ -605,50 +690,104 @@ class SpikingLanguageLoop:
             ach = float((modulators or {}).get("ach", 0.5))
             da_phasic = (modulators or {}).get("da_phasic")
             apical_error_norm_by_zone = {}
-            for cid in cortical_out.active_expert_ids:
-                col = self.moe_cortex.columns[cid]
-                gate = float(cortical_out.gating_weights[cid])
-                project_credit = getattr(
-                    self.moe_cortex.synaptic_mesh,
-                    "project_population_credit_to_zone", None)
-                if not callable(project_credit):
-                    raise RuntimeError(
-                        "Cortical Synaptic Mesh must provide zone-addressed "
-                        "population credit projection")
-                local_apical = project_credit(apical, cid)
-                if (not isinstance(local_apical, torch.Tensor)
-                        or local_apical.shape[-1] != col.pyr.v_a.shape[-1]):
-                    raise ValueError(
-                        f"Zone {cid} projected credit must match the column width "
-                        f"({col.pyr.v_a.shape[-1]})")
-                gated_local_apical = local_apical * gate
-                eff = col.inject_apical_error(gated_local_apical, f_mod=mod,
-                                              ach=ach, da_phasic=da_phasic)
-                apical_error_norm_by_zone[str(cid)] = float(
-                    gated_local_apical.detach().float().norm())
-                # The apical gate is a distinct receiver. Do not replay the
-                # same token credit through basal alpha/w_syn a second time.
-                col.dendrite.learn_apical_gate(eff, f_mod=mod * gate)
-            encoder_update = vector_bins.transpose(0, 1) @ latent_credit
+            apical_error_norm_sq_by_zone = {}
+            project_credit = getattr(
+                self.moe_cortex.synaptic_mesh,
+                "project_population_credit_to_zone", None)
+            if not callable(project_credit):
+                raise RuntimeError(
+                    "Cortical Synaptic Mesh must provide zone-addressed "
+                    "population credit projection")
+            # Legacy/partial frames may omit the per-tick gate row. Fall back to
+            # the result's own gating weights instead of failing the whole
+            # learning step; a real clocked frame always carries its row.
+            if event_frames and all(
+                    isinstance(getattr(f, "zone_weights", None), torch.Tensor)
+                    for f in event_frames):
+                frame_weight_rows = torch.stack(
+                    [frame.zone_weights for frame in event_frames]
+                ).detach().cpu().tolist()
+            elif event_frames:
+                frame_weight_rows = None
+            if event_frames:
+                apical_updates = (
+                    (frame, population_credit_by_tick[frame_index].clamp(-1.5, 1.5))
+                    for frame_index, frame in enumerate(event_frames)
+                )
+            else:
+                # Preserve the pre-clock API for callers that do not provide
+                # ZoneEventFrame provenance; the live integrated clock uses
+                # the exact per-tick route above.
+                frame_weight_rows = None
+                apical_updates = ((None, apical),)
+            for frame_index, (frame, tick_apical) in enumerate(apical_updates):
+                if frame is None or frame_weight_rows is None:
+                    frame_weights = cortical_out.gating_weights.detach().cpu().tolist()
+                    active_zone_ids = (getattr(frame, "active_zone_ids",
+                                               cortical_out.active_expert_ids)
+                                       if frame is not None
+                                       else cortical_out.active_expert_ids)
+                    frame_tick_id = None if frame is None else frame.tick_id
+                else:
+                    frame_weights = frame_weight_rows[frame_index]
+                    active_zone_ids = frame.active_zone_ids
+                    frame_tick_id = frame.tick_id
+                for cid in active_zone_ids:
+                    col = self.moe_cortex.columns[cid]
+                    gate = float(frame_weights[cid])
+                    local_apical = project_credit(tick_apical, cid)
+                    if (not isinstance(local_apical, torch.Tensor)
+                            or local_apical.shape[-1] != col.pyr.v_a.shape[-1]):
+                        raise ValueError(
+                            f"Zone {cid} projected credit must match the column width "
+                            f"({col.pyr.v_a.shape[-1]})")
+                    gated_local_apical = local_apical * gate
+                    eff = col.inject_apical_error(
+                        gated_local_apical, f_mod=mod, ach=ach,
+                        da_phasic=da_phasic, tick_id=frame_tick_id)
+                    key = str(cid)
+                    norm_sq = gated_local_apical.detach().float().square().sum()
+                    apical_error_norm_sq_by_zone[key] = (
+                        apical_error_norm_sq_by_zone.get(key, torch.zeros_like(norm_sq))
+                        + norm_sq)
+                    # The apical gate is a distinct receiver. Do not replay the
+                    # same token credit through basal alpha/w_syn a second time.
+                    col.dendrite.learn_apical_gate(eff, f_mod=mod * gate)
+            apical_error_norm_by_zone = {
+                key: float(value.sqrt())
+                for key, value in apical_error_norm_sq_by_zone.items()
+            }
+            freeze_representation = not bool(
+                getattr(self, "representation_updates_enabled", True))
+            encoder_update = (torch.zeros_like(self.temporal_encoder)
+                              if freeze_representation
+                              else vector_bins.transpose(0, 1) @ latent_credit)
             encoder_update = encoder_update / float(self.temporal_bins)
             temporal_encoder_before = self.temporal_encoder.clone()
-            self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
-                                      alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+            if not freeze_representation:
+                self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
+                                          alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
             temporal_encoder_applied_delta_norm = float(
                 (self.temporal_encoder - temporal_encoder_before).norm())
-            mesh_vector_encoder_update = population_ticks.transpose(0, 1) @ vector_tick_credit
-            if coincidence is not None:
+            mesh_vector_encoder_update = (
+                torch.zeros_like(self.mesh_vector_encoder)
+                if freeze_representation
+                else population_ticks.transpose(0, 1) @ vector_tick_credit)
+            if coincidence is not None and not freeze_representation:
                 mesh_vector_encoder_update.add_(binding)
             mesh_vector_encoder_update = mesh_vector_encoder_update / float(self.temporal_bins)
             mesh_vector_encoder_before = self.mesh_vector_encoder.clone()
-            self.mesh_vector_encoder.add_(
-                mesh_vector_encoder_update.to(self.mesh_vector_encoder),
-                alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+            if not freeze_representation:
+                self.mesh_vector_encoder.add_(
+                    mesh_vector_encoder_update.to(self.mesh_vector_encoder),
+                    alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
             mesh_vector_encoder_applied_delta_norm = float(
                 (self.mesh_vector_encoder - mesh_vector_encoder_before).norm())
             dopamine = float((modulators or {}).get(
                 "da_phasic", (modulators or {}).get("da", 0.5)))
-            if credit_indices:
+            if not bool(getattr(self, "mesh_synapse_updates_enabled", True)):
+                mesh_update_norm = 0.0
+            elif credit_indices:
                 eligible_credit = (population_credit_by_tick if len(credit_indices) == len(event_frames)
                                    else population_credit_by_tick[credit_indices])
                 mesh_update_norm = self.moe_cortex.synaptic_mesh.learn(
@@ -667,17 +806,21 @@ class SpikingLanguageLoop:
                     task_modulation=mod)
             opt = getattr(self, "projector_optimizer", "sgd")
             rms_state = getattr(self, "_projector_rms_state", None)
-            if opt == "rmsprop" and (rms_state is None or rms_state.shape != (self.w_projector.size(1),)):
-                rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
-                                        device=self.w_projector.device)
-                self._projector_rms_state = rms_state
-            readout_update_norm, readout_applied_delta_norm = _update_projector(
-                self.w_projector, read, device_error, self.learning_rate * mod,
-                optimizer=opt,
-                weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
-                rms_state=rms_state,
-                rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
-                rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
+            if bool(getattr(self, "projector_updates_enabled", True)):
+                if opt == "rmsprop" and (rms_state is None or rms_state.shape != (self.w_projector.size(1),)):
+                    rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
+                                            device=self.w_projector.device)
+                    self._projector_rms_state = rms_state
+                readout_update_norm, readout_applied_delta_norm = _update_projector(
+                    self.w_projector, read, device_error, self.learning_rate * mod,
+                    optimizer=opt,
+                    weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+                    rms_state=rms_state,
+                    rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
+                    rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
+            else:
+                readout_update_norm = 0.0
+                readout_applied_delta_norm = 0.0
             self.last_features = features.clone()
             self.last_token_error = error.clone()
             self.last_apical_error = apical.clone()
@@ -705,11 +848,230 @@ class SpikingLanguageLoop:
                 "mesh_da_phasic_ticks": len(plasticity_samples),
                 "mesh_credit_time_resolved": bool(credit_indices),
                 "mesh_credit_event_ticks": len(credit_indices),
+                "router_rows_updated": int(router_credit["rows_updated"]),
+                "router_credit_ticks": int(router_credit["ticks_applied"]),
+                "router_credit_abs_total": float(router_credit["credit_abs_total"]),
+                "router_credit_skipped": list(router_credit["skipped"]),
                 "apical_error_norm_by_zone": apical_error_norm_by_zone,
                 "readout_update_norm": readout_update_norm,
                 "readout_applied_delta_norm": readout_applied_delta_norm,
                 "mesh_winner_count": int(self.last_mesh_winner_count),
                 "updated": True}
+
+    @torch.no_grad()
+    def _apply_router_credit(self, event_frames, credit_by_tick, task_modulation: float
+                             ) -> Dict[str, object]:
+        """Замкнуть локальный кредит декодера на маршрутизатор по тикам.
+
+        Кредит считается в конце dwell, когда `col._last_x_ff` уже перезаписан
+        следующими тиками. Поэтому источник входа берётся из самого кадра
+        (`ZoneEventFrame.router_input`, снятый до физиологии этого тика), а
+        список зон — из `active_zone_ids` того же кадра: роутер получает ровно
+        тот вход и ровно тот выбор, который породил этот кредит.
+        """
+        receipt: Dict[str, object] = {
+            "rows_updated": 0, "ticks_applied": 0,
+            "credit_abs_total": 0.0, "skipped": [],
+        }
+        frames = tuple(event_frames or ())
+        if not frames or not bool(getattr(self, "router_credit_enabled", False)):
+            receipt["skipped"].append("no_frames")
+            self.last_router_credit = receipt
+            return receipt
+        updater = getattr(self.moe_cortex, "update_router", None)
+        if not callable(updater):
+            receipt["skipped"].append("no_update_router")
+            self.last_router_credit = receipt
+            return receipt
+        lr = float(getattr(self, "router_credit_lr", 0.01))
+        for frame_index, frame in enumerate(frames):
+            if frame_index >= credit_by_tick.shape[0]:
+                receipt["skipped"].append(f"credit_window_short:{getattr(frame, 'tick_id', frame_index)}")
+                continue
+            ids = [int(cid) for cid in (getattr(frame, "active_zone_ids", ()) or ())]
+            router_input = getattr(frame, "router_input", None)
+            if not ids:
+                receipt["skipped"].append(f"no_active_ids:{getattr(frame, 'tick_id', frame_index)}")
+                continue
+            if not isinstance(router_input, torch.Tensor):
+                # Кадр без сохранённого входа не обучает роутер: подстановка
+                # текущего входа колонки была бы кредитом не тому тику.
+                receipt["skipped"].append(f"no_router_input:{getattr(frame, 'tick_id', frame_index)}")
+                continue
+            tick_credit = credit_by_tick[frame_index].detach().float()
+            delta = float(tick_credit.mean())
+            if not math.isfinite(delta):
+                receipt["skipped"].append(f"nonfinite_credit:{getattr(frame, 'tick_id', frame_index)}")
+                continue
+            if abs(delta) < 1e-9:
+                receipt["skipped"].append(f"zero_credit:{getattr(frame, 'tick_id', frame_index)}")
+                continue
+            outcome = updater(router_input, ids, delta, lr=lr,
+                              f_mod=float(task_modulation))
+            receipt["rows_updated"] += int(outcome.get("updated_rows", 0))
+            receipt["ticks_applied"] += 1
+            receipt["credit_abs_total"] += abs(delta)
+        self.last_router_credit = receipt
+        return receipt
+
+    def _validate_batch_window(self, window) -> torch.Tensor:
+        """Привести окно позиций к [B, L, d_features] без скрытой пересборки."""
+        if not torch.is_tensor(window):
+            raise TypeError("learn_batch window must be a tensor")
+        w = window
+        if w.dim() == 2:
+            w = w.unsqueeze(0)
+        if w.dim() != 3:
+            raise ValueError("learn_batch window must be [B, L, d_features]")
+        if int(w.shape[-1]) != int(self.d_features):
+            raise ValueError(
+                f"learn_batch window must carry {self.d_features} features per position")
+        if int(w.shape[0]) < 1 or int(w.shape[1]) < 1:
+            raise ValueError("learn_batch window needs at least one position")
+        return w.detach().to(self.last_features)
+
+    def _batch_targets(self, targets, shape) -> torch.Tensor:
+        tgt = torch.as_tensor(targets)
+        if tgt.dim() == 1:
+            if int(tgt.shape[0]) != int(shape[1]):
+                raise ValueError("learn_batch targets must pair with the position axis")
+            tgt = tgt.unsqueeze(0).expand(int(shape[0]), -1)
+        if tuple(tgt.shape) != (int(shape[0]), int(shape[1])):
+            raise ValueError("learn_batch targets must match [B, L]")
+        if tgt.dtype.is_floating_point:
+            if not bool((tgt == tgt.round()).all()):
+                raise ValueError("learn_batch targets must be token ids")
+        return tgt.to(torch.long)
+
+    @torch.no_grad()
+    def learn_batch(self, window, targets, token_ids: Optional[Sequence[int]] = None,
+                    task_modulation: float = 1.0,
+                    modulators: Optional[Dict[str, float]] = None,
+                    outs_window=None, event_mask=None) -> Dict[str, object]:
+        """Пакетное обучение по окну позиций ``[B, L, 516]``.
+
+        Окно — уже собранные признаки тех же ``mesh_vector_encoder`` и
+        ``temporal_encoder``. Никакого обходного пути «эмбеддинг → логиты»:
+        логиты по-прежнему считаются как ``decoder_input(features) @ w_projector``
+        и кредит идёт через транспонирование того же отображения. N-граммы не
+        участвуют: окно не порождает и не читает n-граммные признаки.
+
+        Кредит применяется строго в порядке позиций. Порядок обязателен: локальное
+        правило чтения — ранговое обновление на позицию, и сумма обновлений в
+        другом порядке не равна последовательности (именно это и проверяет гейт
+        паритета с ``learn()``, rtol=1e-4, atol=1e-5).
+
+        ``outs_window`` (опционально) — список ``[B][L]`` кортикальных результатов
+        этой же последовательности. Тогда позиция проходит полный путь
+        ``learn()``: апикальный кредит по тикам, энкодеры, меш и роутер. Без него
+        обучается только чтение: у позиции нет тиковых свидетельств
+        (eligibility), и подставлять кредит «чужому» dwell было бы подлогом.
+        """
+        w = self._validate_batch_window(window)
+        tgt = self._batch_targets(targets, w.shape)
+        if not self.learning_enabled or self.mode != "normal":
+            return {"status": "learning_disabled", "positions": int(tgt.numel()),
+                    "updated": 0, "losses": [], "per_position": []}
+        if outs_window is not None:
+            if len(outs_window) != int(w.shape[0]):
+                raise ValueError("outs_window must carry one row per batch element")
+            for row in outs_window:
+                if len(row) != int(w.shape[1]):
+                    raise ValueError("outs_window must carry one result per position")
+        mask = None
+        if event_mask is not None:
+            mask = torch.as_tensor(event_mask, dtype=torch.bool)
+            if tuple(mask.shape) != tuple(tgt.shape):
+                raise ValueError("learn_batch event_mask must match [B, L]")
+        mod = min(2.5, max(0.0, float(task_modulation)))
+        if not math.isfinite(float(task_modulation)):
+            raise ValueError("task_modulation must be finite")
+        ids = list(self.token_ids) if token_ids is None else list(token_ids)
+        self.ensure_tokens(ids + [int(t) for t in tgt.reshape(-1).tolist()])
+        receipts: list = []
+        losses: list = []
+        updated = 0
+        for b in range(int(w.shape[0])):
+            for l in range(int(w.shape[1])):
+                if mask is not None and not bool(mask[b, l]):
+                    receipts.append({"position": [b, l], "status": "masked",
+                                     "updated": False})
+                    continue
+                if outs_window is not None:
+                    out = outs_window[b][l]
+                    receipt = self.learn(out, int(tgt[b, l]), ids, mod, modulators)
+                    features = self.last_features
+                else:
+                    receipt = self._learn_batch_readout(
+                        w[b, l], int(tgt[b, l]), mod)
+                    features = self.last_features
+                row_features = w[b, l].detach().float()
+                if int(tgt[b, l]) not in self.token_to_col:
+                    raise ValueError("learn_batch target left the vocabulary")
+                delta = float((features.detach().float() - row_features).abs().max()) \
+                    if outs_window is not None else 0.0
+                if outs_window is not None and delta > 1e-6:
+                    raise ValueError(
+                        "Window row does not match this position's own features; "
+                        "recompute it through the same encoders")
+                entry = dict(receipt or {})
+                entry["position"] = [b, l]
+                entry["window_feature_delta"] = delta
+                receipts.append(entry)
+                if entry.get("loss") is not None:
+                    losses.append(float(entry["loss"]))
+                updated += int(bool(entry.get("updated")))
+        return {"status": "scored" if updated else "not_updated",
+                "positions": int(tgt.numel()), "updated": updated,
+                "losses": losses,
+                "loss_mean": (sum(losses) / len(losses)) if losses else None,
+                "per_position": receipts,
+                "mesh_credit": "per_position" if outs_window is not None else "readout_only"}
+
+    def _learn_batch_readout(self, features: torch.Tensor, target_token: int,
+                             mod: float) -> Dict[str, object]:
+        """Локальный кредит чтения для одной позиции окна (без тикового меша)."""
+        if mod <= 0.0:
+            return {"loss": None, "updated": False, "skip_reason": "gated"}
+        row = features.detach().to(self.last_features).clone()
+        if not bool(torch.isfinite(row).all()):
+            raise ValueError("learn_batch position features must be finite")
+        if not bool(getattr(self, "projector_updates_enabled", True)):
+            self.last_features = row.clone()
+            return {"loss": None, "updated": False,
+                    "skip_reason": "projector_frozen",
+                    "readout_update_norm": 0.0,
+                    "readout_applied_delta_norm": 0.0}
+        weights = self.w_projector
+        read = self.decoder_input(row)
+        logits = (read.to(weights) @ weights).to(row)
+        target_position = self.token_to_col[int(target_token)]
+        error = -torch.softmax(logits, dim=0)
+        error[target_position] += 1.0
+        self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
+        device_error = error.to(weights)
+        opt = getattr(self, "projector_optimizer", "sgd")
+        rms_state = getattr(self, "_projector_rms_state", None)
+        if opt == "rmsprop" and (rms_state is None
+                                 or rms_state.shape != (self.w_projector.size(1),)):
+            rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
+                                    device=self.w_projector.device)
+            self._projector_rms_state = rms_state
+        readout_update_norm, applied = _update_projector(
+            self.w_projector, read, device_error, self.learning_rate * mod,
+            optimizer=opt,
+            weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+            rms_state=rms_state,
+            rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
+            rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
+        self.last_features = row.clone()
+        self.last_token_error = error.clone()
+        self.total_updates += 1
+        return {"loss": self.last_loss, "updated": True,
+                "predicted_before_update": int(self.token_ids[int(logits.argmax())]),
+                "readout_update_norm": readout_update_norm,
+                "readout_applied_delta_norm": applied,
+                "mesh_credit_event_ticks": 0}
 
     def step(self, x_in: torch.Tensor, token_ids: Sequence[int], target_token: Optional[int] = None,
              learn: bool = False, task_modulation: float = 1.0, mode: Optional[str] = None,
@@ -892,7 +1254,8 @@ class SpikingLanguageLoop:
                 raise ValueError(f"Mesh-temporal checkpoint contains non-finite {name}")
 
     def load_state_dict(self, state: Dict[str, object],
-                        remove_missing_attributes: bool = False) -> None:
+                        remove_missing_attributes: bool = False,
+                        copy_checkpoint_tensors: bool = False) -> None:
         _PREDICTIONS.pop(self, None)
         self.validate_state_dict(state)
         # Old checkpoints do not contain this newly introduced option. Keep the
@@ -905,6 +1268,7 @@ class SpikingLanguageLoop:
             # лёгкий снимок клонировался бы целиком при откате.
             _reuse_current_tensors=True,
             _remove_missing_attributes=remove_missing_attributes,
+            _copy_checkpoint_tensors=copy_checkpoint_tensors,
         )
         for key in list(vars(self)):
             if key != "moe_cortex" and key not in restored and not callable(getattr(self, key)):

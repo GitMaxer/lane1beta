@@ -180,15 +180,12 @@ class ReadoutBanks:
         if memory_query_vecs is not None and len(memory_query_vecs) != len(batch_items):
             raise ValueError("Memory queries must align with response batches.")
         with torch.no_grad():
-            for _, _, response_ids, _, _, _ in batch_items:
-                for tid in response_ids:
-                    readout._ensure_token_col(tid)
-            d_all: List[torch.Tensor] = []
-            t_all: List[int] = []
-            f_all: List[float] = []
-            q_all: List[torch.Tensor] = []
-            aux_all: List[Optional[torch.Tensor]] = []
-            item_all: List[int] = []
+            mean_keys = {"acl_mean_gate", "dcc_mean_plasticity"}
+            min_keys = {"mca_min_row_susceptibility", "acl_min_gate", "dcc_min_plasticity"}
+            max_keys = {"readout_max_effective_gain", "readout_step_factor_max",
+                        "fisher_proximal_max_displacement"}
+            mean_sums = {key: 0.0 for key in mean_keys}
+            stats_count = 0
             for item_idx, (q_vec, response_vecs, response_ids, f_mod,
                            s_content, r_content) in enumerate(batch_items):
                 item_aux = auxiliary_logits[item_idx] if auxiliary_logits is not None else None
@@ -210,50 +207,44 @@ class ReadoutBanks:
                 credit_stats["pair_training_stats"][item_idx]["episode_trace_status"] = trace_status
                 for tid in response_ids:
                     readout._ensure_token_col(tid)
+                # Generate the whole pair's states before learning, just as
+                # imprint_response_sequence does. Later pairs must see its updates.
+                d_states = []
+                targets = []
                 for pos in range(len(response_ids)):
-                    t_all.append(readout.tok_to_col[int(response_ids[pos])])
-                    f_all.append(float(f_mod))
-                    q_all.append(q_norm)
-                    item_all.append(item_idx)
+                    targets.append(readout.tok_to_col[int(response_ids[pos])])
                     (vp2, vp1, vc), h_prev, s_em = readout.basal_prefix_state(
                         q_norm, response_vecs[:pos])
-                    d_all.append(readout.compute_dendritic_plateau_state(
+                    d_states.append(readout.compute_dendritic_plateau_state(
                         vp2, vp1, vc, pos, q_norm, h_prev=h_prev, s_emitted=s_em))
-                    aux_all.append(item_aux[pos] if item_aux is not None else None)
-            if not d_all:
-                return credit_stats
-            mean_keys = {"acl_mean_gate", "dcc_mean_plasticity"}
-            min_keys = {"mca_min_row_susceptibility", "acl_min_gate", "dcc_min_plasticity"}
-            max_keys = {"readout_max_effective_gain", "readout_step_factor_max",
-                        "fisher_proximal_max_displacement"}
-            mean_sums = {key: 0.0 for key in mean_keys}
-            stats_count = 0
-            for d_nmda, target_col, f_mod, q_norm, aux, item_idx in zip(
-                    d_all, t_all, f_all, q_all, aux_all, item_all):
-                token_stats = readout._learn_readout_token(
-                    d_nmda, q_norm, target_col, f_mod, aux)
-                item_stats = credit_stats["pair_training_stats"][item_idx]
-                item_stats["target_positions"] += 1
-                item_stats["readout_token_updates"] += int(
-                    token_stats.get("readout_token_updates", 0))
-                item_stats["bank_token_updates"] += int(
-                    token_stats.get("bank_token_updates", 0))
-                stats_count += 1
-                for key, value in token_stats.items():
-                    if key in mean_keys:
-                        mean_sums[key] += float(value)
-                    elif isinstance(value, bool):
-                        credit_stats[key] = bool(credit_stats.get(key, False) or value)
-                    elif isinstance(value, (int, float)):
-                        if key in min_keys:
-                            credit_stats[key] = min(float(credit_stats.get(key, value)), float(value))
-                        elif key in max_keys:
-                            credit_stats[key] = max(float(credit_stats.get(key, value)), float(value))
+                for pos, (d_nmda, target_col) in enumerate(zip(d_states, targets)):
+                    aux = item_aux[pos] if item_aux is not None else None
+                    token_stats = readout._learn_readout_token(
+                        d_nmda, q_norm, target_col, float(f_mod), aux)
+                    item_stats = credit_stats["pair_training_stats"][item_idx]
+                    item_stats["target_positions"] += 1
+                    item_stats["readout_token_updates"] += int(
+                        token_stats.get("readout_token_updates", 0))
+                    item_stats["bank_token_updates"] += int(
+                        token_stats.get("bank_token_updates", 0))
+                    stats_count += 1
+                    for key, value in token_stats.items():
+                        if key in mean_keys:
+                            mean_sums[key] += float(value)
+                        elif isinstance(value, bool):
+                            credit_stats[key] = bool(credit_stats.get(key, False) or value)
+                        elif isinstance(value, (int, float)):
+                            if key in min_keys:
+                                credit_stats[key] = min(float(credit_stats.get(key, value)), float(value))
+                            elif key in max_keys:
+                                credit_stats[key] = max(float(credit_stats.get(key, value)), float(value))
+                            else:
+                                credit_stats[key] = credit_stats.get(key, 0) + value
                         else:
-                            credit_stats[key] = credit_stats.get(key, 0) + value
-                    else:
-                        credit_stats[key] = value
+                            credit_stats[key] = value
+                readout._w_eff_cache = None
             for key, total in mean_sums.items():
-                credit_stats[key] = total / stats_count if stats_count else 1.0
+                if stats_count:
+                    credit_stats[key] = total / stats_count
             readout._w_eff_cache = None
         return credit_stats

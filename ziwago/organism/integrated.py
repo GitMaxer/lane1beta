@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, replace
 import math
 import random
+from typing import Dict, List, Optional
 
 import torch
 import torch.nn.functional as F
@@ -163,8 +164,8 @@ def resample_sector_gain(vector: torch.Tensor, width: int) -> torch.Tensor:
     """
     n = int(vector.numel())
     if n <= 0:
-        return torch.zeros(width)
-    idx = (torch.arange(width, dtype=torch.long) * n) // max(1, width)
+        return torch.zeros(width, dtype=torch.float32, device=vector.device)
+    idx = (torch.arange(width, dtype=torch.long, device=vector.device) * n) // max(1, width)
     return vector.detach().float().reshape(-1).index_select(0, idx.clamp_(0, n - 1))
 
 
@@ -197,10 +198,16 @@ class IntegratedOrganism:
     # actually starts mutating or fails.
     _torn_tick = None
     _tick_mutating = False
+    # Derived runtime cache. It is intentionally not checkpoint state and is
+    # invalidated after restoring a runtime snapshot.
+    _spatial_contract_cache = None
+    _criticality_window_cache = None
 
     def __init__(self, n_zones: int, n_input: int, n_neurons: int,
-                 seed: int = 20, cfg: IntegrationConfig | None = None):
+                 seed: int = 20, cfg: IntegrationConfig | None = None,
+                 collect_telemetry: bool = False):
         self.cfg = cfg or IntegrationConfig()
+        self.collect_telemetry = bool(collect_telemetry)
         self.n_zones, self.n_input, self.n_neurons = n_zones, n_input, n_neurons
         self.fo = ThalamusFO(n_input)
         self.trn = TRN(n_input)
@@ -865,6 +872,10 @@ class IntegratedOrganism:
             load_runtime_tree(current, state["roots"][name], memo)
         torch.set_rng_state(state["torch_rng"])
         random.setstate(load_runtime_tree(None, state["python_rng"], memo))
+        # Both entries are derived from object topology/configuration. Do not
+        # let a branch-local cache survive restoration of another branch.
+        self.__dict__.pop("_spatial_contract_cache", None)
+        self.__dict__.pop("_criticality_window_cache", None)
 
     def atomic_tick(self, core, x: torch.Tensor, **tick_kwargs):
         """Run one organism tick as an all-or-nothing transaction.
@@ -949,7 +960,7 @@ class IntegratedOrganism:
         fail-stop latch, and `atomic_tick` provides the all-or-nothing
         single-tick form.
         """
-        self.validate_spatial_contract(core)
+        self._validate_spatial_contract_cached(core)
         x = x.detach().float().flatten()
         if x.numel() != self.n_input or not bool(torch.isfinite(x).all()):
             raise ValueError("Sensory input must be a finite vector of the configured width")
@@ -1097,9 +1108,9 @@ class IntegratedOrganism:
                 torch.zeros_like(chem.zone_atp))
         else:
             zone_f_mod = torch.zeros_like(chem.zone_atp)
-        zone_learning_enabled = torch.tensor(
-            [bool(plastic and float(atp) > chem.cfg.theta_energy)
-             for atp in chem.zone_atp], dtype=torch.bool)
+        zone_learning_enabled = (
+            chem.zone_atp > chem.cfg.theta_energy if plastic
+            else torch.zeros_like(chem.zone_atp, dtype=torch.bool))
         ctx = {**bundle, "zone_atp": chem.zone_atp, "zone_ado": zone_ado,
                "zone_load": chem.zone_load,
                "zone_f_mod": zone_f_mod,
@@ -1122,7 +1133,6 @@ class IntegratedOrganism:
         # unmodified measured currents, spikes and calcium on the next tick.
         if metabolic_mode != "off":
             from ..scco.metabolic import sleep_gains, phase_rate_scale, calcium_policy
-            p = chem.physiology_cfg
             effective = torch.as_tensor(
                 chem.last_inputs["effective_load"], dtype=chem.zone_load.dtype)
             ctx["scco_sleep_gains"] = tuple(sleep_gains(
@@ -1274,42 +1284,47 @@ class IntegratedOrganism:
         post_tick_global_plasticity_gate = float(chem.f_mod())
         post_tick_effective_plasticity_gate = float(
             self.modulator_bundle(core)["f_mod"])
-        self.last_tick = {"time_ms": chem.time_ms, "tick": chem.tick, "phase": chem.phase,
-                          "load": load, "spikes": sum(counts), "plasticity_gate": bundle["f_mod"],
-                          "load_applied": applied_load.tolist(),
-                          "effective_load_applied": list(chem.last_inputs["effective_load"]),
-                          "calcium_load_signal_applied_by_zone": list(
-                              chem.last_inputs["calcium_load_signal_by_zone"]),
-                          "load_applied_source_tick": applied_load_source_tick,
-                          "load_applied_at_tick": int(chem.tick),
-                          "load_observed": list(load),
-                          "calcium_observed_by_zone": self.previous_ca_by_zone.tolist(),
-                          "zone_f_mod": zone_f_mod.tolist(),
-                          "zone_learning_enabled": zone_learning_enabled.tolist(),
-                          "load_observed_at_tick": int(chem.tick),
-                          "intero_state_age_ms_by_zone": intero_state_age_ms,
-                          "raw_plasticity_gate": raw_plasticity_gate,
-                          "applied_plasticity_gate": float(bundle["f_mod"]),
-                          "post_tick_global_plasticity_gate": post_tick_global_plasticity_gate,
-                          "post_tick_effective_plasticity_gate": post_tick_effective_plasticity_gate,
-                          "plasticity_gate_temporal_contract": {
-                              "raw": "after_physiology_advance_before_local_actuators",
-                              "applied": "admitted_current_cortical_tick",
-                              "post_tick": "after_feedback_interoception_and_homeostasis",
-                          },
-                          "chemistry_actuation_enabled": chemistry_enabled,
-                          "da_tonic": float(bundle["da"]),
-                          "da_phasic": float(bundle["da_phasic"]),
-                          "atp_mean": float(chem.zone_atp.mean()),
-                          "relay_norm": self.last_relay_norm, "broadcast_norm": self.last_broadcast_norm,
-                          "gw_ignition": gw.ignition, "confidence": self.confidence,
-                          # Энергия GW честно считается, но наружу НЕ отдавалась —
-                          # ещё один «призрак»: значение было, а потребителя не было.
-                          "gw_energy": float(gw.energy),
-                          "meta_replay_priority": self._last_meta_replay_priority_output,
-                          "meta_replay_priority_for_credit": self._meta_replay_priority_for_credit,
-                          "replay": replay_item is not None, "action": dict(self.action_result)}
-        out.spike_count_window = torch.tensor([counts])
+        if self.collect_telemetry:
+            self.last_tick = {"time_ms": chem.time_ms, "tick": chem.tick, "phase": chem.phase,
+                              "load": load, "spikes": sum(counts), "plasticity_gate": bundle["f_mod"],
+                              "load_applied": applied_load.tolist(),
+                              "effective_load_applied": list(chem.last_inputs["effective_load"]),
+                              "calcium_load_signal_applied_by_zone": list(
+                                  chem.last_inputs["calcium_load_signal_by_zone"]),
+                              "load_applied_source_tick": applied_load_source_tick,
+                              "load_applied_at_tick": int(chem.tick),
+                              "load_observed": list(load),
+                              "calcium_observed_by_zone": self.previous_ca_by_zone.tolist(),
+                              "zone_f_mod": zone_f_mod.tolist(),
+                              "zone_learning_enabled": zone_learning_enabled.tolist(),
+                              "load_observed_at_tick": int(chem.tick),
+                              "intero_state_age_ms_by_zone": intero_state_age_ms,
+                              "raw_plasticity_gate": raw_plasticity_gate,
+                              "applied_plasticity_gate": float(bundle["f_mod"]),
+                              "post_tick_global_plasticity_gate": post_tick_global_plasticity_gate,
+                              "post_tick_effective_plasticity_gate": post_tick_effective_plasticity_gate,
+                              "plasticity_gate_temporal_contract": {
+                                  "raw": "after_physiology_advance_before_local_actuators",
+                                  "applied": "admitted_current_cortical_tick",
+                                  "post_tick": "after_feedback_interoception_and_homeostasis",
+                              },
+                              "chemistry_actuation_enabled": chemistry_enabled,
+                              "da_tonic": float(bundle["da"]),
+                              "da_phasic": float(bundle["da_phasic"]),
+                              "atp_mean": float(chem.zone_atp.mean()),
+                              "relay_norm": self.last_relay_norm, "broadcast_norm": self.last_broadcast_norm,
+                              "gw_ignition": gw.ignition, "confidence": self.confidence,
+                              # Энергия GW честно считается, но наружу НЕ отдавалась —
+                              # ещё один «призрак»: значение было, а потребителя не было.
+                              "gw_energy": float(gw.energy),
+                              "meta_replay_priority": self._last_meta_replay_priority_output,
+                              "meta_replay_priority_for_credit": self._meta_replay_priority_for_credit,
+                              "replay": replay_item is not None, "action": dict(self.action_result)}
+        else:
+            # Keep the one field consumed by the sleep-to-SWS provenance path.
+            self.last_tick = {"tick": int(chem.tick)}
+        out.spike_count_window = torch.tensor(
+            [counts], device=out.combined_spikes.device, dtype=out.combined_spikes.dtype)
         return out
 
     def modulator_bundle(self, core, bundle: Optional[dict] = None) -> dict:
@@ -1363,8 +1378,18 @@ class IntegratedOrganism:
         else:
             # Restored legacy snapshots can carry the old hard-coded queue
             # lengths. Reconcile them with the current config while preserving
-            # the newest history samples.
-            self._criticality_monitor.configure_window(self.cfg.criticality_window)
+            # the newest history samples. The activity deque is the canonical
+            # window owner; monitor replacement, config changes, and explicit
+            # snapshot restore all invalidate this cheap runtime marker.
+            window_size = int(self.cfg.criticality_window)
+            monitor = self._criticality_monitor
+            window_key = (id(monitor), window_size,
+                          getattr(getattr(monitor, "activity", None), "maxlen", None))
+            if self._criticality_window_cache != window_key:
+                monitor.configure_window(window_size)
+                self._criticality_window_cache = (
+                    id(monitor), window_size,
+                    getattr(getattr(monitor, "activity", None), "maxlen", None))
         self._criticality_monitor.push(torch.tensor([float(self._last_spike_total)]),
                                        torch.tensor([float(self._prev_spike_total)]))
         est = self._criticality_monitor.sigma_hat
@@ -1405,15 +1430,36 @@ class IntegratedOrganism:
         calcium_by_zone = [0.0] * self.n_zones
         for cid in out.active_expert_ids:
             col = core.moe_cortex.columns[cid]
-            counts[cid] = float(col._last_s.sum())
-            current = sum(float(getattr(col.pyr, name).abs().mean())
-                          for name in ("last_i_ff", "last_i_fb", "last_i_inh"))
-            current += 1.5 + float(col.pyr.noise.abs().mean())
-            load[cid] += (float(col._last_s.float().mean()) / self.cfg.spike_reference_per_ms
+            if col._last_s.device.type == "cpu":
+                # Direct scalar reads avoid a temporary stack on the CPU path.
+                spike_count = float(col._last_s.sum())
+                i_ff = float(col.pyr.last_i_ff.abs().mean())
+                i_fb = float(col.pyr.last_i_fb.abs().mean())
+                i_inh = float(col.pyr.last_i_inh.abs().mean())
+                noise_mean = float(col.pyr.noise.abs().mean())
+                spike_mean = float(col._last_s.float().mean())
+                calcium_mean = float(col.pyr.ca.mean())
+            else:
+                # Read all device-side observations together. Converting each
+                # scalar to Python separately synchronizes once per value on CUDA.
+                observations = torch.stack((
+                    col._last_s.sum().float(),
+                    col.pyr.last_i_ff.abs().mean(),
+                    col.pyr.last_i_fb.abs().mean(),
+                    col.pyr.last_i_inh.abs().mean(),
+                    col.pyr.noise.abs().mean(),
+                    col._last_s.float().mean(),
+                    col.pyr.ca.mean(),
+                )).detach().cpu().tolist()
+                (spike_count, i_ff, i_fb, i_inh, noise_mean,
+                 spike_mean, calcium_mean) = map(float, observations)
+            counts[cid] = spike_count
+            current = i_ff + i_fb + i_inh + 1.5 + noise_mean
+            load[cid] += (spike_mean / self.cfg.spike_reference_per_ms
                           + current / self.cfg.current_reference)
             # Extra pump work is not free: charge actual removed trace units.
             load[cid] += float(col._mod_ctx.get("scco_ca_cost", 0.0)) * float(getattr(col.pyr, "last_scco_ca_removed", 0.0))
-            calcium_by_zone[cid] = max(0.0, float(col.pyr.ca.mean()))
+            calcium_by_zone[cid] = max(0.0, calcium_mean)
         self.previous_load = torch.tensor(load, dtype=torch.float64)
         self.previous_ca_by_zone = torch.tensor(calcium_by_zone, dtype=torch.float64)
         active_ca = [calcium_by_zone[cid] for cid in out.active_expert_ids]
@@ -1478,8 +1524,13 @@ class IntegratedOrganism:
                     column._vol_eject = None
             return
         n_pc = self.n_neurons
-        ca_all = torch.zeros(1, self.n_zones * n_pc)
-        sp_all = torch.zeros(1, self.n_zones * n_pc)
+        first_column = core.moe_cortex.columns[0]
+        ca_all = torch.zeros(
+            1, self.n_zones * n_pc, device=first_column.pyr.ca.device,
+            dtype=first_column.pyr.ca.dtype)
+        sp_all = torch.zeros(
+            1, self.n_zones * n_pc, device=first_column._last_s.device,
+            dtype=first_column._last_s.dtype)
         for cid in out.active_expert_ids:
             col = core.moe_cortex.columns[cid]
             off = cid * n_pc
@@ -1555,6 +1606,136 @@ class IntegratedOrganism:
                 raise ValueError(f"PFC column {cid} deep population does not match the HO/PFC width")
             signals.append(spikes.detach().float().mean(0).index_select(0, indices))
         return torch.stack(signals).mean(0) if signals else None
+
+    @staticmethod
+    def _spatial_tensor_stamp(value, *, include_version: bool = False):
+        """Return a synchronization-free stamp for a tensor contract owner."""
+        if not isinstance(value, torch.Tensor):
+            return (type(value).__qualname__, id(value))
+        version = None
+        if include_version:
+            try:
+                version = int(value._version)
+            except RuntimeError:
+                # Some inference tensors do not expose a version counter. In
+                # that case the caller disables caching for this signature.
+                return None
+        return (id(value), tuple(value.shape), value.dtype, str(value.device), version)
+
+    @staticmethod
+    def _spatial_slices_stamp(value):
+        if not isinstance(value, dict):
+            return None
+        stamp = []
+        for name, span in value.items():
+            if not isinstance(span, slice):
+                return None
+            stamp.append((str(name), span.start, span.stop, span.step))
+        return tuple(sorted(stamp))
+
+    def _spatial_contract_signature(self, core):
+        """Cheaply fingerprint fields read by validate_spatial_contract().
+
+        Tensor target values use their in-place version counter, so ordinary
+        target rewrites invalidate the cache without scanning target arrays or
+        synchronizing the device. Dynamic weight/eligibility values are not
+        part of this geometry contract; their identity and shape are enough.
+        """
+        cortex = getattr(core, "moe_cortex", None)
+        columns = getattr(cortex, "columns", None)
+        if not isinstance(columns, list) or not columns:
+            return None
+        mesh = getattr(cortex, "synaptic_mesh", None)
+        chemistry = getattr(core, "chemistry", None)
+
+        def int_stamp(value):
+            try:
+                return int(value)
+            except (TypeError, ValueError, OverflowError):
+                return None
+
+        column_stamps = []
+        for column in columns:
+            pyr = getattr(column, "pyr", None)
+            lfp = getattr(column, "lfp", None)
+            try:
+                gradient = float(column.zcfg.g)
+            except (AttributeError, TypeError, ValueError, OverflowError, RuntimeError):
+                gradient = None
+            l5_stamp = self._spatial_tensor_stamp(
+                getattr(column, "l5_idx", None), include_version=True)
+            if l5_stamp is None:
+                return None
+            column_stamps.append((
+                id(column), getattr(column, "name", None),
+                getattr(pyr, "n", None), gradient,
+                self._spatial_slices_stamp(getattr(column, "layer_slices", None)),
+                l5_stamp, id(lfp), getattr(lfp, "n", None),
+                self._spatial_slices_stamp(getattr(lfp, "slices", None)),
+                self._spatial_tensor_stamp(getattr(column, "ff_layer_gain", None)),
+                self._spatial_tensor_stamp(getattr(column, "fb_layer_gain", None)),
+            ))
+        target_stamps = (
+            self._spatial_tensor_stamp(getattr(mesh, "zone_targets", None), include_version=True),
+            self._spatial_tensor_stamp(getattr(mesh, "zone_connection_weights", None)),
+            self._spatial_tensor_stamp(getattr(mesh, "eligibility", None)),
+            self._spatial_tensor_stamp(getattr(mesh, "recurrent_targets", None), include_version=True),
+            self._spatial_tensor_stamp(getattr(mesh, "recurrent_connection_weights", None)),
+            self._spatial_tensor_stamp(getattr(mesh, "recurrent_eligibility", None)),
+        )
+        if any(stamp is None for stamp in target_stamps):
+            return None
+        chemistry_stamps = tuple(
+            self._spatial_tensor_stamp(getattr(chemistry, name, None))
+            for name in ("zone_atp", "zone_ado", "zone_load"))
+        return (
+            id(core), id(cortex), id(columns), int_stamp(getattr(cortex, "n_columns", -1)),
+            int_stamp(getattr(cortex, "neurons_per_column", -1)),
+            int_stamp(getattr(cortex, "n_in", -1)),
+            self.n_zones, self.n_neurons, self.n_input,
+            id(mesh), int_stamp(getattr(mesh, "n_zones", -1)),
+            int_stamp(getattr(mesh, "n_population", -1)),
+            id(chemistry), chemistry_stamps, target_stamps, tuple(column_stamps),
+            self._spatial_tensor_stamp(getattr(self, "pfc_feedback", None)),
+            int_stamp(getattr(getattr(self, "ho", None), "n_in", -1)),
+        )
+
+    def invalidate_spatial_contract(self) -> None:
+        """Invalidate the derived validation cache after explicit geometry edits."""
+        self.__dict__.pop("_spatial_contract_cache", None)
+
+    def _validate_spatial_contract_cached(self, core) -> Dict[str, object]:
+        signature = self._spatial_contract_signature(core)
+        if signature is None:
+            return self.validate_spatial_contract(core)
+        cached = self._spatial_contract_cache
+        if cached is not None and cached[0] == signature:
+            return dict(cached[1])
+        result = self.validate_spatial_contract(core)
+        # Keep the stamped owners alive until the next validation so Python
+        # cannot recycle an id for a replacement tensor/topology in between
+        # calls. This only retains references to objects already owned by the
+        # live organism; the cache is replaced on the next structural change.
+        cortex = getattr(core, "moe_cortex", None)
+        columns = getattr(cortex, "columns", ()) or ()
+        mesh = getattr(cortex, "synaptic_mesh", None)
+        chemistry = getattr(core, "chemistry", None)
+        owner_refs = (
+            cortex, getattr(cortex, "columns", None), mesh, chemistry,
+            tuple(columns),
+            tuple(getattr(chemistry, name, None)
+                  for name in ("zone_atp", "zone_ado", "zone_load")),
+            tuple(getattr(mesh, name, None)
+                  for name in ("zone_targets", "zone_connection_weights", "eligibility",
+                               "recurrent_targets", "recurrent_connection_weights",
+                               "recurrent_eligibility")),
+            tuple(tuple(getattr(column, name, None) for name in
+                        ("l5_idx", "ff_layer_gain", "fb_layer_gain", "lfp"))
+                  for column in columns),
+            getattr(self, "pfc_feedback", None),
+        )
+        self._spatial_contract_cache = (signature, dict(result), owner_refs)
+        return dict(result)
 
     def validate_spatial_contract(self, core) -> Dict[str, object]:
         """Read-only pre-forward validation of live spatial owners and projections."""
@@ -1677,8 +1858,13 @@ class IntegratedOrganism:
         # лимбике (М-8). При dual_hippocampus_enabled=False hippo=None; текущий default=True.
         if self.hippo is None:
             return
+        # DualHippocampus owns CPU state and its encoder is CPU-resident. The
+        # cortical relay may be CUDA-resident after Flat.to(); cross the device
+        # boundary explicitly once here rather than moving the memory owner.
+        hippo_relay = (relay.detach().to(device="cpu")
+                       if isinstance(relay, torch.Tensor) else relay)
         out = self.hippo.tick(
-            relay, ach=float(bundle["ach"]), adenosine=float(bundle["ado"]),
+            hippo_relay, ach=float(bundle["ach"]), adenosine=float(bundle["ado"]),
             learn=plastic, valence=0.0, salience_boost=0.0,
             concepts=concepts, entropy=None, token_event=token_event)
         self._last_hippo = out
@@ -1706,10 +1892,9 @@ class IntegratedOrganism:
                     "calcium_half_saturation", 0.5))
         for cid, col in enumerate(core.moe_cortex.columns):
             p = col.pyr
-            rate = float(col._last_s.float().mean()) if cid in active else 0.0
             if cid in active:
-                v_s_mean = float(p.v_s.mean())
-                calcium = max(0.0, float(p.ca.mean()))
+                state_v_s, state_ca = p.v_s, p.ca
+                rate_tensor = col._last_s.float().mean()
                 state_age_ms_by_zone[f"z{cid}"] = 0.0
             else:
                 last_active = getattr(core.moe_cortex, "column_last_active_tick", None)
@@ -1722,17 +1907,29 @@ class IntegratedOrganism:
                                        if isinstance(col_mod_ctx, dict) else 1.0)
                 projected = p.project_idle_state(
                     dt_ms, calcium_clearance_scale=col_clearance_scale)
-                v_s_mean = float(projected["v_s"].mean())
-                calcium = max(0.0, float(projected["ca"].mean()))
+                state_v_s, state_ca = projected["v_s"], projected["ca"]
+                rate_tensor = p.v_s.new_zeros(())
                 state_age_ms_by_zone[f"z{cid}"] = dt_ms
+            # Keep the Python aggregation below while retrieving the device
+            # reductions together, avoiding one host synchronization per
+            # feature when a column is placed on CUDA.
+            if state_v_s.device.type == "cpu":
+                v_s_mean = float(state_v_s.mean())
+                calcium = float(state_ca.mean())
+                energy_mean = float(p.energy.mean())
+                rate = float(rate_tensor)
+            else:
+                v_s_mean, calcium, energy_mean, rate = map(float, torch.stack((
+                    state_v_s.mean(), state_ca.mean(), p.energy.mean(), rate_tensor,
+                )).detach().cpu().tolist())
             # Calcium is a slowly accumulating trace, unlike ATP/rate features.
             # Saturate it on the same configured half-response scale used by
             # physiology so sustained firing cannot dominate the interoceptive
             # projection merely by increasing the trace magnitude.
             calcium_signal = calcium / (calcium + calcium_half_saturation)
             zone_states[f"z{cid}"] = torch.tensor([
-                v_s_mean / 100.0 + 0.5, float(p.energy.mean()),
-                calcium_signal, rate])
+                v_s_mean / 100.0 + 0.5, energy_mean,
+                calcium_signal, rate], device=state_v_s.device)
         io = self.intero.read(zone_states, pfc_spikes=pfc_feedback, learn=plastic)
         self._last_intero = io
         target = 1.0 + self.cfg.intero_met_gain_scale * io.allostatic_drive

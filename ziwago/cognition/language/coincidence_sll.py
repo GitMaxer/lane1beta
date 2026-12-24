@@ -40,6 +40,9 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
         self.architecture_id = self.ARCHITECTURE
         self.moe_cortex.capture_zone_afferents = True
         self.trace_control = "native"
+        # Set only around a live SLL prediction by the role-VSA input adapter.
+        # The feature is consumed together with the actual post-Mesh bins.
+        self._active_role_aligned_trace = None
 
     @property
     def uses_partner_trace(self):
@@ -316,6 +319,40 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
                         else:
                             extra[192:] = self.detail_trace[4]*activation(features,self.partner_gate).to(features)
                 features = torch.cat((features,extra))
+            role_trace = self._active_role_aligned_trace
+            if role_trace is not None and mode == "normal":
+                if (not torch.is_tensor(role_trace)
+                        or tuple(role_trace.shape) not in ((8, 256), (2048,))
+                        or not bool(torch.isfinite(role_trace).all())
+                        or bool((role_trace < 0).any())):
+                    raise ValueError("active role trace must be finite nonnegative [8,256] VSA bins")
+                # The aligned role trace has already driven the cortical zones.
+                # Build its SLL binding only where the actual post-Mesh vector
+                # stream has support; a silent Mesh therefore contributes zero.
+                role_bins = role_trace.to(features).reshape(8, 256).sum(0)
+                mesh_bins = self.last_mesh_vector_bins.to(features)
+                if mesh_bins.ndim != 2 or mesh_bins.shape[1] != 256:
+                    raise ValueError("role binding requires post-Mesh [ticks,256] bins")
+                mesh_support = (mesh_bins.abs().mean(0) if mesh_bins.shape[0]
+                                else torch.zeros_like(role_bins))
+                role_binding = role_bins * mesh_support
+                role_binding_norm = role_binding.norm()
+                if bool(role_binding_norm > 1e-6):
+                    role_binding = role_binding / role_binding_norm
+                else:
+                    role_binding = torch.zeros_like(role_binding)
+                # These context blocks are shared by role-swapped prompts. Give
+                # the Mesh-mediated role binding room in the same decoder input.
+                features[0:128] *= 0.25
+                features[128:384] = role_binding
+            # Keep a nonempty population event on the same unit scale as the
+            # afferent/history/binding blocks. A truly empty or sub-epsilon
+            # population remains untouched, so normalization cannot amplify
+            # a numerical residue into an artificial event.
+            population = features[384:512]
+            population_norm = population.norm()
+            if bool(population_norm > 1e-6):
+                features[384:512] = population / population_norm
             if mode == "shuffled":
                 features = features.index_select(0, self.shuffle_indices.to(features.device))
         self.last_feature_norm = float(features.norm().item())

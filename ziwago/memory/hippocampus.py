@@ -84,6 +84,8 @@ class Hippocampus:
         # хранится только у новых записей без отдельного поля объекта/миграции.
         self.episodes: List[Tuple[torch.Tensor, torch.Tensor,
                                   torch.Tensor, float, float]] = []
+        self._episode_keys = set()
+        self._episode_keys_owner_id = id(self.episodes)
         self.episode_epochs: List[int] = []  # число пережитых циклов сна (0 = новый эпизод, >=1 = старый)
         self.interleaved_replays: int = 0
         self.max_episodes = 512
@@ -633,7 +635,7 @@ class Hippocampus:
                     )
             # Межэпизодный мост в CA3
             p_a = ca3_a.mean(0); p_b = ca3_b.mean(0)
-            dw_rem = torch.outer(p_b, p_a) / max(1.0, float(p_b.sum().item()))
+            dw_rem = torch.outer(p_b, p_a) / max(1.0, float(p_b.abs().sum().item()))
             dw_rem.fill_diagonal_(0.0)
             self.w_ca3_seq = (self.w_ca3_seq + 0.03 * dw_rem).clamp(-1.0, 1.0)
             if cortical_bridge_fn is not None:
@@ -659,6 +661,13 @@ class Hippocampus:
             "valid_episodes": len(valid_indices),
             "episodes_aged": len(self.episode_epochs),
         }
+
+    def dg_to_ca3_sparse(self, dg: torch.Tensor) -> torch.Tensor:
+        """Project the configured DG winners without a dense matrix multiply."""
+        k = min(dg.shape[-1], max(1, int(self.cfg.dg_sparsity * self.cfg.n_dg)))
+        values, indices = dg.topk(k, dim=-1)
+        weights = self.w_dg_ca3[:, indices]
+        return (weights * values.unsqueeze(0)).sum(dim=-1).movedim(0, -1)
 
     def step(self, ec_in: torch.Tensor, ach: float, adenosine: float,
              learn: bool = True, valence: float = 0.0,
@@ -689,7 +698,7 @@ class Hippocampus:
         # A read-only/retrieval pass may compute a DG code, but it does not
         # rewrite the long-lived usage ledger that controls future cell birth.
         dg = self.dg_code(ec, track_usage=learn)
-        ca3_raw = torch.relu(dg @ self.w_dg_ca3.t())
+        ca3_raw = torch.relu(self.dg_to_ca3_sparse(dg))
         # ACh + θ-гейт режимов (Hasselmo): пик θ и высокий ACh = encode, спад = recall
         ach_gain = float(torch.clamp(torch.tensor(ach), 0.0, 1.0))
         ca3 = ca3_raw * (0.5 + 0.5 * ach_gain)
@@ -831,11 +840,17 @@ class Hippocampus:
                         raise ValueError("cortical activity traces must be finite")
                     traces[int(raw_cid)] = trace.clone()
                 payload["cortical_traces"] = traces
-            # Repeated epochs over the same observed pair do not create more
-            # hippocampal episodes. The first one-shot trace remains the stored
-            # episode; per-token cortical credit is still handled separately.
-            if any(len(ep) > 5 and isinstance(ep[5], dict)
-                   and ep[5].get("key") == payload["key"] for ep in self.episodes):
+            # Rebuild after loading older snapshots or replacing the episode list.
+            if (getattr(self, "_episode_keys_owner_id", None) != id(self.episodes)
+                    or not isinstance(getattr(self, "_episode_keys", None), set)):
+                self._episode_keys = {
+                    str(key) for ep in self.episodes
+                    if len(ep) > 5 and isinstance(ep[5], dict)
+                    and (key := ep[5].get("key")) is not None
+                }
+                self._episode_keys_owner_id = id(self.episodes)
+            key = payload.get("key")
+            if key is not None and key in self._episode_keys:
                 return False
         # DA-тег: дофаминовый бёрст помечает значимые эпизоды —
         # повышает их приоритет в SWR-реплее (вспоминание важного).
@@ -845,6 +860,8 @@ class Hippocampus:
         if payload is not None:
             episode = (*episode, payload)
         self.episodes.append(episode)
+        if payload is not None and (key := payload.get("key")) is not None:
+            self._episode_keys.add(key)
         self.episode_epochs.append(0)
         if len(self.episodes) > self.max_episodes:
             # Вместо слепого удаления самого первого якорного эпизода (FIFO),
@@ -1302,11 +1319,13 @@ class SBCVSAShardedHippocampus:
         flat = vec.detach().flatten().float()
         if flat.numel() == 0:
             return tuple(0 for _ in range(self.n_blocks))
-        codes: List[int] = []
         n = flat.numel()
-        for b in range(self.n_blocks):
-            idx = (b * 17 + shard_idx * 13) % n
-            val = float(flat[idx].item())
+        # Preserve the existing DHT addresses and Python rounding. Gather once
+        # to avoid a device synchronization for every block.
+        indices = (torch.arange(self.n_blocks, device=flat.device) * 17 + shard_idx * 13) % n
+        values = flat.index_select(0, indices).tolist()
+        codes: List[int] = []
+        for b, val in enumerate(values):
             quant = int(round((math.tanh(val) + 1.0) * 0.5 * (self.block_len - 1))) % self.block_len
             codes.append((quant + b * 3) % self.block_len)
         return tuple(codes)

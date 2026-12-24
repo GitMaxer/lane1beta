@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
+from ziwago.evaluation.gates import copy_checkpoint_tensor
 
 
 # Порог «большого» тензора для лёгкого снимка: 1 MiB (1 048 576 байт). Замер показал, что
@@ -418,7 +419,8 @@ def validate_runtime_tree_data(state) -> None:
 
 
 def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=False,
-                      _remove_missing_attributes=False):
+                      _remove_missing_attributes=False, _adopt_checkpoint_tensors=False,
+                      _copy_checkpoint_tensors=False):
     """Restore data-only state without breaking shared tensor identity."""
     if _tensor_memo is None:
         _tensor_memo = {}
@@ -445,16 +447,31 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
                 # Avoid an otherwise redundant in-place copy: besides dirtying
                 # pages, copy_ increments Tensor._version and makes a truly
                 # read-only evaluation look like a mutation to its rollback guard.
-                unchanged = (torch.equal(current.view(torch.int32), safe_state.view(torch.int32))
-                             if packed and current.is_contiguous()
-                             else not packed and (current is state or torch.equal(current, safe_state)))
+                if _copy_checkpoint_tensors and not packed:
+                    # Do not dispatch a Torch comparison against read-only
+                    # Windows mmap storage; its native kernels can fault just
+                    # like clone/copy kernels. Distinct checkpoint owners are
+                    # copied through the ordinary-memory bridge below.
+                    unchanged = current is state
+                else:
+                    unchanged = (torch.equal(current.view(torch.int32), safe_state.view(torch.int32))
+                                 if packed and current.is_contiguous()
+                                 else not packed and (current is state or torch.equal(current, safe_state)))
                 if not unchanged:
                     with torch.no_grad():
-                        current.copy_(safe_state)
+                        if _copy_checkpoint_tensors:
+                            copy_checkpoint_tensor(safe_state, out=current)
+                        else:
+                            current.copy_(safe_state)
                 value = current
                 targets[id(current)] = id(state)
             else:
-                value = safe_state if packed else state.clone()
+                # Private mmap-backed checkpoint tensors can be adopted by a
+                # fresh organism instead of cloned into a second large bank.
+                # Ordinary restore callers keep the historical clone behavior.
+                value = (safe_state if packed or _adopt_checkpoint_tensors
+                         else copy_checkpoint_tensor(state) if _copy_checkpoint_tensors
+                         else state.clone())
                 if isinstance(current, torch.nn.Parameter):
                     value = torch.nn.Parameter(value, requires_grad=current.requires_grad)
             _tensor_memo[id(state)] = value
@@ -462,7 +479,8 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if isinstance(state, list):
         old = current if isinstance(current, list) else []
         return [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
-                                  _reuse_current_tensors, _remove_missing_attributes)
+                                  _reuse_current_tensors, _remove_missing_attributes,
+                                  _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
                 for i, v in enumerate(state)]
     if not isinstance(state, dict):
         return state
@@ -486,13 +504,15 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if "__sequence__" in state:
         old = list(current) if isinstance(current, (tuple, set)) else []
         vals = [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
-                                  _reuse_current_tensors, _remove_missing_attributes)
+                                  _reuse_current_tensors, _remove_missing_attributes,
+                                  _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
                 for i, v in enumerate(state["items"])]
         return tuple(vals) if state["__sequence__"] == "tuple" else set(vals)
     if "__deque__" in state:
         old = list(current) if isinstance(current, deque) else []
         vals = [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
-                                  _reuse_current_tensors, _remove_missing_attributes)
+                                  _reuse_current_tensors, _remove_missing_attributes,
+                                  _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
                 for i, v in enumerate(state["__deque__"])]
         return deque(vals, maxlen=state.get("maxlen"))
     if "__object__" in state:
@@ -542,11 +562,13 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
                 continue
             val = attrs[key]
             setattr(obj, key, load_runtime_tree(getattr(obj, key, None), val, _tensor_memo,
-                                                _reuse_current_tensors, _remove_missing_attributes))
+                                                _reuse_current_tensors, _remove_missing_attributes,
+                                                _adopt_checkpoint_tensors, _copy_checkpoint_tensors))
         return obj
     old = current if isinstance(current, dict) else {}
     return {k: load_runtime_tree(old.get(k), v, _tensor_memo, _reuse_current_tensors,
-                                 _remove_missing_attributes)
+                                 _remove_missing_attributes, _adopt_checkpoint_tensors,
+                                 _copy_checkpoint_tensors)
             for k, v in state.items()}
 
 
@@ -1352,7 +1374,10 @@ class BlockSparse32x32Connector:
         crossover_density: float = 0.45,
         seed: int = 42,
     ):
-        assert n_pre % block_size == 0 and n_post % block_size == 0
+        if n_pre % block_size != 0 or n_post % block_size != 0:
+            raise ValueError(
+                "block size={} must divide both pre ({}) and post ({}) widths".format(
+                    block_size, n_pre, n_post))
         self.n_pre = int(n_pre)
         self.n_post = int(n_post)
         self.block_size = int(block_size)
@@ -1534,6 +1559,10 @@ class ZoneEventFrame:
     cell_contacts: Optional[Dict[int, Tuple[torch.Tensor, torch.Tensor]]] = None
     cell_source_mass: Optional[torch.Tensor] = None  # [zones, sending cells]
     voltage_rows: Optional[Dict[int, tuple]] = None
+    # Exact pre-physiology input the router consumed on this physical tick.
+    # Router credit is applied after the dwell, so it must not read a mutable
+    # column input that later ticks have already overwritten.
+    router_input: Optional[torch.Tensor] = None  # [batch, n_in]
 
 
 @dataclass
@@ -2218,6 +2247,9 @@ class SparselyGatedCorticalMoE:
         # Таламический пульвинарный маршрутизатор + гомеостатический порог экспертов
         g_rt = torch.Generator().manual_seed(seed + 555)
         self.w_router = torch.randn(self.n_columns, self.n_in, generator=g_rt) / (self.n_in ** 0.5)
+        # Preserve the existing domain routing policy unless explicitly disabled.
+        self.use_manual_domain_bias = True
+        self._last_gate_weights = None
         self.homeostatic_expert_theta = torch.zeros(self.n_columns)
         self.expert_activation_counts = torch.zeros(self.n_columns, dtype=torch.long)
         self.total_routing_steps: int = 0
@@ -2385,6 +2417,46 @@ class SparselyGatedCorticalMoE:
             "pruning_enabled": False,
         }
 
+    def _portable_column(self, col_idx: int):
+        if isinstance(col_idx, bool) or not isinstance(col_idx, int):
+            raise TypeError("column index must be an integer")
+        if not 0 <= col_idx < len(self.columns):
+            raise IndexError("column index out of range")
+        return self.columns[col_idx]
+
+    def export_portable_column(self, col_idx: int) -> Dict[str, object]:
+        """Copy one column's structure, weights and runtime state for offline work."""
+        col = self._portable_column(col_idx)
+        shapes = {name: tuple(getattr(col, name).w_fast.shape)
+                  for name in ("w_ff", "w_fb", "w_rec")}
+        devices = {name: str(getattr(col, name).w_fast.device)
+                   for name in ("w_ff", "w_fb", "w_rec")}
+        return {"portable_column_version": 1, "shapes": shapes, "devices": devices,
+                "column": export_runtime_tree(col)}
+
+    def import_portable_column(self, col_idx: int, bundle: Dict[str, object]) -> None:
+        """Restore a compatible column in place. Bundles must use the same devices."""
+        col = self._portable_column(col_idx)
+        if not isinstance(bundle, dict) or bundle.get("portable_column_version") != 1:
+            raise ValueError("Unsupported portable column bundle")
+        for name in ("w_ff", "w_fb", "w_rec"):
+            weight = getattr(col, name).w_fast
+            if (bundle.get("shapes", {}).get(name) != tuple(weight.shape)
+                    or bundle.get("devices", {}).get(name) != str(weight.device)):
+                raise ValueError(f"Incompatible portable column {name}")
+        state = bundle.get("column")
+        expected = f"{type(col).__module__}:{type(col).__qualname__}"
+        if not isinstance(state, dict) or state.get("__object__") != expected:
+            raise ValueError("Portable column class does not match destination")
+        previous = export_runtime_tree(col)
+        try:
+            load_runtime_tree(col, state, _reuse_current_tensors=True,
+                              _remove_missing_attributes=True)
+        except Exception:
+            load_runtime_tree(col, previous, _reuse_current_tensors=True,
+                              _remove_missing_attributes=True)
+            raise
+
     def _analytically_rehydrate_column(self, col_idx: int, delta_ticks: int) -> None:
         r"""Алгоритм аналитической регидратации спящей колонки (`lab2.txt` P1 & P2, `F#79`, `F#60`):
         Когда колонка `col_idx` находилась в `Cold State` на протяжении $\Delta t = t_{	ext{event}} - t_{	ext{last}}$
@@ -2450,7 +2522,8 @@ class SparselyGatedCorticalMoE:
         x_vec = x_in[0] if x_in.dim() == 2 else x_in
         raw_logits = (self.w_router.to(x_vec.device) @ x_vec) - self.homeostatic_expert_theta.to(x_vec.device)
         if routing_bias is not None:
-            assert routing_bias.shape == (self.n_columns,)
+            if tuple(routing_bias.shape) != (self.n_columns,):
+                raise ValueError("routing_bias must be a per-column vector")
             raw_logits = raw_logits + routing_bias.to(raw_logits)
 
         # Добавляем вклад Lag-Based dwPLI каузальной матрицы от активных на прошлом такте колонок
@@ -2462,7 +2535,7 @@ class SparselyGatedCorticalMoE:
         for prev_c in self._last_active_ids:
             raw_logits = raw_logits + 0.45 * causal_mat[prev_c].to(x_vec.device)
 
-        if domain_tag is not None:
+        if domain_tag is not None and getattr(self, "use_manual_domain_bias", True):
             dt_low = domain_tag.lower()
             if "wiki" in dt_low:
                 raw_logits[0] += 0.65  # SYNTAX_BA44
@@ -2491,14 +2564,57 @@ class SparselyGatedCorticalMoE:
         for pos, cid in enumerate(active_ids):
             gate_weights[cid] = soft_w[pos]
             self.expert_activation_counts[cid] += 1
+        self._last_gate_weights = gate_weights.detach().clone()
 
         self.total_routing_steps += 1
         target_rate = float(k_use) / float(self.n_columns)
-        for cid in range(self.n_columns):
-            fired = 1.0 if cid in active_ids else 0.0
-            self.homeostatic_expert_theta[cid] += 0.015 * (fired - target_rate)
+        fired = torch.zeros_like(self.homeostatic_expert_theta)
+        fired.index_fill_(0, torch.tensor(active_ids, dtype=torch.long, device=fired.device), 1.0)
+        self.homeostatic_expert_theta.add_(0.015 * (fired - target_rate))
 
         return active_ids, gate_weights
+
+    @torch.no_grad()
+    def update_router(self, x_in: torch.Tensor, active_ids: List[int], delta_credit,
+                      lr: float = 0.01, f_mod: float = 1.0,
+                      row_norm_cap: float = 10.0) -> Dict[str, object]:
+        """Apply explicit local credit to the selected router rows."""
+        if not active_ids:
+            return {"updated_rows": 0, "skipped_reason": "no_active_ids"}
+        if not math.isfinite(float(lr)) or lr <= 0.0:
+            return {"updated_rows": 0, "skipped_reason": "nonpositive_lr"}
+        if not math.isfinite(float(f_mod)) or f_mod < 0.0:
+            return {"updated_rows": 0, "skipped_reason": "invalid_f_mod"}
+        if not math.isfinite(float(row_norm_cap)) or row_norm_cap <= 0.0:
+            raise ValueError("row_norm_cap must be finite and positive")
+        ids = list(active_ids)
+        if (any(isinstance(i, bool) or not isinstance(i, int) or not 0 <= i < self.n_columns
+                for i in ids) or len(set(ids)) != len(ids)):
+            raise ValueError("active_ids must contain unique valid column indices")
+        x = x_in[0] if x_in.dim() == 2 and x_in.shape[0] else x_in
+        if x.ndim != 1 or x.shape[0] != self.n_in:
+            raise ValueError("x_in must be an n_in-wide vector or nonempty batch")
+        x = x.to(self.w_router)
+        if delta_credit is None:
+            gates = getattr(self, "_last_gate_weights", None)
+            if not isinstance(gates, torch.Tensor):
+                return {"updated_rows": 0, "skipped_reason": "no_credit"}
+            gates = gates.to(x)
+            delta = (gates * (1.0 - gates)).sum()
+        else:
+            delta = torch.as_tensor(delta_credit, device=x.device, dtype=x.dtype)
+            if delta.numel() != 1:
+                raise ValueError("delta_credit must be scalar")
+            delta = delta.reshape(())
+        if not bool(torch.isfinite(delta)) or not bool(torch.isfinite(x).all()):
+            raise ValueError("router input and credit must be finite")
+        index = torch.tensor(ids, dtype=torch.long, device=x.device)
+        rows = self.w_router.index_select(0, index) + (float(lr) * float(f_mod) * delta) * x
+        norms = rows.norm(dim=1, keepdim=True).clamp_min(1e-12)
+        rows = rows * (float(row_norm_cap) / norms).clamp(max=1.0)
+        self.w_router.index_copy_(0, index, rows)
+        return {"updated_rows": len(ids), "lr": float(lr), "f_mod": float(f_mod),
+                "delta_credit_abs": float(delta.abs()) if self.collect_telemetry else None}
 
     def step(
         self,
@@ -2539,17 +2655,27 @@ class SparselyGatedCorticalMoE:
         previous_clock_tick = int(self.global_clock_tick)
         if external:
             # Validate the shared clock and fixed neuron dt BEFORE any mutation.
-            assert isinstance(organism_context["tick"], int)
+            # Explicit errors, not `assert`: a library that silently drops its
+            # own preconditions under `python -O` then mutates a torn organism.
+            tick_value = organism_context["tick"]
+            if isinstance(tick_value, bool) or not isinstance(tick_value, int):
+                raise ValueError("organism_context tick must be a Python int")
             # ВЛАДЕЛЕЦ ТАКТА — интегрированный драйвер (он же владеет химией).
             # Кора принимает такт владельца и не ведёт свой счётчик. Инвариант —
             # строгое продвижение вперёд: ровно «+1» неверно, потому что химия
             # тикает и вне коры (например, во сне), и тогда кору догоняют.
-            assert organism_context["tick"] > self.global_clock_tick, (
-                "the shared clock must advance: "
-                f"context={organism_context['tick']} <= cortex={self.global_clock_tick}")
-            assert all(col.pyr.cfg.dt == 1.0 for col in self.columns)
-            assert organism_context["zone_atp"].shape == (self.n_columns,)
-            assert organism_context["zone_ado"].shape == (self.n_columns,)
+            if tick_value <= self.global_clock_tick:
+                raise ValueError(
+                    "the shared clock must advance: "
+                    f"context={tick_value} <= cortex={self.global_clock_tick}")
+            if not all(col.pyr.cfg.dt == 1.0 for col in self.columns):
+                raise ValueError("the shared clock requires every column dt == 1.0 ms")
+            zone_atp_ctx = organism_context["zone_atp"]
+            zone_ado_ctx = organism_context["zone_ado"]
+            if tuple(zone_atp_ctx.shape) != (self.n_columns,):
+                raise ValueError("organism_context zone_atp must be a per-zone vector")
+            if tuple(zone_ado_ctx.shape) != (self.n_columns,):
+                raise ValueError("organism_context zone_ado must be a per-zone vector")
             zone_f_mod = organism_context.get("zone_f_mod")
             if zone_f_mod is not None:
                 if (not isinstance(zone_f_mod, torch.Tensor)
@@ -2578,9 +2704,11 @@ class SparselyGatedCorticalMoE:
                     raise ValueError("organism_context f_mod must be finite and nonnegative")
                 f_mod = context_f_mod
         if broadcast is not None:
-            assert broadcast.shape == (self.neurons_per_column,)
+            if tuple(broadcast.shape) != (self.neurons_per_column,):
+                raise ValueError("broadcast must be a per-neuron vector")
         if routing_bias is not None:
-            assert routing_bias.shape == (self.n_columns,)
+            if tuple(routing_bias.shape) != (self.n_columns,):
+                raise ValueError("routing_bias must be a per-column vector")
         if x_in.dim() == 1:
             x_in = x_in.unsqueeze(0)
         if external:
@@ -2608,15 +2736,23 @@ class SparselyGatedCorticalMoE:
             scalars = {key: value for key, value in organism_context.items()
                        if key not in ("zone_atp", "zone_ado", "zone_load",
                                       "zone_f_mod", "zone_learning_enabled")}
+            # One host read for the whole chemical zone vector instead of a
+            # `.item()` per column per field (2*n_zones syncs -> 2).
+            zone_atp_values = zone_atp_ctx.detach().to(device="cpu").tolist()
+            zone_ado_values = zone_ado_ctx.detach().to(device="cpu").tolist()
+            zone_learning_values = (zone_learning_enabled.detach().cpu().tolist()
+                                    if zone_learning_enabled is not None else None)
+            zone_f_mod_values = (zone_f_mod.detach().cpu().tolist()
+                                 if zone_f_mod is not None else None)
+            a1_gains = [1.0 / (1.0 + (ado / 0.35) ** 2) for ado in zone_ado_values]
             for cid, col in enumerate(self.columns):
-                atp = float(organism_context["zone_atp"][cid].item())
-                ado = float(organism_context["zone_ado"][cid].item())
-                local_learning = (bool(zone_learning_enabled[cid])
-                                  if isinstance(zone_learning_enabled, torch.Tensor)
-                                  else learning_enabled)
+                atp = float(zone_atp_values[cid])
+                ado = float(zone_ado_values[cid])
+                local_learning = (zone_learning_values[cid]
+                                  if zone_learning_values is not None else learning_enabled)
                 col._mod_ctx = dict(scalars, learning_enabled=local_learning,
                                     lambda_atp=1.0 - atp,
-                                    p_rel=p_release, a1_gain=1.0 / (1.0 + (ado / 0.35) ** 2),
+                                    p_rel=p_release, a1_gain=a1_gains[cid],
                                     is_sleep_tick=is_sleep_tick, clock_tick=self.global_clock_tick)
                 if "scco_sleep_gains" in scalars:
                     col._mod_ctx["scco_basal_gain"], col._mod_ctx["scco_apical_gain"] = scalars["scco_sleep_gains"][cid]
@@ -2626,6 +2762,7 @@ class SparselyGatedCorticalMoE:
                 for syn in (col.w_ff, col.w_rec, col.w_fb):
                     syn.externally_clocked = True
         else:
+            zone_learning_values = zone_f_mod_values = None
             # Returning to the old API releases v20 ownership, without touching
             # independently supplied legacy chemical contexts.
             for col in self.columns:
@@ -2650,6 +2787,7 @@ class SparselyGatedCorticalMoE:
         active_ids, gate_weights = self.route_top_k_columns(
             x_in, domain_tag=domain_tag, k=k_active,
             previous_col_spikes=previous_col_spikes, **route_options)
+        gate_values = gate_weights.detach().cpu().tolist()
 
         if external:
             zero_x = torch.zeros_like(x_in)
@@ -2707,7 +2845,7 @@ class SparselyGatedCorticalMoE:
             self.column_last_active_tick[cid] = self.global_clock_tick
 
             col = self.columns[cid]
-            w_g = float(gate_weights[cid].item())
+            w_g = gate_values[cid]
 
             # Read every configured incoming edge. For small test topologies,
             # modulo arithmetic can map the two offsets to the same source;
@@ -2742,8 +2880,7 @@ class SparselyGatedCorticalMoE:
             col_out: ColumnOut = col.step(
                 x_ff=x_in,
                 x_fb=x_fb_32,
-                f_mod=(float(zone_f_mod[cid]) if external and isinstance(
-                    organism_context.get("zone_f_mod"), torch.Tensor) else f_mod) * w_g,
+                f_mod=(zone_f_mod_values[cid] if zone_f_mod_values is not None else f_mod) * w_g,
                 vip_mod=0.35 * w_g,
                 learn=learn,
                 capture_refractory_dwell=capture_refractory_dwell,
@@ -2776,18 +2913,13 @@ class SparselyGatedCorticalMoE:
             for pred_src, conn_32, source_event in incoming_connectors:
                 edge_learning_allowed = learn
                 edge_f_mod = f_mod * w_g
-                if external and isinstance(
-                        organism_context.get("zone_learning_enabled"), torch.Tensor):
-                    source_allowed = bool(
-                        organism_context["zone_learning_enabled"][pred_src])
-                    target_allowed = bool(
-                        organism_context["zone_learning_enabled"][cid])
+                if zone_learning_values is not None:
+                    source_allowed = zone_learning_values[pred_src]
+                    target_allowed = zone_learning_values[cid]
                     edge_learning_allowed = (
                         edge_learning_allowed and source_allowed and target_allowed)
-                    if isinstance(organism_context.get("zone_f_mod"), torch.Tensor):
-                        edge_f_mod = min(
-                            float(organism_context["zone_f_mod"][pred_src]),
-                            float(organism_context["zone_f_mod"][cid])) * w_g
+                if zone_f_mod_values is not None:
+                    edge_f_mod = min(zone_f_mod_values[pred_src], zone_f_mod_values[cid]) * w_g
                 if edge_learning_allowed:
                     conn_32.local_stdp_step(
                         source_event.to(col_out.s.device), col_out.s,
@@ -2811,15 +2943,22 @@ class SparselyGatedCorticalMoE:
                 ap_errs.append(float(col.dendrite.last_apical_fep_error))
             ca_fracs.append(float(col.dendrite.last_ca_spike_fraction))
 
-        assert combined_l5 is not None
+        if combined_l5 is None:
+            raise RuntimeError(
+                "no active column produced an L5 drive; the mesh cannot be "
+                "integrated from an empty cortical output")
         mean_som = sum(som_errs) / max(1, len(som_errs))
         mean_ap = sum(ap_errs) / max(1, len(ap_errs))
         mean_flop_eff = sum(flop_effs) / float(max(1, len(flop_effs)))
 
         # Оцениваем дискретный бинарный барьер ошибки (All-or-None Surprise Pin, upgrade12.txt #1)
-        top_w = float(gate_weights[active_ids[0]].item())
-        second_w = float(gate_weights[active_ids[1]].item()) if len(active_ids) > 1 else 0.25
-        current_prediction_error = float(zone_prediction_error[active_ids].mean().item())
+        top_w = gate_values[active_ids[0]]
+        second_w = gate_values[active_ids[1]] if len(active_ids) > 1 else 0.25
+        zone_prediction_error_values = zone_prediction_error.detach().cpu().tolist()
+        current_prediction_error = (
+            sum(float(zone_prediction_error_values[cid]) for cid in active_ids)
+            / float(max(1, len(active_ids)))
+        )
         disc_check = self.discrete_pc_barrier.evaluate_discrete_pin_and_stranger_check(
             continuous_error=current_prediction_error + mean_ap,
             primary_synaptic_support=top_w,
@@ -3041,6 +3180,7 @@ class SparselyGatedCorticalMoE:
             refractory_dwell_by_zone=(
                 refractory_dwell_by_zone if capture_refractory_dwell else None),
             recurrent_telemetry=recurrent_telemetry,
+            router_input=x_in.detach().clone(),
         )
 
         return MoECortexOut(
@@ -3104,7 +3244,7 @@ class SparselyGatedCorticalMoE:
         paths = [(name,) for name in (
             "global_clock_tick", "column_last_active_tick", "total_analytic_rehydrations",
             "homeostatic_expert_theta", "expert_activation_counts", "total_routing_steps",
-            "_last_col_spikes", "_last_active_ids",
+            "_last_col_spikes", "_last_active_ids", "_last_gate_weights",
         )]
         if hasattr(self, "_query_integration"):
             paths.append(("_query_integration",))
@@ -3142,7 +3282,7 @@ class SparselyGatedCorticalMoE:
         dendrite_fields = (
             "branch_v", "plateau", "bap_time", "bursts", "_last_branch_act", "_last_on",
             "_last_somatic_pred", "_last_somatic_target", "theta_ca", "theta_ca_base",
-            "last_ca_spike_fraction", "last_somatic_fep_error",
+            "_ca_fraction_last", "last_somatic_fep_error",
             "last_somatic_fep_error_available", "last_apical_fep_error",
             "last_apical_fep_error_available",
         )
@@ -3153,6 +3293,7 @@ class SparselyGatedCorticalMoE:
                 "_last_x_ff", "_last_x_fb", "_last_x_rec", "_last_transition_available",
                 "_last_ff_transmission_gate", "_last_fb_transmission_gate",
                 "_last_rec_transmission_gate",
+                "_trace_ring", "_trace_ring_tick_id", "_trace_ring_ptr",
                 "_last_sst_gate", "_loc_act_mean", "_loc_act_prev1",
                 "_loc_act_prev2", "_loc_c0", "_loc_c1", "_loc_c2", "local_sigma", "last_phase1_stats",
                 "last_local_plasticity_gain", "_hipp_in", "_last_resid", "_vol_eject",
@@ -3161,6 +3302,7 @@ class SparselyGatedCorticalMoE:
                 "last_background_stats",
             ))
             paths.extend(("columns", cid, "pyr", name) for name in neuron_fields)
+            paths.append(("columns", cid, "pyr", "_noise_streams"))
             paths.append(("columns", cid, "pyr", "last_scco_ca_removed"))
             paths.extend(("columns", cid, "dendrite", name) for name in dendrite_fields)
             paths.append(("columns", cid, "astrocyte", "ca"))
@@ -3217,7 +3359,9 @@ class SparselyGatedCorticalMoE:
 
     def load_state_dict(self, state: Dict[str, object],
                         remove_missing_attributes: bool = False,
-                        versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None) -> None:
+                        versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None,
+                        adopt_checkpoint_tensors: bool = False,
+                        copy_checkpoint_tensors: bool = False) -> None:
         if "state" not in state:
             raise ValueError("MoE snapshot is missing its complete runtime tree")
         # `_reuse_current_tensors=True` — восстановление идёт В ЖИВЫЕ тензоры
@@ -3227,7 +3371,9 @@ class SparselyGatedCorticalMoE:
         runtime_version = int(state.get("runtime_version", 1))
         load_runtime_tree(self, state["state"],
                           _reuse_current_tensors=True,
-                          _remove_missing_attributes=remove_missing_attributes)
+                          _remove_missing_attributes=remove_missing_attributes,
+                          _adopt_checkpoint_tensors=adopt_checkpoint_tensors,
+                          _copy_checkpoint_tensors=copy_checkpoint_tensors)
         if runtime_version < 2:
             self.migrate_metabolic_down_phase_config()
         else:
