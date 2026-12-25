@@ -22,11 +22,11 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ziwago.connectome import ChemModulation, SpikingConnectome, make_preset
+from docs.archive.connectome import ChemModulation, SpikingConnectome, make_preset
 
 
 def _sync(device: torch.device) -> None:

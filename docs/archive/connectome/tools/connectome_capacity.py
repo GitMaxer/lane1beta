@@ -12,8 +12,8 @@ import sys
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.connectome_transfer import emit, sha, GPT2Codec, SpikingConnectome, FACTS
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from docs.archive.connectome.tools.connectome_transfer import emit, sha, GPT2Codec, SpikingConnectome, FACTS
 
 
 def examples(directory, codec, count):

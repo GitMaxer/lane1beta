@@ -10,10 +10,10 @@ import sys
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ziwago.connectome import SpikingConnectome
-from ziwago.connectome.corpus import GPT2Codec
-from ziwago.connectome.probes import probe_mode_equivalence
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from docs.archive.connectome import SpikingConnectome
+from docs.archive.connectome.corpus import GPT2Codec
+from docs.archive.connectome.probes import probe_mode_equivalence
 
 
 def emit(stage, **values):

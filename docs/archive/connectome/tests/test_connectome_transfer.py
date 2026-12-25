@@ -1,8 +1,8 @@
 """Trace-only SWR interventions. No vocabulary or training fixture required."""
 import torch
 
-from ziwago.connectome import SpikingConnectome, make_preset
-from ziwago.connectome.probes import _clear_plastic, _restore_plastic, _snapshot_plastic
+from docs.archive.connectome import SpikingConnectome, make_preset
+from docs.archive.connectome.probes import _clear_plastic, _restore_plastic, _snapshot_plastic
 
 
 def _new():
@@ -96,7 +96,7 @@ def test_second_episode_preserves_existing_cortical_currents_and_reports_saturat
 
 
 def test_generating_with_metabolism_carries_nondefault_energy_forward():
-    from ziwago.connectome import ChemModulation
+    from docs.archive.connectome import ChemModulation
     m = _new()
     c = ChemModulation(atp=.8, ado=.2)
     _, fixed = m.generate_live([1, 2, 3], max_new_tokens=0, chem=c)

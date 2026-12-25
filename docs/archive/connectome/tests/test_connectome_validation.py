@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 
-from ziwago.connectome.trainer import evaluate_connectome
+from docs.archive.connectome.trainer import evaluate_connectome
 
 
 class _Dataset:
@@ -59,7 +59,7 @@ def test_restart_matches_uninterrupted_schedule_and_warm_start_cursor(monkeypatc
     import hashlib
     import json
     import pytest
-    from ziwago.connectome import make_preset, trainer
+    from docs.archive.connectome import make_preset, trainer
 
     class Codec:
         vocab_size = 32

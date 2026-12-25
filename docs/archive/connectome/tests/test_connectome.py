@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import torch
 
-from ziwago.connectome import ChemModulation, SpikingConnectome, make_preset
-from ziwago.connectome.corpus import GPT2Codec
-from ziwago.connectome.probes import (
+from docs.archive.connectome import ChemModulation, SpikingConnectome, make_preset
+from docs.archive.connectome.corpus import GPT2Codec
+from docs.archive.connectome.probes import (
     probe_causal_physics,
     probe_live_plasticity_and_sleep,
     probe_mode_equivalence,
@@ -154,7 +154,7 @@ def test_chem_augment_label_smoothing_keeps_sparsity_loss():
 
 
 def test_sleep_stress_reports_split_noise_metrics():
-    from ziwago.connectome.probes import probe_sleep_stress
+    from docs.archive.connectome.probes import probe_sleep_stress
 
     model = _make_micro()
     codec = GPT2Codec()
@@ -238,7 +238,7 @@ def test_generate_live_adaptive_ne_meta_and_range():
 
 def test_dg_merge_threshold_separates_close_keys():
     """Порог слияния DG-синапсов уважается: строгий порог не сливает близкие ключи."""
-    from ziwago.connectome.config import ChemModulation as CM
+    from docs.archive.connectome.config import ChemModulation as CM
 
     model = _make_micro()
     model.eval()

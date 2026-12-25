@@ -14,11 +14,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
 
-from eval_adaptive_ne import _load, _run_mode  # noqa: E402
+
+from docs.archive.connectome.tools.eval_adaptive_ne import _load, _run_mode  # noqa: E402
 
 
 def main() -> int:

@@ -1,5 +1,5 @@
 """Bounded real-spike handoff regression; no external model or dataset."""
-from tools.connectome_handoff_probe import run
+from docs.archive.connectome.tools.connectome_handoff_probe import run
 
 
 def test_first_tick_and_all_zones_after_serialized_external_training():

@@ -10,7 +10,7 @@
 абсолютная величина спайков (метаболический прокси), средний/финальный NE.
 
 Usage:
-    python tools/eval_adaptive_ne.py --checkpoint runs/connectome/enru16k_large_v3.pt \
+    python -m docs.archive.connectome.tools.eval_adaptive_ne --checkpoint runs/connectome/enru16k_large_v3.pt \
         --val runs/connectome_data/enru16k_clean_v3/val.bin --tokens 2048 \
         --device cuda --out reports/adaptive_ne_val_v3.json
 """
@@ -26,11 +26,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 
-from ziwago.connectome.config import ChemModulation  # noqa: E402
-from ziwago.connectome.model import SpikingConnectome  # noqa: E402
+from docs.archive.connectome.config import ChemModulation  # noqa: E402
+from docs.archive.connectome.model import SpikingConnectome  # noqa: E402
 
 
 def _load(ckpt_path: str, device: str) -> SpikingConnectome:

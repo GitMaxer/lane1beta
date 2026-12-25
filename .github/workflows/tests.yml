@@ -30,11 +30,11 @@ jobs:
       - name: Run CPU contract tests
         run: >
           python -m pytest -q
+          tests/test_archive_boundary.py
           tests/test_v20_physiology.py
           tests/test_v21_dcc.py
           tests/test_v22_readout_parts.py
           tests/test_v22_memory_honesty.py
-          tests/test_connectome_handoff_probe.py
           tests/test_external_readout.py
           tests/test_slot_binding_dependencies.py
           tests/test_external_slot_weights.py

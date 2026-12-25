@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import torch
 
-from ziwago.connectome import ChemModulation, SpikingConnectome, make_preset
+from docs.archive.connectome import ChemModulation, SpikingConnectome, make_preset
 
 
 def _micro(*, spike_only: bool = True) -> SpikingConnectome:

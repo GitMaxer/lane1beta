@@ -7,7 +7,7 @@
   * сколько DG-синапсов было создано на факт (1 = близкие вопросы слились).
 
 Usage:
-    python tools/sleep_close_diag.py --checkpoint runs/connectome/enru16k_large_v3.pt \
+    python -m docs.archive.connectome.tools.sleep_close_diag --checkpoint runs/connectome/enru16k_large_v3.pt \
         --out reports/sleep_close_diag_v3.json
 """
 from __future__ import annotations
@@ -20,12 +20,12 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 
-from ziwago.connectome.corpus import GPT2Codec  # noqa: E402
-from ziwago.connectome.probes import _clear_plastic, _eval_qa, _restore_plastic, _snapshot_plastic  # noqa: E402
-from ziwago.connectome.model import SpikingConnectome  # noqa: E402
+from docs.archive.connectome.corpus import GPT2Codec  # noqa: E402
+from docs.archive.connectome.probes import _clear_plastic, _eval_qa, _restore_plastic, _snapshot_plastic  # noqa: E402
+from docs.archive.connectome.model import SpikingConnectome  # noqa: E402
 
 
 def build_facts(n_facts: int, n_noise: int):
