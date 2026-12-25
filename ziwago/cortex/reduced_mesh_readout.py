@@ -86,10 +86,23 @@ class ReducedMeshReadout(nn.Module):
         rmap=rec.new_zeros(self.groups,self.groups).index_add(0,self.group,rsrc)/self.group_size
         return zmap,rmap
 
-    def features(self,activity,gates,afferents):
+    def features(self,activity,gates,afferents,*,role_trace=None,role_present=None):
+        """Optional annotated-input role gate on the *approximated token bins*.
+
+        This does not claim that a token aggregate is a native Mesh trace.
+        For exact replay use trace_role_geometry with observed physical bins.
+        By default this function preserves the Wave-6 path unchanged.
+        """
+        if role_present is not None and role_trace is None:
+            raise ValueError("Role presence requires an explicit trace")
         if activity.ndim!=4 or activity.shape[2] != self.z or activity.shape[3] not in (self.n,self.groups):
             raise ValueError('expected [B,T,Z,N] cortical surrogate event mass')
         b,t=activity.shape[:2]
+        if role_trace is not None:
+            if role_present is None:
+                role_present=torch.ones(b,t,device=activity.device,dtype=torch.bool)
+            if (role_present.shape!=(b,t) or role_present.dtype!=torch.bool
+                    or role_present.device!=activity.device):raise ValueError('Role presence must match token lanes')
         if gates.shape!=(b,t,self.z):
             raise ValueError('router must match [B,T,Z]')
         if afferents.shape==(b,t,64):
@@ -108,7 +121,7 @@ class ReducedMeshReadout(nn.Module):
         rm=rm.float()
         prev=proj.new_zeros(b,self.groups)
         hist=proj.new_zeros(b,64)
-        fs=[]; masks=[]; mass_history=[]
+        fs=[]; masks=[]; mass_history=[]; token_bins=[]
         # Token recurrence, not a physical dwell clock.
         for i in range(t):
             best,winner=proj[:,i].max(dim=1)
@@ -122,13 +135,26 @@ class ReducedMeshReadout(nn.Module):
             prior=torch.where((u.abs().sum(-1,keepdim=True)>0)&fresh_any,hist,torch.zeros_like(hist))
             hist=F.normalize(u+prior.roll(1,dims=-1),dim=-1,eps=1e-6)
             bind=F.normalize((torch.cat((u,prior),-1)@self.binding_basis.float()).square(),dim=-1,eps=1e-6)
-            pop=F.normalize((prev@self.group_encoder.float())@self.temporal.float(),dim=-1,eps=1e-6)
+            bins=prev@self.group_encoder.float()
+            pop=F.normalize(bins@self.temporal.float(),dim=-1,eps=1e-6)
+            if role_trace is not None:
+                token_bins.append(bins)
             rate=prev.mean(-1,keepdim=True)*self.rate_scale
             f=torch.cat((u,hist,bind,pop,rate.expand(-1,4)),dim=-1)
             f=torch.where(fresh_any,f,torch.zeros_like(f))
             hist=torch.where(fresh_any,hist,torch.zeros_like(hist))
+            # Native _event_code consumes the previous committed history block.
+            # A present role attenuates that block by .25. Keep the unattenuated
+            # f for the batched gate, but carry the attenuated history forward.
+            if role_trace is not None:
+                hist=torch.where(role_present[:,i,None],hist*.25,hist)
             fs.append(f);masks.append(fresh_any.squeeze(-1));mass_history.append(mass)
         f=torch.stack(fs,dim=1); mask=torch.stack(masks,dim=1)
+        if role_trace is not None:
+            from ziwago.cognition.language.trace_role_geometry import RoleTraceBatch, apply_native_role_gate
+            approximate_bins=torch.stack(token_bins,dim=1).unsqueeze(-2)
+            f=apply_native_role_gate(f,RoleTraceBatch(approximate_bins,mask,role_trace,role_present=role_present),
+                                     normalize_population=False)
         if self.decoder_axis is not None:
             axis=self.decoder_axis.float()
             f=f-(f@axis).unsqueeze(-1)*axis

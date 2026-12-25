@@ -299,3 +299,110 @@ based on actual elapsed time and peak allocated/reserved memory.
 Native paired heldout NLL, raw free generation, slot ablation, old-task
 retention, all-zone corridor through bounded settling and online
 refinement remain the release gates. Never mark `x=0` from reduced maths.
+
+### TRACE-FIRST 2.0 — opt-in external research compiler (Wave 8)
+
+**Do not run a mass corpus fit just to check the pipeline.** The current
+production runtime and all existing trainer defaults are unchanged. New
+entry points are experimental; a solver produces `NOT_ACCEPTED`, not a
+verified knowledge implant. The following order is intentional:
+
+1. Prepare a version-pinned local event/role corpus with
+   `tools/prepare_trace_corpus.py --input events.jsonl --vocab vocab.json
+   --merges merges.txt --tokenizer-sha256 <native digest> --out <new corpus>`.
+   Role spans must be tied to source characters, not labels. Explicit unknown
+   or unsupported roles may participate in ordinary response CE but may not
+   be silently relabeled. Preserve source, license, confidence, family and
+   scene ID; declarations are not license clearance. Family components,
+   exact normalized duplicates, and complete graph identities are connected
+   before train/dev/reserve split and sharding. Optional capped near-duplicate
+   lexical checks are not a semantic-dedup proof. `.jsonl` shards and manifest
+   digest are verified on load. `--synthetic-scenes` creates graph fixtures,
+   **not** a production training corpus or benchmark. The deterministic
+   `select_curriculum` chooses train-only examples by information gain/cost,
+   coverage and budget; per-family and group caps. It updates leverage via
+   Sherman–Morrison; a greedy infeasible outcome is not a global proof.
+2. Load the actually intended paused initialized Flat through a user-owned
+   receiver factory. Explicitly register its existing complete original
+   tokenizer vocabulary *before* anchor save. Use `save_trace_anchor` to save
+   the private full runtime state and strict checksum/receipt. Preflight
+   actually restores on the already-matching paused recipient and rolls back,
+   verifying runtime/other-state/source/vocab/role/device identity. It will
+   not silently reconstruct or replace a seed. State includes RNG and
+   temporal/physiological history. Keep the private checkpoint separate from
+   shareable package/source; no public upload. Do not apply a Wave-4 candidate
+   to a new source digest or a recreated anchor.
+3. F0 `ziwago.cortex.trace_frozen_replay.fit_frozen_replay`: fixed genuine
+   caller-captured pre-role 516D features, physical pooled Mesh bins,
+   chronological winning and grounded event evidence, separately captured
+   post-role features, target token and family/position ID. Exact role gate
+   replay and readout only; no invented event, no target passed to feature
+   geometry. Validate post-role parity and anchor/capture SHA before fit;
+   no training on dev, no families crossing splits. The supplied capture
+   still requires independent causal/provenance validation. This solver is
+   **not a native capture exporter**. No change to other slots.
+4. F1 `ziwago.cortex.trace_first_trainer.fit_trace_first`: causal windows,
+   valid and scored answer/EOS masks, optional full-prefix trace supplied
+   from verified input scene spans at query onset only (replayed unscored
+   in later windows). Explicit `annotated_input` is an annotation-assisted
+   oracle arm, **not** autonomous role recognition. Compare a separate
+   raw-text-only dev control on identical deterministic capped positions.
+   In grouped `ReducedMeshReadout` single token bins are **approximate**
+   and not physical dwell bins. The optional batched role gate scales
+   [0:128], binds [128:384] using post-Mesh support and carries the attenuated
+   history into the next token. No role input causes no behavior change to
+   the old trainer. `scope=decoder_only` freezes Cortex/Mesh; `full` learns
+   detached existing native paths. Decoder tangent SGD + retraction preserves
+   unit/zero columns; outer raw+scaled dual CE uses full vocabulary with
+   a separate constant raw foil margin; a foil is supervision, not a
+   decoding mask. Hard-negative token margin uses the first shared-prefix
+   divergence, no claim of full-sequence contrast parity. Raw CE rank,
+   margins, scaled CE, norm-dependent lower bound, eventful counts, time,
+   and source integrity are logged separately. Non-event rows count in
+   evaluation, never as correct. Use optional anchor-pinned `calibration`
+   with train record keys, native afferents, read features and zone rates
+   to balance active/silent calibration; missing zone coverage is visible.
+5. Optional CCL `compatibility_lift.lift_native_weights`: weighted Dykstra
+   projection of mutable native matrix deltas onto the measured effective
+   coarse target, selected old linear responses, hard box constraints. CCL
+   in the F1 entry point validates nonempty/nonvacuous directions, source
+   SHA, FP32 owner, immutable bytes, and exact materialized feasibility to
+   declared tolerance. It checks FF compatibility before iteration and
+   rejects conflicts/nonconvergence/cast violations, no clipping after
+   solve. This constrains selected frozen responses, not whole-organism
+   retention; current integration covers explicitly requested cortical paths,
+   not all memory slots. The post-fit external metric is measured before
+   lifting and never represented as a native score.
+6. F3 `trace_acceptance.run_trace_attribution`: run real transactional
+   no-op / decoder / Cortex+Mesh / full arms at the same actual anchor and
+   matched case IDs, recording raw native outputs, clocks and zone corridor.
+   Compare matched low-fidelity loss only with equal denominator and
+   meaningful predicted gain. A low fidelity ratio asks for smaller radius
+   or recapture; it is not acceptance. Censored or unobserved zones cannot
+   be graded as x=0; a positive coarse endpoint can only bracket x. Native
+   old-knowledge retention and new learning after release are independent.
+   The evaluator ALWAYS sets `release_permitted=False` until a separate live
+   retention study. F2 adaptive subspace/closure and HYPR/e-prop solvers
+   remain proposed research, not implemented in this wave.
+
+CLI (default preflight only, no GPU, no fit):
+
+```bash
+python tools/train_trace_first.py --receiver-factory my_local_loader:paused \
+  --receiver-sha256 <exact runtime digest> --corpus <private corpus> \
+  --corpus-sha256 <records digest> --out <new private directory>
+```
+
+Only after deciding resource and quality budgets add `--run-fit`,
+`--device cpu|cuda`, `--positions`, `--seconds`, `--dev-positions`,
+`--scope full|decoder_only` and optionally `--annotated-oracle-input`,
+`--protection <private artifact>`, `--calibration <private artifact>`,
+`--curriculum-json <train candidate/options>`; default fit budget 2048
+positions / 120 s (time limit is between batches, not hard kill). Reserve
+is never scored by the fit. Use the actual source for capture, and verify
+its new anchor once before any large GPU job. External capture, teacher,
+fit, import and settling costs must all enter time-to-quality. Ranges,
+capabilities and licenses of real corpus sources must be checked before
+assembling a training corpus. 2M → 10M → 30M → 100M proposed only after
+separate native generation, paired role causality, old-retention and x
+criteria justify each allocation. No automatic scale-up.

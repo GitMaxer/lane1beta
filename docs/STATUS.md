@@ -298,3 +298,44 @@ factorized 0.30888/0.34890/0.25499 с; composed
 Контроль document-context, exact cap, recomputation и balanced-zone loss
 в `tests/test_flat_research_acceleration.py`. Пока нет новых показателей
 полезной нативной генерации, притирки или сохранения старого знания.
+
+### Wave 8: TRACE-FIRST 2.0 implementation, CPU validation
+
+This research branch adds a structured corpus/role annotation compiler,
+train-only active curriculum, exact post-role feature assembly, mixed
+raw/temperature full-vocabulary CE, normalized tangent projector update,
+F0 frozen captured trace replay, F1 native-coordinate grouped training,
+strict CCL masked weighted lift, private full-runtime anchor preflight and
+matched transactional acceptance gates. Existing native physiology and
+learning rules remain unchanged. No production state, candidate or corpus
+is included. No GPU or new mass training has been executed.
+
+CPU synthetic dual-temperature CE microbenchmark (PyTorch 2.6.0+cpu,
+2 CPU threads; 128 scored positions, 516 features, 8192 vocabulary,
+2048-column chunks; five alternating repetitions): separate passes
+0.10748/0.11612/0.17210/0.10427/0.10538 s vs shared-logit pass
+0.11004/0.07091/0.08425/0.06745/0.04982 s. Median 1.516× isolated
+forward/backward, absolute loss difference 0, max feature-grad difference
+7.45e-9, weight-grad difference 1.03e-8. Not an end-to-end speedup or a GPU
+measurement. The grouped dynamics and role trace input path remain
+approximate; F1 before/after scores cannot establish natively useful speech.
+
+CCL's synthetic 256×256 case (32×32 grouped, 13,044 mutable edges,
+4 old directions) converged in 13 iterations; max coarse residual
+3.38e-10, protected response 5.51e-19, zero immutable/bound violation.
+It is not a full native retention experiment. F0 replay tests use explicitly
+synthetic supplied trace observations. Tiny Flat anchor/acceptance tests
+exercise real transaction/clock/restore mechanics but not real speech.
+Remaining before mass training: genuine production checkpoint under this
+source, verified corpus/tokenizer/license provenance, native capture/export
+of pre/post-role features and physical evidence, protected input sketches,
+all-zone native trajectory calibration, matched free generation and released
+plasticity retention trial. Do not infer x=0 or transfer success from tests.
+
+Local combined CPU contract run: **118 passed** in 38.38 s (Python 3.12,
+PyTorch 2.6.0+cpu, 2 Torch threads; one upstream pytest plugin deprecation
+warning). Includes all new TraceFirst suites, tiny actual Flat anchor and
+F1 entry-point contract with a 32-token fixture, previous full-Flat trainer,
+grouped cortical, reduced Mesh, full-vocabulary objective and handoff tests.
+This is not the complete historical suite and does not measure learned native
+language on the real 16×1024 receiver.
