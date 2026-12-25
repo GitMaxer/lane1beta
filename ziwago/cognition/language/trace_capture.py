@@ -1,0 +1,201 @@
+"""Observational F0 capture on an exclusive, disposable native evaluation branch.
+
+No targets enter this capture. The caller owns rollback/exact anchor, input
+causality, learning controls and exclusive receiver access (no concurrent or
+nested capture). The temporary instance wrappers simply copy observed data.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+import torch
+
+from .coincidence_sll import CoincidenceLanguageLoop
+from .trace_role_geometry import RoleTraceBatch, apply_native_role_gate
+
+
+def _copy(value):
+    return value.detach().cpu().clone()
+
+
+@dataclass(frozen=True)
+class NativeTraceObservation:
+    # Frozen record, independently owned detached tensor storage. Treat tensors
+    # as read-only; batch assembly copies again and F0 pins a content digest.
+    pre_role: torch.Tensor
+    post_role: torch.Tensor
+    mesh_bins: torch.Tensor
+    role_trace: torch.Tensor | None
+    tick_ids: tuple[int, ...]
+    winning: tuple[bool, ...]
+    grounded: tuple[bool, ...]
+    eventful: bool
+
+
+class _Capture:
+    def __init__(self):
+        self._rows = []
+        self._complete = False
+
+    @property
+    def observations(self):
+        if not self._complete:
+            raise RuntimeError("Capture not successfully completed")
+        return tuple(self._rows)
+
+
+def _require_receiver(loop, mode):
+    if (type(loop) is not CoincidenceLanguageLoop or loop.architecture_id != loop.ARCHITECTURE
+            or loop.d_features != 516 or loop.temporal_bins != 4
+            or loop.mesh_vector_dim != 256 or loop.trace_control != "native"
+            or loop.mode != "normal" or mode not in (None, "normal")):
+        raise ValueError("Capture requires normal native coincidence-v1 516D receiver")
+
+
+def _frame_evidence(loop, out):
+    frames = tuple(getattr(out, "zone_event_frames", ()))
+    if not frames:
+        raise ValueError("Missing physical event frames")
+    ids, winning, grounded = [], [], []
+    z, n = loop.moe_cortex.n_columns, loop.mesh_population_size
+    for frame in frames:
+        tick = getattr(frame, "tick_id", None)
+        source = getattr(frame, "mesh_final_source", None)
+        spikes = getattr(frame, "spikes_by_zone", None)
+        activity = getattr(frame, "mesh_activity", None)
+        if type(tick) is not int or tick < 0 or (ids and tick <= ids[-1]):
+            raise ValueError("Invalid physical tick chronology")
+        if (not torch.is_tensor(source) or source.shape != (1,n)
+                or source.dtype not in (torch.int32, torch.int64)
+                or bool(((source < -2) | (source >= z)).any())
+                or not torch.is_tensor(spikes) or spikes.shape != (z,1,n)
+                or source.device != spikes.device or not bool(torch.isfinite(spikes).all())
+                or not torch.is_tensor(activity) or activity.shape != source.shape
+                or activity.device != source.device or not bool(torch.isfinite(activity).all())
+                or bool((activity < 0).any())):
+            raise ValueError("Missing or invalid final Mesh source/raster/activity evidence")
+        zones = source[0, source[0] >= 0].long()
+        active = bool(zones.numel())
+        supported = active and bool((spikes[:,0] > 0).any(1)[zones].all())
+        if active and not supported:
+            raise ValueError("Final winner lacks same-tick cortical grounding")
+        ids.append(tick); winning.append(active); grounded.append(supported)
+    return tuple(ids), tuple(winning), tuple(grounded)
+
+
+@contextmanager
+def capture_native_observations(loop):
+    """Wrap one or more complete native cortical feature calls; restore on exit.
+
+    Must be used solely around caller-owned evaluation (learning disabled when
+    features execute). Exceptions poison the entire capture, including those
+    intercepted by the callback. A silence call has zero _event_code invocations.
+    """
+    _require_receiver(loop, None)
+    if getattr(loop.cortical_features, "_f0_capture_wrapper", False):
+        raise RuntimeError("Nested capture of the same receiver")
+    cap = _Capture()
+    methods = ("_event_code", "cortical_features")
+    old_attrs = {name: vars(loop)[name] for name in methods if name in vars(loop)}
+    event_code, features = loop._event_code, loop.cortical_features
+    pending = None
+    failed = False
+
+    def observe_event(*args, **kwargs):
+        nonlocal failed
+        try:
+            if pending is None or pending:
+                raise RuntimeError("Unpaired or multiple native event-code calls")
+            result = event_code(*args, **kwargs)
+            pending.append(_copy(result))
+            return result
+        except BaseException:
+            failed = True
+            raise
+
+    def observe_features(out, mode=None):
+        nonlocal pending, failed
+        try:
+            if pending is not None or failed:
+                raise RuntimeError("Reentrant or failed native capture")
+            _require_receiver(loop, mode)
+            if loop.learning_enabled:
+                raise ValueError("Capture requires native evaluation with learning disabled")
+            ids, winning, grounded = _frame_evidence(loop, out)
+            trace = loop._active_role_aligned_trace
+            role = None if trace is None else _copy(trace)
+            pending = []
+            post = features(out, mode=mode)
+            _require_receiver(loop, mode)
+            if tuple(loop.last_mesh_vector_tick_ids) != ids:
+                raise ValueError("Native Mesh clock differs from captured physical frames")
+            eventful = loop.last_spike_nonzero
+            if type(eventful) is not bool or eventful != any(winning) or len(pending) != int(eventful):
+                raise ValueError("Native event-code pairing or final winner gate mismatch")
+            post_copy, bins = _copy(post), _copy(loop.last_mesh_vector_bins)
+            pre = pending[0] if eventful else torch.zeros_like(post_copy)
+            if pre.shape != (516,) or post_copy.shape != (516,) or bins.shape != (4,256):
+                raise ValueError("Unsupported native feature/bin geometry")
+            if not all(torch.is_floating_point(x) and bool(torch.isfinite(x).all()) for x in (pre, post_copy, bins)):
+                raise ValueError("Nonfinite native feature/bin capture")
+            if role is not None:
+                if role.shape not in ((8,256),(2048,)):
+                    raise ValueError("Unsupported native role evidence")
+                role = role.reshape(8,256)
+            native_role = RoleTraceBatch(bins, torch.tensor(eventful), role)
+            expected = apply_native_role_gate(pre, native_role)
+            if (not torch.allclose(post_copy, expected, rtol=2e-6, atol=2e-7)
+                    or (not eventful and (bool(post_copy.count_nonzero()) or bool(bins.count_nonzero())))
+                    or (eventful and (not bool(pre.count_nonzero()) or not bool(bins.count_nonzero())))):
+                raise ValueError("Inconsistent captured pre/post event or silence evidence")
+            cap._rows.append(NativeTraceObservation(pre,post_copy,bins,role,ids,winning,grounded,eventful))
+            return post
+        except BaseException:
+            failed = True
+            raise
+        finally:
+            pending = None
+
+    observe_features._f0_capture_wrapper = True
+    try:
+        loop._event_code = observe_event
+        loop.cortical_features = observe_features
+        yield cap
+        if failed or pending is not None or not cap._rows:
+            raise RuntimeError("Incomplete, unpaired or failed native capture")
+        cap._complete = True
+    finally:
+        for name in methods:
+            if name in old_attrs:
+                setattr(loop,name,old_attrs[name])
+            elif name in vars(loop):
+                delattr(loop,name)
+
+
+def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets, foils=None, foil_mask=None):
+    """Attach independent labels/IDs only after observation, re-copy all tensors."""
+    from ziwago.cortex.trace_frozen_replay import FrozenReplayBatch
+    rows = tuple(observations)
+    if not rows or any(not isinstance(row,NativeTraceObservation) for row in rows):
+        raise ValueError("Require completed native trace observations")
+    n, ticks = len(rows), max(len(r.tick_ids) for r in rows)
+    if (not torch.is_tensor(targets) or targets.dtype != torch.long or targets.shape != (n,)
+            or len(case_ids) != n or len(family_ids) != n):
+        raise ValueError("Require independent token targets and IDs per observation")
+    tick_ids = torch.full((n,ticks),-1,dtype=torch.long)
+    winning = torch.zeros(n,ticks,dtype=torch.bool)
+    grounded = torch.zeros_like(winning)
+    for i,r in enumerate(rows):
+        length=len(r.tick_ids)
+        tick_ids[i,:length] = torch.tensor(r.tick_ids)
+        winning[i,:length] = torch.tensor(r.winning)
+        grounded[i,:length] = torch.tensor(r.grounded)
+    presence = torch.tensor([r.role_trace is not None for r in rows])
+    role = (torch.stack([r.role_trace if r.role_trace is not None else r.pre_role.new_zeros(8,256)
+                         for r in rows]) if bool(presence.any()) else None)
+    return FrozenReplayBatch(tuple(case_ids),tuple(family_ids),torch.stack([r.pre_role for r in rows]),
+        RoleTraceBatch(torch.stack([r.mesh_bins for r in rows]),torch.tensor([r.eventful for r in rows]),
+                       role,role_present=presence),
+        torch.stack([r.post_role for r in rows]),tick_ids,winning,grounded,_copy(targets),
+        None if foils is None else _copy(foils),None if foil_mask is None else _copy(foil_mask))

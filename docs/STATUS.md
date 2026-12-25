@@ -328,7 +328,8 @@ synthetic supplied trace observations. Tiny Flat anchor/acceptance tests
 exercise real transaction/clock/restore mechanics but not real speech.
 Remaining before mass training: genuine production checkpoint under this
 source, verified corpus/tokenizer/license provenance, native capture/export
-of pre/post-role features and physical evidence, protected input sketches,
+of pre/post-role features and physical evidence using the new observation
+context on an actual recipient, protected input sketches,
 all-zone native trajectory calibration, matched free generation and released
 plasticity retention trial. Do not infer x=0 or transfer success from tests.
 
@@ -339,3 +340,12 @@ F1 entry-point contract with a 32-token fixture, previous full-Flat trainer,
 grouped cortical, reduced Mesh, full-vocabulary objective and handoff tests.
 This is not the complete historical suite and does not measure learned native
 language on the real 16×1024 receiver.
+
+Final follow-up: F0 and F1 use the same single-pass mixed CE with constant
+foil margin. Observational capture helper exercises the real native
+`cortical_features` on synthetic physical-frame fixtures (not a full living
+organism), including failure and method restoration. The combined local CPU
+suite on the final source, including capture and old regressions:
+**130 passed**, 34.89 s, same upstream deprecation warning. The synthetic
+dual-CE benchmark can be repeated via `tools/benchmark_trace_dual_ce.py`
+without any model, corpus, GPU or private data.

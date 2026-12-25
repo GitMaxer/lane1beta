@@ -15,9 +15,10 @@ import time
 import torch
 
 from ziwago.cognition.language.trace_role_geometry import (
-    RoleTraceBatch, apply_native_role_gate, role_geometry_loss,
+    RoleTraceBatch, apply_native_role_gate,
     raw_scaled_metrics, projector_tangent_step,
 )
+from ziwago.cognition.language.trace_dual_ce import mixed_role_geometry_loss
 from ziwago.organism.trace_anchor import preflight_trace_anchor
 from ziwago.organism.native_slot_bundle import export_native_bundle, make_native_bundle
 from ziwago.organism.trainer_handoff import data_sha256
@@ -213,11 +214,11 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
             ne=int(ee.sum());eventful+=ne
             if not ne:
                 skipped+=1;continue
-            scaled=role_geometry_loss(rr,w,yy,eventful=ee,scale=config.scale,
-                foils=None if f is None else f[sl],foil_mask=None if mask is None else mask[sl],
-                margin=config.margin,margin_weight=config.margin_weight if f is not None else 0.,chunk=config.chunk)
-            raw=role_geometry_loss(rr,w,yy,eventful=ee,scale=1.,chunk=config.chunk)
-            loss=(1-config.raw_weight)*scaled + config.raw_weight*raw
+            ff=f[sl] if f is not None else torch.zeros_like(yy)[...,None]
+            fm=mask[sl] if mask is not None else (torch.ones_like(ff,dtype=torch.bool) if f is not None else torch.zeros_like(ff,dtype=torch.bool))
+            loss=mixed_role_geometry_loss(rr,w,yy,valid=torch.ones_like(ee),eventful=ee,scale=config.scale,
+                raw_weight=config.raw_weight,foils=ff,foil_mask=fm,margin=config.margin,
+                margin_weight=config.margin_weight if f is not None else 0.,chunk=config.chunk)
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError('Invalid replay objective')
             grad,=torch.autograd.grad(loss,w)

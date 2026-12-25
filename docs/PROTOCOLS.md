@@ -339,8 +339,15 @@ verified knowledge implant. The following order is intentional:
    replay and readout only; no invented event, no target passed to feature
    geometry. Validate post-role parity and anchor/capture SHA before fit;
    no training on dev, no families crossing splits. The supplied capture
-   still requires independent causal/provenance validation. This solver is
-   **not a native capture exporter**. No change to other slots.
+   still requires independent causal/provenance validation. The separate
+   `trace_capture.capture_native_observations(loop)` context copies genuine
+   pre/post role features, final Mesh winner/grounding, bins and physical
+   ticks from the normal native 516D path, only while learning is disabled.
+   Use on an exclusive disposable evaluation/rollback branch; the context
+   restores temporary instance hooks and poisons partial/failed captures.
+   `observations_to_frozen_replay` attaches independent case/family/target
+   metadata after the observations. No extra inference head or mutation to
+   native source. No change to other slots.
 4. F1 `ziwago.cortex.trace_first_trainer.fit_trace_first`: causal windows,
    valid and scored answer/EOS masks, optional full-prefix trace supplied
    from verified input scene spans at query onset only (replayed unscored
