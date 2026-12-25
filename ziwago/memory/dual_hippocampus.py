@@ -713,16 +713,20 @@ class DualHippocampus:
                       error: float, uncertainty: float, da_tag: float = 0.0,
                       concepts: Optional[List[str]] = None,
                       language_payload: Optional[Dict[str, object]] = None,
-                      context: Optional[torch.Tensor] = None) -> bool:
+                      context: Optional[torch.Tensor] = None, *,
+                      chronology: Optional[Dict[str, object]] = None) -> bool:
         return self.episodic.store_episode(
             ec, dg, ca3, error, uncertainty, da_tag=da_tag,
-            concepts=concepts, language_payload=language_payload, context=context)
+            concepts=concepts, language_payload=language_payload, context=context,
+            chronology=chronology)
 
     def swr_replay(self, cortical_write=None, learn: bool = True,
-                   direction: str = "auto", language_replay_write=None) -> List[int]:
+                   direction: str = "auto", language_replay_write=None, *,
+                   transition_policy: str = "legacy", transition_report=None) -> List[int]:
         return self.episodic.swr_replay(
             cortical_write, learn=learn, direction=direction,
-            language_replay_write=language_replay_write)
+            language_replay_write=language_replay_write,
+            transition_policy=transition_policy, transition_report=transition_report)
 
     def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
         return self.episodic.rem_recombine(cortical_bridge_fn=cortical_bridge_fn)
@@ -732,14 +736,16 @@ class DualHippocampus:
                     cortical_bridge_fn=None,
                     swr_adenosine_threshold: float = SWR_ADENOSINE_THRESHOLD,
                     swr_ach_max: float = SWR_ACH_MAX,
-                    language_replay_write=None) -> Dict[str, object]:
+                    language_replay_write=None, transition_policy: str = "legacy",
+                    transition_report=None) -> Dict[str, object]:
         """Точка врезки сна дуальной системы (делегирует живому episodic core)."""
         return self.episodic.sleep_cycle(
             cortical_write, adenosine=adenosine, ach=ach, rem=rem,
             cortical_bridge_fn=cortical_bridge_fn,
             swr_adenosine_threshold=swr_adenosine_threshold,
             swr_ach_max=swr_ach_max,
-            language_replay_write=language_replay_write)
+            language_replay_write=language_replay_write,
+            transition_policy=transition_policy, transition_report=transition_report)
 
     def neurogenesis(self, novelty_level: float = 0.5, cortisol: float = 0.2,
                      bdnf: float = 0.35) -> int:

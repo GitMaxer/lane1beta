@@ -125,7 +125,7 @@ class DendriticTree:
                     == self.mask.to(device).unsqueeze(0)).to(dtype)
         key = (torch.device(device), dtype, id(self.mask), self.mask._version)
         cached = getattr(self, "_branch_mask_cache", None)
-        if cached is not None and self._branch_mask_key == key:
+        if cached is not None and getattr(self, "_branch_mask_key", None) == key:
             return cached
         mask = (torch.arange(self.k, device=device).unsqueeze(1)
                 == self.mask.to(device).unsqueeze(0)).to(dtype)

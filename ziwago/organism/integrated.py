@@ -1135,9 +1135,14 @@ class IntegratedOrganism:
             from ..scco.metabolic import sleep_gains, phase_rate_scale, calcium_policy
             effective = torch.as_tensor(
                 chem.last_inputs["effective_load"], dtype=chem.zone_load.dtype)
+            # One transfer per measured vector rather than 3 host reads
+            # per zone. The fields may have heterogeneous devices/dtypes.
+            atp_values = chem.zone_atp.detach().cpu().tolist()
+            ado_values = chem.zone_ado.detach().cpu().tolist()
+            effective_values = effective.detach().cpu().tolist()
             ctx["scco_sleep_gains"] = tuple(sleep_gains(
-                metabolic_mode, chem.phase, float(chem.zone_atp[i]),
-                float(chem.zone_ado[i]), float(effective[i]),
+                metabolic_mode, chem.phase, float(atp_values[i]),
+                float(ado_values[i]), float(effective_values[i]),
                 replay=replay_item is not None) for i in range(self.n_zones))
             if metabolic_mode in ("phase", "calcium", "calcium_costly"):
                 ctx["scco_rate_scale"] = phase_rate_scale(metabolic_mode, chem.phase, replay=replay_item is not None)

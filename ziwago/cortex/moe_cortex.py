@@ -113,6 +113,47 @@ _SYNAPSE_MATRIX_DYNAMIC_FIELDS = frozenset({
 })
 
 
+# Derived, process-local fields cannot be part of a portable runtime identity.
+# They are invalidated at every restore and rebuilt by their owning class.
+_DERIVED_RUNTIME_CACHES = frozenset({
+    "_branch_mask_cache", "_branch_mask_key",
+    "_episode_keys", "_episode_keys_owner_id",
+    "_spatial_contract_cache", "_criticality_window_cache",
+})
+
+
+def _packed_zone_context_host_values(atp, ado, f_mod, enabled):
+    vectors = [atp.detach(), ado.detach()]
+    if f_mod is not None:
+        vectors.append(f_mod.detach())
+    if enabled is not None:
+        vectors.append(enabled.detach().to(dtype=atp.dtype))
+    host = torch.stack(vectors).cpu().tolist()
+    return (host[0], host[1],
+            [bool(v) for v in host[2 + int(f_mod is not None)]] if enabled is not None else None,
+            host[2] if f_mod is not None else None)
+
+
+def _zone_context_host_values(atp, ado, f_mod, enabled):
+    """Preserve scalar values/types while batching compatible CUDA reads.
+
+    Keeping CPU and heterogeneous dtype/device inputs on the old path
+    prevents implicit dtype coercion and avoids needless CPU stacking.
+    Validation and causal clock ordering are owned by the caller.
+    """
+    compatible = (torch.is_tensor(atp) and torch.is_tensor(ado)
+                  and atp.device.type == "cuda" and ado.device == atp.device
+                  and atp.dtype == ado.dtype
+                  and atp.dtype in (torch.float16, torch.bfloat16, torch.float32, torch.float64)
+                  and (f_mod is None or (f_mod.device == atp.device and f_mod.dtype == atp.dtype))
+                  and (enabled is None or (enabled.device == atp.device and enabled.dtype == torch.bool)))
+    if compatible:
+        return _packed_zone_context_host_values(atp, ado, f_mod, enabled)
+    return (atp.detach().cpu().tolist(), ado.detach().cpu().tolist(),
+            enabled.detach().cpu().tolist() if enabled is not None else None,
+            f_mod.detach().cpu().tolist() if f_mod is not None else None)
+
+
 def export_runtime_tree(value, exclude=(), _tensor_memo=None,
                       reuse_tensors=False, _versions=None, _force_clone=False):
     """Copy data-only state while preserving shared tensors within the snapshot."""
@@ -174,7 +215,7 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
         for key, item in vars(value).items():
             if key in exclude or callable(item):
                 continue
-            if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES:
+            if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES or key in _DERIVED_RUNTIME_CACHES:
                 continue
             attributes[key] = export_runtime_tree(
                 item, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors,
@@ -554,7 +595,15 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
                 if ((key.startswith("_last_") or _remove_missing_attributes)
                         and key not in attrs and not callable(getattr(obj, key))):
                     delattr(obj, key)
+        # A restored mask/list may have the same object identity or version
+        # as before (or be restored in another process). Never trust saved
+        # process-local identities or cached derived tensors.
+        for key in _DERIVED_RUNTIME_CACHES:
+            if key in vars(obj):
+                delattr(obj, key)
         for key in list(attrs.keys()):
+            if key in _DERIVED_RUNTIME_CACHES:
+                continue
             if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES:
                 # Мёртвый атрибут из линии кода с CSR-представлением синапса:
                 # в текущем коде такого поля нет, материализовывать его нельзя
@@ -2748,12 +2797,9 @@ class SparselyGatedCorticalMoE:
                                       "zone_f_mod", "zone_learning_enabled")}
             # One host read for the whole chemical zone vector instead of a
             # `.item()` per column per field (2*n_zones syncs -> 2).
-            zone_atp_values = zone_atp_ctx.detach().to(device="cpu").tolist()
-            zone_ado_values = zone_ado_ctx.detach().to(device="cpu").tolist()
-            zone_learning_values = (zone_learning_enabled.detach().cpu().tolist()
-                                    if zone_learning_enabled is not None else None)
-            zone_f_mod_values = (zone_f_mod.detach().cpu().tolist()
-                                 if zone_f_mod is not None else None)
+            zone_atp_values, zone_ado_values, zone_learning_values, zone_f_mod_values = (
+                _zone_context_host_values(zone_atp_ctx, zone_ado_ctx, zone_f_mod,
+                                          zone_learning_enabled))
             a1_gains = [1.0 / (1.0 + (ado / 0.35) ** 2) for ado in zone_ado_values]
             for cid, col in enumerate(self.columns):
                 atp = float(zone_atp_values[cid])
@@ -3032,7 +3078,7 @@ class SparselyGatedCorticalMoE:
                 if not isinstance(raw_zone_load, torch.Tensor) or raw_zone_load.shape != (self.n_columns,):
                     raise ValueError(f"zone_load must have shape ({self.n_columns},)")
                 zone_load = raw_zone_load.to(device=x_in.device, dtype=torch.float32)
-            zone_state = torch.stack((zone_atp, zone_ado, zone_load), dim=1).detach().clone()
+            zone_state = torch.stack((zone_atp, zone_ado, zone_load), dim=1).detach()
             global_state = {
                 key: float(value)
                 for key, value in organism_context.items()

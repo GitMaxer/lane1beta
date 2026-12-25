@@ -225,7 +225,7 @@ def test_context_clock_validation_precedes_all_mutation(fault):
     else:
         cortex.columns[1].pyr.cfg.dt = 0.5
     before = cortex.export_state_dict()
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         cortex.step(torch.ones(32), organism_context=ctx)
     _assert_tree_equal(before, cortex.export_state_dict())
 
@@ -889,16 +889,17 @@ def test_tagged_consolidation_clips_fraction_without_reversing_fast_weight(facto
 
 
 @pytest.mark.parametrize("da", [None, -0.8, 0.8])
-def test_legacy_synapse_formulas_are_unchanged(da):
+@pytest.mark.parametrize("calcium", [0.0, 0.5, 1.0])
+def test_legacy_synapse_formulas_with_native_calcium_gain(da, calcium):
     syn = GenesisSynapse(1, 1, USSynapseCfg(density=1.0), seed=20)
     assert not syn.externally_clocked
     syn.w_slow.zero_()
     syn.learn(torch.tensor([[0.4]]), torch.tensor([[0.3]]), torch.tensor([[0.1]]),
-              f_mod=0.7, da_phasic=da)
+              f_mod=0.7, da_phasic=da, ca_plateau_fraction=calcium)
     hom = 0.4 * (0.6 * 0.3)
     eligibility = hom * 0.75
     da_gate = 0.7 if da is None else max(0.05, 0.7 * (0.5 + max(0.0, da)))
-    dw = syn.cfg.eta * 0.7 * (0.65 * hom + 0.35 * da_gate * eligibility)
+    dw = syn.cfg.eta * 0.7 * (0.6 + 0.8 * calcium) * (0.65 * hom + 0.35 * da_gate * eligibility)
     assert syn.w_fast.item() == pytest.approx(0.7 * dw * 0.9995)
     assert syn.w_slow.item() == pytest.approx(0.3 * dw * syn.cfg.decay)
     assert syn.eligibility.item() == pytest.approx(eligibility)

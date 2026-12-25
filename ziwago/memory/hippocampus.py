@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 import torch
@@ -41,6 +42,51 @@ class HippoOut:
     adenosine: float = 0.0   # вход аденозина, реально применённый в такте
     encode_gain: float = 1.0  # ACh/аденозиновый гейт кодирования (Hasselmo 1999)
     ec_gated: Optional[torch.Tensor] = None  # EC-паттерн после гейта — то, что вошло в DG
+
+
+def _validate_episode_chronology(record):
+    """Caller-attested observed trajectory, not inferred from payload or slot."""
+    keys = {"source_sha256", "trajectory_id", "step", "tick", "previous_tick"}
+    if not isinstance(record, dict) or set(record) != keys:
+        raise ValueError("Invalid episode chronology schema")
+    digest, trajectory = record["source_sha256"], record["trajectory_id"]
+    step, tick, prev = record["step"], record["tick"], record["previous_tick"]
+    if (not isinstance(digest, str) or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)
+            or not isinstance(trajectory, str) or not trajectory.strip()
+            or type(step) is not int or step < 0 or type(tick) is not int or tick < 0
+            or (step == 0 and prev is not None)
+            or (step > 0 and (type(prev) is not int or not 0 <= prev < tick))):
+        raise ValueError("Invalid episode chronology provenance")
+    return dict(record)
+
+
+def _episode_chronology(episode):
+    if len(episode) <= 6:
+        return None
+    try:
+        return _validate_episode_chronology(episode[6])
+    except ValueError:
+        return None
+
+
+def _chronology_key(record):
+    return record["source_sha256"], record["trajectory_id"], record["step"]
+
+
+def _provenance_adjacent(a, b, step_dir, counts):
+    earlier, later = (a, b) if step_dir == 1 else (b, a)
+    if earlier is None or later is None:
+        return False
+    ek, lk = _chronology_key(earlier), _chronology_key(later)
+    return (counts[ek] == counts[lk] == 1 and ek[:2] == lk[:2]
+            and lk[2] == ek[2]+1 and later["previous_tick"] == earlier["tick"]
+            and later["tick"] > earlier["tick"])
+
+
+def _check_swr_policy(policy, report=None):
+    if policy not in ("legacy", "provenance_only") or (report is not None and not isinstance(report, dict)):
+        raise ValueError("Invalid SWR transition policy or report")
 
 
 class Hippocampus:
@@ -769,7 +815,14 @@ class Hippocampus:
                       uncertainty: float, da_tag: float = 0.0,
                       concepts: Optional[List[str]] = None,
                       language_payload: Optional[Dict[str, object]] = None,
-                      context: Optional[torch.Tensor] = None) -> bool:
+                      context: Optional[torch.Tensor] = None, *,
+                      chronology: Optional[Dict[str, object]] = None) -> bool:
+        chronology = _validate_episode_chronology(chronology) if chronology is not None else None
+        if chronology is not None:
+            ck = _chronology_key(chronology)
+            if any(_chronology_key(old) == ck for ep in self.episodes
+                   if (old := _episode_chronology(ep)) is not None):
+                raise ValueError("Duplicate observed trajectory step")
         payload = None
         if language_payload:
             query = language_payload.get("query")
@@ -857,7 +910,9 @@ class Hippocampus:
         episode = (ec.detach().clone(), dg.detach().clone(),
                    ca3.detach().clone(), float(error) * (1.0 + da_tag),
                    float(uncertainty))
-        if payload is not None:
+        if chronology is not None:
+            episode = (*episode, payload, chronology)
+        elif payload is not None:
             episode = (*episode, payload)
         self.episodes.append(episode)
         if payload is not None and (key := payload.get("key")) is not None:
@@ -1005,12 +1060,17 @@ class Hippocampus:
         }
 
     def swr_replay(self, cortical_write=None, learn: bool = True,
-                   direction: str = "auto", language_replay_write=None) -> List[int]:
+                   direction: str = "auto", language_replay_write=None, *,
+                   transition_policy: str = "legacy", transition_report=None) -> List[int]:
         """P4: Траекторный приоритетный SWR-реплей с Интерливингом старых и новых воспоминаний
         (Foster & Wilson 2006; Buzsáki 2015; McClelland, McNaughton & O'Reilly 1995).
 
         Чередует проигрывание новых эпизодов бодрствования (epoch == 0) и старых
         консолидированных эпизодов (epoch >= 1), предотвращая катастрофическое забывание."""
+        _check_swr_policy(transition_policy, transition_report)
+        eligible = accepted = 0
+        if transition_report is not None:
+            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
         if not self.episodes:
             return []
         n_ep = len(self.episodes)
@@ -1054,16 +1114,33 @@ class Hippocampus:
         self._dbg_replayed = list(idx)
         self._last_replay_dir = "reverse" if step_dir == -1 else "forward"
         prev_ca3_rep: Optional[torch.Tensor] = None
+        prev_chronology = None
+        captures = ([_episode_chronology(e) for e in self.episodes]
+                    if transition_policy == "provenance_only" else None)
+        counts = Counter(_chronology_key(c) for c in captures if c is not None) if captures is not None else None
+        # A callback may insert/evict replay entries. Pin the selected episode
+        # objects and CA3 vectors before any callback in strict mode so the
+        # chronology tag cannot be paired with a shifted buffer index.
+        pinned = ({i: (self.episodes[i], self.episodes[i][2].detach().clone())
+                   for i in idx} if captures is not None else None)
         for step_num, i in enumerate(idx):
-            episode = self.episodes[i]
+            episode = pinned[i][0] if pinned is not None else self.episodes[i]
             ec, dg, ca3, err, unc = episode[:5]
+            if pinned is not None:
+                ca3 = pinned[i][1]
             # Затухающий вдоль траектории коэффициент TD-консолидации
             td_decay = 0.88 ** step_num
             if callable(cortical_write):
                 cortical_write(ec, err * td_decay)
-            if callable(language_replay_write) and len(episode) > 5:
+            if callable(language_replay_write) and len(episode) > 5 and isinstance(episode[5], dict):
                 language_replay_write(episode[5], err * td_decay)
+            current_chronology = captures[i] if captures is not None else None
             if learn and prev_ca3_rep is not None:
+                eligible += 1
+            proven = (transition_policy == "legacy" or _provenance_adjacent(
+                prev_chronology, current_chronology, step_dir, counts))
+            if learn and prev_ca3_rep is not None and proven:
+                accepted += 1
                 c1 = ca3.mean(0)
                 c0 = prev_ca3_rep.mean(0)
                 # При обратном реплее c0 — более поздний шаг, c1 — более ранний
@@ -1072,6 +1149,9 @@ class Hippocampus:
                 dw_rep.fill_diagonal_(0.0)
                 self.w_ca3_seq = (self.w_ca3_seq + 0.03 * dw_rep).clamp(-1.0, 1.0)
             prev_ca3_rep = ca3
+            prev_chronology = current_chronology
+        if transition_report is not None:
+            transition_report.update(eligible=eligible, accepted=accepted, skipped=eligible-accepted)
         return idx
 
     # ------------------------------------------------------------------
@@ -1081,7 +1161,8 @@ class Hippocampus:
                     swr_adenosine_threshold: float = SWR_ADENOSINE_THRESHOLD,
                     swr_ach_max: float = SWR_ACH_MAX,
                     direction: str = "auto",
-                    language_replay_write=None) -> Dict[str, object]:
+                    language_replay_write=None,
+                    transition_policy: str = "legacy", transition_report=None) -> Dict[str, object]:
         """Единая точка врезки сна для этого модуля (SWS → SWR → REM).
 
         Зачем: `swr_replay` и `rem_recombine` были полноценными механизмами, но
@@ -1096,6 +1177,9 @@ class Hippocampus:
         переходе nrem→rem и в `sleep_cycle()` — `hippo.sleep_cycle(cortical_write,
         adenosine=float(core.chemistry.s.ado), ach=bundle["ach"], rem=True)`.
         """
+        _check_swr_policy(transition_policy, transition_report)
+        if transition_report is not None:
+            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
         ado = float(max(0.0, min(1.0, float(adenosine))))
         self.adenosine = ado
         n_ep = len(self.episodes)
@@ -1121,7 +1205,8 @@ class Hippocampus:
         else:
             replayed = self.swr_replay(
                 cortical_write, learn=True, direction=direction,
-                language_replay_write=language_replay_write)
+                language_replay_write=language_replay_write,
+                transition_policy=transition_policy, transition_report=transition_report)
         rem_out: Dict[str, float] = {}
         rem_reason = None
         if not rem:
