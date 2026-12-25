@@ -142,3 +142,20 @@ alternatives to compare, not implemented methods or validated speedups here.
 [PyTorch AMP guide](https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html)
 describes mixed precision hardware acceleration; enable reduced precision in
 external optimizer kernels only after native float32 replay parity passes.
+
+The staged exact-organism handoff (`ziwago.organism.trainer_handoff`)
+pins the complete supported runtime snapshot, a disjoint case manifest and a
+predeclared refinement/stability budget. A rejected candidate is rolled back;
+there is no automatic commit into an actual living original. The accepted
+trial must independently measure target acquisition, old knowledge retention,
+physical-clock and all-zone evidence; no (x) is established otherwise.
+
+Cortical pathway fitting (`tools/benchmark_external_drive.py`) uses native
+GenesisSynapse conductance under frozen captured STP/fast-weight/gating
+conditions. Every zone and FF/FB/REC path gets independent data; anatomy and
+protected connections are projected at export. This is local teacher
+conductance distillation, not full cortical BPTT. CA3's
+`tools/experiment_ca3_batch.py` compiles collision-free associative appends
+and validates native recall; preserves origin, episode traces and links.
+Legacy private CA3 packages omit trace/link fields, so a CA3 candidate is
+staged-only until the full atomic memory contract supports them.
