@@ -361,3 +361,7 @@ parity tested. 378 CPU contracts passed, 1 CUDA skipped; two reproduced
 pre-existing legacy assertions explicitly deselected.
 [Research details and limits](archive/WAVE13_CORE_RESEARCH_2026-12-25.md).
 Wave10 failed native generation; no production assimilation or GPU test in Wave13.
+
+### Wave 14 — profiled external learning (2026-12-25)
+
+Research implementation: independent F1 recurrent dynamics-only fit (native decoder frozen), opt-in alternative-aware EOS objective in F1, native physical exposure capture and strict train-only calibration reduction, raw native free-generation probe, captured pair representation-margin ceiling, actual per-owner training inventory and opt-in causal padding-tail trimming. See [Wave 14 methodology and module roadmap](archive/WAVE14_PROFILED_TRAINING_2026-12-25.md). No mass GPU training, new native G3 generation result, live assimilation, 30B capability or full-GPU speed claim. Candidate readiness remains blocked on genuine native content, full-vs-decoder gain, all-zone corridors and continued-learning retention.
