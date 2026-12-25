@@ -124,3 +124,18 @@ def test_legacy_trn_dc_migration_resets_mixed_source_baseline_and_reports_it():
     assert migration["from_version"] == 1
     assert migration["to_version"] == 2
     assert migration["weights_changed"] is False
+
+
+def test_compiled_vsa_projection_exact_base_composed_and_unresolved(tmp_path):
+    _small_encoder(tmp_path)
+    encoder=CompositionalVSABPEEncoder(str(tmp_path/"vocab.json"),str(tmp_path/"merges.txt"),
+                                      n_base=2,n_sdr=2048,n_modules=8,active_per_module=5,d_out=64,seed=7)
+    ids=[5,4,0,2,1,3,5,0]
+    orig=torch.stack([encoder.project_token_to_cortex(i) for i in ids])
+    base=encoder.base_active_bins.clone()
+    weights=encoder.w_proj.clone()
+    actual=encoder.compile_cortical_table(ids)
+    assert torch.equal(actual,orig)
+    assert torch.equal(encoder.base_active_bins,base)
+    assert torch.equal(encoder.w_proj,weights)
+    assert encoder.compile_cortical_table([]).shape==(0,encoder.d_out)

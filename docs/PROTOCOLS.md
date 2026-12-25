@@ -205,3 +205,42 @@ results independently. A large available corpus is not an assertion that all
 of it has been trained. Never mark a proposal accepted merely because its
 weights fit native geometry. G3, x and retention require additional native
 acceptance measurements.
+
+#### Wave 5: reusable trainer and matched native attribution
+
+`ziwago.cortex.full_flat_trainer.fit_full_flat(core, corpus, config=..., device=...)`
+accepts an exact initialized, exclusively paused Flat with all original token
+IDs already registered and a verified document corpus. No external service
+or private checkpoint is embedded; it is an API rather than a reconstruction
+from seed. It returns the source export, staged-only candidate and report.
+Dense AMP and exact chunked FP32 full-vocabulary CE are selectable;
+performance must be profiled, not inferred. Optional native calibration
+identifies the exact source digest and fit-corpus token digest and uses only
+pre-captured afferents, decoder features and cortical rates. Caller is
+responsible for train-only provenance. The final budget is exact; eventless
+batches and skipped optimizer updates are not counted as learning. Accepted
+batch positions and accepted eventful positions are reported separately.
+A changed slot digest is not a language-quality result; record actual
+parameter changes and independent native probes.
+
+`make_native_ablation` and `run_native_ablation` package matched no-op,
+decoder-only, Cortex+Mesh-only and full joint-candidate arms under the
+original fingerprint and transaction. Fixed test cases and decoding are
+caller-owned; RNG is reset to the same starting state in every arm. All arms
+roll back and none is accepted for production. A full-versus-decoder
+difference is evidence about attribution under this evaluation, not proof
+of a standalone training method, lifelong learning or settling x.
+
+Command line: supply your own explicitly authorized local receiver factory
+that returns the original paused Flat (not a lab model), plus its exact
+runtime digest and a prepared corpus directory:
+
+```bash
+python tools/train_full_flat_external.py --receiver-factory my_receiver:load_paused \
+  --receiver-sha256 <exact-runtime-digest> --corpus ./corpus --out ./candidate \
+  --device cuda --backend dense_amp
+```
+
+The output includes the detached source export and NOT_ACCEPTED bundle;
+keep them private. This entry point does not automatically initialize
+missing vocabulary, load secrets, download data or deploy the result.

@@ -532,7 +532,7 @@ class CompositionalVSABPEEncoder:
                 return candidate
         raise RuntimeError("could not reserve a module-0 tag for unresolved BPE tokens")
 
-    def _unresolved_token_bins(self, token_id: int) -> torch.Tensor:
+    def _unresolved_token_bins(self, token_id: int, *, fallback_tag=None) -> torch.Tensor:
         """Encode an unresolved BPE ID injectively in the SDR bin coordinates.
 
         The reserved module-0 pattern separates this namespace from all base
@@ -551,7 +551,7 @@ class CompositionalVSABPEEncoder:
         device = self.base_active_bins.device
         result = torch.empty(self.n_modules, self.active_per_module,
                              dtype=torch.long, device=device)
-        tag = list(self._fallback_tag_bins())
+        tag = list(self._fallback_tag_bins() if fallback_tag is None else fallback_tag)
         result[0] = torch.tensor(tag, dtype=torch.long, device=device)
         remaining_id = tid
         for module in range(1, self.n_modules):
@@ -625,20 +625,38 @@ class CompositionalVSABPEEncoder:
         sdr[global_idx] = 1.0
         return sdr
 
-    def encode_token_id(self, token_id: int) -> torch.Tensor:
-        """Вычисляет 2048-мерный SDR (40 активных нейронов) для любого из 50 257 токенов GPT-2:
-        - Если `token_id < 2048`: берёт статический базовый SDR;
-        - Если `token_id >= 2048`: раскладывает по BPE-дереву `merges.txt` на базовые токены
-          и связывает их на лету через VSA-связывание."""
+    def _token_bins(self, token_id: int, *, fallback_tag=None) -> torch.Tensor:
         tid = int(token_id)
         if 0 <= tid < self.n_base:
-            return self._bins_to_sdr(self.base_active_bins[tid])
+            return self.base_active_bins[tid]
         base_leaves = self.decompose_to_base_tokens(tid)
         if any(leaf < 0 or leaf >= self.n_base for leaf in base_leaves):
-            return self._bins_to_sdr(self._unresolved_token_bins(tid))
-        bins_list = [self.base_active_bins[leaf] for leaf in base_leaves]
-        bound_bins = self._vsa_bind_bins(bins_list)
-        return self._bins_to_sdr(bound_bins)
+            return self._unresolved_token_bins(tid, fallback_tag=fallback_tag)
+        return self._vsa_bind_bins([self.base_active_bins[leaf] for leaf in base_leaves])
+
+    def encode_token_id(self, token_id: int) -> torch.Tensor:
+        """Original sparse SDR of a base, composed or unresolved BPE token."""
+        return self._bins_to_sdr(self._token_bins(token_id))
+
+    @torch.no_grad()
+    def compile_cortical_table(self, token_ids) -> torch.Tensor:
+        """Read-only compact 64D table without allocating dense token SDRs.
+
+        The fallback tag is derived once from the current base table, never
+        cached in live state. Sorted unique global bins give the exact same
+        projection indices and per-row sum order as project_token_to_cortex.
+        No learned embedding, token alias or altered native inference path.
+        Caller must exclusively pause the encoder while compiling.
+        """
+        tag = self._fallback_tag_bins()
+        rows=[]
+        for token_id in token_ids:
+            bins=self._token_bins(token_id,fallback_tag=tag)
+            idx=torch.unique((bins.long()+self.module_offsets).reshape(-1),sorted=True)
+            rows.append(self.w_proj[:,idx].sum(dim=-1))
+        if not rows:
+            return self.w_proj.new_empty((0,self.d_out))
+        return torch.stack(rows)
 
     def decompose_oov_word(self, word: str) -> Dict[str, object]:
         """Разбивает неизвестное (OOV) композитное слово (например, `'cryptodragon'`) на известные

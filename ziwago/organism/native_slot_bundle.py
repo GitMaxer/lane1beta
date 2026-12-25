@@ -221,3 +221,68 @@ def stage_native_bundle(core, export, bundle, *, disposable=False):
         pass
     finally:
         _validate(core,export,bundle)
+
+
+def make_native_ablation(core, export, candidate, selected_slots):
+    """Strictly repackage a subset of a joint candidate for attribution.
+
+    All unselected native weights are the byte-identical exported original.
+    Validate the full candidate first, and do not weaken source checks. An
+    ablation is not independently trained and does not imply assimilation.
+    """
+    _validate(core, export, candidate)
+    if not isinstance(selected_slots, (list, tuple, set, frozenset)):
+        raise HandoffError("Explicit selected native slot inventory required")
+    selected = set(selected_slots)
+    if len(selected) != len(selected_slots) or not selected <= set(export["weights"]):
+        raise HandoffError("Unknown or duplicated ablation slot")
+    packages = candidate["packages"]
+    first = next(iter(packages.values()))["manifest"]
+    proposed = {slot: packages[slot]["payload"] if slot in selected else w
+                for slot,w in export["weights"].items()}
+    corridors = {slot: packages[slot]["manifest"]["norm_corridors"] if slot in selected else None
+                 for slot in proposed}
+    return make_native_bundle(export, proposed,
+        learning_rule_id=first["learning_rule_id"],
+        live_refinement_mode=first["live_refinement_mode"], norm_corridors=corridors)
+
+
+def run_native_ablation(core, export, candidate, probe, *, disposable=False):
+    """Matched no-op, decoder-only, Cortex+Mesh-only and full native probes.
+
+    The caller owns a fixed independent evaluation plan and must use the same
+    cases/decoding in each call. Every arm starts at the same paused receiver
+    and global RNG state; all are rolled back, including on failure. Probe
+    scores are returned verbatim, not promoted to an acceptance verdict.
+    """
+    if disposable is not True:
+        raise HandoffError("Explicit disposable exact-state stage required")
+    import json
+    import random
+    import numpy as np
+    _validate(core, export, candidate)
+    all_slots=list(export["weights"])
+    arms={"no_op":[], "decoder_only":["decoder_sll"],
+          "cortex_mesh_only":[s for s in all_slots if s!="decoder_sll"],
+          "full":all_slots}
+    rng=(random.getstate(),np.random.get_state(),torch.get_rng_state(),
+         torch.cuda.get_rng_state_all() if torch.cuda.is_initialized() else None)
+    def restore_rng():
+        random.setstate(rng[0]);np.random.set_state(rng[1]);torch.set_rng_state(rng[2])
+        if rng[3] is not None:
+            torch.cuda.set_rng_state_all(rng[3])
+    rows={}
+    try:
+        for name,slots in arms.items():
+            restore_rng()
+            bundle=make_native_ablation(core,export,candidate,slots)
+            with stage_native_bundle(core,export,bundle,disposable=True) as staged:
+                try:
+                    rows[name]={"selected_slots":slots,"probe":json.loads(json.dumps(probe(core),allow_nan=False)),
+                                "staged_runtime_sha256":staged["runtime_sha256"]}
+                finally:
+                    restore_rng()
+    finally:
+        restore_rng()
+    return {"status":"ATTRIBUTION_ONLY_NOT_ACCEPTED","arms":rows,
+            "original_restored":True,"assimilation_claimed":False,"x":None}
