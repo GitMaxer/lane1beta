@@ -262,3 +262,28 @@ def test_training_wave_passes_module_scope_to_query_and_token_routes():
     core.train_wave_with_neuromodulator_reward([pair], training_modules=["hippocampus"])
     assert query_flags[-1] is True
     assert token_flags and all(flag is True for flag in token_flags)
+
+def test_wave11_replay_eviction_releases_language_dedup_without_erasing_dht():
+    h=Hippocampus(tiny_cfg(),seed=10); h.max_episodes=2
+    ec=torch.randn(1,h.cfg.n_ec,generator=torch.Generator().manual_seed(11)); dg=h.dg_code(ec); ca3=torch.relu(dg@h.w_dg_ca3.t())
+    def put(key,error):
+        p=None if key is None else {'query':torch.zeros(64),'target_ids':[11],'key':key}
+        return h.store_episode(ec,dg,ca3,error,0.,language_payload=p)
+    assert put('evicted',.01); old_id=h.episodes[-1][5]['dht_episode_id']
+    assert put('kept',1.); assert not put('kept',1.)
+    h.episodes=list(h.episodes) # simulate list replacement during restore
+    assert put(None,.5)
+    assert 'evicted' not in h._episode_keys
+    assert old_id in h.vsa_dht.episodes_vsa
+    assert put('evicted',.8)
+    assert len(h.episodes)==len(h.episode_epochs)==2
+    assert h._episode_keys=={str(ep[5]['key']) for ep in h.episodes if len(ep)>5}
+
+def test_wave11_dht_capacity_expiry_clears_link_not_replay_payload():
+    h=Hippocampus(tiny_cfg(),seed=10);h.max_episodes=3; h.vsa_dht.shard_capacity=1
+    ec=torch.randn(1,h.cfg.n_ec,generator=torch.Generator().manual_seed(11));dg=h.dg_code(ec);ca3=torch.relu(dg@h.w_dg_ca3.t())
+    for key in ('one','two'):
+        assert h.store_episode(ec,dg,ca3,.7,.2,language_payload={'query':torch.zeros(64),'target_ids':[11],'key':key})
+    assert len(h.episodes)==2 and len(h.vsa_dht.episodes_vsa)==1
+    assert 'dht_episode_id' not in h.episodes[0][5]
+    assert h.episodes[1][5]['dht_episode_id'] in h.vsa_dht.episodes_vsa

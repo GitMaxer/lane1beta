@@ -840,18 +840,18 @@ class Hippocampus:
                         raise ValueError("cortical activity traces must be finite")
                     traces[int(raw_cid)] = trace.clone()
                 payload["cortical_traces"] = traces
-            # Rebuild after loading older snapshots or replacing the episode list.
-            if (getattr(self, "_episode_keys_owner_id", None) != id(self.episodes)
-                    or not isinstance(getattr(self, "_episode_keys", None), set)):
-                self._episode_keys = {
-                    str(key) for ep in self.episodes
-                    if len(ep) > 5 and isinstance(ep[5], dict)
-                    and (key := ep[5].get("key")) is not None
-                }
-                self._episode_keys_owner_id = id(self.episodes)
-            key = payload.get("key")
-            if key is not None and key in self._episode_keys:
-                return False
+        # Rebuild for all writes, including a non-language episode that may
+        # evict a language payload after an older snapshot replaced the list.
+        if (getattr(self, "_episode_keys_owner_id", None) != id(self.episodes)
+                or not isinstance(getattr(self, "_episode_keys", None), set)):
+            self._episode_keys = {
+                str(key) for ep in self.episodes
+                if len(ep) > 5 and isinstance(ep[5], dict)
+                and (key := ep[5].get("key")) is not None
+            }
+            self._episode_keys_owner_id = id(self.episodes)
+        if payload is not None and payload["key"] in self._episode_keys:
+            return False
         # DA-тег: дофаминовый бёрст помечает значимые эпизоды —
         # повышает их приоритет в SWR-реплее (вспоминание важного).
         episode = (ec.detach().clone(), dg.detach().clone(),
@@ -868,11 +868,20 @@ class Hippocampus:
             # удаляем наименее значимый эпизод из первой половины буфера, сохраняя опорные воспоминания!
             half = max(1, len(self.episodes) // 2)
             drop_idx = min(range(half), key=lambda i: abs(self.episodes[i][3]) + 0.5 * self.episodes[i][4])
-            self.episodes.pop(drop_idx)
+            dropped = self.episodes.pop(drop_idx)
             self.episode_epochs.pop(drop_idx)
+            # Replay capacity and the longer-lived DHT index are independent.
+            # Only resident payloads may suppress duplicate language writes.
+            dropped_key = dropped[5].get("key") if len(dropped) > 5 and isinstance(dropped[5], dict) else None
+            if dropped_key is not None and not any(
+                    len(ep) > 5 and isinstance(ep[5], dict)
+                    and ep[5].get("key") is not None
+                    and str(ep[5]["key"]) == str(dropped_key) for ep in self.episodes):
+                self._episode_keys.discard(str(dropped_key))
         if hasattr(self, "vsa_dht") and self.vsa_dht is not None:
             # Адрес строится из того же конвейера, что и запрос (modality_codes),
             # иначе модальности записи и чтения расходятся и шард не срабатывает.
+            dht_at_capacity = len(self.vsa_dht.episodes_vsa) >= self.vsa_dht.shard_capacity
             dht_id = self.vsa_dht.store_composite_episode(
                 self.modality_codes(ec, dg, ca3, context=context),
                 salience=float(abs(error) * (1.0 + da_tag)),
@@ -881,6 +890,15 @@ class Hippocampus:
             )
             if payload is not None:
                 payload["dht_episode_id"] = dht_id
+            if dht_at_capacity:
+                # The DHT may evict on its own capacity. Do not remove the
+                # underlying replay episode or invent a new semantic link.
+                live_ids = self.vsa_dht.episodes_vsa
+                for ep in self.episodes:
+                    if len(ep) > 5 and isinstance(ep[5], dict):
+                        pl = ep[5]
+                        if "dht_episode_id" in pl and pl["dht_episode_id"] not in live_ids:
+                            pl.pop("dht_episode_id")
         return True
 
     def repair_language_episode_dht_links(self) -> Dict[str, object]:

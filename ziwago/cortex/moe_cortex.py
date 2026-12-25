@@ -1619,6 +1619,22 @@ class MeshPopulationPattern:
     recurrent_eligibility: Optional[torch.Tensor] = None  # [population, sparse targets]
 
 
+def _zonal_winner_eligibility(spikes, final_source, targets, weights):
+    """Batched winner-gated mean, preserving the original per-edge order.
+
+    final_source -1 (silence) and -2 (recurrence) never select a zone.
+    The contiguous [zone,batch,population,edge] layout is retained before
+    averaging, as in the previous stack-of-zones implementation.
+    """
+    zones = spikes.shape[0]
+    selected = (final_source[:, targets] == torch.arange(
+        zones, device=spikes.device).view(1, zones, 1, 1)).permute(1, 0, 2, 3)
+    contributions = (spikes.clamp(0.0, 1.0).unsqueeze(-1)
+                     * selected.to(spikes.dtype)
+                     * weights.unsqueeze(1)).contiguous()
+    return contributions.mean(dim=1)
+
+
 class CorticalSynapticMesh:
     """Competitive, recurrent convergence of zonal spikes and chemistry.
 
@@ -1811,14 +1827,8 @@ class CorticalSynapticMesh:
             torch.full_like(winner_zone, -1),
         )
 
-        connection_eligibility = []
-        for zone_id in range(self.n_zones):
-            selected_post = (final_source == zone_id)[:, self.zone_targets[zone_id]]
-            connection_eligibility.append(
-                spikes[zone_id].clamp(0.0, 1.0).unsqueeze(-1)
-                * selected_post.to(spikes.dtype)
-                * self.zone_connection_weights[zone_id])
-        selected_pre_post = torch.stack(connection_eligibility, dim=0).mean(dim=1)
+        selected_pre_post = _zonal_winner_eligibility(
+            spikes, final_source, self.zone_targets, self.zone_connection_weights)
         self.eligibility.mul_(0.85).add_(selected_pre_post).clamp_(0.0, 8.0)
         recurrent_post = activity[:, self.recurrent_targets]
         recurrent_pre = self.population_state.clamp(0.0, 1.0).unsqueeze(-1)
