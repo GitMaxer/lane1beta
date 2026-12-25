@@ -174,3 +174,46 @@ def test_invalid_nonfinite_controls_fail_before_rollout():
     d["chemistry"][0, 0, 0, 0] = torch.nan
     with pytest.raises(ValueError, match="finite"):
         model(*model_inputs(d))
+
+
+def test_real_small_integrated_organism_tick_continues_after_same_owner_mesh_import():
+    """Native integrated life/chemistry/cortex path; not just isolated Mesh."""
+    from test_v19_spiking_language import tiny_core
+    from ziwago.organism.integrated import IntegrationConfig
+
+    torch.set_num_threads(1)
+    core = tiny_core()
+    core.enable_integrated_organism(config=IntegrationConfig(ticks_per_token=1))
+    core.learning_enabled = False
+    core.life.learning_enabled = False
+    owner = core.moe_cortex.synaptic_mesh
+    candidate = candidate_for(owner)
+    initial_tick = int(core.chemistry.tick)
+    core.life.tick(core, torch.full((64,), .15))
+    physical = int(core.chemistry.tick)
+    assert physical == initial_tick + 1 == core.moe_cortex.global_clock_tick == owner.last_tick_id
+    before_state = owner.population_state.clone()
+    before_eligibility = owner.eligibility.clone()
+    receipt = install_candidate(owner, candidate, expected_tick=physical,
+                                live_refinement_mode=REFINEMENT_MODE)
+    assert receipt["state_preserved"] and core.moe_cortex.synaptic_mesh is owner
+    assert torch.equal(owner.eligibility, before_eligibility)
+    out = core.life.tick(core, torch.full((64,), .35))
+    assert int(core.chemistry.tick) == physical + 1 == core.moe_cortex.global_clock_tick
+    assert owner.last_tick_id == physical + 1
+    frame = out.zone_event_frames[0]
+    assert frame.tick_id == physical + 1
+    chemistry = frame.chemistry
+    assert chemistry is not None and chemistry.tick_id == frame.tick_id
+    gs = chemistry.global_state
+    controls = torch.tensor([[[gs.get("p_release", 1.), gs.get("ach", .5),
+                               gs.get("ne", .3), chemistry.reference_state.get("ne", .3)]]])
+    x = frame.spikes_by_zone.transpose(0, 1).unsqueeze(1)
+    error = frame.prediction_error_by_zone.reshape(1, 1, -1)
+    expected, sources = recurrent_rollout(
+        owner.zone_targets, owner.recurrent_targets, owner.zone_connection_weights,
+        owner.recurrent_connection_weights, owner.base_retention,
+        x, before_state, frame.zone_weights.reshape(1, 1, -1),
+        chemistry.zone_state.reshape(1, 1, owner.n_zones, 3).float(), error, controls)
+    torch.testing.assert_close(frame.mesh_activity, expected[:, 0], atol=3e-6, rtol=2e-5)
+    assert torch.equal(frame.mesh_final_source, sources[:, 0])
