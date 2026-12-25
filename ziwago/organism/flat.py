@@ -397,6 +397,80 @@ def _restore_runtime_tensor_backup(
             offset += byte_count
 
 
+class ExternalEvaluationBackupCache:
+    """Reuse a byte-exact rollback file only for unchanged versioned tensors.
+
+    External trainer only; ordinary live evaluation uses its original fresh
+    snapshot. Every acquisition still captures small/volatile state and RNG;
+    any version, identity, dtype or geometry change rebuilds the disk image.
+    A cache is single-organism, single-thread, non-reentrant. Never shares
+    a rollback file across live-training steps or an unknown object.
+    """
+
+    def __init__(self):
+        self._entry = None
+        self._active = False
+        self._owner = None
+        self.hits = self.misses = self.bytes_written = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def close(self):
+        if self._active:
+            raise RuntimeError("Cannot close an active evaluation backup")
+        if self._entry is not None:
+            self._entry[0].cleanup()
+            self._entry = None
+
+    def acquire(self, owner, versions):
+        import weakref
+        if self._active:
+            raise RuntimeError("Nested/concurrent external evaluation cache")
+        if self._owner is not None and self._owner() is not owner:
+            raise ValueError("External evaluation cache bound to a different organism")
+        self._owner = weakref.ref(owner)
+        signature = {tid: (weakref.ref(t), v, tuple(t.shape), t.dtype,
+                           t.device, t.stride(), t.storage_offset(),t.untyped_storage().data_ptr())
+                     for tid, (t, v) in versions.items()}
+        if self._entry is not None:
+            directory, path, backups, old, size = self._entry
+            same = (signature.keys() == old.keys()
+                    and all(old[k][0]() is versions[k][0] and old[k][1:] == signature[k][1:]
+                            for k in signature)
+                    and path.is_file() and path.stat().st_size == size)
+            if same:
+                self.hits += 1
+                self._active = True
+                return directory, path, backups
+            self.close()
+        directory = tempfile.TemporaryDirectory(prefix="ziwago_external_replay_")
+        path = Path(directory.name) / "large_runtime_tensors.bin"
+        try:
+            backups = _write_runtime_tensor_backups(versions, path)
+        except BaseException:
+            directory.cleanup()
+            raise
+        size = path.stat().st_size
+        self.bytes_written += size
+        self.misses += 1
+        self._entry = (directory, path, backups, signature, size)
+        self._active = True
+        return directory, path, backups
+
+    def release(self, rollback_completed):
+        if not self._active:
+            raise RuntimeError("External evaluation cache released twice")
+        self._active = False
+        if not rollback_completed:
+            # Evaluation context preserves the rollback artifact itself on
+            # failure. Do not remove it or make it available for reuse.
+            self._entry = None
+
+
 @contextmanager
 def _checkpoint_restore_transaction(organism):
     """Rollback the complete high-level checkpoint operation on any failure."""
@@ -1372,7 +1446,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
-    def evaluation_context(self):
+    def evaluation_context(self, *, external_backup_cache=None):
         """Read-only evaluation, including nested contexts and exceptional exits.
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
@@ -1386,7 +1460,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         backup_dir = None
         backup_path = None
         large_tensor_backups: Dict[int, Dict[str, object]] = {}
-        if versions:
+        if versions and external_backup_cache is not None:
+            if not isinstance(external_backup_cache, ExternalEvaluationBackupCache):
+                raise TypeError("Invalid external evaluation cache")
+            backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
+        elif versions:
             backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_eval_rollback_")
             backup_path = Path(backup_dir.name) / "large_runtime_tensors.bin"
             try:
@@ -1599,11 +1677,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         + "; ".join(details) + suffix)
             finally:
                 if backup_dir is not None and rollback_completed:
-                    backup_dir.cleanup()
+                    if external_backup_cache is None:
+                        backup_dir.cleanup()
                 elif backup_dir is not None and not rollback_artifact_preserved:
                     # Preserve a backup if rollback raised before completion.
                     self._evaluation_rollback_artifact = str(backup_path)
                     backup_dir._finalizer.detach()
+                if versions and external_backup_cache is not None:
+                    external_backup_cache.release(rollback_completed)
 
     def _record_dialogue_turn(self, *args, **kwargs) -> None:
         if self.dialogue_writes_enabled and not self._evaluation_depth:
