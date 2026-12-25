@@ -102,3 +102,43 @@ python tools/connectome_handoff_probe.py --seed 17 --steps 8 --out handoff.json
 `readout_mean_cross_entropy_v1` отличается от последовательного локального
 обновления и требует `chemistry_gain_only` при притирке. Его синтетический
 benchmark измеряет только fit готовых признаков, не общую эффективность.
+
+### External trainer wave 2 — fixed-organism module fitting
+
+A seed identifies the recipient's construction/state, not a requirement for
+cross-seed generalization. For deployment, pin the actual paused recipient
+snapshot (clock, RNG, coordinates, parameters and module layout); a legacy
+slot-only bundle cannot reconstruct missing transient state exactly.
+
+Three separate optimization scopes must not be conflated:
+
+* **Readout:** SGD, anchored dual/primal ridge, projected Adam with optional
+  native-source-logit distillation. All consume the identical frozen
+  spike-feature capture, fit train only, maintain the native token mapping and
+  column norm, and report heldout separately. The selected exported method is
+  declared before heldout scoring; no heldout search.
+* **Mesh:** masked, batched truncated/full recurrent BPTT through the native
+  max-winner/sparse recurrence. Fixed targets and recurrent topology, native
+  winner/source identity and numerical tolerance are verified separately.
+  The candidate installer checks original receiver, preserves owner and
+  temporal/eligibility state, and transfers only native connection weights.
+  Such a Mesh-level next-tick check is not a full-organism assimilation claim.
+* **External replay:** optional version/identity-pinned rollback-image cache
+  eliminates rewriting unchanged large tensors on each read-only capture.
+  Small/volatile states and RNG are still freshly captured and restored for
+  every case; the existing mutation guard remains active. Never reuse this
+  cache across organism instances or concurrent/overlapping contexts.
+
+Run `tools/benchmark_readout_methods.py` and
+`tools/experiment_mesh_bptt.py` to reproduce controlled native experiments.
+Report baseline and candidate quality, sample counts, cold/warm wall time,
+full capture cost, and physical ticks separately. A bigger corpus, all-zone
+corridor coverage, original retained knowledge/counterfactuals, and native
+continued learning after bounded refinement are distinct acceptance gates.
+
+Background methodology: [SLTT](https://arxiv.org/abs/2302.14311) and
+[OTTT](https://arxiv.org/abs/2210.04195) are future memory-efficient credit
+alternatives to compare, not implemented methods or validated speedups here.
+[PyTorch AMP guide](https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html)
+describes mixed precision hardware acceleration; enable reduced precision in
+external optimizer kernels only after native float32 replay parity passes.
