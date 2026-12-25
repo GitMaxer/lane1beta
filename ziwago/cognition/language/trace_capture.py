@@ -32,6 +32,7 @@ class NativeTraceObservation:
     winning: tuple[bool, ...]
     grounded: tuple[bool, ...]
     eventful: bool
+    zone_frames: tuple[dict, ...] | None = None
 
 
 class _Capture:
@@ -85,8 +86,31 @@ def _frame_evidence(loop, out):
     return tuple(ids), tuple(winning), tuple(grounded)
 
 
+def _zone_frame_rows(loop,out):
+    """Physical per-tick evidence; never infer exposure from spike nonzero."""
+    result=[]
+    z=loop.moe_cortex.n_columns;n=loop.mesh_population_size
+    for frame in out.zone_event_frames:
+        ids=frame.active_zone_ids;spikes=frame.spikes_by_zone
+        aff=frame.zone_afferents;router=frame.router_input;chem=frame.chemistry
+        if (not isinstance(ids,tuple) or not ids or len(set(ids))!=len(ids)
+            or any(type(i) is not int or not 0<=i<z for i in ids)
+            or spikes.shape!=(z,1,n) or not bool(((spikes==0)|(spikes==1)).all())
+            or not torch.is_tensor(aff) or aff.shape!=(z,1,64) or not bool(torch.isfinite(aff).all())
+            or not torch.is_tensor(router) or router.shape!=(1,64) or not bool(torch.isfinite(router).all())
+            or chem is None or chem.tick_id!=frame.tick_id or not isinstance(chem.phase,str)):
+            raise ValueError('Missing physical zone exposure/input provenance')
+        exposure=torch.zeros(z,dtype=torch.bool,device=spikes.device);exposure[list(ids)]=True
+        if bool(spikes[~exposure].count_nonzero()) or bool(aff[~exposure].count_nonzero()):
+            raise ValueError('Dormant zone has contradictory physical evidence')
+        result.append({'tick_id':frame.tick_id,'phase':chem.phase,'exposed':_copy(exposure),
+                       'spikes':_copy(spikes[:,0].bool()),'zone_afferents':_copy(aff[:,0]),
+                       'router_input':_copy(router[0])})
+    return tuple(result)
+
+
 @contextmanager
-def capture_native_observations(loop):
+def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388608):
     """Wrap one or more complete native cortical feature calls; restore on exit.
 
     Must be used solely around caller-owned evaluation (learning disabled when
@@ -94,6 +118,9 @@ def capture_native_observations(loop):
     intercepted by the callback. A silence call has zero _event_code invocations.
     """
     _require_receiver(loop, None)
+    if type(capture_zones) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
+        raise ValueError('Invalid native zone capture budget')
+    zone_cells=0
     if getattr(loop.cortical_features, "_f0_capture_wrapper", False):
         raise RuntimeError("Nested capture of the same receiver")
     cap = _Capture()
@@ -118,7 +145,7 @@ def capture_native_observations(loop):
 
     @wraps(features)
     def observe_features(out, mode=None):
-        nonlocal pending, failed
+        nonlocal pending, failed, zone_cells
         try:
             if pending is not None or failed:
                 raise RuntimeError("Reentrant or failed native capture")
@@ -126,6 +153,11 @@ def capture_native_observations(loop):
             if loop.learning_enabled:
                 raise ValueError("Capture requires native evaluation with learning disabled")
             ids, winning, grounded = _frame_evidence(loop, out)
+            zone_rows=None
+            if capture_zones:
+                zone_cells+=len(ids)*loop.moe_cortex.n_columns*loop.mesh_population_size
+                if zone_cells>max_zone_cells:raise ValueError('Physical zone capture budget exceeded')
+                zone_rows=_zone_frame_rows(loop,out)
             trace = loop._active_role_aligned_trace
             role = None if trace is None else _copy(trace)
             pending = []
@@ -152,7 +184,7 @@ def capture_native_observations(loop):
                     or (not eventful and (bool(post_copy.count_nonzero()) or bool(bins.count_nonzero())))
                     or (eventful and (not bool(pre.count_nonzero()) or not bool(bins.count_nonzero())))):
                 raise ValueError("Inconsistent captured pre/post event or silence evidence")
-            cap._rows.append(NativeTraceObservation(pre,post_copy,bins,role,ids,winning,grounded,eventful))
+            cap._rows.append(NativeTraceObservation(pre,post_copy,bins,role,ids,winning,grounded,eventful,zone_rows))
             return post
         except BaseException:
             failed = True
