@@ -122,7 +122,8 @@ def capture_bundle(bundle_path, *, seed, device):
     # Imported lazily: fit needs only the supplied capture and native decoder.
     from tools.train_kaggle_pack import (build_organism, load_corpus_rows,
                                          _forward_once, zonal_spike_stats)
-    from ziwago.organism.slot_package import SlotPackage, import_slot, verify_manifest
+    from ziwago.organism.slot_package import (SlotPackage, import_slot, verify_manifest,
+                                               full_organism_fingerprint, _payload_sha256)
     bundle_sha = sha_file(bundle_path)
     bundle = read_bundle(bundle_path)
     source_loop, identity = decoder_from_bundle(bundle)
@@ -138,6 +139,8 @@ def capture_bundle(bundle_path, *, seed, device):
             if key != package.manifest.get("slot_id"):
                 raise ValueError("Slot key disagrees with manifest")
             verify_manifest(package, core)
+            if package.manifest.get("payload_sha256") != _payload_sha256(package):
+                raise ValueError(f"Slot {key} has a different payload digest")
         for key in sorted(packages):
             import_slot(core, packages[key], freeze_internal_warmup=False)
         loop = core.spiking_language_loop
@@ -156,6 +159,7 @@ def capture_bundle(bundle_path, *, seed, device):
         rows = [r for r in load_corpus_rows(ROOT) if
                 (r["split"] == "train16" and r.get("branch") == "shift_on") or r["split"] == "heldout8"]
         features, labels, examples, events = [], [], [], []
+        source_fingerprint = full_organism_fingerprint(core)
         start = time.perf_counter()
         for row in rows:
             # Measure fresh-event evidence inside the evaluated state, before
@@ -174,11 +178,16 @@ def capture_bundle(bundle_path, *, seed, device):
                                  "target_id": target, "event": fresh, "zonal_spikes": spikes,
                                  "zonal_opportunities": opportunities, "feature_sha256": sha_tensor(feature)})
         check_decoder()
+        final_fingerprint = full_organism_fingerprint(core)
+        if final_fingerprint != source_fingerprint:
+            raise ValueError("Read-only bound capture changed its source state")
         if sha_file(bundle_path) != bundle_sha:
             raise ValueError("Source bundle changed during capture")
         return {"format": CAPTURE_FORMAT, "source_bundle_sha256": bundle_sha,
                 "decoder_identity": identity, "seed": seed, "device": str(device),
                 "capture_seconds": time.perf_counter() - start,
+                "frozen_fingerprint_before": source_fingerprint,
+                "frozen_fingerprint_after": final_fingerprint,
                 "features": torch.stack(features), "target_ids": torch.tensor(labels),
                 "event_mask": torch.tensor(events, dtype=torch.bool), "examples": examples,
                 "capture_scope": "read-only after exact slot bundle import; no live learning or warmup"}
@@ -191,6 +200,10 @@ def validate_capture(capture, bundle_path, identity):
             or capture.get("source_bundle_sha256") != sha_file(bundle_path)
             or capture.get("decoder_identity") != identity):
         raise ValueError("Capture is not pinned to this exact slot bundle/decoder; recapture required")
+    fp = capture.get("frozen_fingerprint_before")
+    if (not isinstance(fp, str) or len(fp) != 64 or any(c not in "0123456789abcdef" for c in fp)
+            or fp != capture.get("frozen_fingerprint_after")):
+        raise ValueError("Missing or inconsistent read-only capture fingerprints")
     x, y, mask = (capture.get(key) for key in ("features", "target_ids", "event_mask"))
     rows = capture.get("examples")
     if (not torch.is_tensor(x) or x.ndim != 2 or x.shape[1] != 516 or not torch.isfinite(x).all()

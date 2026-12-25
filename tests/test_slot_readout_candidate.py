@@ -39,6 +39,7 @@ def fixture_capture(bp, identity):
         examples.append({'split': split, 'branch': branch, 'pair': pair, 'target_id': target,
                          'event': True, 'zonal_spikes': 1, 'feature_sha256': sha_tensor(x[i])})
     return {'format': CAPTURE_FORMAT, 'source_bundle_sha256': sha_file(bp), 'decoder_identity': identity,
+            'frozen_fingerprint_before': '1'*64, 'frozen_fingerprint_after': '1'*64,
             'features': x, 'target_ids': torch.tensor(labels), 'event_mask': torch.ones(len(rows), dtype=torch.bool),
             'examples': examples}
 
