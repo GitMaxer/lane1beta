@@ -19,6 +19,7 @@ from ziwago.cognition.language.trace_role_geometry import (
     raw_scaled_metrics, projector_tangent_step,
 )
 from ziwago.cognition.language.trace_dual_ce import mixed_role_geometry_loss
+from ziwago.cognition.language.eos_objective import eos_rank_margin, eos_metrics, validate_eos_labels
 from ziwago.organism.trace_anchor import preflight_trace_anchor
 from ziwago.organism.native_slot_bundle import export_native_bundle, make_native_bundle
 from ziwago.organism.trainer_handoff import data_sha256
@@ -49,6 +50,7 @@ class FrozenReplayBatch:
     targets: torch.Tensor
     foils: torch.Tensor | None = None
     foil_mask: torch.Tensor | None = None
+    eos_class: torch.Tensor | None = None  # independent prefix annotation; pinned in capture SHA
 
 
 @dataclass(frozen=True)
@@ -65,15 +67,21 @@ class FrozenReplayConfig:
     margin: float = .1
     margin_weight: float = .25
     chunk: int = 4096
+    eos_diagnostics: bool = False
+    eos_continue_weight: float = 0.
+    eos_stop_weight: float = 0.
+    eos_margin: float = .1
 
     def validate(self):
         for name in ('max_train_positions', 'max_dev_positions', 'max_capture_tick_cells', 'epochs', 'batch_size', 'chunk'):
             if type(getattr(self,name)) is not int or getattr(self,name) < 1:
                 raise ValueError(f'Invalid {name}')
-        for name in ('max_seconds', 'lr', 'scale', 'raw_weight', 'margin', 'margin_weight'):
+        for name in ('max_seconds', 'lr', 'scale', 'raw_weight', 'margin', 'margin_weight', 'eos_continue_weight', 'eos_stop_weight', 'eos_margin'):
             v = getattr(self,name)
             if type(v) not in (int,float) or not math.isfinite(v) or v < 0:
                 raise ValueError(f'Invalid {name}')
+        if type(self.eos_diagnostics) is not bool:
+            raise ValueError('Invalid EOS diagnostics flag')
         if not self.lr or not self.scale or not self.max_seconds or self.raw_weight > 1:
             raise ValueError('Invalid objective/time budget')
 
@@ -83,7 +91,8 @@ def _payload(batch):
         raise ValueError('Typed frozen replay and role batches required')
     # Preserve shared tensor aliases so data_sha256 can memoize logically.
     return {f.name: ({r.name:getattr(batch.role,r.name) for r in fields(batch.role)}
-                     if f.name=='role' else getattr(batch,f.name)) for f in fields(batch)}
+                     if f.name=='role' else getattr(batch,f.name)) for f in fields(batch)
+            if f.name != 'eos_class' or batch.eos_class is not None}
 
 
 def replay_capture_sha256(anchor, train, dev):
@@ -203,9 +212,24 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
     dr,dy,de,_,_=_prepare(dev,loop,device)
     if not bool(event.any()) or not bool(de.any()):
         raise ValueError('Both train and dev require eventful positions')
+    eos_on = bool(config.eos_diagnostics or config.eos_continue_weight or config.eos_stop_weight)
+    eos_id = getattr(core, 'eos_token_id', None)
+    if eos_on or train.eos_class is not None or dev.eos_class is not None:
+        if type(eos_id) is not int or eos_id not in loop.token_to_col:
+            raise ValueError('Native EOS ID not registered')
+        for batch in (train,dev):
+            if eos_on or batch.eos_class is not None:
+                validate_eos_labels(batch.targets,batch.eos_class,eos_id)
+    if eos_on:
+        ec=loop.token_to_col[eos_id]
+        train_cl,dev_cl=train.eos_class.to(device),dev.eos_class.to(device)
+        if ((config.eos_continue_weight and not bool(((train_cl==1)&event).any()))
+                or (config.eos_stop_weight and not bool(((train_cl==2)&event).any()))):
+            raise ValueError('Requested EOS objective class lacks eventful training evidence')
     w=base.detach().clone().to(device).requires_grad_(True)
     check_time()
     before=raw_scaled_metrics(dr,w,dy,eventful=de,scale=config.scale,chunk=config.chunk)
+    before_eos=eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk) if eos_on else None
     updates=skipped=attempted=eventful=0
     for _ in range(config.epochs):
         for start in range(0,len(r),config.batch_size):
@@ -219,6 +243,10 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
             loss=mixed_role_geometry_loss(rr,w,yy,valid=torch.ones_like(ee),eventful=ee,scale=config.scale,
                 raw_weight=config.raw_weight,foils=ff,foil_mask=fm,margin=config.margin,
                 margin_weight=config.margin_weight if f is not None else 0.,chunk=config.chunk)
+            if config.eos_continue_weight or config.eos_stop_weight:
+                loss=loss+eos_rank_margin(rr,w,yy,train_cl[sl],ee,eos_column=ec,
+                    continue_weight=config.eos_continue_weight,stop_weight=config.eos_stop_weight,
+                    margin=config.eos_margin,chunk=config.chunk)
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError('Invalid replay objective')
             grad,=torch.autograd.grad(loss,w)
@@ -235,7 +263,7 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
     changed=[slot for slot in proposed if data_sha256(proposed[slot])!=data_sha256(original['weights'][slot])]
     if changed!=['decoder_sll']:
         raise RuntimeError('F0 must change only the decoder')
-    candidate=make_native_bundle(original,proposed,learning_rule_id='trace_frozen_replay_raw_scaled_tangent_sgd_v1',live_refinement_mode='chemistry_gain_only')
+    candidate=make_native_bundle(original,proposed,learning_rule_id=('trace_frozen_replay_raw_scaled_eos_rank_v2' if config.eos_continue_weight or config.eos_stop_weight else 'trace_frozen_replay_raw_scaled_tangent_sgd_v1'),live_refinement_mode='chemistry_gain_only')
     if export_native_bundle(core)['export_sha256']!=original['export_sha256']:
         raise RuntimeError('Paused source changed')
     if expected_capture_sha256!=replay_capture_sha256(anchor,train,dev):
@@ -249,4 +277,10 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
             'actual_native_ticks':0,'reported_capture_tick_cells':train.tick_ids.numel()+dev.tick_ids.numel(),
             'reported_capture_ticks':int((train.tick_ids>=0).sum()+(dev.tick_ids>=0).sum()),'capture_ticks_cost_included':False,'x':None,'retention_tested':False,
             'assimilation_claimed':False,'release_permitted':False,'reserve_evaluated':False}
+    if eos_on:
+        report['eos']={'native_token_id':eos_id,'column':ec,'before':before_eos,
+            'after':eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk),
+            'continue_weight':config.eos_continue_weight,'stop_weight':config.eos_stop_weight,
+            'margin':config.eos_margin,'inference_modified':False}
+        check_time()
     return original,candidate,report

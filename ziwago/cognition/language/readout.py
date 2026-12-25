@@ -433,12 +433,16 @@ class DendriticPlateauMatrixReadout:
                 # Доверительный регион: ограничиваем МАКСИМАЛЬНОЕ изменение логита
                 # за один шаг (тот же принцип, что в базовом ридеауте: ограничивается
                 # проекция шага, а не каждая матрица отдельно).
-                # Same global trust bound without allocating abs(W) for
-                # every replay token. Both extrema include inactive rows.
-                lo, hi = torch.aminmax(self.w_swr_dend_out[:, :n_active])
-                w_absmax = float(torch.maximum(lo.abs(), hi.abs()))
-                d_absmax = float(d_apical[rows].abs().max())
-                max_logit_step = d_absmax * w_absmax * float(self.apical_replay_gain) * scale
+                # For Delta W = scale * d ⊗ err, the same-cue
+                # change is gain * scale * sum(d_i² * shielding_i) * err.
+                # Shield attenuation is in [0,1]; bound using its maximum.
+                # The previous |W| bound was zero on a fresh matrix, precisely
+                # where a large unbounded update could occur.
+                max_logit_step = (abs(float(self.apical_replay_gain)) * scale
+                                  * float(d_apical[rows].square().sum())
+                                  * float(err.abs().max()))
+                if not math.isfinite(max_logit_step):
+                    raise ValueError("Nonfinite apical replay trust bound")
                 step = min(1.0, 0.5 / max_logit_step) if max_logit_step > 0 else 1.0
                 self._apply_local_update(self.w_swr_dend_out, d_apical, err, scale * step)
                 stats["apical_replay_updates"] += 1

@@ -3352,8 +3352,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return decoder_tokens, logits, out, l5
     def teacher_forced_likelihood(self, prompt: str, reference: str, *,
                                   ablation: Optional[Dict[str, bool]] = None,
-                                  top_k: int = 5, use_tdr: bool = True) -> dict:
+                                  top_k: int = 5, use_tdr: bool = True,
+                                  native_trace_diagnostics: bool = False) -> dict:
         with self.evaluation_context():
+            start_tick = int(self.chemistry.tick) if native_trace_diagnostics else None
             ro = self.dendritic_plateau_readout
             targets = self.encode_text(reference)
             if not targets or len(targets) > ro.max_pos:
@@ -3510,6 +3512,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                               getattr(self, "_last_tdr_report", None), dict)
                                           else "disabled"),
                 })
+                if native_trace_diagnostics:
+                    from ..cognition.language.eos_objective import native_eos_row
+                    token_rank_trace[-1].update(
+                        predicted_token_id=predicted_token_ids[-1],
+                        is_eos_target=int(target)==self.eos_token_id,
+                        raw_eos=native_eos_row(candidate_tokens,logits,self.eos_token_id,eventful=event_available),
+                        physical_tick_ids=[int(f.tick_id) for f in out.zone_event_frames])
                 spike_norm_sum += float(out.combined_spikes.detach().float().norm().item())
                 l5_norm_sum += float(l5.detach().float().norm().item())
                 projector_norm_sum += float(getattr(
@@ -3517,7 +3526,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             termination = {"available": False, "reason": "EOS is outside the learned vocabulary or positional window."}
             if (self.eos_token_id in self.spiking_language_loop.token_to_col
                     and len(targets) < ro.max_pos):
-                candidate_tokens, logits, _, _ = self._language_token_distribution(
+                candidate_tokens, logits, termination_out, _ = self._language_token_distribution(
                     q_vec, targets, len(targets), use_tdr=use_tdr, ablation=ablation,
                     capture_channel_norms=True)
                 record_pool_c_measurement()
@@ -3543,7 +3552,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    -float(logits.log_softmax(0)[eos_col]))
                     if event_available else None,
                 }
-            return {"available": True, "nll_sum": nll,
+                if native_trace_diagnostics:
+                    from ..cognition.language.eos_objective import native_eos_row
+                    termination.update(raw_eos=native_eos_row(candidate_tokens,logits,self.eos_token_id,
+                                                               eventful=event_available),
+                                       physical_tick_ids=[int(f.tick_id) for f in termination_out.zone_event_frames])
+            extra = ({"measured_physical_ticks": int(self.chemistry.tick)-start_tick,
+                      "start_physical_tick": start_tick} if native_trace_diagnostics else {})
+            return {**extra,"available": True, "nll_sum": nll,
                     "mean_nll": nll / scored_token_count if scored_token_count else None,
                     "token_count": len(targets), "target_token_count": len(targets),
                     "scored_token_count": scored_token_count,
@@ -5299,10 +5315,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     keep_indices.append(idx)
 
             if keep_indices and len(keep_indices) < n_before:
-                ro.retain_ca3_poles(keep_indices)
-                # The cached lookup stores a pole index and its old episode trace.
-                # Force the next request to resolve against the compacted table.
-                self._apical_episode_cache = None
+                from .sleep import retain_ca3_pole_identity
+                retain_ca3_pole_identity(self, keep_indices)
 
         n_after = int(ro.w_ca3_attractors.shape[0])
         return {

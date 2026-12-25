@@ -28,6 +28,28 @@ def validate_trace_acceptance_plan(plan):
     _finite_number(plan.get("min_heldout_gain"), "minimum native heldout gain", minimum=1e-12, maximum=1)
     _finite_number(plan.get("min_fidelity_ratio"), "minimum fidelity ratio", minimum=0)
     _finite_number(plan.get("min_predicted_gain", 1e-9), "minimum predicted loss improvement", minimum=1e-12)
+    horizon = plan["settling_ticks"] + plan["stable_ticks"]
+    if "checkpoint_offsets" in plan:
+        extra = plan["checkpoint_offsets"]
+        if (not isinstance(extra, list) or any(type(i) is not int or not 0 < i < horizon for i in extra)
+                or extra != sorted(set(extra))):
+            raise HandoffError("Invalid predeclared intermediate checkpoint offsets")
+    if "warmup_case_schedule" in plan:
+        schedule=plan["warmup_case_schedule"]
+        if (not isinstance(schedule,list) or len(schedule)!=horizon
+                or any(not isinstance(c,str) or c not in plan["warmup_case_ids"] for c in schedule)):
+            raise HandoffError("Invalid predeclared physical warmup case schedule")
+    if "rolling_exposure" in plan:
+        exposure = plan["rolling_exposure"]
+        if not isinstance(exposure, dict) or set(exposure) != {"window_ticks", "min_active_per_zone"}:
+            raise HandoffError("Invalid predeclared rolling exposure")
+        width, minima = exposure["window_ticks"], exposure["min_active_per_zone"]
+        if type(minima) is int:
+            minima=[minima]*len(plan["zone_corridors"])
+        if (type(width) is not int or not 1<=width<=plan["stable_ticks"]
+                or not isinstance(minima,list) or len(minima)!=len(plan["zone_corridors"])
+                or any(type(m) is not int or not 1<=m<=width for m in minima)):
+            raise HandoffError("Invalid predeclared rolling exposure")
     return plan
 
 
@@ -111,27 +133,67 @@ def _native_endpoint(core, cases, probe):
     return rows
 
 
-def _endpoint_gate(reference, observed, plan):
-    held = plan["heldout_case_ids"]
-    old = plan["retention_case_ids"]
-    if any(reference[c]["positions"] != observed[c]["positions"] for c in held + old):
+def _endpoint_gate(reference, observed, plan, *, initial_reference=None):
+    held, old = plan["heldout_case_ids"], plan["retention_case_ids"]
+    initial = reference if initial_reference is None else initial_reference
+    if any(len({reference[c]["positions"], observed[c]["positions"], initial[c]["positions"]}) != 1
+           for c in held + old):
         raise HandoffError("Native endpoint denominator mismatch")
     quality = _mean([observed[c]["score"] for c in held])
     gain = _mean([observed[c]["score"] - reference[c]["score"] for c in held])
     max_drop = float(plan.get("max_case_retention_drop", 0))
-    retention = [c for c in old if reference[c]["score"] - observed[c]["score"] > max_drop + 1e-12]
+
+    def drops(base, other):
+        return [c for c in old if base[c]["score"] - other[c]["score"] > max_drop + 1e-12]
+
+    retention = drops(reference, observed)
+    initial_drop = drops(initial, observed)
+    baseline_drift = drops(initial, reference)
     missing = [c for c in held + old if not observed[c]["eventful"]]
-    missing_ref = [c for c in old if not reference[c]["eventful"]]
+    missing_ref = [c for c in old if not reference[c]["eventful"] or not initial[c]["eventful"]]
     return {"pass": quality >= plan["min_heldout_score"] and gain >= plan["min_heldout_gain"]
-            and not retention and not missing and not missing_ref,
+            and not retention and not initial_drop and not baseline_drift and not missing and not missing_ref,
             "heldout_score": quality, "heldout_gain": gain, "heldout_cases": len(held),
             "retention_cases": len(old), "retention_failures": retention,
+            "initial_retention_failures": initial_drop, "baseline_drift_failures": baseline_drift,
+            "baseline_stable": not baseline_drift and not missing_ref,
             "missing_candidate_events": missing, "missing_reference_retention": missing_ref}
 
 
 def _endpoint_offsets(plan):
     n, stable = plan["settling_ticks"], plan["stable_ticks"]
-    return sorted({0, n, n + stable})
+    return sorted({0, n, n + stable, *plan.get("checkpoint_offsets", [])})
+
+
+def _windowed_corridor(ticks, plan):
+    """O(T*Z) rolling active exposure; dormant never interpreted as observed zero."""
+    result = _corridor_gate(ticks, plan)
+    exposure = plan.get("rolling_exposure")
+    if exposure is None:
+        return result
+    width, minimum = exposure["window_ticks"], exposure["min_active_per_zone"]
+    zones = len(plan["zone_corridors"])
+    minima = [minimum]*zones if type(minimum) is int else minimum
+    counts = [0] * zones
+    first_violation = [None]*zones
+    worst = [width] * zones
+    windows = 0
+    for i, row in enumerate(ticks):
+        for z, obs in enumerate(row["zones"]):
+            counts[z] += int(obs["active"])
+            if i >= width:
+                counts[z] -= int(ticks[i-width]["zones"][z]["active"])
+        if i >= width - 1:
+            windows += 1
+            worst = [min(a, b) for a, b in zip(worst, counts)]
+            for z in range(zones):
+                if counts[z]<minima[z] and first_violation[z] is None:
+                    first_violation[z]=ticks[i-width+1]["tick"]
+    failures = [z for z in range(zones) if not windows or worst[z] < minima[z]]
+    result.update(rolling_windows=windows, rolling_minimum_active_by_zone=worst if windows else None,
+                  rolling_exposure_failures=failures, rolling_first_violation_tick_by_zone=first_violation)
+    result["pass"] = result["pass"] and not failures
+    return result
 
 
 def _validate_report_trace(trace, plan, start):
@@ -160,7 +222,7 @@ def _qualify_x(trace, endpoint_gates, plan):
             continue
         if not all(g["pass"] for k, g in offset_rows.items() if k >= start):
             continue
-        corridor = _corridor_gate(trace[start:], plan)
+        corridor = _windowed_corridor(trace[start:], plan)
         if corridor["pass"]:
             return {"status": "FIRST_TICK_AND_STABLE" if start == 0 else "COARSE_UPPER_BOUND",
                     "x_ticks": 0 if start == 0 else None, "x_upper_bound_ticks": start,
@@ -168,7 +230,7 @@ def _qualify_x(trace, endpoint_gates, plan):
                     "censored": False, "corridor": corridor}
     return {"status": "CENSORED_UNPROVEN", "x_ticks": None, "x_upper_bound_ticks": None,
             "minimum_between_endpoints_not_established": True, "censored": True,
-            "observed_budget_ticks": T, "corridor": _corridor_gate(trace, plan)}
+            "observed_budget_ticks": T, "corridor": _windowed_corridor(trace, plan)}
 
 
 def evaluate_trace_acceptance(plan, report, *, expected_plan_sha256, expected_dataset_sha256,
@@ -231,11 +293,18 @@ def evaluate_trace_acceptance(plan, report, *, expected_plan_sha256, expected_da
                 raise HandoffError("Nonmonotone warmup wall cost")
         validated[arm] = {"endpoints": {k: _case_set(endpoints[str(k)], cases, native=True) for k in offsets},
                           "trace": trace, "timings": timings}
+    def schedule(arm):
+        return [(r["tick"], r["case_id"]) for r in validated[arm]["trace"]]
+    if any(schedule(arm) != schedule("no_op") for arm in ARMS[1:]):
+        raise HandoffError("Arms do not share matched warmup schedule")
+    if ("warmup_case_schedule" in plan and
+            [r["case_id"] for r in validated["no_op"]["trace"]]!=plan["warmup_case_schedule"]):
+        raise HandoffError("Warmup trace differs from pinned case schedule")
     reference = validated["no_op"]["endpoints"]
     summary = {}
     # Use same-time no-op as reference (not a lucky earlier/fresh state).
     for arm in ARMS[1:]:
-        gates = {k: _endpoint_gate(reference[k], validated[arm]["endpoints"][k], plan) for k in offsets}
+        gates = {k: _endpoint_gate(reference[k], validated[arm]["endpoints"][k], plan, initial_reference=reference[0]) for k in offsets}
         x = _qualify_x(validated[arm]["trace"], gates, plan)
         summary[arm] = {"endpoint_gates": gates, "settling": x}
     # Fidelity is a distinct check; require it for readiness, do not claim a

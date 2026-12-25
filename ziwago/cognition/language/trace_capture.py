@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import wraps
 
 import torch
 
@@ -102,6 +103,7 @@ def capture_native_observations(loop):
     pending = None
     failed = False
 
+    @wraps(event_code)
     def observe_event(*args, **kwargs):
         nonlocal failed
         try:
@@ -114,6 +116,7 @@ def capture_native_observations(loop):
             failed = True
             raise
 
+    @wraps(features)
     def observe_features(out, mode=None):
         nonlocal pending, failed
         try:
@@ -173,7 +176,7 @@ def capture_native_observations(loop):
                 delattr(loop,name)
 
 
-def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets, foils=None, foil_mask=None):
+def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets, foils=None, foil_mask=None, eos_class=None):
     """Attach independent labels/IDs only after observation, re-copy all tensors."""
     from ziwago.cortex.trace_frozen_replay import FrozenReplayBatch
     rows = tuple(observations)
@@ -198,4 +201,5 @@ def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets
         RoleTraceBatch(torch.stack([r.mesh_bins for r in rows]),torch.tensor([r.eventful for r in rows]),
                        role,role_present=presence),
         torch.stack([r.post_role for r in rows]),tick_ids,winning,grounded,_copy(targets),
-        None if foils is None else _copy(foils),None if foil_mask is None else _copy(foil_mask))
+        None if foils is None else _copy(foils),None if foil_mask is None else _copy(foil_mask),
+        None if eos_class is None else _copy(eos_class))

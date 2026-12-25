@@ -16,6 +16,37 @@ if TYPE_CHECKING:
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 
+def retain_ca3_pole_identity(organism, indices):
+    """Prepare optional pole-addressed contrast records before mutating CA3."""
+    readout=organism.dendritic_plateau_readout
+    old_count=int(readout.w_ca3_attractors.shape[0])
+    if len(set(indices))!=len(indices) or any(type(i) is not int or not 0<=i<old_count for i in indices):
+        raise ValueError("Invalid CA3 address map")
+    remap={old:new for new,old in enumerate(indices)}
+    contrast=getattr(organism,"ca3_contrast_memory",None)
+    mapped=None
+    if contrast is not None:
+        from ..cognition.language.contrast_memory import ContrastMemory
+        if type(contrast) is not ContrastMemory:
+            raise ValueError("Unsupported pole-addressed contrast state")
+        state=contrast.state_dict()
+        ContrastMemory.restore(readout.w_ca3_attractors,state)
+        state["rows"]={remap[old]:row for old,row in state["rows"].items() if old in remap}
+        bank=readout.w_ca3_attractors[indices]
+        mapped=ContrastMemory.restore(bank,state) if state["rows"] else None
+    readout.retain_ca3_poles(indices)
+    if contrast is not None:
+        organism.ca3_contrast_memory=mapped
+    if hasattr(readout,"last_top_pole_idx"):
+        readout.last_top_pole_idx=remap.get(readout.last_top_pole_idx,-1)
+    if hasattr(organism,"_apical_episode_cache"):
+        organism._apical_episode_cache=None
+    # These are transient records, not knowledge. Avoid keeping stale row IDs.
+    for attr in ("last_selected_ca3_pole_indices","last_selected_ca3_pole_saliences"):
+        if hasattr(organism,attr): setattr(organism,attr,[])
+    return remap
+
+
 def execute_sws_synaptic_homeostasis_and_pruning(
     organism: ZiwagoPureSynapticDialogueOrganismV14,
     downscale_factor: float = 0.985,
@@ -57,6 +88,22 @@ def execute_sws_synaptic_homeostasis_and_pruning(
     n_poles = row_counts.pop()
 
     with torch.no_grad():
+        if n_poles > 1:
+            sorted_idx = torch.argsort(poles["w_ca3_salience"], descending=True, stable=True)
+            indices = sorted_idx.tolist()
+            if indices != list(range(n_poles)):
+                retain = getattr(readout, "retain_ca3_poles", None)
+                if callable(retain):
+                    retain_ca3_pole_identity(organism, indices)
+                else:
+                    if any(hasattr(readout, k) for k in ("w_episode_trace", "w_episode_trace_len", "w_ca3_episode_links")):
+                        raise ValueError("SWS cannot reorder unremappable CA3 episode state")
+                    replacements = {name: value.index_select(0, sorted_idx.to(value.device))
+                                    for name, value in poles.items()}
+                    for name, value in replacements.items():
+                        setattr(readout, name, value)
+                if hasattr(organism, "_apical_episode_cache"):
+                    organism._apical_episode_cache = None
         before_norm = float(w_dend_out.norm().item())
         # Мягкое гомеостатическое подавление слабого синаптического шума (< 0.05) при сохранении сильных связей
         weak_mask = w_dend_out.abs() < 0.05
@@ -64,11 +111,6 @@ def execute_sws_synaptic_homeostasis_and_pruning(
         w_dend_out[~weak_mask] *= downscale_factor
         after_norm = float(w_dend_out.norm().item())
 
-        # Сортировка полюсов CA3 по убыванию дофаминовой значимости (Synaptic Salience Sorting)
-        if n_poles > 1:
-            sorted_idx = torch.argsort(poles["w_ca3_salience"], descending=True)
-            for name, value in poles.items():
-                setattr(readout, name, value.index_select(0, sorted_idx.to(value.device)))
 
     return {
         "ca3_poles_sorted": n_poles,

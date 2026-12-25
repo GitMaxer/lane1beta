@@ -351,6 +351,26 @@ class MinicolumnStateHierarchy:
             if not hasattr(self, name):
                 setattr(self, name, value)
 
+    def _tier_host_values(self, aff, spk):
+        """Read independent pre-tick tile decisions in bulk, not 3+ host syncs/tile."""
+        n, tile = self.n_neurons, self.tile_size
+        if n <= 0 or any(not isinstance(v, torch.Tensor) or v.ndim != 1
+                         or v.numel() < n or not v.is_floating_point()
+                         for v in (aff, spk)):
+            return None
+
+        def maxima(v):
+            full, rem = divmod(n, tile)
+            rows = v[:full * tile].reshape(full, tile).amax(1) if full else v.new_empty(0)
+            if rem:
+                rows = torch.cat((rows, v[full * tile:n].max().reshape(1)))
+            return rows.detach().cpu().tolist()
+
+        return (maxima(aff), maxima(spk), self.tile_tier.detach().cpu().tolist(),
+                (self.tile_silence + 1).detach().cpu().tolist(),
+                self.tile_t_sleep.detach().cpu().tolist(),
+                self.tile_sleep_conductances_known.detach().cpu().tolist())
+
     def update_tiers(
         self,
         tick: int,
@@ -436,17 +456,19 @@ class MinicolumnStateHierarchy:
         wakeups_this_tick = 0
         conductances_known_this_tick = 0.0
 
+        host = self._tier_host_values(aff_1d, spk_1d)
         for t_idx in range(self.n_tiles):
             s_i = t_idx * self.tile_size
             e_i = min(self.n_neurons, s_i + self.tile_size)
-            tile_in = float(aff_1d[s_i:e_i].max().item())
-            tile_spk = float(spk_1d[s_i:e_i].max().item())
-            cur_tier = int(self.tile_tier[t_idx].item())
+            tile_in = float(host[0][t_idx]) if host is not None else float(aff_1d[s_i:e_i].max().item())
+            tile_spk = float(host[1][t_idx]) if host is not None else float(spk_1d[s_i:e_i].max().item())
+            cur_tier = int(host[2][t_idx]) if host is not None else int(self.tile_tier[t_idx].item())
 
             if tile_in > self.wake_threshold or tile_spk > 0.0:
                 # Если тайл спал в COLD — выполняем аналитический перенос состояния сна.
                 if cur_tier == TIER_COLD:
-                    dt_el = float(max(1, tick - int(self.tile_t_sleep[t_idx].item())))
+                    sleep_tick = int(host[4][t_idx]) if host is not None else int(self.tile_t_sleep[t_idx].item())
+                    dt_el = float(max(1, tick - sleep_tick))
                     v_w, _, _, _, ad_w = self.exact_lazy_propagate(
                         self.v_sleep[s_i:e_i],
                         self.g_ampa_sleep[s_i:e_i],
@@ -459,7 +481,7 @@ class MinicolumnStateHierarchy:
                     self.pending_wakeup_v[s_i:e_i] = v_w
                     self.pending_wakeup_adapt[s_i:e_i] = ad_w
                     self.pending_wakeup_valid[s_i:e_i] = True
-                    known = bool(self.tile_sleep_conductances_known[t_idx].item())
+                    known = bool(host[5][t_idx]) if host is not None else bool(self.tile_sleep_conductances_known[t_idx].item())
                     conductances_known_this_tick = max(conductances_known_this_tick, 1.0 if known else 0.0)
                     self.last_wakeup = {
                         "tile": int(t_idx),
@@ -480,7 +502,7 @@ class MinicolumnStateHierarchy:
                 self.tile_silence[t_idx] = 0
             else:
                 self.tile_silence[t_idx] += 1
-                sil = int(self.tile_silence[t_idx].item())
+                sil = int(host[3][t_idx]) if host is not None else int(self.tile_silence[t_idx].item())
                 if sil >= self.cold_silence_ticks and cur_tier != TIER_COLD:
                     # Сохраняем снимок состояния (включая проводимости) перед засыпанием в COLD
                     self.v_sleep[s_i:e_i] = v_1d[s_i:e_i]
@@ -504,9 +526,9 @@ class MinicolumnStateHierarchy:
             self._causal_ticks_since_check = 0
             self.last_causal_cone_check = self.verify_causal_cone_transport()
 
-        n_hot = int((self.tile_tier == TIER_HOT).sum().item())
-        n_warm = int((self.tile_tier == TIER_WARM).sum().item())
-        n_cold = int((self.tile_tier == TIER_COLD).sum().item())
+        n_hot, n_warm, n_cold = map(int, torch.stack([
+            (self.tile_tier == tier).sum() for tier in (TIER_HOT, TIER_WARM, TIER_COLD)
+        ]).cpu().tolist())
 
         hot_frac = n_hot / max(1, self.n_tiles)
         warm_frac = n_warm / max(1, self.n_tiles)

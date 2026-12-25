@@ -349,3 +349,15 @@ suite on the final source, including capture and old regressions:
 **130 passed**, 34.89 s, same upstream deprecation warning. The synthetic
 dual-CE benchmark can be repeated via `tools/benchmark_trace_dual_ce.py`
 without any model, corpus, GPU or private data.
+
+### Wave 13 — exact capture and organism integrity (2026-12-25)
+
+Implemented a bounded native F0 capture/split entry point, optional alternative-aware
+raw EOS rank objective (training-only), raw native token diagnostics, CA3 identity
+preservation through sort/compaction, corrected same-cue SWR trust region, matched
+warmup schedules and absolute retention/rolling exposure gates. CPU tile host
+read batching measured 1.82× on a 1024-neuron microbenchmark with exact state
+parity tested. 378 CPU contracts passed, 1 CUDA skipped; two reproduced
+pre-existing legacy assertions explicitly deselected.
+[Research details and limits](archive/WAVE13_CORE_RESEARCH_2026-12-25.md).
+Wave10 failed native generation; no production assimilation or GPU test in Wave13.
