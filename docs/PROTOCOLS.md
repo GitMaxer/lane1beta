@@ -244,3 +244,58 @@ python tools/train_full_flat_external.py --receiver-factory my_receiver:load_pau
 The output includes the detached source export and NOT_ACCEPTED bundle;
 keep them private. This entry point does not automatically initialize
 missing vocabulary, load secrets, download data or deploy the result.
+
+### Wave 6 — research-driven external recurrent training, 2026-12-25
+
+The full Flat's nonlinear recurrence and anatomical ownership must survive.
+We studied the following primary sources, distinguishing applicable
+techniques from research candidates. No other network is substituted.
+
+| Primary source | Decision for Lane 1 |
+|---|---|
+| [FlashRNN, ICLR 2025](https://arxiv.org/abs/2412.07752) and [authors' kernels](https://github.com/NX-AI/flashrnn) | Batch the input projection, reduce repeated recurrent kernels; do not copy LSTM/sLSTM gates or assume the SM80+ fused backend runs on Turing. |
+| [NVIDIA Turing tuning guide](https://docs.nvidia.com/cuda/turing-tuning-guide/index.html) and [Ampere guide](https://docs.nvidia.com/cuda/ampere-tuning-guide/) | T4 supports FP16 Tensor Core operations, but not Ampere TF32/BF16 capabilities. Profile both the recurrent GEMMs and vocabulary loss. |
+| [PyTorch CUDA semantics](https://docs.pytorch.org/docs/stable/notes/cuda) | Consider CUDA graphs after fixed-shape and static-control tests. Current masks/host conditions prevent a blanket graph-capture claim. |
+| [PyTorch activation checkpoint API](https://docs.pytorch.org/docs/stable/checkpoint.html) | Non-reentrant recomputation of deterministic external recurrence trades extra compute for lower activation retention; exact forward/backward equivalence must be measured. |
+| [Adaptive TBPTT, Aicher et al., UAI 2020](https://proceedings.mlr.press/v115/aicher20a.html) | Truncation introduces gradient bias; document-local scored windows can have a causal replay prefix, preserving additional recurrent history without counting prefix targets twice. |
+| [Auxiliary objectives in RNNs, Trinh et al., ICML 2018](https://proceedings.mlr.press/v80/trinh18a.html) | Consider native-state auxiliary targets to preserve temporal representations; no persistent auxiliary inference head. |
+| [Surrogate Module Learning, Deng et al., ICML 2023](https://proceedings.mlr.press/v202/deng23d.html) | Improve teacher alignment, especially rarely active native zones. Record coverage instead of declaring unobserved zones calibrated. |
+| [E-prop, Bellec et al., Nature Communications 2020](https://www.nature.com/articles/s41467-020-17236-y) | Eligibility-based learning is a valid future external or local-learning experiment; the original rule contract still applies, and no new rule is silently activated. |
+| [EventProp, Wunderlich and Pehle 2021](https://www.nature.com/articles/s41598-021-91786-z) and [forward spike-time gradients, AISTATS 2023](https://proceedings.mlr.press/v206/lee23b.html) | Event-time gradients are attractive for selected continuous-time spike models, but the arbitrary Flat chemistry/dendrite dynamics are not those equations. Do not claim exact Flat parity from these papers. |
+| [GaLore 2024](https://arxiv.org/abs/2403.03507) | A later optimizer-state memory candidate; first measure the full-vocabulary projector and recurrent activations. Low-rank training must materialize into native tensors (no adapter at inference). |
+| [Synaptic Intelligence, ICML 2017](https://proceedings.mlr.press/v70/zenke17a.html) and [EWC, PNAS 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5380101/) | Importance-weighted preservation needs genuine old-knowledge evidence; do not invent importance coefficients or protective pins. Compare paired old-task retention before deployment. |
+
+**Implemented, opt-in.**
+
+1. `--recurrent-backend composed` on the reduced cortex: for group activity
+   a, recurrent path R, feedback F and fixed connector C, assemble
+   K = 0.5 blockdiag(R) + 0.25 blockdiag(F) C once per forward; per token
+   compute Ka. Gradients propagate through the composition to the same
+   native lifting parameters. All nonlinear gating, state and causal order
+   remain. Floating-point reassociation is not bit-exact and CUDA AMP is
+   not yet validated, so the factorized default is unchanged.
+2. `--context-tokens N`: each scored document window includes up to N
+   preceding tokens from the same document. Separate valid-input and
+   scored-target masks prevent double-counting or crossing boundaries.
+   BPTT follows the prefix graph; it is finite replay context, not a
+   continuous hidden-state cache or a proof of long-term memory.
+3. `--recompute-recurrence`: non-reentrant exact replay of deterministic
+   external Cortex/Mesh features during backward. No native tick, RNG
+   draw, mutable runtime state, or extra persistent layer. Memory/speed
+   trade-off must be profiled; default off.
+4. `--alignment-mode balanced_zone`: compare actual pre-captured rates
+   per zone separately for observed activity and silence. Average the
+   available class means per zone, then average zones. Rare activity is
+   not swamped by thousands of silent samples, and silent regions still
+   exert a loss. The report lists active steps per zone; no observation
+   implies no claim of calibration or warmup corridor. Default uniform.
+
+Suggested next factorial trial on the **same exact receiver** after the
+current private run: factorized vs composed under FP32 and FP16, 0/32/64
+prefix, recomputation off/on with matched actual scored positions and
+seed, identical heldout documents. Profile setup, data I/O, recurrent
+forward/backward, SLL CE and export separately; choose hardware backend
+based on actual elapsed time and peak allocated/reserved memory.
+Native paired heldout NLL, raw free generation, slot ablation, old-task
+retention, all-zone corridor through bounded settling and online
+refinement remain the release gates. Never mark `x=0` from reduced maths.

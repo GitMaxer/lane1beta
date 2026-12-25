@@ -37,6 +37,10 @@ def main():
     parser.add_argument("--max-seconds",type=float,default=9000)
     parser.add_argument("--backend",choices=("dense_amp","exact_chunked"),default="dense_amp")
     parser.add_argument("--chunk",type=int,default=4096)
+    parser.add_argument("--context-tokens",type=int,default=0)
+    parser.add_argument("--recurrent-backend",choices=("factorized","composed"),default="factorized")
+    parser.add_argument("--recompute-recurrence",action="store_true")
+    parser.add_argument("--alignment-mode",choices=("uniform","balanced_zone"),default="uniform")
     parser.add_argument("--lr",type=float,default=.002)
     parser.add_argument("--train-scale",type=float,default=8.)
     parser.add_argument("--trainer-seed",type=int,default=42)
@@ -45,7 +49,9 @@ def main():
     config=FlatFitConfig(groups=args.groups,batch_size=args.batch_size,
         sequence_length=args.sequence_length,target_positions=args.target_positions,
         max_seconds=args.max_seconds,backend=args.backend,chunk=args.chunk,
-        lr=args.lr,train_scale=args.train_scale,trainer_seed=args.trainer_seed)
+        lr=args.lr,train_scale=args.train_scale,trainer_seed=args.trainer_seed,
+        context_tokens=args.context_tokens,recurrent_backend=args.recurrent_backend,
+        recompute_recurrence=args.recompute_recurrence,alignment_mode=args.alignment_mode)
     config.validate()
     if len(args.receiver_sha256)!=64 or any(c not in "0123456789abcdef" for c in args.receiver_sha256):
         parser.error("receiver-sha256 must be an exact lowercase digest")

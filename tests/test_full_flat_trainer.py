@@ -87,15 +87,25 @@ def test_portable_trainer_accepted_positions_full_slot_export(tmp_path,monkeypat
     # corpus-native, so use a synthetic data iterator with no EOS targets.
     monkeypatch.setattr(trainer,"VOCAB",8)
     class FixtureWindows:
-        def __init__(self, path, split, seq):
+        def __init__(self, path, split, seq, **kwargs):
             self.manifest={"tokenizer_sha256":core.tokenizer_sha256,"scope":"test shell","train":{"token_sha256":"a"*64}}
     def fixture_batches(*a,**k):
         for _ in range(2):
-            yield torch.tensor([[1,2,3],[4,5,6]]),torch.tensor([[2,3,4],[5,6,7]]),torch.ones(2,3,dtype=torch.bool)
+            x=torch.tensor([[1,2,3],[4,5,6]])
+            y=torch.tensor([[2,3,4],[5,6,7]])
+            valid=torch.ones(2,3,dtype=torch.bool)
+            if backend=="exact_chunked":
+                yield x,y,valid,torch.tensor([[False,True,True],[False,True,True]])
+            else:
+                yield x,y,valid
     monkeypatch.setattr(trainer,"DocumentWindows",FixtureWindows)
+    monkeypatch.setattr(trainer,"ContextDocumentWindows",FixtureWindows)
     monkeypatch.setattr(trainer,"iter_document_batches",fixture_batches)
     config=trainer.FlatFitConfig(groups=16,sequence_length=3,batch_size=2,target_positions=7,
-        max_seconds=30,backend=backend,heldout_batches=1,chunk=3)
+        max_seconds=30,backend=backend,heldout_batches=1,chunk=3,
+        context_tokens=1 if backend=="exact_chunked" else 0,
+        recurrent_backend="composed" if backend=="exact_chunked" else "factorized",
+        recompute_recurrence=backend=="exact_chunked",alignment_mode="balanced_zone")
     cal={"runtime_sha256":export_native_bundle(core)["original"]["runtime_sha256"],
          "train_token_sha256":"a"*64,
          "traces":[(torch.ones(2,64),torch.zeros(2,516),torch.zeros(2,2,128))]}
@@ -107,7 +117,7 @@ def test_portable_trainer_accepted_positions_full_slot_export(tmp_path,monkeypat
     assert 0<report["accepted_eventful_positions"]<=report["accepted_batch_positions"]<=7
     assert report["actual_native_ticks"]==0 and report["x"] is None
     assert report["calibration_positions"]==2
-    assert report["status"]=="NOT_ACCEPTED" and report["after"]["positions"]==6
+    assert report["status"]=="NOT_ACCEPTED" and report["after"]["positions"]==(4 if backend=="exact_chunked" else 6)
     assert set(candidate["packages"])=={"cortex/0","cortex/1","mesh","decoder_sll"}
     assert "decoder_sll" in report["changed_slots"]
     assert export_native_bundle(core)["export_sha256"]==exp["export_sha256"]

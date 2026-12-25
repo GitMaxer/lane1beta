@@ -98,3 +98,33 @@ def iter_document_batches(dataset,batch_size,*,seed=42,epochs=1):
         for lo in range(0,n,batch_size):
             rows=[dataset[(offset+i*stride)%n] for i in range(lo,min(lo+batch_size,n))]
             yield tuple(torch.stack(v) for v in zip(*rows))
+
+
+class ContextDocumentWindows(DocumentWindows):
+    """Document-local causal replay prefix; loss only on original targets.
+
+    Every original next-token position is scored once per epoch. A preceding
+    prefix is re-encoded to warm the recurrent state, never imported from
+    another document. This is finite-context BPTT, not uninterrupted life.
+    """
+    def __init__(self,root,split,length,*,context_tokens,verify=True):
+        super().__init__(root,split,length,verify=verify)
+        if type(context_tokens) is not int or context_tokens<1:
+            raise ValueError("Positive context length required")
+        self.context_tokens=context_tokens
+
+    def __getitem__(self,index):
+        if not 0<=index<len(self):
+            raise IndexError(index)
+        doc=int(np.searchsorted(self.cumulative,index,side="right"))
+        prior=int(self.cumulative[doc-1]) if doc else 0
+        start=int(self.offsets[doc])+(index-prior)*self.length
+        end=min(start+self.length+1,int(self.offsets[doc+1]))
+        left=max(int(self.offsets[doc]),start-self.context_tokens)
+        raw=torch.from_numpy(np.array(self.tokens[left:end],dtype=np.int64))
+        n=len(raw)-1;prefix=start-left
+        total=self.length+self.context_tokens
+        x=torch.full((total,),EOS_ID,dtype=torch.long);y=x.clone()
+        valid=torch.zeros(total,dtype=torch.bool);loss=valid.clone()
+        x[:n]=raw[:-1];y[:n]=raw[1:];valid[:n]=True;loss[prefix:n]=True
+        return x,y,valid,loss

@@ -17,7 +17,7 @@ import torch.nn.functional as F
 from ziwago.cortex.grouped_external_cortex import GroupedExternalCortex
 from ziwago.cortex.reduced_mesh_readout import ReducedMeshReadout
 from ziwago.cognition.language.sll_bulk_objective import exact_chunked_loss, score_full_vocab
-from ziwago.cognition.language.sll_corpus import DocumentWindows, iter_document_batches
+from ziwago.cognition.language.sll_corpus import DocumentWindows, ContextDocumentWindows, iter_document_batches
 from ziwago.organism.native_slot_bundle import export_native_bundle, make_native_bundle
 
 VOCAB = 50257
@@ -38,6 +38,10 @@ class FlatFitConfig:
     trainer_seed: int = 42
     alignment_weight: float = .25
     alignment_interval: int = 16
+    context_tokens: int = 0
+    recurrent_backend: str = "factorized"
+    recompute_recurrence: bool = False
+    alignment_mode: str = "uniform"
 
     def validate(self):
         for name in ("groups", "batch_size", "sequence_length", "target_positions",
@@ -51,6 +55,14 @@ class FlatFitConfig:
                 raise ValueError("Invalid training budget or learning scale")
         if not math.isfinite(self.alignment_weight) or self.alignment_weight < 0:
             raise ValueError("Invalid alignment weight")
+        if type(self.context_tokens) is not int or self.context_tokens<0:
+            raise ValueError("Invalid context length")
+        if self.recurrent_backend not in ("factorized","composed"):
+            raise ValueError("Unknown recurrent backend")
+        if type(self.recompute_recurrence) is not bool:
+            raise ValueError("Recomputation must be explicit")
+        if self.alignment_mode not in ("uniform","balanced_zone"):
+            raise ValueError("Unknown native alignment mode")
         if self.backend not in ("dense_amp", "exact_chunked"):
             raise ValueError("Unknown objective backend")
 
@@ -69,17 +81,40 @@ def _trim_mask(mask, remaining):
     return mask & (mask.flatten().long().cumsum(0).reshape_as(mask) <= remaining)
 
 
+def _batch_masks(batch, device):
+    if len(batch)==3:
+        x,y,scored=batch
+        valid=scored
+    elif len(batch)==4:
+        x,y,valid,scored=batch
+    else:
+        raise ValueError("Unknown document window format")
+    return tuple(t.to(device) for t in (x,y,valid,scored))
+
+
+def _external_features(model,head,u,recompute=False):
+    def forward(aff):
+        act,gates=model(aff)
+        features,events,_=head.features(act,gates,aff)
+        return features,events
+    if recompute:
+        from torch.utils.checkpoint import checkpoint
+        # The reduced graph is deterministic, and no native state is read
+        # during this forward. Recompute the same recurrence for backward.
+        return checkpoint(forward,u,use_reentrant=False,preserve_rng_state=False)
+    return forward(u)
+
+
 def _reduce_metrics(model, head, table, inverse, batches, device, chunk, limit):
     attempted = eventful = correct = 0
     nll_sum = 0.
     with torch.no_grad():
-        for i, (x, y, mask) in enumerate(batches):
+        for i, batch in enumerate(batches):
             if i >= limit:
                 break
-            x, y, mask = x.to(device), y.to(device), mask.to(device)
-            u = causal_afferents(table, x, mask)
-            activity, gates = model(u)
-            features, events, _ = head.features(activity, gates, u)
+            x,y,valid,mask=_batch_masks(batch,device)
+            u=causal_afferents(table,x,valid)
+            features,events=_external_features(model,head,u)
             n = int(mask.sum())
             if not n:
                 continue
@@ -93,6 +128,24 @@ def _reduce_metrics(model, head, table, inverse, batches, device, chunk, limit):
         raise ValueError("Empty heldout stream")
     return {"positions": attempted, "eventful_positions": eventful,
             "correct": correct, "mean_nll": nll_sum / attempted}
+
+
+def balanced_zone_mse(predicted,observed):
+    """Equal zone and observed activity-class weight; preserve true silence.
+
+    Rates are [T,Z,G]. Avoid dilution by long silent stretches or frequently
+    routed zones. A class absent in a zone contributes no fictitious target.
+    This is train-only surrogate alignment, not a measured live corridor.
+    """
+    if predicted.shape!=observed.shape or predicted.ndim!=3:
+        raise ValueError("Expected matched [T,Z,G] rates")
+    err=(predicted.float()-observed.float()).square().mean(-1)
+    active=observed.abs().sum(-1)>0
+    count=torch.stack((active.sum(0),(~active).sum(0)))
+    total=torch.stack(((err*active).sum(0),(err*~active).sum(0)))
+    present=count>0
+    per_zone=(total/count.clamp_min(1)).sum(0)/present.sum(0).clamp_min(1)
+    return per_zone.mean()
 
 
 def _validate_calibration(calibration, export, corpus, device):
@@ -129,8 +182,12 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
     if device.type not in ("cpu", "cuda") or (device.type == "cuda" and not torch.cuda.is_available()):
         raise ValueError("Unavailable training device")
     emit = emit or (lambda _row: None)
-    train = DocumentWindows(corpus, "train", config.sequence_length)
-    held = DocumentWindows(corpus, "heldout", config.sequence_length)
+    if config.context_tokens:
+        train=ContextDocumentWindows(corpus,"train",config.sequence_length,context_tokens=config.context_tokens)
+        held=ContextDocumentWindows(corpus,"heldout",config.sequence_length,context_tokens=config.context_tokens)
+    else:
+        train=DocumentWindows(corpus,"train",config.sequence_length)
+        held=DocumentWindows(corpus,"heldout",config.sequence_length)
     if train.manifest != held.manifest or train.manifest["tokenizer_sha256"] != core.tokenizer_sha256:
         raise ValueError("Corpus/receiver tokenizer mismatch")
     loop = core.spiking_language_loop
@@ -142,7 +199,7 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
     traces = _validate_calibration(calibration, original, train.manifest, device)
     tick = core.chemistry.tick
     # Detached source-fixed geometry. Original stays on its current device.
-    model = GroupedExternalCortex.from_cortex(core.moe_cortex, groups=config.groups).to(device)
+    model = GroupedExternalCortex.from_cortex(core.moe_cortex, groups=config.groups,recurrent_backend=config.recurrent_backend).to(device)
     head = ReducedMeshReadout(core.moe_cortex.synaptic_mesh, loop, groups=config.groups).to(device)
     with torch.no_grad():
         encoder=core.vsa_encoder
@@ -183,10 +240,10 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
     emit({"stage":"external_baseline", **before})
     start=time.monotonic()
     attempted=accepted=eventful_accepted=steps=updates=skipped=0
-    for x,y,mask in iter_document_batches(train,config.batch_size,seed=config.trainer_seed):
+    for batch in iter_document_batches(train,config.batch_size,seed=config.trainer_seed):
         if attempted>=config.target_positions or time.monotonic()-start>=config.max_seconds:
             break
-        x,y,mask=x.to(device),y.to(device),mask.to(device)
+        x,y,valid,mask=_batch_masks(batch,device)
         mask=_trim_mask(mask,config.target_positions-attempted)
         n=int(mask.sum())
         if not n:
@@ -195,9 +252,8 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
         steps+=1
         opt.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type,dtype=torch.float16,enabled=amp):
-            u=causal_afferents(table,x,mask)
-            activity,gates=model(u)
-            features,events,_=head.features(activity,gates,u)
+            u=causal_afferents(table,x,valid)
+            features,events=_external_features(model,head,u,config.recompute_recurrence)
             active=events&mask
             n_event=int(active.sum())
             if config.backend=="exact_chunked":
@@ -212,8 +268,9 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
                 aligned,_,_=head.features(predicted,route,aff[None])
                 z,width=original["original"]["topology"]
                 rate_target=rates.reshape(len(aff),z,width//config.groups,config.groups).mean(2)
-                loss=loss+config.alignment_weight*(F.mse_loss(aligned[0].float(),observed)+
-                    F.mse_loss(predicted[0].float(),rate_target))
+                rate_loss=(balanced_zone_mse(predicted[0],rate_target) if config.alignment_mode=="balanced_zone"
+                           else F.mse_loss(predicted[0].float(),rate_target))
+                loss=loss+config.alignment_weight*(F.mse_loss(aligned[0].float(),observed)+rate_loss)
         if not torch.isfinite(loss):
             raise RuntimeError("Nonfinite external loss")
         # A wholly eventless batch produces no learning signal. It is an
@@ -261,6 +318,10 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
     # Full source identity, not merely the physical clock.
     if export_native_bundle(core)["export_sha256"]!=original["export_sha256"]:
         raise RuntimeError("Receiver changed during external training")
+    zone_observations=[0]*original["original"]["topology"][0]
+    for _,_,rates in traces:
+        counts=(rates.abs().sum(-1)>0).sum(0).cpu().tolist()
+        zone_observations=[a+int(b) for a,b in zip(zone_observations,counts)]
     report={"stage":"external_complete","status":"NOT_ACCEPTED","before":before,"after":after,
         "attempted_positions":attempted,"accepted_batch_positions":accepted,
         "accepted_eventful_positions":eventful_accepted,"updates":updates,"skipped":skipped,
@@ -268,8 +329,13 @@ def fit_full_flat(core, corpus, *, config=FlatFitConfig(), device="cuda", emit=N
         "changed_slots":changed,"actual_native_ticks":0,"x":None,
         "parameter_max_abs_delta":{k:float((p.detach()-initial[k]).abs().max()) for k,p in named.items()},
         "calibration_positions":sum(len(t[0]) for t in traces),
+        "calibration_active_steps_per_zone":zone_observations,
+        "calibration_zones_with_activity":sum(n>0 for n in zone_observations),
+        "alignment_mode":config.alignment_mode,
         "calibration_provenance":"caller-supplied train-only native teacher captures; not independent evidence",
         "corpus":train.manifest,"backend":config.backend,
+        "context_tokens":config.context_tokens,"recurrent_backend":config.recurrent_backend,
+        "recompute_recurrence":config.recompute_recurrence,
         "scope":"approximate external dynamics; no native language/retention claim"}
     emit(report)
     return original,candidate,report

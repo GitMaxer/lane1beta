@@ -72,6 +72,26 @@ def connector_matrix(cortex,groups):
         matrix.reshape(-1).scatter_add_(0,linear.reshape(-1),w.reshape(-1)/(n//groups))
     return matrix
 
+def compose_recurrent_operator(recurrent, feedback, connectors):
+    """Combine the two linear recurrent routes in the reduced graph.
+
+    C maps all zone activity to feedback input; R and F are zone-block
+    native-coordinate matrices. K=.5 blockdiag(R)+.25 blockdiag(F) C.
+    This is exact algebra, not bit-identical floating-point reassociation.
+    The nonlinear state update remains sequential and differentiable.
+    """
+    z,g,k=recurrent.shape
+    if k!=g or feedback.shape!=(z,g,g) or connectors.shape!=(z*g,z*g):
+        raise ValueError("Invalid grouped recurrent geometry")
+    # Compose in fp32 under AMP. Avoid repeatedly rounding a feedback route
+    # inside every token; the subsequent actual GEMM may use Tensor Cores.
+    with torch.autocast(device_type=recurrent.device.type,enabled=False):
+        r=recurrent.float(); f=feedback.float(); c=connectors.float()
+        diag=(r[:,:,None,:]*torch.eye(z,device=r.device,dtype=r.dtype)[:,None,:,None]).reshape(z*g,z*g)
+        routed=torch.bmm(f,c.reshape(z,g,z*g)).reshape(z*g,z*g)
+        return .5*diag+.25*routed
+
+
 class GroupedExternalCortex(nn.Module):
     """Causal group-state recurrence using every existing cortical pathway.
 
@@ -80,10 +100,13 @@ class GroupedExternalCortex(nn.Module):
     is expected activity, no spike raster, no physical ticks. Native output
     requires independent calibration/validation; not a physiological model.
     """
-    def __init__(self,cortex,groups=64,trust=.10,target_rate=.02):
+    def __init__(self,cortex,groups=64,trust=.10,target_rate=.02,recurrent_backend="factorized"):
         super().__init__()
         z=int(cortex.n_columns);n=int(cortex.neurons_per_column)
         if n%groups or not 0<target_rate<.5 or not 0<trust<=.1:raise ValueError('Invalid reduced configuration')
+        if recurrent_backend not in ("factorized","composed"):
+            raise ValueError("Unknown recurrent backend")
+        self.recurrent_backend=recurrent_backend
         self.z=z;self.n=n;self.groups=groups;self.k=min(int(cortex.top_k_active),z)
         self.paths=nn.ModuleDict({p:LiftedPath([getattr(c,p) for c in cortex.columns],groups,trust) for p in PATHS})
         self.register_buffer('routing',cortex.w_router.detach().float().clone())
@@ -106,13 +129,18 @@ class GroupedExternalCortex(nn.Module):
         scores,ids=gate_logits.topk(self.k,dim=-1)
         route=torch.zeros_like(gate_logits).scatter(-1,ids,scores.softmax(-1))
         ff=torch.einsum('btd,zgd->btzg',xf,f)
+        operator=compose_recurrent_operator(r,back,self.connectors) if self.recurrent_backend=="composed" else None
         state=ff.new_zeros(b,self.z,self.groups);activity=state
         acts=[]
         for i in range(t):
-            fb=F.linear(activity.reshape(b,-1),self.connectors).reshape(b,self.z,self.groups)
-            rd=torch.einsum('bzg,zng->bzn',activity,r)
-            fd=torch.einsum('bzg,zng->bzn',fb,back)
-            drive=(ff[:,i].float()+.25*fd.float()+.5*rd.float())/self.scale
+            if operator is None:
+                fb=F.linear(activity.reshape(b,-1),self.connectors).reshape(b,self.z,self.groups)
+                rd=torch.einsum('bzg,zng->bzn',activity,r)
+                fd=torch.einsum('bzg,zng->bzn',fb,back)
+                drive=(ff[:,i].float()+.25*fd.float()+.5*rd.float())/self.scale
+            else:
+                recurrent=F.linear(activity.reshape(b,-1),operator).reshape(b,self.z,self.groups)
+                drive=(ff[:,i].float()+recurrent.float())/self.scale
             route_active=route[:,i].unsqueeze(-1)>0
             support=(xf[:,i].abs().sum(-1,keepdim=True)>0)|(activity.abs().sum((1,2),keepdim=False)>0).unsqueeze(-1)
             state=(.6*state+.4*drive.tanh())*route_active
