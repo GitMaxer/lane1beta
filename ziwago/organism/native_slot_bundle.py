@@ -1,0 +1,223 @@
+"""Whole-Flat-organism external weight handoff, v2.
+
+This is a delta bundle over one exact paused original, not a portable v1 slot
+replacement. Nothing about the topology, state, tokenizer, masks or physical
+runtime is retrained/recreated. External optimization sees detached native
+owner arrays and constraints; source fingerprints prove the receiver is the
+original, not that the proposal is useful. Stage only, then evaluate.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import torch
+
+from ziwago.organism.trainer_handoff import (
+    HandoffError, data_sha256, runtime_source_sha256, _module,
+    _runtime_digests, _quiescent, _tick, _weights_valid, _rule,
+    SAME_RULE_ID,
+)
+from ziwago.cognition.language.role_vsa import operator_sha256
+
+EXPORT = "ziwago.flat-native-weight-export.v2"
+FORMAT = "ziwago.flat-native-weight-bundle.v2"
+MANIFEST = "ziwago.slot-package.v2"
+
+
+def _inventory(core):
+    addresses = [f"cortex/{i}" for i in range(core.moe_cortex.n_columns)] + ["mesh", "decoder_sll"]
+    owners, paths, constraints, kinds = {}, {}, {}, {}
+    for address in addresses:
+        kind, weights, relpaths, limits = _module(core, address)
+        owners[address], constraints[address], kinds[address] = weights, limits, kind
+        for name, path in relpaths.items():
+            paths[(address, name)] = path
+    flat = {(address, name): value for address, weights in owners.items() for name, value in weights.items()}
+    if len({id(v) for v in flat.values()}) != len(flat):
+        raise HandoffError("Several trainable paths unexpectedly share the same owner")
+    return owners, paths, flat, constraints, kinds
+
+
+def _anchor(core, paths, flat):
+    full, other, version = _runtime_digests(core, paths, owners=flat)
+    return {
+        "runtime_sha256": full, "non_weight_state_sha256": other,
+        "runtime_version": version, "seed": core.seed,
+        "runtime_source_sha256": runtime_source_sha256(),
+        "torch_version": str(torch.__version__),
+        "tokenizer_sha256": core.tokenizer_sha256,
+        "physical_tick": _tick(core),
+        "topology": [core.moe_cortex.n_columns, core.moe_cortex.neurons_per_column],
+        "role_vsa_sha": operator_sha256(),
+        "binding_slice": [128, 384] if core.spiking_language_loop.architecture_id == "mesh-coincidence-v1-64x2-history" and core.spiking_language_loop.d_features == 516 else None,
+    }
+
+
+def extend_native_vocabulary(core, token_ids, *, authorized=False):
+    """Explicit native append-only registration BEFORE export, no tick/learning.
+
+    Appends only caller-declared IDs from the original tokenizer and uses the
+    original runtime's ensure_tokens initializer. Old columns are restored
+    byte-for-byte because the native helper re-normalizes every column.
+    Result becomes the new exact handoff anchor; never silently expands during
+    package installation. Caller owns this authorized change to paused state.
+    """
+    if authorized is not True:
+        raise HandoffError("Explicit authorization of native vocabulary extension required")
+    _quiescent(core)
+    loop = core.spiking_language_loop
+    old_ids = list(loop.token_ids)
+    old = set(old_ids)
+    raw = core._id_to_token_raw
+    if (not isinstance(token_ids,(tuple,list)) or
+            any(type(t) is not int or t not in raw for t in token_ids) or
+            len(set(token_ids)) != len(token_ids)):
+        raise HandoffError("Vocabulary extension requires unique actual original tokenizer IDs")
+    append = [t for t in token_ids if t not in old]
+    before = loop.w_projector.detach().clone()
+    clock = _tick(core)
+    from ziwago.organism.flat import _checkpoint_restore_transaction
+    with _checkpoint_restore_transaction(core):
+        loop.ensure_tokens(append)
+        if list(loop.token_ids) != old_ids + append or loop.token_to_col != {t:i for i,t in enumerate(old_ids+append)}:
+            raise HandoffError("Native vocabulary append did not preserve original mapping")
+        with torch.no_grad():
+            loop.w_projector[:, :len(old_ids)].copy_(before)
+        if _tick(core) != clock or not torch.equal(loop.w_projector[:, :len(old_ids)],before):
+            raise HandoffError("Vocabulary append advanced time or changed old columns")
+    return {"old_count":len(old_ids), "new_count":len(old_ids)+len(append),
+            "appended_token_ids":append, "physical_ticks":0,
+            "preserved_old_columns_sha256":data_sha256(before),
+            "tokenizer_sha256":core.tokenizer_sha256}
+
+
+def export_native_bundle(core):
+    """External trainable arrays only: no arbitrary live runtime checkpoint.
+
+    Caller must hold the original paused at a quiescent physical boundary.
+    No clock, chemistry or event processing is performed.
+    """
+    _quiescent(core)
+    owners, paths, flat, constraints, kinds = _inventory(core)
+    anchor = _anchor(core, paths, flat)
+    weights = {s: {k: v.detach().cpu().clone() for k,v in w.items()} for s,w in owners.items()}
+    for address in owners:
+        _weights_valid(weights[address], weights[address], constraints[address], require_projector_normalization=False)
+    if _anchor(core, paths, flat) != anchor or data_sha256(owners) != data_sha256(weights):
+        raise HandoffError("Original changed during external export")
+    result = {"format": EXPORT, "original": anchor, "weights": weights, "constraints": constraints, "slot_types": kinds}
+    result["export_sha256"] = data_sha256(result)
+    return result
+
+
+def _check_export(export):
+    if (not isinstance(export, dict) or export.get("format") != EXPORT or
+            export.get("export_sha256") != data_sha256({k:v for k,v in export.items() if k != "export_sha256"})):
+        raise HandoffError("Invalid source export digest")
+    count = export["original"]["topology"][0]
+    expected = {f"cortex/{i}" for i in range(count)} | {"mesh", "decoder_sll"}
+    if any(set(export[k]) != expected for k in ("weights", "constraints", "slot_types")):
+        raise HandoffError("Missing or unexpected native slot")
+    for s,w in export["weights"].items():
+        _weights_valid(w,w, export["constraints"][s], require_projector_normalization=False)
+
+
+def make_native_bundle(export, proposed, *, learning_rule_id, live_refinement_mode,
+                       norm_corridors=None):
+    """Prepare a separate v2 package per address; unchanged owners stay exact.
+
+    A corridor may be supplied by an actual trainer. It is not inferred
+    from weight norms nor asserted to be calibrated without measurements.
+    """
+    _check_export(export)
+    _rule(learning_rule_id, live_refinement_mode)
+    if set(proposed) != set(export["weights"]):
+        raise HandoffError("Every native zone, Mesh and decoder must be present")
+    if norm_corridors is not None and (not isinstance(norm_corridors, dict) or set(norm_corridors) != set(proposed)):
+        raise HandoffError("Corridor inventory differs from native slots")
+    packages = {}
+    for s, w in proposed.items():
+        base = export["weights"][s]
+        changed = data_sha256(w) != data_sha256(base)
+        _weights_valid(base,w,export["constraints"][s],require_projector_normalization=changed)
+        payload = {k:v.detach().cpu().clone() for k,v in w.items()}
+        packages[s] = {"manifest": {
+            "schema_version": MANIFEST, "slot_id": s, "slot_type": export["slot_types"][s],
+            "payload_sha256": data_sha256(payload), "base_sha256": data_sha256(base),
+            "source_export_sha256": export["export_sha256"],
+            "organism_runtime_sha256": export["original"]["runtime_sha256"],
+            "learning_rule_id": learning_rule_id, "live_learning_rule_id": SAME_RULE_ID,
+            "live_refinement_mode": live_refinement_mode, "role_vsa_sha": export["original"]["role_vsa_sha"],
+            "binding_slice": export["original"]["binding_slice"],
+            "norm_corridors": None if norm_corridors is None else norm_corridors[s],
+            "status": "EXTERNAL_PROPOSAL_NOT_LIVE_VALIDATED",
+        }, "payload": payload}
+    result = {"format": FORMAT, "original": export["original"], "packages": packages,
+              "source_export_sha256": export["export_sha256"]}
+    result["bundle_sha256"] = data_sha256(result)
+    return result
+
+
+def _validate(core, export, bundle):
+    _check_export(export)
+    _quiescent(core)
+    owners, paths, flat, constraints, kinds = _inventory(core)
+    if (_anchor(core,paths,flat) != export["original"] or
+            data_sha256(owners) != data_sha256(export["weights"]) or
+            data_sha256(constraints) != data_sha256(export["constraints"]) or kinds != export["slot_types"]):
+        raise HandoffError("Receiver is not the exact paused original")
+    if (not isinstance(bundle,dict) or bundle.get("format") != FORMAT or
+            bundle.get("bundle_sha256") != data_sha256({k:v for k,v in bundle.items() if k!="bundle_sha256"}) or
+            bundle.get("original") != export["original"] or bundle.get("source_export_sha256") != export["export_sha256"] or
+            set(bundle.get("packages",{})) != set(owners)):
+        raise HandoffError("Invalid bundle digest/anchor/inventory")
+    # Regenerate canonical manifests so even a rehashed inconsistent package is rejected.
+    packages = bundle["packages"]
+    first = next(iter(packages.values()))["manifest"]
+    rule, mode = first["learning_rule_id"], first["live_refinement_mode"]
+    proposals = {s:p["payload"] for s,p in packages.items()}
+    corridors = {s:p["manifest"]["norm_corridors"] for s,p in packages.items()}
+    canonical = make_native_bundle(export,proposals,learning_rule_id=rule,live_refinement_mode=mode,norm_corridors=corridors)
+    if canonical["bundle_sha256"] != bundle["bundle_sha256"]:
+        raise HandoffError("Bundle has inconsistent per-slot manifests or payload")
+    return owners, paths
+
+
+class _RollbackStage(Exception):
+    pass
+
+
+@contextmanager
+def stage_native_bundle(core, export, bundle, *, disposable=False):
+    """Atomically stage across all native owners and always restore full state.
+
+    Production disk-backed checkpoint transaction provides rollback even for
+    dynamic changes during a probe. No changed-state commit API. Caller must
+    exclusively pause a disposable receiver; evaluate actual physiology under
+    its native evaluation_context, never trainer-provided synthetic receipts.
+    """
+    if disposable is not True:
+        raise HandoffError("Explicit disposable exact-state stage required")
+    owners, paths = _validate(core,export,bundle)
+    from ziwago.organism.flat import _checkpoint_restore_transaction
+    try:
+        with _checkpoint_restore_transaction(core):
+            with torch.no_grad():
+                for address, weights in owners.items():
+                    for name, owner in weights.items():
+                        owner.copy_(bundle["packages"][address]["payload"][name])
+            _, _, flat, _, _ = _inventory(core)
+            full, other, _ = _runtime_digests(core,paths,owners=flat)
+            if other != export["original"]["non_weight_state_sha256"]:
+                raise HandoffError("Installation changed coordinates or non-weight runtime state")
+            observed = {s:{n: flat[(s,n)] for n in w} for s,w in owners.items()}
+            for s,w in observed.items():
+                if data_sha256(w) != bundle["packages"][s]["manifest"]["payload_sha256"]:
+                    raise HandoffError("Installed payload bytes mismatch")
+            yield {"status": "STAGED_ONLY", "runtime_sha256": full, "non_weight_state_sha256": other,
+                   "physical_tick": _tick(core), "slots": list(owners),
+                   "assimilation_claimed": False, "online_learning_tested": False}
+            raise _RollbackStage()
+    except _RollbackStage:
+        pass
+    finally:
+        _validate(core,export,bundle)

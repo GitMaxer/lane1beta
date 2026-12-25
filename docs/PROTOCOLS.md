@@ -159,3 +159,49 @@ conductance distillation, not full cortical BPTT. CA3's
 and validates native recall; preserves origin, episode traces and links.
 Legacy private CA3 packages omit trace/link fields, so a CA3 candidate is
 staged-only until the full atomic memory contract supports them.
+
+### Full Flat external training — reduced-order proposal (Wave 4)
+
+The experimental Connectome laboratory is not a replacement for the existing
+16×1024 Flat organism. The training graph includes all cortical zones and
+the actual FF/FB/REC slow matrices, the inter-column sparse anatomical
+connector, Mesh's zone/recurrent edge weights, and the 516-dimensional native
+SLL projector. It must not call native physical ticks or chemistry on every
+corpus token. The live organism is the independent judge, not the trainer.
+
+- **Fast group coordinates**: fixed modulo partition and group-average
+  restriction with piecewise-constant prolongation. Reduced conductance
+  R W P is exact for group-constant inputs; learned bounded group deltas
+  lift into *existing* mutable native slow synapses. Per-edge bound slack
+  and at most 10% relative row movement preserve masks, sign, pins and
+  geometry. Native router and all block connectors remain in the reduced
+  graph. Token-state activity is an approximation, not physical spikes.
+- **Reduced Mesh/SLL**: group-summed existing sparse edges, max competition,
+  group-level causal recurrence and native E/T projection. Pooling before
+  winners is approximate; a single aggregate rate repeated in 4 coordinates
+  is explicitly not 4 physical ticks. No learned auxiliary decoder path.
+- **Higher-fidelity alignment**: actual cortical model's frozen operating
+  point, native recurrent connectors, delayed LagPLV/AST and dwell locks can
+  be used as an external differentiable reference. On two true 16×1024
+  textual heldout prefixes post-prefill, route 100% and spike Jaccard
+  0.938/0.894; not full teacher-free parity. CPU 8-lane throughput measured
+  2.43× vs serial native inference on that comparison, not training speed.
+- **Bulk corpus**: original GPT2 50,257 IDs, document-disjoint token windows,
+  exact full-vocabulary softmax or bounded chunked recomputation. Low-rank
+  changes can be materialized into the original 516×50,257 matrix; no
+  persistent adapter or new inference head. Train-only scaling is not a
+  change of native inference logits.
+- **Handoff**: explicit original-token vocabulary growth before snapshot,
+  exact original fingerprint, all cortical/mesh/SLL slots atomically
+  staged and restored despite exceptions. CA3 and chemistry remain present
+  in the original runtime, but their independent learned state is not
+  fabricated by the reduced training graph.
+
+Do not assume good surrogate CE implies useful native language generation.
+Calibrate on sparse real observations and score fresh, disjoint
+teacher-forced continuation plus raw autoregressive native output. Report
+attempted vs accepted training positions, clocks, NLL, coverage and heldout
+results independently. A large available corpus is not an assertion that all
+of it has been trained. Never mark a proposal accepted merely because its
+weights fit native geometry. G3, x and retention require additional native
+acceptance measurements.
