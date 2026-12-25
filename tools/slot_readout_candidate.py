@@ -25,13 +25,23 @@ if str(ROOT) not in sys.path:
 
 import torch
 from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
-from ziwago.cognition.language.external_readout import fit_external_readout
+from ziwago.cognition.language.external_readout_methods import METHODS, fit_method
 from ziwago.cognition.language.role_vsa import operator_sha256
 from tools.benchmark_external_readout import score
 
 CAPTURE_FORMAT = "ziwago.bundle-bound-readout-capture.v1"
 CANDIDATE_FORMAT = "ziwago.external-readout-candidate.v1"
 BUNDLE_FORMAT = "ziwago.slot-bundle.v1"
+
+
+def example_id(split, branch, pair, prompt_sha256):
+    """Stable identity includes the original prompt hash, not merely the pair.
+
+    Role reversal may reuse a pair name; distinct prompt hashes remain separate
+    examples. Hashes identify rows, never enter decoder features or logits.
+    """
+    return hashlib.sha256(json.dumps([split, branch, pair, prompt_sha256],
+                           ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def sha_file(path):
@@ -174,7 +184,10 @@ def capture_bundle(bundle_path, *, seed, device):
                 features.append(feature.detach().cpu().clone())
                 labels.append(target)
                 events.append(fresh)
+                prompt_sha = hashlib.sha256(str(row["prompt"]).encode("utf-8")).hexdigest()
                 examples.append({"split": row["split"], "branch": row.get("branch"), "pair": row.get("pair"),
+                                 "prompt_sha256": prompt_sha,
+                                 "example_id": example_id(row["split"], row.get("branch"), row.get("pair"), prompt_sha),
                                  "target_id": target, "event": fresh, "zonal_spikes": spikes,
                                  "zonal_opportunities": opportunities, "feature_sha256": sha_tensor(feature)})
         check_decoder()
@@ -200,6 +213,8 @@ def validate_capture(capture, bundle_path, identity):
             or capture.get("source_bundle_sha256") != sha_file(bundle_path)
             or capture.get("decoder_identity") != identity):
         raise ValueError("Capture is not pinned to this exact slot bundle/decoder; recapture required")
+    if type(capture.get("seed")) is not int:
+        raise ValueError("Readout capture must identify its specific organism seed")
     fp = capture.get("frozen_fingerprint_before")
     if (not isinstance(fp, str) or len(fp) != 64 or any(c not in "0123456789abcdef" for c in fp)
             or fp != capture.get("frozen_fingerprint_after")):
@@ -212,6 +227,11 @@ def validate_capture(capture, bundle_path, identity):
             or not isinstance(rows, list) or len(rows) != len(x)):
         raise ValueError("Invalid bound capture shapes")
     keys = set()
+    has_identity = [isinstance(row, dict) and ("example_id" in row or "prompt_sha256" in row) for row in rows]
+    if any(has_identity) and not all(has_identity):
+        raise ValueError("Mixed legacy and prompt-bound capture rows")
+    prompt_bound = bool(has_identity) and all(has_identity)
+    prompt_hashes = {}
     splits = {("train16", "shift_on"): [], **{("heldout8", b): []
                 for b in ("shift_on", "shift_off", "role_reversed")}}
     token_set = set(identity["token_ids"])
@@ -219,52 +239,91 @@ def validate_capture(capture, bundle_path, identity):
         if not isinstance(row, dict):
             raise ValueError("Invalid example metadata")
         key = (row.get("split"), row.get("branch"), row.get("pair"))
-        if (key in keys or key[:2] not in splits or not isinstance(key[2], str)
+        if (key[:2] not in splits or not isinstance(key[2], str)
                 or row.get("target_id") != int(y[i]) or int(y[i]) not in token_set
                 or row.get("event") is not bool(mask[i])
                 or row.get("feature_sha256") != sha_tensor(x[i])):
             raise ValueError("Capture row identity/hash/label/event/split mismatch")
-        keys.add(key)
+        if prompt_bound:
+            digest = row.get("prompt_sha256")
+            if (not isinstance(digest, str) or len(digest) != 64
+                    or any(c not in "0123456789abcdef" for c in digest)):
+                raise ValueError("Missing valid prompt hash")
+            unique = example_id(*key, digest)
+            if row.get("example_id") != unique:
+                raise ValueError("Capture example_id does not match prompt identity")
+            prompt_hashes[i] = digest
+        else:
+            unique = key
+        if unique in keys:
+            raise ValueError("Duplicate capture example identity")
+        keys.add(unique)
         if bool(mask[i]) and (not int(row.get("zonal_spikes", 0)) > 0 or not bool(x[i].norm() > 0)):
             raise ValueError("Capture has no fresh-event evidence for an event row")
         splits[key[:2]].append(i)
     if len(splits[("train16", "shift_on")]) != 16 or any(len(idx) != 8 for key, idx in splits.items() if key[0] == "heldout8"):
         raise ValueError("Capture does not match fixed train16/heldout8 branch denominators")
-    # Pair names must be disjoint across training and heldout; branch variants
-    # of the same heldout pair are expected and evaluated separately.
-    train_pairs = {rows[i]["pair"] for i in splits[("train16", "shift_on")]}
-    if any(train_pairs.intersection(rows[i]["pair"] for i in idx) for key, idx in splits.items() if key[0] == "heldout8"):
-        raise ValueError("Train/heldout pair IDs overlap")
+    # Prompt-bound records permit shared pair names (role swapping); the
+    # actual stimuli must remain disjoint. Legacy rows lack prompt hashes, so
+    # conservatively require pair disjointness instead.
+    train_idx = splits[("train16", "shift_on")]
+    heldout_idx = [i for key,idx in splits.items() if key[0] == "heldout8" for i in idx]
+    if prompt_bound:
+        if {prompt_hashes[i] for i in train_idx} & {prompt_hashes[i] for i in heldout_idx}:
+            raise ValueError("Train/heldout prompt hashes overlap")
+    elif {rows[i]["pair"] for i in train_idx} & {rows[i]["pair"] for i in heldout_idx}:
+        raise ValueError("Train/heldout pair IDs overlap in legacy capture")
     return {f"{name}/{branch}": (x[idx], y[idx], mask[idx]) for (name, branch), idx in splits.items()}
 
 
-def fit_candidate(bundle_path, capture_path, *, device, epochs, batch_size, lr, anchor):
+def fit_candidate(bundle_path, capture_path, *, device, epochs, batch_size, lr, anchor,
+                  method="sgd", compare_methods=(), ridge=.1, margin=1., distill=.1,
+                  temperature=2., expected_seed=None):
+    if method not in METHODS or any(m not in METHODS for m in compare_methods):
+        raise ValueError("Unknown readout method")
     bundle_sha, capture_sha = sha_file(bundle_path), sha_file(capture_path)
     loop, identity = decoder_from_bundle(read_bundle(bundle_path))
     capture = torch.load(capture_path, weights_only=True, map_location="cpu")
     datasets = validate_capture(capture, bundle_path, identity)
+    if expected_seed is not None and expected_seed != capture["seed"]:
+        raise ValueError("Capture belongs to another organism seed")
     loop.w_projector = loop.w_projector.to(device)
     base_scores = {key: score(loop, loop.w_projector, data) for key, data in datasets.items()}
-    if device.type == "cuda": torch.cuda.synchronize(device)
-    start = time.perf_counter()
-    # The current slot loader requires L2-normalized nonzero projector columns.
-    result = fit_external_readout(loop, *datasets["train16/shift_on"], epochs=epochs,
-                                  batch_size=batch_size, learning_rate=lr, anchor_strength=anchor,
-                                  norm_corridor=(1.0, 1.0))
-    if device.type == "cuda": torch.cuda.synchronize(device)
-    seconds = time.perf_counter() - start
-    candidate_scores = {key: score(loop, result.weights, data) for key, data in datasets.items()}
+    comparison = {}
+    result = None
+    # The caller selects the exported method *before* heldout metrics. No
+    # automatic selection on heldout labels, and every arm fits only train16.
+    for arm in dict.fromkeys((method, *compare_methods)):
+        if device.type == "cuda": torch.cuda.synchronize(device)
+        start = time.perf_counter()
+        fit = fit_method(arm, loop, *datasets["train16/shift_on"], epochs=epochs,
+                         batch_size=batch_size, learning_rate=lr, anchor_strength=anchor,
+                         ridge=ridge, margin=margin, distill=distill, temperature=temperature,
+                         norm_corridor=(1.0, 1.0))
+        if device.type == "cuda": torch.cuda.synchronize(device)
+        seconds = time.perf_counter() - start
+        comparison[arm] = {**fit.report, "fit_seconds": seconds,
+                           "scores": {key: score(loop, fit.weights, data) for key, data in datasets.items()}}
+        if arm == method:
+            result = fit
     if sha_file(bundle_path) != bundle_sha or sha_file(capture_path) != capture_sha:
         raise ValueError("Source changed during candidate fit")
+    assert result is not None
+    selected = comparison[method]
     return {"format": CANDIDATE_FORMAT, "source_bundle_sha256": bundle_sha,
             "source_capture_sha256": capture_sha, "decoder_identity": identity,
+            "receiver_seed": capture["seed"],
+            "receiver_state_fingerprint": capture["frozen_fingerprint_before"],
             "slot_id": "decoder_sll", "candidate_projector": result.weights.cpu(),
             "candidate_projector_sha256": sha_tensor(result.weights),
             "learning_rule_id": result.report["learning_rule_id"],
             "live_learning_rule_id": "batched-local-three-factor-option-A",
             "live_refinement_mode": result.report["live_refinement_mode"],
-            "report": {**result.report, "fit_seconds": seconds, "before": base_scores,
-                       "after": candidate_scores, "status": "CANDIDATE_ONLY_LIVE_GATE_NOT_RUN"}}
+            "report": {**result.report, "fit_seconds": selected["fit_seconds"],
+                       "before": base_scores, "after": selected["scores"],
+                       "selected_method": method, "method_comparison": comparison,
+                       "selection_uses_heldout": False,
+                       "status": "CANDIDATE_ONLY_LIVE_GATE_NOT_RUN"}}
 
 
 def main(argv=None):
@@ -282,6 +341,13 @@ def main(argv=None):
     fit.add_argument("--batch-size", type=int, default=16)
     fit.add_argument("--lr", type=float, default=.1)
     fit.add_argument("--anchor", type=float, default=0.)
+    fit.add_argument("--method", choices=METHODS, default="sgd")
+    fit.add_argument("--compare-methods", nargs="*", choices=METHODS, default=())
+    fit.add_argument("--ridge", type=float, default=.1)
+    fit.add_argument("--margin", type=float, default=1.)
+    fit.add_argument("--distill", type=float, default=.1)
+    fit.add_argument("--temperature", type=float, default=2.)
+    fit.add_argument("--expected-seed", type=int)
     args = parser.parse_args(argv)
     if args.out.exists():
         parser.error("Refusing to overwrite an existing output")
@@ -290,7 +356,9 @@ def main(argv=None):
         parser.error("CUDA unavailable")
     artifact = (capture_bundle(args.bundle, seed=args.seed, device=device) if args.command == "capture"
                 else fit_candidate(args.bundle, args.capture, device=device, epochs=args.epochs,
-                                   batch_size=args.batch_size, lr=args.lr, anchor=args.anchor))
+                                   batch_size=args.batch_size, lr=args.lr, anchor=args.anchor, method=args.method,
+                                   compare_methods=args.compare_methods, ridge=args.ridge, margin=args.margin,
+                                   distill=args.distill, temperature=args.temperature, expected_seed=args.expected_seed))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("xb") as stream:
         torch.save(artifact, stream)

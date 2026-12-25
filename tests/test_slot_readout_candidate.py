@@ -39,7 +39,7 @@ def fixture_capture(bp, identity):
         examples.append({'split': split, 'branch': branch, 'pair': pair, 'target_id': target,
                          'event': True, 'zonal_spikes': 1, 'feature_sha256': sha_tensor(x[i])})
     return {'format': CAPTURE_FORMAT, 'source_bundle_sha256': sha_file(bp), 'decoder_identity': identity,
-            'frozen_fingerprint_before': '1'*64, 'frozen_fingerprint_after': '1'*64,
+            'seed': 123, 'frozen_fingerprint_before': '1'*64, 'frozen_fingerprint_after': '1'*64,
             'features': x, 'target_ids': torch.tensor(labels), 'event_mask': torch.ones(len(rows), dtype=torch.bool),
             'examples': examples}
 
@@ -75,3 +75,34 @@ def test_candidate_only_artifact_and_fixed_norms(tmp_path):
     assert result['report']['after']['heldout8/shift_on']['positions'] == 8
     torch.testing.assert_close(result['candidate_projector'].norm(dim=0), torch.ones(2))
     assert result['candidate_projector_sha256'] == sha_tensor(result['candidate_projector'])
+
+
+def test_method_comparison_preselects_export_and_pins_receiver_seed(tmp_path):
+    bp, identity, _ = fixture_bundle(tmp_path)
+    cp=tmp_path/'fixed_capture.pt'; torch.save(fixture_capture(bp,identity),cp)
+    result=fit_candidate(bp,cp,device=torch.device('cpu'),epochs=3,batch_size=16,lr=.03,anchor=.01,
+                         method='ridge',compare_methods=['sgd','adam'],expected_seed=123)
+    assert result['receiver_seed']==123 and result['receiver_state_fingerprint']=='1'*64
+    assert result['report']['selected_method']=='ridge'
+    assert set(result['report']['method_comparison'])=={'sgd','ridge','adam'}
+    assert result['report']['selection_uses_heldout'] is False
+    assert result['learning_rule_id']=='readout_anchor_centered_ridge_v1'
+    with pytest.raises(ValueError,match='seed'):
+        fit_candidate(bp,cp,device=torch.device('cpu'),epochs=1,batch_size=16,lr=.1,anchor=0.,expected_seed=124)
+
+
+def test_prompt_bound_identity_accepts_reversed_pairs_and_rejects_leakage(tmp_path):
+    import hashlib
+    from tools.slot_readout_candidate import example_id
+    bp,identity,_=fixture_bundle(tmp_path); cache=fixture_capture(bp,identity)
+    for i,row in enumerate(cache['examples']):
+        # Pair name may repeat, including a reverse stimulus under same branch.
+        row['pair']='shared_pair'
+        row['prompt_sha256']=hashlib.sha256(f'private prompt {i}'.encode()).hexdigest()
+        row['example_id']=example_id(row['split'],row['branch'],row['pair'],row['prompt_sha256'])
+    x=validate_capture(cache,bp,identity)
+    assert len(x['train16/shift_on'][0])==16
+    assert len(x['heldout8/role_reversed'][0])==8
+    row=cache['examples'][16]; row['prompt_sha256']=cache['examples'][0]['prompt_sha256']
+    row['example_id']=example_id(row['split'],row['branch'],row['pair'],row['prompt_sha256'])
+    with pytest.raises(ValueError,match='prompt hashes overlap'):validate_capture(cache,bp,identity)
