@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TRACE-FIRST v2 private recipient preflight and opt-in external research fit.
+"""TRACE-FIRST private recipient preflight and opt-in external research fit.
 
 Default is exact checkpoint preflight ONLY. No mass training, no seed-based
 construction, no GPU requested, no staging/acceptance. The explicitly chosen
@@ -36,18 +36,29 @@ def main():
     p.add_argument('--batch-size',type=int,default=8);p.add_argument('--sequence-length',type=int,default=32)
     p.add_argument('--context-tokens',type=int,default=128);p.add_argument('--groups',type=int,default=64)
     p.add_argument('--scale-start',type=float,default=8.);p.add_argument('--scale-end',type=float,default=1.)
-    p.add_argument('--scope',choices=('full','decoder_only'),default='full')
+    p.add_argument('--scope',choices=('full','decoder_only','dynamics_only'),default='full')
+    p.add_argument('--eos-diagnostics',action='store_true')
+    p.add_argument('--eos-continue-weight',type=float,default=0.)
+    p.add_argument('--eos-stop-weight',type=float,default=0.)
+    p.add_argument('--eos-margin',type=float,default=.1)
+    p.add_argument('--strict-exposure',action='store_true',help='Require all-zone exposure in successful alignment updates')
+    p.add_argument('--trim-trailing-pad',action='store_true',help='Trim only the common invalid trailing suffix before external recurrence')
+    p.add_argument('--chunk',type=int,default=4096,help='Exact full-vocabulary CE tile width')
+    p.add_argument('--rank-cache-bytes',type=int,default=64*1024*1024,help='Bounded exact metric cache; 0 replays GEMMs')
     p.add_argument('--annotated-oracle-input',action='store_true',help='Explicit annotation-assisted arm, NOT autonomous role extraction')
     p.add_argument('--protection',type=Path,help='Private anchor-pinned weights_only torch artifact with linear protected directions')
     p.add_argument('--calibration',type=Path,help='Private anchor-bound train-only native afferents/read/rates capture')
     p.add_argument('--curriculum-json',type=Path,help='Explicit train-only candidate arrays and budget options')
     a=p.parse_args()
     if a.device=='cuda' and not a.run_fit:p.error('CUDA requires explicit --run-fit')
+    if a.run_fit and a.strict_exposure and not a.calibration:p.error('Strict exposure requires explicit --calibration')
     module,sep,name=a.receiver_factory.partition(':')
     if not sep or not module or not name:p.error('receiver-factory must be module:callable')
     cfg=TraceFitConfig(max_positions=a.positions,max_seconds=a.seconds,max_dev_positions=a.dev_positions,batch_size=a.batch_size,
          sequence_length=a.sequence_length,context_tokens=a.context_tokens,groups=a.groups,scale_start=a.scale_start,
-         scale_end=a.scale_end,scope=a.scope,annotated_input=a.annotated_oracle_input);cfg.validate()
+         scale_end=a.scale_end,scope=a.scope,annotated_input=a.annotated_oracle_input,
+         eos_diagnostics=a.eos_diagnostics,eos_continue_weight=a.eos_continue_weight,eos_stop_weight=a.eos_stop_weight,
+         eos_margin=a.eos_margin,strict_exposure=a.strict_exposure,trim_trailing_pad=a.trim_trailing_pad,chunk=a.chunk,rank_cache_bytes=a.rank_cache_bytes);cfg.validate()
     a.out.mkdir(mode=0o700,parents=True,exist_ok=False)
     if os.name=='posix':a.out.chmod(0o700)
     with (a.out/'trace_first_report.jsonl').open('x',encoding='utf-8') as log:

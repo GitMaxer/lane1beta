@@ -70,3 +70,33 @@ def test_native_recall_heldout_and_no_match():
     assert result["native_vs_batched_top_index_mismatches"] == 0
     assert result["native_score_max_abs_error"] < 2e-6
     assert result["orthogonal_novel_query_abstained"] and result["existing_live_episode_preserved"]
+
+
+def _audit_probe(kind,row,cue):
+    return {'source_id':'heldout-'+kind,'kind':kind,'expected_row':row,
+            'split':'heldout','coordinate_sha256':COORD,'cue':cue}
+
+
+@pytest.mark.parametrize('competing',[False,True])
+def test_native_probe_audit_detects_competition(competing):
+    from ziwago.cognition.language.ca3_batch import audit_append_candidate
+    from ziwago.organism.trainer_handoff import data_sha256
+    base,eps,novel=fixture(count=1);tags={0:'live_experience'}
+    candidate=compile_append_candidate(base,eps,tags,coordinate_sha256=COORD)
+    staged=stage_candidate(base,candidate,tags,coordinate_sha256=COORD)
+    assert torch.equal(staged['w_ca3_attractors'][:1],base.w_ca3_attractors)
+    mixed=.6*base.w_ca3_attractors[0]+.8*eps[0]['cue'] if competing else base.w_ca3_attractors[0]+.01*novel
+    probes=[_audit_probe('retention',0,mixed),_audit_probe('acquisition',1,eps[0]['cue']+.01*novel),
+            _audit_probe('abstention',-1,novel)]
+    before=binding(base,tags,coordinate_sha256=COORD);base.last_top_pole_idx=777
+    report=audit_append_candidate(base,candidate,tags,probes,coordinate_sha256=COORD,expected_probes_sha256=data_sha256(tuple(probes)))
+    assert report['supplied_probes_pass'] is not competing and report['all_rows_probed']
+    assert not report['release_permitted'] and base.last_top_pole_idx==777
+    assert binding(base,tags,coordinate_sha256=COORD)==before
+    if competing:
+        row=report['probes'][0];assert row['baseline_row']==0 and row['candidate_row']==1
+        serial=native_serial(base,eps);serial.clean_up_stimulus_in_ca3_attractor(mixed)
+        assert serial.last_top_pole_idx==1
+    probes[1]['cue']=eps[0]['cue']
+    with pytest.raises(ValueError,match='Reused training'):
+        audit_append_candidate(base,candidate,tags,probes,coordinate_sha256=COORD,expected_probes_sha256=data_sha256(tuple(probes)))

@@ -67,12 +67,14 @@ class FrozenReplayConfig:
     margin: float = .1
     margin_weight: float = .25
     chunk: int = 4096
+    rank_cache_bytes: int = 64*1024*1024
     eos_diagnostics: bool = False
     eos_continue_weight: float = 0.
     eos_stop_weight: float = 0.
     eos_margin: float = .1
 
     def validate(self):
+        if type(self.rank_cache_bytes) is not int or self.rank_cache_bytes<0:raise ValueError("Invalid metric rank cache byte budget")
         for name in ('max_train_positions', 'max_dev_positions', 'max_capture_tick_cells', 'epochs', 'batch_size', 'chunk'):
             if type(getattr(self,name)) is not int or getattr(self,name) < 1:
                 raise ValueError(f'Invalid {name}')
@@ -228,8 +230,8 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
             raise ValueError('Requested EOS objective class lacks eventful training evidence')
     w=base.detach().clone().to(device).requires_grad_(True)
     check_time()
-    before=raw_scaled_metrics(dr,w,dy,eventful=de,scale=config.scale,chunk=config.chunk)
-    before_eos=eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk) if eos_on else None
+    before=raw_scaled_metrics(dr,w,dy,eventful=de,scale=config.scale,chunk=config.chunk,rank_cache_bytes=config.rank_cache_bytes)
+    before_eos=eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk,rank_cache_bytes=config.rank_cache_bytes) if eos_on else None
     updates=skipped=attempted=eventful=0
     for _ in range(config.epochs):
         for start in range(0,len(r),config.batch_size):
@@ -257,7 +259,7 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
     if not updates:
         raise RuntimeError('No learning-bearing frozen replay update')
     check_time()
-    after=raw_scaled_metrics(dr,w,dy,eventful=de,scale=config.scale,chunk=config.chunk)
+    after=raw_scaled_metrics(dr,w,dy,eventful=de,scale=config.scale,chunk=config.chunk,rank_cache_bytes=config.rank_cache_bytes)
     proposed={slot:{name:t.clone() for name,t in weights.items()} for slot,weights in original['weights'].items()}
     proposed['decoder_sll']['w_projector']=w.detach().cpu()
     changed=[slot for slot in proposed if data_sha256(proposed[slot])!=data_sha256(original['weights'][slot])]
@@ -273,13 +275,13 @@ def fit_frozen_replay(core, train, dev, *, anchor_path, anchor_receipt,
             'changed_slots':changed,'anchor_verified':True,'capture_sha256':expected_capture_sha256,
             'before':before,'after':after,'attempted_positions':attempted,'eventful_positions':eventful,
             'updates':updates,'skipped_batches':skipped,'vocabulary_columns':len(ids),'complete_tokenizer_vocabulary':set(ids)==set(core._id_to_token_raw),
-            'scale':config.scale,'raw_weight':config.raw_weight,'fit_seconds_including_preflight':time.monotonic()-started,
+            'scale':config.scale,'raw_weight':config.raw_weight,'rank_cache_bytes':config.rank_cache_bytes,'fit_seconds_including_preflight':time.monotonic()-started,
             'actual_native_ticks':0,'reported_capture_tick_cells':train.tick_ids.numel()+dev.tick_ids.numel(),
             'reported_capture_ticks':int((train.tick_ids>=0).sum()+(dev.tick_ids>=0).sum()),'capture_ticks_cost_included':False,'x':None,'retention_tested':False,
             'assimilation_claimed':False,'release_permitted':False,'reserve_evaluated':False}
     if eos_on:
         report['eos']={'native_token_id':eos_id,'column':ec,'before':before_eos,
-            'after':eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk),
+            'after':eos_metrics(dr,w,dy,dev_cl,de,eos_column=ec,chunk=config.chunk,rank_cache_bytes=config.rank_cache_bytes),
             'continue_weight':config.eos_continue_weight,'stop_weight':config.eos_stop_weight,
             'margin':config.eos_margin,'inference_modified':False}
         check_time()
