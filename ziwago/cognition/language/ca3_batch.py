@@ -276,3 +276,68 @@ def native_cleanup_scores(readout, cues: torch.Tensor, q_sdr: torch.Tensor | Non
     scores = relevance * (1 + .15 * torch.tanh(state["w_ca3_salience"] - 1))
     top_values, top_indices = torch.topk(scores, k=min(3, n), dim=1)
     return scores, torch.where(top_values[:, 0] >= .12, top_indices[:, 0], -1)
+
+
+def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,str], probes: Sequence[dict], *,
+                           coordinate_sha256: str, expected_probes_sha256: str) -> dict:
+    """Stage-only actual native top-pole audit; no live writes or learning.
+
+    Probe identities are pinned; independent semantic provenance is caller
+    attested, not proven. Cold single-query scoring (no recent-pole state).
+    Even bit-exact appended state can compete with old poles or alter IDF.
+    """
+    from ziwago.cognition.language.parts.readout_math import ReadoutMath
+    from ziwago.organism.trainer_handoff import data_sha256
+    probes=tuple(probes)
+    if not probes or data_sha256(probes)!=expected_probes_sha256:
+        raise ValueError('CA3 probe inventory digest mismatch')
+    before=binding(readout,existing_origins,coordinate_sha256=coordinate_sha256)
+    staged=stage_candidate(readout,candidate,existing_origins,coordinate_sha256=coordinate_sha256)
+    baseline=SimpleNamespace(**_state(readout));proposed=SimpleNamespace(**staged)
+    n=len(baseline.w_ca3_attractors);total=len(proposed.w_ca3_attractors)
+    counts={k:0 for k in ('retention','acquisition','abstention')}
+    seen=set();seen_cues=set();results=[]
+    train_ids={r['source_id'] for r in candidate['manifest']['source_rows']}
+    train_cues={r['cue_sha256'] for r in candidate['manifest']['source_rows']}
+    for probe in probes:
+        ident=probe.get('source_id');kind=probe.get('kind');expected=probe.get('expected_row')
+        if (not isinstance(ident,str) or not ident or ident in seen or ident in train_ids
+            or kind not in counts or probe.get('split')!='heldout'
+            or probe.get('coordinate_sha256')!=coordinate_sha256 or type(expected) is not int
+            or not ((kind=='retention' and 0<=expected<n) or (kind=='acquisition' and n<=expected<total)
+                    or (kind=='abstention' and expected==-1))):
+            raise ValueError('invalid, reused, or duplicate heldout CA3 probe')
+        seen.add(ident);q=probe.get('cue');sdr=probe.get('query_sdr')
+        if (not isinstance(q,torch.Tensor) or q.dtype!=torch.float32 or q.device.type!='cpu'
+            or q.shape!=(readout.d_vec,) or not bool(torch.isfinite(q).all()) or float(q.norm())<=1e-8):
+            raise ValueError('invalid probe cue')
+        if sdr is not None and (not isinstance(sdr,torch.Tensor) or sdr.dtype!=torch.float32 or sdr.device.type!='cpu'
+                or sdr.shape!=(2048,) or not bool(torch.isfinite(sdr).all()) or bool((sdr<0).any())):
+            raise ValueError('invalid probe SDR')
+        fp=fingerprint_tensor(q);sf=None if sdr is None else fingerprint_tensor(sdr)
+        cue_id=(fp['sha256'],None if sf is None else sf['sha256'])
+        if fp['sha256'] in train_cues or cue_id in seen_cues:raise ValueError('Reused training or heldout cue')
+        seen_cues.add(cue_id)
+        def native(proxy):
+            _,poles=ReadoutMath.clean_up_stimulus_in_ca3_attractor(proxy,q,sdr)
+            return proxy.last_top_pole_idx,float(poles[0][0]) if poles else None
+        old,old_score=native(baseline);new,new_score=native(proposed)
+        passed=new==expected and (kind=='acquisition' or old==expected)
+        counts[kind]+=1
+        results.append({'source_id':ident,'kind':kind,'expected_row':expected,'baseline_row':old,
+                        'candidate_row':new,'baseline_score':old_score,'candidate_score':new_score,
+                        'cue':fp,'query_sdr':sf,'passed':passed})
+    if not counts['acquisition'] or not counts['abstention'] or (n and not counts['retention']):
+        raise ValueError('CA3 probe strata incomplete')
+    if binding(readout,existing_origins,coordinate_sha256=coordinate_sha256)!=before:
+        raise RuntimeError('CA3 owner changed during audit')
+    covered_old=sorted({r['expected_row'] for r in results if r['kind']=='retention'})
+    covered_new=sorted({r['expected_row'] for r in results if r['kind']=='acquisition'})
+    report={'format':'ziwago.ca3-native-probe-audit.v1','scope':'actual native cold top-pole selection; caller-attested heldout semantics',
+            'coordinate_sha256':coordinate_sha256,'candidate_sha256':candidate['manifest']['payload_sha256'],
+            'probes_sha256':expected_probes_sha256,'counts':counts,'covered_old_rows':covered_old,'covered_new_rows':covered_new,
+            'total_old_rows':n,'total_new_rows':total-n,'supplied_probes_pass':all(r['passed'] for r in results),
+            'all_rows_probed':len(covered_old)==n and len(covered_new)==total-n,
+            'probes':results,'release_permitted':False,'assimilation_claimed':False}
+    report['audit_sha256']=_hash(report)
+    return report

@@ -29,7 +29,7 @@ class NativeReplayCase:
 
 def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
                                 max_positions=2048,max_physical_ticks=65536,max_seconds=300.,
-                                disposable=False,capture_zones=False,max_zone_cells=8388608):
+                                disposable=False,capture_zones=False,max_zone_cells=8388608,verify_destination_support=False):
     """Return frozen batch + measured receipt. Optional tensor-valued physical
     evidence is separate from the F0 batch; no token-level parity claim.
     Limits are cooperative per case except zone cell cap before each copy."""
@@ -40,7 +40,7 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
             or max_physical_ticks<1 or type(max_seconds) not in (int,float)
             or not math.isfinite(max_seconds) or max_seconds<=0):
         raise ValueError('Invalid native capture budget')
-    if type(capture_zones) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
+    if type(capture_zones) is not bool or type(verify_destination_support) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
         raise ValueError('Invalid physical zone evidence budget')
     cases=tuple(cases)
     if (not cases or any(type(c) is not NativeReplayCase or
@@ -87,7 +87,7 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
         if int(core.chemistry.tick)!=base_tick:
             raise ValueError('Native capture did not begin at exact physical anchor')
         with capture_native_observations(loop,capture_zones=capture_zones,
-                max_zone_cells=max(1,max_zone_cells-zone_cells)) as cap:
+                max_zone_cells=max(1,max_zone_cells-zone_cells),verify_destination_support=verify_destination_support) as cap:
             result=core.teacher_forced_likelihood(case.prompt,case.response,native_trace_diagnostics=True)
         obs=cap.observations
         content=result.get('token_rank_trace',[]); term=result.get('termination',{})
@@ -131,7 +131,7 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
                    'case_count':len(cases),'positions':len(rows),'eventful_positions':sum(x.eventful for x in rows),
                    'physical_ticks_including_prefill':used_ticks,'capture_seconds_including_preflight':time.monotonic()-started,
                    'cases_sha256':data_sha256([vars(c) for c in cases]),'batch_sha256':data_sha256(_payload(batch)),'case_receipts':receipts,
-                   'no_live_learning':True,'assimilation_claimed':False}
+                   'no_live_learning':True,'assimilation_claimed':False,'structural_destination_support_checked':verify_destination_support}
     if capture_zones:
         z=loop.moe_cortex.n_columns
         exposure=torch.zeros(z,dtype=torch.long);eventful=exposure.clone()
@@ -148,7 +148,7 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
 
 def capture_native_replay_split(core, train_cases, dev_cases, *, anchor_path, anchor_receipt,
                                 max_train_positions=2048,max_dev_positions=1024,
-                                max_physical_ticks=65536,max_seconds=300.,disposable=False):
+                                max_physical_ticks=65536,max_seconds=300.,disposable=False,verify_destination_support=False):
     """Precheck identifiers, families and verbatim prompt/answer leakage across splits.
 
     Semantic dedup must still be done by the corpus compiler. This helper is
@@ -174,14 +174,14 @@ def capture_native_replay_split(core, train_cases, dev_cases, *, anchor_path, an
     if remaining<=0:raise TimeoutError('No remaining budget after native input precheck')
     t,tr=capture_native_replay_cases(core,train,anchor_path=anchor_path,anchor_receipt=anchor_receipt,
         max_positions=max_train_positions,max_physical_ticks=max_physical_ticks,max_seconds=remaining,
-        disposable=disposable)
+        disposable=disposable,verify_destination_support=verify_destination_support)
     left_ticks=max_physical_ticks-tr['physical_ticks_including_prefill']
     left_seconds=max_seconds-(time.monotonic()-started)
     if left_ticks<1 or left_seconds<=0:
         raise TimeoutError('No remaining budget for native dev capture; no partial split')
     d,dr=capture_native_replay_cases(core,dev,anchor_path=anchor_path,anchor_receipt=anchor_receipt,
         max_positions=max_dev_positions,max_physical_ticks=left_ticks,max_seconds=left_seconds,
-        disposable=disposable)
+        disposable=disposable,verify_destination_support=verify_destination_support)
     from ziwago.cortex.trace_frozen_replay import replay_capture_sha256
     return t,d,{'status':'CAPTURED_NOT_ACCEPTED','train':tr,'dev':dr,
         'capture_sha256':replay_capture_sha256(anchor_receipt['anchor'],t,d),

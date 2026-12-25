@@ -44,6 +44,7 @@ def main():
     p.add_argument('--strict-exposure',action='store_true',help='Require all-zone exposure in successful alignment updates')
     p.add_argument('--trim-trailing-pad',action='store_true',help='Trim only the common invalid trailing suffix before external recurrence')
     p.add_argument('--chunk',type=int,default=4096,help='Exact full-vocabulary CE tile width')
+    p.add_argument('--rank-cache-bytes',type=int,default=64*1024*1024,help='Bounded exact metric cache; 0 replays GEMMs')
     p.add_argument('--annotated-oracle-input',action='store_true',help='Explicit annotation-assisted arm, NOT autonomous role extraction')
     p.add_argument('--protection',type=Path,help='Private anchor-pinned weights_only torch artifact with linear protected directions')
     p.add_argument('--calibration',type=Path,help='Private anchor-bound train-only native afferents/read/rates capture')
@@ -57,7 +58,7 @@ def main():
          sequence_length=a.sequence_length,context_tokens=a.context_tokens,groups=a.groups,scale_start=a.scale_start,
          scale_end=a.scale_end,scope=a.scope,annotated_input=a.annotated_oracle_input,
          eos_diagnostics=a.eos_diagnostics,eos_continue_weight=a.eos_continue_weight,eos_stop_weight=a.eos_stop_weight,
-         eos_margin=a.eos_margin,strict_exposure=a.strict_exposure,trim_trailing_pad=a.trim_trailing_pad,chunk=a.chunk);cfg.validate()
+         eos_margin=a.eos_margin,strict_exposure=a.strict_exposure,trim_trailing_pad=a.trim_trailing_pad,chunk=a.chunk,rank_cache_bytes=a.rank_cache_bytes);cfg.validate()
     a.out.mkdir(mode=0o700,parents=True,exist_ok=False)
     if os.name=='posix':a.out.chmod(0o700)
     with (a.out/'trace_first_report.jsonl').open('x',encoding='utf-8') as log:

@@ -86,7 +86,7 @@ def _frame_evidence(loop, out):
     return tuple(ids), tuple(winning), tuple(grounded)
 
 
-def _zone_frame_rows(loop,out):
+def _zone_frame_rows_reference(loop,out):
     """Physical per-tick evidence; never infer exposure from spike nonzero."""
     result=[]
     z=loop.moe_cortex.n_columns;n=loop.mesh_population_size
@@ -109,8 +109,75 @@ def _zone_frame_rows(loop,out):
     return tuple(result)
 
 
+def _zone_frame_rows_batch(loop,frames):
+    z=loop.moe_cortex.n_columns;n=loop.mesh_population_size
+    if not frames:return ()
+    masks=[];ss=[];aa=[];uu=[];signature=None
+    for frame in frames:
+        ids=frame.active_zone_ids;spikes=frame.spikes_by_zone
+        aff=frame.zone_afferents;router=frame.router_input;chem=frame.chemistry
+        if (not isinstance(ids,tuple) or not ids or len(set(ids))!=len(ids)
+            or any(type(i) is not int or not 0<=i<z for i in ids)
+            or not torch.is_tensor(spikes) or spikes.shape!=(z,1,n)
+            or not torch.is_tensor(aff) or aff.shape!=(z,1,64)
+            or not torch.is_tensor(router) or router.shape!=(1,64)
+            or chem is None or chem.tick_id!=frame.tick_id or not isinstance(chem.phase,str)):
+            raise ValueError('Missing physical zone exposure/input provenance')
+        sig=(spikes.device,spikes.dtype,aff.device,aff.dtype,router.device,router.dtype)
+        if (signature is not None and sig!=signature) or spikes.device!=aff.device or router.device!=spikes.device:
+            from types import SimpleNamespace
+            return _zone_frame_rows_reference(loop,SimpleNamespace(zone_event_frames=frames))
+        signature=sig
+        mask=[False]*z
+        for i in ids:mask[i]=True
+        masks.append(mask);ss.append(spikes[:,0]);aa.append(aff[:,0]);uu.append(router[0])
+    mask=torch.tensor(masks,dtype=torch.bool);sp=torch.stack(ss);a=torch.stack(aa);u=torch.stack(uu)
+    dormant=(~mask.to(sp.device))[...,None]
+    valid=torch.stack((((sp==0)|(sp==1)).all(),torch.isfinite(a).all(),torch.isfinite(u).all(),
+                       ~((sp!=0)&dormant).any(),~((a!=0)&dormant).any()))
+    v=valid.detach().cpu().tolist()
+    if not all(v[:3]):raise ValueError('Missing physical zone exposure/input provenance')
+    if not all(v[3:]):raise ValueError('Dormant zone has contradictory physical evidence')
+    sp=sp.bool().detach().cpu();a=a.detach().cpu();u=u.detach().cpu()
+    return tuple({'tick_id':f.tick_id,'phase':f.chemistry.phase,'exposed':mask[i].clone(),
+                  'spikes':sp[i].clone(),'zone_afferents':a[i].clone(),'router_input':u[i].clone()}
+                 for i,f in enumerate(frames))
+
+
+def _zone_frame_rows(loop,out):
+    """Bounded batched validation/copy preserving the original evidence schema."""
+    frames=tuple(out.zone_event_frames)
+    return tuple(row for start in range(0,len(frames),64)
+                 for row in _zone_frame_rows_batch(loop,frames[start:start+64]))
+
+
+def validate_zonal_destination_support(loop,out):
+    """Check actual positive incoming sparse edge to each native zonal winner.
+
+    Call only on a read-only dwell with immutable Mesh support. This tests
+    structural support, not exact magnitude or recurrent-source causality.
+    """
+    mesh=loop.moe_cortex.synaptic_mesh;z=loop.moe_cortex.n_columns;n=loop.mesh_population_size
+    targets=mesh.zone_targets;weights=mesh.zone_connection_weights
+    if (targets.ndim!=3 or targets.shape[:2]!=(z,n) or targets.shape!=weights.shape or targets.dtype not in (torch.int32,torch.int64)
+        or bool(((targets<0)|(targets>=n)).any()) or not bool(torch.isfinite(weights).all()) or bool((weights<0).any())):
+        raise ValueError('Invalid native Mesh structural evidence')
+    for frame in out.zone_event_frames:
+        src=frame.mesh_final_source[0];act=frame.mesh_activity[0];spikes=frame.spikes_by_zone[:,0]
+        if targets.device!=src.device or weights.device!=src.device or not bool(torch.equal(act>0,src!=-1)):
+            raise ValueError('Mesh final source/activity mismatch')
+        chosen=src>=0
+        if not bool(chosen.any()):continue
+        incoming=((spikes[:,:,None]>0)&(weights>0)).to(torch.int32)
+        support=torch.zeros((z,n),dtype=torch.int32,device=src.device)
+        support.scatter_add_(1,targets.reshape(z,-1).long(),incoming.reshape(z,-1))
+        winner_z=src[chosen].long();winner_x=torch.arange(n,device=src.device)[chosen]
+        if not bool((support[winner_z,winner_x]>0).all()):
+            raise ValueError('Mesh destination lacks same-tick cortical edge support')
+
+
 @contextmanager
-def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388608):
+def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388608,verify_destination_support=False):
     """Wrap one or more complete native cortical feature calls; restore on exit.
 
     Must be used solely around caller-owned evaluation (learning disabled when
@@ -118,7 +185,7 @@ def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388
     intercepted by the callback. A silence call has zero _event_code invocations.
     """
     _require_receiver(loop, None)
-    if type(capture_zones) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
+    if type(capture_zones) is not bool or type(verify_destination_support) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
         raise ValueError('Invalid native zone capture budget')
     zone_cells=0
     if getattr(loop.cortical_features, "_f0_capture_wrapper", False):
@@ -153,6 +220,7 @@ def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388
             if loop.learning_enabled:
                 raise ValueError("Capture requires native evaluation with learning disabled")
             ids, winning, grounded = _frame_evidence(loop, out)
+            if verify_destination_support:validate_zonal_destination_support(loop,out)
             zone_rows=None
             if capture_zones:
                 zone_cells+=len(ids)*loop.moe_cortex.n_columns*loop.mesh_population_size

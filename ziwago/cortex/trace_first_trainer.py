@@ -49,6 +49,7 @@ class TraceFitConfig:
     alignment_weight: float = .25
     alignment_interval: int = 16
     chunk: int = 4096
+    rank_cache_bytes: int = 64*1024*1024
     seed: int = 20261225
     annotated_input: bool = False
     scope: str = 'full'  # or decoder_only
@@ -59,6 +60,7 @@ class TraceFitConfig:
     strict_exposure: bool = False
     trim_trailing_pad: bool = False
     def validate(self):
+        if type(self.rank_cache_bytes) is not int or self.rank_cache_bytes<0:raise ValueError("Invalid metric rank cache byte budget")
         for k in ('max_positions','max_dev_positions','epochs','batch_size','sequence_length','groups','chunk','alignment_interval'):
             if type(getattr(self,k)) is not int or getattr(self,k)<1:raise ValueError(f'Invalid {k}')
         if type(self.context_tokens) is not int or self.context_tokens<0 or type(self.seed) is not int:
@@ -213,11 +215,11 @@ def _evaluate(model,head,table,stream,device,inverse,cfg,eos_column=None):
         if totals['positions']>=cfg.max_dev_positions:break
         read,events,y,m,_,_,present=_read(model,head,table,batch,device)
         m=_trim_mask(m,cfg.max_dev_positions-totals['positions'])
-        r=raw_scaled_metrics(read,head.projector,inverse[y],valid=m,eventful=events,scale=cfg.scale_start,chunk=cfg.chunk)
+        r=raw_scaled_metrics(read,head.projector,inverse[y],valid=m,eventful=events,scale=cfg.scale_start,chunk=cfg.chunk,rank_cache_bytes=cfg.rank_cache_bytes)
         for k in ('positions','eventful_positions','correct'):totals[k]+=r[k]
         if cfg.eos_enabled:
             eos_rows.append(eos_metrics(read[m],head.projector,inverse[y[m]],batch[8].to(device)[m],events[m],
-                                        eos_column=eos_column,chunk=cfg.chunk))
+                                        eos_column=eos_column,chunk=cfg.chunk,rank_cache_bytes=cfg.rank_cache_bytes))
         if present is not None:
             totals['role_scored_positions']+=int((present&m).sum());totals['role_eventful_positions']+=int((present&m&events).sum())
         for k,v in r.items():
@@ -501,6 +503,7 @@ def fit_trace_first(core, corpus: CompiledCorpus, *, anchor_path, anchor_receipt
         'continue_weight':config.eos_continue_weight,'stop_weight':config.eos_stop_weight,
         'inference_modified':False}
     report['trim_trailing_pad']=config.trim_trailing_pad
+    report['rank_cache_bytes']=config.rank_cache_bytes
     report['calibration_exposed_steps_per_zone']=exposure_counts
     report['calibration_alignment_updates']=alignment_updates
     report['calibration_used_exposure_steps_per_zone']=used_exposure if config.strict_exposure else None
