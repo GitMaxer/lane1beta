@@ -250,3 +250,23 @@ an infeasibility result from those solvers does not rule out that wider policy.
 Final combined local CI contract: 308/308 tests passed on PyTorch 2.16 CPU;
 3919 tests collected, compileall and git diff --check passed. This is the
 selected CPU gate, not a full GPU/G3 validation or passage of all 3919 tests.
+
+
+### Native volume-chemistry exact-work reduction — isolated candidate (2026-12-26)
+
+NO cortical actuator distribution computes one full-field normalization per
+physical tick instead of one per zone (16 → 1 at G3 geometry). Per-zone NO
+vectors are separately cloned; ejection slices retain the existing view
+semantics. No new persistent cache/state or physical equation. Valid CUDA
+volume steps batch input and state predicates into two host reads instead
+of up to 18 individual scalar reads including emission/ejection decisions;
+NO convolution is still skipped when no source emits. The conditional
+identity ejection multiply remains skipped on CPU, becomes unconditional on
+CUDA. These are structural operation counts, not measured GPU speedup.
+NumPy-only isolated normalization analogue (16 × 1024 FP32) exact values,
+median 334.64 → 19.48 microseconds (~17.18× across seven alternating blocks,
+300 calls each); not a PyTorch/native measurement. PyTorch CPU exact
+trajectory/guard/actuator tests added to CI, CUDA tests skip if not available.
+Runnable PyTorch microbenchmark `tools/benchmark_volume_tick.py` included.
+No local PyTorch, GPU, G3, training, or rollout; changed package source requires
+separately pinned exact-anchor preflight. Existing checkpoint not modified.

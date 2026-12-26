@@ -1542,10 +1542,10 @@ class IntegratedOrganism:
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
         self.volume.step(ca_all, sp_all)
-        for cid, col in enumerate(core.moe_cortex.columns):
-            zf = self.volume.zone_fields(cid * n_pc, n_pc)
-            col._no_ltp_field = zf["no_ltp"]
-            col._vol_eject = zf["eject"]
+        fields = self.volume.cortical_actuator_fields(self.n_zones, n_pc)
+        for col, (no_ltp, eject) in zip(core.moe_cortex.columns, fields):
+            col._no_ltp_field = no_ltp
+            col._vol_eject = eject
 
     def _volume_telemetry(self):
         if not bool(getattr(self.cfg, "volume_chemistry_enabled", True)):
@@ -2161,3 +2161,4 @@ class IntegratedOrganism:
             raise ValueError("MetaHead replay_priority must be finite and non-negative")
         self._meta_replay_priority_pending = priority
         self._last_meta_replay_priority_output = priority
+
