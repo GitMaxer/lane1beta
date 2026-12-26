@@ -1542,10 +1542,15 @@ class IntegratedOrganism:
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
         self.volume.step(ca_all, sp_all)
+        # The NO normalization is over the whole organism, not each zone.
+        # Compute it once from the same committed field. Previously each call
+        # to zone_fields normalized the entire field anew (Z times). Clone
+        # only the zone slice to preserve independent per-column NO storage.
+        no_ltp = self.volume.ltp_field()
         for cid, col in enumerate(core.moe_cortex.columns):
-            zf = self.volume.zone_fields(cid * n_pc, n_pc)
-            col._no_ltp_field = zf["no_ltp"]
-            col._vol_eject = zf["eject"]
+            sl = slice(cid * n_pc, (cid + 1) * n_pc)
+            col._no_ltp_field = no_ltp[..., sl].clone()
+            col._vol_eject = self.volume.last_eject[..., sl]
 
     def _volume_telemetry(self):
         if not bool(getattr(self.cfg, "volume_chemistry_enabled", True)):

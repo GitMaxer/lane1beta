@@ -93,6 +93,13 @@ class ExtendedChemistry:
         dt_ms = float(dt_ms)
         if not math.isfinite(dt_ms) or dt_ms < 0.0:
             raise ValueError("dt_ms must be finite and nonnegative")
+        # A nonfinite contextual drive cannot be used as evidence for release.
+        # Validate before advancing even the first concentration.
+        for name, value in (("spikes", spikes), ("stress", stress),
+                            ("arousal", arousal), ("social", social),
+                            ("threat", threat), ("damage", damage)):
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         l, d = self.l, dt_ms / 1000.0
         def track(x, target, tau_s):
             return _track(x, target, d, tau_s)
@@ -130,16 +137,17 @@ class ExtendedChemistry:
             ),
         )
         l.bdnf = track(l.bdnf, bdnf_target, self.tau_bdnf_s)
+        # AgentLevels documents a shared 0..2 concentration range. Bound the
+        # transmitter state *before* feeding it to the downstream membrane /
+        # genomic phases; otherwise the phases consume impossible levels that
+        # are hidden by the later clamp, e.g. vth_shift can grow without bound.
+        for name, value in vars(l).items():
+            setattr(l, name, min(2.0, max(0.0, float(value))))
         # Двухмодовые гормоны: мембранная (τ~100с) и геномная (τ~часы)
         self.m_e2 = track(self.m_e2, l.e2, 100.0)
         self.g_e2 = track(self.g_e2, l.e2, 36000.0)
         self.m_test = track(self.m_test, l.testosterone, 100.0)
         self.g_test = track(self.g_test, l.testosterone, 36000.0)
-        # AgentLevels documents a shared 0..2 concentration range. Contextual
-        # targets (e.g. damage plus high firing) can exceed it, so enforce the
-        # range at the state boundary rather than in every downstream reader.
-        for name, value in vars(l).items():
-            setattr(l, name, min(2.0, max(0.0, float(value))))
         return l
 
     # -- Эффектные функции (подключены к контуру) ------------------------

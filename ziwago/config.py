@@ -283,6 +283,9 @@ class HomeostasisCfg:
         if (not math.isfinite(float(self.target_spike_rate))
                 or not 0.0 <= float(self.target_spike_rate) <= 1.0):
             raise ValueError("target_spike_rate must be finite and lie in [0, 1]")
+        if (not isinstance(self.wnorm_every, int) or isinstance(self.wnorm_every, bool)
+                or self.wnorm_every < 0):
+            raise ValueError("wnorm_every must be a nonnegative integer (0 disables scaling)")
         if not math.isfinite(self.regulation_reference_dt_ms) or self.regulation_reference_dt_ms <= 0:
             raise ValueError("regulation_reference_dt_ms must be positive and finite")
         if not math.isfinite(self.sigma_control_smoothing) or not 0.0 < self.sigma_control_smoothing <= 1.0:

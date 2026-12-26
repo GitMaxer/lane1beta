@@ -127,6 +127,13 @@ class NeuroChemistry:
             raise ValueError("dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return s
+        # Validate all external drives before advancing any axis or clock.
+        # Python min/max otherwise turn NaN into an arbitrary endpoint.
+        for name, value in (("activity", activity), ("rpe", rpe),
+                            ("novelty", novelty), ("attention", attention),
+                            ("drive", drive), ("stress", stress), ("spikes", spikes)):
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         w = 1.0 if self.is_awake else 0.0
         # RPE is an event impulse, while novelty and attention are measured
         # signals held over the interval. Relax the continuous state exactly
@@ -183,8 +190,14 @@ class NeuroChemistry:
             raise ValueError("dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return self.s.ecb
+        ca_mean = float(ca_mean)
+        if not math.isfinite(ca_mean):
+            raise ValueError("ca_mean must be finite")
         base = 1.0 / (1.0 + math.exp(0.5 * 8.0))
-        raw_sig = 1.0 / (1.0 + math.exp(-(ca_mean - 0.5) * 8.0))
+        # For a nonpositive calcium stimulus the rectified source is zero.
+        # Avoid overflow in exp for extreme negative (but finite) legacy inputs.
+        raw_sig = (base if ca_mean <= 0.0 else
+                   1.0 / (1.0 + math.exp(-(ca_mean - 0.5) * 8.0)))
         drive_rate = c.ecb_synth * max(0.0, raw_sig - base) / 20.0
         tau = min(c.ecb_tau, 250.0)
         decay = math.exp(-dt / tau)

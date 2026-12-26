@@ -122,6 +122,11 @@ class HomeostaticController:
         измерение и остальные регулировки, но запрещает SOC записывать этот актуатор.
         """
         c = self.cfg
+        # Config is mutable and can be restored. Reject an invalid cadence
+        # before consuming a controller tick or changing any zone state.
+        if (not isinstance(c.wnorm_every, int) or isinstance(c.wnorm_every, bool)
+                or c.wnorm_every < 0):
+            raise ValueError("wnorm_every must be a nonnegative integer (0 disables scaling)")
         columns = self.resolve_columns(source)
         dt_ms = float(dt_ms)
         if not math.isfinite(dt_ms) or dt_ms <= 0.0:
@@ -177,11 +182,16 @@ class HomeostaticController:
                     previous_tick % int(c.wnorm_every)
                 ) * float(c.regulation_reference_dt_ms)
             candidate_elapsed_ms = float(initial_elapsed_ms) + dt_ms
-            do_wnorm = candidate_elapsed_ms + 1e-9 >= wnorm_period_ms
+            # Snap the same numerical tolerance used for due detection at the
+            # phase boundary. A due event just below the period previously
+            # retained an almost-full remainder and fired again next call.
+            tolerance = min(1e-9, 1e-9 * wnorm_period_ms)
+            do_wnorm = candidate_elapsed_ms + tolerance >= wnorm_period_ms
             if allow_weight_updates:
-                self._wnorm_elapsed_ms = (
-                    candidate_elapsed_ms % wnorm_period_ms if do_wnorm
-                    else candidate_elapsed_ms)
+                remainder = candidate_elapsed_ms % wnorm_period_ms if do_wnorm else candidate_elapsed_ms
+                if do_wnorm and wnorm_period_ms - remainder <= tolerance:
+                    remainder = 0.0
+                self._wnorm_elapsed_ms = remainder
             else:
                 # Read-only regulation may update transient resources, but it
                 # must not consume the next durable scaling opportunity.

@@ -55,8 +55,8 @@ class VolumeTransmission:
         self.attract_dur = torch.zeros(n)
         self.last_eject = torch.zeros(n)
 
-    def _match_batch_state(self, batch: int, *, device, dtype) -> None:
-        """Validate and expand every field atomically; never merge trajectories."""
+    def _matched_batch_state(self, batch: int, *, device, dtype) -> dict[str, torch.Tensor]:
+        """Validate and expand candidate fields; never merge trajectories."""
         matched = {}
         for name in ("no", "h2s", "ecb_field", "attract_dur", "last_eject"):
             raw = getattr(self, name)
@@ -95,6 +95,11 @@ class VolumeTransmission:
             if batch == 1 and value.ndim == 2:
                 value = value[0]
             matched[name] = value
+        return matched
+
+    def _match_batch_state(self, batch: int, *, device, dtype) -> None:
+        """Validate and expand every field atomically; never merge trajectories."""
+        matched = self._matched_batch_state(batch, device=device, dtype=dtype)
         for name, value in matched.items():
             setattr(self, name, value)
 
@@ -129,47 +134,51 @@ class VolumeTransmission:
             raise ValueError("ca must be nonnegative")
         if bool(((spikes < 0.0) | (spikes > 1.0)).any()):
             raise ValueError("spikes must be in [0, 1]")
-        self._match_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
+        matched = self._matched_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
         src = ca                         # [B,N], never average independent organisms
         spike_rate = spikes
         # Источник NO при Ca2+ > порога; диффузия свёрткой + распад
         emit = (src > 0.5).to(src.dtype) * src
         no_decay = math.exp(-dt / self.tau_no)
         no_drive_integral = self.tau_no * (1.0 - no_decay)
-        no_state = self._batched(self.no)
-        self.no = no_state * no_decay
+        no_state = self._batched(matched["no"])
+        no = no_state * no_decay
         if emit.any():
             conv = torch.nn.functional.conv1d(
                 emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
                 padding=self.radius).squeeze(1)
-            self.no = self.no + conv * no_drive_integral
+            no = no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay = math.exp(-dt / self.tau_h2s)
-        self.h2s = (self._batched(self.h2s) * h2s_decay
+        h2s = (self._batched(matched["h2s"]) * h2s_decay
                     + spike_rate * 0.001 * self.tau_h2s * (1.0 - h2s_decay))
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
         ecb_decay = math.exp(-dt / ecb_tau)
         baseline = torch.sigmoid(torch.full_like(src, -4.0))
         ecb_rate = (torch.sigmoid((src - 0.5) * 8.0) - baseline).clamp_min(0.0) * 0.02
-        self.ecb_field = (self._batched(self.ecb_field) * ecb_decay
-                          + ecb_rate * ecb_tau * (1.0 - ecb_decay))
-        self.ecb_field.clamp_(0.0, 2.0)
+        ecb_field = (self._batched(matched["ecb_field"]) * ecb_decay
+                     + ecb_rate * ecb_tau * (1.0 - ecb_decay))
+        ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
-        attract_dur = self._batched(self.attract_dur)
-        self.attract_dur = torch.where(spike_rate > 0.5,
-                                       attract_dur + dt,
-                                       torch.zeros_like(attract_dur))
-        eject = (self.attract_dur > 200.0).to(self.ecb_field.dtype) * self.ecb_field
-        self.last_eject = eject.clamp(0.0, 1.0)
+        attract_dur = self._batched(matched["attract_dur"])
+        attract_dur = torch.where(spike_rate > 0.5,
+                                  attract_dur + dt,
+                                  torch.zeros_like(attract_dur))
+        eject = (attract_dur > 200.0).to(ecb_field.dtype) * ecb_field
+        last_eject = eject.clamp(0.0, 1.0)
         if eject.any():
-            self.attract_dur *= (1.0 - self.last_eject)
-        if ca.shape[0] == 1:
-            self.no = self.no[0]
-            self.h2s = self.h2s[0]
-            self.ecb_field = self.ecb_field[0]
-            self.attract_dur = self.attract_dur[0]
-            self.last_eject = self.last_eject[0]
+            attract_dur *= (1.0 - last_eject)
+        candidates = dict(no=no, h2s=h2s, ecb_field=ecb_field,
+                          attract_dur=attract_dur, last_eject=last_eject)
+        # Finite external inputs can still overflow the representable dtype
+        # (e.g. high-Ca NO drive). Validate computed fields before committing
+        # any of them or their expanded batch geometry. One device reduction.
+        if not bool(torch.stack([torch.isfinite(value).all()
+                                 for value in candidates.values()]).all()):
+            raise ValueError("volume integration produced a nonfinite field")
+        for name, value in candidates.items():
+            setattr(self, name, value[0] if ca.shape[0] == 1 else value)
         return self.no
 
     def ltp_field(self) -> torch.Tensor:
