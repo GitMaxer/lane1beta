@@ -33,6 +33,38 @@ NON_ADAPTERS = (
 )
 
 
+def _ideal_dimension(value, constraint):
+    """Geometry of ideal equality constraints, not measured functional rank.
+
+    The native validator accepts finite normalization tolerances; these are
+    dimensions of the ideal normalized strata, not of their thickened sets.
+    """
+    kind=constraint['kind']
+    if kind=='cortical_slow':
+        n=int(constraint['mutable'].sum()) if constraint['high']>constraint['low'] else 0
+        return n, 'box_mutable_coordinates'
+    if kind=='mesh_weight':
+        row_counts=constraint['support'].sum(dim=-1)
+        n=int((row_counts-1).clamp_min(0).sum())
+        return n, 'fixed_positive_support_unit_sum_rows'
+    if kind=='projector':
+        # A nonzero normalized D-vector lies on a (D-1)-sphere. A zero
+        # column is a separate stratum; later activation is allowed by the
+        # general adapter but must not be interpreted as a tangent at zero.
+        return max(0,value.shape[0]-1)*value.shape[1], 'unit_column_spheres_maximal_stratum'
+    raise ValueError('unknown native module kind')
+
+
+def _potential_shared_storage(flat):
+    by_storage={}
+    for (slot,name),t in flat.items():
+        if t.numel()==0:continue
+        key=(str(t.device),t.untyped_storage().data_ptr())
+        by_storage.setdefault(key,[]).append(f'{slot}/{name}')
+    # Pointer identity is used only during observation, never serialized.
+    return sorted(sorted(names) for names in by_storage.values() if len(names)>1)
+
+
 def describe_training_inventory(core):
     _quiescent(core)
     owners,paths,flat,constraints,kinds=_inventory(core)
@@ -44,9 +76,10 @@ def describe_training_inventory(core):
             if c['kind']=='cortical_slow':entries=int(c['mutable'].sum())
             elif c['kind']=='mesh_weight':entries=int(c['support'].sum())
             else:entries=value.numel()
+            ideal,geometry=_ideal_dimension(value,c)
             fields.append({'name':name,'path':list(paths[(address,name)]),'shape':list(value.shape),
                            'dtype':str(value.dtype),'dense_elements':value.numel(),
-                           'eligible_elements_upper_bound':entries})
+                           'eligible_elements_upper_bound':entries,'ideal_constraint_dimension':ideal,'ideal_geometry':geometry})
         if address.startswith('cortex/'):
             i=int(address.split('/')[1]);label=core.moe_cortex.columns[i].zcfg.name
             key=next((k for k in PROFILES if label.endswith(k)),None)
@@ -62,12 +95,16 @@ def describe_training_inventory(core):
                      'profile':p[0],'data_track':p[1],'holdout_track':p[2],'candidate_methods':methods,
                      'fields':fields,'eligible_elements_upper_bound':sum(f['eligible_elements_upper_bound'] for f in fields),
                      'dense_elements':sum(f['dense_elements'] for f in fields),
+                     'ideal_constraint_dimension_sum':sum(f['ideal_constraint_dimension'] for f in fields),
                      'adapter_status':'CHECKED_FIXED_SHAPE_STAGE_ONLY'})
     result={'status':'NATIVE_OWNER_INVENTORY_NOT_CAPABILITY','scope':'fixed Flat adapter owners only',
             'seed':core.seed,'runtime_source_sha256':runtime_source_sha256(),
             'topology':[core.moe_cortex.n_columns,core.moe_cortex.neurons_per_column],
             'slot_count':len(rows),'slots':rows,'dense_elements':sum(r['dense_elements'] for r in rows),
             'eligible_elements_upper_bound':sum(r['eligible_elements_upper_bound'] for r in rows),
+            'ideal_constraint_dimension_sum':sum(r['ideal_constraint_dimension_sum'] for r in rows),
+            'potential_shared_storage_groups':_potential_shared_storage(flat),
+            'ideal_geometry_not_effective_rank':True,
             'missing_or_frozen_adapters':[{'area':a,'status':s} for a,s in NON_ADAPTERS],
             'owner_weights_sha256':data_sha256(owners),
             'effective_degrees_of_freedom_measured':False,'whole_organism_count_claimed':False,
