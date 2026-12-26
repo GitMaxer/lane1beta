@@ -48,8 +48,16 @@ def _tensor_chunks(tensor):
         for chunk in flat.split(size):
             yield chunk.detach().cpu().contiguous().view(torch.uint8).numpy()
     else:
-        for row in tensor:
-            yield from _tensor_chunks(row)
+        # Batch logical rows while keeping the same byte stream. Each packed
+        # slice is at most _CHUNK bytes; a single larger row recurses as before.
+        row_elements = tensor[0].numel()
+        rows = max(1, _CHUNK // max(1, row_elements * tensor.element_size()))
+        if rows > 1:
+            for block in tensor.split(rows, dim=0):
+                yield from _tensor_chunks(block)
+        else:
+            for row in tensor:
+                yield from _tensor_chunks(row)
 
 
 def data_sha256(value: Any, *, omit_paths=()) -> str:
@@ -262,6 +270,17 @@ def validate_plan(plan):
             raise HandoffError("Every zone must have a nonempty trainer calibration corridor")
         low = _finite_number(corridor.get("min"), "zone min", minimum=0, maximum=1)
         _finite_number(corridor.get("max"), "zone max", minimum=low, maximum=1)
+    # Optional stricter acceptance criteria, frozen into the plan digest.
+    # Calibration sample count is not physical warmup exposure.
+    if "min_active_ticks_per_zone" in plan:
+        minimum = plan["min_active_ticks_per_zone"]
+        minima = [minimum] * len(zones) if type(minimum) is int else minimum
+        if (not isinstance(minima, list) or len(minima) != len(zones)
+                or any(type(m) is not int or not 1 <= m <= plan["stable_ticks"] for m in minima)):
+            raise HandoffError("Invalid predeclared minimum physical zone exposure")
+    if "min_baseline_retention_score" in plan:
+        _finite_number(plan["min_baseline_retention_score"], "baseline retention competence floor",
+                       minimum=1e-12, maximum=1)
     norms = plan.get("feature_norm_corridors")
     if not isinstance(norms, dict) or not norms:
         raise HandoffError("Feature norm calibration corridors required")
@@ -510,10 +529,14 @@ def _probe_gates(baseline, candidate, plan):
     missing = [c for c in heldout + retained if not candidate[c]["eventful"]]
     # A silent baseline is unknown retention, not a gratuitous zero-score pass.
     baseline_missing = [c for c in retained if not baseline[c]["eventful"]]
-    return {"pass": heldout_score >= plan["min_heldout_score"] and not failures and not missing and not baseline_missing,
+    floor = plan.get("min_baseline_retention_score")
+    unproven = [c for c in retained if not baseline[c]["eventful"] or baseline[c]["score"] <= 0]
+    below_floor = [c for c in retained if baseline[c]["score"] < floor] if floor is not None else []
+    return {"pass": heldout_score >= plan["min_heldout_score"] and not failures and not missing and not baseline_missing and not below_floor,
             "heldout_score": heldout_score, "heldout_total": len(heldout), "retention_total": len(retained),
             "retention_failures": failures, "candidate_missing_events": missing,
-            "baseline_missing_retention_events": baseline_missing}
+            "baseline_missing_retention_events": baseline_missing,
+            "baseline_unproven_retention": unproven, "baseline_below_competence_floor": below_floor}
 
 
 def _validate_trace(core, plan, start, receipts, count):
@@ -558,8 +581,12 @@ def _corridor_gate(ticks, plan):
             if not interval["min"] <= value <= interval["max"]:
                 violations.append({"tick": row["tick"], "feature": name, "value": value})
     missing = [z for z, count in enumerate(active) if not count]
-    return {"pass": bool(ticks) and not missing and not violations, "active_samples_by_zone": active,
-            "missing_zones": missing, "violations": violations, "ticks": len(ticks)}
+    minimum = plan.get("min_active_ticks_per_zone", 1)
+    minima = [minimum] * n if type(minimum) is int else minimum
+    insufficient = [z for z, count in enumerate(active) if count < minima[z]]
+    return {"pass": bool(ticks) and not insufficient and not violations, "active_samples_by_zone": active,
+            "missing_zones": missing, "insufficient_exposure_zones": insufficient,
+            "min_active_ticks_by_zone": list(minima), "violations": violations, "ticks": len(ticks)}
 
 
 def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, evaluation_dataset_sha256, disposable=False):

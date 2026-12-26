@@ -151,13 +151,17 @@ def _endpoint_gate(reference, observed, plan, *, initial_reference=None):
     baseline_drift = drops(initial, reference)
     missing = [c for c in held + old if not observed[c]["eventful"]]
     missing_ref = [c for c in old if not reference[c]["eventful"] or not initial[c]["eventful"]]
+    floor = plan.get("min_baseline_retention_score")
+    unproven = [c for c in old if not initial[c]["eventful"] or initial[c]["score"] <= 0]
+    below_floor = [c for c in old if initial[c]["score"] < floor] if floor is not None else []
     return {"pass": quality >= plan["min_heldout_score"] and gain >= plan["min_heldout_gain"]
-            and not retention and not initial_drop and not baseline_drift and not missing and not missing_ref,
+            and not retention and not initial_drop and not baseline_drift and not missing and not missing_ref and not below_floor,
             "heldout_score": quality, "heldout_gain": gain, "heldout_cases": len(held),
             "retention_cases": len(old), "retention_failures": retention,
             "initial_retention_failures": initial_drop, "baseline_drift_failures": baseline_drift,
             "baseline_stable": not baseline_drift and not missing_ref,
-            "missing_candidate_events": missing, "missing_reference_retention": missing_ref}
+            "missing_candidate_events": missing, "missing_reference_retention": missing_ref,
+            "baseline_unproven_retention": unproven, "baseline_below_competence_floor": below_floor}
 
 
 def _endpoint_offsets(plan):
