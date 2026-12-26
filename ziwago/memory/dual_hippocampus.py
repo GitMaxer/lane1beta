@@ -24,6 +24,7 @@ CLS (McClelland, McNaughton & O'Reilly 1995): быстрая эпизодиче�
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from collections import Counter
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -578,7 +579,10 @@ class DualHippocampus:
             dg=hout.dg, ca3=hout.ca3, mismatch=hout.mismatch,
         )
         if ver["theta_gate"]["allowed"] and ver["recalled_episode_ids"]:
-            self._language_recall = (self.tick_n, ver["recalled_episode_ids"], ver["recall_scores"])
+            # A returned telemetry/result list is not the owner's retained
+            # recall receipt. Callers may edit it without editing memory.
+            self._language_recall = (self.tick_n, list(ver["recalled_episode_ids"]),
+                                     list(ver["recall_scores"]))
         # Arbiter
         decision = self.arbiter.decide(
             ec_similarity=ver["ec_similarity"], mismatch=hout.mismatch,
@@ -627,7 +631,17 @@ class DualHippocampus:
 
         if out is None:
             return result("no_recall")
+        def valid_recall(ids, scores):
+            return (isinstance(ids, (list, tuple)) and isinstance(scores, (list, tuple))
+                    and len(ids) == len(scores)
+                    and all(type(i) is int and i >= 0 for i in ids)
+                    and len(set(ids)) == len(ids)
+                    and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                            and math.isfinite(float(v)) for v in scores))
+
         ids, scores = out.recalled_episode_ids, out.recall_scores
+        if not valid_recall(ids, scores):
+            return result("invalid_recall_receipt")
         diagnostics["recalled_episode_ids"] = [int(i) for i in ids]
         diagnostics["recall_scores"] = [float(v) for v in scores]
         retained = False
@@ -635,14 +649,20 @@ class DualHippocampus:
             recall = getattr(self, "_language_recall", None)
             cycle = (self.theta._cycle_steps if self.theta.mode == "token"
                      else 1000.0 / (self.theta.freq_hz * self.theta.dt))
-            if recall and self.tick_n - recall[0] < cycle:
+            if (isinstance(recall, (tuple, list)) and len(recall) == 3
+                    and type(recall[0]) is int and 0 <= self.tick_n - recall[0] < cycle):
                 ids, scores = recall[1:]
+                if not valid_recall(ids, scores):
+                    return result("invalid_recall_receipt")
                 retained = bool(ids)
                 diagnostics["recalled_episode_ids"] = [int(i) for i in ids]
                 diagnostics["recall_scores"] = [float(v) for v in scores]
                 diagnostics["retained_previous_tick"] = retained
             if not ids:
                 return result("no_recall")
+        if (not isinstance(query, torch.Tensor) or query.numel() != 64
+                or not query.is_floating_point()):
+            return result("invalid_query")
         predicted = out.predicted_next
         if predicted is None:
             return result("no_ca3_prediction")
@@ -653,16 +673,39 @@ class DualHippocampus:
         recalled = dict(zip(ids, scores))
         linked = continuation = recovered_prefix = False
         max_continuation = 16
+        matches = []
+        owners = Counter()
         for episode_idx, episode in enumerate(self.episodic.episodes):
             if len(episode) <= 5 or not isinstance(episode[5], dict):
                 continue
             payload = episode[5]
             diagnostics["language_payload_count"] += 1
-            weight = recalled.get(payload.get("dht_episode_id"))
-            if weight is None:
-                continue
+            raw_id = payload.get("dht_episode_id")
+            # Repair recognizes decimal-string legacy claims. Count such a
+            # claim as contested ownership, but do not grant it vote authority
+            # until that explicit repair normalizes it to a native integer.
+            try:
+                episode_id = raw_id if type(raw_id) is int else int(raw_id) if isinstance(raw_id, str) else None
+            except ValueError:
+                episode_id = None
+            if episode_id in recalled:
+                matches.append((episode_idx, episode, payload, episode_id))
+                owners[episode_id] += 1
+        live_ids = self.episodic.vsa_dht.episodes_vsa
+        for episode_idx, episode, payload, episode_id in matches:
             linked = True
             diagnostics["linked_payload_count"] += 1
+            weight = recalled[episode_id]
+            # Older inconsistent snapshots can still contain stale or
+            # contested DHT ownership. Never turn one recalled address into
+            # contradictory token votes when the authoritative owner is unknown.
+            if (episode_id not in live_ids or owners[episode_id] != 1
+                    or type(payload.get("dht_episode_id")) is not int):
+                diagnostics["episode_comparisons"].append({
+                    "episode_idx": int(episode_idx), "dht_episode_id": episode_id,
+                    "status": "unresolved_dht_ownership",
+                })
+                continue
             if not valid_language_replay_payload(payload):
                 diagnostics["episode_comparisons"].append({
                     "episode_idx": int(episode_idx),
@@ -710,6 +753,12 @@ class DualHippocampus:
                 predicted, pattern - pattern.mean(), dim=0))
             query_match = float(torch.nn.functional.cosine_similarity(
                 query.flatten(), payload["query"].flatten().to(query), dim=0))
+            if not math.isfinite(ca3_match) or not math.isfinite(query_match):
+                diagnostics["episode_comparisons"].append({
+                    "episode_idx": int(episode_idx), "dht_episode_id": episode_id,
+                    "status": "nonfinite_similarity",
+                })
+                continue
             prefix_recovery_gain = 1.0 / (
                 1.0 + float(self.LANGUAGE_PREFIX_MISMATCH_DECAY) * mismatch_count)
             strength = (min(1.0, max(0.0, weight)) * max(0.0, ca3_match)

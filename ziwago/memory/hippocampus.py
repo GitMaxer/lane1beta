@@ -13,6 +13,7 @@ P(replay) ∝ |ошибка| + β·uncertainty (HOT), прокси-градие�
 from __future__ import annotations
 
 from dataclasses import dataclass
+from copy import deepcopy
 import math
 import operator
 import heapq
@@ -84,6 +85,29 @@ def _provenance_adjacent(a, b, step_dir, counts):
     return (counts[ek] == counts[lk] == 1 and ek[:2] == lk[:2]
             and lk[2] == ek[2]+1 and later["previous_tick"] == earlier["tick"]
             and later["tick"] > earlier["tick"])
+
+
+def _swr_window(seed_idx, k, n_ep, direction, errs):
+    """The native replay selection seam, free of RNG and owner mutation."""
+    # Определяем направление SWR-волны:
+    # 'reverse' — от финального события с высокой ошибкой/DA назад по траектории (Foster & Wilson 2006)
+    # 'forward' — хронологическая консолидация последовательности (Pfeiffer & Foster 2013)
+    if direction == "reverse" or (
+        direction == "auto" and seed_idx >= k - 1
+        and float(errs[seed_idx]) > 1.25 * float(errs.mean())
+    ):
+        step_dir = -1
+    else:
+        step_dir = 1
+
+    if step_dir == 1:
+        start_idx = min(seed_idx, max(0, n_ep - k))
+        idx = [start_idx + s for s in range(k)]
+    else:
+        start_idx = max(seed_idx, min(n_ep - 1, k - 1))
+        idx = [start_idx - s for s in range(k)]
+
+    return step_dir, idx
 
 
 def _check_swr_policy(policy, report=None):
@@ -630,19 +654,7 @@ class Hippocampus:
         elif len(self.episode_epochs) > n:
             del self.episode_epochs[n:]
 
-    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
-        """Инновация 7 (Lewis et al. 2018; Diekelmann & Born 2010; McClelland et al. 1995):
-        Фаза REM-сна с Интерливинг-Реплеем (Interleaved Replay):
-        при высоком ACh и нулевом NE комбинирует НОВЫЕ эпизоды бодрствования (epoch == 0)
-        со СТАРЫМИ консолидированными эпизодами (epoch >= 1), создавая кросс-контекстные
-        семантические мосты и защищая старые связи от катастрофического забывания.
-
-        `interleaved_pairs` counts fresh↔old pairings inside hippocampal memory.
-        It does not count cortical writes; those happen only when a caller supplies
-        `cortical_bridge_fn`. A first REM cycle with only fresh episodes correctly
-        reports zero interleaved pairs and marks those episodes old for the next cycle.
-        `interleaved_episode_pairs` contains the actual fresh/old episode indices
-        selected, allowing another subsystem to consume its own stored traces."""
+    def _validate_rem_bank(self) -> None:
         # Legacy checkpoints may contain rank-one populations. Reject a bad
         # bank before aging it or writing semantic/CA3 bridges, and accept a
         # one-sample legacy vector through the same leading-batch convention
@@ -661,6 +673,24 @@ class Hippocampus:
                 _finite_sleep_scalar(episode[4], "REM episode uncertainty")
             if len(batch_sizes) != 1 or not bool(torch.isfinite(torch.cat(populations)).all()):
                 raise ValueError("REM populations must be finite and use compatible batch sizes")
+
+    def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
+        """Инновация 7 (Lewis et al. 2018; Diekelmann & Born 2010; McClelland et al. 1995):
+        Фаза REM-сна с Интерливинг-Реплеем (Interleaved Replay):
+        при высоком ACh и нулевом NE комбинирует НОВЫЕ эпизоды бодрствования (epoch == 0)
+        со СТАРЫМИ консолидированными эпизодами (epoch >= 1), создавая кросс-контекстные
+        семантические мосты и защищая старые связи от катастрофического забывания.
+
+        `interleaved_pairs` counts fresh↔old pairings inside hippocampal memory.
+        It does not count cortical writes; those happen only when a caller supplies
+        `cortical_bridge_fn`. A first REM cycle with only fresh episodes correctly
+        reports zero interleaved pairs and marks those episodes old for the next cycle.
+        `interleaved_episode_pairs` contains the actual fresh/old episode indices
+        selected, allowing another subsystem to consume its own stored traces."""
+        self._validate_rem_bank()
+        return self._rem_recombine_validated(cortical_bridge_fn)
+
+    def _rem_recombine_validated(self, cortical_bridge_fn=None) -> Dict[str, object]:
         self._reconcile_episode_epochs()
         if len(self.episodes) < 2:
             fresh_count = sum(ep == 0 for ep in self.episode_epochs)
@@ -674,10 +704,10 @@ class Hippocampus:
                     "old_episodes": old_count, "valid_episodes": len(self.episodes),
                     "episodes_aged": len(self.episode_epochs),
                     "interleaved_episode_pairs": []}
-        valid_indices = [
-            idx for idx, e in enumerate(self.episodes)
-            if float(e[0].abs().mean().item()) > 1e-4
-        ]
+        # Preserve the individual scalar reduction (no changed accumulation
+        # order) while transferring all validity receipts together.
+        ec_activity = torch.stack([e[0].abs().mean() for e in self.episodes]).tolist()
+        valid_indices = [idx for idx, activity in enumerate(ec_activity) if float(activity) > 1e-4]
         if len(valid_indices) < 2:
             valid_indices = list(range(len(self.episodes)))
 
@@ -932,6 +962,8 @@ class Hippocampus:
                    if (old := _episode_chronology(ep)) is not None):
                 raise ValueError("Duplicate observed trajectory step")
         payload = None
+        if language_payload is not None and not isinstance(language_payload, dict):
+            raise ValueError("language_payload must be a mapping")
         if language_payload:
             query = language_payload.get("query")
             target_ids = language_payload.get("target_ids")
@@ -948,7 +980,9 @@ class Hippocampus:
             if receipt is not None:
                 if not isinstance(receipt, dict):
                     raise ValueError("learning_receipt must be a mapping")
-                copied_receipt = dict(receipt)
+                # Receipts are persisted knowledge metadata, not a reference
+                # to a mutable caller/report object (e.g. cue_sites lists).
+                copied_receipt = deepcopy(receipt)
                 position = copied_receipt.get("target_position")
                 target_id = copied_receipt.get("target_token_id")
                 prefix_ids = copied_receipt.get("prefix_ids")
@@ -966,6 +1000,28 @@ class Hippocampus:
                     raise ValueError("learning_receipt has invalid target or loss provenance")
                 copied_receipt["prefix_ids"] = [int(t) for t in prefix_ids]
                 copied_receipt["loss"] = None if loss is None else float(loss)
+                # A replay episode is their whole response window. The
+                # terminal receipt must identify its actual last target, not
+                # an unrelated token, previous credit or mismatched prefix.
+                if (position != len(payload["target_ids"]) - 1
+                        or target_id != payload["target_ids"][-1]
+                        or copied_receipt["prefix_ids"] != payload["target_ids"][:-1]
+                        or (status == "scored") != (loss is not None)):
+                    raise ValueError("learning_receipt contradicts the stored terminal target or loss")
+                offset = copied_receipt.get("window_offset")
+                event_id = copied_receipt.get("event_id")
+                sites = copied_receipt.get("cue_sites")
+                if (("window_offset" in copied_receipt and (type(offset) is not int or offset < 0))
+                        or ("event_id" in copied_receipt and
+                            (not isinstance(event_id, str) or not event_id.strip()))
+                        or ("event_position" in copied_receipt and
+                            (type(copied_receipt["event_position"]) is not int or type(offset) is not int
+                             or copied_receipt["event_position"] != offset + position))
+                        or (sites is not None and
+                            (not isinstance(sites, (list, tuple))
+                             or any(not isinstance(site, str) or not site for site in sites)))
+                        or (sites and (offset != 0 or not isinstance(event_id, str) or not event_id.strip()))):
+                    raise ValueError("learning_receipt has invalid sensory locator provenance")
                 # Indexed sensory onsets require a usable cortical query;
                 # zero query is still permitted for non-indexed legacy replay.
                 if copied_receipt.get("window_offset") == 0 and copied_receipt.get("cue_sites"):
@@ -1214,24 +1270,8 @@ class Hippocampus:
             "weights_changed": False,
         }
 
-    def swr_replay(self, cortical_write=None, learn: bool = True,
-                   direction: str = "auto", language_replay_write=None, *,
-                   transition_policy: str = "legacy", transition_report=None) -> List[int]:
-        """P4: Траекторный приоритетный SWR-реплей с Интерливингом старых и новых воспоминаний
-        (Foster & Wilson 2006; Buzsáki 2015; McClelland, McNaughton & O'Reilly 1995).
-
-        Чередует проигрывание новых эпизодов бодрствования (epoch == 0) и старых
-        консолидированных эпизодов (epoch >= 1), предотвращая катастрофическое забывание."""
-        _check_swr_policy(transition_policy, transition_report)
-        if direction not in ("auto", "forward", "reverse"):
-            raise ValueError("Invalid SWR replay direction")
-        if not isinstance(learn, bool):
-            raise TypeError("SWR learn flag must be bool")
-        eligible = accepted = 0
-        if transition_report is not None:
-            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
-        if not self.episodes:
-            return []
+    def _prepare_swr_replay(self, learn: bool):
+        """Validate priorities/populations without mutating state or drawing RNG."""
         n_ep = len(self.episodes)
         # Malformed legacy rows must fail before callbacks, RNG selection or
         # synaptic writes, not partway through a transition outer product.
@@ -1243,8 +1283,12 @@ class Hippocampus:
                              for e in self.episodes])
         if not bool(torch.isfinite(errs).all()) or bool((errs < 0).any()):
             raise ValueError("Invalid SWR episode priority")
-        self._reconcile_episode_epochs()
-        old_mask = torch.tensor([1.0 if ep >= 1 else 0.0 for ep in self.episode_epochs])
+        # Reconcile a local copy. Corrupt priorities must not age or repair
+        # the owner's persistent ledger before validation completes.
+        if len(self.episode_epochs) != n_ep and not isinstance(self.episode_epochs, list):
+            raise ValueError("Invalid SWR epoch ledger")
+        epochs = list(self.episode_epochs[:n_ep]) + [0] * max(0, n_ep - len(self.episode_epochs))
+        old_mask = torch.tensor([1.0 if ep >= 1 else 0.0 for ep in epochs])
         fresh_mask = 1.0 - old_mask
         # Чередуем (Interleaved Replay): на чётных вызовах приоритезируем новые эпизоды,
         # на нечётных — старые консолидированные эпизоды (если они есть)!
@@ -1259,28 +1303,46 @@ class Hippocampus:
         if not bool(torch.isfinite(total_priority)) or not bool(total_priority > 0):
             raise ValueError("Invalid SWR total episode priority")
         probs = weighted_errs / total_priority
+        if type(self.cfg.n_replay_batch) is not int or self.cfg.n_replay_batch < 0:
+            raise ValueError("Invalid SWR replay batch size")
         k = min(self.cfg.n_replay_batch, n_ep)
+        return populations, errs, epochs, interleaved, probs, k
+
+    def swr_replay(self, cortical_write=None, learn: bool = True,
+                   direction: str = "auto", language_replay_write=None, *,
+                   transition_policy: str = "legacy", transition_report=None) -> List[int]:
+        """P4: Траекторный приоритетный SWR-реплей с Интерливингом старых и новых воспоминаний
+        (Foster & Wilson 2006; Buzsáki 2015; McClelland, McNaughton & O'Reilly 1995).
+
+        Чередует проигрывание новых эпизодов бодрствования (epoch == 0) и старых
+        консолидированных эпизодов (epoch >= 1), предотвращая катастрофическое забывание."""
+        _check_swr_policy(transition_policy, transition_report)
+        if direction not in ("auto", "forward", "reverse"):
+            raise ValueError("Invalid SWR replay direction")
+        if not isinstance(learn, bool):
+            raise TypeError("SWR learn flag must be bool")
+        if not self.episodes:
+            if transition_report is not None:
+                transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
+            return []
+        return self._execute_prepared_swr(
+            self._prepare_swr_replay(learn), cortical_write, learn, direction,
+            language_replay_write, transition_policy, transition_report)
+
+    def _execute_prepared_swr(self, prepared, cortical_write, learn, direction,
+                              language_replay_write, transition_policy, transition_report) -> List[int]:
+        eligible = accepted = 0
+        populations, errs, epochs, interleaved, probs, k = prepared
+        n_ep = len(self.episodes)
+        if transition_report is not None:
+            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
         seed_idx = int(torch.multinomial(probs, 1, generator=self._rng).item())
+        if len(self.episode_epochs) != len(epochs):
+            self.episode_epochs[:] = epochs
         if interleaved:
             self.interleaved_replays += 1
 
-        # Определяем направление SWR-волны:
-        # 'reverse' — от финального события с высокой ошибкой/DA назад по траектории (Foster & Wilson 2006)
-        # 'forward' — хронологическая консолидация последовательности (Pfeiffer & Foster 2013)
-        if direction == "reverse" or (
-            direction == "auto" and seed_idx >= k - 1
-            and float(errs[seed_idx]) > 1.25 * float(errs.mean())
-        ):
-            step_dir = -1
-        else:
-            step_dir = 1
-
-        if step_dir == 1:
-            start_idx = min(seed_idx, max(0, n_ep - k))
-            idx = [start_idx + s for s in range(k)]
-        else:
-            start_idx = max(seed_idx, min(n_ep - 1, k - 1))
-            idx = [start_idx - s for s in range(k)]
+        step_dir, idx = _swr_window(seed_idx, k, n_ep, direction, errs)
 
         self._dbg_replayed = list(idx)
         self._last_replay_dir = "reverse" if step_dir == -1 else "forward"
@@ -1289,12 +1351,14 @@ class Hippocampus:
         captures = ([_episode_chronology(e) for e in self.episodes]
                     if transition_policy == "provenance_only" else None)
         counts = Counter(_chronology_key(c) for c in captures if c is not None) if captures is not None else None
-        # A callback may insert/evict replay entries. Pin the selected episode
-        # objects and CA3 vectors before any callback in strict mode so the
-        # chronology tag cannot be paired with a shifted buffer index.
+        # A callback may insert/evict/reorder episodes or alter a CA3 tensor.
+        # Pin selected identities before *either* replay policy calls a writer.
+        # Selection, decay and accepted-transition policy remain unchanged.
+        must_pin = (captures is not None or (learn and
+                    (callable(cortical_write) or callable(language_replay_write))))
         pinned = ({i: (self.episodes[i], (populations[i] if populations is not None
                                         else self.episodes[i][2]).detach().clone())
-                   for i in idx} if captures is not None else None)
+                   for i in idx} if must_pin else None)
         for step_num, i in enumerate(idx):
             episode = pinned[i][0] if pinned is not None else self.episodes[i]
             ec, dg, ca3, err, unc = episode[:5]
@@ -1363,10 +1427,7 @@ class Hippocampus:
         swr_ach_max = _finite_sleep_scalar(swr_ach_max, "SWR ACh threshold")
         if ach < 0 or not 0 <= swr_adenosine_threshold <= 1 or swr_ach_max < 0:
             raise ValueError("Invalid SWR gate inputs")
-        if transition_report is not None:
-            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
         ado = float(max(0.0, min(1.0, adenosine)))
-        self.adenosine = ado
         n_ep = len(self.episodes)
         ado_ok = bool(ado >= float(swr_adenosine_threshold))
         ach_ok = bool(float(ach) <= float(swr_ach_max))
@@ -1377,6 +1438,15 @@ class Hippocampus:
         language_write_connected = callable(language_replay_write) and language_targets
         replay_bridge_connected = cortical_write_connected or language_write_connected
         gate_open = bool(ado_ok and ach_ok and n_ep > 0 and replay_bridge_connected)
+        if rem:
+            self._validate_rem_bank()
+        prepared_swr = self._prepare_swr_replay(True) if gate_open else None
+        # A known malformed later phase must not be discovered after our
+        # earlier phase already called arbitrary cortical write hooks. This
+        # is input preflight, not rollback of externally failing callbacks.
+        if transition_report is not None:
+            transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
+        self.adenosine = ado
         skipped_reason = None
         replayed: List[int] = []
         if n_ep <= 0:
@@ -1389,10 +1459,16 @@ class Hippocampus:
             skipped_reason = ("no_language_replay_targets" if callable(language_replay_write)
                               else "no_cortical_write")
         else:
-            replayed = self.swr_replay(
-                cortical_write, learn=True, direction=direction,
-                language_replay_write=language_replay_write,
-                transition_policy=transition_policy, transition_report=transition_report)
+            if getattr(self.swr_replay, "__func__", None) is Hippocampus.swr_replay:
+                replayed = self._execute_prepared_swr(
+                    prepared_swr, cortical_write, True, direction,
+                    language_replay_write, transition_policy, transition_report)
+            else:
+                # Preserve extension hooks; they still get the bank preflight.
+                replayed = self.swr_replay(
+                    cortical_write, learn=True, direction=direction,
+                    language_replay_write=language_replay_write,
+                    transition_policy=transition_policy, transition_report=transition_report)
         rem_out: Dict[str, float] = {}
         rem_reason = None
         if not rem:
@@ -1402,7 +1478,11 @@ class Hippocampus:
         else:
             # rem_recombine() also performs cohort aging when there is only one
             # episode; the production sleep wrapper must not bypass that work.
-            rem_out = self.rem_recombine(cortical_bridge_fn=cortical_bridge_fn)
+            # A preceding SWR writer could have changed the bank, so only
+            # reuse the initial preflight when no such writer was invoked.
+            rem_out = (self.rem_recombine(cortical_bridge_fn=cortical_bridge_fn)
+                       if gate_open or getattr(self.rem_recombine, "__func__", None) is not Hippocampus.rem_recombine
+                       else self._rem_recombine_validated(cortical_bridge_fn))
         self.sleep_cycles += 1
         return {
             "sleep_cycle": int(self.sleep_cycles),

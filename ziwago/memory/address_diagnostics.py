@@ -148,3 +148,49 @@ def audit_dht_transition_provenance(hippocampus) -> dict:
             "contested_owner_ids": sum(len(v) != 1 for v in owners.values()),
             "directed_graph_edges": sum(classes.values()), "link_classes": dict(classes),
             "claim": "edge consistency with attested chronology, not causal origin or replay benefit"}
+
+
+def audit_swr_provenance_expectation(hippocampus, direction: str = "auto") -> dict:
+    """Exact conditional expectation for the current SWR sampler's provenance yield.
+
+    This integrates over every seed index with its actual multinomial weight
+    using the same `_swr_window` helper as native replay. It makes no RNG draw,
+    modifies no episode/epoch and never performs a synaptic update. The result
+    concerns eligibility under caller-attested chronology, not utility or
+    language retention. Noncontiguous but proven pairs outside a selected
+    native window are intentionally not promoted to live plasticity.
+    """
+    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent, _swr_window
+    if direction not in ("auto", "forward", "reverse"):
+        raise ValueError("Invalid SWR replay direction")
+    n = len(hippocampus.episodes)
+    if n == 0:
+        return {"status": "no_episodes", "expected_eligible": 0., "expected_proven": 0.,
+                "expected_blocked": 0., "probability_any_proven": 0., "windows": []}
+    _, errs, _, _, probs, k = hippocampus._prepare_swr_replay(learn=True)
+    records = [_episode_chronology(ep) for ep in hippocampus.episodes]
+    counts = Counter(_chronology_key(c) for c in records if c is not None)
+    unique = {_chronology_key(c): c for c in records if c is not None and counts[_chronology_key(c)] == 1}
+    bank_proven = sum(_provenance_adjacent(c, unique.get((*key[:2], key[2]+1)), 1, counts)
+                      for key, c in unique.items())
+    weights = probs.tolist(); total = math.fsum(weights)
+    grouped = {}
+    for seed, weight in enumerate(weights):
+        step_dir, ids = _swr_window(seed, k, n, direction, errs)
+        n_proven = sum(_provenance_adjacent(records[a], records[b], step_dir, counts)
+                       for a, b in zip(ids, ids[1:]))
+        key = (step_dir, tuple(ids))
+        group = grouped.setdefault(key, {"mass": [], "proven": n_proven})
+        group["mass"].append(weight / total)
+    rows = [{"direction": "forward" if k[0] == 1 else "reverse", "episode_indices": list(k[1]),
+             "probability": math.fsum(v["mass"]), "eligible": max(0,len(k[1])-1),
+             "proven": v["proven"]} for k,v in sorted(grouped.items())]
+    eligible = math.fsum(row["probability"]*row["eligible"] for row in rows)
+    proven = math.fsum(row["probability"]*row["proven"] for row in rows)
+    return {"status": "conditional_sampler_expectation", "episode_rows": n,
+            "observed_adjacent_pairs_in_bank": bank_proven,
+            "expected_eligible": eligible, "expected_proven": proven,
+            "expected_blocked": max(0., eligible-proven),
+            "probability_any_proven": math.fsum(r["probability"] for r in rows if r["proven"] > 0),
+            "windows": rows,
+            "claim": "exact selection-weight expectation; chronology attestation only, no causal or learning-benefit claim"}
