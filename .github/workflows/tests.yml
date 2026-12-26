@@ -87,6 +87,7 @@ jobs:
           tests/test_native_runtime_adapter.py
           tests/test_isolated_experiment.py
           tests/test_performance_observatory.py
+          tests/test_stratified_sampling.py
       - name: Benchmark synaptic quantile (diagnostic)
         run: python -m tools.benchmark_synaptic_quantile > synaptic-benchmark.json
       - uses: actions/upload-artifact@v4
