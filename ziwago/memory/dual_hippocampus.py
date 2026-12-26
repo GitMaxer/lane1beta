@@ -37,6 +37,7 @@ from .hippocampus import (
     SWR_ADENOSINE_THRESHOLD,
     SWR_ACH_MAX,
     valid_language_replay_payload,
+    _validate_waking_scalars,
 )
 
 
@@ -82,7 +83,16 @@ class MergedLaplaceBank:
     def reset_state(self, batch: int = 1, device=None, dtype=torch.float32) -> None:
         if int(batch) <= 0:
             raise ValueError("batch must be positive")
-        self.alphas = self.alphas.to(device=device, dtype=dtype)
+        if not dtype.is_floating_point:
+            raise ValueError("LaplaceBank state dtype must be floating point")
+        if self.alphas.dtype != dtype:
+            # Reset across precision domains from the configured FP32 decay,
+            # not from an already quantized FP16/BF16 copy. Keep same-dtype
+            # resets bit-identical, including restored explicit alpha state.
+            alpha = torch.exp(-self.dt / self.taus.detach().to(device="cpu", dtype=torch.float32)).view(-1, 1, 1)
+            self.alphas = alpha.to(device=device, dtype=dtype)
+        else:
+            self.alphas = self.alphas.to(device=device, dtype=dtype)
         self.state = torch.zeros(self.num_scales, batch, self.feature_dim,
                                  device=device, dtype=dtype)
 
@@ -145,6 +155,9 @@ class ThetaClock:
                  mode: str = "token", cycle_steps: float = 8.0):
         self.freq_hz = float(freq_hz)
         self.base_dt = float(dt)
+        if (not math.isfinite(self.freq_hz) or self.freq_hz <= 0.0
+                or not math.isfinite(self.base_dt) or self.base_dt <= 0.0):
+            raise ValueError("ThetaClock frequency and dt must be finite and positive")
         self.dt = float(dt)
         self.t = 0.0
         self._retrieved_in_cycle = False
@@ -161,8 +174,8 @@ class ThetaClock:
             self._cycle_steps = 0.0
         elif mode in ("fast", "token"):
             steps = float(cycle_steps)
-            if steps <= 0.0:
-                raise ValueError("cycle_steps должен быть > 0")
+            if not math.isfinite(steps) or steps <= 0.0:
+                raise ValueError("cycle_steps must be finite and positive")
             self._mode = mode
             self._cycle_steps = steps
             self.dt = self.base_dt if mode == "token" else (1000.0 / self.freq_hz) / steps
@@ -499,10 +512,15 @@ class DualHippocampus:
             slot_codes = None
             recall = {"top_episode_ids": [], "top_scores": [],
                       "n_probes_used": 0, "inspected_records": 0}
+        # On the same LSH probe budget, the PPR fallback needs only the
+        # first three entries of this already computed top-five result.
+        # Different budgets are distinct searches and must not be conflated.
+        shared_retrieval = (recall if gate_allowed and recall["n_probes_used"] == dht.adaptive_num_probes(0.35)
+                            else None)
         ppr = dht.ppr_associative_recall(
             seed_concepts=concepts if gate_allowed else None,
             query_slot_codes=slot_codes if gate_allowed else None,
-            top_k=5)
+            top_k=5, _query_retrieval=shared_retrieval)
         # An associative-only recall also spends the current theta window.
         # Without theta_gate this method remains available for diagnostics.
         if theta_gate and gate_allowed and (recall["top_episode_ids"] or ppr["ranked_episode_ids"]):
@@ -537,6 +555,9 @@ class DualHippocampus:
              token_event: bool = True) -> DualHippoOut:
         """Один когнитивный такт: часы → рабочая память → эпизодический core →
         верификация → арбитр. Возвращает интерфейсы всех трёх систем."""
+        _validate_waking_scalars(ach, adenosine, valence, salience_boost)
+        if not isinstance(token_event, bool):
+            raise TypeError("token_event must be bool")
         self.tick_n += 1
         theta_st = self.theta.step(token_event=token_event)
         x = ec_in.detach().float()

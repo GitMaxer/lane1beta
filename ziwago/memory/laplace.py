@@ -44,7 +44,16 @@ class LaplaceBank:
     def reset_state(self, batch: int, device=None, dtype=torch.float32) -> None:
         if int(batch) <= 0:
             raise ValueError("batch must be positive")
-        self.alphas = self.alphas.to(device=device, dtype=dtype)
+        if not dtype.is_floating_point:
+            raise ValueError("LaplaceBank state dtype must be floating point")
+        if self.alphas.dtype != dtype:
+            # Reset across precision domains from the configured FP32 decay,
+            # not from an already quantized FP16/BF16 copy. Keep same-dtype
+            # resets bit-identical, including restored explicit alpha state.
+            alpha = torch.exp(-self.dt / self.taus.detach().to(device="cpu", dtype=torch.float32)).view(-1, 1, 1)
+            self.alphas = alpha.to(device=device, dtype=dtype)
+        else:
+            self.alphas = self.alphas.to(device=device, dtype=dtype)
         self.state = torch.zeros(self.num_scales, batch,
                                  self.feature_dim, device=device,
                                  dtype=dtype)

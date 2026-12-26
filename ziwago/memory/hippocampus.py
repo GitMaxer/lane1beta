@@ -120,6 +120,12 @@ def _finite_sleep_scalar(value, name):
     return value
 
 
+def _validate_waking_scalars(ach, adenosine, valence, salience_boost):
+    for value, name in ((ach, "ACh"), (adenosine, "adenosine"),
+                        (valence, "valence"), (salience_boost, "salience boost")):
+        _finite_sleep_scalar(value, name)
+
+
 class Hippocampus:
     """Трисинаптический контур с нейрогенезом, θ-фазовым разделением и SWR-реплеем."""
 
@@ -625,6 +631,24 @@ class Hippocampus:
         reports zero interleaved pairs and marks those episodes old for the next cycle.
         `interleaved_episode_pairs` contains the actual fresh/old episode indices
         selected, allowing another subsystem to consume its own stored traces."""
+        # Legacy checkpoints may contain rank-one populations. Reject a bad
+        # bank before aging it or writing semantic/CA3 bridges, and accept a
+        # one-sample legacy vector through the same leading-batch convention
+        # as SWR. Cosine comparison requires compatible flattened EC widths.
+        if len(self.episodes) >= 2:
+            populations = []
+            batch_sizes = set()
+            for episode in self.episodes:
+                ec = self._episode_population(episode[0], "EC", self.cfg.n_ec, check_finite=False)
+                ca3 = self._episode_population(episode[2], "CA3", self.cfg.n_ca3, check_finite=False)
+                if ec.shape[0] != ca3.shape[0]:
+                    raise ValueError("REM episode EC/CA3 batch mismatch")
+                batch_sizes.add(ec.shape[0])
+                populations.extend((ec.flatten(), ca3.flatten()))
+                _finite_sleep_scalar(episode[3], "REM episode error")
+                _finite_sleep_scalar(episode[4], "REM episode uncertainty")
+            if len(batch_sizes) != 1 or not bool(torch.isfinite(torch.cat(populations)).all()):
+                raise ValueError("REM populations must be finite and use compatible batch sizes")
         self._reconcile_episode_epochs()
         if len(self.episodes) < 2:
             fresh_count = sum(ep == 0 for ep in self.episode_epochs)
@@ -729,7 +753,8 @@ class Hippocampus:
                         min(4.6, s_rep * 0.88),
                     )
             # Межэпизодный мост в CA3
-            p_a = ca3_a.mean(0); p_b = ca3_b.mean(0)
+            p_a = ca3_a.mean(0) if ca3_a.ndim == 2 else ca3_a
+            p_b = ca3_b.mean(0) if ca3_b.ndim == 2 else ca3_b
             dw_rem = torch.outer(p_b, p_a) / max(1.0, float(p_b.abs().sum().item()))
             dw_rem.fill_diagonal_(0.0)
             self.w_ca3_seq = (self.w_ca3_seq + 0.03 * dw_rem).clamp(-1.0, 1.0)
@@ -768,6 +793,7 @@ class Hippocampus:
              learn: bool = True, valence: float = 0.0,
              salience_boost: float = 0.0) -> HippoOut:
         """Бодрствование: кодирование/извлечение по θ-фазе; сон: SWR-реплей."""
+        _validate_waking_scalars(ach, adenosine, valence, salience_boost)
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
@@ -1634,7 +1660,7 @@ class SBCVSAShardedHippocampus:
             bucket = self.shard_buckets[s_idx].setdefault(b_id, [])
             # Связываем с близкими эпизодами в той же LSH-корзине для графа HippoRAG PPR
             for prev_ep, prev_code, _ in bucket[-8:]:
-                if prev_ep != ep_id:
+                if prev_ep != ep_id and prev_ep in self.episodes_vsa:
                     sim = self.block_similarity(
                         filler_code, prev_code, sparse_activity=(s_idx == 1))
                     if sim >= 0.25:
@@ -1652,7 +1678,8 @@ class SBCVSAShardedHippocampus:
         self.ppr_adj.setdefault(ep_id, {})
 
         # Временна́я причинная связь с предыдущим эпизодом (Causal-Temporal Trajectory)
-        if self._last_stored_ep_id is not None and self._last_stored_ep_id != ep_id:
+        if (self._last_stored_ep_id in self.episodes_vsa
+                and self._last_stored_ep_id != ep_id):
             self.link_episodes(self._last_stored_ep_id, ep_id, weight=0.45)
         self._last_stored_ep_id = ep_id
 
@@ -1664,7 +1691,7 @@ class SBCVSAShardedHippocampus:
             for c_name in concepts:
                 ep_list = self.concept_to_episodes.setdefault(c_name, [])
                 for existing_ep in ep_list[-8:]:
-                    if existing_ep != ep_id:
+                    if existing_ep != ep_id and existing_ep in self.episodes_vsa:
                         self.link_episodes(existing_ep, ep_id, weight=0.85)
                 ep_list.append(ep_id)
             for i in range(len(concepts) - 1):
@@ -1726,9 +1753,11 @@ class SBCVSAShardedHippocampus:
 
     def link_episodes(self, ep_a: int, ep_b: int, weight: float = 0.5, bidirectional: bool = True) -> None:
         """Добавляет взвешенное ассоциативное ребро между двумя эпизодами в графе HippoRAG."""
+        if ep_a not in self.episodes_vsa or ep_b not in self.episodes_vsa:
+            raise ValueError("DHT graph edge requires two stored episode IDs")
+        w = max(0.01, _finite_sleep_scalar(weight, "DHT edge weight"))
         if ep_a == ep_b:
             return
-        w = max(0.01, float(weight))
         incoming = self._ensure_ppr_incoming()
         adj_a = self.ppr_adj.setdefault(int(ep_a), {})
         adj_a[int(ep_b)] = max(adj_a.get(int(ep_b), 0.0), w)
@@ -1752,14 +1781,15 @@ class SBCVSAShardedHippocampus:
         """Связывает два концепта (Concept A -> Concept B) в графе знаний HippoRAG и сшивает их эпизоды."""
         if concept_a == concept_b:
             return
-        w = max(0.05, float(weight))
+        w = max(0.05, _finite_sleep_scalar(weight, "DHT concept edge weight"))
         ca = self.concept_adj.setdefault(concept_a, {})
         ca[concept_b] = max(ca.get(concept_b, 0.0), w)
         cb = self.concept_adj.setdefault(concept_b, {})
         cb[concept_a] = max(cb.get(concept_a, 0.0), w * 0.8)
         for ep_a in self.concept_to_episodes.get(concept_a, ())[-4:]:
             for ep_b in self.concept_to_episodes.get(concept_b, ())[-4:]:
-                self.link_episodes(ep_a, ep_b, weight=w)
+                if ep_a in self.episodes_vsa and ep_b in self.episodes_vsa:
+                    self.link_episodes(ep_a, ep_b, weight=w)
 
     def ppr_associative_recall(
         self,
@@ -1769,6 +1799,8 @@ class SBCVSAShardedHippocampus:
         damping: float = 0.85,
         max_iters: int = 15,
         top_k: int = 5,
+        *,
+        _query_retrieval: Optional[Dict[str, object]] = None,
     ) -> Dict[str, object]:
         """HippoRAG Personalized PageRank (Gutierrez et al. 2024, arxiv 2405.14831; next9.txt #4):
         Выполняет многошаговое распространение активации с перезапуском (Personalized PageRank):
@@ -1780,15 +1812,17 @@ class SBCVSAShardedHippocampus:
         p0_ep: Dict[int, float] = {}
         if seed_episode_ids:
             for eid in seed_episode_ids:
-                if int(eid) in self.episodes_vsa or int(eid) in self.ppr_adj:
+                if int(eid) in self.episodes_vsa:
                     p0_ep[int(eid)] = p0_ep.get(int(eid), 0.0) + 1.0
         if seed_concepts:
             for cname in seed_concepts:
                 for eid in self.concept_to_episodes.get(cname, ()):
-                    p0_ep[int(eid)] = p0_ep.get(int(eid), 0.0) + 1.0
+                    if int(eid) in self.episodes_vsa:
+                        p0_ep[int(eid)] = p0_ep.get(int(eid), 0.0) + 1.0
         if not p0_ep and query_slot_codes is not None:
-            init_ret = self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=3)
-            for eid, sc in zip(init_ret["top_episode_ids"], init_ret["top_scores"]):
+            init_ret = (_query_retrieval if _query_retrieval is not None else
+                        self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=3))
+            for eid, sc in zip(init_ret["top_episode_ids"][:3], init_ret["top_scores"][:3]):
                 p0_ep[int(eid)] = max(0.1, float(sc))
 
         total_p0 = sum(p0_ep[k] for k in sorted(p0_ep))
@@ -1817,7 +1851,8 @@ class SBCVSAShardedHippocampus:
                 if pu < 1e-6:
                     continue
                 if u not in canonical_neighbors:
-                    ordered = sorted(self.ppr_adj.get(u, {}).items())
+                    ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
+                                     if v in self.episodes_vsa)
                     canonical_neighbors[u] = (ordered, sum(weight for _, weight in ordered))
                 nbrs, w_sum = canonical_neighbors[u]
                 if not nbrs:
@@ -1964,7 +1999,7 @@ class SBCVSAShardedHippocampus:
             for b_id in sorted(probed_buckets):
                 for ep_id, stored_code, sal in self.shard_buckets[s_idx].get(b_id, ()):
                     inspected_records += 1
-                    if ep_id in seen_in_shard:
+                    if ep_id in seen_in_shard or ep_id not in self.episodes_vsa:
                         continue
                     seen_in_shard.add(ep_id)
                     sim = self.block_similarity(
@@ -2057,24 +2092,27 @@ class SBCVSAShardedHippocampus:
             для «правильной последовательности», поэтому выдумывать число запрещено (старое
             значение 0.96 было литеральной константой).
         """
+        # The PPR fallback and the retrieval receipt use the same query and
+        # probe budget. Compute once; PPR consumes exactly the first three
+        # results as before, while the receipt counts every actual inspection.
+        thr = max(0.0, min(1.0, _finite_sleep_scalar(
+            replay_inactivation_threshold, "replay inactivation threshold")))
+        retrieval = (self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=5)
+                     if query_slot_codes else None)
         ppr_out = self.ppr_associative_recall(
             seed_episode_ids=seed_episode_ids,
             seed_concepts=seed_concepts,
             query_slot_codes=query_slot_codes,
             top_k=5,
+            _query_retrieval=retrieval,
         )
         ranked_ids = list(ppr_out["ranked_episode_ids"])
-
-        # Цена извлечения — измеренная, а не выведенная: сколько записей реально просмотрено.
-        retrieval = (self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=5)
-                     if query_slot_codes else None)
         inspected_records = int(retrieval["inspected_records"]) if retrieval else 0
 
         is_retrospective = ("retro" in cue_modality.lower()) or ("reward" in cue_modality.lower())
         ordered_replay_ids = list(reversed(ranked_ids)) if is_retrospective else list(ranked_ids)
 
         # Порог инактивации — реальный рычаг: сколько эпизодов разворачивается в тишине (F#19).
-        thr = max(0.0, min(1.0, float(replay_inactivation_threshold)))
         n_replay = max(1, int(round(3.0 * (1.0 - 0.65 * thr))))
         replayed_ids = ordered_replay_ids[:n_replay]
 
@@ -2107,7 +2145,8 @@ class SBCVSAShardedHippocampus:
             "routed_mode": "retrospective_reverse" if is_retrospective else (
                 "associative_pattern_completion" if "assoc" in cue_modality.lower() else "prospective_forward"
             ),
-            "replayed_episode_sequence": ordered_replay_ids,
+            "ranked_replay_candidates": ordered_replay_ids,
+            "replayed_episode_sequence": replayed_ids,
             "replayed_episode_count": len(replayed_ids),
             "concept_chain": ppr_out["concept_chain"],
             "ppr_status": str(ppr_out.get("status", "unknown")),

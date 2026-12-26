@@ -61,7 +61,12 @@ class SilentWorkingMemory:
     # ------------------------------------------------------------------
     def write(self, pattern: torch.Tensor, strength: float = 1.0) -> None:
         """Спайк-паттерн [B,N] → фацилитация его внутренних связей."""
+        if (pattern.dim() not in (1, 2) or pattern.shape[-1] != self.n
+                or pattern.numel() == 0 or not math.isfinite(float(strength))):
+            raise ValueError("Working-memory pattern must match the population and strength be finite")
         p = pattern.float().mean(0) if pattern.dim() == 2 else pattern.float()
+        if not bool(torch.isfinite(p).all()):
+            raise ValueError("Working-memory pattern must be finite")
         self.facil += strength * torch.outer(p, p)
         self.facil.clamp_(0.0, 3.0)
         self.bump = (self.bump + strength * p).clamp(0.0, 1.0)
@@ -83,8 +88,7 @@ class SilentWorkingMemory:
         # Exact exponential decay remains positive for dt >= tau_facil; explicit
         # Euler decay would cross zero and invert every facilitation weight.
         self.facil *= math.exp(-dt / self.tau_facil)
-        col_max = self.facil.sum(0).max()
-        if active_hold and float(col_max) > _FACIL_HOLD_MIN_COLUMN_SUM:
+        if active_hold and float(col_max := self.facil.sum(0).max()) > _FACIL_HOLD_MIN_COLUMN_SUM:
             # Normalization removes absolute scale, so do not let a nearly
             # decayed matrix continue to support a full-amplitude bump.
             scale = col_max
@@ -109,6 +113,6 @@ class SilentWorkingMemory:
         k_eff = max(1, min(int(k), self.n))
         top = torch.topk(resp, k_eff)
         mask = torch.zeros_like(resp)
-        mask[top.indices] = (top.values > self.threshold).float()
+        mask[top.indices] = ((top.values > self.threshold) & (top.values != 0)).float()
         return WMOut(mask.unsqueeze(0), float(self.facil.abs().mean()),
                      int(mask.sum().item()))
