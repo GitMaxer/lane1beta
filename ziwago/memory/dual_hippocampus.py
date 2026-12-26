@@ -559,17 +559,28 @@ class DualHippocampus:
         _validate_waking_scalars(ach, adenosine, valence, salience_boost)
         if not isinstance(token_event, bool):
             raise TypeError("token_event must be bool")
-        self.tick_n += 1
-        theta_st = self.theta.step(token_event=token_event)
+        if not isinstance(learn, bool):
+            raise TypeError("Waking learn flag must be bool")
+        if (not isinstance(ec_in, torch.Tensor) or ec_in.layout != torch.strided
+                or ec_in.is_complex() or ec_in.ndim not in (1,2) or ec_in.numel() == 0):
+            raise ValueError("Waking input must be a real vector or [batch, coordinate]")
         x = ec_in.detach().float()
         if x.dim() == 1:
             x = x.unsqueeze(0)
         x_ec = torch.nn.functional.pad(x, (0, max(0, self.n_ec - x.shape[1])))[:, :self.n_ec]
+        # Validate the adapted input before either clock or working memory moves.
+        x_ec = self.episodic._prepare_waking_ec(x_ec)
+        self.tick_n += 1
+        theta_st = self.theta.step(token_event=token_event)
         # Fast Drafter: рабочая память
         self.laplace.step(x_ec)
-        # Slow Verifier: трисинаптический core (живой nw10)
-        hout = self.episodic.step(x_ec, ach, adenosine, learn=learn,
-                                  valence=valence, salience_boost=salience_boost)
+        # Slow Verifier: use the already validated native input on the standard
+        # path, preserving custom public step overrides on their original path.
+        if getattr(self.episodic.step, "__func__", None) is Hippocampus.step:
+            hout = self.episodic._step_from_ec(x_ec, ach, adenosine, learn, valence, salience_boost)
+        else:
+            hout = self.episodic.step(x_ec, ach, adenosine, learn=learn,
+                                      valence=valence, salience_boost=salience_boost)
         self.episodic._last_mismatch = hout.mismatch
         slots = self._bind_context(hout.ec, salience=0.35 + salience_boost, learn=learn)
         # Верификация (оживлённый VSA-DHT + HippoRAG). θ-гейт включён именно на

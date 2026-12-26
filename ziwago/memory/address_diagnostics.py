@@ -194,3 +194,94 @@ def audit_swr_provenance_expectation(hippocampus, direction: str = "auto") -> di
             "probability_any_proven": math.fsum(r["probability"] for r in rows if r["proven"] > 0),
             "windows": rows,
             "claim": "exact selection-weight expectation; chronology attestation only, no causal or learning-benefit claim"}
+
+
+def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *,
+                                         event_cost: float = 1.0, transition_cost: float = 1.0) -> dict:
+    """Offline strict chronological-window alternative; never executes replay.
+
+    Preserve the actual priority mass on each seed. Build unique attested
+    predecessor/successor chains, using the existing strict adjacency predicate.
+    Clamp each window within the seed's own chain instead of storage order;
+    unknown/ambiguous singleton seeds keep their mass but yield no transition.
+    Auto direction uses chain position and effective window length instead of
+    storage index. This is a new candidate *hypothesis*, not native policy.
+    Costs are caller-supplied abstract units, not measured GPU/physical ticks.
+    """
+    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent, _swr_window
+    if direction not in ("auto", "forward", "reverse"):
+        raise ValueError("Invalid SWR replay direction")
+    if any(not isinstance(x, (int,float)) or not math.isfinite(float(x)) or x < 0
+           for x in (event_cost, transition_cost)):
+        raise ValueError("Replay work costs must be finite and nonnegative")
+    n = len(hippocampus.episodes)
+    if not n:
+        return {"status": "no_episodes", "native": None, "candidate": None, "windows": []}
+    _, errs, _, _, probs, k = hippocampus._prepare_swr_replay(learn=True)
+    records = [_episode_chronology(ep) for ep in hippocampus.episodes]
+    counts = Counter(_chronology_key(c) for c in records if c is not None)
+    unique = {_chronology_key(c): idx for idx,c in enumerate(records)
+              if c is not None and counts[_chronology_key(c)] == 1}
+    next_idx, prev_idx = {}, {}
+    for key, i in unique.items():
+        j = unique.get((*key[:2], key[2]+1))
+        if j is not None and _provenance_adjacent(records[i], records[j], 1, counts):
+            next_idx[i], prev_idx[j] = j, i
+    component = {}
+    for i in range(n):
+        if i in prev_idx:
+            continue
+        chain = [i]
+        while chain[-1] in next_idx:
+            chain.append(next_idx[chain[-1]])
+        immutable = tuple(chain)
+        component.update({idx:(immutable,pos) for pos,idx in enumerate(immutable)})
+    assert len(component) == n  # attested steps strictly increase; no cycle
+    weights = probs.tolist(); total = math.fsum(weights)
+    mean_error = float(errs.mean()) if direction == "auto" else 0.
+    native_rows, candidate_rows = [], []
+    results = []
+    for seed, weight in enumerate(weights):
+        mass = weight / total
+        native_dir, native_ids = _swr_window(seed,k,n,direction,errs)
+        native_good = sum(_provenance_adjacent(records[a], records[b], native_dir, counts)
+                          for a,b in zip(native_ids,native_ids[1:]))
+        chain,pos = component[seed]
+        # Auto uses original bank mean, preserving the original error
+        # threshold while replacing only the storage-position eligibility.
+        kk = min(k,len(chain))
+        candidate_direction = direction
+        if direction == "auto":
+            candidate_direction = ("reverse" if pos >= kk-1 and
+                                   float(errs[seed]) > 1.25*mean_error else "forward")
+        step_dir, positions = _swr_window(pos,kk,len(chain),candidate_direction,errs)
+        guided_ids = [chain[p] for p in positions]
+        guided_good = sum(_provenance_adjacent(records[a], records[b], step_dir, counts)
+                          for a,b in zip(guided_ids,guided_ids[1:]))
+        assert guided_good == max(0,len(guided_ids)-1)
+        native_rows.append((mass,len(native_ids),native_good))
+        candidate_rows.append((mass,len(guided_ids),guided_good))
+        results.append({"seed_episode_index": seed, "probability": mass,
+                        "seed_chronology": records[seed],
+                        "native_episode_indices": native_ids, "native_proven": native_good,
+                        "candidate_episode_indices": guided_ids,
+                        "candidate_chronologies": [records[i] for i in guided_ids],
+                        "candidate_direction": "forward" if step_dir == 1 else "reverse",
+                        "candidate_proven": guided_good})
+    def summary(rows):
+        events = math.fsum(w*n for w,n,g in rows)
+        proven = math.fsum(w*g for w,n,g in rows)
+        eligible = math.fsum(w*max(0,n-1) for w,n,g in rows)
+        cost = float(event_cost)*events + float(transition_cost)*proven
+        return {"expected_events": events, "expected_proven": proven,
+                "expected_blocked": max(0.,eligible-proven),
+                "probability_any_proven": math.fsum(w for w,n,g in rows if g > 0),
+                "proven_per_event": proven/events if events > 0 else None,
+                "expected_abstract_cost": cost,
+                "abstract_cost_per_proven": cost/proven if proven > 0 else None}
+    return {"status": "offline_chronological_candidate", "episode_rows": n,
+            "attested_bank_pairs": len(next_idx), "direction": direction,
+            "cost_units": {"event": float(event_cost), "proven_transition": float(transition_cost)},
+            "native": summary(native_rows), "candidate": summary(candidate_rows), "windows": results,
+            "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+            "claim": "same seed-priority mass and attested chronology only; no native scheduler or learning execution"}

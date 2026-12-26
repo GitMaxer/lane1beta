@@ -270,28 +270,37 @@ class Hippocampus:
         и затиралась шумом из ГЛОБАЛЬНОГО RNG: выученные EC→DG-связи терялись, а сама
         операция зависела от чужого состояния torch.manual_seed.
         """
+        novelty_level = _finite_sleep_scalar(novelty_level, "neurogenesis novelty")
+        cortisol = _finite_sleep_scalar(cortisol, "neurogenesis cortisol")
+        bdnf = _finite_sleep_scalar(bdnf, "neurogenesis BDNF")
         c = self.cfg
         bdnf_drive = (
             1.0
-            + 1.5 * max(0.0, float(novelty_level))
-            + 1.35 * max(0.0, float(bdnf) - 0.45)
+            + 1.5 * max(0.0, novelty_level)
+            + 1.35 * max(0.0, bdnf - 0.45)
         )
-        stress_brake = max(0.25, 1.0 - 0.6 * max(0.0, float(cortisol)))
+        stress_brake = max(0.25, 1.0 - 0.6 * max(0.0, cortisol))
         frac = min(0.12, 0.022 * bdnf_drive * stress_brake)
         n_new = max(1, int(round(frac * c.n_dg)))
         self.dg_age += 1.0
         by_age = [int(i) for i in torch.argsort(self.dg_age, descending=True).tolist()]
-        median_usage = float(self.dg_usage.median()) if self.dg_usage.numel() else 0.0
+        # Exactly the existing tensor median and per-cell values, in one
+        # scalar transfer rather than synchronizing on every scanned cell.
+        if self.dg_usage.numel():
+            usage = torch.cat((self.dg_usage.flatten(), self.dg_usage.median().reshape(1))).tolist()
+            median_usage = float(usage.pop())
+        else:
+            usage, median_usage = [], 0.0
         selected: List[int] = []
         for idx in by_age:                      # сначала совсем силентные
             if len(selected) >= n_new:
                 break
-            if float(self.dg_usage[idx]) <= 0.0:
+            if float(usage[idx]) <= 0.0:
                 selected.append(idx)
         for idx in by_age:                      # затем реже медианы (самые старые из них)
             if len(selected) >= n_new:
                 break
-            if idx not in selected and float(self.dg_usage[idx]) <= median_usage:
+            if idx not in selected and float(usage[idx]) <= median_usage:
                 selected.append(idx)
         if not selected:                        # вся популяция работает — не трогаем никого
             return 0
@@ -396,9 +405,27 @@ class Hippocampus:
         self.w_ca3_assoc = (self.w_ca3_assoc + dw).clamp(-1.0, 1.0)
         self.ca3_store(target)
 
+    @staticmethod
+    def _check_native_vector(value, width, reference, name):
+        # Matmul under autocast accepts compatible real floating domains; do
+        # not require an exact dtype in that already-legal configuration.
+        if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                or not value.is_floating_point() or value.ndim < 1
+                or value.numel() == 0 or value.shape[-1] != width
+                or value.device != reference.device):
+            raise ValueError(f"{name} must match the finite native population width/device")
+        if value.dtype != reference.dtype:
+            amp_dtypes = (torch.float16, torch.bfloat16, torch.float32)
+            if (value.dtype not in amp_dtypes or reference.dtype not in amp_dtypes
+                    or not torch.is_autocast_enabled(value.device.type)):
+                raise ValueError(f"{name} must match the native population dtype")
+        if not bool(torch.isfinite(value).all()):
+            raise ValueError(f"{name} must be finite")
+
     def ca3_predict_next(self, cue: torch.Tensor) -> torch.Tensor:
         """P4: Предсказание следующего шага эпизодической траектории через асимметричную
         матрицу переходов CA3 w_ca3_seq."""
+        self._check_native_vector(cue, self.cfg.n_ca3, self.w_ca3_seq, "CA3 prediction cue")
         drive = cue @ self.w_ca3_seq.t()
         thr = drive.mean(dim=-1, keepdim=True)
         return (drive > thr).float()
@@ -411,6 +438,8 @@ class Hippocampus:
         член 0.25·cue: без обученной матрицы сеть ничего не достраивает.
         Метрики последнего вызова — в `ca3_metrics()`.
         """
+        self._check_native_vector(cue, self.cfg.n_ca3, self.w_ca3, "CA3 retrieval cue")
+        cue_gain = _finite_sleep_scalar(cue_gain, "CA3 cue gain")
         a = cue.clone()
         ach = getattr(self, "_ach", 1.0)
         theta_rec = 0.5 * (1.0 - self.theta_osc())  # сильнее на спаде теты
@@ -425,10 +454,21 @@ class Hippocampus:
             a = torch.tanh(2.0 * rec + 0.35 * seq + 2.0 * assoc + cue_gain * cue)
         # Only the final recurrence drives enter last_ca3_metrics; earlier
         # scalar reductions never feed the state transition.
-        rec_rms = float(rec.pow(2).mean().sqrt())
-        seq_rms = float(seq.pow(2).mean().sqrt())
-        cue_bias = cue_gain * float(cue.pow(2).mean().sqrt())
-        assoc_rms = float(assoc.pow(2).mean().sqrt())
+        if cue.device.type == "cpu":
+            # CPU scalar reads do not synchronize an accelerator. Preserve the
+            # cheaper scalar path, avoiding a needless packed tensor allocation.
+            rec_rms = float(rec.pow(2).mean().sqrt())
+            seq_rms = float(seq.pow(2).mean().sqrt())
+            cue_rms = float(cue.pow(2).mean().sqrt())
+            assoc_rms = float(assoc.pow(2).mean().sqrt())
+        else:
+            rec_rms, seq_rms, cue_rms, assoc_rms = map(float, torch.stack([
+                rec.pow(2).mean().sqrt(), seq.pow(2).mean().sqrt(),
+                cue.pow(2).mean().sqrt(), assoc.pow(2).mean().sqrt(),
+            ]).tolist())
+        cue_bias = cue_gain * cue_rms
+        if not all(math.isfinite(v) for v in (rec_rms, seq_rms, cue_bias, assoc_rms)):
+            raise ValueError("Nonfinite CA3 retrieval drive")
         total = rec_rms + cue_bias + assoc_rms + 0.35 * seq_rms
         self.last_ca3_metrics = {
             "recurrent_drive_rms": round(rec_rms, 6),
@@ -454,7 +494,20 @@ class Hippocampus:
     def encode_ec(self, ec_in: torch.Tensor, ach: float = 0.8) -> torch.Tensor:
         """Детерминированное проекционное кодирование входа в пространство решётки EC."""
         rms = ec_in.pow(2).mean(dim=-1, keepdim=True).sqrt().clamp(min=1e-6)
-        proj = (ec_in / rms) @ self.w_in_ec.t()
+        ordinary = ec_in / rms
+        finite = torch.isfinite(rms)
+        # Finite large inputs can overflow x² in the ordinary FP32 RMS,
+        # collapsing every coordinate to zero. Scale only the overflowing
+        # rows; preserve the old computation bit-for-bit on finite RMS rows.
+        # Accelerator path uses a tensor selection, not a new scalar sync.
+        if ec_in.device.type == "cpu" and bool(finite.all()):
+            normalized = ordinary
+        else:
+            scale = ec_in.abs().amax(dim=-1, keepdim=True).clamp(min=1e-6)
+            scaled = ec_in / scale
+            stable = scaled / scaled.pow(2).mean(dim=-1, keepdim=True).sqrt().clamp(min=1e-6)
+            normalized = torch.where(finite, ordinary, stable)
+        proj = normalized @ self.w_in_ec.t()
         return torch.cos(self.grid_freq * proj + self.grid_phase)
 
     def concept_idx_for_ec(self, ec: torch.Tensor) -> int:
@@ -685,8 +738,12 @@ class Hippocampus:
         It does not count cortical writes; those happen only when a caller supplies
         `cortical_bridge_fn`. A first REM cycle with only fresh episodes correctly
         reports zero interleaved pairs and marks those episodes old for the next cycle.
-        `interleaved_episode_pairs` contains the actual fresh/old episode indices
-        selected, allowing another subsystem to consume its own stored traces."""
+        `interleaved_episode_pairs` contains current indices of the actual
+        fresh/old sources, allowing another subsystem to consume their traces.
+        If a callback removes or alters a source, its stale index is omitted
+        and `interleaved_pairs_unresolved` reports that count."""
+        if cortical_bridge_fn is not None and not callable(cortical_bridge_fn):
+            raise TypeError("REM cortical bridge must be callable")
         self._validate_rem_bank()
         return self._rem_recombine_validated(cortical_bridge_fn)
 
@@ -704,19 +761,58 @@ class Hippocampus:
                     "old_episodes": old_count, "valid_episodes": len(self.episodes),
                     "episodes_aged": len(self.episode_epochs),
                     "interleaved_episode_pairs": []}
+        # External bridge callbacks may insert/evict or mutate rows. Pin the
+        # EC/CA3 source observations and selection epochs for this phase, just
+        # as SWR pins selected sources. Recompute concept projection when a
+        # callback is present (it can legitimately update concept weights).
+        source_rows = tuple(self.episodes) if cortical_bridge_fn is not None else None
+        def cortical_traces(row):
+            payload = row[5] if len(row) > 5 and isinstance(row[5], dict) else {}
+            return payload.get("cortical_traces")
+
+        def same_bits(a, b):
+            return (isinstance(a, torch.Tensor) and isinstance(b, torch.Tensor)
+                    and a.shape == b.shape and a.dtype == b.dtype and a.device == b.device
+                    and a.layout == b.layout == torch.strided
+                    and torch.equal(a.detach().reshape(-1).contiguous().view(torch.uint8),
+                                    b.detach().reshape(-1).contiguous().view(torch.uint8)))
+
+        def trace_snapshot(row):
+            traces = cortical_traces(row)
+            if traces is None:
+                return None
+            if not isinstance(traces, dict) or any(not isinstance(t, torch.Tensor) for t in traces.values()):
+                return False  # unknown legacy trace receipt, not a proof of identity
+            return {cid: tensor.detach().clone() for cid, tensor in traces.items()}
+
+        def same_traces(row, snapshot):
+            current = cortical_traces(row)
+            if snapshot is None:
+                return current is None
+            return (isinstance(snapshot, dict) and isinstance(current, dict)
+                    and snapshot.keys() == current.keys()
+                    and all(same_bits(current[cid], value) for cid, value in snapshot.items()))
+
+        if source_rows is not None:
+            replay_rows = [(e[0].detach().clone(), e[1], e[2].detach().clone(), *e[3:])
+                           for e in source_rows]
+            trace_receipts = [trace_snapshot(e) for e in source_rows]
+            replay_epochs = list(self.episode_epochs)
+        else:
+            replay_rows, replay_epochs = self.episodes, self.episode_epochs
         # Preserve the individual scalar reduction (no changed accumulation
         # order) while transferring all validity receipts together.
-        ec_activity = torch.stack([e[0].abs().mean() for e in self.episodes]).tolist()
+        ec_activity = torch.stack([e[0].abs().mean() for e in replay_rows]).tolist()
         valid_indices = [idx for idx, activity in enumerate(ec_activity) if float(activity) > 1e-4]
         if len(valid_indices) < 2:
-            valid_indices = list(range(len(self.episodes)))
+            valid_indices = list(range(len(replay_rows)))
 
         # Разделяем эпизоды на новые (текущая эпоха бодрствования) и старые (консолидированные в прошлых снах)
-        fresh_idx = [i for i in valid_indices if self.episode_epochs[i] == 0]
-        old_idx = [i for i in valid_indices if self.episode_epochs[i] >= 1]
+        fresh_idx = [i for i in valid_indices if replay_epochs[i] == 0]
+        old_idx = [i for i in valid_indices if replay_epochs[i] >= 1]
 
         errs = torch.tensor([
-            abs(self.episodes[idx][3]) + 0.5 * self.episodes[idx][4]
+            abs(replay_rows[idx][3]) + 0.5 * replay_rows[idx][4]
             for idx in valid_indices
         ])
         top_k = min(len(valid_indices), max(2, (len(valid_indices) + 1) // 2))
@@ -724,7 +820,7 @@ class Hippocampus:
         cand_idx = [valid_indices[i] for i in top_local]
         # Обязательно включаем представителей старых эпох для Interleaved Replay!
         if old_idx:
-            old_sorted = sorted(old_idx, key=lambda idx: abs(self.episodes[idx][3]) + 0.5 * self.episodes[idx][4], reverse=True)
+            old_sorted = sorted(old_idx, key=lambda idx: abs(replay_rows[idx][3]) + 0.5 * replay_rows[idx][4], reverse=True)
             for oi in old_sorted[:max(2, top_k // 2)]:
                 if oi not in cand_idx:
                     cand_idx.append(oi)
@@ -740,9 +836,9 @@ class Hippocampus:
         concept_cache = {} if cortical_bridge_fn is None else None
         def concept_for(index):
             if concept_cache is None:
-                return self.concept_idx_for_ec(self.episodes[index][0])
+                return self.concept_idx_for_ec(replay_rows[index][0])
             if index not in concept_cache:
-                concept_cache[index] = self.concept_idx_for_ec(self.episodes[index][0])
+                concept_cache[index] = self.concept_idx_for_ec(replay_rows[index][0])
             return concept_cache[index]
         for p_idx in range(n_pairs):
             is_interleaved = bool(fresh_idx and old_idx and p_idx % 2 == 0)
@@ -753,15 +849,15 @@ class Hippocampus:
             else:
                 i_a = cand_idx[p_idx % len(cand_idx)]
                 pool_b = cand_idx
-            ec_a, _, ca3_a, err_a, _ = self.episodes[i_a][:5]
+            ec_a, _, ca3_a, err_a, _ = replay_rows[i_a][:5]
             c_a = concept_for(i_a)
             i_b = max(
                 pool_b,
                 key=lambda idx: (
                     (20.0 if concept_for(idx) != c_a else 0.0)
-                    + (12.0 if self.episode_epochs[idx] != self.episode_epochs[i_a] else 0.0)
+                    + (12.0 if replay_epochs[idx] != replay_epochs[i_a] else 0.0)
                     + abs(idx - i_a)
-                    + 0.5 * abs(self.episodes[idx][3])
+                    + 0.5 * abs(replay_rows[idx][3])
                 ),
             )
             if is_interleaved:
@@ -770,7 +866,7 @@ class Hippocampus:
                     "fresh_episode_index": int(i_a),
                     "old_episode_index": int(i_b),
                 })
-            ec_b, _, ca3_b, err_b, _ = self.episodes[i_b][:5]
+            ec_b, _, ca3_b, err_b, _ = replay_rows[i_b][:5]
             c_b = concept_for(i_b)
 
             # Химерная суперпозиция (50% эпизод A + 50% эпизод B)
@@ -811,8 +907,30 @@ class Hippocampus:
         self.w_semantic_graph_consolidated.copy_(
             torch.maximum(self.w_semantic_graph_consolidated, self.w_semantic_graph * 0.96)
         )
+        # Returning stale list indices would mislabel downstream cortical
+        # traces. Remap surviving unchanged EC/CA3 source rows to their current
+        # unique identities, and explicitly omit missing/altered ones. No
+        # arbitrary callback rollback is promised.
+        unresolved_pairs = 0
+        if source_rows is not None:
+            live_counts = Counter(id(e) for e in self.episodes)
+            live_positions = {id(e): i for i, e in enumerate(self.episodes) if live_counts[id(e)] == 1}
+            live_pairs = []
+            for pair in interleaved_episode_pairs:
+                indices = [pair["fresh_episode_index"], pair["old_episode_index"]]
+                live = [live_positions.get(id(source_rows[i])) for i in indices]
+                if (any(i is None for i in live) or any(
+                        not same_bits(self.episodes[j][0], replay_rows[i][0])
+                        or not same_bits(self.episodes[j][2], replay_rows[i][2])
+                        or not same_traces(self.episodes[j], trace_receipts[i])
+                        for i,j in zip(indices,live))):
+                    unresolved_pairs += 1
+                    continue
+                live_pairs.append({"fresh_episode_index": live[0], "old_episode_index": live[1]})
+            interleaved_episode_pairs = live_pairs
+            self._reconcile_episode_epochs()
         self.episode_epochs = [ep + 1 for ep in self.episode_epochs]
-        return {
+        result = {
             "rem_chimera_similarity": round(sim_sum / max(1, n_pairs), 4),
             "semantic_bridges": float((self.w_semantic_graph > 0.05).sum().item()),
             "chimera_ca3_active": round(chimera_act_sum / max(1, n_pairs), 4),
@@ -823,6 +941,9 @@ class Hippocampus:
             "valid_episodes": len(valid_indices),
             "episodes_aged": len(self.episode_epochs),
         }
+        if unresolved_pairs:
+            result["interleaved_pairs_unresolved"] = unresolved_pairs
+        return result
 
     def dg_to_ca3_sparse(self, dg: torch.Tensor) -> torch.Tensor:
         """Project the configured DG winners without a dense matrix multiply."""
@@ -831,11 +952,23 @@ class Hippocampus:
         weights = self.w_dg_ca3[:, indices]
         return (weights * values.unsqueeze(0)).sum(dim=-1).movedim(0, -1)
 
+    def _prepare_waking_ec(self, ec_in: torch.Tensor) -> torch.Tensor:
+        self._check_native_vector(ec_in, self.cfg.n_ec, self.w_in_ec, "Waking EC input")
+        if ec_in.ndim not in (1, 2):
+            raise ValueError("Waking EC input must be a vector or [batch, coordinate]")
+        return ec_in.unsqueeze(0) if ec_in.ndim == 1 else ec_in
+
     def step(self, ec_in: torch.Tensor, ach: float, adenosine: float,
              learn: bool = True, valence: float = 0.0,
              salience_boost: float = 0.0) -> HippoOut:
         """Бодрствование: кодирование/извлечение по θ-фазе; сон: SWR-реплей."""
         _validate_waking_scalars(ach, adenosine, valence, salience_boost)
+        if not isinstance(learn, bool):
+            raise TypeError("Waking learn flag must be bool")
+        return self._step_from_ec(self._prepare_waking_ec(ec_in), ach, adenosine,
+                                  learn, valence, salience_boost)
+
+    def _step_from_ec(self, ec_in, ach, adenosine, learn, valence, salience_boost):
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
@@ -1439,6 +1572,8 @@ class Hippocampus:
         replay_bridge_connected = cortical_write_connected or language_write_connected
         gate_open = bool(ado_ok and ach_ok and n_ep > 0 and replay_bridge_connected)
         if rem:
+            if cortical_bridge_fn is not None and not callable(cortical_bridge_fn):
+                raise TypeError("REM cortical bridge must be callable")
             self._validate_rem_bank()
         prepared_swr = self._prepare_swr_replay(True) if gate_open else None
         # A known malformed later phase must not be discovered after our
