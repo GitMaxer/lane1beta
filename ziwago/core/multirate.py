@@ -293,9 +293,17 @@ class MinicolumnStateHierarchy:
         ead = math.exp(-dt_elapsed / self.tau_adapt)
 
         def _duhamel_coeff(tau_m: float, tau_k: float, exp_m: float, exp_k: float) -> float:
-            if abs(tau_m - tau_k) < 1e-5:
+            if tau_m == tau_k:
                 return (dt_elapsed / tau_m) * exp_m
-            return (tau_k / (tau_k - tau_m)) * (exp_k - exp_m)
+            # Factor out the larger exponential so expm1 never receives
+            # a positive argument. Avoid cancellation near equal time constants.
+            delta = (tau_k - tau_m) / tau_k / tau_m
+            z = dt_elapsed * abs(delta)
+            if z == 0.0:
+                return (dt_elapsed / tau_m) * exp_m
+            if z < 1.0:
+                return (dt_elapsed / tau_m) * max(exp_m, exp_k) * (-math.expm1(-z) / z)
+            return (tau_k / abs(tau_k - tau_m)) * max(exp_m, exp_k) * (-math.expm1(-z))
 
         c_ampa = _duhamel_coeff(self.tau_m, self.tau_ampa, em, ea)
         c_nmda = _duhamel_coeff(self.tau_m, self.tau_nmda, em, en)
