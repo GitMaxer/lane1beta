@@ -154,6 +154,28 @@ def simulate_fixture(load, drive, duration_ms=60000., sample_ms=100.):
             'phase_events':phy.phase_events}
 
 
+def no_decay_fixture(*, initial_peak=1., tau_ms=1000., sample_times=(0.,1000.,5000.,10000.,14000.,20000.)):
+    """Examine current max-normalized NO signal after a held source is removed."""
+    import torch
+    from ziwago.chemistry.volume import VolumeTransmission
+    peak,tau=float(initial_peak),float(tau_ms)
+    if not math.isfinite(peak) or peak<=0 or not math.isfinite(tau) or tau<=0:
+        raise ValueError('finite positive peak and tau required')
+    times=list(map(float,sample_times))
+    if not times or any(not math.isfinite(t) or t<0 for t in times) or times!=sorted(set(times)):
+        raise ValueError('ordered unique nonnegative times required')
+    field=VolumeTransmission(3,no_tau=tau,radius=1)
+    # Use double for the fixture; no real source state is modified.
+    field.no=torch.tensor([.5*peak,peak,.25*peak],dtype=torch.float64)
+    zero=torch.zeros(3,dtype=torch.float64);last=0.;rows=[]
+    for t in times:
+        field.step(zero,zero,dt_ms=t-last);last=t
+        rows.append({'time_ms':t,'raw_peak':float(field.no.max()),'normalized_peak':float(field.ltp_field().max())})
+    return {'scope':'source-free VolumeTransmission fixture, not a measured native trajectory',
+            'tau_ms':tau,'initial_peak':peak,'peak_normalization_floor':1e-6,
+            'analytic_full_peak_duration_ms':max(0.,tau*(math.log(peak)-math.log(1e-6))), 'samples':rows}
+
+
 def main():
     from ziwago.organism.physiology import PhysiologyConfig
     from ziwago.config import ChemistryCfg
@@ -161,7 +183,9 @@ def main():
     p,c=PhysiologyConfig(),ChemistryCfg()
     report={'scope':'reduced physiology only; no G3/checkpoint/run','load_envelopes':[load_envelope(p,c,d) for d in (0.,.5,1.)],
             'stationary':[stationary_state(p,c,l,0.) for l in (.5,.7,.8,1.)]}
-    if args.simulate:report['natural_fixture']=[simulate_fixture(l,0.) for l in (.5,.7,.8,1.)]
+    if args.simulate:
+        report['natural_fixture']=[simulate_fixture(l,0.) for l in (.5,.7,.8,1.)]
+        report['no_decay_fixture']=no_decay_fixture()
     print(json.dumps(report,indent=2,allow_nan=False))
 
 if __name__=='__main__':main()

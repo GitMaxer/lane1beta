@@ -229,7 +229,7 @@ class ChemistryCfg:
     ecb_synth: float = 0.15
     ecb_ic50: float = 0.32
     no_tau: float = 1000.0           # NO 0.1-2 с
-    no_d: float = 0.33               # эфф. диффузия (μm²/ms ≈ 3300 μm²/s)
+    no_d: float = 0.33               # модельное сглаживание по индексам; 0.33 μm²/ms = 330 μm²/s при физической калибровке
     no_radius: int = 16              # радиус гетеросинаптической LTP (соседи)
     h2s_tau: float = 60000.0         # H2S → D-serine → NMDA (минуты)
     mg_base: float = 1.0

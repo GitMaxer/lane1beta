@@ -41,3 +41,13 @@ def test_held_load_actual_integrator_reaches_awake_closed_gate_and_sleep_recover
     sleeping=simulate_fixture(.8,0.,duration_ms=40000.)
     assert sleeping['final_phase']=='nrem' and sleeping['f_mod']==0.
     assert sleeping['atp']==pytest.approx(.75757575757,abs=1e-5)
+
+def test_source_free_no_decay_normalized_peak_outlives_raw_concentration():
+    from tools.probes.physiology_equilibrium import no_decay_fixture
+    r=no_decay_fixture();rows=r['samples']
+    assert r['analytic_full_peak_duration_ms']==pytest.approx(13815.510557964274)
+    for row in rows:
+        expect=math.exp(-row['time_ms']/1000.)
+        assert row['raw_peak']==pytest.approx(expect,rel=1e-12)
+        assert row['normalized_peak']==pytest.approx(min(1.,expect/1e-6),rel=1e-12)
+    assert rows[3]['raw_peak']<.00005 and rows[3]['normalized_peak']==1.
