@@ -120,15 +120,29 @@ QUANTILE_MAX_SAMPLES = 250_000
 def bounded_quantile(values: torch.Tensor, q: float,
                      max_samples: int = QUANTILE_MAX_SAMPLES) -> float:
     """Квантиль по ограниченной детерминированной подвыборке."""
-    flat = values.detach().reshape(-1)
-    n = int(flat.numel())
+    if type(max_samples) is not int or max_samples < 1:
+        raise ValueError("max_samples must be a positive integer")
+    values = values.detach()
+    n = int(values.numel())
     if n == 0:
         return 0.0
-    if n > max_samples:
+    if n <= max_samples:
+        sample = values.reshape(-1)
+    else:
         index = torch.linspace(0, n - 1, max_samples,
-                               device=flat.device, dtype=torch.float64).round().long()
-        flat = flat.index_select(0, index)
-    return float(torch.quantile(flat, q).item())
+                               device=values.device, dtype=torch.float64).round().long()
+        if values.is_contiguous():
+            sample = values.view(-1).index_select(0, index)
+        else:
+            # Convert logical row-major offsets to coordinates. Gather only
+            # sampled values, avoiding a full contiguous copy of a strided view.
+            coordinates = []
+            remaining = index
+            for width in reversed(values.shape):
+                coordinates.append(remaining.remainder(width))
+                remaining = torch.div(remaining, width, rounding_mode="floor")
+            sample = values[tuple(reversed(coordinates))]
+    return float(torch.quantile(sample, q).item())
 
 
 def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
