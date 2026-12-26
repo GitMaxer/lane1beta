@@ -100,6 +100,10 @@ class ExtendedChemistry:
                             ("threat", threat), ("damage", damage)):
             if not math.isfinite(float(value)):
                 raise ValueError(f"{name} must be finite")
+        # A corrupt BDNF time constant used to fail only after nineteen
+        # earlier axes were updated, or hide NaN through the final clamp.
+        if not math.isfinite(self.tau_bdnf_s) or self.tau_bdnf_s <= 0.0:
+            raise ValueError("BDNF time constant must be finite and positive")
         l, d = self.l, dt_ms / 1000.0
         def track(x, target, tau_s):
             return _track(x, target, d, tau_s)

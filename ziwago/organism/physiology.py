@@ -357,13 +357,48 @@ class OrganismPhysiology(NeuroChemistry):
         # by calcium in that exceptional case, without changing ordinary math.
         return 1.0 / (1.0 + half_saturation / calcium)
 
+    @staticmethod
+    def _tiny_pressure_step(old_pressure: float, old_ado: torch.Tensor,
+                            ado_target: torch.Tensor, ado_rate: torch.Tensor,
+                            x: float, dt: float) -> float:
+        """Cancellation-resistant exact-filter limit for k*dt < 1e-8.
+
+        The coefficient F is the integral of a rising ADO step through the
+        pressure filter. Direct subtraction of two O(dt) terms loses the
+        physically real O(dt**2) initial response. Series terms through
+        fifth degree give double-precision relative accuracy for y<1e-4.
+        """
+        ax = -math.expm1(-x)
+        y = ado_rate * dt
+        small = y < 1e-4
+        ys = torch.where(small, y, torch.zeros_like(y))
+        f_series = (0.5 * x * ys) * (
+            1.0 - (x + ys) / 3.0
+            + (x * x + x * ys + ys.square()) / 12.0
+            - (x**3 + x*x*ys + x*ys.square() + ys**3) / 60.0)
+        # When y is not small, y >> x here. Scale out y so a finite y
+        # product cannot overflow and y=+Inf has the correct fast-source limit.
+        ratio = x / torch.where(small, torch.ones_like(y), y)
+        f_large = (ax + ratio * torch.expm1(-y)) / (1.0 - ratio)
+        f = torch.where(small, f_series, f_large)
+        return (old_pressure + (float(old_ado.mean()) - old_pressure) * ax
+                + float(((ado_target - old_ado) * f).mean()))
+
     def _integrate(self, effective_load: torch.Tensor, inputs: dict, dt: float) -> None:
         p, c, s = self.physiology_cfg, self.cfg, self.s
         sleeping = self.phase != "awake"
         recovery = (p.sleep_recovery_multiplier if sleeping else 1.0) / p.atp_recovery_tau_ms
         rate = recovery + p.atp_burn_per_ms * effective_load
         target = recovery / rate
-        self.zone_atp = target + (self.zone_atp - target) * torch.exp(-rate * dt)
+        next_atp = target + (self.zone_atp - target) * torch.exp(-rate * dt)
+        if recovery * dt < 1e-8:
+            # Preserve the nonzero held source when the exponential rounds
+            # to 1, whilst retaining default integration rounding.
+            rate_dt = rate * dt
+            next_atp = torch.where(rate_dt < 1e-8,
+                self.zone_atp + (target - self.zone_atp) * -torch.expm1(-rate_dt),
+                next_atp)
+        self.zone_atp = next_atp
         s.lactate = float(self.zone_atp.mean())
 
         clearance = (p.sleep_ado_clearance_multiplier if sleeping else 1.0) / p.ado_clearance_tau_ms
@@ -381,17 +416,30 @@ class OrganismPhysiology(NeuroChemistry):
             # Process S is intentionally a global mean-pressure signal; local
             # ATP/ADO state remains zonal and is not replaced by this average.
             k = 1.0 / p.process_s_tau_ms
-            decay = math.exp(-k * dt)
-            delta = k - ado_rate
-            coincident = delta.abs() < 1e-12
-            safe_delta = torch.where(coincident, torch.ones_like(delta), delta)
-            convolution = k * (ado_decay - decay) / safe_delta
-            convolution = torch.where(coincident, torch.full_like(delta, k * dt * decay), convolution)
-            mean_target = float(ado_target.mean())
-            pressure = (mean_target + (old_pressure - mean_target) * decay
-                        + float((ado_offset * convolution).mean()))
+            x = k * dt
+            decay = math.exp(-x)
+            if x < 1e-8:
+                pressure = self._tiny_pressure_step(
+                    old_pressure, self.zone_ado, ado_target, ado_rate, x, dt)
+            else:
+                delta = k - ado_rate
+                coincident = delta.abs() < 1e-12
+                safe_delta = torch.where(coincident, torch.ones_like(delta), delta)
+                convolution = k * (ado_decay - decay) / safe_delta
+                # Coincident-rate limit x*exp(-x) also tends to 0 when
+                # x overflows. Do not feed IEEE Inf*0 to the pressure clamp.
+                limit = x * decay if math.isfinite(x) else 0.0
+                convolution = torch.where(coincident, torch.full_like(delta, limit), convolution)
+                mean_target = float(ado_target.mean())
+                pressure = (mean_target + (old_pressure - mean_target) * decay
+                            + float((ado_offset * convolution).mean()))
             self.process_s = max(0.0, min(1.0, pressure))
-        self.zone_ado = ado_target + ado_offset * ado_decay
+        next_ado = ado_target + ado_offset * ado_decay
+        if clearance * dt < 1e-8:
+            rate_dt = ado_rate * dt
+            next_ado = torch.where(rate_dt < 1e-8,
+                self.zone_ado - ado_offset * -torch.expm1(-rate_dt), next_ado)
+        self.zone_ado = next_ado
         pressure_mid = (old_pressure + self.process_s) * 0.5
 
         # Exponential midpoint for the mutually inhibiting nonlinear switch.
@@ -430,8 +478,9 @@ class OrganismPhysiology(NeuroChemistry):
             raise ValueError(f"zone_load must have shape ({self.n_zones},)")
         if zone_load.layout != torch.strided or zone_load.is_complex() or zone_load.dtype == torch.bool:
             raise ValueError("zone_load must be a dense real numeric tensor")
-        load = zone_load.detach().to(device="cpu", dtype=torch.float64).clone()
-        if not bool(torch.isfinite(load).all()) or bool((load < 0.0).any()):
+        load = zone_load.detach().to(device="cpu", dtype=torch.float64, copy=True)
+        load_lo, load_hi = map(float, torch.aminmax(load))
+        if not math.isfinite(load_lo) or not math.isfinite(load_hi) or load_lo < 0.0:
             raise ValueError("zone_load must be finite and nonnegative")
         inputs = {name: _scalar(name, value) for name, value in (
             ("ca_mean", ca_mean), ("novelty", novelty), ("attention", attention),
@@ -447,9 +496,10 @@ class OrganismPhysiology(NeuroChemistry):
                     or ca_by_zone.layout != torch.strided or ca_by_zone.is_complex()
                     or ca_by_zone.dtype == torch.bool):
                 raise ValueError(f"ca_by_zone must be a dense real tensor of shape ({self.n_zones},)")
-            calcium = ca_by_zone.detach().to(device="cpu", dtype=torch.float64).clone()
+            calcium = ca_by_zone.detach().to(device="cpu", dtype=torch.float64, copy=True)
             calcium_source = "per_zone_measurement"
-            if not bool(torch.isfinite(calcium).all()) or bool((calcium < 0.0).any()):
+            ca_lo, ca_hi = map(float, torch.aminmax(calcium))
+            if not math.isfinite(ca_lo) or not math.isfinite(ca_hi) or ca_lo < 0.0:
                 raise ValueError("ca_by_zone must be finite and nonnegative")
         dt = _scalar("dt_ms", dt_ms)
         end_time = self.time_ms + dt
@@ -467,9 +517,9 @@ class OrganismPhysiology(NeuroChemistry):
                 1.0 / (1.0 + p.calcium_half_saturation / calcium),
                 calcium_load_signal_by_zone)
         effective_load = load + p.calcium_load_gain * calcium_load_signal_by_zone
-        if not math.isfinite(end_time) or not bool(torch.isfinite(effective_load).all()):
+        min_load, max_load = map(float, torch.aminmax(effective_load))
+        if not math.isfinite(end_time) or not math.isfinite(min_load) or not math.isfinite(max_load):
             raise ValueError("inputs overflow the physiology clock or rates")
-        max_load = float(effective_load.max())
         # Positive relaxation rates are required in both phases. Each
         # summand may be finite yet their sum overflow, or a reciprocal
         # of a tiny positive custom tau may itself be nonfinite.
@@ -478,7 +528,14 @@ class OrganismPhysiology(NeuroChemistry):
         atp_rate = recovery + p.atp_burn_per_ms * max_load
         ado_rate = clearance + p.ado_production_per_ms * max_load
         pressure_rate = 1.0 / p.process_s_tau_ms
-        if not all(math.isfinite(r) and r > 0.0 for r in (atp_rate, ado_rate, pressure_rate)):
+        # Previous admission checked only the fastest phase/highest load,
+        # missing zero-rate underflow in a slower phase at idle.
+        min_atp_rate = (min(1.0, p.sleep_recovery_multiplier) / p.atp_recovery_tau_ms
+                        + p.atp_burn_per_ms * min_load)
+        min_ado_rate = (min(1.0, p.sleep_ado_clearance_multiplier) / p.ado_clearance_tau_ms
+                        + p.ado_production_per_ms * min_load)
+        if not all(math.isfinite(r) and r > 0.0 for r in (
+                atp_rate, ado_rate, pressure_rate, min_atp_rate, min_ado_rate)):
             raise ValueError("inputs overflow the physiology clock or rates")
         if dt == 0.0:
             return self.bundle()
