@@ -2234,6 +2234,28 @@ class IntegratedOrganism:
         loss_value = None if loss is None else float(loss)
         if loss_value is not None and (not math.isfinite(loss_value) or loss_value < 0.0):
             raise ValueError("Current token loss must be finite and nonnegative")
+        # A presentation can outlive the mutable column/hippocampal buffers.
+        # record_credit below reads _last_x_ff, _last_s and _last_hippo; it is
+        # not a historical-replay importer. A delayed native output must not
+        # silently attach a previous token's loss to a newer physical tick.
+        # Legacy fixture outputs without frames retain the compatibility path.
+        frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
+        if frames and (has_current_loss or (store_hippocampus and self.hippo is not None
+                                           and self._last_hippo is not None)):
+            tick_ids = tuple(getattr(frame, "tick_id", None) for frame in frames)
+            if (any(type(t) is not int or t < 0 for t in tick_ids)
+                    or any(right != left + 1 for left, right in zip(tick_ids, tick_ids[1:]))
+                    or tick_ids[-1] != getattr(core.moe_cortex, "global_clock_tick", None)):
+                raise ValueError("replay credit requires a current contiguous physical presentation")
+            captured_ids = set()
+            for frame in frames:
+                ids = tuple(frame.active_zone_ids)
+                if (any(type(cid) is not int or not 0 <= cid < len(core.moe_cortex.columns)
+                        for cid in ids) or len(set(ids)) != len(ids)):
+                    raise ValueError("invalid replay physical zone identities")
+                captured_ids.update(ids)
+            if captured_ids != set(cortical_out.active_expert_ids):
+                raise ValueError("replay exposure does not match the physical presentation")
         replay_entry = None
         meta_priority = 0.0
         if has_current_loss:
@@ -2386,10 +2408,13 @@ class IntegratedOrganism:
         return rpe
 
     def settle(self, core, decision_id: int, reward: float, learn=True):
+        # Do not consume a decision or write contextual credit before its
+        # physical reward owner accepts the RPE. The action gate prepares all
+        # candidate writes before invoking this admission hook.
         result = self.actions.settle(decision_id, reward,
-                                     learn=bool(learn and self.learning_enabled and core.learning_enabled))
+                                     learn=bool(learn and self.learning_enabled and core.learning_enabled),
+                                     _admit_rpe=core.chemistry.reward)
         if result["consumed"]:
-            core.chemistry.reward(result["rpe"])
             self.action_evidence.zero_()
         return result
 

@@ -1,7 +1,8 @@
 """Clock-driven contextual Go/NoGo selection with one outstanding credit ticket.
 
 This module owns neither the organism clock nor dopamine delivery. ``step`` uses
-only its supplied dt; the caller may deliver a *consumed* settlement's RPE once.
+only its supplied dt; the integrated owner admits a validated settlement's RPE
+just before commitment, without consuming stale or rejected tickets.
 ``committed`` means a ticket is outstanding, including held decisions;
 ``new_commit`` distinguishes the initial commitment from subsequent reads.
 """
@@ -332,18 +333,24 @@ class ContextualActionGate:
         return dict(self.last_outcome)
 
     @torch.no_grad()
-    def settle(self, decision_id: int, reward: float, *, learn: bool = True) -> dict:
+    def settle(self, decision_id: int, reward: float, *, learn: bool = True,
+               _admit_rpe=None) -> dict:
         """Consume exactly once: RPE = reward - critic value frozen at commitment.
 
         Only the selected action's contextual D1/D2 row and the critic may learn.
         No bootstrapping from a later distractor; no second DA/RPE on stale ids.
         Even no-op settlements validate controls before checking the ticket.
+        The private integrated-owner admission hook runs only for a matched,
+        fully validated candidate, before action state is committed. A rejected
+        chemistry impulse leaves the ticket and contextual weights intact.
         """
         self.cfg.validate()
         _integer("decision_id", decision_id, 1, 2**63 - 1)
         reward = _number("reward", reward, -self.cfg.reward_bound, self.cfg.reward_bound)
         learn = _boolean("learn", learn)
         enabled = _boolean("learning_enabled", self.learning_enabled)
+        if _admit_rpe is not None and not callable(_admit_rpe):
+            raise TypeError("RPE admission must be callable")
         if self.pending is None or self.pending["decision_id"] != decision_id:
             return self._noop()
         p, c = self.pending, self.cfg
@@ -370,6 +377,12 @@ class ContextualActionGate:
             critic = critic.clamp(-c.critic_weight_max, c.critic_weight_max)
             changed = not (torch.equal(go, self.w_go[action]) and torch.equal(nogo, self.w_nogo[action])
                            and torch.equal(critic, self.w_v))
+        # Two-phase handoff between independent owners: compute action credit
+        # without writing, then admit its physical RPE, then publish the ticket.
+        # Never invoke the hook for an invalid/stale/no-op settlement.
+        if _admit_rpe is not None:
+            _admit_rpe(rpe)
+        if do_learn:
             self.w_go[action].copy_(go)
             self.w_nogo[action].copy_(nogo)
             self.w_v.copy_(critic)
