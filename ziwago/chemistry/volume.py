@@ -55,9 +55,20 @@ class VolumeTransmission:
         self.attract_dur = torch.zeros(n)
         self.last_eject = torch.zeros(n)
 
+    @staticmethod
+    def _use_packed_checks(device) -> bool:
+        return torch.device(device).type == "cuda"
+
     def _matched_batch_state(self, batch: int, *, device, dtype) -> dict[str, torch.Tensor]:
         """Validate and expand candidate fields; never merge trajectories."""
         matched = {}
+        packed = self._use_packed_checks(device)
+        pending = []
+        def check(flag, message):
+            if packed:
+                pending.append((flag, message))
+            elif bool(flag):
+                raise ValueError(message)
         for name in ("no", "h2s", "ecb_field", "attract_dur", "last_eject"):
             raw = getattr(self, name)
             if not isinstance(raw, torch.Tensor):
@@ -84,17 +95,20 @@ class VolumeTransmission:
                 )
             elif value.ndim != 2:
                 raise ValueError(f"invalid {name} state rank {value.ndim}")
-            if not bool(torch.isfinite(value).all()):
-                raise ValueError(f"invalid {name} state: values must be finite")
-            if bool((value < 0.0).any()):
-                raise ValueError(f"invalid {name} state: values must be nonnegative")
-            if name == "ecb_field" and bool((value > 2.0).any()):
-                raise ValueError("invalid ecb_field state: values must be in [0, 2]")
-            if name == "last_eject" and bool((value > 1.0).any()):
-                raise ValueError("invalid last_eject state: values must be in [0, 1]")
+            check(~torch.isfinite(value).all(), f"invalid {name} state: values must be finite")
+            check((value < 0.0).any(), f"invalid {name} state: values must be nonnegative")
+            if name == "ecb_field":
+                check((value > 2.0).any(), "invalid ecb_field state: values must be in [0, 2]")
+            if name == "last_eject":
+                check((value > 1.0).any(), "invalid last_eject state: values must be in [0, 1]")
             if batch == 1 and value.ndim == 2:
                 value = value[0]
             matched[name] = value
+        if pending:
+            flags = torch.stack([f for f, _ in pending]).detach().cpu().tolist()
+            for failed, (_, message) in zip(flags, pending):
+                if failed:
+                    raise ValueError(message)
         return matched
 
     def _match_batch_state(self, batch: int, *, device, dtype) -> None:
@@ -128,12 +142,27 @@ class VolumeTransmission:
         if (not ca.is_floating_point() or not spikes.is_floating_point()
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
             raise ValueError("ca and spikes must share a floating dtype and device")
-        if not bool(torch.isfinite(ca).all()) or not bool(torch.isfinite(spikes).all()):
-            raise ValueError("ca and spikes must be finite")
-        if bool((ca < 0.0).any()):
-            raise ValueError("ca must be nonnegative")
-        if bool(((spikes < 0.0) | (spikes > 1.0)).any()):
-            raise ValueError("spikes must be in [0, 1]")
+        packed = self._use_packed_checks(ca.device)
+        if packed:
+            invalid_finite, invalid_ca, invalid_spikes, emits_no = torch.stack((
+                ~(torch.isfinite(ca).all() & torch.isfinite(spikes).all()),
+                (ca < 0.0).any(), ((spikes < 0.0) | (spikes > 1.0)).any(),
+                (ca > 0.5).any(),
+            )).detach().cpu().tolist()
+            if invalid_finite:
+                raise ValueError("ca and spikes must be finite")
+            if invalid_ca:
+                raise ValueError("ca must be nonnegative")
+            if invalid_spikes:
+                raise ValueError("spikes must be in [0, 1]")
+        else:
+            if not bool(torch.isfinite(ca).all()) or not bool(torch.isfinite(spikes).all()):
+                raise ValueError("ca and spikes must be finite")
+            if bool((ca < 0.0).any()):
+                raise ValueError("ca must be nonnegative")
+            if bool(((spikes < 0.0) | (spikes > 1.0)).any()):
+                raise ValueError("spikes must be in [0, 1]")
+            emits_no = None
         matched = self._matched_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
         src = ca                         # [B,N], never average independent organisms
         spike_rate = spikes
@@ -143,7 +172,8 @@ class VolumeTransmission:
         no_drive_integral = self.tau_no * (1.0 - no_decay)
         no_state = self._batched(matched["no"])
         no = no_state * no_decay
-        if emit.any():
+        has_emission = bool(emit.any()) if emits_no is None else emits_no
+        if has_emission:
             conv = torch.nn.functional.conv1d(
                 emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
                 padding=self.radius).squeeze(1)
@@ -167,7 +197,7 @@ class VolumeTransmission:
                                   torch.zeros_like(attract_dur))
         eject = (attract_dur > 200.0).to(ecb_field.dtype) * ecb_field
         last_eject = eject.clamp(0.0, 1.0)
-        if eject.any():
+        if packed or bool(eject.any()):
             attract_dur *= (1.0 - last_eject)
         candidates = dict(no=no, h2s=h2s, ecb_field=ecb_field,
                           attract_dur=attract_dur, last_eject=last_eject)
@@ -209,3 +239,43 @@ class VolumeTransmission:
             "eject": ej,
         }
 
+    def cortical_actuator_fields(self, n_zones: int, zone_width: int):
+        """Normalize NO once, then return independent per-zone LTP vectors.
+
+        The ejection slices retain their original view semantics. NO slices
+        are cloned to avoid sharing mutable actuator storage between zones.
+        This method does not retain a normalization cache across ticks.
+        """
+        if (type(n_zones) is not int or type(zone_width) is not int
+                or n_zones <= 0 or zone_width <= 0 or n_zones * zone_width != self.n):
+            raise ValueError("zone layout must exactly partition the volume field")
+        normal = self.ltp_field()
+        eject = getattr(self, "last_eject", None)
+        if eject is None:
+            eject = torch.zeros(self.n)
+        return tuple((normal[..., cid * zone_width:(cid + 1) * zone_width].clone(),
+                      eject[..., cid * zone_width:(cid + 1) * zone_width])
+                     for cid in range(n_zones))
+
+    def cortical_h2s_occupancies(self, n_zones: int, zone_width: int) -> tuple[float, ...]:
+        """Mean of bounded local H2S occupancy H/(1+H) in each zone.
+
+        Integrated life has one trajectory. Do not mix independent batches.
+        The half-saturation is one model concentration unit, not a measured
+        biological concentration. No field update or inter-zone averaging.
+        """
+        if (type(n_zones) is not int or type(zone_width) is not int
+                or n_zones <= 0 or zone_width <= 0 or n_zones * zone_width != self.n):
+            raise ValueError("zone layout must exactly partition the H2S field")
+        h = self.h2s
+        if (not isinstance(h, torch.Tensor) or not h.is_floating_point()
+                or tuple(h.shape) not in ((self.n,), (1, self.n))):
+            raise ValueError("integrated H2S requires one full-volume trajectory")
+        # Group bounds and output in one host read. Use the existing model
+        # field, not a new accumulator or source term.
+        occupancy = (h / (1.0 + h)).reshape(n_zones, zone_width).mean(dim=1)
+        guards = torch.stack((~torch.isfinite(h).all(), (h < 0).any())).to(occupancy)
+        values = torch.cat((occupancy, guards)).detach().cpu().tolist()
+        if any(values[-2:]) or any(not math.isfinite(v) or not 0.0 <= v <= 1.0 for v in values[:-2]):
+            raise ValueError("H2S concentration and occupancy must be finite and nonnegative")
+        return tuple(float(v) for v in values[:-2])

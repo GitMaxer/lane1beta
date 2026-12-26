@@ -72,8 +72,17 @@ class IntegrationConfig:
     # Optional fixed physical span for a language token. Old snapshots
     # continue using the adaptive window.
     language_full_window: bool = False
+    # Experimental local co-agonist wiring. Preserve legacy behavior by default.
+    volume_h2s_nmda_enabled: bool = False
 
     def __post_init__(self):
+        if type(self.volume_h2s_nmda_enabled) is not bool:
+            raise ValueError("volume_h2s_nmda_enabled must be a bool")
+        # Preserve default/legacy runtime-tree bytes (which export vars).
+        # The class default remains visible to dataclass equality and replace;
+        # explicitly enabled experiments own a snapshot-bound attribute.
+        if not self.volume_h2s_nmda_enabled:
+            self.__dict__.pop("volume_h2s_nmda_enabled", None)
         if not isinstance(self.language_full_window, bool):
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
@@ -1023,6 +1032,9 @@ class IntegratedOrganism:
             from ..scco.metabolic import MODES
             if metabolic_mode not in MODES:
                 raise ValueError("unknown metabolic mode")
+        # Sample and validate the previous physical H2S field before any
+        # physiology or control writes. Default-off introduces no reduction.
+        h2s_occupancy = self._volume_h2s_preflight(core)
         # Corticostriatal context is the current sensory state. Candidate
         # evidence remains an explicit upstream input until the seven action
         # indices have a verified mapping to internal proposals; its request
@@ -1168,6 +1180,7 @@ class IntegratedOrganism:
         if chemistry_enabled:
             ctx.update(self._update_extended_chemistry(
                 bundle, x, ne_baseline=float(chem.physiology_cfg.ne_baseline)))
+            ctx.update(self._volume_h2s_context(h2s_occupancy))
         # I-11 opt-in sleep receptor regulation; chemistry still receives the
         # unmodified measured currents, spikes and calcium on the next tick.
         if metabolic_mode != "off":
@@ -1561,6 +1574,36 @@ class IntegratedOrganism:
                 "theta_ltp_shift": self.xchem.theta_ltp_shift(),
                 "p_release": float(bundle["p_release"]) * self.xchem.p_release_scale()}
 
+    def _volume_h2s_preflight(self, core):
+        enabled = getattr(self.cfg, "volume_h2s_nmda_enabled", False)
+        if type(enabled) is not bool:
+            raise ValueError("volume_h2s_nmda_enabled must be a bool")
+        if (not enabled or not bool(getattr(core, "chemistry_actuation_enabled", True))
+                or not bool(getattr(self.cfg, "volume_chemistry_enabled", True))
+                or self.volume is None or self.xchem is None):
+            return None
+        for name in ("d_serine", "glycine", "zn", "dhea"):
+            level = getattr(self.xchem.l, name)
+            if (type(level) not in (int, float) or
+                    not math.isfinite(level) or not 0.0 <= level <= 2.0):
+                raise ValueError(f"invalid H2S coagonist level {name}")
+        return self.volume.cortical_h2s_occupancies(self.n_zones, self.n_neurons)
+
+    def _volume_h2s_context(self, occupancy):
+        """Apply validated t-1 H2S through the current global coagonist pool.
+
+        The bounded +0.2 model units are an experimental hypothesis, not a
+        biological fit. No global pool writes.
+        """
+        if occupancy is None:
+            return {}
+        dser = self.xchem.l.d_serine
+        if not math.isfinite(dser) or not 0.0 <= dser <= 2.0:
+            raise ValueError("invalid post-update D-serine")
+        gains = tuple(self.xchem.nmda_gain(d_serine_override=min(2.0, dser + 0.2 * v))
+                      for v in occupancy)
+        return {"zone_h2s_occupancy": occupancy, "zone_nmda_gain": gains}
+
     def _distribute_volume_fields(self, core, out):
         # Opt-in (М-4): объёмная передача NO/2-AG/H2S. Источники — ТОЛЬКО активные
         # колонки (неактивные не шагают в moe_cortex.step, их Ca/spikes устарели).
@@ -1590,17 +1633,15 @@ class IntegratedOrganism:
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
         self.volume.step(ca_all, sp_all)
-        # The NO normalization is over the whole organism, not each zone.
-        # Compute it once from the same committed field. Previously each call
-        # to zone_fields normalized the entire field anew (Z times). Clone
-        # only the zone slice to preserve independent per-column NO storage.
-        no_ltp = self.volume.ltp_field()
-        for cid, col in enumerate(core.moe_cortex.columns):
-            sl = slice(cid * n_pc, (cid + 1) * n_pc)
-            col._no_ltp_field = no_ltp[..., sl].clone()
-            col._vol_eject = self.volume.last_eject[..., sl]
+        # Reuse the already adopted Wave30 whole-field normalization, now
+        # through a single layout-validated helper. NO remains independently
+        # owned and ejection remains a view of the committed field.
+        fields = self.volume.cortical_actuator_fields(self.n_zones, n_pc)
+        for col, (no_ltp, eject) in zip(core.moe_cortex.columns, fields):
+            col._no_ltp_field = no_ltp
+            col._vol_eject = eject
 
-    def _volume_telemetry(self):
+    def _volume_telemetry(self, core=None):
         if not bool(getattr(self.cfg, "volume_chemistry_enabled", True)):
             if self.xchem is None and self.volume is None:
                 # Preserve the compact report for organisms born with the
@@ -1614,6 +1655,24 @@ class IntegratedOrganism:
         if self.volume is None:
             return {"enabled": False, "reason": "volume_transmission_missing",
                     "extended_chemistry_enabled": True}
+        h2s_enabled = (bool(getattr(self.cfg, "volume_h2s_nmda_enabled", False))
+                       and bool(getattr(core, "chemistry_actuation_enabled", True)))
+        h2s_consumer = {"connected": h2s_enabled,
+                        "reason": "experimental local NMDA coupling enabled" if h2s_enabled
+                                  else ("local H2S coupling disabled or chemistry ablated"
+                                        if getattr(self.cfg, "volume_h2s_nmda_enabled", False)
+                                        else "VolumeTransmission.h2s has no live cortical consumer")}
+        if h2s_enabled:
+            h2s_consumer["path"] = ("previous VolumeTransmission.h2s -> zonal occupancy -> "
+                                    "effective D-serine -> existing NMDA gain -> apical current")
+            if core is not None:
+                contexts = [getattr(col, "_mod_ctx", {}) for col in core.moe_cortex.columns]
+                applied = all(ctx.get("clock_tick") == core.chemistry.tick
+                              and "h2s_receptor_occupancy" in ctx for ctx in contexts)
+                h2s_consumer["applied_context_available"] = applied
+                if applied:
+                    h2s_consumer["applied_occupancy_by_zone"] = [ctx["h2s_receptor_occupancy"] for ctx in contexts]
+                    h2s_consumer["applied_nmda_gain_by_zone"] = [ctx["nmda_gain"] for ctx in contexts]
         return {"enabled": True, "nmda_gain": self.xchem.nmda_gain(),
                 "p_release_scale": self.xchem.p_release_scale(),
                 "agents": asdict(self.xchem.l),
@@ -1633,10 +1692,7 @@ class IntegratedOrganism:
                                 "-> recurrent synapse resource u_syn",
                         "limitation": "does not directly scale presynaptic release",
                     },
-                    "volume_h2s": {
-                        "connected": False,
-                        "reason": "VolumeTransmission.h2s has no live cortical consumer",
-                    },
+                    "volume_h2s": h2s_consumer,
                 }}
 
     def _active_pfc_deep_activity(self, core, out):
@@ -2169,7 +2225,9 @@ class IntegratedOrganism:
     def telemetry(self, core):
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
-        return {"config": asdict(self.cfg), "physiology": core.chemistry.telemetry(),
+        return {"config": {k: v for k, v in asdict(self.cfg).items()
+                           if k != "volume_h2s_nmda_enabled" or v},
+                "physiology": core.chemistry.telemetry(),
                 "last_tick": dict(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,
                 "replay_synapses": self.replay_synapses, "replay_evictions": self.replay_evictions,
@@ -2189,7 +2247,7 @@ class IntegratedOrganism:
                 "homeostasis": {"enabled": self.cfg.criticality_control_enabled,
                                 **self.homeostatic_status},
                 "criticality_gain": self.criticality_gain,
-                "volume_chemistry": self._volume_telemetry(),
+                "volume_chemistry": self._volume_telemetry(core),
                 "interoception": self._intero_telemetry(),
                 "limbic": self._limbic_telemetry(),
                 "dual_hippocampus": self._hippo_telemetry(),
