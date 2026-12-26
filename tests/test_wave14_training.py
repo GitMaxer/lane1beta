@@ -199,6 +199,14 @@ def test_real_zone_capture_has_actual_exposure_and_clock(tiny,tmp_path):
     c=NativeReplayCase('a','scene','Which neuron','neurons',('neurons',))
     batch,r=capture_native_replay_cases(tiny,[c],anchor_path=p,anchor_receipt=anchor,
                        capture_zones=True,disposable=True,max_positions=8,max_seconds=60.)
+    assert r['capture_protocol']=={
+        'id': 'native_teacher_forced_likelihood.v1',
+        'release_fast_adaptation': False,
+        'prefix_commit_protocol': 'reference_prefix_no_production_branch_commit',
+        'fo_phrase_boundary_feedback': False,
+        'son_reset_and_observe': False,
+        'production_route_parity_verified': False,
+    }
     zone=r['zone_capture'];assert zone['sha256']==data_sha256(zone['evidence'])
     assert len(zone['evidence'])==r['positions'] and not zone['prefill_included']
     for i,rec in enumerate(zone['evidence']):

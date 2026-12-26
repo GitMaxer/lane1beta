@@ -135,6 +135,16 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
     check_time()
     from ziwago.cortex.trace_frozen_replay import _payload
     receipt={'status':'CAPTURED_NOT_ACCEPTED','anchor':anchor,'source_restored':True,
+                   # Disclosure only: this pins the existing measurement
+                   # policy, not production-equivalent trajectory evidence.
+                   'capture_protocol': {
+                       'id': 'native_teacher_forced_likelihood.v1',
+                       'release_fast_adaptation': False,
+                       'prefix_commit_protocol': 'reference_prefix_no_production_branch_commit',
+                       'fo_phrase_boundary_feedback': False,
+                       'son_reset_and_observe': False,
+                       'production_route_parity_verified': False,
+                   },
                    'case_count':len(cases),'positions':len(rows),'eventful_positions':sum(x.eventful for x in rows),
                    'physical_ticks_including_prefill':used_ticks,'capture_seconds_including_preflight':time.monotonic()-started,
                    'cases_sha256':data_sha256([vars(c) for c in cases]),'batch_sha256':data_sha256(_payload(batch)),'case_receipts':receipts,
