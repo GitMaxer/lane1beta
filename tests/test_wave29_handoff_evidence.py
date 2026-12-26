@@ -57,3 +57,26 @@ def test_zero_to_zero_is_not_positive_retention_evidence():
 def test_invalid_baseline_floor(value):
     p=make_plan();p['min_baseline_retention_score']=value
     with pytest.raises(handoff.HandoffError,match='floor'):handoff.validate_plan(p)
+
+
+def test_unchanged_native_slots_do_not_increment_owner_versions_during_install():
+    from test_full_flat_trainer import Shell
+    from ziwago.organism.native_slot_bundle import export_native_bundle, make_native_bundle, stage_native_bundle, _inventory
+    import copy
+    core=Shell()
+    source=export_native_bundle(core)
+    proposals=copy.deepcopy(source['weights'])
+    # Only the decoder is altered; normalised column support remains legal.
+    proposals['decoder_sll']['w_projector'].zero_()
+    proposals['decoder_sll']['w_projector'][0,:]=1.
+    bundle=make_native_bundle(source, proposals, learning_rule_id='fixture',live_refinement_mode='chemistry_gain_only')
+    owners,_,_,_,_=_inventory(core)
+    versions={s:{n:w._version for n,w in weights.items()} for s,weights in owners.items()}
+    with stage_native_bundle(core,source,bundle,disposable=True) as receipt:
+        assert receipt['status']=='STAGED_ONLY'
+        for s,weights in owners.items():
+            for n,w in weights.items():
+                assert handoff.data_sha256(w)==handoff.data_sha256(proposals[s][n])
+                if s=='decoder_sll': assert w._version>versions[s][n]
+                else: assert w._version==versions[s][n]
+    assert export_native_bundle(core)['export_sha256']==source['export_sha256']

@@ -203,8 +203,16 @@ def stage_native_bundle(core, export, bundle, *, disposable=False):
         with _checkpoint_restore_transaction(core):
             with torch.no_grad():
                 for address, weights in owners.items():
+                    package = bundle["packages"][address]
+                    manifest = package["manifest"]
+                    # _validate has independently checked the exact original
+                    # owners and regenerated canonical per-slot payload hashes.
+                    # Avoid a redundant write/version change for unchanged slots;
+                    # the independent post-install and final rollback checks stay.
+                    if manifest["payload_sha256"] == manifest["base_sha256"]:
+                        continue
                     for name, owner in weights.items():
-                        owner.copy_(bundle["packages"][address]["payload"][name])
+                        owner.copy_(package["payload"][name])
             _, _, flat, _, _ = _inventory(core)
             full, other, _ = _runtime_digests(core,paths,owners=flat)
             if other != export["original"]["non_weight_state_sha256"]:
