@@ -54,13 +54,13 @@ def _equilibrium(p, c, pressure, drive):
     bound = switch_uniqueness_bound(p.vlpo_ox_inhibition, p.ox_vlpo_inhibition, q)
     if not 0 <= pressure <= 1:
         raise ValueError('pressure must be in [0,1]')
-    if bound >= 1:
-        return {'status': 'UNIQUENESS_NOT_CERTIFIED', 'bound': bound}
+    if not math.isfinite(bound) or bound >= 1.0 - 64.0 * math.ulp(1.0):
+        return {'status': 'UNIQUENESS_NOT_CERTIFIED', 'bound': bound if math.isfinite(bound) else None}
     a, b, d = p.vlpo_pressure_gain, p.vlpo_ox_inhibition, p.ox_vlpo_inhibition
     def g(v):
         return _sigmoid(a*(pressure-c.sleep_threshold) - b*q*math.exp(-d*v)) - v
     lo, hi = 0., 1.
-    for _ in range(64):
+    for _ in range(96):
         mid = (lo + hi) / 2
         if g(mid) > 0:
             lo = mid
@@ -68,19 +68,41 @@ def _equilibrium(p, c, pressure, drive):
             hi = mid
     v = (lo + hi) / 2
     ox = q * math.exp(-d*v)
-    feedback = b*d*v*(1-v)*ox
-    # Eigenvalues of the continuous 2x2 switch linearization at fixed pressure.
+    if q * (math.exp(-d*lo)-math.exp(-d*hi)) > 1e-12 or abs(g(v)) > 1e-12:
+        return {'status':'NUMERICAL_UNRESOLVED','bound':bound}
+    t = d*v
+    feedback = b * ((t*q*(1-v))*math.exp(-t))
+    # Scale the eigenvalue calculation to avoid overflow in squared rates;
+    # compute the slow pole from the determinant to avoid cancellation.
     r, s = 1/p.vlpo_tau_ms, 1/p.ox_tau_ms
-    root = math.sqrt((r-s)**2 + 4*r*s*feedback)
+    large,small=max(r,s),min(r,s)
+    if not math.isfinite(large) or small<=0 or not 0<=feedback<1:
+        return {'status':'NUMERICAL_UNRESOLVED','bound':bound}
+    ratio=small/large
+    h=(1+ratio+math.sqrt((1-ratio)**2+4*ratio*feedback))/2
+    fast=-large*h;slow=-small*(1-feedback)/h
+    if not math.isfinite(fast) or not math.isfinite(slow) or not fast<0 or not slow<0:
+        return {'status':'NUMERICAL_UNRESOLVED','bound':bound}
     return {'status':'UNIQUE_LOCALLY_STABLE_EQUILIBRIUM','bound':bound,'vlpo':v,'ox':ox,
-            'local_feedback':feedback,'jacobian_eigenvalues_per_ms':[-(r+s)/2-root/2, -(r+s)/2+root/2],
+            'local_feedback':feedback,'jacobian_eigenvalues_per_ms':[fast,slow],
             'equilibrium_residual':abs(g(v))}
+
+
+def _positive_ratio(numerators,denominators):
+    """Finite representable ratio or None, using logs to avoid product overflow."""
+    if any(not math.isfinite(v) or v<=0 for v in (*numerators,*denominators)):
+        return None
+    log_ratio=math.fsum([*(math.log(v) for v in numerators),*(-math.log(v) for v in denominators)])
+    try: result=math.exp(log_ratio)
+    except OverflowError:return None
+    return result if math.isfinite(result) and result>0 else None
 
 
 def _load_for_pressure(p, target):
     if p.ado_production_per_ms <= 0 or not 0 <= target < 1:
         return None
-    return target / (1-target) / (p.ado_production_per_ms * p.ado_clearance_tau_ms)
+    if target==0:return 0.
+    return _positive_ratio((target,), (1-target,p.ado_production_per_ms,p.ado_clearance_tau_ms))
 
 
 def load_envelope(p, c, drive=0.):
@@ -89,28 +111,35 @@ def load_envelope(p, c, drive=0.):
     b, d = p.vlpo_ox_inhibition, p.ox_vlpo_inhibition
     bound = switch_uniqueness_bound(b,d,q)
     gate = _load_for_pressure(p,c.sleep_threshold)
-    wake_limit = ((p.sleep_recovery_multiplier / p.atp_recovery_tau_ms)
-                  * (1 / p.atp_wake_threshold - 1) / p.atp_burn_per_ms
-                  if p.atp_burn_per_ms > 0 else None)
-    energy_limit = ((1 / p.atp_recovery_tau_ms) * (1/c.theta_energy-1) / p.atp_burn_per_ms
-                    if p.atp_burn_per_ms>0 else None)
+    wake_limit = _positive_ratio((p.sleep_recovery_multiplier,1-p.atp_wake_threshold),
+                            (p.atp_recovery_tau_ms,p.atp_wake_threshold,p.atp_burn_per_ms))
+    energy_limit = _positive_ratio((1-c.theta_energy,),
+                            (p.atp_recovery_tau_ms,c.theta_energy,p.atp_burn_per_ms))
     sleep_pressure_req = None
     reason = 'UNIQUENESS_NOT_CERTIFIED'
-    if bound < 1:
+    if bound < 1.0 - 64.0 * math.ulp(1.0):
         reason = 'UNREACHABLE_OR_ZERO_GAIN'
         if p.vlpo_pressure_gain > 0:
             if d > 0:
-                vreq = max(p.vlpo_sleep_threshold,math.log(q/c.ox_collapse)/d) if q > 0 else p.vlpo_sleep_threshold
+                vreq = max(p.vlpo_sleep_threshold,(math.log(q)-math.log(c.ox_collapse))/d) if q > 0 else p.vlpo_sleep_threshold
             else:
                 vreq = p.vlpo_sleep_threshold if q <= c.ox_collapse else 1.
             if 0 < vreq < 1:
                 req = max(c.sleep_threshold,c.sleep_threshold+(_logit(vreq)+b*q*math.exp(-d*vreq))/p.vlpo_pressure_gain)
                 if req <= 1:
-                    sleep_pressure_req = req
-                    reason = 'STATIONARY_THRESHOLD_CERTIFIED'
+                    # Formula gives a real-valued threshold; finite precision
+                    # can round it to a pressure that misses the gate when the
+                    # gain is extreme. Check the equilibrium at this value.
+                    result = _equilibrium(p,c,req,drive)
+                    if ('vlpo' in result and result['vlpo'] >= vreq-1e-8
+                            and result['ox'] <= c.ox_collapse+1e-8):
+                        sleep_pressure_req = req
+                        reason = 'STATIONARY_THRESHOLD_ESTIMATE_UNIQUE'
+                    else:
+                        reason = 'NUMERICAL_UNRESOLVED'
     sleep_load = _load_for_pressure(p,sleep_pressure_req) if sleep_pressure_req is not None else None
     return {'assumption':'stationary homogeneous effective load, constant drive; not a closed-loop/G3 claim',
-            'drive':drive,'orexin_source':q,'switch_uniqueness_bound':bound,
+            'drive':drive,'orexin_source':q,'switch_uniqueness_bound':bound if math.isfinite(bound) else None,
             'awake_global_pressure_gate_load':gate,'awake_global_atp_gate_load':energy_limit,
             'stationary_sleep_trigger_pressure':sleep_pressure_req,'stationary_sleep_trigger_load':sleep_load,
             'stationary_sleep_threshold_status':reason,
@@ -124,6 +153,8 @@ def stationary_state(p,c,load,drive=0.):
     asleep_recovery=p.sleep_recovery_multiplier*awake_recovery
     clear=1/p.ado_clearance_tau_ms;prod=p.ado_production_per_ms*load
     burn=p.atp_burn_per_ms*load
+    if not all(math.isfinite(x) and x>0 for x in (awake_recovery,asleep_recovery,clear,awake_recovery+burn,asleep_recovery+burn,prod+clear)):
+        raise ValueError('stationary rates not representable in FP64')
     atp=awake_recovery/(awake_recovery+burn)
     ado=prod/(prod+clear)
     eq=_equilibrium(p,c,ado,drive)

@@ -51,3 +51,21 @@ def test_source_free_no_decay_normalized_peak_outlives_raw_concentration():
         assert row['raw_peak']==pytest.approx(expect,rel=1e-12)
         assert row['normalized_peak']==pytest.approx(min(1.,expect/1e-6),rel=1e-12)
     assert rows[3]['raw_peak']<.00005 and rows[3]['normalized_peak']==1.
+
+def test_scaled_eigenvalues_remain_finite_for_disparate_positive_taus():
+    p=PhysiologyConfig(vlpo_tau_ms=1e-200,ox_tau_ms=1.)
+    result=_equilibrium(p,ChemistryCfg(),.6,0.)
+    assert result['status']=='UNIQUE_LOCALLY_STABLE_EQUILIBRIUM'
+    assert all(math.isfinite(v) and v<0 for v in result['jacobian_eigenvalues_per_ms'])
+    assert abs(result['jacobian_eigenvalues_per_ms'][1])<1.1
+
+def test_ratio_handles_extreme_product_without_false_zero_certificate():
+    from tools.probes.physiology_equilibrium import _positive_ratio
+    assert _positive_ratio((1e200,1e200),(1e200,1e200))==pytest.approx(1.)
+    assert _positive_ratio((1e-300,),(1e300,)) is None
+
+def test_steep_pressure_threshold_roundoff_does_not_report_spurious_crossing():
+    p=PhysiologyConfig(vlpo_pressure_gain=1e308)
+    e=load_envelope(p,ChemistryCfg(),0.)
+    assert e['stationary_sleep_trigger_load'] is None
+    assert e['stationary_sleep_threshold_status']=='NUMERICAL_UNRESOLVED'

@@ -19,7 +19,7 @@ max_{0<v<1} b c q v(1-v) exp(-c v) < 1
 v_max = 2/(c+2+sqrt(c²+4))
 ```
 
-The derivative of the inverse curve is `[1/(v(1-v))-bcq exp(-cv)]/a`. Thus the inequality proves a unique equilibrium (also for finite fixed S when a=0, by crossing sign argument); it does **not** prove global contraction of the coupled nonlinear discretized dynamics. At equilibrium the 2×2 continuous Jacobian has negative trace and determinant `(1-bcvo(1-v))/(tau_v tau_o)>0`, implying local continuous-time stability. This is not a full closed-loop stability certificate. If bound ≥1 the tool says inconclusive, not multistable. For default b=3,c=4,q=.6..1, upper bound .518219.. .863698<1. The actual hysteresis in the phase machine is real but should not be attributed to intrinsic two-equilibrium bistability in this held-input subsystem.
+The derivative of the inverse curve is `[1/(v(1-v))-bcq exp(-cv)]/a`. Thus the inequality proves a unique equilibrium (also for finite fixed S when a=0, by crossing sign argument); it does **not** prove global contraction of the coupled nonlinear discretized dynamics. At equilibrium the 2×2 continuous Jacobian has negative trace and determinant `(1-bcvo(1-v))/(tau_v tau_o)>0`, implying local continuous-time stability. This is not a full closed-loop stability certificate. If bound ≥1 the tool says inconclusive, not multistable. For default b=3,c=4,q=.6..1, upper bound .518219.. .863698<1. The numerical tool uses scaled eigenvalues, a bracket residual check, a small near-unit margin, and reports unresolved when a finite-precision equilibrium or threshold cannot be located; stationary threshold values are analytic estimates, not interval-arithmetic certificates. The actual hysteresis in the phase machine is real but should not be attributed to intrinsic two-equilibrium bistability in this held-input subsystem.
 
 A biologically grounded reference for the distinction is Phillips & Robinson, [quantitative sleep–wake model (2007)](https://doi.org/10.1177/0748730406297512), and [comparison of two-process and mutual inhibition models (2014)](https://doi.org/10.1371/journal.pone.0103877). These papers do not validate Lane1 parameters or its time compression. Defining hysteresis thresholds is not the same as demonstrating a biological flip-flop bifurcation.
 
@@ -46,7 +46,7 @@ Actual standalone CPU reduced physiology, 60,000 compressed model ms, 100-ms out
 | .8 | nrem | ~0 | .757576 | .000124 | .599704 | 0 | 1 |
 | 1 | nrem | ~0 | .714286 | .000124 | .599704 | 0 | 1 |
 
-At .7, 496/600 sampled endpoints had zero f_mod despite staying awake. This is endpoint sampling, not exact zero-gate physical duration. At .8 and 1, remaining sleep load prevents ATP attaining .8. E/A/S analytic predictions agree with native one-zone simulation at held load; no G3 coverage or generation claim. Independent pytest: 18/18 CPU tests, including actual integrator and equilibrium source parity.
+At .7, 496/600 sampled endpoints had zero f_mod despite staying awake. This is endpoint sampling, not exact zero-gate physical duration. At .8 and 1, remaining sleep load prevents ATP attaining .8. E/A/S analytic predictions agree with native one-zone simulation at held load; no G3 coverage or generation claim. Independent pytest: 22/22 CPU tests, including actual integrator and equilibrium source parity.
 
 ## Recommended next controlled experiment (not a change to native thresholds)
 
