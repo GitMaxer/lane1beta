@@ -490,3 +490,17 @@ baseline cases are explicitly listed as `baseline_unproven_retention`; a
 sample count does not establish physical exposure. TRACE-FIRST also retains
 its independent rolling exposure policy. These gates are staged diagnostics,
 not permission to release weights or declare live learning.
+
+### Wave30 physical diagnostic boundary
+
+The new [`physiology_equilibrium`](../tools/probes/physiology_equilibrium.py)
+and [`criticality_ensemble_mr`](../tools/probes/criticality_ensemble_mr.py)
+probes are offline engineering diagnostics. Held-load stationary equations and
+controlled synthetic branching/feedback do not prove native closed-loop
+stability, successful learning or phase calibration. Preserve the existing
+native estimator, targets, physical clock and exact source/receiver gates.
+For same-organism experiments, record actual effective load and local ATP/Ado,
+global pressure, phase, gate reasons, physical events and real teaching/update
+receipts; distinguish request-boundary admission from NREM physical ticks.
+Local tick snapshot v2 includes full CPU RNG and conditional CUDA RNG; callback
+side effects outside its roots are expressly not covered by local atomic tick.

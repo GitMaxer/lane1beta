@@ -279,3 +279,32 @@ failures are documented in the audit ledger. New runtime-source SHA:
 The original exact G3 runtime-state SHA is a separate identity. New strict
 A–G preflight is required before any new native G3 GPU experiment. No claim
 of useful language generation or live assimilation is made.
+
+### Wave30 — physical lifecycle, chemistry, numerical diagnostics (2026-12-26)
+
+[Independent audit and dispositions](archive/WAVE30_PHYSICAL_AUDIT.md).
+Verified chemistry finite/atomic field and cadence fixes; exact global NO
+normalization reuse; protected synapse decay, transfer bookkeeping, valid
+clock/weight/gate constraints, rare subnormal target stability and COLD
+conductance fallback; local callback-free atomic first-tick rollback; true
+physical NREM sampling and onset metadata; one canonical criticality monitor
+with synchronized configuration/readiness. CPU-only exact inactive recurrent
+resource fast path and lazy multirate defaults are adopted; CUDA ejection
+reference path is unchanged. Normal FP32 source comparisons and independent
+promotion-accounting review documented. No GPU or actual G3 claim.
+
+New standalone offline probes: [physiology equilibrium / NO tail](archive/WAVE30_PHYSIOLOGY_EQUILIBRIUM.md),
+[ensemble MR calibration / delayed feedback](archive/WAVE30_CRITICALITY_AND_CONTROL_DIAGNOSTICS.md),
+[isolated kernel performance](archive/WAVE30_PHYSICAL_KERNEL_PERFORMANCE.md).
+The load gap, normalized NO amplitude persistence and apparent criticality
+under nonstationary input are reproducible diagnostic findings, not permission
+to alter the live setpoints or bypass learning/sleep. Actual observed native
+load, gate reasons, exposure, weight change and free generation needed.
+
+Final combined local CI-selected contract **888/888 passed** in 161.48s
+(PyTorch 2.16.0+cpu; 62 paths), all 4227 tests collected, compileall and
+`git diff --check` pass. This is not execution of every collected test.
+Runtime-source SHA `e0bf3ca2e6059241837d5dc5a8cdac7fe111604a6258237b88828276217bf300`.
+Original G3 checkpoint, seed, runtime-state identity and weights remain
+untouched; this new source requires independent strict A–G preflight before
+any new exact G3 native experiment.
