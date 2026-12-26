@@ -145,35 +145,64 @@ def bounded_quantile(values: torch.Tensor, q: float,
     return float(torch.quantile(sample, q).item())
 
 
+def _gather_logical_flat(values: torch.Tensor, indices: torch.Tensor) -> torch.Tensor:
+    """Gather row-major logical offsets without flattening strided storage."""
+    if values.is_contiguous():
+        return values.view(-1).index_select(0, indices)
+    coordinates = []
+    remaining = indices
+    for width in reversed(values.shape):
+        coordinates.append(remaining.remainder(width))
+        remaining = torch.div(remaining, width, rounding_mode="floor")
+    return values[tuple(reversed(coordinates))]
+
+
 def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
                             max_samples: int = QUANTILE_MAX_SAMPLES) -> float:
-    """Estimate a masked absolute-weight quantile without materializing all active weights."""
-    flat_values = values.detach().reshape(-1)
-    flat_mask = mask.detach().reshape(-1).bool()
-    if flat_values.numel() != flat_mask.numel():
+    """Estimate a masked absolute-weight quantile with bounded gather buffers."""
+    if type(max_samples) is not int or max_samples < 1:
+        raise ValueError("max_samples must be a positive integer")
+    values, mask = values.detach(), mask.detach()
+    n = values.numel()
+    if n != mask.numel():
         raise ValueError("values and mask must have the same number of elements")
-    active_count = int(flat_mask.sum().item())
+    if values.device != mask.device:
+        raise ValueError("values and mask must be on the same device")
+    if n == 0:
+        return 0.0
+    # Keep the existing fast reduction for boolean masks. For other dtypes,
+    # count nonzero entries without allocating a full boolean conversion.
+    active_count = int((mask.sum() if mask.dtype == torch.bool
+                        else torch.count_nonzero(mask)).item())
     if active_count == 0:
         return 0.0
     if active_count <= max_samples:
-        sample = flat_values[flat_mask].abs()
+        if values.is_contiguous() and mask.is_contiguous() and mask.dtype == torch.bool:
+            sample = values.view(-1)[mask.view(-1)].abs()
+        else:
+            parts = []
+            for start in range(0, n, max_samples):
+                indices = torch.arange(start, min(n, start + max_samples),
+                                       device=mask.device)
+                selected = indices[_gather_logical_flat(mask, indices).bool()]
+                if selected.numel():
+                    parts.append(_gather_logical_flat(values, selected).abs())
+            sample = torch.cat(parts)
     else:
-        stride = max(1, math.ceil(int(flat_values.numel()) / max_samples))
-        indices = torch.arange(0, flat_values.numel(), stride,
-                               device=flat_values.device, dtype=torch.long)[:max_samples]
-        sampled_mask = flat_mask.index_select(0, indices)
-        sample = flat_values.index_select(0, indices).abs()[sampled_mask]
-        # Random synapse masks make an empty deterministic sample vanishingly
-        # unlikely; scan bounded chunks for sparse structured masks.
+        stride = max(1, math.ceil(n / max_samples))
+        indices = torch.arange(0, n, stride, device=mask.device)[:max_samples]
+        selected = indices[_gather_logical_flat(mask, indices).bool()]
+        sample = _gather_logical_flat(values, selected).abs()
         if sample.numel() == 0:
-            chunk_size = max(1, int(max_samples))
-            for start in range(0, int(flat_values.numel()), chunk_size):
-                end = min(int(flat_values.numel()), start + chunk_size)
-                chunk_mask = flat_mask[start:end]
-                if bool(chunk_mask.any()):
-                    sample = flat_values[start:end][chunk_mask].abs()
+            for start in range(0, n, max_samples):
+                indices = torch.arange(start, min(n, start + max_samples),
+                                       device=mask.device)
+                selected = indices[_gather_logical_flat(mask, indices).bool()]
+                if selected.numel():
+                    sample = _gather_logical_flat(values, selected).abs()
                     break
     return bounded_quantile(sample, q, max_samples=max_samples)
+
 
 # Уровни структурного каркаса перинейрональной сети (Изъян 7 snnscience.docx §3.7)
 SCAFFOLD_PLASTIC: int = 0   # Тонкие шипики: свободное обучение + SHY-даунскейлинг во сне
