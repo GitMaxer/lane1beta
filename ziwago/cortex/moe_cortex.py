@@ -805,6 +805,11 @@ ight] \in \{0, 1\}$$
         recent_repetition_pressure: Optional[float] = None,
     ) -> Dict[str, object]:
         """Возвращает строго бинарный `discrete_surprise_pin in {0, 1}` и вердикт `Stranger's Check`."""
+        observations = (continuous_error, primary_synaptic_support, stranger_contrast_support)
+        if recent_repetition_pressure is not None:
+            observations += (recent_repetition_pressure,)
+        if not all(math.isfinite(float(x)) for x in observations):
+            raise ValueError("Discrete cortical evidence must be finite")
         self.total_checks += 1
         stranger_check_available = recent_repetition_pressure is not None
         repetition_pressure = (0.0 if recent_repetition_pressure is None
@@ -899,22 +904,26 @@ class ReferenceInvariantLagPLVRouter:
         prev_idx = (self.ptr - 1) % self.ring_len
         prev_phases = self.phase_ring[prev_idx]
 
-        # 1. Вычисляем референс-инвариантное приращение фазы (свободное от сдвига общего электрода!)
+        # Shared additive reference is algebraically absent from both pairwise
+        # differences and common-average phase. Avoid adding it in FP32 before
+        # subtracting it: a large finite reference otherwise erases the phase.
+        reference = float(common_reference_offset)
+        if not math.isfinite(reference):
+            raise ValueError("Common phase reference must be finite")
         mean_r = rates.mean()
         centered_rates = rates - mean_r  # Reject equal-gain additive common offsets.
         base_omega = self.intrinsic_omega.to(rates.device) + 2.0 * math.pi * (0.015 * torch.tanh(centered_rates * 6.0))
-        raw_measured_phases = prev_phases + base_omega + float(common_reference_offset)
+        unshifted_phases = prev_phases + base_omega
 
-        # Zero-lag phase similarity for diagnostics; no volume-conduction
-        # mixing signal is injected by this model.
-        diff_zero = raw_measured_phases.unsqueeze(0) - raw_measured_phases.unsqueeze(1)
+        diff_zero = unshifted_phases.unsqueeze(0) - unshifted_phases.unsqueeze(1)
         raw_plv_mat = torch.cos(diff_zero).abs()
-        self.last_raw_zero_lag_plv = float(raw_plv_mat.mean().item())
-
-        # 3. Мгновенно вычитаем общий референс (Common-Average Reference Rejection) ПЕРЕД записью в линию задержки!
-        # Благодаря этому tilde_phi_i(t) = phi_i^raw(t) - mean_k phi_k^raw(t) полностью очищена от любого R(t)
-        # как в текущий момент t, так и в задержанный момент t - tau_ij!
-        ref_free_now = raw_measured_phases - raw_measured_phases.mean()
+        ref_free_now = unshifted_phases - unshifted_phases.mean()
+        raw_similarity = float(torch.where(
+            torch.isfinite(centered_rates).all() & torch.isfinite(ref_free_now).all(),
+            raw_plv_mat.mean(), float("nan")).item())
+        if not math.isfinite(raw_similarity):
+            raise ValueError("Cortical phase/rate observations must be finite")
+        self.last_raw_zero_lag_plv = raw_similarity
         self.phase_ring[self.ptr] = ref_free_now
         self.rate_ring[self.ptr] = centered_rates
         alpha = 0.08
@@ -1464,6 +1473,18 @@ class BlockSparse32x32Connector:
         self.col_indices = torch.zeros(self.n_blocks_post, self.active_blocks_per_row, dtype=torch.long)
         for r in range(self.n_blocks_post):
             cands = [(r + offset) % self.n_blocks_pre for offset in (0, 1, 4, 7, 11)]
+            if self.active_blocks_per_row > len(cands):
+                # Preserve all historical supported prefixes (including their
+                # small-width duplicates); extend previously unsupported rows
+                # in deterministic offset order, preferring unused blocks.
+                used = set(cands)
+                for offset in range(self.n_blocks_pre):
+                    cid = (r + offset) % self.n_blocks_pre
+                    if cid not in used:
+                        cands.append(cid)
+                        used.add(cid)
+                    if len(cands) >= self.active_blocks_per_row:
+                        break
             self.col_indices[r] = torch.tensor(cands[: self.active_blocks_per_row], dtype=torch.long)
 
         scale = 0.35 / (self.block_size * self.active_blocks_per_row) ** 0.5
@@ -1542,10 +1563,29 @@ class BlockSparse32x32Connector:
             raise ValueError("forgetting_noise_floor must be finite and nonnegative")
         if f_mod <= 0.0:
             return
-        x_b = x_pre.mean(0).view(self.n_blocks_pre, self.block_size)   # [16, 32]
-        s_b = s_post.mean(0).view(self.n_blocks_post, self.block_size) # [16, 32]
-        gx = x_b[self.col_indices]                                     # [16, 3, 32]
-        dw = (lr * f_mod) * torch.einsum("rki,ro->rkio", gx, s_b - 0.06)
+        if x_pre.ndim == 1:
+            x_pre = x_pre.unsqueeze(0)
+        if s_post.ndim == 1:
+            s_post = s_post.unsqueeze(0)
+        if (x_pre.ndim != 2 or s_post.ndim != 2 or x_pre.shape[0] == 0
+                or x_pre.shape != (s_post.shape[0], self.n_pre)
+                or s_post.shape[1] != self.n_post):
+            raise ValueError("Connector pre/post activity must share a nonempty batch and native widths")
+        batch = x_pre.shape[0]
+        if batch == 1:
+            x_b = x_pre.mean(0).view(self.n_blocks_pre, self.block_size)
+            s_b = s_post.mean(0).view(self.n_blocks_post, self.block_size)
+            gx = x_b[self.col_indices]
+            dw = (lr * f_mod) * torch.einsum("rki,ro->rkio", gx, s_b - 0.06)
+        else:
+            # Credit is a paired event expectation, not a product of means
+            # that invents coactivation across independent batch examples.
+            x_b = x_pre.reshape(batch, self.n_blocks_pre, self.block_size)
+            s_b = s_post.reshape(batch, self.n_blocks_post, self.block_size)
+            gx = x_b[:, self.col_indices]
+            dw = (lr * f_mod) * torch.einsum("brki,bro->rkio", gx, s_b - 0.06) / batch
+        if not bool(torch.isfinite(dw).all()):
+            raise ValueError("Connector proposed update must be finite")
         # The LTD branch is bounded below by the existing 0.06 target-rate
         # offset. Keep the noise floor from suppressing that entire branch at
         # the configured learning gain; no independent cutoff is introduced.
@@ -1797,8 +1837,36 @@ class CorticalSynapticMesh:
             raise ValueError("Mesh zone_weights must have shape [zones]")
         if int(tick_id) <= self.last_tick_id:
             raise ValueError(f"Mesh tick must advance: {tick_id} <= {self.last_tick_id}")
-
+        if spikes.shape[1] == 0:
+            raise ValueError("Mesh batch must be nonempty")
         device = spikes.device
+        zone_weights = zone_weights.detach().to(device=device, dtype=torch.float32)
+        finite_inputs = [torch.isfinite(spikes).all(), torch.isfinite(zone_weights).all()]
+        if prediction_error_by_zone is not None:
+            if prediction_error_by_zone.shape != (self.n_zones,):
+                raise ValueError("Mesh prediction_error_by_zone must have shape (n_zones,)")
+            prediction_error_by_zone = prediction_error_by_zone.detach().to(device=device, dtype=torch.float32)
+            finite_inputs.append(torch.isfinite(prediction_error_by_zone).all())
+        if chemistry is not None:
+            if int(chemistry.tick_id) != int(tick_id):
+                raise ValueError("Mesh chemistry and zonal spikes must share a tick")
+            zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
+            if tuple(zone_state.shape) != (self.n_zones, 3):
+                raise ValueError("Mesh zone chemistry must have shape [zones, 3]")
+            finite_inputs.append(torch.isfinite(zone_state).all())
+            for name, default in (("p_release", 1.0), ("ach", .5)):
+                if not math.isfinite(float(chemistry.global_state.get(name, default))):
+                    raise ValueError(f"Mesh {name} must be finite")
+            if prediction_error_by_zone is not None and enable_ne_surprise_gain:
+                ne_reference = float(chemistry.reference_state.get("ne", .3))
+                ne_level = float(chemistry.global_state.get("ne", ne_reference))
+                if not math.isfinite(ne_reference) or ne_reference <= 0.0:
+                    raise ValueError("Mesh NE reference must be finite and positive")
+                if not math.isfinite(ne_level) or ne_level < 0.0:
+                    raise ValueError("Mesh NE level must be finite and nonnegative")
+        if not bool(torch.stack(finite_inputs).all()):
+            raise ValueError("Mesh physical inputs must be finite")
+
         self.zone_targets = self.zone_targets.to(device=device)
         self.zone_connection_weights = self.zone_connection_weights.to(device=device, dtype=torch.float32)
         self.eligibility = self.eligibility.to(device=device, dtype=torch.float32)
@@ -1818,19 +1886,8 @@ class CorticalSynapticMesh:
         global_release_gain = 1.0
         ach = 0.5
         if prediction_error_by_zone is not None:
-            if prediction_error_by_zone.shape != (self.n_zones,):
-                raise ValueError(
-                    "Mesh prediction_error_by_zone must have shape (n_zones,)"
-                )
-            prediction_error = prediction_error_by_zone.detach().to(
-                device=device, dtype=torch.float32
-            ).clamp(0.0, 1.0)
+            prediction_error = prediction_error_by_zone.clamp(0.0, 1.0)
         if chemistry is not None:
-            if int(chemistry.tick_id) != int(tick_id):
-                raise ValueError("Mesh chemistry and zonal spikes must share a tick")
-            zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
-            if tuple(zone_state.shape) != (self.n_zones, 3):
-                raise ValueError("Mesh zone chemistry must have shape [zones, 3]")
             atp = zone_state[:, 0].clamp(0.0, 1.0)
             ado = zone_state[:, 1].clamp_min(0.0)
             # ATP controls available transmission; A1 activation gates local
@@ -1847,12 +1904,6 @@ class CorticalSynapticMesh:
                 # reference, so the nominal state is exactly neutral. The response
                 # changes gain only in proportion to local surprise and cannot mute
                 # a sender below half of its ungated value.
-                ne_reference = float(chemistry.reference_state.get("ne", 0.3))
-                ne_level = float(global_state.get("ne", ne_reference))
-                if not math.isfinite(ne_reference) or ne_reference <= 0.0:
-                    raise ValueError("Mesh NE reference must be finite and positive")
-                if not math.isfinite(ne_level) or ne_level < 0.0:
-                    raise ValueError("Mesh NE level must be finite and nonnegative")
                 ne_occupancy = ne_level / (ne_level + ne_reference)
                 ne_surprise_gain = (
                     1.0 + (ne_occupancy - 0.5) * prediction_error
@@ -1985,6 +2036,8 @@ class CorticalSynapticMesh:
             self.last_update_norm = 0.0
             return 0.0
         credit = population_credit.detach().float()
+        if not math.isfinite(float(dopamine)):
+            raise ValueError("Mesh dopamine must be finite")
         time_resolved = credit.ndim == 2
         if plasticity_by_tick is not None:
             if (not time_resolved or len(plasticity_by_tick) != credit.shape[0]
@@ -1993,8 +2046,8 @@ class CorticalSynapticMesh:
             if any(b.tick_id <= a.tick_id for a, b in zip(plasticity_by_tick, plasticity_by_tick[1:])):
                 raise ValueError("Mesh plasticity samples must be in increasing tick order")
         if time_resolved:
-            if credit.shape[1] != self.n_population:
-                raise ValueError("Time-resolved mesh credit width must equal population width")
+            if credit.shape[1] != self.n_population or credit.shape[0] == 0:
+                raise ValueError("Time-resolved mesh credit needs nonempty ticks and population width")
             if (eligibility_by_tick is None or recurrent_eligibility_by_tick is None
                     or len(eligibility_by_tick) != credit.shape[0]
                     or len(recurrent_eligibility_by_tick) != credit.shape[0]):
@@ -2017,7 +2070,14 @@ class CorticalSynapticMesh:
         delta = torch.zeros_like(self.zone_connection_weights)
         recurrent_delta = torch.zeros_like(self.recurrent_connection_weights)
         if time_resolved:
-            denominator = max(1, int(temporal_credit_denominator or credit.shape[0]))
+            if temporal_credit_denominator is None:
+                denominator = int(credit.shape[0])
+            else:
+                if (isinstance(temporal_credit_denominator, bool)
+                        or not isinstance(temporal_credit_denominator, int)
+                        or temporal_credit_denominator <= 0):
+                    raise ValueError("Temporal credit denominator must be a positive integer")
+                denominator = temporal_credit_denominator
             for tick_index, tick_credit in enumerate(credit):
                 zonal_trace = eligibility_by_tick[tick_index].to(self.zone_connection_weights)
                 recurrent_trace = recurrent_eligibility_by_tick[tick_index].to(
@@ -2059,6 +2119,14 @@ class CorticalSynapticMesh:
                 self.n_population, self.n_population).gather(1, self.recurrent_targets)
             recurrent_delta.copy_(self.learning_rate * task_modulation * da_gain
                                   * self.recurrent_eligibility * recurrent_credit)
+        # Validate the actual proposed deltas before masking or clamping;
+        # multiplying NaN by a zero edge cannot repair a poisoned contact.
+        valid = torch.stack((torch.isfinite(credit).all(), torch.isfinite(delta).all(),
+                             torch.isfinite(recurrent_delta).all(),
+                             torch.isfinite(weights_before).all(),
+                             torch.isfinite(recurrent_before).all()))
+        if not bool(valid.all()):
+            raise ValueError("Mesh credit and proposed updates must be finite")
         # Eligibility may have been snapshotted before SWS pruning. A zero
         # weight denotes a free structural slot and ordinary learning must not
         # silently recreate that edge; only REM sprouting may do so. The
@@ -2098,7 +2166,11 @@ class CorticalSynapticMesh:
                         spindle_gain: float = 1.0,
                         relative_prune_threshold: float = 0.08) -> Dict[str, object]:
         """Strengthen tagged mesh edges and prune weak existing edges in SWS."""
-        rate = max(0.0, min(0.10, 0.02 * float(factor) * float(spindle_gain)))
+        factor, spindle_gain, relative_prune_threshold = map(float, (
+            factor, spindle_gain, relative_prune_threshold))
+        if not all(math.isfinite(x) for x in (factor, spindle_gain, relative_prune_threshold)):
+            raise ValueError("Mesh SWS factor, spindle gain and prune threshold must be finite")
+        rate = max(0.0, min(0.10, 0.02 * factor * spindle_gain))
         pruned_by_path = {}
         before_l1 = float(self.zone_connection_weights.abs().sum()
                           + self.recurrent_connection_weights.abs().sum())
@@ -2116,7 +2188,7 @@ class CorticalSynapticMesh:
             keep = (weights >= row_max * float(relative_prune_threshold)) & (weights > 0.0)
             # Retain the strongest edge per source; REM may later fill zero slots.
             strongest = weights.argmax(dim=-1, keepdim=True)
-            keep.scatter_(-1, strongest, True)
+            keep.scatter_(-1, strongest, row_max > 0.0)
             pruned = int(((weights > 0.0) & ~keep).sum().item())
             weights.mul_(keep)
             row_sum = weights.sum(dim=-1, keepdim=True)
@@ -2185,6 +2257,8 @@ class CorticalSynapticMesh:
                 old = torch.as_tensor(old_trace[raw_zone], device=device, dtype=torch.float32).flatten()
                 fresh = torch.as_tensor(fresh_trace[raw_zone], device=device, dtype=torch.float32).flatten()
                 if old.numel() != self.n_population or fresh.numel() != self.n_population:
+                    continue
+                if not bool(torch.isfinite(old).all() and torch.isfinite(fresh).all()):
                     continue
             except (TypeError, ValueError, RuntimeError):
                 continue
@@ -2594,7 +2668,9 @@ class SparselyGatedCorticalMoE:
           1) Входного SDR-паттерна `w_router @ x_in`;
           2) Истинного аксонального влияния с задержкой `10–50 мс` (`Lag-Based dwPLI × Directed Transfer`, `upgrade12.txt` #2);
           3) Гомеостатического порога Триша (`homeostatic_expert_theta`)."""
-        k_use = self.top_k_active if k is None else max(2, min(3, int(k)))
+        k_use = min(self.n_columns, self.top_k_active if k is None else max(2, min(3, int(k))))
+        if k_use < 1:
+            raise ValueError("Routing requires at least one active column")
         forced_ids = None
         if forced_expert_ids is not None:
             forced_ids = [int(cid) for cid in forced_expert_ids]
@@ -2621,18 +2697,16 @@ class SparselyGatedCorticalMoE:
 
         if domain_tag is not None and getattr(self, "use_manual_domain_bias", True):
             dt_low = domain_tag.lower()
+            domain_bias = ()
             if "wiki" in dt_low:
-                raw_logits[0] += 0.65  # SYNTAX_BA44
-                raw_logits[2] += 0.85  # ENCYCLOPEDIC_FACTS
-                raw_logits[5] += 0.45  # CAUSAL_PHYSICS
+                domain_bias = ((0, .65), (2, .85), (5, .45))
             elif "dialog" in dt_low or "cornell" in dt_low:
-                raw_logits[0] += 0.55  # SYNTAX_BA44
-                raw_logits[3] += 0.90  # PRAGMATIC_DIALOG
-                raw_logits[6] += 0.55  # THEORY_OF_MIND
+                domain_bias = ((0, .55), (3, .90), (6, .55))
             elif "story" in dt_low or "tiny" in dt_low:
-                raw_logits[1] += 0.60  # LEXICAL_SEMANTICS
-                raw_logits[4] += 0.85  # NARRATIVE_EPISODIC
-                raw_logits[7] += 0.45  # EXECUTIVE_PFC
+                domain_bias = ((1, .60), (4, .85), (7, .45))
+            for cid, gain in domain_bias:
+                if cid < self.n_columns:
+                    raw_logits[cid] += gain
 
         if forced_ids is None:
             top_vals, top_idx = torch.topk(raw_logits, k=k_use)

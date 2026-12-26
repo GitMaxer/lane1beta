@@ -171,6 +171,11 @@ SCAFFOLD_HARD: int = 2      # Грибовидные шипики + зрелая
 # Хранится сильно (ядро больше нигде не удерживается), но с жёстким потолком,
 # чтобы не расти при смене ширин входа между экспериментами.
 _BRANCH_KERNELS: Dict[Tuple[int, str], torch.Tensor] = {}
+# Public read-only diagnostics must never expose the actual training tensor.
+# Retain shared identity for ordinary inspection, without sharing storage with
+# native geometry. The additional matrix exists only for explicitly inspected
+# widths/devices, not once per synapse.
+_BRANCH_KERNEL_VIEWS: Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]] = {}
 _BRANCH_KERNELS_MAX = 16
 
 
@@ -190,6 +195,7 @@ def _branch_kernel(n_pre: int, device=None) -> torch.Tensor:
         return cached
     if len(_BRANCH_KERNELS) >= _BRANCH_KERNELS_MAX:
         _BRANCH_KERNELS.clear()
+        _BRANCH_KERNEL_VIEWS.clear()
     if device.type != "cpu":
         # Legacy kernels were constructed on CPU before moving the organism.
         kernel = _branch_kernel(n_pre, "cpu").to(device=device)
@@ -203,6 +209,25 @@ def _branch_kernel(n_pre: int, device=None) -> torch.Tensor:
     kernel.requires_grad_(False)
     _BRANCH_KERNELS[key] = kernel
     return kernel
+
+
+def _branch_kernel_view(n_pre: int, device=None) -> torch.Tensor:
+    """Return a shared, defensive diagnostic snapshot of deterministic geometry.
+
+    Tensor version checks alone cannot detect writes via NumPy or `.data`.
+    Compare the diagnostic bytes with the private source before reusing it.
+    This inspection-only comparison never runs in the native credit path.
+    """
+    canonical = _branch_kernel(n_pre, device)
+    key = (int(n_pre), str(canonical.device))
+    cached = _BRANCH_KERNEL_VIEWS.get(key)
+    if (cached is not None and cached[0] is canonical
+            and torch.equal(cached[1].view(torch.int32), canonical.view(torch.int32))):
+        return cached[1]
+    with torch.inference_mode(False):
+        snapshot = canonical.detach().clone()
+    _BRANCH_KERNEL_VIEWS[key] = (canonical, snapshot)
+    return snapshot
 
 
 @dataclass
@@ -350,13 +375,13 @@ class GenesisSynapse:
     @property
     def branch_kernel(self) -> torch.Tensor:
         """Общее внутриветочное ядро для этой ширины входа (только чтение)."""
-        return _branch_kernel(self.n_pre, self.w_slow.device)
+        return _branch_kernel_view(self.n_pre, self.w_slow.device)
 
     @branch_kernel.setter
     def branch_kernel(self, value: torch.Tensor) -> None:
         # Older runtime snapshots stored the deterministic kernel per synapse.
         # Accept that representation only when it matches the shared kernel.
-        expected = self.branch_kernel
+        expected = _branch_kernel(self.n_pre, self.w_slow.device)
         if (not isinstance(value, torch.Tensor) or value.shape != expected.shape
                 or not torch.equal(value.to(expected), expected)):
             raise ValueError("legacy branch_kernel differs from the shared kernel")
@@ -1175,7 +1200,7 @@ class GenesisSynapse:
         Determine support from the real kernel, including off-band contacts
         after restore. No Gaussian cutoff. Kernel version invalidates spans.
         """
-        kernel = self.branch_kernel
+        kernel = _branch_kernel(self.n_pre, self.w_slow.device)
         if (kernel.shape[1] < 256 or positive.requires_grad
                 or kernel.requires_grad or kernel.is_inference()):
             return positive @ kernel
@@ -1238,7 +1263,7 @@ class GenesisSynapse:
         среза создавал новый тензор-представление, а сам кэш ядра жил в
         экземпляре на каждый синапс.
         """
-        kernel = self.branch_kernel
+        kernel = _branch_kernel(self.n_pre, self.w_slow.device)
         return kernel[row_lo:row_hi, col_lo:col_hi]
 
     def learn(self,
