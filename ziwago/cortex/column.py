@@ -54,6 +54,39 @@ def _column_learn(syn, error, pre, post, *args, **kwargs):
     syn.learn(error, pre, post, *args, **kwargs)
 
 
+def _volume_ejection_reference(resource: torch.Tensor, release: torch.Tensor) -> None:
+    """Original 2-AG recurrent resource update (broadcasted selector)."""
+    eject_active = release.max() > 0.0
+    ejected = resource * (1.0 - 0.35 * release.unsqueeze(1).clamp(0.0, 1.0))
+    resource.copy_(torch.where(eject_active, ejected.clamp(0.05, 1.0), resource))
+
+
+def _apply_volume_ejection(resource: torch.Tensor, release: torch.Tensor) -> None:
+    """Avoid an NxN temporary for inactive CPU ejection without changing bytes.
+
+    The native scalar selector chooses the original resource when max(release)
+    is nonpositive *or NaN*. In that branch even out-of-range resource values
+    and raw NaN/signed-zero bits must remain unchanged. Preserve the original
+    in-place copy/version event; do not skip it or clamp dormant resources.
+    For active CPU release the same pointwise multiply and clamp execute, but
+    a scalar-true where is redundant. Noncanonical geometry, autograd inputs
+    and non-CPU devices use the original path.
+    """
+    if (type(resource) is torch.Tensor and type(release) is torch.Tensor
+            and resource.device.type == "cpu" and release.device == resource.device
+            and resource.dtype == release.dtype and resource.dtype in (torch.float32, torch.float64)
+            and resource.ndim == 2 and release.ndim == 1 and release.numel() > 0
+            and release.numel() == resource.shape[0] and resource.is_contiguous()
+            and release.is_contiguous() and not resource.requires_grad and not release.requires_grad):
+        if bool(release.max() > 0.0):
+            ejected = resource * (1.0 - 0.35 * release.unsqueeze(1).clamp(0.0, 1.0))
+            resource.copy_(ejected.clamp_(0.05, 1.0))
+        else:
+            resource.copy_(resource)
+        return
+    _volume_ejection_reference(resource, release)
+
+
 def afferent_gain(ach: float, snr_boost: float, *, nicotinic: bool = True) -> float:
     """Direct feedforward gain. Keep the SNR term in the receptor control."""
     nic = 1.0 + 0.35 * ach if nicotinic else 1.0
@@ -751,11 +784,7 @@ class CorticalColumn:
         vol_eject = getattr(self, "_vol_eject", None)
         if vol_eject is not None and vol_eject.numel() == self.zcfg.n_neurons:
             release = vol_eject.to(self.w_rec.u_syn.device)
-            eject_active = release.max() > 0.0
-            ejected = (self.w_rec.u_syn
-                       * (1.0 - 0.35 * release.unsqueeze(1).clamp(0.0, 1.0)))
-            self.w_rec.u_syn.copy_(torch.where(
-                eject_active, ejected.clamp(0.05, 1.0), self.w_rec.u_syn))
+            _apply_volume_ejection(self.w_rec.u_syn, release)
 
         apical_hint = None
         if (hasattr(self.pyr, "v_a") and self.pyr.v_a.ndim >= 1

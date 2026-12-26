@@ -337,6 +337,18 @@ class MinicolumnStateHierarchy:
             if not hasattr(self, name):
                 setattr(self, name, default)
         n_tiles, n_neurons = int(self.n_tiles), int(self.n_neurons)
+        # The ordinary initialized path used to allocate every default below
+        # at every physical tick, then immediately discard it. Keep the
+        # original materialization/validation path for incomplete or unusual
+        # legacy state and never touch an already-owned tensor.
+        fields = ("pending_wakeup_v", "pending_wakeup_adapt", "pending_wakeup_valid",
+                  "tile_sleep_conductances_known", "g_ampa_sleep", "g_nmda_sleep",
+                  "g_gaba_sleep", "adapt_sleep", "v_sleep")
+        e_l = float(self.e_l)
+        fp32_max = torch.finfo(torch.float32).max
+        if (n_tiles >= 0 and n_neurons >= 0 and -fp32_max <= e_l <= fp32_max
+                and all(hasattr(self, name) for name in fields)):
+            return
         for name, value in (
             ("pending_wakeup_v", torch.full((n_neurons,), float(self.e_l), dtype=torch.float32)),
             ("pending_wakeup_adapt", torch.zeros(n_neurons, dtype=torch.float32)),
