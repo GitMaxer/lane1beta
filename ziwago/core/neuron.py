@@ -33,6 +33,12 @@ from .local_rng import randn_like
 
 def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
     """Jahr-Stevens: B(V) = 1/(1 + [Mg2+]/3.57·exp(-0.062V))."""
+    if not math.isfinite(float(mg)) or float(mg) < 0.0:
+        raise ValueError("mg must be finite and nonnegative")
+    if float(mg) == 0.0:
+        # In a magnesium-free compartment B(V)=1. Avoid 0*inf at
+        # extreme hyperpolarization, including restored diagnostic states.
+        return torch.ones_like(v)
     return 1.0 / (1.0 + (mg / 3.57) * torch.exp(-0.062 * v))
 
 
@@ -286,6 +292,14 @@ class USNeuronPool:
             value = float(getattr(c, name))
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f"{name} must be finite and positive, got {value!r}")
+        for name in ("g_l", "g_d", "g_a", "mg"):
+            value = float(getattr(c, name))
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(f"{name} must be finite and nonnegative")
+        # v_star_d is the teacher's prediction, and its denominator is not
+        # clamped. A disconnected basal compartment has no defined prediction.
+        if c.g_l + c.g_d <= 0.0:
+            raise ValueError("g_l + g_d must be positive for basal prediction")
         tau_adapt = float(c.tau_adapt)
         rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
         if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:

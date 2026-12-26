@@ -1010,11 +1010,33 @@ class GenesisSynapse:
             trace[i, j] = exp(-dt / tau[i, j]) * trace[i, j] + input_spike[j]
         и при adapt_tau=True локально адаптирует распределение τ_ij под фактическую статистику
         межспайковых интервалов входного потока (F#55), предотвращая схлопывание шкал времени."""
+        dt = _elapsed_time(dt)
+        # A trace event must be admitted before lazy allocation or elapsed
+        # state writes. A 2-D singleton retains the historical mean.
+        if not isinstance(s_pre, torch.Tensor) or not s_pre.is_floating_point():
+            raise ValueError("HetSyn pre event must be a floating tensor")
+        x = _batch_mean(s_pre.detach(), self.n_pre, name="HetSyn pre event")
+        if s_pre.ndim == 1:
+            x = x.clone()
+        if x.device != self.w_slow.device:
+            raise ValueError("HetSyn pre event device must match synapse")
+        if dt > torch.finfo(self.pre_silence_ticks.dtype).max:
+            raise ValueError("HetSyn elapsed time exceeds trace clock range")
+        fired = x > 1e-5
+        finite, any_fired = torch.stack((torch.isfinite(x).all(), fired.any())).cpu().tolist()
+        if not finite:
+            raise ValueError("HetSyn pre event must be finite")
+        for name in ("tau_syn_het", "het_trace"):
+            value = getattr(self, name, None)
+            if value is not None and (tuple(value.shape) != (self.n_post, self.n_pre)
+                                      or value.device != self.w_slow.device):
+                raise ValueError(f"{name} must match synapse shape and device")
+        tau_old, trace_old = getattr(self, "tau_syn_het", None), getattr(self, "het_trace", None)
+        if tau_old is not None and trace_old is not None and tau_old.dtype != trace_old.dtype:
+            raise ValueError("HetSyn tau and trace tensors must share dtype")
         self._ensure_het_syn_state()
-        x = s_pre.detach().mean(0) if s_pre.dim() > 1 else s_pre.detach()
-        fired = (x > 1e-5)
         self.pre_silence_ticks = self.pre_silence_ticks + dt
-        if bool(fired.any()):
+        if any_fired:
             obs_isi = self.pre_silence_ticks[fired].clamp(min=1.0, max=5000.0)
             if adapt_tau:
                 self.pre_isi_ema[fired] = 0.85 * self.pre_isi_ema[fired] + 0.15 * obs_isi
@@ -1069,9 +1091,14 @@ class GenesisSynapse:
             log_mu = math.log(max(2.0, float(self.cfg.tau_x)))
             tau = torch.exp(log_mu + 0.85 * torch.randn(
                 self.n_post, self.n_pre, generator=generator))
-            self.tau_syn_het = tau.clamp(min=1.0, max=5000.0)
+            # Generate the deterministic initial sample on CPU as before,
+            # then materialize on the actual owner device. Lazy enable after
+            # moving an organism must not create incompatible CPU buffers.
+            self.tau_syn_het = tau.clamp(min=1.0, max=5000.0).to(
+                device=self.w_slow.device,
+                dtype=(self.het_trace.dtype if hasattr(self, "het_trace") else self.w_slow.dtype))
         if not hasattr(self, "het_trace"):
-            self.het_trace = torch.zeros(self.n_post, self.n_pre)
+            self.het_trace = torch.zeros_like(self.tau_syn_het)
 
     def pin_top_block_sparse_lanes(self, keep_open_fraction: float = 0.15) -> Dict[str, float]:
         """Lab.html F#44 (ATLAS, replicated on P5): Аппаратное закрепление (Pinned Memory) блочно-разреженной маски.
@@ -1195,6 +1222,13 @@ class GenesisSynapse:
         # a trace modified below.
         x = _batch_mean(x, self.n_pre, name="s_pre")
         post = _batch_mean(post, self.n_post, name="s_post")
+        # Views supplied as 1-D events can alias a trace/resource matrix
+        # modified during this call. Snapshot the event before any mutation.
+        # 2-D mean reductions already own storage; absent inputs are fresh.
+        if s_pre is not None and s_pre.ndim == 1:
+            x = x.clone()
+        if s_post is not None and s_post.ndim == 1:
+            post = post.clone()
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         should_decay_weights = bool(getattr(self, "learning_enabled", True))
         if decay_weights is not None:
@@ -1423,6 +1457,16 @@ class GenesisSynapse:
             shunt_gain = 1.0 - 0.5 * ltd_shunt.clamp(0.0, 1.0)
         else:
             shunt_gain = 1.0 - 0.5 * float(ltd_shunt)
+        # Legacy teaching may be called with 1-D views of local traces.
+        # Preserve these events through tag/trace/resource mutation, just as
+        # advance_time does for its clock input. Ordinary batched inputs
+        # remain on the existing arithmetic and allocation path.
+        if isinstance(s_pre, torch.Tensor) and s_pre.ndim == 1:
+            s_pre = s_pre.clone()
+        if isinstance(s_post, torch.Tensor) and s_post.ndim == 1:
+            s_post = s_post.clone()
+        if isinstance(error, torch.Tensor) and error.ndim == 1:
+            error = error.clone()
         x = _batch_mean(s_pre, self.n_pre, name="s_pre")
         no_field = None
         if ltp_field is not None:
@@ -1770,6 +1814,19 @@ class GenesisSynapse:
             self.last_pruned = 0
             self.last_sprouted = 0
             return 0, 0
+        # Topology deletion/rebirth is irreversible within this call. Admit
+        # scalar controls and target-density parameters before the first prune.
+        for name, value in (("prune_thresh", prune_thresh), ("max_frac", max_frac),
+                            ("microglia_boost", microglia_boost), ("bdnf", bdnf),
+                            ("error_level", error_level), ("density", self.cfg.density)):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
+        if float(prune_thresh) < 0.0 or not 0.0 <= float(max_frac) <= 1.0:
+            raise ValueError("invalid structural pruning threshold or budget")
+        if not 0.0 <= float(self.cfg.density) <= 1.0:
+            raise ValueError("density must lie in [0, 1]")
+        if allow_sprouting:
+            self._slow_weight_bounds()
         eff_prune_th = prune_thresh * max(0.5, min(2.0, float(microglia_boost)))
         w_tot = (self.w_slow + self.w_fast).abs()
         weak = (self.mask & (w_tot < eff_prune_th)
