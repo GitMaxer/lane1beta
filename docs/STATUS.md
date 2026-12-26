@@ -270,3 +270,8 @@ trajectory/guard/actuator tests added to CI, CUDA tests skip if not available.
 Runnable PyTorch microbenchmark `tools/benchmark_volume_tick.py` included.
 No local PyTorch, GPU, G3, training, or rollout; changed package source requires
 separately pinned exact-anchor preflight. Existing checkpoint not modified.
+
+
+### Эксперимент: локальный H2S → NMDA (проектная ветка)
+
+H2S ранее имел резервуар без эффектора. Опциональная причинная связь использует H2S предыдущего тика, среднее H/(1+H) внутри зоны, эффективный D-serine = min(2, глобальный D-serine + 0.2 * occupancy), существующий NMDA gain и апикальный ток. Глобальный D-serine не меняется. Флаг выключен по умолчанию; абляция химии имеет приоритет. Коэффициенты — безразмерные модельные гипотезы, не биологическая калибровка. Скалярная проверка: при D-serine 0.8, H2S=3, gain 1 → 1.0646551724. Нативные CPU-контракты в CI, G3/GPU и качество генерации не измерены. Перед включением требуется отдельно закреплённый исходный SHA и preflight, никакой замены исходного state SHA.

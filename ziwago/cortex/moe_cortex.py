@@ -2748,6 +2748,17 @@ class SparselyGatedCorticalMoE:
                         or tuple(zone_learning_enabled.shape) != (self.n_columns,)
                         or zone_learning_enabled.dtype != torch.bool):
                     raise ValueError("organism_context zone_learning_enabled must be a boolean zone vector")
+            zone_nmda = organism_context.get("zone_nmda_gain")
+            zone_h2s = organism_context.get("zone_h2s_occupancy")
+            if (zone_nmda is None) != (zone_h2s is None):
+                raise ValueError("zone H2S occupancy and NMDA gain must be supplied together")
+            for name, vec, low, high in (("zone_nmda_gain", zone_nmda, 0.1, 2.0),
+                                         ("zone_h2s_occupancy", zone_h2s, 0.0, 1.0)):
+                if vec is not None and (not isinstance(vec, (tuple, list))
+                        or len(vec) != self.n_columns
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                               or not math.isfinite(v) or not low <= v <= high for v in vec)):
+                    raise ValueError(f"organism_context {name} must be a bounded per-zone scalar vector")
             p_release = float(organism_context["p_release"])
             # Tonic NE concentration is not a phasic LC event. Use a distinct
             # measured field when a producer supplies one; otherwise no phasic
@@ -2794,7 +2805,8 @@ class SparselyGatedCorticalMoE:
                     )
             scalars = {key: value for key, value in organism_context.items()
                        if key not in ("zone_atp", "zone_ado", "zone_load",
-                                      "zone_f_mod", "zone_learning_enabled")}
+                                      "zone_f_mod", "zone_learning_enabled",
+                                      "zone_nmda_gain", "zone_h2s_occupancy")}
             # One host read for the whole chemical zone vector instead of a
             # `.item()` per column per field (2*n_zones syncs -> 2).
             zone_atp_values, zone_ado_values, zone_learning_values, zone_f_mod_values = (
@@ -2810,6 +2822,9 @@ class SparselyGatedCorticalMoE:
                                     lambda_atp=1.0 - atp,
                                     p_rel=p_release, a1_gain=a1_gains[cid],
                                     is_sleep_tick=is_sleep_tick, clock_tick=self.global_clock_tick)
+                if zone_nmda is not None:
+                    col._mod_ctx["nmda_gain"] = float(zone_nmda[cid])
+                    col._mod_ctx["h2s_receptor_occupancy"] = float(zone_h2s[cid])
                 if "scco_sleep_gains" in scalars:
                     col._mod_ctx["scco_basal_gain"], col._mod_ctx["scco_apical_gain"] = scalars["scco_sleep_gains"][cid]
                 col.pyr.energy.fill_(atp)

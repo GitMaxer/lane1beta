@@ -144,16 +144,23 @@ class ExtendedChemistry:
 
     # -- Эффектные функции (подключены к контуру) ------------------------
     @staticmethod
-    def _nmda_coagonist_drive(l: AgentLevels) -> float:
-        phi_dser = l.d_serine / (l.d_serine + 0.5)
+    def _nmda_coagonist_drive(l: AgentLevels, *, d_serine_override: float | None = None) -> float:
+        dser = l.d_serine if d_serine_override is None else d_serine_override
+        phi_dser = dser / (dser + 0.5)
         phi_gly = l.glycine / (l.glycine + 0.4)
         psi_zn = 1.0 / (1.0 + (l.zn / 0.2) ** 2)
         return float(phi_dser * phi_gly * psi_zn * (1.0 + 0.3 * l.dhea))
 
-    def nmda_gain(self) -> float:
-        """Relative GluN1/GluN2A co-agonist gain at the reference agent state."""
+    def nmda_gain(self, *, d_serine_override: float | None = None) -> float:
+        """Relative co-agonist gain; optional local effective D-serine, no pool write."""
+        if d_serine_override is not None:
+            if isinstance(d_serine_override, bool):
+                raise ValueError("local D-serine must be finite and in [0,2]")
+            d_serine_override = float(d_serine_override)
+            if not math.isfinite(d_serine_override) or not 0.0 <= d_serine_override <= 2.0:
+                raise ValueError("local D-serine must be finite and in [0,2]")
         reference = self._nmda_coagonist_drive(AgentLevels())
-        current = self._nmda_coagonist_drive(self.l)
+        current = self._nmda_coagonist_drive(self.l, d_serine_override=d_serine_override)
         return max(0.1, min(2.0, current / max(reference, 1e-12)))
 
     @staticmethod
@@ -254,4 +261,5 @@ class ExtendedChemistry:
         """Внеклеточный АТФ (P2X7 рецепторы микроглии): сигнал повреждения/ошибки
         усиливает очистку слабых шумовых синапсов."""
         return float(1.0 + 0.5 * max(0.0, self.l.atp_ext - 0.5))
+
 

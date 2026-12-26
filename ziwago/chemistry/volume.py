@@ -251,3 +251,26 @@ class VolumeTransmission:
         return tuple((normal[..., cid * zone_width:(cid + 1) * zone_width].clone(),
                       eject[..., cid * zone_width:(cid + 1) * zone_width])
                      for cid in range(n_zones))
+
+    def cortical_h2s_occupancies(self, n_zones: int, zone_width: int) -> tuple[float, ...]:
+        """Mean of bounded local H2S occupancy H/(1+H) in each zone.
+
+        Integrated life has one trajectory. Do not mix independent batches.
+        The half-saturation is one model concentration unit, not a measured
+        biological concentration. No field update or inter-zone averaging.
+        """
+        if (type(n_zones) is not int or type(zone_width) is not int
+                or n_zones <= 0 or zone_width <= 0 or n_zones * zone_width != self.n):
+            raise ValueError("zone layout must exactly partition the H2S field")
+        h = self.h2s
+        if (not isinstance(h, torch.Tensor) or not h.is_floating_point()
+                or tuple(h.shape) not in ((self.n,), (1, self.n))):
+            raise ValueError("integrated H2S requires one full-volume trajectory")
+        # Group bounds and output in one host read. Use the existing model
+        # field, not a new accumulator or source term.
+        occupancy = (h / (1.0 + h)).reshape(n_zones, zone_width).mean(dim=1)
+        guards = torch.stack((~torch.isfinite(h).all(), (h < 0).any())).to(occupancy)
+        values = torch.cat((occupancy, guards)).detach().cpu().tolist()
+        if any(values[-2:]) or any(not math.isfinite(v) or not 0.0 <= v <= 1.0 for v in values[:-2]):
+            raise ValueError("H2S concentration and occupancy must be finite and nonnegative")
+        return tuple(float(v) for v in values[:-2])
