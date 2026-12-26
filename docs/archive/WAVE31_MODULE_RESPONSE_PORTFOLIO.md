@@ -47,3 +47,7 @@ For independently addressed 16 zones, profile exact FF/FB/REC directional respon
 | Physiological regulation | physical load/gate/stability diagnostics from Wave30; do not train arbitrary chemistry state as knowledge | state dynamics, not knowledge-weight slot |
 
 Do not treat eight profile labels repeated across 16 physical zones as proof of same specialization or interchangeable weights. Separate their actual coordinates, state, constraints and response. New modalities should use the existing typed manifest identity/learning rule/reintegration gate but only after explicit native ownership and forward consumer, write/rollback, physiology, and retention contracts are implemented.
+
+### Exact protected bytes at handoff
+
+The existing staged validator previously used numerical `torch.equal` on protected connected slow coordinates; a proposed `-0.0` over protected `+0.0` passed numerical equality despite distinct state SHA. A narrow byte comparison (same dtype, exact raw bytes) now rejects that change; actual mutable coordinates retain existing bounds and tolerance rules. Native vocabulary append also verifies the carried old columns with the existing raw-byte equality helper, not a numerical-only check. No change to a slot's allowed mutable geometry. New sign-bit regression plus existing audit suite: 19/19 CPU tests passed in this isolated combination. This is exact transfer integrity, not a generation result.

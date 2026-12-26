@@ -316,7 +316,8 @@ def _weights_valid(base, proposal, constraints, *, require_projector_normalizati
             if (mask.dtype != torch.bool or mutable.dtype != torch.bool or mask.shape != ref.shape or
                     mutable.shape != ref.shape or bool((mutable & ~mask).any()) or
                     not math.isfinite(c["low"]) or not math.isfinite(c["high"]) or c["low"] > c["high"] or
-                    bool((value[~mask] != 0).any()) or not torch.equal(value[mask & ~mutable], ref[mask & ~mutable]) or
+                    bool((value[~mask] != 0).any()) or not torch.equal(
+                        value[mask & ~mutable].view(torch.uint8), ref[mask & ~mutable].view(torch.uint8)) or
                     bool(((value[mask] < c["low"]) | (value[mask] > c["high"])).any())):
                 raise HandoffError(f"Candidate {name} violates original mask/protection/slow bounds")
         elif c["kind"] == "mesh_weight":

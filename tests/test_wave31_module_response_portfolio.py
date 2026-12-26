@@ -73,3 +73,15 @@ def test_actual_native_inventory_is_read_only_and_bounds_ideal_geometry(tiny):
     assert 0<r['ideal_constraint_dimension_sum']<=r['eligible_elements_upper_bound']<=r['dense_elements']
     assert r['potential_shared_storage_groups']==[]
     assert export_native_bundle(core)['export_sha256']==before
+
+
+def test_protected_connected_signed_zero_is_not_a_legal_slot_mutation():
+    import torch
+    from ziwago.organism.trainer_handoff import _weights_valid,HandoffError,data_sha256
+    base={'w':torch.tensor([[0.,.2]])};candidate={'w':torch.tensor([[-0.,.3]])}
+    c={'w':{'kind':'cortical_slow','mask':torch.tensor([[True,True]]),
+            'mutable':torch.tensor([[False,True]]),'low':0.,'high':1.}}
+    assert torch.equal(base['w'][:,:1],candidate['w'][:,:1])
+    assert data_sha256(base['w'][:,:1])!=data_sha256(candidate['w'][:,:1])
+    with pytest.raises(HandoffError,match='protection'):_weights_valid(base,candidate,c)
+    candidate['w'][0,0]=0.;_weights_valid(base,candidate,c)

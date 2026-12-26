@@ -82,7 +82,8 @@ def extend_native_vocabulary(core, token_ids, *, authorized=False):
             raise HandoffError("Native vocabulary append did not preserve original mapping")
         with torch.no_grad():
             loop.w_projector[:, :len(old_ids)].copy_(before)
-        if _tick(core) != clock or not torch.equal(loop.w_projector[:, :len(old_ids)],before):
+        from ziwago.cortex.moe_cortex import _runtime_tensor_bytes_equal
+        if _tick(core) != clock or not _runtime_tensor_bytes_equal(loop.w_projector[:, :len(old_ids)], before):
             raise HandoffError("Vocabulary append advanced time or changed old columns")
     return {"old_count":len(old_ids), "new_count":len(old_ids)+len(append),
             "appended_token_ids":append, "physical_ticks":0,
