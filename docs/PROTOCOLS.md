@@ -475,3 +475,18 @@ assimilation, or release claim follows from frozen full-vocabulary correctness.
 Reproduce the CPU-only benchmark with
 `python -m tools.probes.benchmark_sll_active_vocabulary` (one OpenBLAS thread
 for the reported measurements). No runtime package or checkpoint is modified.
+
+### Wave29 — strict staged retention/exposure options
+
+Existing reintegration-plan.v1 and trace-acceptance-plan.v1 receipts remain
+compatible. For new experiments, optionally pin `min_active_ticks_per_zone`
+(integer or list in native zone order, each 1..stable_ticks) and
+`min_baseline_retention_score` (strictly positive score floor, at most 1).
+Both are included in the independent plan digest. Without a floor the old
+pass criterion is retained for comparison, but eventless or score-zero
+baseline cases are explicitly listed as `baseline_unproven_retention`; a
+0→0 transition is not evidence that previously acquired knowledge survived.
+`insufficient_exposure_zones` is distinct from `missing_zones`. A calibration
+sample count does not establish physical exposure. TRACE-FIRST also retains
+its independent rolling exposure policy. These gates are staged diagnostics,
+not permission to release weights or declare live learning.
