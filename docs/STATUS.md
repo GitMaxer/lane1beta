@@ -398,3 +398,25 @@ Runtime-source SHA:
 Original G3 checkpoint, receiver state, learned weights and pinned Wave27
 pilot left unchanged. This source requires new exact G3 A–G preflight and
 native functional/retention evidence before any next transfer experiment.
+
+### Wave34 — physical integrity, wiring and external training (2026-12-27 EET)
+
+[Consolidated audit and primary research](archive/WAVE34_SWARM_AUDIT.md).
+Fixed native generation rollback omissions, staged action/chemical reward
+admission and rejected delayed replay credit referencing newer physical
+buffers. Further verified corrections to delayed routing, Mesh tick identity,
+chemical saturation and clocks, dendritic/neuronal/synaptic admission,
+DHT allocator and native CA3 writes, and external SLL centered loss/gradient.
+Added read-only wiring delivery and nuisance-invariant role margin diagnostics.
+No speculative native chemistry, anatomy, or learning rules activated.
+
+Final selected local CI contract: **1885 passed, 3 skipped, 15 subtests passed**
+in 223.18s (139 entries; PyTorch 2.16.0+cpu), 4888 tests collected. **12/12** same-seed whole
+small-native state/plan/settlement SHA receipts exactly match Wave33;
+independent actual late generation failure now restores SHA. Isolated
+performance: 64 MiB → 1 MiB random topology key buffer, chemistry
+reference 2.63–2.90×, repeated DHT retrieval 2.99×, global criticality
+push up to 1.70× process CPU. No whole-organism/GPU speedup claim.
+Runtime-source SHA `672845fce03b8cb7143fef2fa23242e6de1fde6769d5bdcc583cea9b2e9fe339`.
+Wave27 continues on its pinned old source and state. New-source G3 A–G
+preflight and native language/retention evidence remain required.

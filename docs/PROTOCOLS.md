@@ -558,3 +558,22 @@ No new physical diffusion, H2S activation, memory reindexing, or native
 learning rule until source-pinned, seed-matched evidence is available.
 Measure real free continuation, paired role families, all-zone corridors
 and previously demonstrated retention after the new A–G preflight.
+
+### Wave34 causal credit and delivery protocols
+
+[Wave34 audit](archive/WAVE34_SWARM_AUDIT.md): snapshot rollback restores
+both physical state and serialized counters/optional mask presence. Current
+native replay admission cannot attach historical losses to newer mutable
+column buffers; historical per-tick dendritic credit still needs explicit
+versioned receipts before changing semantics. The action owner validates a
+candidate before admitting its chemical RPE; failed reward admission leaves
+the ticket and local weights untouched. No general atomicity claim for
+arbitrary failing external owners. Source/clock/anatomy identities remain distinct.
+
+The offline Mesh ledger distinguishes exposure, positive-edge reachability,
+raw proposal, final fresh source, recurrent override and recurrence-only
+persistence. Neither low delivery count nor high recurrence fraction is
+proof of unnecessary wiring. Require matched-state paired interventions and
+protected semantic/causal retention before altering topology. The residual
+DHT address and nuisance-invariance probes are diagnostics, not activated
+native retrieval or projector policies. New G3 A–G verification required.

@@ -22,7 +22,7 @@ def committed():
     raise AssertionError('missing real physical decision')
 
 
-@pytest.mark.parametrize('bad_field,bad_value', [('da_phasic',float('nan')),('ht',-1.)])
+@pytest.mark.parametrize('bad_field,bad_value', [('da_phasic',float('nan')),('ht',-1.),('ecb',float('nan'))])
 def test_chemical_rejection_preserves_pending_ticket_and_exact_state(bad_field,bad_value):
     c,l,decision=committed()
     good=getattr(c.chemistry.s,bad_field)
