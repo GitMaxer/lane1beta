@@ -197,11 +197,14 @@ class VolumeTransmission:
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
             raise ValueError("ca and spikes must share a floating dtype and device")
         packed = self._use_packed_checks(ca.device)
+        small_limit = 2.0 * torch.finfo(ca.dtype).eps
         if packed:
-            invalid_finite, invalid_ca, invalid_spikes, emits_no = torch.stack((
+            invalid_finite, invalid_ca, invalid_spikes, emits_no, tiny_ca, tiny_spikes = torch.stack((
                 ~(torch.isfinite(ca).all() & torch.isfinite(spikes).all()),
                 (ca < 0.0).any(), ((spikes < 0.0) | (spikes > 1.0)).any(),
                 (ca > 0.5).any(),
+                ((ca > 0.0) & (ca < small_limit)).any(),
+                ((spikes > 0.0) & (spikes < small_limit)).any(),
             )).detach().cpu().tolist()
             if invalid_finite:
                 raise ValueError("ca and spikes must be finite")
@@ -219,6 +222,11 @@ class VolumeTransmission:
             if spike_min < 0.0 or spike_max > 1.0:
                 raise ValueError("spikes must be in [0, 1]")
             emits_no = ca_max > 0.5
+            # Extrema often prove no small positive source, e.g. binary
+            # spikes. If not, defer the exact collapsed-source predicate
+            # to the computed source. No additional device transfer.
+            tiny_ca = ca_min < small_limit and ca_max > 0.0
+            tiny_spikes = spike_min < small_limit and spike_max > 0.0
         else:
             if not bool(torch.isfinite(ca).all()) or not bool(torch.isfinite(spikes).all()):
                 raise ValueError("ca and spikes must be finite")
@@ -227,6 +235,8 @@ class VolumeTransmission:
             if bool(((spikes < 0.0) | (spikes > 1.0)).any()):
                 raise ValueError("spikes must be in [0, 1]")
             emits_no = None
+            tiny_ca = bool(((ca > 0.0) & (ca < small_limit)).any())
+            tiny_spikes = bool(((spikes > 0.0) & (spikes < small_limit)).any())
         matched = self._matched_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
         src = ca                         # [B,N], never average independent organisms
         spike_rate = spikes
@@ -253,6 +263,16 @@ class VolumeTransmission:
             h2s_source = h2s_source * self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
         else:
             h2s_source = h2s_source * self.tau_h2s * h2s_source_fraction
+        if tiny_spikes:
+            # Tiny FP16 (or subnormal FP32/64) spikes can round to zero
+            # after *0.001 even though the held integral is representable.
+            # Only repair a lost positive source; every other legacy value
+            # stays identical. Packed CUDA already knows the input predicate.
+            lost = (h2s_source == 0) & (spike_rate > 0.0) & (spike_rate < small_limit)
+            if packed or bool(lost.any()):
+                integral = self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
+                restored = (spike_rate.double() * (0.001 * integral)).to(spike_rate.dtype)
+                h2s_source = torch.where(lost, restored, h2s_source)
         h2s = self._batched(matched["h2s"]) * h2s_decay + h2s_source
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
@@ -261,6 +281,19 @@ class VolumeTransmission:
         ecb_rate = (torch.sigmoid((src - 0.5) * 8.0) - baseline).clamp_min(0.0) * 0.02
         ecb_source = (ecb_rate * self._source_integral(dt, ecb_tau, ecb_source_fraction)
                       if dt / ecb_tau < 1e-8 else ecb_rate * ecb_tau * ecb_source_fraction)
+        if tiny_ca:
+            # Stable logistic difference around Ca=0, avoiding subtraction
+            # of almost equal sigmoids and early low-precision underflow.
+            # sigma(-4+d)-sigma(-4)=b(1-b)expm1(d)/(1+b*expm1(d)).
+            lost = (ecb_source == 0) & (src > 0.0) & (src < small_limit)
+            if packed or bool(lost.any()):
+                d = torch.where(lost, src, torch.zeros_like(src)).double() * 8.0
+                exp_delta = torch.expm1(d)
+                b = 1.0 / (1.0 + math.exp(4.0))
+                integral = self._source_integral(dt, ecb_tau, ecb_source_fraction)
+                coeff = 0.02 * integral * b * (1.0 - b)
+                restored = (exp_delta * (coeff / (1.0 + b * exp_delta))).to(src.dtype)
+                ecb_source = torch.where(lost, restored, ecb_source)
         ecb_field = self._batched(matched["ecb_field"]) * ecb_decay + ecb_source
         ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
@@ -277,9 +310,22 @@ class VolumeTransmission:
         # Finite external inputs can still overflow the representable dtype
         # (e.g. high-Ca NO drive). Validate computed fields before committing
         # any of them or their expanded batch geometry. One device reduction.
-        if not bool(torch.stack([torch.isfinite(value).all()
-                                 for value in candidates.values()]).all()):
+        # Concentrations are also nonnegative. A malformed restored
+        # diffusion stencil used to produce finite negative NO, which
+        # was committed and only rejected on the following call.
+        if src.device.type == "cpu" and not packed:
+            extrema = [self._cpu_minmax(value) for value in candidates.values()]
+            finite = all(math.isfinite(lo) and math.isfinite(hi) for lo, hi in extrema)
+            nonnegative = all(lo >= 0.0 for lo, _ in extrema)
+        else:
+            finite, nonnegative = torch.stack((
+                torch.stack([torch.isfinite(v).all() for v in candidates.values()]).all(),
+                torch.stack([(v >= 0.0).all() for v in candidates.values()]).all(),
+            )).detach().cpu().tolist()
+        if not finite:
             raise ValueError("volume integration produced a nonfinite field")
+        if not nonnegative:
+            raise ValueError("volume integration produced a negative field")
         for name, value in candidates.items():
             setattr(self, name, value[0] if ca.shape[0] == 1 else value)
         return self.no

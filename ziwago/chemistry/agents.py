@@ -105,6 +105,18 @@ class ExtendedChemistry:
         if not math.isfinite(self.tau_bdnf_s) or self.tau_bdnf_s <= 0.0:
             raise ValueError("BDNF time constant must be finite and positive")
         l, d = self.l, dt_ms / 1000.0
+        # The final clamp is not a restore validator: Python min/max
+        # previously turned NaN (even tonic, untracked fields) into
+        # plausible receptor concentrations before the consumer could
+        # reject them. Validate the existing pool and tracked hormone
+        # phases before the first write.
+        for name, value in vars(l).items():
+            if not 0.0 <= value <= 2.0:
+                raise ValueError(f"{name} agent state must be finite and in [0,2]")
+        for name in ("m_e2", "g_e2", "m_test", "g_test"):
+            value = getattr(self, name)
+            if not 0.0 <= value <= 2.0:
+                raise ValueError(f"{name} hormone state must be finite and in [0,2]")
         def track(x, target, tau_s):
             return _track(x, target, d, tau_s)
         l.histamine = track(l.histamine, 0.2 + 0.6 * arousal, 60.0)
@@ -156,6 +168,12 @@ class ExtendedChemistry:
 
     # -- Эффектные функции (подключены к контуру) ------------------------
     @staticmethod
+    def _checked_receptor_levels(**levels: float) -> None:
+        for name, value in levels.items():
+            if not math.isfinite(value) or not 0.0 <= value <= 2.0:
+                raise ValueError(f"{name} receptor concentration must be finite and in [0,2]")
+
+    @staticmethod
     def _nmda_coagonist_drive(l: AgentLevels, *, d_serine_override: float | None = None) -> float:
         dser = l.d_serine if d_serine_override is None else d_serine_override
         phi_dser = dser / (dser + 0.5)
@@ -172,9 +190,18 @@ class ExtendedChemistry:
             if not math.isfinite(d_serine_override) or not 0.0 <= d_serine_override <= 2.0:
                 raise ValueError("local D-serine must be finite and in [0,2]")
         kernel = self._nmda_coagonist_drive
+        if kernel is _NMDA_REFERENCE_KERNEL:
+            l = self.l
+            dser = l.d_serine if d_serine_override is None else d_serine_override
+            if not (0.0 <= dser <= 2.0 and 0.0 <= l.glycine <= 2.0
+                    and 0.0 <= l.zn <= 2.0 and 0.0 <= l.dhea <= 2.0):
+                self._checked_receptor_levels(d_serine=dser, glycine=l.glycine,
+                                              zn=l.zn, dhea=l.dhea)
         reference = (_NMDA_REFERENCE if kernel is _NMDA_REFERENCE_KERNEL
                      else kernel(AgentLevels()))
         current = kernel(self.l, d_serine_override=d_serine_override)
+        if not math.isfinite(current) or not math.isfinite(reference):
+            raise ValueError("NMDA receptor drive must be finite")
         return max(0.1, min(2.0, current / max(reference, 1e-12)))
 
     @staticmethod
@@ -187,9 +214,17 @@ class ExtendedChemistry:
     def p_release_scale(self) -> float:
         """Relative presynaptic release gain; resting agent levels preserve P_release."""
         kernel = self._release_drive
+        if kernel is _RELEASE_REFERENCE_KERNEL:
+            l = self.l
+            if not (0.0 <= l.npy <= 2.0 and 0.0 <= l.dynorphin <= 2.0
+                    and 0.0 <= l.aea <= 2.0 and 0.0 <= l.galanin <= 2.0):
+                self._checked_receptor_levels(npy=l.npy, dynorphin=l.dynorphin,
+                                              aea=l.aea, galanin=l.galanin)
         reference = (_RELEASE_REFERENCE if kernel is _RELEASE_REFERENCE_KERNEL
                      else kernel(AgentLevels()))
         current = kernel(self.l)
+        if not math.isfinite(current) or not math.isfinite(reference):
+            raise ValueError("release receptor drive must be finite")
         return max(0.1, min(2.0, current / max(reference, 1e-12)))
 
     def theta_ltp_shift(self) -> float:
@@ -209,9 +244,16 @@ class ExtendedChemistry:
         beta-endorphin raises this value and reduces the retained GABA scale.
         """
         kernel = self._gaba_retention
+        if kernel is _GABA_REFERENCE_KERNEL:
+            l = self.l
+            if not (0.0 <= l.enkephalin <= 2.0 and 0.0 <= l.beta_endorphin <= 2.0):
+                self._checked_receptor_levels(enkephalin=l.enkephalin,
+                                              beta_endorphin=l.beta_endorphin)
         baseline = (_GABA_REFERENCE if kernel is _GABA_REFERENCE_KERNEL
                     else kernel(AgentLevels()))
         current = kernel(self.l)
+        if not math.isfinite(current) or not math.isfinite(baseline):
+            raise ValueError("GABA receptor drive must be finite")
         return float(max(0.0, min(1.0, 1.0 - current / max(baseline, 1e-12))))
 
     def ahp_block(self) -> float:

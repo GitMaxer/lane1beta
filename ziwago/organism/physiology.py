@@ -467,6 +467,28 @@ class OrganismPhysiology(NeuroChemistry):
         s.ecb = _relax(s.ecb, p.ecb_target_max * ca_signal, c.ecb_tau, dt)
         s.no = _relax(s.no, p.no_target_max * ca_signal, c.no_tau, dt)
 
+    def _validate_owned_state(self) -> None:
+        """Reject a malformed restored pool/phase before a physical write."""
+        for name in ("zone_atp", "zone_ado"):
+            value = getattr(self, name)
+            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                    or not value.is_floating_point() or value.device.type != "cpu"
+                    or tuple(value.shape) != (self.n_zones,)):
+                raise ValueError(f"{name} must be a floating CPU zonal vector")
+            lo, hi = map(float, torch.aminmax(value))
+            if not 0.0 <= lo <= hi <= 1.0:
+                raise ValueError(f"{name} must be finite and in [0,1]")
+        for name, value in (("process_s", self.process_s), ("vlpo", self.vlpo),
+                            ("orexin", self.s.ox)):
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(f"{name} must be finite and in [0,1]")
+        if (self.phase not in ("awake", "nrem", "rem") or type(self.is_awake) is not bool
+                or self.is_awake != (self.phase == "awake")):
+            raise ValueError("invalid physiology phase/awake state")
+        if (not math.isfinite(self.time_ms) or self.time_ms < 0.0
+                or not math.isfinite(self.phase_elapsed_ms) or self.phase_elapsed_ms < 0.0):
+            raise ValueError("invalid physiology clock state")
+
     def advance(self, zone_load: torch.Tensor, *, ca_mean: float = 0.0,
                 ca_by_zone: torch.Tensor | None = None,
                 novelty: float = 0.0, attention: float = 0.0, stress: float = 0.0,
@@ -539,6 +561,7 @@ class OrganismPhysiology(NeuroChemistry):
             raise ValueError("inputs overflow the physiology clock or rates")
         if dt == 0.0:
             return self.bundle()
+        self._validate_owned_state()
         # With huge dt (or an extreme configured integration step), float
         # subtraction can leave remaining unchanged forever. Conversely,
         # a positive duration smaller than the clock ULP cannot advance
