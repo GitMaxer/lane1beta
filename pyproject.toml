@@ -21,8 +21,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
+[tool.setuptools]
+py-modules = ["run_ziwago_v19", "train_ziwago_v9_gpt2vocab", "train_ziwago_v14_pure_synaptic_dialogue", "ziwago_assistant"]
+
 [tool.setuptools.packages.find]
-include = ["ziwago*"]
+include = ["ziwago*", "training*", "tools*"]
+
+[tool.setuptools.package-data]
+tools = ["*.json", "*.ps1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
