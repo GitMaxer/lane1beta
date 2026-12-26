@@ -906,13 +906,18 @@ class IntegratedOrganism:
     def _build_torn_report(self, exc: BaseException, core) -> dict:
         chem = getattr(core, "chemistry", None)
         cortex = getattr(core, "moe_cortex", None)
+        def scalar(owner, name, cast, default):
+            try:
+                return cast(getattr(owner, name, default))
+            except (TypeError, ValueError, OverflowError, RuntimeError):
+                return default
         return {
             "error_type": type(exc).__name__,
             "error_message": str(exc),
-            "chemistry_tick": int(getattr(chem, "tick", -1)),
-            "chemistry_time_ms": float(getattr(chem, "time_ms", float("nan"))),
-            "chemistry_phase": str(getattr(chem, "phase", "unknown")),
-            "cortex_global_clock_tick": int(getattr(cortex, "global_clock_tick", -1)),
+            "chemistry_tick": scalar(chem, "tick", int, -1),
+            "chemistry_time_ms": scalar(chem, "time_ms", float, float("nan")),
+            "chemistry_phase": scalar(chem, "phase", str, "unknown"),
+            "cortex_global_clock_tick": scalar(cortex, "global_clock_tick", int, -1),
             "contract": "fail_stop",
         }
 
@@ -961,37 +966,113 @@ class IntegratedOrganism:
         }
 
     def restore_tick_snapshot(self, core, state: dict) -> None:
-        """Restore a snapshot produced by `export_tick_snapshot`, in place."""
+        """Restore an exact same-process tick snapshot, or fail closed.
+
+        Check complete data-only roots and random-state receipts before any
+        owner is written. Structural preflight is not a general semantic or
+        device-allocation guarantee: an exceptional failure during commit
+        latches a torn restore rather than silently permitting more writes.
+        """
         import numpy as np
-        from ..cortex.moe_cortex import load_runtime_tree
+        from ..cortex.moe_cortex import load_runtime_tree, validate_runtime_tree_data
         from ..cortex.spiking_language import require_quiescent_prediction_credit
         if (not isinstance(state, dict)
+                or type(state.get("runtime_version")) is not int
                 or state.get("runtime_version") != self._TICK_SNAPSHOT_RUNTIME_VERSION):
             raise ValueError("Unsupported organism tick snapshot (complete RNG state required)")
         require_quiescent_prediction_credit(core.spiking_language_loop, "tick snapshot restore")
         if getattr(core, "external_sleep_phase_fn", None) is not None:
             raise RuntimeError("tick snapshot cannot restore a nontransactional external sleep callback")
-        if state["cuda_rng"] is None and torch.cuda.is_initialized():
-            raise RuntimeError("Cannot exactly restore a tick snapshot predating CUDA initialization")
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
-        memo = {}
+        required = {"runtime_version", "roots", "torch_rng", "python_rng", "numpy_rng", "cuda_rng"}
+        if not required.issubset(state) or not isinstance(state["roots"], dict) or set(state["roots"]) != set(roots):
+            raise ValueError("tick snapshot is missing a complete owner or RNG receipt")
+        ordered = {name: state["roots"][name] for name in roots}
+        # Same-process snapshots must carry essential root fields and match
+        # native geometry. A correctly tagged empty object must not erase a
+        # physical owner. Nested semantic admission is still module-specific.
+        essential = {
+            "life": {"cfg", "actions", "n_zones", "n_input", "n_neurons", "previous_load", "previous_ca", "previous_ca_by_zone", "replay", "training_active"},
+            "chemistry": {"cfg", "physiology_cfg", "s", "n_zones", "tick", "time_ms", "phase", "zone_atp", "zone_ado", "zone_load"},
+            "son_column": {"gw", "ast", "meta_head", "n_cols", "n_son", "d_vec", "v_son"},
+            "moe_cortex": {"columns", "synaptic_mesh", "global_clock_tick", "n_columns", "neurons_per_column", "n_in", "w_router"},
+        }
+        dimensions = {"life": ("n_zones", "n_input", "n_neurons"),
+                      "chemistry": ("n_zones",), "son_column": ("n_cols", "n_son", "d_vec"),
+                      "moe_cortex": ("n_columns", "neurons_per_column", "n_in")}
         for name, current in roots.items():
-            # Same-version, same-process snapshots describe complete roots.
-            # Keep no branch-only attributes created during a failed first tick.
-            load_runtime_tree(current, state["roots"][name], memo,
-                              _remove_missing_attributes=True)
-        torch.set_rng_state(state["torch_rng"])
-        random.setstate(load_runtime_tree(None, state["python_rng"], memo))
-        ns = state["numpy_rng"]
-        np.random.set_state((ns["name"], ns["keys"].cpu().numpy().astype(np.uint32),
-                             ns["pos"], ns["has_gauss"], ns["cached_gaussian"]))
-        if state["cuda_rng"] is not None:
-            torch.cuda.set_rng_state_all(state["cuda_rng"])
-        # Both entries are derived from object topology/configuration. Do not
-        # let a branch-local cache survive restoration of another branch.
-        self.__dict__.pop("_spatial_contract_cache", None)
-        self.__dict__.pop("_criticality_window_cache", None)
+            entry = ordered[name]
+            expected = f"{type(current).__module__}:{type(current).__name__}"
+            if not isinstance(entry, dict) or entry.get("__object__") != expected:
+                raise ValueError(f"tick snapshot owner identity mismatch: {name}")
+            attrs = entry.get("attributes")
+            if not isinstance(attrs, dict) or not essential[name].issubset(attrs):
+                raise ValueError(f"tick snapshot incomplete owner attributes: {name}")
+            if any(type(attrs[field]) is not int or attrs[field] != getattr(current, field)
+                   for field in dimensions[name]):
+                raise ValueError(f"tick snapshot geometry mismatch: {name}")
+        # Shared-object references are validated across the four roots in the
+        # same order as export. No clone or live state write is needed.
+        validate_runtime_tree_data(ordered)
+        try:
+            cpu_rng = state["torch_rng"]
+            if (not isinstance(cpu_rng, torch.Tensor) or cpu_rng.dtype != torch.uint8
+                    or cpu_rng.device.type != "cpu" or cpu_rng.ndim != 1):
+                raise ValueError("invalid torch CPU RNG receipt")
+            torch.Generator(device="cpu").set_state(cpu_rng)
+            python_state = load_runtime_tree(None, state["python_rng"])
+            random.Random(0).setstate(python_state)
+            ns = state["numpy_rng"]
+            keys = ns["keys"]
+            if (ns["name"] != "MT19937" or not isinstance(keys, torch.Tensor)
+                    or keys.dtype != torch.int64 or keys.device.type != "cpu"
+                    or tuple(keys.shape) != (624,) or bool((keys < 0).any())
+                    or bool((keys > 2**32-1).any()) or type(ns["pos"]) is not int
+                    or not 0 <= ns["pos"] <= 624 or type(ns["has_gauss"]) is not int
+                    or ns["has_gauss"] not in (0, 1) or not math.isfinite(float(ns["cached_gaussian"]))):
+                raise ValueError("invalid NumPy RNG receipt")
+            numpy_state = (ns["name"], keys.numpy().astype(np.uint32), ns["pos"],
+                           ns["has_gauss"], ns["cached_gaussian"])
+            np.random.RandomState(0).set_state(numpy_state)
+        except (ValueError, KeyError, TypeError, AttributeError, RuntimeError, OverflowError) as exc:
+            raise ValueError("invalid tick snapshot RNG receipt") from exc
+        cuda_rng = state["cuda_rng"]
+        cuda_initialized = torch.cuda.is_initialized()
+        if cuda_rng is None and cuda_initialized:
+            raise RuntimeError("Cannot exactly restore a tick snapshot predating CUDA initialization")
+        if cuda_rng is not None:
+            if not cuda_initialized or not isinstance(cuda_rng, (list, tuple)):
+                raise ValueError("tick snapshot CUDA RNG requires the original initialized devices")
+            current_cuda_rng = torch.cuda.get_rng_state_all()
+            if (len(cuda_rng) != len(current_cuda_rng)
+                    or any(not isinstance(x, torch.Tensor) or x.dtype != y.dtype
+                           or x.shape != y.shape or x.device.type != "cpu"
+                           for x, y in zip(cuda_rng, current_cuda_rng))):
+                raise ValueError("tick snapshot CUDA RNG receipt geometry mismatch")
+        memo = {}
+        try:
+            for name, current in roots.items():
+                # Same-version, same-process snapshots describe complete roots.
+                restored = load_runtime_tree(current, ordered[name], memo,
+                                             _remove_missing_attributes=True)
+                if restored is not current:
+                    raise RuntimeError(f"tick snapshot replaced owner {name}")
+            torch.set_rng_state(cpu_rng)
+            random.setstate(python_state)
+            np.random.set_state(numpy_state)
+            if cuda_rng is not None:
+                torch.cuda.set_rng_state_all(cuda_rng)
+            # Neither process-local derived cache may survive restoration.
+            self.__dict__.pop("_spatial_contract_cache", None)
+            self.__dict__.pop("_criticality_window_cache", None)
+        except BaseException as exc:
+            # This can still occur on a semantic nested owner or device
+            # failure not covered by structural validation. Do not lie about
+            # atomicity, and block subsequent reward/credit/tick writes.
+            self._torn_tick = {**self._build_torn_report(exc, core),
+                               "contract": "fail_stop_restore_failed"}
+            raise
 
     def atomic_tick(self, core, x: torch.Tensor, **tick_kwargs):
         """Run one organism tick as an all-or-nothing transaction.
@@ -2268,6 +2349,7 @@ class IntegratedOrganism:
                       language_episode: Optional[Dict[str, object]] = None,
                       learning_receipt: Optional[Dict[str, object]] = None,
                       store_hippocampus: bool = False) -> bool:
+        self._assert_tick_consistent("record_credit")
         if not self.learning_enabled or not core.learning_enabled or not core.chemistry.is_awake:
             return False
         receipt = dict(learning_receipt) if learning_receipt is not None else {}
@@ -2431,6 +2513,7 @@ class IntegratedOrganism:
         return stored
 
     def training_reward(self, core, quality: float):
+        self._assert_tick_consistent("training_reward")
         if isinstance(quality, bool):
             raise ValueError("training quality must be finite and nonnegative")
         quality = float(quality)
@@ -2449,6 +2532,7 @@ class IntegratedOrganism:
         return rpe
 
     def settle(self, core, decision_id: int, reward: float, learn=True):
+        self._assert_tick_consistent("settle")
         # Do not consume a decision or write contextual credit before its
         # physical reward owner accepts the RPE. The action gate prepares all
         # candidate writes before invoking this admission hook.

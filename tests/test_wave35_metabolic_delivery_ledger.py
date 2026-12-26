@@ -2,10 +2,16 @@ import copy
 import numpy as np
 import pytest
 import torch
-from scipy.integrate import quad
 from test_v19_spiking_language import tiny_core
 from tools.probes.metabolic_delivery_ledger import atp_interval_flux,audit_delivery_cost
 from ziwago.organism.trainer_handoff import data_sha256
+
+
+def _quadrature(fn, lo, hi):
+    # Independent Gaussian quadrature, without a new SciPy CI dependency.
+    nodes, weights = np.polynomial.legendre.leggauss(64)
+    t = lo + (hi-lo) * (nodes+1) / 2
+    return float((hi-lo) / 2 * np.dot(weights, fn(t)))
 
 
 def test_analytic_flux_matches_independent_quadrature_and_endpoint():
@@ -15,8 +21,8 @@ def test_analytic_flux_matches_independent_quadrature_and_endpoint():
             use,rec,end=atp_interval_flux([a],[L],dt_ms=dt,recovery_per_ms=r,burn_per_load_ms=b)
             rate=r+b*L;eq=r/rate
             f=lambda t:a*np.exp(-rate*t)+eq*(-np.expm1(-rate*t))
-            assert use[0]==pytest.approx(quad(lambda t:b*L*f(t),0,dt)[0],rel=1e-10,abs=1e-24)
-            assert rec[0]==pytest.approx(quad(lambda t:r*(1-f(t)),0,dt)[0],rel=1e-7,abs=1e-23)
+            assert use[0]==pytest.approx(_quadrature(lambda t:b*L*f(t),0,dt),rel=1e-10,abs=1e-24)
+            assert rec[0]==pytest.approx(_quadrature(lambda t:r*(1-f(t)),0,dt),rel=1e-7,abs=1e-23)
             assert end[0]==pytest.approx(f(dt),abs=1e-15)
 
 

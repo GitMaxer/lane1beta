@@ -1,0 +1,98 @@
+{
+  "restore_cpu_ms_median": {
+    "baseline": 12.870537499999557,
+    "preflight": 22.634470499999004
+  },
+  "raw_snapshot_sha_exact_receipts": 20,
+  "native_fixture_footprint_proxy": {
+    "snapshot_tensor_bytes": [
+      1271128,
+      1276536,
+      1282200,
+      1287864,
+      1288120,
+      1288376,
+      1288632,
+      1288888,
+      1289144,
+      1289400,
+      1289656,
+      1289912
+    ],
+    "physical_frame_tensor_bytes": [
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200
+    ],
+    "plan": {
+      "schema": "single_level_checkpoint_plan.v1",
+      "steps": 12,
+      "segments": [
+        {
+          "start": 0,
+          "end_exclusive": 12,
+          "snapshot_bytes": 1271128,
+          "activation_bytes": 14400
+        }
+      ],
+      "modeled_peak_bytes": 1285528,
+      "persistent_snapshot_bytes": 1271128,
+      "max_active_segment_bytes": 14400,
+      "one_segment_peak_bytes": 1285528,
+      "extra_forward_steps": 12,
+      "budget_bytes": null,
+      "budget_feasible": null,
+      "objective": "minimum modeled peak; then fewest segments",
+      "full_runtime_or_GPU_memory_claimed": false
+    },
+    "scope": "2\u00d732 tiny native CPU, captured actual snapshot/frame tensor payload; not BPTT activations, not VRAM"
+  },
+  "uniform_abstract_memory_example": {
+    "schema": "single_level_checkpoint_plan.v1",
+    "steps": 20,
+    "segments": [
+      {
+        "start": 0,
+        "end_exclusive": 5,
+        "snapshot_bytes": 10,
+        "activation_bytes": 50
+      },
+      {
+        "start": 5,
+        "end_exclusive": 10,
+        "snapshot_bytes": 10,
+        "activation_bytes": 50
+      },
+      {
+        "start": 10,
+        "end_exclusive": 15,
+        "snapshot_bytes": 10,
+        "activation_bytes": 50
+      },
+      {
+        "start": 15,
+        "end_exclusive": 20,
+        "snapshot_bytes": 10,
+        "activation_bytes": 50
+      }
+    ],
+    "modeled_peak_bytes": 90,
+    "persistent_snapshot_bytes": 40,
+    "max_active_segment_bytes": 50,
+    "one_segment_peak_bytes": 210,
+    "extra_forward_steps": 20,
+    "budget_bytes": null,
+    "budget_feasible": null,
+    "objective": "minimum modeled peak; then fewest segments",
+    "full_runtime_or_GPU_memory_claimed": false
+  }
+}
