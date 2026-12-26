@@ -154,3 +154,18 @@ The BPE answer and complete alternative preparation now runs inside the existing
 - Сохранена архивная граница Connectome. Активные запускаемые обучающие workflows систематизированы в [training/](../training/README.md): 51 вход, 10 направлений workflow + Cortex API. Старые импорты и CLI сохранены. Реализации, участвующие в хеше runtime-source, остаются в ziwago; фасады не дублируют их.
 - Три узких исправления: evaluation_context отклоняет незавершённый одноразовый prediction credit до snapshot; native greedy/teacher используют согласованный tie-break по исходному порядку столбцов при неизменных logits; handoff не принимает потерю ранее ненулевого столбца projector. В CPU/рантайме новое значение source SHA требует самостоятельного preflight. Проверка кандидатного CPU-патча: 8/8 выделенных регрессий, 198 прошедших в расширенной выборке; 7 failures и 9 ошибок setup воспроизведены и на чистом Wave15 (legacy fixture/data). Это не полный green suite и не G3-результат.
 - Проверка Wave21 точного native capture идёт в CI; исходная Wave25 GPU-диагностика использует собственную неизменённую версию. Никаких новых весов, ни нового обучения, ни научного утверждения о восстановленной речи.
+
+### Representation-first diagnostic — isolated candidate (2026-12-26)
+
+The native pair-ceiling diagnostic prepares response/alternative token IDs inside
+`evaluation_context` and verifies the exact anchor in a finally guard, including
+on exceptions. This closes a separate BPE memoization mutation path after the
+Wave21 capture fix. The pair-ceiling calculation gathers selected projector
+columns before converting to FP64, preserving the original finite-value checks
+and bound. For 516 × 50,257 FP32 weights this removes the full 207,460,896-byte
+FP64 conversion allocation (not a measured peak VRAM reduction). A local NumPy
+synthetic arithmetic comparison at 256 pairs was exactly equal; Python syntax
+checks passed. Actual PyTorch/native fixture checks are added to the existing
+CPU CI suite; no local PyTorch/GPU or production G3 result is claimed. This
+package-source change requires a new pinned runtime-source preflight before
+native use; no existing pilot or checkpoint is changed.
