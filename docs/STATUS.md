@@ -145,6 +145,20 @@ Research implementation: independent F1 recurrent dynamics-only fit (native deco
 
 Research implementation on Wave14: byte-bounded exact rank caching and dense tangent update, bounded batched physical evidence capture with optional strict destination support, independent matched F0 EOS-off/on native rollout pilot, detached native CA3 retention/acquisition/no-match audit. Separate source-attributed education corpus: 5,658 actual pages, 94 book families, 11 subjects represented in train/dev/reserve, 8,635,677 document-local scored positions and 7,601 derived human-text continuation tasks. Source metadata CC BY4 plus sampled primary source verification, not clearance of every page. Corpus and receipts private Library artifacts; not in Git. [Methodology](archive/WAVE15_GENERATION_AND_EDUCATION_2026-12-25.md). No mass GPU training, new full-size G3 useful generation, assimilation or capability equivalence claim.
 
+### Offline RF-NL joint-margin probe — isolated research candidate (2026-12-26)
+
+NumPy CPU mathematical tests: 7/7 passed, including explicit Jacobian parity,
+nonuniform joint conflicts, and 20 random synthetic feasible final updates
+with no false infeasibility witness. Synthetic 256 constraints × 516 features
+× 50,257 columns: 111 selected columns; one 64-iteration-per-start search
+with one OpenBLAS thread took 1.1896 s, positive numerical gap 0.217616.
+The compact FP64 aggregate is 458,208 bytes versus 53,109,989,376 bytes for a
+hypothetical dense FP64 Jacobian; these are array-size estimates, **not** peak
+memory or a measured speedup over a dense implementation. Native tiny capture
+bridge is included in CI; not yet run locally (PyTorch unavailable in this
+environment). No G3 capture, training, actual language or retention result.
+This tool is external to the runtime-source hash and does not modify weights.
+
 ### Wave 21 — reversible native capture preflight (2026-12-26)
 
 The BPE answer and complete alternative preparation now runs inside the existing read-only evaluation transaction; exact original source digest is checked after preparation. The cache remains part of protected runtime state. CPU regressions cover previously unseen BPE pieces, strict destination support, invalid alternatives, repeated capture on one instance, observer cleanup and exceptional budget rollback. The original patched Wave15 source passed the separate strict-deterministic G3 integrity preflight (Wave23, all seven arms); the merged main source has a distinct runtime-source identity and requires its own pinned G3 verification. On the local Wave14/15 + Wave21 integration, 84 targeted CPU tests passed (including the archived-lab boundary and native capture/replay contracts). No new GPU experiment, checkpoint mutation or language-learning result is claimed by this integration.

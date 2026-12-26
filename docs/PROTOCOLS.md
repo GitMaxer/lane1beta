@@ -357,3 +357,38 @@ capabilities and licenses of real corpus sources must be checked before
 assembling a training corpus. 2M → 10M → 30M → 100M proposed only after
 separate native generation, paired role causality, old-retention and x
 criteria justify each allocation. No automatic scale-up.
+
+
+### Offline RF-NL joint margin feasibility witness (frozen features)
+
+`tools/probes/sll_margin_certificate.py` is a read-only diagnostic, not a
+trainer. Declare the native position, required canonical target, foil and raw
+margin per constraint. For nonnegative coefficients `lambda` summing to one,
+let `G` be the sum of the signed feature vectors grouped by their target/foil
+columns (zero on frozen columns), and `d` the required minus current margins.
+Every update satisfying all these inequalities must have `lambda @ d` no
+larger than the support of the declared final-update set. Independent valid
+upper bounds include:
+
+- `rho * ||G||_F` for final (post-normalization) update radius `rho`;
+- `cap * sum_j ||G_j|| - <G,W>` for mutable final column norm cap `cap`;
+- `rho * ||G - Q Q^T G||_F + eps * ||Q^T G||_F` for additionally protected
+  feature directions `Q` with `||Q^T Delta||_F <= eps` (orthonormal columns).
+
+A positive gap above the FP64 numerical tolerance for any explicit `lambda`
+provides a recheckable numerical infeasibility witness for the declared
+constraints; the optimizer merely searches for a witness. `INCONCLUSIVE`
+never certifies feasibility. Neither outcome proves useful native speech,
+retention, or that Cortex/Mesh rather than a relaxed legal SLL budget must
+change. The budget applies to final actual deltas, not optimizer step sizes.
+The optional protection constraint is an explicit logit-response restriction,
+not an empirical retention guarantee. A foil subset and canonical target
+cannot cover all possible alternatives or full-vocabulary rankings.
+
+`diagnose_native_capture` validates the capture digest, exact anchor and
+position/token mapping, reports eventless constraints separately, and
+computes in CPU FP64 on selected rows/columns only. It returns a coefficient
+vector, raw gap, tolerance, separate support bounds, source hash and request
+receipt; callers retain the native artifact and optional mask/basis for
+independent rechecking. It performs zero physical ticks and cannot release
+weights. The package runtime source is unchanged by this external tool.
