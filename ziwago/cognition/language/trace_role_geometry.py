@@ -241,18 +241,21 @@ def native_nll_lower_bound(read_norm: torch.Tensor, vocabulary: int, max_column_
 
 
 @torch.no_grad()
-def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scale=1., chunk=4096):
+def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scale=1., chunk=4096, rank_cache_bytes=64*1024*1024):
     """Chunked raw and scaled full-vocab evaluation, including silence.
 
     Silence is zero native evidence and contributes uniform CE but never
     top-1 correctness; rank and margin summarize only valid eventful rows.
     Ties are ranked by native column order (first winner), not optimism.
-    No giant N×V tensor is retained and scale does not change the argmax.
+    A small exact rank cache is bounded by the explicit byte budget; larger
+    cases replay chunk GEMMs. Scaling does not change the argmax.
     """
     valid, eventful = _score_inputs(read, weight, targets, valid, eventful)
     _positive_number(scale, "training scale")
     if type(chunk) is not int or chunk < 1:
         raise ValueError("Invalid chunk size")
+    if type(rank_cache_bytes) is not int or rank_cache_bytes < 0:
+        raise ValueError("Invalid rank cache byte budget")
     x, y, observed = read[valid].float(), targets[valid], eventful[valid]
     n, v = len(x), weight.shape[1]
     if not n:
@@ -261,6 +264,7 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
                     mean_rank_eventful=None, mean_margin_eventful=None, mean_raw_nll_floor=None)
     # Native non-events are exactly zero evidence, even if passed stale read.
     x = torch.where(observed.unsqueeze(-1), x, torch.zeros_like(x))
+    cached_logits=[] if n*v*x.element_size()<=rank_cache_bytes else None
     with torch.autocast(device_type=read.device.type, enabled=False):
         raw_lse = x.new_full((n,), -torch.inf)
         scaled_lse = raw_lse.clone()
@@ -273,10 +277,12 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
         for start in range(0, v, chunk):
             end = min(start + chunk, v)
             logits = x @ weight[:, start:end].float()
-            if not bool(torch.isfinite(logits).all() and torch.isfinite(logits * scale).all()):
+            if cached_logits is not None:cached_logits.append(logits)
+            scaled_logits=logits*scale
+            if not bool(torch.isfinite(logits).all() and torch.isfinite(scaled_logits).all()):
                 raise ValueError("Nonfinite raw/scaled logits")
             raw_lse = torch.logaddexp(raw_lse, logits.logsumexp(-1))
-            scaled_lse = torch.logaddexp(scaled_lse, (logits * scale).logsumexp(-1))
+            scaled_lse = torch.logaddexp(scaled_lse, scaled_logits.logsumexp(-1))
             value, local_winner = logits.max(-1)
             better = value > best
             winner = torch.where(better, local_winner + start, winner)
@@ -288,9 +294,9 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
             competing = logits.masked_fill(inside.unsqueeze(-1) & (torch.arange(start, end, device=x.device) == y[:, None]), -torch.inf)
             best_negative = torch.maximum(best_negative, competing.max(-1).values)
         rank = torch.ones_like(y)
-        for start in range(0, v, chunk):
+        for k,start in enumerate(range(0, v, chunk)):
             end = min(start + chunk, v)
-            logits = x @ weight[:, start:end].float()
+            logits = cached_logits[k] if cached_logits is not None else x @ weight[:, start:end].float()
             columns = torch.arange(start, end, device=x.device)
             ahead = (logits > chosen[:, None]) | ((logits == chosen[:, None]) & (columns < y[:, None]))
             rank += (ahead & (columns != y[:, None])).sum(-1)
@@ -333,10 +339,14 @@ def projector_tangent_step(weight, grad, *, learning_rate: float, mutable=None) 
     if not torch.allclose(n[nonzero], torch.ones_like(n[nonzero]), rtol=2e-4, atol=2e-5):
         raise ValueError("Projector must already have native zero/unit column norms")
     active = mutable & nonzero
-    result = weight.clone()
-    if bool(active.any()):
-        u = w[:, active] / n[active]
-        g = g[:, active]
+    # The usual fully initialized native vocabulary can avoid two advanced-
+    # indexing gathers, a full clone and a scatter. Keep the masked route for
+    # protected/zero/noncontiguous columns, which must be byte-identical.
+    all_active=weight.is_contiguous() and grad.is_contiguous() and bool(active.all())
+    result=None if all_active else weight.clone()
+    if all_active or bool(active.any()):
+        u=w/n if all_active else w[:,active]/n[active]
+        g=g if all_active else g[:,active]
         tangent = g - u * (u * g).sum(0)
         step = u - learning_rate * tangent
         if not bool(torch.isfinite(step).all()):
@@ -347,5 +357,6 @@ def projector_tangent_step(weight, grad, *, learning_rate: float, mutable=None) 
         candidate = (step / step_norm).to(weight.dtype)
         if not torch.allclose(candidate.to(dtype).norm(dim=0), torch.ones_like(step_norm), rtol=2e-4, atol=2e-5):
             raise ValueError("Projector precision cannot represent native unit norm")
+        if all_active:return candidate
         result[:, active] = candidate
     return result

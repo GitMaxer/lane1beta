@@ -130,7 +130,7 @@ def _reduce_metrics(model, head, table, inverse, batches, device, chunk, limit):
             "correct": correct, "mean_nll": nll_sum / attempted}
 
 
-def balanced_zone_mse(predicted,observed):
+def balanced_zone_mse(predicted,observed,*,exposed=None):
     """Equal zone and observed activity-class weight; preserve true silence.
 
     Rates are [T,Z,G]. Avoid dilution by long silent stretches or frequently
@@ -141,11 +141,19 @@ def balanced_zone_mse(predicted,observed):
         raise ValueError("Expected matched [T,Z,G] rates")
     err=(predicted.float()-observed.float()).square().mean(-1)
     active=observed.abs().sum(-1)>0
-    count=torch.stack((active.sum(0),(~active).sum(0)))
-    total=torch.stack(((err*active).sum(0),(err*~active).sum(0)))
+    if exposed is None:
+        silent=~active
+    else:
+        if (not torch.is_tensor(exposed) or exposed.dtype!=torch.bool or exposed.shape!=active.shape
+                or exposed.device!=active.device or not bool(exposed.any())
+                or bool((active&~exposed).any())):
+            raise ValueError("Invalid native exposure: dormant is not observed silence")
+        silent=exposed&~active
+    count=torch.stack((active.sum(0),silent.sum(0)))
+    total=torch.stack(((err*active).sum(0),(err*silent).sum(0)))
     present=count>0
     per_zone=(total/count.clamp_min(1)).sum(0)/present.sum(0).clamp_min(1)
-    return per_zone.mean()
+    return per_zone.mean() if exposed is None else per_zone[present.any(0)].mean()
 
 
 def _validate_calibration(calibration, export, corpus, device):

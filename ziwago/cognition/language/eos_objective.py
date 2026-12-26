@@ -73,8 +73,9 @@ def eos_rank_margin(x,w,y,cl,event,*,eos_column,continue_weight=.1,stop_weight=.
 
 
 @torch.no_grad()
-def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096):
+def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096,rank_cache_bytes=64*1024*1024):
     _geometry(x,w,y,cl,event,eos_column,chunk)
+    if type(rank_cache_bytes) is not int or rank_cache_bytes<0:raise ValueError("Invalid EOS rank cache byte budget")
     e=eos_column; original_cl=cl; x=x[event].float(); y=y[event];cl=cl[event];w=w.float();n=len(x)
     stats={'eventful':n,'eventless':len(event)-n,'unknown':int((cl==UNKNOWN).sum()),
            'unknown_total':int((original_cl==UNKNOWN).sum())}
@@ -83,21 +84,26 @@ def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096):
             stats[name]={'total':int((original_cl==c).sum()),'n':0,'eos_top1':0,'target_correct':0,
                          'mean_eos_p':None,'mean_eos_rank':None,'mean_eos_margin':None,'mean_target_nll':None}
         return stats
+    cached=[] if n*w.shape[1]*x.element_size()<=rank_cache_bytes else None
     with torch.autocast(device_type=x.device.type,enabled=False):
         lse=x.new_full((n,),-torch.inf);best=lse.clone();best_non=lse.clone()
         winner=torch.zeros(n,dtype=torch.long,device=x.device);chosen=x.new_zeros(n);ez=x.new_zeros(n)
         for i in range(0,w.shape[1],chunk):
             j=min(i+chunk,w.shape[1]);z=x@w[:,i:j]
             if not bool(torch.isfinite(z).all()): raise ValueError('nonfinite EOS metric logits')
+            if cached is not None:cached.append(z)
             lse=torch.logaddexp(lse,z.logsumexp(-1));mx,ix=z.max(-1)
             winner=torch.where(mx>best,ix+i,winner);best=torch.maximum(mx,best)
             inside=(y>=i)&(y<j);selected=z.gather(1,(y-i).clamp(0,j-i-1)[:,None])[:,0]
             chosen=torch.where(inside,selected,chosen)
-            if i<=e<j:ez=z[:,e-i].clone();z[:,e-i]=-torch.inf
+            if i<=e<j:
+                ez=z[:,e-i].clone()
+                if cached is not None:z=z.clone()
+                z[:,e-i]=-torch.inf
             best_non=torch.maximum(best_non,z.max(1).values)
         rank=torch.ones_like(y)
-        for i in range(0,w.shape[1],chunk):
-            j=min(i+chunk,w.shape[1]);z=x@w[:,i:j];ids=torch.arange(i,j,device=x.device)
+        for k,i in enumerate(range(0,w.shape[1],chunk)):
+            j=min(i+chunk,w.shape[1]);z=cached[k] if cached is not None else x@w[:,i:j];ids=torch.arange(i,j,device=x.device)
             rank+=((z>ez[:,None])|((z==ez[:,None])&(ids<e))).sum(-1)
         for c,name in ((CONTINUE,'continue'),(STOP,'stop')):
             m=cl==c
