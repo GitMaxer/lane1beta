@@ -302,11 +302,48 @@ class USNeuronPool:
                              f"got {homeostasis_tau_cfg!r}")
         if not math.isfinite(theta_limit) or theta_limit < 0.0 or not math.isfinite(theta_gain):
             raise ValueError("theta homeostasis limit/gain must be finite and limit nonnegative")
-        if g_ampa.ndim != 2 or g_ampa.shape[1] != self.n:
+        if g_ampa.ndim != 2 or g_ampa.shape[0] == 0 or g_ampa.shape[1] != self.n:
             raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
         if not isinstance(getattr(self, "v_s", None), torch.Tensor):
             raise RuntimeError(f"{self.name} has no dynamic state; call reset_state(batch) before step")
         expected_state_shape = tuple(g_ampa.shape)
+        # Reject malformed inputs before the first dendritic write. Some
+        # callers use broadcast currents, but broadcasting must not introduce
+        # a new neuron or batch axis into the physical state.
+        for name, value in (("g_nmda", g_nmda), ("g_gaba", g_gaba),
+                            ("g_gaba_d", g_gaba_d), ("i_ext", i_ext),
+                            ("ephaptic_mv", ephaptic_mv)):
+            if value is None:
+                if name in ("g_nmda", "g_gaba"):
+                    raise ValueError(f"{name} must be a tensor")
+                continue
+            if not isinstance(value, torch.Tensor):
+                if name in ("i_ext", "ephaptic_mv") and math.isfinite(float(value)):
+                    continue
+                raise ValueError(f"{name} must be a tensor or valid scalar current")
+            if value.device != g_ampa.device:
+                raise ValueError(f"{name} device must match g_ampa")
+            if tuple(value.shape) == expected_state_shape:
+                continue
+            try:
+                shape = torch.broadcast_shapes(expected_state_shape, value.shape)
+            except RuntimeError as exc:
+                raise ValueError(f"{name} shape cannot broadcast to {expected_state_shape}") from exc
+            if tuple(shape) != expected_state_shape:
+                raise ValueError(f"{name} shape would change physical state shape")
+        # These scalars appear in denominators, conductance multipliers and
+        # threshold shifts. Reject singular or nonfinite parameters rather
+        # than allowing a failed step to leave partially advanced voltage.
+        for name, value in (("ach", ach), ("ne", ne), ("histamine", histamine),
+                            ("nmda_gain", nmda_gain), ("p_rel", p_rel),
+                            ("gaba_tonic", gaba_tonic), ("vth_shift", vth_shift),
+                            ("rate_ceiling", rate_ceiling), ("ahp_block", ahp_block)):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
+        if float(ach) == -0.5:
+            raise ValueError("ach gives a singular M-current gain")
+        if ahp_block is None and float(histamine) == -0.4:
+            raise ValueError("histamine gives a singular AHP block")
         for state_name in ("v_s", "v_d", "v_a", "theta", "refr", "r_ip", "ip_gain", "theta_base"):
             state = getattr(self, state_name, None)
             if isinstance(state, torch.Tensor) and tuple(state.shape) != expected_state_shape:

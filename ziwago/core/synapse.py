@@ -1195,6 +1195,17 @@ class GenesisSynapse:
         # a trace modified below.
         x = _batch_mean(x, self.n_pre, name="s_pre")
         post = _batch_mean(post, self.n_post, name="s_post")
+        trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
+        should_decay_weights = bool(getattr(self, "learning_enabled", True))
+        if decay_weights is not None:
+            should_decay_weights = should_decay_weights and bool(decay_weights)
+        if should_decay_weights:
+            decay = float(c.decay)
+            if not math.isfinite(decay) or not 0.0 <= decay <= 1.0:
+                raise ValueError("synaptic decay must be finite in [0, 1]")
+        gln_rate = float(getattr(self, "glutamine_rate", 1.0))
+        if not math.isfinite(gln_rate):
+            raise ValueError("glutamine_rate must be finite")
         # Заморозка следов в read-only оценке. tag/eligibility/spine_age/
         # spine_health НЕ участвуют в прямом проходе (эффективный вес — это
         # w_slow + w_fast, маска, u_syn и stp_gain), поэтому в оценке, где
@@ -1209,7 +1220,6 @@ class GenesisSynapse:
         if should_age_traces:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
-        trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         self.z_pre.mul_(trace_decay).add_(x)
         self.z_post.mul_(trace_decay).add_(post)
         ref_decay = _exp_decay(dt, 500.0, name="rate_trace_tau")
@@ -1219,14 +1229,10 @@ class GenesisSynapse:
             self.spine_age.add_(self._mask_float(), alpha=dt)
             self.spine_health.mul_(math.exp(dt * math.log(0.998)))
         # Frozen evaluation must not erode learned weights; traces still age.
-        should_decay_weights = bool(getattr(self, "learning_enabled", True))
-        if decay_weights is not None:
-            should_decay_weights = should_decay_weights and bool(decay_weights)
         if should_decay_weights:
             _lsc = _lsc_before(self, "decay")
             self._decay_weight_reservoirs(dt)
             _lsc_after(_lsc, self)
-        gln_rate = float(getattr(self, "glutamine_rate", 1.0))
         recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
         self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
         if self.enable_het_syn and should_age_traces:
@@ -1417,8 +1423,6 @@ class GenesisSynapse:
             shunt_gain = 1.0 - 0.5 * ltd_shunt.clamp(0.0, 1.0)
         else:
             shunt_gain = 1.0 - 0.5 * float(ltd_shunt)
-        self.last_ca_gain = ca_gain
-        self.last_shunt_gain = shunt_gain
         x = _batch_mean(s_pre, self.n_pre, name="s_pre")
         no_field = None
         if ltp_field is not None:
@@ -1436,6 +1440,8 @@ class GenesisSynapse:
                 raise ValueError("ltp_field must be finite")
             no_field = ltp_field.detach()
         if not bool(getattr(self, "learning_enabled", True)):
+            self.last_ca_gain = ca_gain
+            self.last_shunt_gain = shunt_gain
             return SynOut(float(self.w_slow.abs().mean()), 0.0, torch.zeros_like(x))
         err_batch = _batch_rows(error, self.n_post, name="error")
         x_batch = _batch_rows(s_pre, self.n_pre, name="s_pre")
@@ -1446,6 +1452,22 @@ class GenesisSynapse:
         post_rate = post_batch.mean(dim=0)
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         external = getattr(self, "externally_clocked", False)
+        if not external:
+            gln_rate = float(getattr(self, "glutamine_rate", 1.0))
+            if not math.isfinite(gln_rate):
+                raise ValueError("glutamine_rate must be finite")
+            if host_values["f_mod"] > 0.0:
+                decay = float(c.decay)
+                if not math.isfinite(decay) or not 0.0 <= decay <= 1.0:
+                    raise ValueError("synaptic decay must be finite in [0, 1]")
+        if transmission_gate is not None and host_values["f_mod"] > 0.0:
+            pre_gate, post_gate = transmission_gate
+            pre_gate = _batch_rows(pre_gate, self.n_pre, name="transmission pre gate")
+            post_gate = _batch_rows(post_gate, self.n_post, name="transmission post gate")
+            if pre_gate.shape[0] not in (1, err_batch.shape[0]) or post_gate.shape[0] not in (1, err_batch.shape[0]):
+                raise ValueError("transmission gate batch must be 1 or match learning batch")
+        self.last_ca_gain = ca_gain
+        self.last_shunt_gain = shunt_gain
         # In v20 advance_time owns elapsed time, including non-teaching ticks.
         if not external:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
@@ -1498,15 +1520,11 @@ class GenesisSynapse:
         credit_err_batch = err_batch
         credit_pre_batch = x_trace_batch
         if transmission_gate is not None:
-            pre_gate, post_gate = transmission_gate
-            pre_gate = _batch_rows(pre_gate, self.n_pre, name="transmission pre gate")
-            post_gate = _batch_rows(post_gate, self.n_post, name="transmission post gate")
+            # Shapes were validated before the first physical/telemetry write.
             if pre_gate.shape[0] == 1 and err_batch.shape[0] > 1:
                 pre_gate = pre_gate.expand(err_batch.shape[0], -1)
             if post_gate.shape[0] == 1 and err_batch.shape[0] > 1:
                 post_gate = post_gate.expand(err_batch.shape[0], -1)
-            if pre_gate.shape[0] != err_batch.shape[0] or post_gate.shape[0] != err_batch.shape[0]:
-                raise ValueError("transmission gate batch must be 1 or match learning batch")
             pre_gate = pre_gate.to(device=x_trace_batch.device, dtype=x_trace_batch.dtype)
             post_gate = post_gate.to(device=err_batch.device, dtype=err_batch.dtype)
             credit_pre_batch = x_trace_batch * pre_gate

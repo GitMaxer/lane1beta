@@ -187,11 +187,19 @@ class DendriticTree:
             raise ValueError("dendritic dt must be finite and positive")
         if x_in.dim() == 1:
             x_in = x_in.unsqueeze(0)
+        if x_in.ndim != 2 or x_in.shape[0] == 0 or x_in.shape[1] != self.d:
+            raise ValueError(f"x_in must have shape [B, {self.d}] with B > 0.")
         B = x_in.shape[0]
         if soma_spikes.dim() == 1:
             soma_spikes = soma_spikes.unsqueeze(0)
         if tuple(soma_spikes.shape) != (B, self.n):
             raise ValueError(f"soma_spikes must have shape [{B}, {self.n}].")
+        if apical_potential is not None:
+            if apical_potential.ndim == 1:
+                apical_potential = apical_potential.unsqueeze(0)
+            if (apical_potential.ndim != 2 or apical_potential.shape[1] != self.n
+                    or apical_potential.shape[0] not in (1, B)):
+                raise ValueError(f"apical_potential must have shape [N] or [B, {self.n}].")
         if self.branch_v.shape[0] != B:
             self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
 
@@ -279,7 +287,7 @@ class DendriticTree:
         self._last_on = on
         self._last_somatic_pred = torch.sigmoid((somatic_integrated - 2.0) * 0.8)
         self._last_somatic_target = soma_spikes.detach().to(
-            device=x_in.device, dtype=x_in.dtype
+            device=x_in.device, dtype=x_in.dtype, copy=True
         )
         self.bap_time = bap_age
         return somatic_integrated.clamp(0.0, 8.0)
@@ -338,7 +346,8 @@ class DendriticTree:
         # f_mod=0 and calls before a successful step are valid no-op paths.
         # Check the cache before reading its shape so a missing cache stays a
         # no-op rather than raising AttributeError.
-        if f_mod <= 0.0 or not hasattr(self, "_last_branch_act"):
+        if f_mod <= 0.0 or not hasattr(self, "_last_branch_act") \
+                or getattr(self, "_last_somatic_target", None) is None:
             return 0.0
         batch_size = int(self._last_branch_act.shape[0])
         if x.shape[0] != batch_size:
