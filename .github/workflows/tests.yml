@@ -122,6 +122,28 @@ jobs:
           tests/test_volume_tick_acceleration.py
           tests/test_volume_h2s_nmda.py
           tests/test_wave32_engineering_integration.py
+          tests/test_wave33_chemistry_volume.py
+          tests/test_wave33_control_integrity.py
+          tests/test_wave33_cortex_boundaries.py
+          tests/test_wave33_integrated_integrity.py
+          tests/test_wave33_language_diagnostics.py
+          tests/test_wave33_memory_integrity.py
+          tests/test_wave33_perf_synapse.py
+          tests/test_v26_training_credit_contracts.py
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_feature_flag_is_off_without_checkpoint_instance_field
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_gate_requires_only_expiring_refractory_supra_threshold_evidence
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_gate_rejects_all_subthreshold_and_nonexpiring_refractory
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_gate_rejects_metabolic_nonfinite_stale_and_batch_ambiguity
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_gate_rejects_event_spike_hard_max_fixed_path_wrong_phase_and_no_onset
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_event_on_earlier_tick_blocks_even_if_last_tick_is_silent
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_active_zone_change_requires_fresh_evidence_for_new_zones
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_gate_has_no_target_input_or_hidden_target_dependency
+          tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_neuron_summary_is_opt_in_and_attached_only_to_current_tick_frame
+          tests/test_v22_meta_replay_priority.py::test_meta_priority_is_applied_to_the_next_replay_credit
+          tests/test_v22_meta_replay_priority.py::test_meta_priority_switch_disables_only_the_added_priority
+          tests/test_v22_meta_replay_priority.py::test_present_credit_delay_changes_the_next_replay_selection
+          tests/test_v22_meta_replay_priority.py::test_meta_replay_priority_config_requires_a_boolean
+          tests/test_v22_meta_replay_priority.py::test_invalid_meta_replay_priority_is_rejected
       - name: Replay paired single-contact interventions on CPU
         run: |
           python -m tools.experiment_synaptic_importance > synaptic-importance.json
