@@ -218,3 +218,25 @@ checks passed. Actual PyTorch/native fixture checks are added to the existing
 CPU CI suite; no local PyTorch/GPU or production G3 result is claimed. This
 package-source change requires a new pinned runtime-source preflight before
 native use; no existing pilot or checkpoint is changed.
+
+### RF-NL research integration — 2026-12-26
+
+Integrated the isolated pair diagnostic (#3) and the dependent joint-margin,
+minimal-intervention and active-vocabulary research stack (#4 → #5 → #6).
+All four original heads passed their GitHub Tests and Python syntax workflows.
+The independent integration review confirmed that the research tools do not
+write native weights or grant release. The active-vocabulary verifier uses a
+conservative FP64 cancellation allowance based on feature and projector
+magnitudes, including a regression for identical columns at extreme finite
+feature scale. This is a numerical safeguard, not an interval certificate.
+The diagnostic patch SHA covers value bytes; the separate native receipt
+records the anchor and token/column map. No claim of authenticated slot
+binding or exact native CUDA logits. The replay feature reconstruction itself
+uses a finite comparison tolerance; exact native scores/rollout remain
+separate experimental gates.
+
+The #4–6 tools are outside the runtime-source hash. The #3 package change
+makes the runtime-source SHA distinct from the original G3 pilot; exact
+anchor/preflight must use the newly pinned source identity before any G3
+experiment. No GPU job, training, native attachment, or weight installation
+was performed for this integration.
