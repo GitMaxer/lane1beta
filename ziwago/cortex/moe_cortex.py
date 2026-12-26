@@ -925,39 +925,53 @@ class ReferenceInvariantLagPLVRouter:
         diff_zero = unshifted_phases.unsqueeze(0) - unshifted_phases.unsqueeze(1)
         raw_plv_mat = torch.cos(diff_zero).abs()
         ref_free_now = unshifted_phases - unshifted_phases.mean()
-        raw_similarity = float(torch.where(
-            torch.isfinite(centered_rates).all() & torch.isfinite(ref_free_now).all(),
-            raw_plv_mat.mean(), float("nan")).item())
+        alpha = 0.08
+        n_eff = 1.0 / alpha
+
+        # Row-major off-diagonal indices, equivalent to where(~eye) without
+        # a CUDA nonzero-sized output / implicit shape synchronization.
+        n = self.n_columns
+        src = torch.arange(n, device=rates.device).repeat_interleave(n - 1)
+        off = torch.arange(n - 1, device=rates.device).repeat(n)
+        dst = off + (off >= src).long()
+        delays = self.axonal_delays_ms
+        if delays.shape != (n, n) or delays.dtype not in (torch.int32, torch.int64):
+            raise ValueError("Lag router delays must be an integer square matrix")
+        tau = delays[src, dst]
+        del_idx = (self.ptr - tau).remainder(self.ring_len)
+
+        # Stage delayed observations before advancing the owner. Every physical
+        # off-diagonal delay is strictly positive and fits the ring; thus none
+        # reads the cell that is about to be written. Invalid restored delays
+        # cannot alias a different history cell through modulo arithmetic.
+        delayed_phase = self.phase_ring[del_idx, src]
+        im_val = torch.sin(ref_free_now[dst] - delayed_phase)
+        im_new = (1.0 - alpha) * self.ema_im_sum[src, dst] + alpha * im_val
+        abs_new = (1.0 - alpha) * self.ema_abs_im_sum[src, dst] + alpha * im_val.abs()
+        sq_new = (1.0 - alpha) * self.ema_im_sq_sum[src, dst] + alpha * im_val.square()
+
+        r_i_del = self.rate_ring[del_idx, src]
+        dtf_gain = (r_i_del * centered_rates[dst]).abs()
+        dtf_new = (1.0 - alpha) * self.directed_transfer_matrix[src, dst] + alpha * dtf_gain
+        valid = (
+            torch.isfinite(centered_rates).all() & torch.isfinite(ref_free_now).all()
+            & ((tau > 0) & (tau < self.ring_len)).all()
+            & torch.isfinite(im_new).all() & torch.isfinite(abs_new).all()
+            & torch.isfinite(sq_new).all() & torch.isfinite(dtf_new).all()
+        )
+        # Reuse the existing raw-similarity scalar extraction; do not introduce
+        # another host read. In particular tanh(inf) is finite, so checking the
+        # final causal output alone would miss corrupted persistent transfer.
+        raw_similarity = float(torch.where(valid, raw_plv_mat.mean(), float("nan")).item())
         if not math.isfinite(raw_similarity):
-            raise ValueError("Cortical phase/rate observations must be finite")
+            raise ValueError("Cortical phase/rate/transfer observations must be finite and delays valid")
         self.last_raw_zero_lag_plv = raw_similarity
         self.phase_ring[self.ptr] = ref_free_now
         self.rate_ring[self.ptr] = centered_rates
-        alpha = 0.08
-        n_eff = 1.0 / alpha  # Эффективное число независимых отсчётов экспоненциального окна (N_eff = 12.5)
-
-        # Gather all directed edges in one tensor pass. The old nested Python
-        # loop synchronized the host for every delay and every matrix update.
-        src, dst = torch.where(~torch.eye(
-            self.n_columns, dtype=torch.bool, device=rates.device))
-        tau = self.axonal_delays_ms[src, dst]
-        del_idx = (self.ptr - tau).remainder(self.ring_len)
-        delayed_phase = self.phase_ring[del_idx, src]
-        im_val = torch.sin(ref_free_now[dst] - delayed_phase)
-
-        self.ema_im_sum[src, dst] = (
-            (1.0 - alpha) * self.ema_im_sum[src, dst] + alpha * im_val)
-        self.ema_abs_im_sum[src, dst] = (
-            (1.0 - alpha) * self.ema_abs_im_sum[src, dst] + alpha * im_val.abs())
-        self.ema_im_sq_sum[src, dst] = (
-            (1.0 - alpha) * self.ema_im_sq_sum[src, dst] + alpha * im_val.square())
-
-        # Directed transfer: delayed rate of i and current rate of j.
-        r_i_del = self.rate_ring[del_idx, src]
-        dtf_gain = (r_i_del * centered_rates[dst]).abs()
-        self.directed_transfer_matrix[src, dst] = (
-            (1.0 - alpha) * self.directed_transfer_matrix[src, dst]
-            + alpha * dtf_gain)
+        self.ema_im_sum[src, dst] = im_new
+        self.ema_abs_im_sum[src, dst] = abs_new
+        self.ema_im_sq_sum[src, dst] = sq_new
+        self.directed_transfer_matrix[src, dst] = dtf_new
 
         self.ptr = (self.ptr + 1) % self.ring_len
 
@@ -1611,6 +1625,8 @@ class MeshPlasticitySample:
     nmda_gain: float
 
     def __post_init__(self):
+        if type(self.tick_id) is not int or self.tick_id < 0:
+            raise ValueError("Mesh plasticity tick must be a nonnegative Python int")
         if not math.isfinite(self.da_phasic):
             raise ValueError("Mesh phasic dopamine must be finite")
         if not math.isfinite(self.nmda_gain) or not 0.1 <= self.nmda_gain <= 2.0:
@@ -1634,8 +1650,9 @@ class MeshChemicalSnapshot:
     mesh_phasic_da_enabled: bool = True
 
     def plasticity_at(self, tick_id: int) -> MeshPlasticitySample:
-        if self.tick_id != tick_id:
-            raise ValueError("Mesh plasticity and zonal eligibility must share a tick")
+        if (type(self.tick_id) is not int or type(tick_id) is not int
+                or self.tick_id < 0 or self.tick_id != tick_id):
+            raise ValueError("Mesh plasticity and zonal eligibility must share an exact integer tick")
         da = float(self.global_state["da_phasic"])
         return MeshPlasticitySample(tick_id, da if self.mesh_phasic_da_enabled else 0.0,
                                     float(self.global_state.get("nmda_gain", 1.0)))
@@ -1756,6 +1773,23 @@ def _zonal_winner_eligibility(spikes, final_source, targets, weights):
     return contributions.mean(dim=1)
 
 
+def _sample_mesh_targets(n_rows: int, n_population: int, fanout: int,
+                         generator: torch.Generator) -> torch.Tensor:
+    """Preserve the historical CPU random stream while bounding draw memory.
+
+    Dense iid keys were formerly allocated for every source before top-k.
+    Drawing complete contiguous rows in the same order consumes the same
+    random stream. No RNG, tie-break or topology schema change.
+    """
+    targets = torch.empty(n_rows, fanout, dtype=torch.long)
+    for start in range(0, n_rows, 256):
+        end = min(start + 256, n_rows)
+        keys = torch.rand(end - start, n_population, generator=generator)
+        targets[start:end].copy_(keys.topk(fanout, dim=-1).indices)
+        del keys
+    return targets
+
+
 class CorticalSynapticMesh:
     """Competitive, recurrent convergence of zonal spikes and chemistry.
 
@@ -1777,16 +1811,16 @@ class CorticalSynapticMesh:
         self.learning_rate = float(learning_rate)
         self.base_retention = float(base_retention)
         generator = torch.Generator().manual_seed(int(seed))
-        targets = torch.rand(self.n_zones, self.n_population, self.n_population,
-                             generator=generator)
-        self.zone_targets = targets.topk(self.connections_per_source, dim=-1).indices
+        self.zone_targets = _sample_mesh_targets(
+            self.n_zones * self.n_population, self.n_population,
+            self.connections_per_source, generator).reshape(
+                self.n_zones, self.n_population, self.connections_per_source)
         self.zone_connection_weights = torch.full(
             (self.n_zones, self.n_population, self.connections_per_source),
             1.0 / self.connections_per_source)
         self.eligibility = torch.zeros_like(self.zone_connection_weights)
-        self.recurrent_targets = torch.rand(self.n_population, self.n_population,
-                                            generator=generator).topk(
-                                                self.connections_per_source, dim=-1).indices
+        self.recurrent_targets = _sample_mesh_targets(
+            self.n_population, self.n_population, self.connections_per_source, generator)
         self.recurrent_connection_weights = torch.full(
             (self.n_population, self.connections_per_source),
             1.0 / self.connections_per_source)
@@ -1842,7 +1876,9 @@ class CorticalSynapticMesh:
             raise ValueError("Mesh expects spikes_by_zone with shape [zones, batch, population]")
         if zone_weights.shape != (self.n_zones,):
             raise ValueError("Mesh zone_weights must have shape [zones]")
-        if int(tick_id) <= self.last_tick_id:
+        if type(tick_id) is not int or tick_id < 0:
+            raise ValueError("Mesh tick must be a nonnegative Python int")
+        if tick_id <= self.last_tick_id:
             raise ValueError(f"Mesh tick must advance: {tick_id} <= {self.last_tick_id}")
         if spikes.shape[1] == 0:
             raise ValueError("Mesh batch must be nonempty")
@@ -1855,7 +1891,7 @@ class CorticalSynapticMesh:
             prediction_error_by_zone = prediction_error_by_zone.detach().to(device=device, dtype=torch.float32)
             finite_inputs.append(torch.isfinite(prediction_error_by_zone).all())
         if chemistry is not None:
-            if int(chemistry.tick_id) != int(tick_id):
+            if type(chemistry.tick_id) is not int or chemistry.tick_id != tick_id:
                 raise ValueError("Mesh chemistry and zonal spikes must share a tick")
             zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
             if tuple(zone_state.shape) != (self.n_zones, 3):
@@ -2280,9 +2316,13 @@ class CorticalSynapticMesh:
         # Zone sources use local source coordinates; zone targets are mesh
         # population coordinates. Project all fresh activity before ranking
         # target candidates so the two coordinate systems are never mixed.
-        fresh_targets = torch.nonzero(fresh_mesh > 0.0, as_tuple=False).flatten().tolist()
+        # Ranking is read-only and the projected fresh vector does not change
+        # during sprouting. One host transfer replaces per-candidate scalar
+        # reads, and both edge families share the exact same tie order.
+        fresh_values = fresh_mesh.detach().cpu().tolist()
+        fresh_targets = [idx for idx, value in enumerate(fresh_values) if value > 0.0]
         ranked_fresh_targets = sorted(
-            fresh_targets, key=lambda idx: (-float(fresh_mesh[idx]), idx))
+            fresh_targets, key=lambda idx: (-fresh_values[idx], idx))
         for zone, old, _fresh in valid_traces:
             if remaining <= 0:
                 break
@@ -2300,12 +2340,10 @@ class CorticalSynapticMesh:
 
         if remaining > 0:
             sources = torch.nonzero(old_mesh > 0.0, as_tuple=False).flatten().tolist()
-            targets = torch.nonzero(fresh_mesh > 0.0, as_tuple=False).flatten().tolist()
-            ranked_targets = sorted(targets, key=lambda idx: (-float(fresh_mesh[idx]), idx))
             for source in sources:
                 if remaining <= 0:
                     break
-                for target in ranked_targets:
+                for target in ranked_fresh_targets:
                     if add_edge(self.recurrent_targets,
                                 self.recurrent_connection_weights,
                                 self.recurrent_eligibility, source, target):
