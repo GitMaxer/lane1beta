@@ -235,9 +235,22 @@ class CriticalityMonitor:
             raise TypeError(f"{name} must be a torch.Tensor")
         if activity.numel() == 0:
             return 0.0
-        if not bool(torch.isfinite(activity).all()):
+        # On ordinary CPU floating tensors a single extrema reduction proves
+        # both properties (aminmax propagates NaN). The original sum and
+        # error ordering are retained; uncommon dtypes/layouts/devices stay
+        # on the explicit reference validation path.
+        if (type(activity) is torch.Tensor and activity.device.type == "cpu"
+                and activity.layout == torch.strided and activity.is_contiguous()
+                and activity.dtype in (torch.float32, torch.float64)):
+            lo, hi = torch.aminmax(activity.detach())
+            lo, hi = float(lo.item()), float(hi.item())
+            finite, negative = math.isfinite(lo) and math.isfinite(hi), lo < 0.0
+        else:
+            finite = bool(torch.isfinite(activity).all())
+            negative = bool((activity < 0).any()) if finite else False
+        if not finite:
             raise ValueError(f"{name} must contain only finite values")
-        if bool((activity < 0).any()):
+        if negative:
             raise ValueError(f"{name} must contain non-negative spike counts")
         total = float(activity.detach().sum().item())
         if not math.isfinite(total) or total < 0.0:
@@ -294,12 +307,23 @@ class CriticalityMonitor:
             return None
         slope_ols = float(np.polyfit(ks, rs, 1)[0])
         # Робастная медианная оценка наклона Theil-Sen для защиты от нестационарных выбросов
-        pair_slopes = [
-            (rs[j] - rs[i]) / max(1, ks[j] - ks[i])
-            for i in range(len(ks))
-            for j in range(i + 1, len(ks))
-        ]
-        slope_med = float(np.median(pair_slopes)) if pair_slopes else slope_ols
+        # For a bounded, sufficiently populated lag window use exactly the
+        # same ordered upper-triangle pairs in float64.  Distinct positive
+        # lags are appended in increasing order above, so ks[j]-ks[i] >= 1.
+        # Do not change the lag reductions, OLS fit, median order, or blend.
+        # Keep the scalar path for short histories and unbounded custom k_max.
+        if 16 <= len(ks) <= 128:
+            r = np.asarray(rs, dtype=np.float64)
+            k = np.asarray(ks, dtype=np.int64)
+            i, j = np.triu_indices(len(ks), k=1)
+            pair_slopes = (r[j] - r[i]) / (k[j] - k[i])
+        else:
+            pair_slopes = [
+                (rs[j] - rs[i]) / max(1, ks[j] - ks[i])
+                for i in range(len(ks))
+                for j in range(i + 1, len(ks))
+            ]
+        slope_med = float(np.median(pair_slopes))
         slope = 0.65 * slope_ols + 0.35 * slope_med
         return float(np.clip(np.exp(slope), 0.0, 3.0))
 

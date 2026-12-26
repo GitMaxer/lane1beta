@@ -113,6 +113,13 @@ def ordered_cuda(x,w):
     return out
 
 
+def _same_bits(a, b):
+    """Numerical equality is insufficient for exact rollback qualification."""
+    return (a.shape == b.shape and a.dtype == b.dtype and a.device == b.device
+            and torch.equal(a.contiguous().view(torch.uint8),
+                            b.contiguous().view(torch.uint8)))
+
+
 def qualify(device, rows, width):
     """Check all remainder cases without changing the organism's RNG."""
     gen = torch.Generator(device="cpu").manual_seed(0)
@@ -129,8 +136,8 @@ def qualify(device, rows, width):
             w[:8,4]=-2**26
         ref = x @ w.t()
         expected = ordered_reference(x,w)
-        if not torch.equal(ref,expected):
+        if not _same_bits(ref, expected):
             raise RuntimeError(f"CPU dot order differs at {rows}x{k}, use host reduction")
         got = ordered_cuda(x.to(device),w.to(device)).cpu()
-        if not torch.equal(got,expected):
+        if not _same_bits(got, expected):
             raise RuntimeError(f"Device reduction differs at {rows}x{k}")
