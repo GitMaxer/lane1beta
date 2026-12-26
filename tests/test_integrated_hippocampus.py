@@ -455,12 +455,17 @@ class EpisodicMemoryTests(unittest.TestCase):
         out = core.life.tick(core, x)
         core.life.record_credit(core, x, out, loss=0.5, store_hippocampus=True)
         recalled = []
+        observed_scores = []
         for _ in range(12):                      # проходим θ-цикл целиком
             core.life.tick(core, x)
             again = core.life._last_hippo
+            self.assertEqual(len(again.recalled_episode_ids), len(again.recall_scores))
             recalled.extend(again.recalled_episode_ids)
+            observed_scores.extend(again.recall_scores)
         self.assertIn(0, recalled)
-        self.assertGreater(len(core.life._last_hippo.recall_scores), 0)
+        # Scores belong to the successful recall tick, not necessarily the
+        # last tick: an earlier concept/LSH PPR recall can spend the theta gate.
+        self.assertGreater(len(observed_scores), 0)
 
     def test_off_stores_no_episodes(self):
         core = _run(record=True, dual_hippocampus_enabled=False)

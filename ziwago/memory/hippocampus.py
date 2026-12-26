@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import operator
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
@@ -860,6 +861,13 @@ class Hippocampus:
                     raise ValueError("learning_receipt has invalid target or loss provenance")
                 copied_receipt["prefix_ids"] = [int(t) for t in prefix_ids]
                 copied_receipt["loss"] = None if loss is None else float(loss)
+                # Indexed sensory onsets require a usable cortical query;
+                # zero query is still permitted for non-indexed legacy replay.
+                if copied_receipt.get("window_offset") == 0 and copied_receipt.get("cue_sites"):
+                    norm = payload["query"].norm()
+                    if (not bool(torch.isfinite(payload["query"]).all())
+                            or not bool(torch.isfinite(norm)) or not bool(norm)):
+                        raise ValueError("Indexed language onset requires a finite nonzero query")
                 payload["learning_receipt"] = copied_receipt
             payload_context = language_payload.get("query_context", context)
             if payload_context is not None:
@@ -905,6 +913,14 @@ class Hippocampus:
             self._episode_keys_owner_id = id(self.episodes)
         if payload is not None and payload["key"] in self._episode_keys:
             return False
+        # Preflight the real DHT write before changing the replay buffer. A
+        # malformed address or metadata must not leave a half-stored episode.
+        dht = getattr(self, "vsa_dht", None)
+        slot_codes = None
+        if dht is not None:
+            slot_codes = self.modality_codes(ec, dg, ca3, context=context)
+            slot_codes, dht_salience, dht_mismatch = dht._validate_episode_write(
+                slot_codes, float(abs(error) * (1.0 + da_tag)), float(uncertainty), concepts)
         # DA-тег: дофаминовый бёрст помечает значимые эпизоды —
         # повышает их приоритет в SWR-реплее (вспоминание важного).
         episode = (ec.detach().clone(), dg.detach().clone(),
@@ -938,9 +954,9 @@ class Hippocampus:
             # иначе модальности записи и чтения расходятся и шард не срабатывает.
             dht_at_capacity = len(self.vsa_dht.episodes_vsa) >= self.vsa_dht.shard_capacity
             dht_id = self.vsa_dht.store_composite_episode(
-                self.modality_codes(ec, dg, ca3, context=context),
-                salience=float(abs(error) * (1.0 + da_tag)),
-                ca1_mismatch=float(uncertainty),
+                slot_codes,
+                salience=dht_salience,
+                ca1_mismatch=dht_mismatch,
                 concepts=concepts,
             )
             if payload is not None:
@@ -964,6 +980,8 @@ class Hippocampus:
         being invisible to Pool C. Reuse an exact EC/DG/CA3 address when it is
         unique; otherwise register a fresh DHT address for that episode. This
         migration changes only the index/link metadata, not neural weights.
+        Valid explicit ownership is reserved first. Contested IDs and capacity
+        limits leave unresolved links reported rather than silently evicting.
         """
         dht = getattr(self, "vsa_dht", None)
         if dht is None:
@@ -981,64 +999,93 @@ class Hippocampus:
                 address = tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
                 existing_by_address.setdefault(address, []).append(int(raw_id))
 
-        claimed_ids = set()
+        # First resolve and reserve all valid explicit links, independently of
+        # episode list order. A legacy record must never steal a known owner.
+        prepared = []
+        explicit_claims: Dict[int, List[int]] = {}
         for episode in episodes:
             payload = episode[5] if len(episode) > 5 and isinstance(episode[5], dict) else None
             if payload is None:
                 continue
             raw_id = payload.get("dht_episode_id")
             try:
-                episode_id = int(raw_id) if raw_id is not None else None
-            except (TypeError, ValueError):
+                # Preserve legacy decimal string IDs, but never truncate a
+                # floating value or interpret a boolean as an owner identity.
+                episode_id = (None if raw_id is None or isinstance(raw_id, bool)
+                              else int(raw_id) if isinstance(raw_id, str)
+                              else operator.index(raw_id))
+            except (TypeError, ValueError, OverflowError):
                 episode_id = None
             ec, dg, ca3 = episode[:3]
             try:
                 query_context = payload.get("query_context")
                 legacy_context_unavailable += int(query_context is None)
                 if query_context is not None and not isinstance(query_context, torch.Tensor):
-                    invalid += 1
-                    continue
+                    raise ValueError("Invalid query context")
                 slot_codes = self.modality_codes(ec, dg, ca3, context=query_context)
                 prefix = tuple(tuple(int(value) for value in code) for code in slot_codes[:3])
-                identity = (tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
-                            if query_context is not None else prefix)
-            except (TypeError, ValueError, RuntimeError):
+                address = tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
+                identity = address if query_context is not None else prefix
+            except (TypeError, ValueError, RuntimeError, OverflowError):
                 invalid += 1
+                payload.pop("dht_episode_id", None)
                 continue
             codebook = existing_by_address if query_context is not None else existing_by_prefix
             matches = [candidate for candidate in codebook.get(identity, [])
-                       if candidate not in claimed_ids
-                       and candidate in getattr(dht, "episodes_vsa", {})]
-            existing_codes = getattr(dht, "episode_slot_codes", {}).get(episode_id, ()) \
-                if episode_id is not None else ()
-            expected_existing = (tuple(tuple(int(value) for value in code) for code in existing_codes[:4])
-                                 if query_context is not None and len(existing_codes) >= 4 else
-                                 tuple(tuple(int(value) for value in code) for code in existing_codes[:3])
-                                 if query_context is None and len(existing_codes) >= 3 else None)
-            if (episode_id is not None
-                    and episode_id not in claimed_ids
-                    and episode_id in getattr(dht, "episodes_vsa", {})
-                    and expected_existing == identity):
-                payload["dht_episode_id"] = episode_id
-                claimed_ids.add(episode_id)
+                       if candidate in dht.episodes_vsa]
+            valid_id = episode_id if episode_id in matches else None
+            i = len(prepared)
+            if valid_id is not None:
+                explicit_claims.setdefault(valid_id, []).append(i)
+            prepared.append((episode, payload, slot_codes, matches, valid_id))
+
+        # Multiple explicit claims with matching addresses have no recoverable
+        # authoritative owner. Reserve the disputed ID, never assign it by order.
+        claimed_ids = set(explicit_claims)
+        ambiguous_explicit_ids = sum(len(owners) > 1 for owners in explicit_claims.values())
+        outstanding = {}
+        for i, (episode, payload, slot_codes, matches, valid_id) in enumerate(prepared):
+            if valid_id is not None and len(explicit_claims[valid_id]) == 1:
+                payload["dht_episode_id"] = valid_id
                 continue
-            if len(matches) == 1:
-                episode_id = matches[0]
+            payload.pop("dht_episode_id", None)
+            if valid_id is not None:
+                # Explicit contested claims are not migrated to guessed owners.
+                continue
+            for candidate in matches:
+                if candidate not in claimed_ids:
+                    outstanding.setdefault(candidate, []).append(i)
+
+        capacity_skipped = 0
+        for i, (episode, payload, slot_codes, matches, valid_id) in enumerate(prepared):
+            if valid_id is not None:
+                continue
+            available = [candidate for candidate in matches if candidate not in claimed_ids
+                         and candidate in dht.episodes_vsa]
+            if len(available) == 1 and len(outstanding[available[0]]) == 1:
+                episode_id = available[0]
                 linked += 1
             else:
-                ambiguous += int(len(matches) > 1)
-                error = float(episode[3]) if len(episode) > 3 else 0.0
-                uncertainty = float(episode[4]) if len(episode) > 4 else 0.0
-                episode_id = int(dht.store_composite_episode(
-                    slot_codes,
-                    salience=abs(error),
-                    ca1_mismatch=uncertainty,
-                    concepts=list(payload.get("concepts", [])),
-                ))
+                ambiguous += int(len(available) > 1 or any(len(outstanding[c]) > 1 for c in available))
+                # Repair is not a normal live write. At capacity, leave an
+                # unlinked record explicitly rather than evict a valid owner or
+                # an unrelated DHT-only memory during a metadata migration.
+                if len(dht.episodes_vsa) >= dht.shard_capacity:
+                    capacity_skipped += 1
+                    continue
+                try:
+                    error = float(episode[3]) if len(episode) > 3 else 0.0
+                    uncertainty = float(episode[4]) if len(episode) > 4 else 0.0
+                    episode_id = int(dht.store_composite_episode(
+                        slot_codes,
+                        salience=abs(error),
+                        ca1_mismatch=uncertainty,
+                        concepts=list(payload.get("concepts", [])),
+                    ))
+                except (TypeError, ValueError, OverflowError):
+                    invalid += 1
+                    continue
                 created += 1
-                existing_by_prefix.setdefault(prefix, []).append(episode_id)
-                address = tuple(tuple(int(value) for value in code) for code in slot_codes[:4])
-                existing_by_address.setdefault(address, []).append(episode_id)
             payload["dht_episode_id"] = episode_id
             claimed_ids.add(episode_id)
 
@@ -1050,6 +1097,8 @@ class Hippocampus:
             "linked_to_existing_dht": linked,
             "new_dht_entries": created,
             "ambiguous_existing_prefixes": ambiguous,
+            "ambiguous_explicit_ids": ambiguous_explicit_ids,
+            "capacity_skipped": capacity_skipped,
             "invalid_episodes": invalid,
             "legacy_context_unavailable": legacy_context_unavailable,
             "unlinked_remaining": sum(
@@ -1433,6 +1482,31 @@ class SBCVSAShardedHippocampus:
             codes.append((quant + b * 3) % self.block_len)
         return tuple(codes)
 
+    def _validate_episode_write(self, slot_codes, salience, ca1_mismatch, concepts):
+        # Validate all supplied addresses and metadata before the first eviction,
+        # counter increment, or bucket write. Keep the existing modality cycling
+        # contract; even unused codes are persisted in episode_slot_codes.
+        if (self.n_shards < 1 or self.n_blocks < 8 or self.block_len < 1
+                or self.n_lsh_buckets < 1 or not isinstance(slot_codes, (list, tuple))
+                or not slot_codes):
+            raise ValueError("Invalid DHT slot geometry")
+        try:
+            if any(not isinstance(code, (list, tuple)) or len(code) != self.n_blocks
+                   or any(isinstance(v, bool) for v in code) for code in slot_codes):
+                raise ValueError("Invalid DHT slot width")
+            normalized_codes = [tuple(operator.index(v) for v in code) for code in slot_codes]
+            if any(not 0 <= v < self.block_len for code in normalized_codes for v in code):
+                raise ValueError("Invalid DHT block index")
+            salience, ca1_mismatch = float(salience), float(ca1_mismatch)
+            if not math.isfinite(salience) or not math.isfinite(ca1_mismatch):
+                raise ValueError("Non-finite DHT salience or mismatch")
+            if concepts is not None and (not isinstance(concepts, (list, tuple))
+                                         or any(not isinstance(c, str) for c in concepts)):
+                raise ValueError("Invalid DHT concepts")
+        except (TypeError, OverflowError) as exc:
+            raise ValueError("Invalid DHT episode metadata") from exc
+        return normalized_codes, salience, ca1_mismatch
+
     def store_composite_episode(
         self,
         slot_codes: List[Tuple[int, ...]],
@@ -1442,6 +1516,8 @@ class SBCVSAShardedHippocampus:
     ) -> int:
         """Записывает мультимодальный эпизод параллельно в 4 шарда DHT с ролевым связыванием SBC-VSA
         и автоматически обновляет ассоциативный граф HippoRAG PPR (arxiv 2405.14831)."""
+        slot_codes, salience, ca1_mismatch = self._validate_episode_write(
+            slot_codes, salience, ca1_mismatch, concepts)
         while len(self.episodes_vsa) > self.shard_capacity:
             self._evict_episode(min(self.episodes_vsa))
         if len(self.episodes_vsa) == self.shard_capacity:
@@ -1617,7 +1693,7 @@ class SBCVSAShardedHippocampus:
             for eid, sc in zip(init_ret["top_episode_ids"], init_ret["top_scores"]):
                 p0_ep[int(eid)] = max(0.1, float(sc))
 
-        total_p0 = sum(p0_ep.values())
+        total_p0 = sum(p0_ep[k] for k in sorted(p0_ep))
         if total_p0 <= 0.0:
             return {
                 "ranked_episode_ids": [],
@@ -1627,31 +1703,36 @@ class SBCVSAShardedHippocampus:
                 "iterations": 0,
                 "status": "no_seed",
             }
-        p0_ep = {k: v / total_p0 for k, v in p0_ep.items()}
+        p0_ep = {k: p0_ep[k] / total_p0 for k in sorted(p0_ep)}
 
         # 2. Итерации Personalized PageRank по графу эпизодов ppr_adj
         alpha = max(0.05, min(0.95, float(damping)))
         p_curr: Dict[int, float] = dict(p0_ep)
         parent_map: Dict[int, int] = {k: k for k in p0_ep}
+        # Session-local canonical adjacency; the graph is read-only throughout
+        # recall, so no persistent index or invalidation contract is needed.
+        canonical_neighbors = {}
 
         for _ in range(max(1, int(max_iters))):
             p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
-            for u, pu in p_curr.items():
+            for u, pu in sorted(p_curr.items()):
                 if pu < 1e-6:
                     continue
-                nbrs = self.ppr_adj.get(u, {})
+                if u not in canonical_neighbors:
+                    ordered = sorted(self.ppr_adj.get(u, {}).items())
+                    canonical_neighbors[u] = (ordered, sum(weight for _, weight in ordered))
+                nbrs, w_sum = canonical_neighbors[u]
                 if not nbrs:
                     p_next[u] = p_next.get(u, 0.0) + alpha * pu
                     continue
-                w_sum = sum(nbrs.values())
-                for v, w_uv in nbrs.items():
+                for v, w_uv in nbrs:
                     flow = alpha * pu * (w_uv / max(1e-6, w_sum))
                     p_next[v] = p_next.get(v, 0.0) + flow
                     if v not in parent_map and u in parent_map:
                         parent_map[v] = u
             p_curr = p_next
 
-        ranked_eps = sorted(p_curr.items(), key=lambda kv: kv[1], reverse=True)[: max(1, int(top_k))]
+        ranked_eps = sorted(p_curr.items(), key=lambda kv: (-kv[1], kv[0]))[: max(1, int(top_k))]
 
         # 3. Персонализированный PageRank по графу концептов для построения явной цепочки Concept A -> Concept B -> Concept C
         concept_chain: List[str] = []
@@ -1664,15 +1745,18 @@ class SBCVSAShardedHippocampus:
                 c_p0 = {c: 1.0 / len(c_seeds) for c in c_seeds}
                 c_curr = dict(c_p0)
                 c_parent: Dict[str, str] = {c: c for c in c_seeds}
+                canonical_concept_neighbors = {}
                 for _ in range(max(1, int(max_iters))):
                     c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
-                    for cu, p_cu in c_curr.items():
-                        cnbrs = self.concept_adj.get(cu, {})
+                    for cu, p_cu in sorted(c_curr.items()):
+                        if cu not in canonical_concept_neighbors:
+                            ordered = sorted(self.concept_adj.get(cu, {}).items())
+                            canonical_concept_neighbors[cu] = (ordered, sum(weight for _, weight in ordered))
+                        cnbrs, cw_sum = canonical_concept_neighbors[cu]
                         if not cnbrs:
                             c_next[cu] = c_next.get(cu, 0.0) + alpha * p_cu
                             continue
-                        cw_sum = sum(cnbrs.values())
-                        for cv, cw in cnbrs.items():
+                        for cv, cw in cnbrs:
                             c_next[cv] = c_next.get(cv, 0.0) + alpha * p_cu * (cw / max(1e-6, cw_sum))
                             if cv not in c_parent:
                                 c_parent[cv] = cu
@@ -1681,22 +1765,23 @@ class SBCVSAShardedHippocampus:
                 # взвешенную по стационарным вероятностям Personalized PageRank
                 best_chain: List[str] = []
                 best_chain_score = -1.0
-                for c_end, sc_end in c_curr.items():
+                for c_end, sc_end in sorted(c_curr.items()):
                     if c_end in c_seeds:
                         continue
                     path = [c_end]
                     cur = c_end
-                    while cur in c_parent and c_parent[cur] != cur and len(path) < 8:
+                    while cur in c_parent and c_parent[cur] != cur:
                         cur = c_parent[cur]
                         path.append(cur)
-                    cand_chain = list(reversed(path))
+                    cand_chain = list(reversed(path))[:8]
                     # Бонус за многошаговый переход (>= 3 узлов в цепочке: A -> B -> C)
                     hop_bonus = 10.0 if len(cand_chain) >= 3 else 1.0
                     chain_score = hop_bonus * sum(c_curr.get(node, 0.0) for node in cand_chain[1:])
                     if chain_score > best_chain_score:
                         best_chain_score = chain_score
                         best_chain = cand_chain
-                concept_chain = best_chain if best_chain else list(c_seeds)
+                # Seed concepts are independent origins, not a path.
+                concept_chain = best_chain if best_chain else [min(c_seeds)]
 
         # 4. Восстанавливаем цепочку эпизодов от seed до лучшего косвенно активированного эпизода
         seed_set = set(p0_ep.keys())
@@ -1705,14 +1790,19 @@ class SBCVSAShardedHippocampus:
             if eid not in seed_set and eid in parent_map:
                 chain = [eid]
                 cur = eid
-                while cur in parent_map and parent_map[cur] != cur and len(chain) < 8:
+                while cur in parent_map and parent_map[cur] != cur:
                     cur = parent_map[cur]
                     chain.append(cur)
-                multi_hop_ep_chain = list(reversed(chain))
-                if len(multi_hop_ep_chain) >= 3:
+                if cur not in seed_set:
+                    continue
+                candidate = list(reversed(chain))[:8]
+                if not multi_hop_ep_chain:
+                    multi_hop_ep_chain = candidate
+                if len(candidate) >= 3:
+                    multi_hop_ep_chain = candidate
                     break
-        if not multi_hop_ep_chain and ranked_eps:
-            multi_hop_ep_chain = [eid for eid, _ in ranked_eps[:3]]
+        # No reachable non-seed means no witnessed path. Ranked episodes remain
+        # available separately, but must not be presented as a graph chain.
 
         return {
             "ranked_episode_ids": [eid for eid, _ in ranked_eps],
@@ -1773,7 +1863,7 @@ class SBCVSAShardedHippocampus:
                 probed_buckets.add(int(b_id2))
 
             seen_in_shard = set()
-            for b_id in probed_buckets:
+            for b_id in sorted(probed_buckets):
                 for ep_id, stored_code, sal in self.shard_buckets[s_idx].get(b_id, ()):
                     inspected_records += 1
                     if ep_id in seen_in_shard:
@@ -1785,7 +1875,7 @@ class SBCVSAShardedHippocampus:
                         candidate_scores[ep_id] = candidate_scores.get(ep_id, 0.0) + sim * (1.0 + 0.05 * sal)
                         candidate_shards.setdefault(ep_id, set()).add(s_idx)
 
-        ranked = sorted(candidate_scores.items(), key=lambda kv: kv[1], reverse=True)[: max(1, top_k)]
+        ranked = sorted(candidate_scores.items(), key=lambda kv: (-kv[1], kv[0]))[: max(1, top_k)]
         flat_scan_records = len(self.episodes_vsa) * self.n_shards
         speedup = (round(float(flat_scan_records) / float(inspected_records), 3)
                    if flat_scan_records > 0 and inspected_records > 0 else None)

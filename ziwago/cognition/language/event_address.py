@@ -98,7 +98,7 @@ def reinstate(episodes, prompt, default, transmitted, *, document_counts=None):
             continue
         receipt = payload.get("learning_receipt") or {}
         if receipt.get("window_offset") == 0 and receipt.get("cue_sites"):
-            entries[receipt["event_id"]] = (receipt["cue_sites"], payload["query"])
+            entries[receipt["event_id"]] = (receipt["cue_sites"], payload.get("query"))
     probe = _ranks(_sites(prompt))
     if not entries or not probe:
         return default, dict(onsets=len(entries), route="unindexed")
@@ -110,10 +110,20 @@ def reinstate(episodes, prompt, default, transmitted, *, document_counts=None):
     second = ranked[-2][0] if len(ranked) > 1 else 0.
     share = (first-second)/(1.-second) if first > second else 0.
     sensory = F.normalize(torch.as_tensor(transmitted, device=default.device, dtype=default.dtype), dim=0)
-    memory = entries[event][1].detach().to(default)
-    if memory.shape != default.shape or not torch.isfinite(memory).all() or not memory.norm():
-        raise ValueError("Corrupt episode query")
-    chosen = (1.-share)*sensory + share*F.normalize(memory, dim=0)
+    # A non-winning/tied memory contributes exactly zero. Do not dereference
+    # its payload: an unrelated legacy record must not block sensory input.
+    if share:
+        raw_memory = entries[event][1]
+        if not isinstance(raw_memory, torch.Tensor):
+            raise ValueError("Corrupt episode query")
+        memory = raw_memory.detach().to(default)
+        norm = memory.norm()
+        if (memory.shape != default.shape or not torch.isfinite(memory).all()
+                or not torch.isfinite(norm) or not norm):
+            raise ValueError("Corrupt episode query")
+        chosen = (1.-share)*sensory + share*F.normalize(memory, dim=0)
+    else:
+        chosen = sensory
     if not chosen.norm():
         raise ValueError("Opposed sensory and episodic inputs cancelled")
     return F.normalize(chosen, dim=0), dict(

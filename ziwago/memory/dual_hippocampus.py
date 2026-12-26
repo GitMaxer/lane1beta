@@ -492,16 +492,18 @@ class DualHippocampus:
                 self.theta_gate_blocks += 1
         if gate_allowed:
             recall = dht.retrieve_multiprobe(slot_codes, ca1_mismatch=mismatch, top_k=5)
-            if theta_gate and recall["top_episode_ids"]:
-                self.theta.mark_retrieved()
-                self.theta_recalls += 1
         else:
             recall = {"top_episode_ids": [], "top_scores": [],
                       "n_probes_used": 0, "inspected_records": 0}
         ppr = dht.ppr_associative_recall(
-            seed_concepts=concepts,
+            seed_concepts=concepts if gate_allowed else None,
             query_slot_codes=slot_codes if gate_allowed else None,
             top_k=5)
+        # An associative-only recall also spends the current theta window.
+        # Without theta_gate this method remains available for diagnostics.
+        if theta_gate and gate_allowed and (recall["top_episode_ids"] or ppr["ranked_episode_ids"]):
+            self.theta.mark_retrieved()
+            self.theta_recalls += 1
         predicted = None
         if self.episodic.n_stored > 0:
             predicted = self.episodic.ca3_predict_next(ca3_q.mean(0))
