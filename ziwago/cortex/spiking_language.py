@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import math
 import weakref
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Dict, Optional, Sequence, Tuple
 
@@ -15,6 +17,28 @@ from .moe_cortex import export_runtime_paths, export_runtime_tree, load_runtime_
 # Transient, single-use forward ownership. Not part of runtime exports or
 # checkpoints. At most one outstanding teacher step per live decoder.
 _PREDICTIONS = weakref.WeakKeyDictionary()
+_NO_PREDICTION_CREDIT = ContextVar("ziwago_no_prediction_credit", default=False)
+
+
+def require_quiescent_prediction_credit(loop, operation):
+    """A pending teaching receipt is not serialized: do not invalidate it by restore."""
+    if loop in _PREDICTIONS:
+        raise RuntimeError(f"Consume outstanding SLL prediction credit before {operation}")
+
+
+@contextmanager
+def without_prediction_credit(loop):
+    """Score a read-only language decision without issuing a teaching receipt.
+
+    This is separate from changing learning_enabled, which also affects the
+    numerical feature path. Training forwards keep their existing behavior.
+    """
+    require_quiescent_prediction_credit(loop, "read-only language scoring")
+    token = _NO_PREDICTION_CREDIT.set(True)
+    try:
+        yield
+    finally:
+        _NO_PREDICTION_CREDIT.reset(token)
 
 
 def _update_projector(weights, features, error, gain, *,
@@ -474,7 +498,8 @@ class SpikingLanguageLoop:
                                 and list(token_ids) == self.token_ids)):
             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
             if (self.learning_enabled and (mode or self.mode) == "normal"
-                    and not torch.is_inference_mode_enabled()):
+                    and not torch.is_inference_mode_enabled()
+                    and not _NO_PREDICTION_CREDIT.get()):
                 cortical_out._scored_for_credit = True
                 _PREDICTIONS[self] = (cortical_out, prior, scores,
                                       _credit_stamp(self, cortical_out, scores))
@@ -1173,7 +1198,7 @@ class SpikingLanguageLoop:
         return bool(missing)
 
     def load_dynamic_state_dict(self, state: Dict[str, object]) -> None:
-        _PREDICTIONS.pop(self, None)
+        require_quiescent_prediction_credit(self, "SLL dynamic state restore")
         load_runtime_paths(self, state, reuse_current_tensors=True)
 
     def export_state_dict(self, reuse_tensors: bool = False,
@@ -1256,7 +1281,7 @@ class SpikingLanguageLoop:
     def load_state_dict(self, state: Dict[str, object],
                         remove_missing_attributes: bool = False,
                         copy_checkpoint_tensors: bool = False) -> None:
-        _PREDICTIONS.pop(self, None)
+        require_quiescent_prediction_credit(self, "SLL state restore")
         self.validate_state_dict(state)
         # Old checkpoints do not contain this newly introduced option. Keep the
         # constructor/config value in that case, even in strict restore mode.

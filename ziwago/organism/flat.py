@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import copy
 from collections import deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import datetime
 import hashlib
 import inspect
@@ -36,9 +36,12 @@ from ziwago.core.sdr import CompositionalVSABPEEncoder
 from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, export_runtime_paths, export_runtime_tree,
     load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
-    validate_runtime_tree_data, compact_generation_snapshots,
+    validate_runtime_tree_data, compact_generation_snapshots, _runtime_tensor_bytes_equal,
 )
-from ziwago.cortex.spiking_language import SpikingLanguageLoop, _PREDICTIONS
+from ziwago.cortex.spiking_language import (
+    SpikingLanguageLoop, _PREDICTIONS, require_quiescent_prediction_credit,
+    without_prediction_credit,
+)
 from ziwago.cortex.afferent_delivery import recovery_window
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
 from ziwago.cortex.son_reflection import SONReflectiveColumn
@@ -406,7 +409,7 @@ def _restore_runtime_tensor_backup(
             source = source.reshape(target_chunk.shape)
             with torch.no_grad():
                 target_chunk.copy_(source.to(device=tensor.device))
-            if not torch.equal(target_chunk.detach().to(device="cpu"), source):
+            if not _runtime_tensor_bytes_equal(target_chunk.detach().to(device="cpu"), source):
                 raise RuntimeError("disk-backed runtime tensor rollback verification failed")
             offset += byte_count
 
@@ -488,6 +491,7 @@ class ExternalEvaluationBackupCache:
 @contextmanager
 def _checkpoint_restore_transaction(organism):
     """Rollback the complete high-level checkpoint operation on any failure."""
+    require_quiescent_prediction_credit(organism.spiking_language_loop, "checkpoint transaction")
     versions: Dict[int, Tuple[torch.Tensor, int]] = {}
     before = organism.export_runtime_state(reuse_tensors=True, versions=versions)
     backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_checkpoint_rollback_") if versions else None
@@ -525,6 +529,8 @@ def _checkpoint_restore_transaction(organism):
         try:
             # The before-image was already captured and large tensor owners were
             # repaired above, so avoid a second nested disk transaction here.
+            # Only transaction-local receipts may be discarded: entry was quiescent.
+            _PREDICTIONS.pop(organism.spiking_language_loop, None)
             organism._apply_runtime_state_snapshot(before, remove_missing_attributes=True)
             if had_migrations:
                 organism.restore_migrations = old_migrations
@@ -1055,6 +1061,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                            _transactional: bool = True,
                            mmap_backed: bool = False,
                            checkpoint_mmap: bool = False) -> None:
+        require_quiescent_prediction_credit(self.spiking_language_loop, "runtime state restore")
         self._validate_runtime_state_snapshot(state)
         if not _transactional or int(getattr(self, "_evaluation_depth", 0)) > 0:
             self._apply_runtime_state_snapshot(state, remove_missing_attributes,
@@ -1097,6 +1104,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         rollback_errors.append(
                             f"tensor[{tensor_id}]: {type(exc).__name__}: {exc}")
             try:
+                # Entry was quiescent; a failed restore may create transient credit.
+                _PREDICTIONS.pop(self.spiking_language_loop, None)
                 self._apply_runtime_state_snapshot(rollback_snapshot, True)
                 if external_epoch_present:
                     self.external_scco_epoch = previous_external_epoch
@@ -1426,6 +1435,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         }
 
     def load_language_dynamic_state(self, state: Dict[str, object]) -> None:
+        require_quiescent_prediction_credit(self.spiking_language_loop, "language dynamic state restore")
         import numpy as np
         if state.get("runtime_version") != 19:
             raise ValueError("Unsupported language dynamic snapshot")
@@ -1662,6 +1672,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                             "source repair failed before runtime restore: "
                             + "; ".join(restore_errors))
                 try:
+                    # Evaluation began without credit; any receipt created inside
+                    # the transaction is transient and cannot cross rollback.
+                    _PREDICTIONS.pop(self.spiking_language_loop, None)
                     self.load_runtime_state(snapshot, remove_missing_attributes=True)
                     rollback_completed = True
                 except BaseException as exc:
@@ -2665,6 +2678,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
+        read_only_scoring = not include_auxiliary_heads or cortical_learning is False
+        if read_only_scoring:
+            require_quiescent_prediction_credit(self.spiking_language_loop, "read-only language scoring")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
         syntax_enabled = (bool(getattr(self, "ba44_syntax_enabled", True))
@@ -2902,8 +2918,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
         if not mesh_token_ids:
             raise RuntimeError("The temporal mesh decoder has no output token IDs.")
-        cortical, out = self.spiking_language_loop.step(
-            token_input, mesh_token_ids, learn=False, cortical_step=contextual_cortical_step)
+        credit_scope = (without_prediction_credit(self.spiking_language_loop)
+                        if read_only_scoring else nullcontext())
+        with credit_scope:
+            cortical, out = self.spiking_language_loop.step(
+                token_input, mesh_token_ids, learn=False, cortical_step=contextual_cortical_step)
         out.presented_input = token_input.detach().clone()
         if adaptive_dwell_report:
             out.dwell_telemetry = adaptive_dwell_report
@@ -3202,6 +3221,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        require_quiescent_prediction_credit(self.spiking_language_loop, "language token distribution")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
         decoder_tokens = list(self.spiking_language_loop.token_ids)
@@ -4033,6 +4053,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if life is not None:
                     f_mod = self._language_learning_gain()
                     if f_mod <= 0.0:
+                        # This token was explicitly aborted by the learning gate;
+                        # no pending teaching operation may survive that decision.
+                        _PREDICTIONS.pop(self.spiking_language_loop, None)
                         break
                 token_gates.append(f_mod)
                 if learn_spiking:
@@ -4525,6 +4548,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             копируются BPE-токены сущности собеседника (`filler_tids`) без строкового `.replace()`!
           - Не-обученные anti-repeat и stranger-check барьеры отключены; выбор
             кандидатов остаётся за активными каналами и VTE."""
+        require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
         ngrams_enabled = self.use_ngrams if use_ngrams is None else bool(use_ngrams)
 
         # Cortical activity and SON observations are refreshed for each emitted token.
@@ -4581,8 +4605,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         self, x, concepts=self._language_concept_labels(role_state_ids)))
                     if int(syntax_state.get("stack_depth", 0)) > 0
                     else self._single_tick_cortical_step)
-                cortical_scores, token_moe = self.spiking_language_loop.step(
-                    token_input, cortical_token_ids, learn=False, cortical_step=cortical_step)
+                with without_prediction_credit(self.spiking_language_loop):
+                    cortical_scores, token_moe = self.spiking_language_loop.step(
+                        token_input, cortical_token_ids, learn=False, cortical_step=cortical_step)
                 cands = dict(zip(cortical_token_ids, cortical_scores.tolist()))
                 for cid, d_sc in dend_scores.items():
                     cands[cid] = cands.get(cid, 0.0) + 0.45 * d_sc
@@ -4712,6 +4737,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         initial_role_state_ids: Optional[List[int]] = None,
         mesh_recovery_extra_windows: int = 0,
     ) -> List[Dict[str, object]]:
+        require_quiescent_prediction_credit(self.spiking_language_loop, "language beam generation")
         beam_width = max(1, int(beam_width))
         branch_factor = max(1, int(branch_factor))
         if (isinstance(mesh_recovery_extra_windows, bool)
@@ -5594,6 +5620,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         windows when the production mesh receives no final zonal event. The
         default zero preserves the existing generation policy.
         """
+        require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
         for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
                 raise ValueError(f"{name} must be an integer in [1, 8]")
@@ -5630,6 +5657,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             return result
         except BaseException as generation_error:
             try:
+                # Generation entered quiescent; discard only a receipt that
+                # arose within the failed transaction.
+                _PREDICTIONS.pop(self.spiking_language_loop, None)
                 self._restore_language_generation_transaction_state(transaction_state)
             except BaseException as rollback_error:
                 self._generation_rollback_failed = {
@@ -6250,6 +6280,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         projector columns, and the per-instance synapse policy before the
         existing rollback-safe checkpoint restore is entered.
         """
+        require_quiescent_prediction_credit(self.spiking_language_loop, "knowledge pack restore")
         pack_path = Path(pack_path)
         if not pack_path.is_file():
             raise CheckpointCompatibilityError(f"Knowledge pack not found: {pack_path}")
@@ -6977,6 +7008,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         vsa_state_override: Optional[Dict[str, object]] = None,
     ) -> Dict[str, object]:
         """Validate and restore a checkpoint as one rollback-safe operation."""
+        require_quiescent_prediction_credit(self.spiking_language_loop, "checkpoint restore")
         if int(getattr(self, "_evaluation_depth", 0)) > 0:
             raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
         ckpt_path = Path(ckpt_path)

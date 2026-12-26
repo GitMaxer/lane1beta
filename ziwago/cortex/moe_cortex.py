@@ -459,6 +459,33 @@ def validate_runtime_tree_data(state) -> None:
     visit(state, "$runtime")
 
 
+def _runtime_tensor_bytes_equal(current, saved):
+    """Bit-exact equality for native restoration (including signed zero/NaN).
+
+    Contiguous tensors use zero-copy byte views. Bound scratch storage for
+    other layouts by visiting first-axis slices; no arithmetic or dtype cast.
+    """
+    if (current.shape != saved.shape or current.dtype != saved.dtype
+            or current.device != saved.device):
+        return False
+    if current is saved or current.numel() == 0:
+        return True
+    if current.is_contiguous() and saved.is_contiguous():
+        return torch.equal(current.reshape(-1).view(torch.uint8),
+                           saved.reshape(-1).view(torch.uint8))
+    row_bytes = math.prod(current.shape[1:]) * current.element_size()
+    cap = 8 * 1024 * 1024
+    if row_bytes > cap:
+        return all(_runtime_tensor_bytes_equal(a, b) for a, b in zip(current, saved))
+    rows = max(1, cap // max(1, row_bytes))
+    for i in range(0, current.shape[0], rows):
+        a, b = current[i:i + rows], saved[i:i + rows]
+        if not torch.equal(a.contiguous().reshape(-1).view(torch.uint8),
+                           b.contiguous().reshape(-1).view(torch.uint8)):
+            return False
+    return True
+
+
 def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=False,
                       _remove_missing_attributes=False, _adopt_checkpoint_tensors=False,
                       _copy_checkpoint_tensors=False):
@@ -495,9 +522,7 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
                     # copied through the ordinary-memory bridge below.
                     unchanged = current is state
                 else:
-                    unchanged = (torch.equal(current.view(torch.int32), safe_state.view(torch.int32))
-                                 if packed and current.is_contiguous()
-                                 else not packed and (current is state or torch.equal(current, safe_state)))
+                    unchanged = _runtime_tensor_bytes_equal(current, safe_state)
                 if not unchanged:
                     with torch.no_grad():
                         if _copy_checkpoint_tensors:
