@@ -198,15 +198,46 @@ class NeuroChemistry:
         # Avoid overflow in exp for extreme negative (but finite) legacy inputs.
         raw_sig = (base if ca_mean <= 0.0 else
                    1.0 / (1.0 + math.exp(-(ca_mean - 0.5) * 8.0)))
-        drive_rate = c.ecb_synth * max(0.0, raw_sig - base) / 20.0
-        tau = min(c.ecb_tau, 250.0)
-        decay = math.exp(-dt / tau)
-        self.s.ecb = self.s.ecb * decay + drive_rate * tau * (1.0 - decay)
-        self.s.ecb = max(0.0, min(1.2, self.s.ecb))
+        e = float(self.s.ecb)
+        synthesis = float(c.ecb_synth)
+        raw_tau = float(c.ecb_tau)
+        tau = min(raw_tau, 250.0)
+        if not math.isfinite(e) or not 0.0 <= e <= 1.2:
+            raise ValueError("2-AG state must be finite and in [0, 1.2]")
+        if (not math.isfinite(synthesis) or synthesis < 0.0
+                or not math.isfinite(raw_tau) or tau <= 0.0):
+            raise ValueError("2-AG kinetics require finite nonnegative synthesis and positive tau")
+        drive_rate = synthesis * max(0.0, raw_sig - base) / 20.0
+        ratio = dt / tau
+        decay = math.exp(-ratio)
+        if ratio < 1e-8:
+            # Stable held-source integral; preserve normal legacy rounding.
+            integral = dt if ratio == 0.0 else dt * (-math.expm1(-ratio) / ratio)
+            source = drive_rate * integral
+        else:
+            source = drive_rate * tau * (1.0 - decay)
+        self.s.ecb = max(0.0, min(1.2, e * decay + source))
         return self.s.ecb
 
     def p_release(self, p0: float = 1.0) -> float:
         """P_release = P0·(1 - [2-AG]^n/([2-AG]^n+IC50^n)), n=2."""
-        e = self.s.ecb
-        ic = self.cfg.ecb_ic50
-        return p0 * (1.0 - e ** 2.0 / (e ** 2.0 + ic ** 2.0))
+        e, ic, p0 = float(self.s.ecb), float(self.cfg.ecb_ic50), float(p0)
+        if (not math.isfinite(e) or e < 0.0 or not math.isfinite(ic) or ic <= 0.0
+                or not math.isfinite(p0) or p0 < 0.0):
+            raise ValueError("release requires finite nonnegative 2-AG/gain and positive IC50")
+        # Retain exact historical rounding over the ordinary chemical range.
+        # At extreme but finite scale, direct squares can underflow/overflow
+        # and subtraction 1-occupancy loses the residual release entirely.
+        if max(e, ic) <= 9e153:
+            e2, ic2 = e ** 2.0, ic ** 2.0
+            den = e2 + ic2
+            if den > 0.0:
+                residual = 1.0 - e2 / den
+                if residual >= 1e-8 and ic2 >= 1e-300:
+                    return p0 * residual
+        if e <= ic:
+            ratio = e / ic
+            return p0 / (1.0 + ratio * ratio)
+        ratio = ic / e
+        square = ratio * ratio
+        return ((p0 * ratio) * ratio) / (1.0 + square)

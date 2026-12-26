@@ -167,8 +167,10 @@ class ExtendedChemistry:
             d_serine_override = float(d_serine_override)
             if not math.isfinite(d_serine_override) or not 0.0 <= d_serine_override <= 2.0:
                 raise ValueError("local D-serine must be finite and in [0,2]")
-        reference = self._nmda_coagonist_drive(AgentLevels())
-        current = self._nmda_coagonist_drive(self.l, d_serine_override=d_serine_override)
+        kernel = self._nmda_coagonist_drive
+        reference = (_NMDA_REFERENCE if kernel is _NMDA_REFERENCE_KERNEL
+                     else kernel(AgentLevels()))
+        current = kernel(self.l, d_serine_override=d_serine_override)
         return max(0.1, min(2.0, current / max(reference, 1e-12)))
 
     @staticmethod
@@ -180,8 +182,10 @@ class ExtendedChemistry:
 
     def p_release_scale(self) -> float:
         """Relative presynaptic release gain; resting agent levels preserve P_release."""
-        reference = self._release_drive(AgentLevels())
-        current = self._release_drive(self.l)
+        kernel = self._release_drive
+        reference = (_RELEASE_REFERENCE if kernel is _RELEASE_REFERENCE_KERNEL
+                     else kernel(AgentLevels()))
+        current = kernel(self.l)
         return max(0.1, min(2.0, current / max(reference, 1e-12)))
 
     def theta_ltp_shift(self) -> float:
@@ -200,8 +204,10 @@ class ExtendedChemistry:
         Zero at the default agent state; increasing enkephalin or
         beta-endorphin raises this value and reduces the retained GABA scale.
         """
-        baseline = self._gaba_retention(AgentLevels())
-        current = self._gaba_retention(self.l)
+        kernel = self._gaba_retention
+        baseline = (_GABA_REFERENCE if kernel is _GABA_REFERENCE_KERNEL
+                    else kernel(AgentLevels()))
+        current = kernel(self.l)
         return float(max(0.0, min(1.0, 1.0 - current / max(baseline, 1e-12))))
 
     def ahp_block(self) -> float:
@@ -229,9 +235,14 @@ class ExtendedChemistry:
         Рецепторная гетерогенность дофамина D1 (Gs, инвертированная U-кривая
         стабилизации рабочей памяти и NMDA в PFC) vs D2 (Gi, снижение барьера
         переключения аттракторов и когнитивная гибкость + модуляция нейротензином)."""
-        da = max(0.0, float(da_level))
-        # D1: оптимум вокруг da ≈ 0.65 (инвертированная U-кривая Арнстен)
-        d1_act = float(math.exp(-((da - 0.65) / 0.45) ** 2))
+        da_input = float(da_level)
+        if not math.isfinite(da_input):
+            raise ValueError("DA receptor input must be finite")
+        da = max(0.0, da_input)
+        # D1: a large finite level has zero representable Gaussian response.
+        # Avoid an overflowing square without changing normal response.
+        scaled = (da - 0.65) / 0.45
+        d1_act = 0.0 if abs(scaled) > 30.0 else float(math.exp(-(scaled ** 2)))
         # D2: активируется при высоком фазическом DA или сдвиге нейротензина
         nt_mod = 1.0 / (1.0 + 0.4 * self.l.neurotensin)
         d2_act = float((1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, (da - 0.85) * 4.0))))) * nt_mod)
@@ -251,8 +262,11 @@ class ExtendedChemistry:
         Умеренный NE через высокоаффинные α2A-рецепторы укрепляет когерентность PFC,
         а высокий фазический NE / мета-сюрприз через низкоаффинные α1/β-рецепторы
         запускает глобальный Network Reset (сброс застрявшего контекста при смене правил)."""
-        ne = max(0.0, float(ne_level))
-        surp = max(0.0, float(surprise))
+        ne_input, surprise_input = float(ne_level), float(surprise)
+        if not math.isfinite(ne_input) or not math.isfinite(surprise_input):
+            raise ValueError("NE receptor inputs must be finite")
+        ne = max(0.0, ne_input)
+        surp = max(0.0, surprise_input)
         alpha2a = float(ne / (ne + 0.35) * math.exp(-max(0.0, ne - 0.9) * 1.5))
         reset_drive = max(0.0, (ne - 0.95) * 0.8 + max(0.0, surp - 0.65) * 1.4)
         network_reset = float(min(1.0, reset_drive))
@@ -269,3 +283,13 @@ class ExtendedChemistry:
         """Внеклеточный АТФ (P2X7 рецепторы микроглии): сигнал повреждения/ошибки
         усиливает очистку слабых шумовых синапсов."""
         return float(1.0 + 0.5 * max(0.0, self.l.atp_ext - 0.5))
+
+# These relative receptor references come from fixed AgentLevels defaults,
+# not the organism state. No checkpoint fields or mutable caches are added.
+# Keep the dynamic reference fallback for subclasses/overridden kernels.
+_NMDA_REFERENCE_KERNEL = ExtendedChemistry._nmda_coagonist_drive
+_NMDA_REFERENCE = _NMDA_REFERENCE_KERNEL(AgentLevels())
+_RELEASE_REFERENCE_KERNEL = ExtendedChemistry._release_drive
+_RELEASE_REFERENCE = _RELEASE_REFERENCE_KERNEL(AgentLevels())
+_GABA_REFERENCE_KERNEL = ExtendedChemistry._gaba_retention
+_GABA_REFERENCE = _GABA_REFERENCE_KERNEL(AgentLevels())

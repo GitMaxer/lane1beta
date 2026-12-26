@@ -261,6 +261,15 @@ class OrganismPhysiology(NeuroChemistry):
         ht_delta = ht_after - ht_before
         if not math.isfinite(da_delta) or not math.isfinite(ht_delta):
             raise ValueError("reward impulse receipt exceeds finite representation")
+        # Build the returned chemical receipt before committing either axis.
+        # The bundle includes DA-phasic/5HT only as direct output scalars;
+        # f_mod and p_release depend on other axes. Invalid unrelated
+        # chemistry must not consume this reward transaction.
+        result = self.bundle()
+        result["da_phasic"], result["ht"] = da_after, ht_after
+        if not all(math.isfinite(v) for v in result.values()
+                   if isinstance(v, Real) and not isinstance(v, bool)):
+            raise ValueError("reward bundle must contain finite chemical observations")
         self.s.da_phasic = da_after
         self.s.ht = ht_after
         self.reward_events += 1
@@ -272,7 +281,7 @@ class OrganismPhysiology(NeuroChemistry):
             "time_ms": self.time_ms,
             "tick": self.tick,
         }
-        return self.bundle()
+        return result
 
     def request_sleep(self) -> dict:
         """Enter NREM explicitly, recording provenance without resetting pools.
@@ -339,7 +348,14 @@ class OrganismPhysiology(NeuroChemistry):
     @staticmethod
     def _calcium_saturation(calcium: float, half_saturation: float) -> float:
         """Bounded Hill-1 calcium response shared by load and transmitter paths."""
-        return calcium / (calcium + half_saturation) if calcium > 0.0 else 0.0
+        if calcium <= 0.0:
+            return 0.0
+        total = calcium + half_saturation
+        if math.isfinite(total):
+            return calcium / total
+        # Positive finite operands can exceed the representable sum; reduce
+        # by calcium in that exceptional case, without changing ordinary math.
+        return 1.0 / (1.0 + half_saturation / calcium)
 
     def _integrate(self, effective_load: torch.Tensor, inputs: dict, dt: float) -> None:
         p, c, s = self.physiology_cfg, self.cfg, self.s
@@ -440,13 +456,40 @@ class OrganismPhysiology(NeuroChemistry):
         p = self.physiology_cfg
         calcium_load_signal = self._calcium_saturation(
             inputs["ca_mean"], p.calcium_half_saturation)
-        calcium_load_signal_by_zone = calcium / (calcium + p.calcium_half_saturation)
+        calcium_total = calcium + p.calcium_half_saturation
+        calcium_load_signal_by_zone = calcium / calcium_total
+        # The overflow branch is only reachable for extreme finite inputs
+        # and custom half-saturations. The ordinary tensor expression is
+        # unchanged; avoid dividing by zero in unselected positions.
+        if p.calcium_half_saturation >= 1e291 and bool(torch.isinf(calcium_total).any()):
+            calcium_load_signal_by_zone = torch.where(
+                torch.isinf(calcium_total),
+                1.0 / (1.0 + p.calcium_half_saturation / calcium),
+                calcium_load_signal_by_zone)
         effective_load = load + p.calcium_load_gain * calcium_load_signal_by_zone
-        if (not math.isfinite(end_time) or not bool(torch.isfinite(effective_load).all())
-                or not bool(torch.isfinite(effective_load * max(p.atp_burn_per_ms, p.ado_production_per_ms)).all())):
+        if not math.isfinite(end_time) or not bool(torch.isfinite(effective_load).all()):
+            raise ValueError("inputs overflow the physiology clock or rates")
+        max_load = float(effective_load.max())
+        # Positive relaxation rates are required in both phases. Each
+        # summand may be finite yet their sum overflow, or a reciprocal
+        # of a tiny positive custom tau may itself be nonfinite.
+        recovery = max(1.0, p.sleep_recovery_multiplier) / p.atp_recovery_tau_ms
+        clearance = max(1.0, p.sleep_ado_clearance_multiplier) / p.ado_clearance_tau_ms
+        atp_rate = recovery + p.atp_burn_per_ms * max_load
+        ado_rate = clearance + p.ado_production_per_ms * max_load
+        pressure_rate = 1.0 / p.process_s_tau_ms
+        if not all(math.isfinite(r) and r > 0.0 for r in (atp_rate, ado_rate, pressure_rate)):
             raise ValueError("inputs overflow the physiology clock or rates")
         if dt == 0.0:
             return self.bundle()
+        # With huge dt (or an extreme configured integration step), float
+        # subtraction can leave remaining unchanged forever. Conversely,
+        # a positive duration smaller than the clock ULP cannot advance
+        # physical time. Reject before touching load, ledger or tick.
+        first_step = min(dt, p.integration_step_ms)
+        if (end_time <= self.time_ms or first_step <= 0.0
+                or dt - first_step >= dt or self.time_ms + first_step <= self.time_ms):
+            raise ValueError("duration cannot advance the represented physiology clock")
 
         self.zone_load = load
         self.last_inputs = {
