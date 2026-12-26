@@ -140,7 +140,8 @@ def test_present_credit_delay_changes_the_next_replay_selection(ticks_per_token,
 
 
 def test_tick_computes_priority_after_replay_selection_for_next_tick():
-    function = ast.parse(textwrap.dedent(inspect.getsource(IntegratedOrganism.tick))).body[0]
+    # tick is the fail-stop wrapper; the physical ordering lives in _tick_impl.
+    function = ast.parse(textwrap.dedent(inspect.getsource(IntegratedOrganism._tick_impl))).body[0]
     calls = [
         (node.lineno, node.func.attr)
         for node in ast.walk(function)

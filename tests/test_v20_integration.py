@@ -285,6 +285,10 @@ class V20IntegrationTests(unittest.TestCase):
 
     def test_generation_transaction_rolls_back_late_failure(self):
         core = tiny_core()
+        # tiny_core uses __new__ rather than production initialization. This
+        # fixture intentionally tests a *late* injected failure, so initialize
+        # its explicit reference exactly as the production constructor does.
+        core._neuromod_reference = dict(core._raw_neuromod_gains())
         readout = core.dendritic_plateau_readout
         for token_id in range(1, 17):
             readout._ensure_token_col(token_id)

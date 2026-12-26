@@ -34,6 +34,8 @@ def _column(batch: int = 1) -> CorticalColumn:
 
 def test_pdsr_all_closed_is_silent_and_gate_is_monotone():
     syn = _synapse(n_post=8)
+    # This test checks a telemetry counter as well as transmission physics.
+    syn.collect_telemetry = True
     x = torch.ones(1, 4)
 
     open_out = syn.drive(x, torch.zeros(8))
