@@ -734,6 +734,12 @@ class CorticalColumn:
         ne_val = float(mod_ctx.get("ne", 0.3))
         da_phasic = mod_ctx.get("da_phasic", None)
         external = "clock_tick" in mod_ctx
+        # Direct callers must not silently turn a malformed learning gate
+        # into a closed gate or poison physical interneuron/receptor state.
+        for name, value in (("f_mod", f_mod), ("vip_mod", vip_mod),
+                            ("ach", ach_val), ("ne", ne_val), ("da_phasic", da_phasic)):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError(f"column {name} must be finite")
         dt_ms = float(dt)
         if not math.isfinite(dt_ms) or dt_ms <= 0.0:
             raise ValueError("column step dt must be positive and finite")
@@ -749,6 +755,8 @@ class CorticalColumn:
             # forward, including a zero shift during chemistry ablation, so a
             # previous active concentration cannot linger in theta_m.
             theta_ltp_shift = float(mod_ctx.get("theta_ltp_shift", 0.0))
+            if not math.isfinite(theta_ltp_shift):
+                raise ValueError("column theta_ltp_shift must be finite")
             for synapse in (self.w_ff, self.w_fb, self.w_rec):
                 synapse.set_metaplastic(
                     gc=0.0, e2=0.0, h2s=0.0, zn=0.0, mg=0.0,
@@ -1158,7 +1166,9 @@ class CorticalColumn:
             # множитель всегда в [0.6, 1.8] > 0 и знака не меняет, поэтому
             # max(0, f_mod*gain) == max(0, f_mod)*gain. Тензорный effective_f_mod
             # уходит в learn() без хостового чтения; при закрытом гейте
-            # передаётся число 0.0 (путь early-return в learn не меняется).
+            # передаётся число 0.0. Синаптический вход проверяет группу
+            # скалярных тензорных гейтов до изменения веса, включая D2H
+            # для CUDA; это integrity guard, не обещание zero-sync.
             f_mod_host = float(f_mod)
             effective_f_mod = (f_mod_host * gain32 if f_mod_host > 0.0 else 0.0)
             # Дендритная химия и фаза сна передаются в правило пластичности

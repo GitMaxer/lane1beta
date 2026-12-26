@@ -146,3 +146,18 @@ def test_actual_column_transition_preserves_state_and_output(learn, telemetry):
         for k in ('s','error','l5_drive','v_s','ca','rate_d','formal_l5_drive'):
             assert torch.equal(_bits(getattr(a,k)), _bits(getattr(b,k))), k
         assert data_sha256(export_runtime_tree(col)) == data_sha256(export_runtime_tree(ref))
+
+
+@pytest.mark.parametrize('name', ['f_mod','vip_mod','ach','ne','da_phasic'])
+@pytest.mark.parametrize('bad',[float('nan'),float('inf'),-float('inf')])
+def test_direct_column_nonfinite_scalar_modulator_rejected_before_physical_write(name,bad):
+    col=cm.CorticalColumn(ZoneCfg(name='SENS',g=.5,n_neurons=32,n_pv=4,n_sst=4,n_vip=4),64,32,
+        USNeuronCfg(stochastic=False),USSynapseCfg(density=1.),seed=73)
+    col.reset_state(1,device='cpu')
+    kwargs={'f_mod':.5,'vip_mod':.2}
+    if name in kwargs:kwargs[name]=bad
+    else:col._mod_ctx={name:bad}
+    before=data_sha256(export_runtime_tree(col))
+    with pytest.raises(ValueError,match=f'{name} must be finite'):
+        col.step(torch.ones(1,64),torch.ones(1,32),learn=True,**kwargs)
+    assert data_sha256(export_runtime_tree(col))==before
