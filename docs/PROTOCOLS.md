@@ -427,3 +427,41 @@ output for the incomplete request. A returned patch is **not** a native slot
 or accepted candidate; it is an isolated proposed array. Independent full
 vocabulary ranking, native rollout, exact handoff, retention and continued
 plasticity still gate any transfer. The runtime package is unchanged.
+
+
+### Offline RF-NL active registered-vocabulary constraints
+
+`tools/probes/sll_active_vocabulary.py` grows only violated target/foil pairs,
+solves each subset from the exact original projector (never composes partial
+patches), and checks all requested positions on every round. A frozen baseline
+scan keeps the top K competitor scores and column indices for each row,
+excluding that row's target. If a patch touches fewer than K columns, at least
+one cached competitor survives; the strongest surviving one is the strongest
+unchanged competitor over the entire registered vocabulary. Recompute scores
+for the touched columns and the target, then take the maximum of the two
+competitor sets. If the frontier contains the entire competitor set, it is
+also valid when every column is touched. A strict size guard rejects any
+other oversized patch. Ties use original registered-column order and no full
+rank claim is made for failing positions. FP64 arithmetic is numerical, not
+native CUDA logit equivalence.
+
+The frontier is valid only for the same frozen source/features. Its build
+requires one full streaming scan and it is not always faster for a short run.
+A proposed complete solution is independently audited by a second streaming
+full-vocabulary scan without using the cache. An intermediate failure grows
+the constraint set or returns inconclusive without a patch. Numeric margin
+buffers aid the search, but infeasibility must be checked on the **original**
+required margins, never the stricter buffer. The subset lower bound is also
+re-evaluated for the original margins. Final update radius, protected drift,
+source dtype, zero/frozen columns and exact native token mapping remain checked.
+
+`solve_native_full_vocabulary` consumes explicit (native position ID, positive
+raw margin) requests from an exact capture; the target is the captured
+canonical token. The shared anchor guard covers streamed tensor reads and
+suppresses output when required events are absent. It distinguishes the
+registered projector vocabulary from the complete tokenizer vocabulary.
+No alternate-answer, native trajectory, independent generation, retention,
+assimilation, or release claim follows from frozen full-vocabulary correctness.
+Reproduce the CPU-only benchmark with
+`python -m tools.probes.benchmark_sll_active_vocabulary` (one OpenBLAS thread
+for the reported measurements). No runtime package or checkpoint is modified.

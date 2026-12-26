@@ -257,7 +257,7 @@ def diagnose_native_capture(core, batch, capture_receipt, requests, *, anchor_pa
 
 def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anchor_receipt,
         radius,mutable_columns,protected_basis,protected_radius,solver,solver_options,
-        result_key,preserve_dtype):
+        result_key,preserve_dtype,full_vocabulary=False):
     """Shared internal exact-anchor bridge; callbacks are local probe implementations."""
     import hashlib
     import inspect
@@ -268,7 +268,13 @@ def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anch
     from ziwago.organism.trace_anchor import preflight_trace_anchor, _assert_current
 
     requests = tuple(requests)
-    if (not 1 <= len(requests) <= 1024 or any(not isinstance(r, tuple) or len(r) != 3
+    if full_vocabulary:
+        if (not 1<=len(requests)<=1024 or any(not isinstance(r,tuple) or len(r)!=2
+                or not isinstance(r[0],str) or not isinstance(r[1],(int,float))
+                or isinstance(r[1],bool) or not math.isfinite(r[1]) or r[1]<=0 for r in requests)
+                or len({r[0] for r in requests})!=len(requests)):
+            raise ValueError('Require unique explicit native position/positive-margin pairs')
+    elif (not 1 <= len(requests) <= 1024 or any(not isinstance(r, tuple) or len(r) != 3
             or not isinstance(r[0], str) or type(r[1]) is not int
             or not isinstance(r[2], (int,float)) or isinstance(r[2],bool) or not math.isfinite(r[2])
             for r in requests) or len({(r[0],r[1]) for r in requests}) != len(requests)):
@@ -303,10 +309,12 @@ def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anch
             read, targets, eventful, _, _ = _prepare(batch, loop, device)
             targets = targets.cpu().tolist(); eventful = eventful.cpu().tolist()
             selected, missing = [], []
-            for pid, foil, threshold in requests:
-                if pid not in lookup or foil not in loop.token_to_col:
+            for req in requests:
+                pid,foil,threshold=(req[0],None,req[1]) if full_vocabulary else req
+                if pid not in lookup or (not full_vocabulary and foil not in loop.token_to_col):
                     raise ValueError('Unknown native position or foil token')
-                row = lookup[pid]; target = targets[row]; other = loop.token_to_col[foil]
+                row = lookup[pid]; target = targets[row]
+                other=None if full_vocabulary else loop.token_to_col[foil]
                 if target == other:
                     raise ValueError('Canonical target cannot be its own foil')
                 rec = {'position_id':pid,'target_token_id':ids[target],
@@ -327,24 +335,38 @@ def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anch
                       'mutable_mask_receipt':array_receipt(full_mask),
                       'protected_basis_receipt':array_receipt(q),
                       result_key:None}
+            if full_vocabulary:
+                report['registered_vocabulary_size']=len(ids)
+                report['complete_tokenizer_vocabulary']=set(ids)==set(core._id_to_token_raw)
+                report['registered_token_ids_sha256']=data_sha256(ids)
             if selected:
                 rows,y,z,rec=zip(*selected)
-                cols=np.unique(np.array([*y,*z],dtype=np.int64))
-                local={c:i for i,c in enumerate(cols.tolist())}
-                mask=None if full_mask is None else full_mask[cols]
-                # Only selected rows and columns are moved to CPU. Do not copy
-                # the full 516 x vocabulary projector into FP64 host RAM.
                 xx=read.index_select(0,torch.tensor(rows,device=device)).double().cpu().numpy()
-                ww=loop.w_projector.index_select(1,torch.as_tensor(cols,device=device))
-                if preserve_dtype and ww.dtype not in (torch.float32,torch.float64):
-                    raise ValueError('Native intervention bridge requires float32 or float64 projector')
-                ww=(ww if preserve_dtype else ww.double()).cpu().numpy()
-                result=solver(xx,ww,np.arange(len(rows)),
-                    [local[c] for c in y],[local[c] for c in z],
-                    [r['required_margin'] for r in rec],radius=radius,mutable_columns=mask,
-                    protected_basis=q,protected_radius=protected_radius,**solver_options)
-                report['selected_native_column_indices']=cols.tolist()
-                report['selected_native_token_ids']=[ids[c] for c in cols]
+                if full_vocabulary:
+                    from tools.probes.sll_active_vocabulary import ColumnSource
+                    source=ColumnSource(loop.w_projector)
+                    result=solver(xx,source,y,[r['required_margin'] for r in rec],radius=radius,
+                        mutable_columns=full_mask,protected_basis=q,protected_radius=protected_radius,**solver_options)
+                    # Full registered projector is streamed by the solver, not
+                    # cloned wholesale or confused with the tokenizer vocabulary.
+                    report['active_constraint_tokens']=[{'position_id':rec[i]['position_id'],
+                        'target_token_id':rec[i]['target_token_id'],'foil_token_id':ids[j]}
+                        for i,j in result.get('active_pairs',[])]
+                else:
+                    cols=np.unique(np.array([*y,*z],dtype=np.int64))
+                    local={c:i for i,c in enumerate(cols.tolist())}
+                    mask=None if full_mask is None else full_mask[cols]
+                    # Only selected rows and columns moved to CPU.
+                    ww=loop.w_projector.index_select(1,torch.as_tensor(cols,device=device))
+                    if preserve_dtype and ww.dtype not in (torch.float32,torch.float64):
+                        raise ValueError('Native intervention bridge requires float32 or float64 projector')
+                    ww=(ww if preserve_dtype else ww.double()).cpu().numpy()
+                    result=solver(xx,ww,np.arange(len(rows)),
+                        [local[c] for c in y],[local[c] for c in z],
+                        [r['required_margin'] for r in rec],radius=radius,mutable_columns=mask,
+                        protected_basis=q,protected_radius=protected_radius,**solver_options)
+                    report['selected_native_column_indices']=cols.tolist()
+                    report['selected_native_token_ids']=[ids[c] for c in cols]
                 if preserve_dtype and result.get('candidate') is not None:
                     if missing:
                         # Never hand out a constructive patch as a solution to
@@ -354,10 +376,13 @@ def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anch
                         result['status']='INCOMPLETE_EVENTFUL_COVERAGE'
                     else:
                         candidate=result['candidate']
-                        candidate['native_column_indices']=[int(cols[c]) for c in candidate['column_indices']]
+                        candidate['native_column_indices']=(candidate['column_indices'] if full_vocabulary else
+                            [int(cols[c]) for c in candidate['column_indices']])
                         candidate['native_token_ids']=[ids[c] for c in candidate['native_column_indices']]
                 if preserve_dtype and missing and result['status']=='ALREADY_SATISFIED':
                     result['status']='INCOMPLETE_EVENTFUL_COVERAGE'
+                if full_vocabulary and missing:
+                    result['full_registered_vocabulary_verified']=False
                 report['status']=result['status'];report[result_key]=result
     finally:
         _assert_current(core, anchor_receipt)

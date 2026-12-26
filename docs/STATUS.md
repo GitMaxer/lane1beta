@@ -175,6 +175,25 @@ not full native inference, measured GPU speed, or evidence of useful speech.
 The native bridge regression is in CI; local PyTorch unavailable. Runtime
 source, checkpoint and actual organism are unchanged.
 
+### Offline RF-NL active registered-vocabulary solver — isolated candidate (2026-12-26)
+
+NumPy CPU tests: 8/8 new, 7/7 preceding witness, 7/7 minimal intervention;
+20/20 small synthetic known-feasible full-vocabulary cases returned verified
+patches, zero false numerical infeasibility labels. Seed-59 synthetic FP32
+516 × 50,257 projector, 64 target positions, two generated stronger foils per
+row: 0/64 passed after first subset, 64/64 after adding 64 further pairs
+(128 total); final independent full vocabulary scan passed. Two full scans,
+two cached intermediate checks; total prepared-input search 0.6562 s, final
+verified radius 0.4035006876, numerical lower 0.2355136245 (substantial remaining
+gap; not minimum). Frontier 321 entries/row, 328,704 bytes for score/index
+arrays; build 0.3278 s. Three paired repeated checks: cached median 0.000715 s,
+full scan median 0.136198 s, isolated lookup 190.5×; strongest competitor IDs
+matched and scores agreed at absolute tolerance 2e-15. First run 203.1×.
+These are isolated CPU lookup measurements, not end-to-end native/GPU speedup;
+short searches may not amortize the build and independent final audit.
+Runnable synthetic benchmark added. Native tiny bridge test pending CI;
+no local PyTorch/GPU, G3, native language or retention result.
+
 ### Wave 21 — reversible native capture preflight (2026-12-26)
 
 The BPE answer and complete alternative preparation now runs inside the existing read-only evaluation transaction; exact original source digest is checked after preparation. The cache remains part of protected runtime state. CPU regressions cover previously unseen BPE pieces, strict destination support, invalid alternatives, repeated capture on one instance, observer cleanup and exceptional budget rollback. The original patched Wave15 source passed the separate strict-deterministic G3 integrity preflight (Wave23, all seven arms); the merged main source has a distinct runtime-source identity and requires its own pinned G3 verification. On the local Wave14/15 + Wave21 integration, 84 targeted CPU tests passed (including the archived-lab boundary and native capture/replay contracts). No new GPU experiment, checkpoint mutation or language-learning result is claimed by this integration.

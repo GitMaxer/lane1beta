@@ -64,3 +64,31 @@ def test_minimal_native_bridge_preserves_source_and_native_dtype(tiny,tmp_path):
     assert int(tiny.chemistry.tick)==tick
     assert export_native_bundle(tiny)['export_sha256']==before
     assert data_sha256(tiny.export_runtime_state())==state
+
+
+def test_full_vocab_native_bridge_exact_anchor(tiny,tmp_path):
+    from tools.probes.sll_active_vocabulary import solve_native_full_vocabulary
+    cfg=copy.deepcopy(tiny.life.cfg);cfg.language_full_window=True;cfg.ticks_per_token=2
+    tiny.enable_integrated_organism(cfg)
+    path=tmp_path/'full-vocab-anchor.pt';anchor=save_trace_anchor(tiny,path)
+    before=export_native_bundle(tiny)['export_sha256']
+    state=data_sha256(tiny.export_runtime_state());tick=int(tiny.chemistry.tick)
+    c=NativeReplayCase('a','scene','Which neuron','neurons',('neurons',))
+    batch,receipt=capture_native_replay_cases(tiny,[c],anchor_path=path,anchor_receipt=anchor,
+        disposable=True,max_positions=3,max_seconds=60.)
+    kw=dict(anchor_path=path,anchor_receipt=anchor,radius=.25,chunk=8,max_rounds=2,max_constraints=8,sweeps=8,outer_steps=2)
+    result=solve_native_full_vocabulary(tiny,batch,receipt,[('a:0',.1)],**kw)
+    assert result['requested_constraints']==result['scored_constraints']+len(result['eventless_constraints'])==1
+    assert result['source_restored'] and result['native_ticks']==0 and not result['release_permitted']
+    if result['full_vocabulary_intervention'] is not None:
+        report=result['full_vocabulary_intervention']
+        assert report['vocabulary_columns']==len(tiny.spiking_language_loop.token_ids)
+        if report['candidate'] is not None:
+            assert report['final_audit']['verified'] and report['full_registered_vocabulary_verified']
+            patch=report['candidate']
+            assert patch['native_token_ids']==[tiny.spiking_language_loop.token_ids[i] for i in patch['native_column_indices']]
+    with pytest.raises(ValueError,match='Unknown native position'):
+        solve_native_full_vocabulary(tiny,batch,receipt,[('missing:0',.1)],**kw)
+    assert int(tiny.chemistry.tick)==tick
+    assert export_native_bundle(tiny)['export_sha256']==before
+    assert data_sha256(tiny.export_runtime_state())==state
