@@ -49,8 +49,19 @@ class VolumeTransmission:
         self.tau_h2s = h2s_tau
         # Ядро диффузии: G(Δr) ~ exp(-Δr²/(4Dt))
         kr = torch.arange(-radius, radius + 1, dtype=torch.float32)
-        self.kernel = torch.exp(-kr.pow(2) / (4.0 * no_d * 50.0))
+        denominator = 4.0 * no_d * 50.0
+        # The zero-radius sample must remain one even if the configured
+        # positive diffusion coefficient underflows in the FP32 kernel.
+        # For a subnormal denominator, construct in FP64 before narrowing.
+        # The normal/default kernel uses the historical FP32 arithmetic.
+        if denominator < torch.finfo(torch.float32).tiny:
+            distance = kr.double()
+            self.kernel = torch.exp(-distance.pow(2) / denominator).float()
+        else:
+            self.kernel = torch.exp(-kr.pow(2) / denominator)
         self.kernel /= self.kernel.sum()
+        if not bool(torch.isfinite(self.kernel).all()):
+            raise ValueError("NO diffusion kernel must be finite")
         # Усталость аттрактора (2-AG ejection)
         self.attract_dur = torch.zeros(n)
         self.last_eject = torch.zeros(n)
@@ -58,6 +69,14 @@ class VolumeTransmission:
     @staticmethod
     def _use_packed_checks(device) -> bool:
         return torch.device(device).type == "cuda"
+
+    @staticmethod
+    def _cpu_minmax(value: torch.Tensor) -> tuple[float, float]:
+        # A nonempty dense real tensor is finite iff both extrema are finite.
+        # PyTorch aminmax propagates NaN. Avoid multiple full-field masks and
+        # reductions on the CPU path, which already performs host decisions.
+        low, high = torch.aminmax(value)
+        return float(low), float(high)
 
     def _matched_batch_state(self, batch: int, *, device, dtype) -> dict[str, torch.Tensor]:
         """Validate and expand candidate fields; never merge trajectories."""
@@ -69,6 +88,21 @@ class VolumeTransmission:
                 pending.append((flag, message))
             elif bool(flag):
                 raise ValueError(message)
+        def check_values(value, name):
+            high_bound = 2.0 if name == "ecb_field" else 1.0 if name == "last_eject" else None
+            if not packed and value.device.type == "cpu" and value.layout == torch.strided:
+                low, high = self._cpu_minmax(value)
+                if not (math.isfinite(low) and math.isfinite(high)):
+                    raise ValueError(f"invalid {name} state: values must be finite")
+                if low < 0.0:
+                    raise ValueError(f"invalid {name} state: values must be nonnegative")
+                if high_bound is not None and high > high_bound:
+                    raise ValueError(f"invalid {name} state: values must be in [0, {int(high_bound)}]")
+            else:
+                check((~torch.isfinite(value).all()).to(device), f"invalid {name} state: values must be finite")
+                check((value < 0.0).any().to(device), f"invalid {name} state: values must be nonnegative")
+                if high_bound is not None:
+                    check((value > high_bound).any().to(device), f"invalid {name} state: values must be in [0, {int(high_bound)}]")
         for name in ("no", "h2s", "ecb_field", "attract_dur", "last_eject"):
             raw = getattr(self, name)
             if not isinstance(raw, torch.Tensor):
@@ -80,6 +114,12 @@ class VolumeTransmission:
                     f"invalid {name} state shape {tuple(raw.shape)}; expected [N] or [B, N] "
                     f"with N={self.n}"
                 )
+            # A narrowing conversion can hide a tiny negative or over-bound
+            # restored value (e.g. negative FP64 becomes FP16 signed zero).
+            # Validate the original values too, only when dtype changes;
+            # keep pending flags on the consumer device for packed checking.
+            if raw.dtype != dtype and raw.numel() > 0:
+                check_values(raw, name)
             value = raw.to(device=device, dtype=dtype)
             if value.ndim == 1:
                 if batch == 1:
@@ -95,12 +135,7 @@ class VolumeTransmission:
                 )
             elif value.ndim != 2:
                 raise ValueError(f"invalid {name} state rank {value.ndim}")
-            check(~torch.isfinite(value).all(), f"invalid {name} state: values must be finite")
-            check((value < 0.0).any(), f"invalid {name} state: values must be nonnegative")
-            if name == "ecb_field":
-                check((value > 2.0).any(), "invalid ecb_field state: values must be in [0, 2]")
-            if name == "last_eject":
-                check((value > 1.0).any(), "invalid last_eject state: values must be in [0, 1]")
+            check_values(value, name)
             if batch == 1 and value.ndim == 2:
                 value = value[0]
             matched[name] = value
@@ -120,6 +155,25 @@ class VolumeTransmission:
     @staticmethod
     def _batched(value: torch.Tensor) -> torch.Tensor:
         return value.unsqueeze(0) if value.ndim == 1 else value
+
+    @staticmethod
+    def _decay_source(dt: float, tau: float) -> tuple[float, float]:
+        ratio = dt / tau
+        decay = math.exp(-ratio)
+        # expm1 avoids cancellation for configured very slow species or very
+        # short physical steps. Retain the historical normal-step rounding.
+        source = -math.expm1(-ratio) if ratio < 1e-8 else 1.0 - decay
+        return decay, source
+
+    @staticmethod
+    def _source_integral(dt: float, tau: float, source_fraction: float) -> float:
+        ratio = dt / tau
+        # The exact integral is dt in the zero-ratio limit, even if dt/tau
+        # itself underflowed. For small nonzero ratios this also avoids any
+        # transfer of an unrepresentably large tau into a low precision tensor.
+        if ratio < 1e-8:
+            return dt if ratio == 0.0 else dt * (source_fraction / ratio)
+        return tau * source_fraction
 
     # ------------------------------------------------------------------
     def step(self, ca: torch.Tensor, spikes: torch.Tensor,
@@ -155,6 +209,16 @@ class VolumeTransmission:
                 raise ValueError("ca must be nonnegative")
             if invalid_spikes:
                 raise ValueError("spikes must be in [0, 1]")
+        elif ca.device.type == "cpu" and ca.layout == spikes.layout == torch.strided:
+            ca_min, ca_max = self._cpu_minmax(ca)
+            spike_min, spike_max = self._cpu_minmax(spikes)
+            if not all(math.isfinite(x) for x in (ca_min, ca_max, spike_min, spike_max)):
+                raise ValueError("ca and spikes must be finite")
+            if ca_min < 0.0:
+                raise ValueError("ca must be nonnegative")
+            if spike_min < 0.0 or spike_max > 1.0:
+                raise ValueError("spikes must be in [0, 1]")
+            emits_no = ca_max > 0.5
         else:
             if not bool(torch.isfinite(ca).all()) or not bool(torch.isfinite(spikes).all()):
                 raise ValueError("ca and spikes must be finite")
@@ -167,28 +231,37 @@ class VolumeTransmission:
         src = ca                         # [B,N], never average independent organisms
         spike_rate = spikes
         # Источник NO при Ca2+ > порога; диффузия свёрткой + распад
-        emit = (src > 0.5).to(src.dtype) * src
-        no_decay = math.exp(-dt / self.tau_no)
-        no_drive_integral = self.tau_no * (1.0 - no_decay)
+        no_decay, no_source_fraction = self._decay_source(dt, self.tau_no)
+        no_drive_integral = self._source_integral(dt, self.tau_no, no_source_fraction)
         no_state = self._batched(matched["no"])
         no = no_state * no_decay
-        has_emission = bool(emit.any()) if emits_no is None else emits_no
+        emit_mask = src > 0.5 if emits_no is None else None
+        has_emission = bool(emit_mask.any()) if emits_no is None else emits_no
         if has_emission:
+            # No emission needs neither a cast/multiply nor a convolution.
+            if emit_mask is None:
+                emit_mask = src > 0.5
+            emit = emit_mask.to(src.dtype) * src
             conv = torch.nn.functional.conv1d(
                 emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
                 padding=self.radius).squeeze(1)
             no = no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
-        h2s_decay = math.exp(-dt / self.tau_h2s)
-        h2s = (self._batched(matched["h2s"]) * h2s_decay
-                    + spike_rate * 0.001 * self.tau_h2s * (1.0 - h2s_decay))
+        h2s_decay, h2s_source_fraction = self._decay_source(dt, self.tau_h2s)
+        h2s_source = spike_rate * 0.001
+        if dt / self.tau_h2s < 1e-8:
+            h2s_source = h2s_source * self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
+        else:
+            h2s_source = h2s_source * self.tau_h2s * h2s_source_fraction
+        h2s = self._batched(matched["h2s"]) * h2s_decay + h2s_source
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
-        ecb_decay = math.exp(-dt / ecb_tau)
+        ecb_decay, ecb_source_fraction = self._decay_source(dt, ecb_tau)
         baseline = torch.sigmoid(torch.full_like(src, -4.0))
         ecb_rate = (torch.sigmoid((src - 0.5) * 8.0) - baseline).clamp_min(0.0) * 0.02
-        ecb_field = (self._batched(matched["ecb_field"]) * ecb_decay
-                     + ecb_rate * ecb_tau * (1.0 - ecb_decay))
+        ecb_source = (ecb_rate * self._source_integral(dt, ecb_tau, ecb_source_fraction)
+                      if dt / ecb_tau < 1e-8 else ecb_rate * ecb_tau * ecb_source_fraction)
+        ecb_field = self._batched(matched["ecb_field"]) * ecb_decay + ecb_source
         ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
         attract_dur = self._batched(matched["attract_dur"])

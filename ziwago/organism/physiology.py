@@ -245,19 +245,30 @@ class OrganismPhysiology(NeuroChemistry):
         """Apply reward-linked DA and negative-outcome 5HT impulses."""
         rpe = _scalar("rpe", rpe, signed=True)
         p = self.physiology_cfg
-        da_before = self.s.da_phasic
-        ht_before = self.s.ht
-        self.s.da_phasic = max(-p.phasic_limit, min(
-            p.phasic_limit, da_before + p.phasic_reward_gain * rpe))
+        # min/max are not validity checks: Python can turn NaN into a
+        # plausible saturated level, hiding an invalid restored reward state.
+        limit = _scalar("phasic_limit", p.phasic_limit)
+        gain = _scalar("phasic_reward_gain", p.phasic_reward_gain)
+        da_before = _scalar("da_phasic", self.s.da_phasic, signed=True)
+        ht_before = _scalar("ht", self.s.ht)
+        if limit <= 0.0 or not -limit <= da_before <= limit or ht_before > 2.0:
+            raise ValueError("reward state must be within its physiological bounds")
+        da_after = max(-limit, min(limit, da_before + gain * rpe))
         # Preserve the existing negative-RPE to patience response from
         # NeuroChemistry.update. Its receptor consumer is ContextualActionGate.
-        self.s.ht = min(2.0, max(0.0, ht_before + max(0.0, -rpe) * 0.02))
+        ht_after = min(2.0, max(0.0, ht_before + max(0.0, -rpe) * 0.02))
+        da_delta = da_after - da_before
+        ht_delta = ht_after - ht_before
+        if not math.isfinite(da_delta) or not math.isfinite(ht_delta):
+            raise ValueError("reward impulse receipt exceeds finite representation")
+        self.s.da_phasic = da_after
+        self.s.ht = ht_after
         self.reward_events += 1
         self.last_reward = {
             "rpe": rpe,
-            "delta": self.s.da_phasic - da_before,
-            "da_phasic_delta": self.s.da_phasic - da_before,
-            "ht_delta": self.s.ht - ht_before,
+            "delta": da_delta,
+            "da_phasic_delta": da_delta,
+            "ht_delta": ht_delta,
             "time_ms": self.time_ms,
             "tick": self.tick,
         }
