@@ -13,6 +13,7 @@ train_ziwago_v9_gpt2vocab ре-экспортирует их (PEP 562 __getattr_
 from __future__ import annotations
 
 import json
+from threading import Lock
 from typing import Dict, List, Optional, Tuple
 
 import regex as re
@@ -20,6 +21,9 @@ import regex as re
 _WORKER_VOCAB: Optional[Dict[str, int]] = None
 _WORKER_MERGES: Optional[Dict[Tuple[str, str], int]] = None
 _WORKER_CACHE: Dict[str, List[int]] = {}
+_BPE_CACHE_MAX_ENTRIES = 65536
+_BPE_CACHE_MAX_PIECE_CHARS = 1024
+_BPE_CACHE_LOCK = Lock()
 _GPT2_PAT = re.compile(r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""")
 
 
@@ -80,14 +84,24 @@ def _lookup_vocab_id(vocab: Dict[str, int], token: str, piece: str) -> int:
         ) from exc
 
 
+def _remember_bpe_piece(cache: Dict[str, List[int]], piece: str, ids: List[int]) -> List[int]:
+    """Bound cache admission and isolate cached lists from caller mutation."""
+    if len(piece) <= _BPE_CACHE_MAX_PIECE_CHARS:
+        with _BPE_CACHE_LOCK:
+            if len(cache) < _BPE_CACHE_MAX_ENTRIES:
+                cache[piece] = ids.copy()
+    return ids
+
+
 def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str, str], int], cache: Dict[str, List[int]]) -> List[int]:
     """Сверхбыстрое GPT-2 BPE-кодирование одного слова/фрагмента с мемоизацией:
     1) если слово с префиксом `Ġ` уже есть в `vocab.json` (94% слов WikiText-103!) — возвращает его ID за O(1)!
     2) иначе выполняет стандартное слияние пар по рангам `merges.txt`."""
     if not piece:
         return []
-    if piece in cache:
-        return cache[piece]
+    cached = cache.get(piece)
+    if cached is not None:
+        return cached.copy()
 
     g_piece = "".join(_GPT2_BYTE_ENCODER[value] for value in piece.encode("utf-8"))
     # Tiny plain-ASCII vocabularies may use literal spaces, unlike GPT-2.
@@ -95,15 +109,13 @@ def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str,
         g_piece = piece
     if g_piece in vocab:
         res = [vocab[g_piece]]
-        cache[piece] = res
-        return res
+        return _remember_bpe_piece(cache, piece, res)
 
     # Разбиваем на символы и сливаем по дереву merges.txt
     word = tuple(g_piece)
     if len(word) == 1:
         res = [_lookup_vocab_id(vocab, word[0], piece)]
-        cache[piece] = res
-        return res
+        return _remember_bpe_piece(cache, piece, res)
 
     while len(word) > 1:
         best_pair = None
@@ -129,6 +141,4 @@ def _bpe_encode_piece(piece: str, vocab: Dict[str, int], merges: Dict[Tuple[str,
         word = tuple(new_word)
 
     ids = [_lookup_vocab_id(vocab, tok, piece) for tok in word]
-    if len(cache) < 65536:
-        cache[piece] = ids
-    return ids
+    return _remember_bpe_piece(cache, piece, ids)
