@@ -42,3 +42,12 @@ Recommended external experiment on a protected exact-organism trace set:
 Relevant primary experimental/theoretical evidence: Neunuebel & Knierim (2014), [CA3 retrieves coherent representations from degraded input](https://pmc.ncbi.nlm.nih.gov/articles/PMC3904133/), shows separation/completion can be operationalized against independently observed reference patterns. Ahmad & Hawkins (2016), [How do neurons operate on sparse distributed representations?](https://arxiv.org/abs/1601.00720), derives sparse recognition/interference scaling; it supports measuring collision and false-match rates at actual memory load, not assuming independent uniformly random SDRs or biological equivalence.
 
 Deferred: CA3 raw admission versus cleanup threshold semantics, physical vs token snapshot TTL, PPR temporal association versus proven causal transitions. These require explicit scientific contract and exact-organism evidence, not speculative changes to native rule.
+
+## Supplemental matched baseline evidence
+
+A complete-state/report SHA comparison on the same fixtures through the real public methods (baseline functions from `git show 2f5e76a`) subsequently passed:
+
+- `DualHippocampus.verify`: 512 same-code stored episodes, equivalent probe budget, 12/12 pairs; CPU median 161.480 → 33.909 ms (**4.76×**). Concurrent workload timings are noisy; the deterministic observation is that two identical searches become one, not a four-fold reduction in the theoretical operation count.
+- `DualHippocampus.tick`: 20 native waking steps, alternating enabled/disabled learning; every output SHA and final full state SHA identical.
+- `Hippocampus.rem_recombine`: 32 valid stored episodes, 12/12 complete report/state SHA pairs, CPU median 11.697 → 8.594 ms (1.36× under concurrent workload; no speedup claimed beyond this fixture).
+- Actual `vector_to_block_code` adversarial blind-space witness: for widths EC=32, DG=96, CA3=64, context=32, all four sample exactly 16 coordinates. Binary unit differences in every omitted coordinate (16,80,48,16 coordinates respectively; L2 norms 4.0,8.94427,6.92820,4.0) left each corresponding code **exactly equal**, as predicted. This is a synthetic geometric counterexample, not a G3 measured collision rate.
