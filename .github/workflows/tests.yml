@@ -90,6 +90,16 @@ jobs:
           tests/test_stratified_sampling.py
           tests/test_adaptive_quantile_budget.py
           tests/test_plasticity_diagnostics.py
+          tests/test_synaptic_importance.py
+      - name: Replay paired single-contact interventions on CPU
+        run: |
+          python -m tools.experiment_synaptic_importance > synaptic-importance.json
+          python -c "import json; print(json.load(open('synaptic-importance.json'))['groups'])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synaptic-importance
+          path: synaptic-importance.json
+          if-no-files-found: error
       - name: Benchmark synaptic quantile (diagnostic)
         run: python -m tools.benchmark_synaptic_quantile > synaptic-benchmark.json
       - uses: actions/upload-artifact@v4
