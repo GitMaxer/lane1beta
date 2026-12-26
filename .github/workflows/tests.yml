@@ -93,3 +93,9 @@ jobs:
         with:
           name: synaptic-benchmark
           path: synaptic-benchmark.json
+      - name: Benchmark fused masked quantiles
+        run: python -m tools.benchmark_fused_quantiles > fused-quantiles.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fused-quantiles
+          path: fused-quantiles.json
