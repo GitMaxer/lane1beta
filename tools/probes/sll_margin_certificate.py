@@ -248,7 +248,19 @@ def diagnose_native_capture(core, batch, capture_receipt, requests, *, anchor_pa
     alternative acceptable continuations are impossible. Only eventful rows
     are scored; missing events are reported, not silently substituted.
     """
+    return _native_capture_probe(core,batch,capture_receipt,requests,anchor_path=anchor_path,
+        anchor_receipt=anchor_receipt,radius=radius,mutable_columns=mutable_columns,
+        protected_basis=protected_basis,protected_radius=protected_radius,
+        solver=margin_infeasibility_witness,solver_options={'column_norm_cap':column_norm_cap,'iterations':iterations},
+        result_key='certificate',preserve_dtype=False)
+
+
+def _native_capture_probe(core,batch,capture_receipt,requests,*,anchor_path,anchor_receipt,
+        radius,mutable_columns,protected_basis,protected_radius,solver,solver_options,
+        result_key,preserve_dtype):
+    """Shared internal exact-anchor bridge; callbacks are local probe implementations."""
     import hashlib
+    import inspect
     from pathlib import Path
     import torch
     from ziwago.cortex.trace_frozen_replay import _payload, _prepare
@@ -305,14 +317,16 @@ def diagnose_native_capture(core, batch, capture_receipt, requests, *, anchor_pa
                     selected.append((row,target,other,rec))
             report = {'status':'NO_EVENTFUL_CONSTRAINTS','requested_constraints':len(requests),
                       'eventless_constraints':missing,'scored_constraints':len(selected),
+                      'constraint_coverage_complete':not missing,
                       'constraint_order':[r[3] for r in selected],
                       'native_anchor':proof['anchor'],'batch_sha256':capture_receipt['batch_sha256'],
                       'request_sha256':data_sha256(requests),
                       'diagnostic_source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                      'solver_source_sha256':hashlib.sha256(Path(inspect.getfile(solver)).read_bytes()).hexdigest(),
                       'canonical_target_only':True,'native_ticks':0,'release_permitted':False,
                       'mutable_mask_receipt':array_receipt(full_mask),
                       'protected_basis_receipt':array_receipt(q),
-                      'certificate':None}
+                      result_key:None}
             if selected:
                 rows,y,z,rec=zip(*selected)
                 cols=np.unique(np.array([*y,*z],dtype=np.int64))
@@ -321,13 +335,30 @@ def diagnose_native_capture(core, batch, capture_receipt, requests, *, anchor_pa
                 # Only selected rows and columns are moved to CPU. Do not copy
                 # the full 516 x vocabulary projector into FP64 host RAM.
                 xx=read.index_select(0,torch.tensor(rows,device=device)).double().cpu().numpy()
-                ww=loop.w_projector.index_select(1,torch.as_tensor(cols,device=device)).double().cpu().numpy()
-                result=margin_infeasibility_witness(xx,ww,np.arange(len(rows)),
+                ww=loop.w_projector.index_select(1,torch.as_tensor(cols,device=device))
+                if preserve_dtype and ww.dtype not in (torch.float32,torch.float64):
+                    raise ValueError('Native intervention bridge requires float32 or float64 projector')
+                ww=(ww if preserve_dtype else ww.double()).cpu().numpy()
+                result=solver(xx,ww,np.arange(len(rows)),
                     [local[c] for c in y],[local[c] for c in z],
                     [r['required_margin'] for r in rec],radius=radius,mutable_columns=mask,
-                    column_norm_cap=column_norm_cap,protected_basis=q,
-                    protected_radius=protected_radius,iterations=iterations)
-                report['status']=result['status'];report['certificate']=result
+                    protected_basis=q,protected_radius=protected_radius,**solver_options)
+                report['selected_native_column_indices']=cols.tolist()
+                report['selected_native_token_ids']=[ids[c] for c in cols]
+                if preserve_dtype and result.get('candidate') is not None:
+                    if missing:
+                        # Never hand out a constructive patch as a solution to
+                        # requests whose native features were not all observed.
+                        result['candidate']=None
+                        result['candidate_suppressed_due_to_missing_events']=True
+                        result['status']='INCOMPLETE_EVENTFUL_COVERAGE'
+                    else:
+                        candidate=result['candidate']
+                        candidate['native_column_indices']=[int(cols[c]) for c in candidate['column_indices']]
+                        candidate['native_token_ids']=[ids[c] for c in candidate['native_column_indices']]
+                if preserve_dtype and missing and result['status']=='ALREADY_SATISFIED':
+                    result['status']='INCOMPLETE_EVENTFUL_COVERAGE'
+                report['status']=result['status'];report[result_key]=result
     finally:
         _assert_current(core, anchor_receipt)
     report['source_restored']=True

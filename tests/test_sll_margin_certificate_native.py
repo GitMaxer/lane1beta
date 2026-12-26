@@ -35,3 +35,32 @@ def test_native_bridge_exact_anchor_and_no_ticks(tiny,tmp_path):
         diagnose_native_capture(tiny,batch,dict(receipt,batch_sha256='bad'),request,**kw)
     assert export_native_bundle(tiny)['export_sha256']==before
     assert data_sha256(tiny.export_runtime_state())==state
+
+
+def test_minimal_native_bridge_preserves_source_and_native_dtype(tiny,tmp_path):
+    from tools.probes.sll_minimal_intervention import solve_native_capture_minimal
+    cfg=copy.deepcopy(tiny.life.cfg);cfg.language_full_window=True;cfg.ticks_per_token=2
+    tiny.enable_integrated_organism(cfg)
+    path=tmp_path/'intervention-anchor.pt';anchor=save_trace_anchor(tiny,path)
+    before=export_native_bundle(tiny)['export_sha256']
+    state=data_sha256(tiny.export_runtime_state())
+    tick=int(tiny.chemistry.tick)
+    c=NativeReplayCase('a','scene','Which neuron','neurons',('neurons',))
+    batch,receipt=capture_native_replay_cases(tiny,[c],anchor_path=path,anchor_receipt=anchor,
+        disposable=True,max_positions=3,max_seconds=60.)
+    kw=dict(anchor_path=path,anchor_receipt=anchor,radius=.25,sweeps=8,outer_steps=2)
+    request=[('a:0',tiny.eos_token_id,.1)]
+    result=solve_native_capture_minimal(tiny,batch,receipt,request,**kw)
+    assert result['requested_constraints']==result['scored_constraints']+len(result['eventless_constraints'])==1
+    assert result['source_restored'] and result['native_ticks']==0 and not result['release_permitted']
+    if result['intervention'] is not None:
+        patch=result['intervention']['candidate']
+        if patch is not None:
+            assert result['intervention']['verification']['verified']
+            assert patch['dtype']==str(tiny.spiking_language_loop.w_projector.detach().cpu().numpy().dtype)
+            assert patch['native_token_ids']==[tiny.spiking_language_loop.token_ids[i] for i in patch['native_column_indices']]
+    with pytest.raises(ValueError,match='Unknown native position'):
+        solve_native_capture_minimal(tiny,batch,receipt,[('missing:0',tiny.eos_token_id,.1)],**kw)
+    assert int(tiny.chemistry.tick)==tick
+    assert export_native_bundle(tiny)['export_sha256']==before
+    assert data_sha256(tiny.export_runtime_state())==state

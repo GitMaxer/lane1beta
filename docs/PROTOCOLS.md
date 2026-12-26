@@ -392,3 +392,38 @@ vector, raw gap, tolerance, separate support bounds, source hash and request
 receipt; callers retain the native artifact and optional mask/basis for
 independent rechecking. It performs zero physical ticks and cannot release
 weights. The package runtime source is unchanged by this external tool.
+
+
+### Offline RF-NL minimal intervention (paired with joint witness)
+
+`tools/probes/sll_minimal_intervention.py` solves the minimum-Frobenius-delta
+linear margin relaxation using the grouped constraint Gram and bounded
+nonnegative dual coordinate ascent. For any nonnegative dual coefficients
+`a`, weak duality yields a lower bound on squared optimal final delta norm:
+`2 a^T d - ||G||_F^2`. For protected directions with permitted drift
+`eps`, another valid lower bound is
+`2 (a^T d - eps ||Q^T G||_F) - ||G - Q Q^T G||_F^2`.
+The report applies a numerical guard and clips at zero. These bounds use
+**the larger linear relaxation**, not a tangent-plane restriction; a tangent
+restriction cannot establish global finite-step infeasibility.
+
+The constructive search uses the native nonzero unit-column geometry. Write
+`w = p + u`, where `p` is the fixed protected-basis component; retract only
+within the free sphere of radius `sqrt(1 - ||p||^2)`. Native zero and frozen
+columns remain byte-identical. All proposals are checked after source-dtype
+rounding against the actual final delta radius, norm corridor, declared raw
+margins and protected response drift. Verification uses FP64 arithmetic on
+rounded weights, **not** native CUDA logits. No source mutation occurs. A
+verified proposal supplies an upper bound and the numerical lower/upper gap;
+this is not a global optimum claim on the nonconvex sphere. If no proposal is
+found, the independent support witness can prove conditional incompatibility;
+otherwise the result is inconclusive. The sphere search preserves the declared
+basis even when positive allowed drift could make other solutions feasible.
+
+`solve_native_capture_minimal` shares the existing exact-anchor capture
+bridge, preserves the native projector dtype and maps compact column indices
+to native token IDs. Missing eventful evidence suppresses constructive patch
+output for the incomplete request. A returned patch is **not** a native slot
+or accepted candidate; it is an isolated proposed array. Independent full
+vocabulary ranking, native rollout, exact handoff, retention and continued
+plasticity still gate any transfer. The runtime package is unchanged.
