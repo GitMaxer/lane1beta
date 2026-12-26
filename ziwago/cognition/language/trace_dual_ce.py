@@ -10,32 +10,63 @@ import torch
 import torch.nn.functional as F
 
 
+def _scaled_difference(a,b,scale):
+    delta=a-b
+    if scale<1.:
+        # A finite difference larger than the working dtype can be rescued
+        # by a temperature shrink; keep ordinary centered arithmetic otherwise.
+        return torch.where(torch.isfinite(delta),delta*scale,a*scale-b*scale)
+    return delta*scale
+
+
 class _DualCE(torch.autograd.Function):
     @staticmethod
     def forward(ctx,x,w,y,scale,raw_weight,chunk):
         dtype=torch.float64 if x.dtype==torch.float64 or w.dtype==torch.float64 else torch.float32
+        if raw_weight<1. and not torch.finfo(dtype).tiny<=scale<=torch.finfo(dtype).max:
+            raise ValueError("Temperature outside working precision")
         with torch.autocast(device_type=x.device.type,enabled=False):
-            xf=x.to(dtype);a=xf.new_full((len(x),),-torch.inf);b=a.clone();chosen=xf.new_zeros(len(x))
+            xf=x.to(dtype);maximum=xf.new_full((len(x),),-torch.inf)
+            a=maximum.clone();b=a.clone();chosen=xf.new_zeros(len(x))
+            finite=torch.ones((),dtype=torch.bool,device=x.device)
             for i in range(0,w.shape[1],chunk):
                 j=min(i+chunk,w.shape[1]);z=xf@w[:,i:j].to(dtype)
-                a=torch.logaddexp(a,z.logsumexp(1));b=torch.logaddexp(b,(z*scale).logsumexp(1))
+                finite=finite & torch.isfinite(z).all()
+                block_max=z.max(-1).values
+                new_max=torch.maximum(maximum,block_max)
+                if raw_weight:
+                    a=torch.logaddexp(a+(maximum-new_max),((z-block_max[:,None]).logsumexp(1))+(block_max-new_max))
+                if raw_weight<1.:
+                    scaled=_scaled_difference(z,block_max[:,None],scale)
+                    b=torch.logaddexp(b+_scaled_difference(maximum,new_max,scale),
+                                      scaled.logsumexp(1)+_scaled_difference(block_max,new_max,scale))
+                maximum=new_max
                 hit=(y>=i)&(y<j);selected=z.gather(1,(y-i).clamp(0,j-i-1)[:,None])[:,0]
                 chosen=torch.where(hit,selected,chosen)
-            result=(raw_weight*(a-chosen)+(1-raw_weight)*(b-scale*chosen)).mean()
-        ctx.save_for_backward(x,w,y,a,b);ctx.scale=scale;ctx.raw_weight=raw_weight;ctx.chunk=chunk
+            loss=chosen.new_zeros(len(chosen))
+            if raw_weight:loss=loss+raw_weight*(a-(chosen-maximum))
+            if raw_weight<1.:loss=loss+(1.-raw_weight)*(b-_scaled_difference(chosen,maximum,scale))
+            result=loss.mean()
+            if not bool(finite & torch.isfinite(result)):
+                raise ValueError("Nonfinite logits or unrepresentable dual CE")
+        ctx.save_for_backward(x,w,y,maximum,a,b);ctx.scale=scale;ctx.raw_weight=raw_weight;ctx.chunk=chunk
         return result
     @staticmethod
     def backward(ctx,grad):
-        x,w,y,a,b=ctx.saved_tensors;scale=ctx.scale;r=ctx.raw_weight;dtype=a.dtype
+        x,w,y,maximum,a,b=ctx.saved_tensors;scale=ctx.scale;r=ctx.raw_weight;dtype=a.dtype
         with torch.autocast(device_type=x.device.type,enabled=False):
             xf=x.to(dtype);gx=torch.zeros_like(xf) if ctx.needs_input_grad[0] else None
             gw=torch.empty_like(w) if ctx.needs_input_grad[1] else None
             norm=grad.to(dtype)/len(x)
             for i in range(0,w.shape[1],ctx.chunk):
                 j=min(i+ctx.chunk,w.shape[1]);wc=w[:,i:j].to(dtype);z=xf@wc
-                p=r*(z-a[:,None]).exp()+(1-r)*scale*(z*scale-b[:,None]).exp()
+                p=torch.zeros_like(z)
+                if r:p=p+r*((z-maximum[:,None])-a[:,None]).exp()
+                if r<1.:p=p+(1-r)*scale*(_scaled_difference(z,maximum[:,None],scale)-b[:,None]).exp()
                 hit=(y>=i)&(y<j);idx=(y-i).clamp(0,j-i-1)
-                p.scatter_add_(1,idx[:,None],(-hit.to(dtype)*(r+(1-r)*scale))[:,None])
+                # Raw-only endpoint must never touch an unused scale.
+                coefficient=r if r==1. else r+(1-r)*scale
+                p.scatter_add_(1,idx[:,None],(-hit.to(dtype)*coefficient)[:,None])
                 p.mul_(norm)
                 if gx is not None:gx.add_(p@wc.T)
                 if gw is not None:gw[:,i:j]=(xf.T@p).to(w.dtype)
@@ -66,6 +97,8 @@ def mixed_role_geometry_loss(read,weight,targets,*,valid,eventful,scale,raw_weig
     from ziwago.cognition.language.trace_role_geometry import _score_inputs, role_geometry_loss
     if type(raw_weight) not in (int,float) or not math.isfinite(raw_weight) or not 0<=raw_weight<=1:
         raise ValueError('Invalid raw CE weight')
+    if type(scale) not in (int,float) or not math.isfinite(scale) or scale<=0 or type(chunk) is not int or chunk<1:
+        raise ValueError('Invalid temperature/chunk')
     if not raw_weight or scale==1.:
         return role_geometry_loss(read,weight,targets,valid=valid,eventful=eventful,scale=scale,
                   foils=foils,foil_mask=foil_mask,margin=margin,margin_weight=margin_weight,chunk=chunk)
@@ -87,5 +120,5 @@ def mixed_role_geometry_loss(read,weight,targets,*,valid,eventful,scale,raw_weig
             wf=weight.to(dtype).T;xf=x.to(dtype)
             f=torch.where(mask,foils[active],torch.zeros_like(foils[active]))
             a=(xf*wf[y]).sum(-1,keepdim=True);b=(xf[:,None,:]*wf[f]).sum(-1)
-            ce=ce+margin_weight*F.relu(margin-a+b)[mask].mean()
+            ce=ce+margin_weight*F.relu(margin-(a-b))[mask].mean()
     return ce

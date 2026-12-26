@@ -14,7 +14,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from ziwago.cognition.language.sll_bulk_objective import exact_chunked_loss, _merge_centered_partition
+from ziwago.cognition.language.sll_bulk_objective import _merge_centered_partition
 
 EPS = 1e-6
 FEATURES = 516
@@ -208,14 +208,17 @@ def role_geometry_loss(read, weight, targets, *, valid=None, eventful=None, scal
         return read.reshape(-1)[:0].sum() + weight.reshape(-1)[:0].sum()
     x, y = read[active], targets[active]
     with torch.autocast(device_type=read.device.type, enabled=False):
-        objective = exact_chunked_loss(x.float() * scale, weight, y, chunk=chunk, validate_base=False)
+        from ziwago.cognition.language.trace_dual_ce import _DualCE
+        # _score_inputs and scalar checks already validated this fixed batch.
+        # Avoid a redundant full-projector finite scan/synchronization.
+        objective = _DualCE.apply(x.float(), weight.float(), y, float(scale), 0., chunk)
         if margin_weight and bool(selected_foil.any()):
             ids = torch.where(selected_foil, foils[active], torch.zeros_like(foils[active]))
             xf, wf = x.float(), weight.float()
             correct = (xf * wf.T[y]).sum(-1, keepdim=True)
             # [N,K,D] only for selected hard negatives, not all V.
             negative = (xf.unsqueeze(1) * wf.T[ids]).sum(-1)
-            penalty = F.relu(margin - correct + negative)
+            penalty = F.relu(margin - (correct - negative))
             objective = objective + margin_weight * penalty[selected_foil].mean()
     return objective
 
@@ -274,6 +277,9 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
     if type(rank_cache_bytes) is not int or rank_cache_bytes < 0:
         raise ValueError("Invalid rank cache byte budget")
     dtype = torch.float64 if read.dtype == torch.float64 or weight.dtype == torch.float64 else torch.float32
+    from ziwago.cognition.language.trace_dual_ce import _scaled_difference
+    if not torch.finfo(dtype).tiny<=scale<=torch.finfo(dtype).max:
+        raise ValueError("Temperature outside working precision")
     x, y, observed = read[valid].to(dtype), targets[valid], eventful[valid]
     n, v = len(x), weight.shape[1]
     if not n:
@@ -286,7 +292,6 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
     with torch.autocast(device_type=read.device.type, enabled=False):
         raw_max = x.new_full((n,), -torch.inf)
         raw_logz = raw_max.clone()
-        scaled_max = raw_max.clone()
         scaled_logz = raw_max.clone()
         best = raw_max.clone()
         best_negative = raw_max.clone()
@@ -298,11 +303,12 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
             end = min(start + chunk, v)
             logits = x @ weight[:, start:end].to(dtype)
             if cached_logits is not None:cached_logits.append(logits)
-            scaled_logits=logits*scale
-            if not bool(torch.isfinite(logits).all() and torch.isfinite(scaled_logits).all()):
-                raise ValueError("Nonfinite raw/scaled logits")
+            if not bool(torch.isfinite(logits).all()):
+                raise ValueError("Nonfinite raw logits")
+            previous_max=raw_max
             raw_max, raw_logz = _merge_centered_partition(raw_max, raw_logz, logits)
-            scaled_max, scaled_logz = _merge_centered_partition(scaled_max, scaled_logz, scaled_logits)
+            scaled_logz=torch.logaddexp(scaled_logz+_scaled_difference(previous_max,raw_max,scale),
+                                        _scaled_difference(logits,raw_max[:,None],scale).logsumexp(-1))
             value, local_winner = logits.max(-1)
             better = value > best
             winner = torch.where(better, local_winner + start, winner)
@@ -321,7 +327,7 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
             ahead = (logits > chosen[:, None]) | ((logits == chosen[:, None]) & (columns < y[:, None]))
             rank += (ahead & (columns != y[:, None])).sum(-1)
         raw_nll = raw_logz - (chosen - raw_max)
-        scaled_nll = scaled_logz - (chosen * scale - scaled_max)
+        scaled_nll = scaled_logz - _scaled_difference(chosen,raw_max,scale)
         margin = chosen - best_negative
         if not bool(torch.isfinite(raw_nll).all() and torch.isfinite(scaled_nll).all() and torch.isfinite(margin).all()):
             raise ValueError("Unrepresentable raw/scaled NLL or margin")

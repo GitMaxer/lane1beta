@@ -105,7 +105,8 @@ def fit_external_readout(loop, features: torch.Tensor, targets: torch.Tensor,
         raise ValueError("Event-bearing row has zero evidence")
     # Use the actual decoder transform, including a calibrated axis when present.
     # No other score path or representation is fitted.
-    rows = loop.decoder_input(selected.to(device=source.device, dtype=torch.float32))
+    with torch.autocast(device_type=source.device.type, enabled=False):
+        rows = loop.decoder_input(selected.to(device=source.device, dtype=torch.float32))
     if (rows.shape != selected.shape or not torch.isfinite(rows).all()
             or not bool((rows.abs().amax(dim=1) > 0).all())):
         raise ValueError("Decoder removed all evidence or produced an invalid feature")
@@ -126,15 +127,21 @@ def fit_external_readout(loop, features: torch.Tensor, targets: torch.Tensor,
         for start in range(0, active, effective_batch):
             x = rows[start:start + effective_batch]
             y = columns[start:start + effective_batch]
-            logits = x @ weights
-            ridx = torch.arange(len(x), device=source.device)
-            # Stable, full-vocabulary softmax without dense one-hot target.
-            logz = logits.logsumexp(dim=-1)
-            nll = logz - logits[ridx, y]
-            accumulated += float(nll.sum().item())
-            logits.sub_(logz[:, None]).exp_()
-            logits[ridx, y] -= 1.0
-            gradient = x.T @ logits
+            with torch.autocast(device_type=source.device.type, enabled=False):
+                logits = x @ weights
+                ridx = torch.arange(len(x), device=source.device)
+                # Keep the common offset removed throughout CE and gradient.
+                if not bool(torch.isfinite(logits).all()):
+                    raise ValueError("Non-finite external readout logits")
+                logits.sub_(logits.max(dim=-1).values[:, None])
+                logz = logits.logsumexp(dim=-1)
+                nll = logz - logits[ridx, y]
+                if not bool(torch.isfinite(nll).all()):
+                    raise ValueError("Unrepresentable external readout NLL")
+                accumulated += float(nll.double().sum().item())
+                logits.sub_(logz[:, None]).exp_()
+                logits[ridx, y] -= 1.0
+                gradient = x.T @ logits
             gradient.div_(len(x))
             if anchor:
                 gradient.add_(weights - base, alpha=anchor)
