@@ -120,12 +120,18 @@ def test_clear_torn_state_resumes_service():
     with pytest.raises(RuntimeError):
         life.tick(core, x)
     restore_limbic()
+    # Acknowledging a torn tick is NOT a restore. The failed chemistry clock
+    # advance remains visible; the next healthy physical tick aligns cortex
+    # to the next chemistry event rather than inventing a rollback.
+    torn_clocks = (int(core.chemistry.tick), int(core.moe_cortex.global_clock_tick))
+    assert torn_clocks == (committed[0] + 1, committed[1])
     life.clear_torn_state()
     assert life.torn_tick_report is None
+    assert (int(core.chemistry.tick), int(core.moe_cortex.global_clock_tick)) == torn_clocks
 
     life.tick(core, x)
     assert (int(core.chemistry.tick), int(core.moe_cortex.global_clock_tick)) == (
-        committed[0] + 1, committed[1] + 1)
+        torn_clocks[0] + 1, torn_clocks[0] + 1)
 
 
 def test_invalid_input_is_state_neutral_and_does_not_latch():

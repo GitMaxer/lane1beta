@@ -83,9 +83,23 @@ class CriticalityMonitor:
             raise ValueError("window_size must exceed k_max + 2")
         if self.activity.maxlen != window_size:
             self.activity = deque(self.activity, maxlen=window_size)
+            # The retained window owns measurement readiness, not a result
+            # from samples that may just have been dropped by the resize.
+            estimate = (self._mr_estimate(self.activity)
+                        if len(self.activity) > self.k_max + 2 else None)
+            self.sigma_hat_ready = estimate is not None
+            if estimate is not None:
+                self.sigma_hat = estimate
         for name, history in list(self.zone_activity.items()):
             if history.maxlen != window_size:
-                self.zone_activity[name] = deque(history, maxlen=window_size)
+                retained = deque(history, maxlen=window_size)
+                self.zone_activity[name] = retained
+                self.zone_activity_mean[name] = sum(retained) / max(1, len(retained))
+                estimate = (self._mr_estimate(retained)
+                            if len(retained) > self.k_max + 2 else None)
+                self.zone_sigma_ready[name] = estimate is not None
+                if estimate is not None:
+                    self.zone_sigmas[name] = estimate
 
     def migrate_duplicate_zone_keys(self, legacy_to_zone_ids: Dict[str, List[str]]) -> int:
         """Split legacy name-keyed measurements when labels identify multiple zones.
@@ -225,7 +239,10 @@ class CriticalityMonitor:
             raise ValueError(f"{name} must contain only finite values")
         if bool((activity < 0).any()):
             raise ValueError(f"{name} must contain non-negative spike counts")
-        return float(activity.detach().sum().item())
+        total = float(activity.detach().sum().item())
+        if not math.isfinite(total) or total < 0.0:
+            raise ValueError(f"{name} total must be finite and non-negative")
+        return total
 
     # ------------------------------------------------------------------
     # Явная ЦЕЛЬ σ̂ (отделена от измерения)

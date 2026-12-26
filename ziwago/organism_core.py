@@ -1015,9 +1015,82 @@ class ZiwagoOrganism:
 
         return write_language_episode
 
-    def _on_nrem_tick(self):
+    @staticmethod
+    def _last_nrem_transition(chemistry):
+        """Use the physiology owner's actual onset, including direct requests."""
+        for event in reversed(getattr(chemistry, "phase_events", ())):
+            if (event.get("event") == "transition" and event.get("to") == "nrem"
+                    and event.get("from") != "nrem"):
+                return float(event["time_ms"]), int(event["tick"]), "physiology_transition"
+        return None
+
+    def _start_nrem_report(self, onset=None):
         core, life = self.core_organism, self.core_organism.life
         chemistry = core.chemistry
+        onset = onset or self._last_nrem_transition(chemistry)
+        if onset is None:
+            # Older snapshots and direct hook consumers may lack phase events.
+            # Recover a known current dwell age without pretending a tick ID.
+            elapsed = (float(getattr(chemistry, "phase_elapsed_ms", 0.0))
+                       if getattr(chemistry, "phase", None) == "nrem" else 0.0)
+            onset = (float(chemistry.time_ms) - elapsed, None,
+                     "phase_elapsed_fallback" if elapsed else "callback_boundary")
+        onset_ms, onset_tick, provenance = onset
+        life.sleep_report = {
+            "started_ms": onset_ms,
+            "started_tick": onset_tick,
+            "onset_provenance": provenance,
+            "hippocampus_swr_gate": {
+                "nrem_ticks": 0,
+                "tick_counter_semantics": "physical_ticks_excluding_request_boundary",
+                "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
+                "adenosine_source": "mean_zone_ado",
+                "swr_ach_max": SWR_ACH_MAX,
+                "adenosine_gate_ticks": 0,
+                "ach_gate_ticks": 0,
+                "joint_gate_ticks": 0,
+                "swr_attempted": False,
+            },
+            "hippocampus_swr_cortical_write": {
+                "episodes_seen": 0, "episodes_written": 0,
+                "apical_replay_updates": 0, "apical_replay_rows": 0,
+                "apical_replay_skipped": 0, "locators": [],
+                "locator_status_counts": {},
+            },
+            "cortical_tagged_replay": {
+                "events": 0, "matching_synapses": 0,
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+            },
+        }
+
+    def _ensure_nrem_report(self):
+        core, life = self.core_organism, self.core_organism.life
+        chemistry = core.chemistry
+        onset = self._last_nrem_transition(chemistry)
+        report = getattr(life, "sleep_report", None)
+        if not isinstance(report, dict) or not report:
+            self._start_nrem_report(onset)
+        elif onset is not None:
+            # The physiology owner may have entered a new bout directly, so a
+            # previous callback report cannot own its SWR-attempted state.
+            if (report.get("started_ms") != onset[0]
+                    or (report.get("started_tick") is not None
+                        and report["started_tick"] != onset[1])):
+                self._start_nrem_report(onset)
+            else:
+                report["started_tick"] = onset[1]
+                report["onset_provenance"] = onset[2]
+        elif "started_ms" not in report:
+            elapsed = (float(getattr(chemistry, "phase_elapsed_ms", 0.0))
+                       if getattr(chemistry, "phase", None) == "nrem" else 0.0)
+            report["started_ms"] = float(chemistry.time_ms) - elapsed
+            report["onset_provenance"] = "legacy_elapsed_fallback"
+
+    def _on_nrem_tick(self, *, physical_tick=True):
+        core, life = self.core_organism, self.core_organism.life
+        chemistry = core.chemistry
+        self._ensure_nrem_report()
         monitor = life.sleep_report.setdefault("hippocampus_swr_gate", {
             "nrem_ticks": 0,
             "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
@@ -1034,6 +1107,7 @@ class ZiwagoOrganism:
         zone_ado = chemistry.zone_ado
         local_adenosine = float(zone_ado.mean())
         sample = {
+            "sample_source": "physical_tick" if physical_tick else "request_boundary",
             "time_ms": float(chemistry.time_ms),
             "elapsed_nrem_ms": float(chemistry.time_ms - life.sleep_report.get("started_ms", chemistry.time_ms)),
             "process_s": process_s,
@@ -1048,7 +1122,15 @@ class ZiwagoOrganism:
         }
         sample["swr_gates_overlap"] = bool(
             sample["adenosine_gate_open"] and sample["ach_gate_open"])
-        monitor["nrem_ticks"] += 1
+        # Request-time gate admission predated the physical clock. Keep it as
+        # an explicit boundary observation (and preserve its SWR policy), not
+        # an extra NREM tick in the measured counters.
+        if physical_tick:
+            monitor["nrem_ticks"] += 1
+            monitor.setdefault("first_tick_sample", sample)
+        else:
+            monitor["request_boundary_sample"] = sample
+        monitor.setdefault("tick_counter_semantics", "legacy_counts_then_physical_ticks")
         monitor.setdefault("first_sample", sample)
         monitor["last_sample"] = sample
         monitor["global_ado_is_process_s"] = sample["global_ado_is_process_s"]
@@ -1060,15 +1142,17 @@ class ZiwagoOrganism:
             float(monitor.get("ach_observed_min", ach)), ach)
         monitor["ach_observed_max"] = max(
             float(monitor.get("ach_observed_max", ach)), ach)
-        monitor["adenosine_gate_ticks"] += int(sample["adenosine_gate_open"])
-        monitor["ach_gate_ticks"] += int(sample["ach_gate_open"])
-        monitor["joint_gate_ticks"] += int(sample["swr_gates_overlap"])
+        if physical_tick:
+            monitor["adenosine_gate_ticks"] += int(sample["adenosine_gate_open"])
+            monitor["ach_gate_ticks"] += int(sample["ach_gate_open"])
+            monitor["joint_gate_ticks"] += int(sample["swr_gates_overlap"])
         if sample["swr_gates_overlap"]:
             monitor.setdefault("first_joint_gate_ms", sample["elapsed_nrem_ms"])
             monitor["last_joint_gate_ms"] = sample["elapsed_nrem_ms"]
 
         if monitor["swr_attempted"] or not sample["swr_gates_overlap"]:
             return
+        monitor["swr_attempt_sample_source"] = sample["sample_source"]
         if not (bool(getattr(core, "learning_enabled", True))
                 and bool(getattr(life, "learning_enabled", True))):
             # Keep the NREM observation, but never let a bookkeeping callback
@@ -1113,36 +1197,14 @@ class ZiwagoOrganism:
         core = self.core_organism
         life = core.life
         if new_phase == "nrem" and old_phase != "nrem":
-            life.sleep_report = {
-                "started_ms": core.chemistry.time_ms,
-                "hippocampus_swr_gate": {
-                    "nrem_ticks": 0,
-                    "adenosine_threshold": SWR_ADENOSINE_THRESHOLD,
-                    "adenosine_source": "mean_zone_ado",
-                    "swr_ach_max": SWR_ACH_MAX,
-                    "adenosine_gate_ticks": 0,
-                    "ach_gate_ticks": 0,
-                    "joint_gate_ticks": 0,
-                    "swr_attempted": False,
-                },
-                "hippocampus_swr_cortical_write": {
-                    "episodes_seen": 0, "episodes_written": 0,
-                    "apical_replay_updates": 0, "apical_replay_rows": 0,
-                    "apical_replay_skipped": 0, "locators": [],
-                    "locator_status_counts": {},
-                },
-                "cortical_tagged_replay": {
-                    "events": 0, "matching_synapses": 0,
-                    "requested_transfer_l1": 0.0,
-                    "applied_transfer_l1": 0.0,
-                },
-            }
+            self._start_nrem_report()
             return
         if old_phase == "nrem" and new_phase == "nrem":
             self._on_nrem_tick()
             return
         if old_phase != "nrem" or new_phase != "rem":
             return
+        self._ensure_nrem_report()
 
         if not (bool(getattr(core, "learning_enabled", True))
                 and bool(getattr(life, "learning_enabled", True))):
@@ -1305,7 +1367,7 @@ class ZiwagoOrganism:
                         "requested": False, "phase": "awake", "budget_ticks": budget}
             core.chemistry.request_sleep()
             self._on_sleep_phase("awake", "nrem")
-            self._on_sleep_phase("nrem", "nrem")
+            self._on_nrem_tick(physical_tick=False)
         for _ in range(budget):
             life.tick(core, torch.zeros(core.moe_cortex.n_in))
             if core.chemistry.is_awake:

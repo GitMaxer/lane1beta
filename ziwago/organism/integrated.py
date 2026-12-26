@@ -184,8 +184,8 @@ class TornOrganismTickError(RuntimeError):
                  f"{self.report.get('error_message', '')}")
         super().__init__(
             f"{api} refused: the organism tick is torn ({cause}). Recover with "
-            "restore_tick_snapshot() or clear_torn_state() before driving the "
-            "organism again.")
+            "a suitable snapshot restore (full boundary if an external callback "
+            "was installed) or clear_torn_state() before driving the organism again.")
 
 
 class IntegratedOrganism:
@@ -809,7 +809,7 @@ class IntegratedOrganism:
     # form. The generation decoder keeps its own wider transaction; this
     # closes the uncovered direct-tick/training-wave gap from the Phase 1
     # registry (TECHNICAL_DEBT_PLAN, раздел A).
-    _TICK_SNAPSHOT_RUNTIME_VERSION = 1
+    _TICK_SNAPSHOT_RUNTIME_VERSION = 2
 
     def _assert_tick_consistent(self, api: str) -> None:
         report = self._torn_tick
@@ -847,31 +847,60 @@ class IntegratedOrganism:
         column and the cortical columns (including eligibility and u_syn,
         which a plastic tick mutates). One shared export memo keeps tensors
         shared across roots shared in the snapshot; RNG states make a
-        rollback replay deterministic.
+        rollback replay deterministic. External callbacks are not part of
+        these roots and cannot be made transactional by this local snapshot.
         """
+        import numpy as np
         from ..cortex.moe_cortex import export_runtime_tree
+        from ..cortex.spiking_language import require_quiescent_prediction_credit
+        require_quiescent_prediction_credit(core.spiking_language_loop, "tick snapshot export")
+        if getattr(core, "external_sleep_phase_fn", None) is not None:
+            raise RuntimeError("tick snapshot cannot include a nontransactional external sleep callback")
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
+        numpy_state = np.random.get_state()
         return {
             "runtime_version": self._TICK_SNAPSHOT_RUNTIME_VERSION,
             "roots": export_runtime_tree(roots),
             "torch_rng": torch.get_rng_state(),
             "python_rng": random.getstate(),
+            "numpy_rng": {"name": numpy_state[0],
+                          "keys": torch.from_numpy(numpy_state[1].astype(np.int64)),
+                          "pos": numpy_state[2], "has_gauss": numpy_state[3],
+                          "cached_gaussian": numpy_state[4]},
+            # Never initialize CUDA merely to snapshot a CPU organism.
+            "cuda_rng": (torch.cuda.get_rng_state_all()
+                         if torch.cuda.is_initialized() else None),
         }
 
     def restore_tick_snapshot(self, core, state: dict) -> None:
         """Restore a snapshot produced by `export_tick_snapshot`, in place."""
+        import numpy as np
         from ..cortex.moe_cortex import load_runtime_tree
+        from ..cortex.spiking_language import require_quiescent_prediction_credit
         if (not isinstance(state, dict)
                 or state.get("runtime_version") != self._TICK_SNAPSHOT_RUNTIME_VERSION):
-            raise ValueError("Unsupported organism tick snapshot")
+            raise ValueError("Unsupported organism tick snapshot (complete RNG state required)")
+        require_quiescent_prediction_credit(core.spiking_language_loop, "tick snapshot restore")
+        if getattr(core, "external_sleep_phase_fn", None) is not None:
+            raise RuntimeError("tick snapshot cannot restore a nontransactional external sleep callback")
+        if state["cuda_rng"] is None and torch.cuda.is_initialized():
+            raise RuntimeError("Cannot exactly restore a tick snapshot predating CUDA initialization")
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
         memo = {}
         for name, current in roots.items():
-            load_runtime_tree(current, state["roots"][name], memo)
+            # Same-version, same-process snapshots describe complete roots.
+            # Keep no branch-only attributes created during a failed first tick.
+            load_runtime_tree(current, state["roots"][name], memo,
+                              _remove_missing_attributes=True)
         torch.set_rng_state(state["torch_rng"])
         random.setstate(load_runtime_tree(None, state["python_rng"], memo))
+        ns = state["numpy_rng"]
+        np.random.set_state((ns["name"], ns["keys"].cpu().numpy().astype(np.uint32),
+                             ns["pos"], ns["has_gauss"], ns["cached_gaussian"]))
+        if state["cuda_rng"] is not None:
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
         # Both entries are derived from object topology/configuration. Do not
         # let a branch-local cache survive restoration of another branch.
         self.__dict__.pop("_spatial_contract_cache", None)
@@ -880,6 +909,9 @@ class IntegratedOrganism:
     def atomic_tick(self, core, x: torch.Tensor, **tick_kwargs):
         """Run one organism tick as an all-or-nothing transaction.
 
+        This local transaction excludes externally owned hooks. An installed
+        sleep callback may update a readout or outer REM owner beyond the saved
+        roots; such a tick must use ordinary fail-stop or a wider transaction.
         The pre-tick dynamic state is exported first; if the tick raises after
         mutating state, the snapshot is restored and the torn latch cleared,
         so the organism stays exactly at its pre-tick state and the original
@@ -889,6 +921,10 @@ class IntegratedOrganism:
         default `tick` remains fail-stop with zero happy-path overhead.
         """
         self._assert_tick_consistent("atomic_tick")
+        from ..cortex.spiking_language import require_quiescent_prediction_credit
+        require_quiescent_prediction_credit(core.spiking_language_loop, "atomic tick")
+        if getattr(core, "external_sleep_phase_fn", None) is not None:
+            raise RuntimeError("atomic_tick cannot include a nontransactional external sleep callback")
         snapshot = self.export_tick_snapshot(core)
         try:
             return self.tick(core, x, **tick_kwargs)
@@ -898,7 +934,10 @@ class IntegratedOrganism:
                 raise
             try:
                 self.restore_tick_snapshot(core, snapshot)
-                self.clear_torn_state()
+                # The healthy pre-tick snapshot owns the latch too. Explicitly
+                # setting None here would invent an absent serialized field.
+                if self.torn_tick_report is not None:
+                    raise RuntimeError("tick snapshot restored a torn-state latch")
             except BaseException as rollback_error:
                 self._torn_tick = {
                     **self._build_torn_report(tick_error, core),
@@ -1376,25 +1415,34 @@ class IntegratedOrganism:
         сравнивает измеренное значение с ЯВНОЙ ЦЕЛЬЮ.
         """
         from ..core.criticality import CriticalityMonitor
-        if self._criticality_monitor is None:
-            self._criticality_monitor = CriticalityMonitor(
-                target_sigma=self.cfg.criticality_target,
-                window_size=self.cfg.criticality_window)
-        else:
-            # Restored legacy snapshots can carry the old hard-coded queue
-            # lengths. Reconcile them with the current config while preserving
-            # the newest history samples. The activity deque is the canonical
-            # window owner; monitor replacement, config changes, and explicit
-            # snapshot restore all invalidate this cheap runtime marker.
-            window_size = int(self.cfg.criticality_window)
-            monitor = self._criticality_monitor
-            window_key = (id(monitor), window_size,
-                          getattr(getattr(monitor, "activity", None), "maxlen", None))
-            if self._criticality_window_cache != window_key:
-                monitor.configure_window(window_size)
-                self._criticality_window_cache = (
-                    id(monitor), window_size,
-                    getattr(getattr(monitor, "activity", None), "maxlen", None))
+        target = float(self.cfg.criticality_target)
+        if not math.isfinite(target) or not 0.0 < target <= 1.5:
+            raise ValueError("criticality_target must lie in (0, 1.5]")
+        window_size = int(self.cfg.criticality_window)
+        monitor = getattr(self, "_criticality_monitor", None)
+        if monitor is None:
+            # Older restored state may have kept only the controller's owner.
+            # Recover its history rather than creating a second independent σ̂.
+            candidate = getattr(self.homeostatic, "monitor", None)
+            monitor = (candidate if isinstance(candidate, CriticalityMonitor)
+                       else CriticalityMonitor(target_sigma=target, window_size=window_size))
+            self._criticality_monitor = monitor
+        if self.homeostatic.monitor is not monitor:
+            self.homeostatic.monitor = monitor
+        # All three consumers must see the same explicitly configured target;
+        # changing a target does not manufacture a new measured sigma_hat.
+        monitor.target = target
+        self.homeostatic.cfg.target_sigma = target
+        # Legacy snapshots or a replaced zonal history can carry an old
+        # maxlen while the global window and owner marker remain unchanged.
+        window_key = (id(monitor), window_size,
+                      getattr(getattr(monitor, "activity", None), "maxlen", None))
+        if (self._criticality_window_cache != window_key
+                or any(history.maxlen != window_size for history in monitor.zone_activity.values())):
+            monitor.configure_window(window_size)
+            self._criticality_window_cache = (
+                id(monitor), window_size,
+                getattr(getattr(monitor, "activity", None), "maxlen", None))
         self._criticality_monitor.push(torch.tensor([float(self._last_spike_total)]),
                                        torch.tensor([float(self._prev_spike_total)]))
         est = self._criticality_monitor.sigma_hat
