@@ -690,10 +690,11 @@ class GenesisSynapse:
 
         target = target.detach().to(device=norms_before.device, dtype=norms_before.dtype)
         has_edges = active_rows
-        positive_norm = norms_before > 1e-8
+        positive_norm = torch.isfinite(norms_before) & (norms_before > 1e-8)
         valid_target = torch.isfinite(target) & (target > 0.0)
         valid = has_edges & positive_norm & valid_target
-        base["rows_zero_norm"] = int((has_edges & ~positive_norm).sum().item())
+        base["rows_zero_norm"] = int((has_edges & torch.isfinite(norms_before)
+                                      & (norms_before <= 1e-8)).sum().item())
         base["rows_invalid_target"] = int((has_edges & ~valid_target).sum().item())
         n_valid = int(valid.sum().item())
         base["rows_eligible"] = n_valid
@@ -705,14 +706,21 @@ class GenesisSynapse:
         target_valid = target[valid]
         raw_ratio = target_valid / norm.clamp(min=1e-8)
         clipped_ratio = raw_ratio.clamp(min=ratio_min, max=ratio_max)
-        feedback_target = clipped_ratio * sigma_factor
-        applied = (1.0 + rate * (feedback_target - 1.0)).clamp(
-            min=1.0 - max_step_fraction, max=1.0 + max_step_fraction)
-        factors = torch.ones_like(norms_before)
-        factors[valid] = applied
+        if rate == 0.0 or max_step_fraction == 0.0:
+            # A zero actuator budget is an exact no-op, even when a finite
+            # sigma_factor would overflow in the tensor dtype (0 * inf).
+            applied = torch.ones_like(norm)
+        else:
+            feedback_target = clipped_ratio * sigma_factor
+            applied = (1.0 + rate * (feedback_target - 1.0)).clamp(
+                min=1.0 - max_step_fraction, max=1.0 + max_step_fraction)
+            if not bool(torch.isfinite(applied).all()):
+                raise ValueError("nonfinite homeostatic row update")
+            factors = torch.ones_like(norms_before)
+            factors[valid] = applied
 
-        scaled = self.w_slow.mul(factors).clamp(*self._slow_weight_bounds())
-        self.w_slow.copy_(torch.where(mutable_edges, scaled, self.w_slow) * self._mask_float())
+            scaled = self.w_slow.mul(factors).clamp(*self._slow_weight_bounds())
+            self.w_slow.copy_(torch.where(mutable_edges & valid, scaled, self.w_slow) * self._mask_float())
         norms_after = self.w_slow.norm(dim=1, keepdim=True)
         post = norms_after[valid]
         rel_before = (norm - target_valid).abs() / target_valid.clamp(min=1e-8)
@@ -1402,6 +1410,29 @@ class GenesisSynapse:
         дофаминовым 3-м фактором на след допустимости и холинергическим тегом.
         NO coordinate fields require an explicit `ltp_field_axis` because a
         square synapse has no shape-based way to distinguish pre from post."""
+        # Live credit accumulation belongs to the FP32 physical owner, not to
+        # a caller's external AMP context. In particular, autocastable matrix
+        # products can round or overflow before their result reaches the
+        # FP32 eligibility/tag reservoir. Re-enter only for an active AMP
+        # region; the ordinary FP32 path has no extra context allocation.
+        device_type = self.w_slow.device.type
+        if (self.w_slow.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                and torch.is_autocast_enabled(device_type)):
+            with torch.autocast(device_type=device_type, enabled=False):
+                return GenesisSynapse.learn(
+                    self, error, s_pre, s_post, f_mod, ltp_field, dt, ach,
+                    da_phasic, lambda_atp, transmission_gate, ltp_field_axis,
+                    ca_plateau_fraction, ltd_shunt, sleep_phase)
+        # Half/bfloat16 event payloads are valid inputs from external AMP.
+        # Widen before batch reduction, not after losing coincidence precision.
+        if self.w_slow.dtype == torch.float32:
+            def master_event(value):
+                return (value.float() if isinstance(value, torch.Tensor)
+                        and value.dtype in (torch.float16, torch.bfloat16) else value)
+            error, s_pre, s_post = map(master_event, (error, s_pre, s_post))
+            f_mod, ca_plateau_fraction, ltd_shunt = map(
+                master_event, (f_mod, ca_plateau_fraction, ltd_shunt))
+            ltp_field = master_event(ltp_field)
         dt = _elapsed_time(dt)
         c = self.cfg
         # Дендритная химия и фаза сна входят в правило как отдельные
@@ -1492,6 +1523,26 @@ class GenesisSynapse:
         post_batch = _batch_rows(s_post, self.n_post, name="s_post")
         if err_batch.shape[0] != x_batch.shape[0] or err_batch.shape[0] != post_batch.shape[0]:
             raise ValueError("error, s_pre, and s_post must have the same batch size")
+        if any(value.device != self.w_slow.device for value in (err_batch, x_batch, post_batch)):
+            raise ValueError("learning events must match synapse device")
+        if self.w_slow.dtype == torch.float32 and any(
+                value.dtype != torch.float32 for value in (err_batch, x_batch, post_batch)):
+            raise ValueError("FP32 physical credit requires floating FP32 or reduced-precision events")
+        # A finite Python scalar may still overflow when materialized in a
+        # narrower tensor, especially before a zero coincidence is applied.
+        # Reject unrepresentable scalar products before tag/eligibility writes.
+        limit = torch.finfo(self.w_slow.dtype).max
+        eta, ach_host = float(c.eta), float(ach)
+        gain_host = float(self.stp_gain)
+        ca_host = .6 + .8 * min(1., max(0., host_values["ca_plateau_fraction"]))
+        shunt_host = 1. - .5 * min(1., max(0., host_values["ltd_shunt"]))
+        gain_stages = (eta, host_values["f_mod"], eta * host_values["f_mod"],
+                       eta * host_values["f_mod"] * ca_host * shunt_host,
+                       eta * host_values["f_mod"] * ca_host * shunt_host * gain_host,
+                       gain_host, ach_host, float(lambda_atp),
+                       0. if da_phasic is None else float(da_phasic))
+        if not all(math.isfinite(value) and abs(value) <= limit for value in gain_stages):
+            raise ValueError("learning gain exceeds physical tensor range")
         err = err_batch.mean(dim=0)
         post_rate = post_batch.mean(dim=0)
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")

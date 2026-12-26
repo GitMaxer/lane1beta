@@ -206,6 +206,26 @@ class HomeostaticController:
         u_pot = float(c.u_syn_potentiation_rate) * elapsed_scale
         if not all(math.isfinite(v) for v in (*factors.values(), u_pot)):
             raise ValueError("homeostatic elapsed factors must be finite")
+        # Gather the same telemetry the loop formerly read after actuator
+        # writes, but validate every column first. A nonfinite late-zone rate
+        # or metabolic gain cannot leave earlier zones partially regulated.
+        intrinsic_inputs = []
+        for col in columns:
+            pool = col.pyr
+            rate_trace = getattr(pool, "r_ip", None)
+            local_target = float(getattr(getattr(pool, "cfg", None),
+                                         "target_spike_rate", c.target_spike_rate))
+            rate_mean = (float(rate_trace.detach().float().mean().item())
+                         if isinstance(rate_trace, torch.Tensor) and rate_trace.numel() else None)
+            if not math.isfinite(local_target) or not 0.0 <= local_target <= 1.0:
+                raise ValueError("local target_spike_rate must be finite in [0, 1]")
+            if rate_mean is not None and (not math.isfinite(rate_mean)
+                                          or not 0.0 <= rate_mean <= 1.0):
+                raise ValueError("local rate EMA must be finite in [0, 1]")
+            met_gain = float(getattr(pool, "met_gain", 1.0))
+            if not math.isfinite(met_gain) or met_gain <= 0.0:
+                raise ValueError("local met_gain must be positive and finite")
+            intrinsic_inputs.append((local_target, rate_mean))
         self._tick += 1
         legacy_to_zone_ids: Dict[str, List[str]] = {}
         for label, key in zip(labels, zone_keys):
@@ -289,11 +309,7 @@ class HomeostaticController:
 
             # Local intrinsic plasticity owns the only threshold update. Measure
             # its rate EMA here to make target mismatch and silent/clamped pools visible.
-            rate_trace = getattr(pool, "r_ip", None)
-            local_target = float(getattr(getattr(pool, "cfg", None),
-                                         "target_spike_rate", c.target_spike_rate))
-            rate_mean = (float(rate_trace.detach().float().mean().item())
-                         if isinstance(rate_trace, torch.Tensor) and rate_trace.numel() else None)
+            local_target, rate_mean = intrinsic_inputs[column_index]
             intrinsic_by_column[zone_key] = {
                 "zone_index": int(column_index),
                 "zone_name": str(col.name),

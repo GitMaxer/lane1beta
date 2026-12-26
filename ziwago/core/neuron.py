@@ -39,6 +39,17 @@ def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
         # In a magnesium-free compartment B(V)=1. Avoid 0*inf at
         # extreme hyperpolarization, including restored diagnostic states.
         return torch.ones_like(v)
+    # Half exponentiation can overflow before multiplication by a small
+    # Mg coefficient, even though the final block is representable. Work
+    # in log-odds for reduced precision or an exceptional coefficient;
+    # preserve the ordinary FP32 expression bit-for-bit.
+    coefficient = float(mg) / 3.57
+    if v.is_floating_point():
+        info = torch.finfo(v.dtype)
+        if v.dtype in (torch.float16, torch.bfloat16) or not info.tiny <= coefficient <= info.max:
+            work = v.float() if v.dtype in (torch.float16, torch.bfloat16) else v
+            log_coefficient = math.log(float(mg)) - math.log(3.57)
+            return torch.sigmoid(0.062 * work - log_coefficient).to(v.dtype)
     return 1.0 / (1.0 + (mg / 3.57) * torch.exp(-0.062 * v))
 
 
@@ -207,6 +218,9 @@ class USNeuronPool:
                             ("tau_d", float(c.tau_d)), ("tau_d_apical", float(c.tau_d_apical))):
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f"{name} must be finite and positive")
+        elapsed_ticks = dt / tick_ms
+        if not math.isfinite(elapsed_ticks):
+            raise ValueError("idle elapsed tick count must be finite")
         tau_ou = float(c.tau_ou)
         if bool(getattr(c, "stochastic", False)) and (not math.isfinite(tau_ou) or tau_ou <= 0.0):
             raise ValueError("tau_ou must be finite and positive")
@@ -216,7 +230,7 @@ class USNeuronPool:
         self.v_a = float(c.e_l) + (self.v_a - float(c.e_l)) * math.exp(
             -dt / max(float(c.tau_d_apical), 1e-8))
 
-        self.refr = (self.refr - dt / tick_ms).clamp_min(0.0)
+        self.refr = (self.refr - elapsed_ticks).clamp_min(0.0)
         self.ca = (self.ca * math.exp(-dt * clearance_scale / tau_ca)).clamp_min(0.0)
 
         self.theta = self.theta_base + (self.theta - self.theta_base) * math.exp(
@@ -252,7 +266,7 @@ class USNeuronPool:
                 setattr(self, name, torch.zeros_like(value))
         self.last_scco_ca_removed = 0.0
         self.cum_total_ticks = int(getattr(self, "cum_total_ticks", 0)) + int(
-            round(dt / tick_ms))
+            round(elapsed_ticks))
 
     def step(self,
              g_ampa: torch.Tensor,      # [B,N] открытая проводимость AMPA
