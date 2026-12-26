@@ -777,7 +777,18 @@ class SpikingLanguageLoop:
                         + norm_sq)
                     # The apical gate is a distinct receiver. Do not replay the
                     # same token credit through basal alpha/w_syn a second time.
-                    col.dendrite.learn_apical_gate(eff, f_mod=mod * gate)
+                    teach_gate = getattr(col, "learn_apical_gate_for_tick", None)
+                    if callable(teach_gate):
+                        teach_gate(eff, f_mod=mod * gate, tick_id=frame_tick_id)
+                    elif frame_tick_id is None:
+                        # Compatibility for older external non-clocked owners.
+                        col.dendrite.learn_apical_gate(eff, f_mod=mod * gate)
+                    else:
+                        # A custom clocked receiver must explicitly accept and
+                        # resolve the historical tick. Native columns always
+                        # use their versioned receipt path above.
+                        col.dendrite.learn_apical_gate(
+                            eff, f_mod=mod * gate, tick_id=frame_tick_id)
             apical_error_norm_by_zone = {
                 key: float(value.sqrt())
                 for key, value in apical_error_norm_sq_by_zone.items()

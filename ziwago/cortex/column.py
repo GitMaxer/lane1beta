@@ -1071,13 +1071,22 @@ class CorticalColumn:
         slot = self._trace_ring_ptr % self.ticks_per_token
         def copy_gate(gate):
             return (tuple(t.detach().clone() for t in gate) if gate is not None else None)
+        trace_tick = int(mod_ctx.get("clock_tick", self.tick_ladder.tick))
+        # Capture exposure-time branch drive, plateau and actual SST activity
+        # alongside the existing presynaptic/postspike receipt. These tensors
+        # must not alias the current physical cache or be consumed by teaching.
+        branch_receipt = (
+            "branch-credit-v1", trace_tick,
+            self.dendrite._last_branch_act.detach().clone(),
+            self.dendrite._last_on.detach().clone(), self.sst.detach().clone(),
+        )
         self._trace_ring[slot] = (
             x_ff.detach().clone(), x_fb.detach().clone(), pyr_s.detach().clone(),
             out.s.detach().clone(), copy_gate(self._last_ff_transmission_gate),
             copy_gate(self._last_fb_transmission_gate), copy_gate(self._last_rec_transmission_gate),
-            float(self._last_sst_gate),
+            float(self._last_sst_gate), branch_receipt,
         )
-        self._trace_ring_tick_id[slot] = int(mod_ctx.get("clock_tick", self.tick_ladder.tick))
+        self._trace_ring_tick_id[slot] = trace_tick
         self._trace_ring_ptr += 1
 
         astro = self._ensure_astrocyte()
@@ -1425,6 +1434,87 @@ class CorticalColumn:
             "scaffold_ff": self.w_ff.scaffold_stats(),
         }
 
+    def _apical_credit_slot(self, tick_id: Optional[int]):
+        """Resolve exactly one bounded physical receipt; never coerce a tick."""
+        if tick_id is not None and (type(tick_id) is not int or tick_id < 0):
+            raise ValueError("Apical credit tick must be a nonnegative Python int")
+        if not bool(getattr(self, "_last_transition_available", False)):
+            return None
+        ring = getattr(self, "_trace_ring", None)
+        stamps = getattr(self, "_trace_ring_tick_id", None)
+        if not ring or not stamps or len(ring) != len(stamps):
+            return None
+        latest = (self._trace_ring_ptr - 1) % len(ring)
+        if tick_id is None:
+            slot = latest
+        else:
+            matches = [i for i, t in enumerate(stamps) if type(t) is int and t == tick_id]
+            if len(matches) != 1:
+                return None
+            slot = matches[0]
+        trace, stamp = ring[slot], stamps[slot]
+        if (not isinstance(trace, tuple) or len(trace) < 7
+                or type(stamp) is not int or stamp < 0):
+            return None
+        # A legacy receipt can only borrow the live cache if it is both the
+        # latest slot and the current physical owner tick. An inactive zone may
+        # retain its last slot while the shared clock advances; do not infer
+        # that older legacy branch/SST evidence is still contemporaneous.
+        ctx = getattr(self, "_mod_ctx", {})
+        current = slot == latest and ("clock_tick" not in ctx or ctx["clock_tick"] == stamp)
+        return trace, stamp, current
+
+    def _apical_branch_evidence(self, resolved):
+        """Return exposure-time branch/SST evidence or no historical receipt.
+
+        Only the exact latest legacy slot may consult the live cache. Earlier
+        legacy snapshots did not record these variables; never guess them.
+        """
+        trace, stamp, latest = resolved
+        if len(trace) >= 9:
+            receipt = trace[8]
+            if (not isinstance(receipt, tuple) or len(receipt) != 5
+                    or receipt[0] != "branch-credit-v1"
+                    or type(receipt[1]) is not int or receipt[1] != stamp):
+                raise ValueError("Invalid historical dendritic receipt identity")
+            act, on, sst = receipt[2:]
+        elif latest:
+            act = getattr(self.dendrite, "_last_branch_act", None)
+            on = getattr(self.dendrite, "_last_on", None)
+            sst = getattr(self, "sst", None)
+            if (act is None or on is None or sst is None
+                    or getattr(self.dendrite, "_last_somatic_target", None) is None):
+                return None
+        else:
+            return None
+        # Validate before V_A or any durable learning changes. The current
+        # receipt is a cloned tensor value even after a later physical step.
+        s_post = trace[3]
+        expected = (s_post.shape[0], self.dendrite.n, self.dendrite.k)
+        if (not isinstance(act, torch.Tensor) or not isinstance(on, torch.Tensor)
+                or not isinstance(sst, torch.Tensor) or act.shape != expected
+                or on.shape != expected or sst.shape != self.sst.shape
+                or not all(v.is_floating_point() and v.device == s_post.device
+                           for v in (act, on, sst))
+                or not bool(torch.stack([torch.isfinite(v).all() for v in (act, on, sst)]).all())):
+            raise ValueError("Invalid historical dendritic receipt tensors")
+        return act, on, sst
+
+    def learn_apical_gate_for_tick(self, apical_error: torch.Tensor, f_mod: float = 1.0,
+                                  tick_id: Optional[int] = None) -> float:
+        """Route the distinct SLL apical-gate receiver to the same exposure."""
+        ctx = getattr(self, "_mod_ctx", {})
+        if ("clock_tick" in ctx and not ctx["learning_enabled"]) or f_mod <= 0.0:
+            return 0.0
+        resolved = self._apical_credit_slot(tick_id)
+        if resolved is None:
+            return 0.0
+        evidence = self._apical_branch_evidence(resolved)
+        if evidence is None:
+            return 0.0
+        return self.dendrite.learn_apical_gate(
+            apical_error, f_mod=f_mod, on_evidence=evidence[1])
+
     def inject_apical_error(self, apical_err: torch.Tensor,
                             f_mod: float = 1.0,
                             ach: float = 0.5,
@@ -1444,23 +1534,19 @@ class CorticalColumn:
         if (f_mod <= 0.0 or not hasattr(self, "_last_x_ff")
                 or not bool(getattr(self, "_last_transition_available", False))):
             return torch.zeros_like(self.pyr.v_a)
-        ring = getattr(self, "_trace_ring", None)
-        if not ring:
+        resolved = self._apical_credit_slot(tick_id)
+        if resolved is None:
             return torch.zeros_like(self.pyr.v_a)
-        if tick_id is None:
-            slot = (self._trace_ring_ptr - 1) % self.ticks_per_token
-        else:
-            slot = next((i for i, t in enumerate(self._trace_ring_tick_id)
-                         if t == int(tick_id)), None)
-        trace = ring[slot] if slot is not None else None
-        if trace is None:
-            return torch.zeros_like(self.pyr.v_a)
+        trace, _stamp, latest = resolved
         if len(trace) >= 8:
             (x_ff_trace, x_fb_trace, x_rec_trace, s_post, ff_gate, fb_gate,
              rec_gate, sst_g) = trace[:8]
-        else:  # compatibility with runtime snapshots from the first ring version
+        elif latest:  # pre-SST-receipt snapshot, only current exposure is identifiable
             x_ff_trace, x_fb_trace, x_rec_trace, s_post, ff_gate, fb_gate, rec_gate = trace
             sst_g = float(getattr(self, "_last_sst_gate", 0.5))
+        else:
+            return torch.zeros_like(self.pyr.v_a)
+        evidence = self._apical_branch_evidence(resolved)
         if apical_err.dim() == 1:
             apical_err = apical_err.unsqueeze(0)
         # Гейтинг через VIP/SST: при высоком внимании/новизне (VIP↑ → sst_gate↓)
@@ -1481,11 +1567,12 @@ class CorticalColumn:
         # Only SST activity that actually occurred can own this local credit.
         # A positive floor here taught silent SST populations from unrelated
         # apical errors and could mutate weights even when no SST signal existed.
-        sst_act = self.sst.clamp(min=0.0, max=2.0)
-        if float(sst_act.abs().max()) > 1e-5:
-            self.w_sst_in = (self.w_sst_in + 0.002 * f_mod * torch.outer(
-                sst_act, eff_err.mean(0)
-            )).clamp(0.02, 1.5)
+        if evidence is not None:
+            sst_act = evidence[2].clamp(min=0.0, max=2.0)
+            if float(sst_act.abs().max()) > 1e-5:
+                self.w_sst_in = (self.w_sst_in + 0.002 * f_mod * torch.outer(
+                    sst_act, eff_err.mean(0)
+                )).clamp(0.02, 1.5)
         # Локальное трёхфакторное обновление синапсов колонки по апикальному градиенту
         lam_atp = float(mod_ctx["lambda_atp"]) if external else 0.0
         _column_learn(self.w_ff, eff_err, x_ff_trace, s_post, f_mod * 0.65,
@@ -1498,7 +1585,9 @@ class CorticalColumn:
             _column_learn(self.w_fb, eff_err, x_fb_trace, s_post, f_mod * 0.55,
                           ach=ach, da_phasic=da_phasic, lambda_atp=lam_atp,
                           transmission_gate=fb_gate)
-        self.dendrite.learn(eff_err, x_ff_trace, f_mod=f_mod * 0.65)
+        if evidence is not None:
+            self.dendrite.learn(eff_err, x_ff_trace, f_mod=f_mod * 0.65,
+                                branch_evidence=(evidence[0], evidence[1]))
         return eff_err
 
     def l6_output(self) -> float:

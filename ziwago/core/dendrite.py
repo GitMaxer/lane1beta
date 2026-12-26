@@ -313,9 +313,19 @@ class DendriticTree:
         self.theta_ca = self.theta_ca_base + float(shift)
         return self.theta_ca
 
+    def _validate_branch_credit(self, value: torch.Tensor, reference: torch.Tensor,
+                                name: str) -> None:
+        if (not isinstance(value, torch.Tensor)
+                or value.shape != (reference.shape[0], self.n, self.k)
+                or value.device != reference.device
+                or not value.is_floating_point()
+                or not bool(torch.isfinite(value).all())):
+            raise ValueError(f"Invalid delayed dendritic {name} evidence")
+
     def learn(self, error: Optional[torch.Tensor] = None, x_in: Optional[torch.Tensor] = None,
               apical_error: Optional[torch.Tensor] = None,
-              f_mod: float = 1.0, eta: float = 1.5e-3) -> float:
+              f_mod: float = 1.0, eta: float = 1.5e-3,
+              *, branch_evidence: Optional[tuple[torch.Tensor, torch.Tensor]] = None) -> float:
         r"""Локальная трёхфакторная пластичность 7-уровневого дендритного дерева (Poirazi 2003; Beniaguev 2021):
         Объединяет соматический teaching-сигнал и ошибку на уровне апикального
         дендрита (`apical_error`), обновляя:
@@ -325,7 +335,9 @@ class DendriticTree:
 
         `error` may be a same-tick teaching signal from the owning column. Pass
         `None` to use the tree's last-step somatic prediction error. `x_in` is
-        always required and accepts `[D]` or `[B,D]`.
+        always required and accepts `[D]` or `[B,D]`. A delayed owner may
+        provide the exact exposure-time (branch drive, plateau mask) receipt.
+        It must supply an explicit error; the current cache is not substituted.
         """
         # Значения прошлого такта НЕ обнуляются заранее: закрытый
         # пластический гейт — это отсутствие обучения, а не отсутствие
@@ -344,12 +356,22 @@ class DendriticTree:
         else:
             raise ValueError("x_in must have shape [D] or [B,D].")
         # f_mod=0 and calls before a successful step are valid no-op paths.
-        # Check the cache before reading its shape so a missing cache stays a
-        # no-op rather than raising AttributeError.
-        if f_mod <= 0.0 or not hasattr(self, "_last_branch_act") \
-                or getattr(self, "_last_somatic_target", None) is None:
+        if f_mod <= 0.0:
             return 0.0
-        batch_size = int(self._last_branch_act.shape[0])
+        if branch_evidence is None:
+            if (not hasattr(self, "_last_branch_act")
+                    or getattr(self, "_last_somatic_target", None) is None):
+                return 0.0
+            b_act, branch_on = self._last_branch_act, self._last_on
+        else:
+            if error is None:
+                raise ValueError("Delayed branch evidence requires explicit teaching error")
+            if not isinstance(branch_evidence, tuple) or len(branch_evidence) != 2:
+                raise ValueError("Invalid delayed branch evidence")
+            b_act, branch_on = branch_evidence
+            self._validate_branch_credit(b_act, x, "branch activity")
+            self._validate_branch_credit(branch_on, x, "plateau activity")
+        batch_size = int(b_act.shape[0])
         if x.shape[0] != batch_size:
             raise ValueError(
                 f"x_in batch {x.shape[0]} must match the preceding dendrite step batch {batch_size}."
@@ -393,7 +415,6 @@ class DendriticTree:
 
         self.last_somatic_fep_error = float(err_soma.abs().mean().item())
         self.last_somatic_fep_error_available = True
-        b_act = self._last_branch_act                                               # [B, N, K]
         lr = eta * max(0.1, min(2.5, float(f_mod)))
 
         # 1. Обновление α_{i,k} [N, K] по совместной сомато-апикальной ошибке FEP.
@@ -401,14 +422,14 @@ class DendriticTree:
         # «учиться» на чужой ошибке: коэффициент передачи такой ветви
         # сдвигался в сторону шума. Кредит ограничен ветвями с реальным
         # участием, поэтому K=7 ветвей сохраняют раздельные роли.
-        branch_participation = ((b_act > 0.0) | (self._last_on > 0.0)).to(b_act.dtype)
+        branch_participation = ((b_act > 0.0) | (branch_on > 0.0)).to(b_act.dtype)
         branch_participation = branch_participation.amax(dim=0)          # [N, K]
         d_alpha = lr * (combined_err.unsqueeze(-1) * b_act).mean(0) * branch_participation
         self.alpha = (self.alpha + d_alpha).clamp(0.1, 2.5)
 
         # 2. Внутриветочная кластеризация w_syn [K, D] с модуляцией от локальных Ca²⁺/NMDA-плато
         branch_err = (
-            combined_err.unsqueeze(-1) * (0.45 + 0.55 * self._last_on)
+            combined_err.unsqueeze(-1) * (0.45 + 0.55 * branch_on)
         ).mean(dim=1)  # [B, K], retain within-example error/activity pairing
         branch_mask = (
             torch.arange(self.k, device=x.device).unsqueeze(1)
@@ -419,16 +440,17 @@ class DendriticTree:
 
         # 3. Адаптация ADCG апикального гейта ветвей
         if apical_error is not None:
-            dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * self._last_on).mean(0)
+            dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * branch_on).mean(0)
             self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
 
         return float(d_alpha.abs().mean().item() + dw_syn.abs().mean().item())
 
     @torch.no_grad()
     def learn_apical_gate(self, apical_error: torch.Tensor,
-                          f_mod: float = 1.0, eta: float = 1.5e-3) -> float:
-        """Update only the branch apical gate from a later token-level target."""
-        if not hasattr(self, "_last_on"):
+                          f_mod: float = 1.0, eta: float = 1.5e-3,
+                          *, on_evidence: Optional[torch.Tensor] = None) -> float:
+        """Update only the branch apical gate; use explicit past plateaus when supplied."""
+        if on_evidence is None and not hasattr(self, "_last_on"):
             return 0.0
         f_mod = float(f_mod)
         if not math.isfinite(f_mod) or f_mod < 0.0:
@@ -445,9 +467,12 @@ class DendriticTree:
             err_ap = apical_error
         else:
             raise ValueError("apical_error must have shape [N] or [B,N].")
-        if err_ap.shape[0] != self._last_on.shape[0]:
+        branch_on = self._last_on if on_evidence is None else on_evidence
+        if on_evidence is not None:
+            self._validate_branch_credit(branch_on, err_ap, "plateau activity")
+        if err_ap.shape[0] != branch_on.shape[0]:
             raise ValueError("apical_error batch must match the preceding dendrite step batch.")
         lr = float(eta) * max(0.1, min(2.5, f_mod))
-        dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * self._last_on).mean(0)
+        dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * branch_on).mean(0)
         self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
         return float(dw_ap.abs().mean().item())

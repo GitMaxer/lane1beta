@@ -1,0 +1,46 @@
+# Wave35 — actual exposure-time cortical branch credit
+
+Pinned source: `179baf4829ecf7534af869e1781efa995bdfff88`. PyTorch 2.16 CPU, two threads. No native G3 checkpoint, GPU, external training, or remote publication.
+
+## Root cause and corrected protocol
+
+Wave34's two-tick native fixture proved that replaying historical cortical teacher credit with later dendritic cache changes the local alpha update. The original selected x_ff/x_rec/s_post and transmission gates from an exact ring tick but DendriticTree and SST consumed latest branch activity, plateau flags and SST vector. The actual Wave34 counterfactual max alpha difference was 7.909536e-5, with identical returned effective error.
+
+Wave35 appends a versioned immutable-by-ownership receipt to the existing ring tuple:
+
+`column._trace_ring[slot][8] = ("branch-credit-v1", physical_tick, branch_act_clone, branch_on_clone, sst_clone)`.
+
+The original eight fields (positions 0..7) are unchanged. Each new field is detached and cloned at exposure after the native physical forward, before a later step can replace the cache. Existing runtime full and selective paths already include the entire ring; no additional persistent attributes or global snapshot format/version. Empty/new reset ring remains identical. After a step, full runtime SHA deliberately changes because the receipt is additional exact protected state.
+
+- `CorticalColumn.inject_apical_error` resolves one exact integer tick or latest legacy non-clocked request. It uses recorded SST for inhibitory adaptation and explicit recorded branch drive/plateau for dendritic alpha and W_syn learning. Current V_A is still injected and local synapse learning uses the existing historical pre/post/transmission gate data. Do not equate this narrow fix with a proof of all synaptic temporal credit.
+- `CorticalColumn.learn_apical_gate_for_tick` resolves the same tick and consumes the recorded plateau for the distinct SLL apical-gate receiver. SLL passes frame tick explicitly. Custom clocked nonnative adapters must explicitly accept and resolve the tick; the non-clocked adapter fallback has no historical claim.
+- `DendriticTree.learn(..., branch_evidence=(act,on))` and `learn_apical_gate(..., on_evidence=on)` use explicit data, not a temporary overwrite of current dendrite caches. Same-step direct calls without optional evidence retain their original semantics. Application-time error, chemical learning gate, and rates remain existing policy; exposure-time activity is the new correction.
+- Missing/overwritten/reset/idle receipt: no branch/SST/apical-gate update by substitution. For historical legacy 8-field slot, independently supported FF/REC/V_A credit can still run, but the missing branch/SST and gate receivers are skipped. Older 7-field historical slots lack the SST scalar used to gate the error and are rejected/no-op. Only a genuinely latest **current physical tick** legacy slot can use current caches; a zone's latest slot while the shared clock subsequently advances in dormancy is not such evidence. Malformed versioned receipt identity, shape, device or nonfinite tensors raises before local owner mutation.
+- Repeated feedback on available receipt retains immutable activity and uses current durable weights sequentially; no receipt consumption or cache rewrite. Existing ring resets on rehydration/idle may discard older evidence; no invented credit. No cross-trajectory guarantee solely from equal integer tick IDs outside the established exact-owner prediction/rollback transaction.
+
+## Actual tests
+
+11 new CPU tests in `tests/test_wave35_historical_dendritic_credit.py`. Native two-tick independent closed-form alpha oracle, controlled plateau/SST and W_syn/gate oracle, legacy/overwrite/idle invalidation, dormant legacy latest rejection, malformed stamp/shape/nonfinite, real SLL multiframe, and exact snapshot restore. In SLL real native two-frame test, four active-zone calls receive the exact four recorded plateau tensors. Full owner strict restore preserves same column instance and exact full SHA; selective snapshot restores exact declared dynamic-state SHA and ring SHA.
+
+Initial related suite: 141 passed, one known baseline failure independently reproduced on original pinned source (`test_v22_beam_state_isolation.py::test_training_report_distinguishes_observed_partial_and_complete_pair_paths`: onset-only tiny mocked fixture reports observed rather than fully_trained). Final after added dormant-legacy guard: 36/36 pass across all 11 new + Wave34 wiring + Wave28 restore tests. The final suite overlaps prior 10 new tests; do not sum overlapping counts.
+
+Strict full restore uses `remove_missing_attributes=True`: default permissive restore retains pre-existing behavior of lazy `_pdsr_open_rows_deferred` attrs created in later ticks. Both paths restored ring and owner instance exactly. Selective generation snapshots omit some plasticity/context state by existing design (e.g. _mod_ctx clock, BCM activity, z_pre/z_post, theta_m); they do not claim whole-owner SHA or complete learning rollback. These differences were localized, unchanged here.
+
+### Normal parity vs intentional change
+
+Independent original source loaded directly from Git object. Two-zone 32-neuron native fixture seed77, four physical ticks, mixed learn on/off, same explicit route; initial full SHA exact. For each tick both the original output frame receipt SHA and complete owner SHA after excluding only new tuple index8 were exact. Same-tick explicit local credit and distinct gate update projected SHA both `9cbc6e3c8f0fae4c1f50da778baa07086581cd301bdada9fa11aaacf32832b27`; effective error SHA exact. Full post-tick SHA intentionally differs because new receipt is protected historical state. Historical alpha update *intentionally* changes and matches independent true exposure oracle; the prior latest-cache counterfactual differs >5e-5.
+
+Per receipt FP32 branch drive and plateau snapshots use 2·B·N·K·4 bytes plus SST. At B=1,N=1024,K=7, 56 KiB+SST per active-column tick; up to 3 active columns × 4 ticks is ~0.656 MiB+SST, or 16 zones × 4 retained slots ~3.5 MiB+SST worst-case. This is additive payload arithmetic, not peak memory or timing. Finite receipt checks on teaching add device scalar reads; no GPU timing or speedup claim. All read-only inference now captures receipt evidence as owner state, no physical forward arithmetic change; snapshot overhead is a known tradeoff for historical correctness.
+
+## Primary literature and next experiment
+
+- [Urbanczik & Senn, Neuron 2014](https://doi.org/10.1016/j.neuron.2013.11.030): dendritic prediction and local error-dependent learning motivate associating a teaching error with its actual local state.
+- [Sacramento et al., NeurIPS 2018](https://proceedings.neurips.cc/paper/2018/hash/1dc3a89d0d440ba31729b0ba74b93a33-Abstract.html): compartmental microcircuit errors approximately reproduce backpropagation under the modeled assumptions, not proof for Lane1.
+- [Bellec et al., Nature Communications 2020](https://doi.org/10.1038/s41467-020-17236-y): e-prop factorization of local eligibility and learning signal for recurrent spiking networks. Motivates external eligibility diagnostics, not replacing Lane1's current rule.
+- [He et al., Neuron 2015](https://pubmed.ncbi.nlm.nih.gov/26593091/): distinguish transient LTP/LTD eligibility tags and later monoaminergic transformation in cortical experiments.
+- [Yagishita et al., Science 2014](https://doi.org/10.1126/science.1255514): optogenetic timing-dependent dopamine action in striatal spine growth. Timing in that preparation is not a calibrated Lane1 hyperparameter.
+- [Bittner et al., Science 2017](https://pubmed.ncbi.nlm.nih.gov/28883072/): asymmetric seconds-scale association around CA1 plateau potentials; explicitly hippocampal, not universal cortical plasticity.
+
+For a fixed effective error e_t, the existing alpha rule is Δα_t = η · e_t ⊙ a_t · participation_t (batch mean). Mistaking a_T for a_t introduces a local direction error bounded in a fixed participation region by η · ||e_t||∞ · ||a_T−a_t||, plus mask-change terms on crossing participation boundary. For plateau-dependent update W_syn a similar difference comes directly from (0.55·(on_T−on_t)) times actual preactivation. These local algebraic errors are distinct from an exact full gradient through the organism.
+
+Next authorized experiment on separate exact-anchored native fixture: compare current application-time receptor policy versus tick-aligned exposure modulation under fixed traces and paired equal-budget bounded updates; record per-zone branch participation/plateau stability and measured transfer, free generation, local freeze and retention. Use historical true-receipt operator as oracle; test both zero and active plateau histories, repeated and missing observations, exact rollback. A future low-rank/decaying eligibility approximation is only acceptable if it predicts held-out exact update vectors and preserves useful generation; do not infer correct temporal kernels from biological citations or approximate missing receipt values. Trainer/slot manifest may pin `branch-credit-v1` source identity for reproducibility. This revision does not alter native learning objectives, all-zone training, or certify G3 language generation.
