@@ -53,7 +53,7 @@ from ziwago.evaluation.gates import (
 from ziwago.organism.integrated import IntegrationConfig
 from ziwago.organism.physiology import PhysiologyConfig
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
-from ziwago.memory.hippocampus import SWR_ADENOSINE_THRESHOLD, SWR_ACH_MAX
+from ziwago.memory.hippocampus import SWR_ADENOSINE_THRESHOLD, SWR_ACH_MAX, valid_language_replay_payload
 from ziwago.app.curriculum import FOUNDATIONAL_CURRICULUM_LESSONS_BY_EPOCH
 from ziwago.organism.sleep import execute_sws_synaptic_homeostasis_and_pruning
 from ziwago.organism.verified import (
@@ -979,19 +979,12 @@ class ZiwagoOrganism:
         core = self.core_organism
 
         def write_language_episode(payload, error):
-            if not isinstance(payload, dict):
+            if not valid_language_replay_payload(payload):
                 swr_language_stats["episodes_seen"] += 1
                 swr_language_stats["apical_replay_skipped"] += 1
                 return
-            query = payload.get("query")
-            target_ids = payload.get("target_ids")
-            if (not isinstance(query, torch.Tensor) or query.numel() != 64
-                    or not isinstance(target_ids, (list, tuple)) or not target_ids):
-                swr_language_stats["episodes_seen"] += 1
-                swr_language_stats["apical_replay_skipped"] += 1
-                return
-            query = query.detach().float().flatten()
-            ids = [int(t) for t in target_ids]
+            query = payload["query"].detach().float().flatten()
+            ids = [int(t) for t in payload["target_ids"]]
             cues = [query]
             cues.extend(core.get_vec64(tid) for tid in ids[:-1])
             replay_strength = max(0.1, min(2.2, 0.5 + abs(float(error))))
@@ -1269,9 +1262,7 @@ class ZiwagoOrganism:
             episodes = getattr(episodic, "episodes", [])
             language_targets = sum(
                 1 for episode in episodes
-                if len(episode) > 5 and isinstance(episode[5], dict)
-                and isinstance(episode[5].get("query"), torch.Tensor)
-                and episode[5].get("target_ids")
+                if len(episode) > 5 and valid_language_replay_payload(episode[5])
             )
             sleep_report = life.sleep_report.setdefault("hippocampus_sleep", {})
             if not monitor.get("swr_attempted", False):

@@ -90,6 +90,36 @@ def _check_swr_policy(policy, report=None):
         raise ValueError("Invalid SWR transition policy or report")
 
 
+def valid_language_replay_payload(payload) -> bool:
+    """Whether a stored payload can supply a real query/token replay target.
+
+    This is structural admission, not a proof of semantic correctness. Zero
+    non-indexed queries remain legal legacy records; the apical code may
+    still abstain. Old malformed payloads never count as usable targets.
+    """
+    if not isinstance(payload, dict):
+        return False
+    query, targets = payload.get("query"), payload.get("target_ids")
+    if (not isinstance(query, torch.Tensor) or query.numel() != 64
+            or query.layout != torch.strided or query.is_complex()
+            or query.dtype == torch.bool or not isinstance(targets, (list, tuple))
+            or not targets):
+        return False
+    try:
+        if any(isinstance(t, bool) or not 0 <= operator.index(t) <= 2**31 - 1 for t in targets):
+            return False
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return bool(torch.isfinite(query.detach().float()).all())
+
+
+def _finite_sleep_scalar(value, name):
+    value = float(value)
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be finite")
+    return value
+
+
 class Hippocampus:
     """Трисинаптический контур с нейрогенезом, θ-фазовым разделением и SWR-реплеем."""
 
@@ -347,13 +377,14 @@ class Hippocampus:
         n_steps = int(self.cfg.ca3_steps * (1.5 - 0.5 * ach + 0.5 * theta_rec)
                       * (1.0 + 0.5 * ado))
         assoc = cue @ self.w_ca3_assoc.t()
-        rec_rms = seq_rms = 0.0
         for _ in range(max(2, n_steps)):
             rec = a @ self.w_ca3.t()
             seq = a @ self.w_ca3_seq.t()
-            rec_rms = float(rec.pow(2).mean().sqrt())
-            seq_rms = float(seq.pow(2).mean().sqrt())
             a = torch.tanh(2.0 * rec + 0.35 * seq + 2.0 * assoc + cue_gain * cue)
+        # Only the final recurrence drives enter last_ca3_metrics; earlier
+        # scalar reductions never feed the state transition.
+        rec_rms = float(rec.pow(2).mean().sqrt())
+        seq_rms = float(seq.pow(2).mean().sqrt())
         cue_bias = cue_gain * float(cue.pow(2).mean().sqrt())
         assoc_rms = float(assoc.pow(2).mean().sqrt())
         total = rec_rms + cue_bias + assoc_rms + 0.35 * seq_rms
@@ -573,6 +604,14 @@ class Hippocampus:
         ).clamp(0.0, 1.0)
         return self.last_concept_vec
 
+    def _reconcile_episode_epochs(self):
+        """Keep the old zero-fill migration, without stale surplus rows."""
+        n = len(self.episodes)
+        if len(self.episode_epochs) < n:
+            self.episode_epochs.extend([0] * (n - len(self.episode_epochs)))
+        elif len(self.episode_epochs) > n:
+            del self.episode_epochs[n:]
+
     def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
         """Инновация 7 (Lewis et al. 2018; Diekelmann & Born 2010; McClelland et al. 1995):
         Фаза REM-сна с Интерливинг-Реплеем (Interleaved Replay):
@@ -586,8 +625,7 @@ class Hippocampus:
         reports zero interleaved pairs and marks those episodes old for the next cycle.
         `interleaved_episode_pairs` contains the actual fresh/old episode indices
         selected, allowing another subsystem to consume its own stored traces."""
-        while len(self.episode_epochs) < len(self.episodes):
-            self.episode_epochs.append(0)
+        self._reconcile_episode_epochs()
         if len(self.episodes) < 2:
             fresh_count = sum(ep == 0 for ep in self.episode_epochs)
             old_count = sum(ep >= 1 for ep in self.episode_epochs)
@@ -630,6 +668,16 @@ class Hippocampus:
         chimera_act_sum = 0.0
         interleaved_pairs = 0
         interleaved_episode_pairs = []
+        # Without an external bridge callback, concept vectors and stored EC
+        # tensors are unchanged through this loop. Cache the exact scalar
+        # projection/argmax, not an approximate batched GEMM.
+        concept_cache = {} if cortical_bridge_fn is None else None
+        def concept_for(index):
+            if concept_cache is None:
+                return self.concept_idx_for_ec(self.episodes[index][0])
+            if index not in concept_cache:
+                concept_cache[index] = self.concept_idx_for_ec(self.episodes[index][0])
+            return concept_cache[index]
         for p_idx in range(n_pairs):
             is_interleaved = bool(fresh_idx and old_idx and p_idx % 2 == 0)
             if is_interleaved:
@@ -640,11 +688,11 @@ class Hippocampus:
                 i_a = cand_idx[p_idx % len(cand_idx)]
                 pool_b = cand_idx
             ec_a, _, ca3_a, err_a, _ = self.episodes[i_a][:5]
-            c_a = self.concept_idx_for_ec(ec_a)
+            c_a = concept_for(i_a)
             i_b = max(
                 pool_b,
                 key=lambda idx: (
-                    (20.0 if self.concept_idx_for_ec(self.episodes[idx][0]) != c_a else 0.0)
+                    (20.0 if concept_for(idx) != c_a else 0.0)
                     + (12.0 if self.episode_epochs[idx] != self.episode_epochs[i_a] else 0.0)
                     + abs(idx - i_a)
                     + 0.5 * abs(self.episodes[idx][3])
@@ -657,7 +705,7 @@ class Hippocampus:
                     "old_episode_index": int(i_b),
                 })
             ec_b, _, ca3_b, err_b, _ = self.episodes[i_b][:5]
-            c_b = self.concept_idx_for_ec(ec_b)
+            c_b = concept_for(i_b)
 
             # Химерная суперпозиция (50% эпизод A + 50% эпизод B)
             chimera_ec = 0.5 * ec_a + 0.5 * ec_b
@@ -811,6 +859,17 @@ class Hippocampus:
             dht.vector_to_block_code(temporal, shard_idx=3),
         ]
 
+    def _episode_population(self, value, name, width, *, check_finite=True):
+        """Validate a native replay population before it can enter the index."""
+        if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                or not value.is_floating_point() or value.ndim not in (1, 2)
+                or value.shape[-1] != width or value.numel() == 0
+                or value.dtype != self.w_ca3_seq.dtype or value.device != self.w_ca3_seq.device
+                or (check_finite and not bool(torch.isfinite(value).all()))):
+            raise ValueError(f"episode {name} must match the finite native population width/device/dtype {width}")
+        # Replay/REM consume the leading batch axis, including one sample.
+        return value.unsqueeze(0) if value.ndim == 1 else value
+
     def store_episode(self, ec: torch.Tensor, dg: torch.Tensor,
                       ca3: torch.Tensor, error: float,
                       uncertainty: float, da_tag: float = 0.0,
@@ -818,6 +877,16 @@ class Hippocampus:
                       language_payload: Optional[Dict[str, object]] = None,
                       context: Optional[torch.Tensor] = None, *,
                       chronology: Optional[Dict[str, object]] = None) -> bool:
+        ec = self._episode_population(ec, "EC", self.cfg.n_ec)
+        dg = self._episode_population(dg, "DG", self.cfg.n_dg)
+        ca3 = self._episode_population(ca3, "CA3", self.cfg.n_ca3)
+        if ec.shape[0] != dg.shape[0] or ec.shape[0] != ca3.shape[0]:
+            raise ValueError("episode populations must use the same batch size")
+        error = _finite_sleep_scalar(error, "episode error")
+        uncertainty = _finite_sleep_scalar(uncertainty, "episode uncertainty")
+        da_tag = _finite_sleep_scalar(da_tag, "episode DA tag")
+        if uncertainty < 0 or not math.isfinite(error * (1.0 + da_tag)):
+            raise ValueError("invalid episode uncertainty or tagged error")
         chronology = _validate_episode_chronology(chronology) if chronology is not None else None
         if chronology is not None:
             ck = _chronology_key(chronology)
@@ -829,10 +898,8 @@ class Hippocampus:
             query = language_payload.get("query")
             target_ids = language_payload.get("target_ids")
             key = language_payload.get("key")
-            if (not isinstance(query, torch.Tensor) or query.numel() != 64
-                    or not isinstance(target_ids, (list, tuple)) or not target_ids
-                    or key is None):
-                raise ValueError("language_payload requires a 64-wide query, target_ids, and a stable key")
+            if not valid_language_replay_payload(language_payload) or key is None:
+                raise ValueError("language_payload requires a finite 64-wide query, nonnegative integer target_ids, and a stable key")
             payload = {
                 "query": query.detach().float().flatten().clone(),
                 "target_ids": [int(t) for t in target_ids],
@@ -930,6 +997,7 @@ class Hippocampus:
             episode = (*episode, payload, chronology)
         elif payload is not None:
             episode = (*episode, payload)
+        self._reconcile_episode_epochs()
         self.episodes.append(episode)
         if payload is not None and (key := payload.get("key")) is not None:
             self._episode_keys.add(key)
@@ -1117,30 +1185,46 @@ class Hippocampus:
         Чередует проигрывание новых эпизодов бодрствования (epoch == 0) и старых
         консолидированных эпизодов (epoch >= 1), предотвращая катастрофическое забывание."""
         _check_swr_policy(transition_policy, transition_report)
+        if direction not in ("auto", "forward", "reverse"):
+            raise ValueError("Invalid SWR replay direction")
+        if not isinstance(learn, bool):
+            raise TypeError("SWR learn flag must be bool")
         eligible = accepted = 0
         if transition_report is not None:
             transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
         if not self.episodes:
             return []
         n_ep = len(self.episodes)
-        while len(self.episode_epochs) < n_ep:
-            self.episode_epochs.append(0)
+        # Malformed legacy rows must fail before callbacks, RNG selection or
+        # synaptic writes, not partway through a transition outer product.
+        populations = ([self._episode_population(e[2], "CA3", self.cfg.n_ca3, check_finite=False)
+                        for e in self.episodes] if learn and n_ep > 1 else None)
+        if populations is not None and not bool(torch.isfinite(torch.cat(populations, dim=0)).all()):
+            raise ValueError("Invalid SWR CA3 episode population")
         errs = torch.tensor([abs(e[3]) + self.cfg.replay_beta_unc * e[4]
                              for e in self.episodes])
+        if not bool(torch.isfinite(errs).all()) or bool((errs < 0).any()):
+            raise ValueError("Invalid SWR episode priority")
+        self._reconcile_episode_epochs()
         old_mask = torch.tensor([1.0 if ep >= 1 else 0.0 for ep in self.episode_epochs])
         fresh_mask = 1.0 - old_mask
         # Чередуем (Interleaved Replay): на чётных вызовах приоритезируем новые эпизоды,
         # на нечётных — старые консолидированные эпизоды (если они есть)!
-        if bool((old_mask > 0).any()) and bool((fresh_mask > 0).any()):
+        interleaved = bool((old_mask > 0).any()) and bool((fresh_mask > 0).any())
+        if interleaved:
             use_old = (self.interleaved_replays % 2 == 1)
-            self.interleaved_replays += 1
             mask_sel = old_mask if use_old else fresh_mask
             weighted_errs = (errs + 1e-6) * (0.15 + 0.85 * mask_sel)
         else:
             weighted_errs = errs + 1e-6
-        probs = weighted_errs / weighted_errs.sum()
+        total_priority = weighted_errs.sum()
+        if not bool(torch.isfinite(total_priority)) or not bool(total_priority > 0):
+            raise ValueError("Invalid SWR total episode priority")
+        probs = weighted_errs / total_priority
         k = min(self.cfg.n_replay_batch, n_ep)
         seed_idx = int(torch.multinomial(probs, 1, generator=self._rng).item())
+        if interleaved:
+            self.interleaved_replays += 1
 
         # Определяем направление SWR-волны:
         # 'reverse' — от финального события с высокой ошибкой/DA назад по траектории (Foster & Wilson 2006)
@@ -1170,18 +1254,24 @@ class Hippocampus:
         # A callback may insert/evict replay entries. Pin the selected episode
         # objects and CA3 vectors before any callback in strict mode so the
         # chronology tag cannot be paired with a shifted buffer index.
-        pinned = ({i: (self.episodes[i], self.episodes[i][2].detach().clone())
+        pinned = ({i: (self.episodes[i], (populations[i] if populations is not None
+                                        else self.episodes[i][2]).detach().clone())
                    for i in idx} if captures is not None else None)
         for step_num, i in enumerate(idx):
             episode = pinned[i][0] if pinned is not None else self.episodes[i]
             ec, dg, ca3, err, unc = episode[:5]
             if pinned is not None:
                 ca3 = pinned[i][1]
+            elif ca3.ndim == 1:
+                ca3 = ca3.unsqueeze(0)
             # Затухающий вдоль траектории коэффициент TD-консолидации
             td_decay = 0.88 ** step_num
-            if callable(cortical_write):
+            # A read-only replay may select/report a trajectory and advance
+            # its replay observation ledger, but cannot invoke write hooks.
+            if learn and callable(cortical_write):
                 cortical_write(ec, err * td_decay)
-            if callable(language_replay_write) and len(episode) > 5 and isinstance(episode[5], dict):
+            if (learn and callable(language_replay_write) and len(episode) > 5
+                    and valid_language_replay_payload(episode[5])):
                 language_replay_write(episode[5], err * td_decay)
             current_chronology = captures[i] if captures is not None else None
             if learn and prev_ca3_rep is not None:
@@ -1227,15 +1317,24 @@ class Hippocampus:
         adenosine=float(core.chemistry.s.ado), ach=bundle["ach"], rem=True)`.
         """
         _check_swr_policy(transition_policy, transition_report)
+        if direction not in ("auto", "forward", "reverse"):
+            raise ValueError("Invalid SWR replay direction")
+        adenosine = _finite_sleep_scalar(adenosine, "adenosine")
+        ach = _finite_sleep_scalar(ach, "ACh")
+        swr_adenosine_threshold = _finite_sleep_scalar(swr_adenosine_threshold, "SWR adenosine threshold")
+        swr_ach_max = _finite_sleep_scalar(swr_ach_max, "SWR ACh threshold")
+        if ach < 0 or not 0 <= swr_adenosine_threshold <= 1 or swr_ach_max < 0:
+            raise ValueError("Invalid SWR gate inputs")
         if transition_report is not None:
             transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
-        ado = float(max(0.0, min(1.0, float(adenosine))))
+        ado = float(max(0.0, min(1.0, adenosine)))
         self.adenosine = ado
         n_ep = len(self.episodes)
         ado_ok = bool(ado >= float(swr_adenosine_threshold))
         ach_ok = bool(float(ach) <= float(swr_ach_max))
-        language_targets = any(len(ep) > 5 and isinstance(ep[5], dict)
-                               for ep in self.episodes)
+        language_target_count = sum(len(ep) > 5 and valid_language_replay_payload(ep[5])
+                                    for ep in self.episodes)
+        language_targets = language_target_count > 0
         cortical_write_connected = callable(cortical_write)
         language_write_connected = callable(language_replay_write) and language_targets
         replay_bridge_connected = cortical_write_connected or language_write_connected
@@ -1279,8 +1378,7 @@ class Hippocampus:
             "swr_gate_open": gate_open,
             "swr_cortical_write_connected": cortical_write_connected,
             "swr_language_replay_connected": language_write_connected,
-            "swr_language_target_episodes": sum(
-                1 for ep in self.episodes if len(ep) > 5 and isinstance(ep[5], dict)),
+            "swr_language_target_episodes": language_target_count,
             "swr_skipped_reason": skipped_reason,
             "replayed": list(replayed),
             "replay_direction": getattr(self, "_last_replay_dir", None),

@@ -58,6 +58,7 @@ class ReadoutMath:
         if readout.w_ca3_attractors.shape[0] == 0:
             readout.last_top_pole_idx = -1
             readout.last_top_pole_resonance = 0.0
+            readout.last_top_pole_salience = 1.0
             readout.last_ca3_no_match = True
             return q_norm, []
         with torch.no_grad():

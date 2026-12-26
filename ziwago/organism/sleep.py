@@ -38,11 +38,18 @@ def retain_ca3_pole_identity(organism, indices):
     if contrast is not None:
         organism.ca3_contrast_memory=mapped
     if hasattr(readout,"last_top_pole_idx"):
-        readout.last_top_pole_idx=remap.get(readout.last_top_pole_idx,-1)
+        previous_idx = readout.last_top_pole_idx
+        readout.last_top_pole_idx=remap.get(previous_idx,-1)
+        if previous_idx >= 0 and readout.last_top_pole_idx < 0:
+            # The measured winner was removed. Its old score/salience no
+            # longer describe any current pole; clear only the stale receipt.
+            readout.last_top_pole_resonance = 0.0
+            readout.last_top_pole_salience = 1.0
+            readout.last_consolidated_boost_applied = False
     if hasattr(organism,"_apical_episode_cache"):
         organism._apical_episode_cache=None
     # These are transient records, not knowledge. Avoid keeping stale row IDs.
-    for attr in ("last_selected_ca3_pole_indices","last_selected_ca3_pole_saliences"):
+    for attr in ("last_selected_ca3_pole_indices","last_selected_ca3_pole_saliences","last_selected_ca3_pole_resonances"):
         if hasattr(organism,attr): setattr(organism,attr,[])
     return remap
 

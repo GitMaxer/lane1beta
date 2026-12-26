@@ -31,6 +31,11 @@ def test_training_writer_uses_shared_basal_prefix_key_builder():
     q_norm = F.normalize(query, dim=0)
     for writer in ("sequence", "batch"):
         readout = DendriticPlateauMatrixReadout(d_vec=64, d_dend=96, max_pos=8, seed=2)
+        # The mocked imprint below returns an existing row; keep the address
+        # physically present so this key-only test does not invent a pole.
+        readout.w_ca3_attractors = q_norm.unsqueeze(0).clone()
+        readout.w_ca3_sdr = torch.zeros(1, 2048)
+        readout.w_ca3_salience = torch.ones(1)
         observed = []
 
         def capture_key(d_nmda, _q, _col, _f_mod, _aux=None):

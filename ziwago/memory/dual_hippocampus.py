@@ -36,6 +36,7 @@ from .hippocampus import (
     HippoOut,
     SWR_ADENOSINE_THRESHOLD,
     SWR_ACH_MAX,
+    valid_language_replay_payload,
 )
 
 
@@ -484,15 +485,18 @@ class DualHippocampus:
         dg_q = dg if dg is not None else self.episodic.dg_code(ec, track_usage=False)
         ca3_q = (ca3 if ca3 is not None
                  else torch.relu(dg_q @ self.episodic.w_dg_ca3.t()))
-        slot_codes = self.episodic.modality_codes(ec, dg=dg_q, ca3=ca3_q)
         gate_allowed = True
         if theta_gate:
             gate_allowed = self.theta.retrieval_allowed()
             if not gate_allowed:
                 self.theta_gate_blocks += 1
         if gate_allowed:
+            # The physical gate blocks both consumers. Modality encoding is
+            # pure given DG/CA3, and no blocked path consumes its result.
+            slot_codes = self.episodic.modality_codes(ec, dg=dg_q, ca3=ca3_q)
             recall = dht.retrieve_multiprobe(slot_codes, ca1_mismatch=mismatch, top_k=5)
         else:
+            slot_codes = None
             recall = {"top_episode_ids": [], "top_scores": [],
                       "n_probes_used": 0, "inspected_records": 0}
         ppr = dht.ppr_associative_recall(
@@ -638,6 +642,13 @@ class DualHippocampus:
                 continue
             linked = True
             diagnostics["linked_payload_count"] += 1
+            if not valid_language_replay_payload(payload):
+                diagnostics["episode_comparisons"].append({
+                    "episode_idx": int(episode_idx),
+                    "dht_episode_id": int(payload.get("dht_episode_id", -1)),
+                    "status": "invalid_language_payload",
+                })
+                continue
             targets = payload["target_ids"]
             if len(prefix) >= len(targets):
                 continue

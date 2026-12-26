@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import math
+import operator
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
@@ -253,31 +254,58 @@ class DendriticPlateauMatrixReadout:
         """
         return ReadoutMath.resolve_episode_pole(self, q_vec)
 
-    def upsert_episode_trace(self, pole_idx: int, token_ids: List[int]) -> None:
-        """Запись последовательности ответа в гиппокампальную траекторию эпизода.
+    def _checked_trace_index(self, pole_idx):
+        if isinstance(pole_idx, bool):
+            raise ValueError("pole_idx must be an integer")
+        try:
+            return operator.index(pole_idx)
+        except TypeError as exc:
+            raise ValueError("pole_idx must be an integer") from exc
 
-        Траектория — это гиппокампальная последовательность (theta sequence): список
-        элементов ответа по позициям. Хранится по одному индексу на полюс CA3, то
-        есть в жёсткой привязке к эпизоду. Это низкоуровневый безусловный upsert:
-        существующая или ambiguous-запись может быть перезаписана. Для регистрации
-        без потери конфликтного статуса используйте `register_episode_trace`.
+    def _checked_trace_ids(self, token_ids):
+        trace = self.w_episode_trace
+        lengths = self.w_episode_trace_len
+        if (trace.ndim != 2 or lengths.ndim != 1 or trace.shape[0] != lengths.shape[0]
+                or trace.dtype != torch.int32 or lengths.dtype != torch.int32):
+            raise ValueError("Invalid episode trace row/length storage")
+        try:
+            # Only the represented prefix is written, as in the original
+            # bounded positional contract. Validate it before any mutation.
+            raw = token_ids[:trace.shape[1]]
+            if any(isinstance(t, bool) for t in raw):
+                raise ValueError("Episode trace token IDs must be nonnegative int32 integers")
+            ids = [operator.index(t) for t in raw]
+        except (TypeError, OverflowError) as exc:
+            raise ValueError("Episode trace token IDs must be nonnegative int32 integers") from exc
+        if any(not 0 <= t <= 2**31 - 1 for t in ids):
+            raise ValueError("Episode trace token IDs must be nonnegative int32 integers")
+        return ids
+
+    def upsert_episode_trace(self, pole_idx: int, token_ids: List[int]) -> None:
+        """Record one positional trace for a real CA3 pole.
+
+        This low-level unconditional upsert may overwrite ambiguous state. Use
+        register_episode_trace for conflict-preserving observed registration.
+        Validate the complete represented row before extending either tensor.
         """
+        pole_idx = self._checked_trace_index(pole_idx)
         if pole_idx < 0:
             return
+        if pole_idx >= int(self.w_ca3_attractors.shape[0]):
+            raise ValueError("Episode trace must address a stored CA3 pole")
+        ids = self._checked_trace_ids(token_ids)
         with torch.no_grad():
-            n_needed = len(self.w_episode_trace)
+            trace, lengths = self.w_episode_trace, self.w_episode_trace_len
+            row = trace.new_full((trace.shape[1],), -1)
+            row[:len(ids)] = trace.new_tensor(ids)
+            n_needed = len(trace)
             if pole_idx >= n_needed:
                 grow = pole_idx - n_needed + 1
-                pad = torch.full((grow, self.w_episode_trace.shape[1]), -1, dtype=torch.int32)
-                self.w_episode_trace = torch.cat([self.w_episode_trace, pad], dim=0)
-                self.w_episode_trace_len = torch.cat(
-                    [self.w_episode_trace_len, torch.zeros(grow, dtype=torch.int32)], dim=0)
-            ids = [int(t) for t in token_ids[: self.w_episode_trace.shape[1]]]
-            row = self.w_episode_trace[int(pole_idx)]
-            row[: len(ids)] = torch.tensor(ids, dtype=torch.int32)
-            row[len(ids):] = -1
-            self.w_episode_trace[int(pole_idx)] = row
-            self.w_episode_trace_len[int(pole_idx)] = len(ids)
+                trace = torch.cat([trace, trace.new_full((grow, trace.shape[1]), -1)], dim=0)
+                lengths = torch.cat([lengths, lengths.new_zeros(grow)], dim=0)
+            trace[pole_idx].copy_(row)
+            lengths[pole_idx] = len(ids)
+            self.w_episode_trace, self.w_episode_trace_len = trace, lengths
 
     def episode_trace(self, pole_idx: int) -> List[int]:
         """Вернуть последовательность или [] при отсутствии/ambiguous-трассе.
@@ -354,10 +382,10 @@ class DendriticPlateauMatrixReadout:
         reader addresses one sequence per pole, so a conflict is marked in the
         existing length tensor and the reader abstains for that pole.
         """
-        pole_idx = int(pole_idx)
-        if pole_idx < 0:
-            raise ValueError("pole_idx must be non-negative")
-        incoming = [int(t) for t in token_ids[: self.max_pos]]
+        pole_idx = self._checked_trace_index(pole_idx)
+        if not 0 <= pole_idx < int(self.w_ca3_attractors.shape[0]):
+            raise ValueError("Episode trace must address a stored CA3 pole")
+        incoming = self._checked_trace_ids(token_ids[:self.max_pos])
         status = self.episode_trace_status(pole_idx)
         if status == "ambiguous":
             return status
