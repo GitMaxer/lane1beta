@@ -46,6 +46,25 @@ def _observe(out, scores, column, zone, post, pre):
                 source=frame.mesh_final_source.clone(), scores=scores.clone())
 
 
+def _fixed_weight_sha(loop):
+    """Fingerprint all principal frozen Cortex/Mesh/readout weights."""
+    cortex = loop.moe_cortex
+    mesh = cortex.synaptic_mesh
+    return data_sha256({
+        "cortex": [(syn.w_slow, syn.w_fast) for col in cortex.columns
+                   for syn in (col.w_ff, col.w_fb, col.w_rec)],
+        "mesh": (mesh.zone_connection_weights, mesh.recurrent_connection_weights,
+                 mesh.zone_targets, mesh.recurrent_targets),
+        "router": cortex.w_router,
+        "projector": loop.w_projector,
+    })
+
+
+def _mask_sha(loop):
+    return data_sha256([syn.mask for col in loop.moe_cortex.columns
+                        for syn in (col.w_ff, col.w_fb, col.w_rec)])
+
+
 def _replay(loop, pair, edge, arm):
     # Owned streams travel with the copy. Restore any legacy CPU draws too.
     with torch.random.fork_rng(devices=[]):
@@ -53,21 +72,23 @@ def _replay(loop, pair, edge, arm):
         zone, post, pre = edge
         column = trial.moe_cortex.columns[zone]
         syn = column.w_ff
-        original = loop.moe_cortex.columns[zone].w_ff
         if arm != "intact":
             syn.mask = syn.mask.clone()
             syn.mask[post, pre] = False
             if arm == "restored":
                 syn.mask[post, pre] = True
+        weight_sha = _fixed_weight_sha(loop)
+        mask_sha = _mask_sha(trial)
+        if _fixed_weight_sha(trial) != weight_sha:
+            raise RuntimeError("Fixed weights changed before replay")
         observations = []
         for index, signal in enumerate(pair):
             scores, out = presentation(trial, signal.clone(), onset=index == 0)
             observations.append(_observe(out, scores, column, *edge))
         if observations[1]["tick"] != observations[0]["tick"] + 1:
             raise RuntimeError("Expected consecutive physical ticks")
-        if (not torch.equal(syn.w_slow, original.w_slow)
-                or not torch.equal(syn.w_fast, original.w_fast)
-                or not torch.equal(trial.w_projector, loop.w_projector)
+        if (_fixed_weight_sha(trial) != weight_sha
+                or _mask_sha(trial) != mask_sha
                 or bool(syn.mask[post, pre]) != (arm != "ablated")):
             raise RuntimeError("Weights or intervention changed during replay")
         return observations

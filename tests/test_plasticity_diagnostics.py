@@ -34,3 +34,9 @@ def test_empty():
 def test_invalid(threshold):
     with pytest.raises(ValueError):
         compare_plasticity_thresholds(torch.ones(2),torch.ones(2,dtype=torch.bool),1.,threshold)
+
+
+def test_overflowed_weight_mass_is_not_reported_as_evidence():
+    values = torch.full((3,),1e308,dtype=torch.float64)
+    with pytest.raises(ValueError, match="mass overflow"):
+        compare_plasticity_thresholds(values,torch.ones_like(values,dtype=torch.bool),0.,1.)

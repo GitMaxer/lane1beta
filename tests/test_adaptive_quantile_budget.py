@@ -38,3 +38,17 @@ def test_empty():
 def test_invalid(kwargs):
     with pytest.raises(ValueError):
         assess_quantile_budget(torch.ones(10), torch.ones(10), **kwargs)
+
+
+def test_active_nonfinite_outside_sample_rejected():
+    x = torch.ones(10000)
+    x[4789] = float("nan")
+    with pytest.raises(ValueError, match="nonfinite active"):
+        assess_quantile_budget(x, torch.ones_like(x), budgets=(4,8))
+
+
+def test_large_finite_estimates_have_finite_center():
+    x = torch.full((16,), 3e38, dtype=torch.float32)
+    result = assess_quantile_budget(x, torch.ones_like(x), budgets=(16,))
+    assert result["status"] == "exact_population"
+    assert result["history"][0]["estimate"][0] == pytest.approx(float(x[0]))

@@ -54,3 +54,11 @@ def test_mixed_scale_pairs_keep_local_geometry():
     assert report["exact_collisions"] == report["near_collisions"] == 1
     assert report["relative_distances"] == [0., 1.]
     assert report["effective_rank"] == pytest.approx(1.)
+
+
+def test_relative_norm_does_not_square_underflow():
+    a = torch.tensor([[1., 1e-200]], dtype=torch.float64)
+    b = torch.tensor([[1., 0.]], dtype=torch.float64)
+    result = analyze_representation_layers({"x": (a,b)}, relative_tolerance=0.)["layers"]["x"]
+    assert result["exact_collisions"] == result["near_collisions"] == 0
+    assert result["relative_distances"][0] > 0.

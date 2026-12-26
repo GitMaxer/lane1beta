@@ -26,6 +26,8 @@ def compare_plasticity_thresholds(values, mask, reference_threshold, candidate_t
     union = nr + nc - nt
     mass = float(weights[reference].double().sum().item())
     lost_mass = float(weights[lost].double().sum().item())
+    if not math.isfinite(mass) or not math.isfinite(lost_mass):
+        raise ValueError("absolute weight mass overflow")
     return dict(active_count=count(mask), reference_count=nr, candidate_count=nc,
                 retained_count=nt, lost_count=nl, added_count=na,
                 jaccard=nt/union if union else 1.0,

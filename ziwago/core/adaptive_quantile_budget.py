@@ -3,6 +3,7 @@ import math
 import torch
 
 from ziwago.core.stratified_sampling import stratified_active_sample
+from ziwago.core.synapse import _gather_logical_flat
 
 
 @torch.no_grad()
@@ -28,6 +29,17 @@ def assess_quantile_budget(values, mask, *, budgets=(256, 4096, 250000),
                   diagnosis_only=True, release_permitted=False)
     if not count:
         return report
+    # This is an offline evidence check. Reject a bad active population even
+    # if every tested seed happens to miss the bad weight. Bound temporary
+    # gathers rather than materializing all active weights.
+    scan_chunk = min(250000, max(budgets))
+    for start in range(0, values.numel(), scan_chunk):
+        idx = torch.arange(start, min(values.numel(), start+scan_chunk),
+                           device=values.device)
+        local_mask = _gather_logical_flat(mask.detach(), idx).bool()
+        active = _gather_logical_flat(values.detach(), idx[local_mask])
+        if not bool(torch.isfinite(active).all()):
+            raise ValueError("nonfinite active weight")
     levels = torch.tensor(qs, dtype=values.dtype, device=values.device)
     previous = None
     for budget in budgets:
@@ -35,9 +47,15 @@ def assess_quantile_budget(values, mask, *, budgets=(256, 4096, 250000),
             values, mask, budget=budget, seed=s), levels) for s in seeds])
         if not bool(torch.isfinite(estimates).all()):
             raise ValueError("nonfinite quantile estimate")
-        center = estimates.mean(dim=0)
-        spread = estimates.amax(dim=0)-estimates.amin(dim=0)
+        # Absolute-weight quantiles are nonnegative; scaling keeps the mean
+        # finite even when individually finite FP32/FP64 estimates are huge.
+        scale = estimates.amax(dim=0)
+        divisor = torch.where(scale > 0, scale, torch.ones_like(scale))
+        center = (estimates / divisor).mean(dim=0) * divisor
+        spread = scale-estimates.amin(dim=0)
         tolerance = atol + rtol*center.abs()
+        if not bool(torch.isfinite(center).all() and torch.isfinite(tolerance).all()):
+            raise ValueError("nonfinite budget comparison")
         drift = None if previous is None else (center-previous).abs()
         stable = bool((spread <= tolerance).all()) and drift is not None and bool((drift <= tolerance).all())
         report["history"].append(dict(budget=budget, effective_budget=min(count,budget),

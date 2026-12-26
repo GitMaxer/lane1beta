@@ -51,7 +51,12 @@ def analyze_representation_layers(
                                   b.abs().amax(dim=1, keepdim=True))
         row_divisor = torch.where(row_scale > 0, row_scale, torch.ones_like(row_scale))
         ar, br = a / row_divisor, b / row_divisor
-        distance = (ar - br).norm(dim=1)
+        difference = (ar - br).abs()
+        difference_scale = difference.amax(dim=1, keepdim=True)
+        difference_divisor = torch.where(
+            difference_scale > 0, difference_scale, torch.ones_like(difference_scale))
+        distance = ((difference / difference_divisor).norm(dim=1)
+                    * difference_scale.squeeze(1))
         denominator = ar.norm(dim=1) + br.norm(dim=1)
         relative = distance / torch.where(
             denominator > 0, denominator, torch.ones_like(denominator)

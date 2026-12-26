@@ -138,3 +138,14 @@ def test_pending_teaching_receipt_is_not_discarded(circuit):
     loop.predict(out, loop.token_ids)
     with pytest.raises(RuntimeError, match="outstanding SLL prediction"):
         measure(loop)
+
+
+def test_noncontact_weight_mutation_rejected(circuit, monkeypatch):
+    present = probe.presentation
+    def mutate(loop, x, **kwargs):
+        result = present(loop, x, **kwargs)
+        loop.moe_cortex.columns[1].w_rec.w_slow[0, 0] += 1
+        return result
+    monkeypatch.setattr(probe, "presentation", mutate)
+    with pytest.raises(RuntimeError, match="Weights or intervention changed"):
+        measure(circuit)

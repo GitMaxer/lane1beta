@@ -121,6 +121,7 @@ jobs:
           tests/test_synaptic_importance.py
           tests/test_volume_tick_acceleration.py
           tests/test_volume_h2s_nmda.py
+          tests/test_wave32_engineering_integration.py
       - name: Replay paired single-contact interventions on CPU
         run: |
           python -m tools.experiment_synaptic_importance > synaptic-importance.json
