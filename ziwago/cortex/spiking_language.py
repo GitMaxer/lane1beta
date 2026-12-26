@@ -17,7 +17,7 @@ from .moe_cortex import export_runtime_paths, export_runtime_tree, load_runtime_
 # Transient, single-use forward ownership. Not part of runtime exports or
 # checkpoints. At most one outstanding teacher step per live decoder.
 _PREDICTIONS = weakref.WeakKeyDictionary()
-_NO_PREDICTION_CREDIT = ContextVar("ziwago_no_prediction_credit", default=False)
+_NO_PREDICTION_CREDIT = ContextVar("ziwago_no_prediction_credit", default=())
 
 
 def require_quiescent_prediction_credit(loop, operation):
@@ -34,7 +34,7 @@ def without_prediction_credit(loop):
     numerical feature path. Training forwards keep their existing behavior.
     """
     require_quiescent_prediction_credit(loop, "read-only language scoring")
-    token = _NO_PREDICTION_CREDIT.set(True)
+    token = _NO_PREDICTION_CREDIT.set((*_NO_PREDICTION_CREDIT.get(), loop))
     try:
         yield
     finally:
@@ -499,7 +499,7 @@ class SpikingLanguageLoop:
             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
             if (self.learning_enabled and (mode or self.mode) == "normal"
                     and not torch.is_inference_mode_enabled()
-                    and not _NO_PREDICTION_CREDIT.get()):
+                    and not any(owner is self for owner in _NO_PREDICTION_CREDIT.get())):
                 cortical_out._scored_for_credit = True
                 _PREDICTIONS[self] = (cortical_out, prior, scores,
                                       _credit_stamp(self, cortical_out, scores))

@@ -8,7 +8,7 @@ from test_v19_spiking_language import tiny_core
 from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, load_runtime_tree, _runtime_tensor_bytes_equal,
 )
-from ziwago.cortex.spiking_language import _PREDICTIONS
+from ziwago.cortex.spiking_language import _PREDICTIONS, without_prediction_credit
 from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
 from ziwago.organism.flat import _restore_runtime_tensor_backup, _write_runtime_tensor_backups
 from ziwago.organism.trainer_handoff import data_sha256
@@ -19,6 +19,20 @@ def _pending(core):
                                               n_in=64, seed=19)
     loop = core.spiking_language_loop = CoincidenceLanguageLoop(core.moe_cortex)
     loop.ensure_tokens([1, 2])
+    # Controlled real cortical afferents: produce an eventful Mesh prediction,
+    # not a mocked score or an eventless receipt.
+    for col in core.moe_cortex.columns:
+        col.pyr.cfg.stochastic = False
+        col.pyr.cfg.c_m = .1
+        col.dendrite.w_syn.zero_()
+        col.dendrite.alpha.zero_()
+        col.w_ff.w_slow.zero_()
+        col.w_ff.w_fast.zero_()
+        col.w_ff.mask.fill_(True)
+        col.w_ff.enable_block_sparse = False
+        col.w_ff.w_slow[:, 3] = 5.
+        col.w_rec.w_slow.zero_()
+        col.w_fb.w_slow.zero_()
     out = core.moe_cortex.step(torch.eye(64)[3], learn=False)
     out.language_onset = True
     loop.predict(out, loop.token_ids)
@@ -50,9 +64,10 @@ def test_pending_credit_refuses_public_restore_and_still_consumable():
                 attempt()
             assert _PREDICTIONS[loop] is receipt
             assert data_sha256(core.export_runtime_state()) == digest
-        # Native step may be eventless; consuming this genuine receipt must
-        # return the local-learning result rather than stale-credit error.
-        assert isinstance(loop.learn(out, 1, loop.token_ids), dict)
+        assert loop.last_spike_nonzero
+        projector_before = loop.w_projector.clone()
+        assert loop.learn(out, 1, loop.token_ids)["updated"] is True
+        assert not torch.equal(loop.w_projector, projector_before)
         assert loop not in _PREDICTIONS
         current = core.export_runtime_state()
         core.load_runtime_state(current)
@@ -75,6 +90,26 @@ def test_native_read_only_distribution_never_leaves_pending_credit():
         core.load_language_dynamic_state(initial)
     finally:
         core.close()
+
+
+def test_read_only_credit_scope_is_exact_loop_local_and_nestable():
+    from test_coincidence_sll import _loop, _out
+    first, second = _loop(), _loop(seed=20)
+    first.ensure_tokens([1, 2])
+    second.ensure_tokens([1, 2])
+    with without_prediction_credit(first):
+        first.predict(_out(), first.token_ids)
+        assert first not in _PREDICTIONS
+        with without_prediction_credit(first):
+            first.predict(_out(), first.token_ids)
+            assert first not in _PREDICTIONS
+            second.predict(_out(), second.token_ids)
+            assert second in _PREDICTIONS
+        assert first not in _PREDICTIONS
+        assert second in _PREDICTIONS
+    first.predict(_out(), first.token_ids)
+    assert first in _PREDICTIONS
+    assert second in _PREDICTIONS
 
 
 @pytest.mark.parametrize('noncontiguous', [False, True])
