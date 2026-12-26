@@ -357,3 +357,111 @@ capabilities and licenses of real corpus sources must be checked before
 assembling a training corpus. 2M → 10M → 30M → 100M proposed only after
 separate native generation, paired role causality, old-retention and x
 criteria justify each allocation. No automatic scale-up.
+
+
+### Offline RF-NL joint margin feasibility witness (frozen features)
+
+`tools/probes/sll_margin_certificate.py` is a read-only diagnostic, not a
+trainer. Declare the native position, required canonical target, foil and raw
+margin per constraint. For nonnegative coefficients `lambda` summing to one,
+let `G` be the sum of the signed feature vectors grouped by their target/foil
+columns (zero on frozen columns), and `d` the required minus current margins.
+Every update satisfying all these inequalities must have `lambda @ d` no
+larger than the support of the declared final-update set. Independent valid
+upper bounds include:
+
+- `rho * ||G||_F` for final (post-normalization) update radius `rho`;
+- `cap * sum_j ||G_j|| - <G,W>` for mutable final column norm cap `cap`;
+- `rho * ||G - Q Q^T G||_F + eps * ||Q^T G||_F` for additionally protected
+  feature directions `Q` with `||Q^T Delta||_F <= eps` (orthonormal columns).
+
+A positive gap above the FP64 numerical tolerance for any explicit `lambda`
+provides a recheckable numerical infeasibility witness for the declared
+constraints; the optimizer merely searches for a witness. `INCONCLUSIVE`
+never certifies feasibility. Neither outcome proves useful native speech,
+retention, or that Cortex/Mesh rather than a relaxed legal SLL budget must
+change. The budget applies to final actual deltas, not optimizer step sizes.
+The optional protection constraint is an explicit logit-response restriction,
+not an empirical retention guarantee. A foil subset and canonical target
+cannot cover all possible alternatives or full-vocabulary rankings.
+
+`diagnose_native_capture` validates the capture digest, exact anchor and
+position/token mapping, reports eventless constraints separately, and
+computes in CPU FP64 on selected rows/columns only. It returns a coefficient
+vector, raw gap, tolerance, separate support bounds, source hash and request
+receipt; callers retain the native artifact and optional mask/basis for
+independent rechecking. It performs zero physical ticks and cannot release
+weights. The package runtime source is unchanged by this external tool.
+
+
+### Offline RF-NL minimal intervention (paired with joint witness)
+
+`tools/probes/sll_minimal_intervention.py` solves the minimum-Frobenius-delta
+linear margin relaxation using the grouped constraint Gram and bounded
+nonnegative dual coordinate ascent. For any nonnegative dual coefficients
+`a`, weak duality yields a lower bound on squared optimal final delta norm:
+`2 a^T d - ||G||_F^2`. For protected directions with permitted drift
+`eps`, another valid lower bound is
+`2 (a^T d - eps ||Q^T G||_F) - ||G - Q Q^T G||_F^2`.
+The report applies a numerical guard and clips at zero. These bounds use
+**the larger linear relaxation**, not a tangent-plane restriction; a tangent
+restriction cannot establish global finite-step infeasibility.
+
+The constructive search uses the native nonzero unit-column geometry. Write
+`w = p + u`, where `p` is the fixed protected-basis component; retract only
+within the free sphere of radius `sqrt(1 - ||p||^2)`. Native zero and frozen
+columns remain byte-identical. All proposals are checked after source-dtype
+rounding against the actual final delta radius, norm corridor, declared raw
+margins and protected response drift. Verification uses FP64 arithmetic on
+rounded weights, **not** native CUDA logits. No source mutation occurs. A
+verified proposal supplies an upper bound and the numerical lower/upper gap;
+this is not a global optimum claim on the nonconvex sphere. If no proposal is
+found, the independent support witness can prove conditional incompatibility;
+otherwise the result is inconclusive. The sphere search preserves the declared
+basis even when positive allowed drift could make other solutions feasible.
+
+`solve_native_capture_minimal` shares the existing exact-anchor capture
+bridge, preserves the native projector dtype and maps compact column indices
+to native token IDs. Missing eventful evidence suppresses constructive patch
+output for the incomplete request. A returned patch is **not** a native slot
+or accepted candidate; it is an isolated proposed array. Independent full
+vocabulary ranking, native rollout, exact handoff, retention and continued
+plasticity still gate any transfer. The runtime package is unchanged.
+
+
+### Offline RF-NL active registered-vocabulary constraints
+
+`tools/probes/sll_active_vocabulary.py` grows only violated target/foil pairs,
+solves each subset from the exact original projector (never composes partial
+patches), and checks all requested positions on every round. A frozen baseline
+scan keeps the top K competitor scores and column indices for each row,
+excluding that row's target. If a patch touches fewer than K columns, at least
+one cached competitor survives; the strongest surviving one is the strongest
+unchanged competitor over the entire registered vocabulary. Recompute scores
+for the touched columns and the target, then take the maximum of the two
+competitor sets. If the frontier contains the entire competitor set, it is
+also valid when every column is touched. A strict size guard rejects any
+other oversized patch. Ties use original registered-column order and no full
+rank claim is made for failing positions. FP64 arithmetic is numerical, not
+native CUDA logit equivalence.
+
+The frontier is valid only for the same frozen source/features. Its build
+requires one full streaming scan and it is not always faster for a short run.
+A proposed complete solution is independently audited by a second streaming
+full-vocabulary scan without using the cache. An intermediate failure grows
+the constraint set or returns inconclusive without a patch. Numeric margin
+buffers aid the search, but infeasibility must be checked on the **original**
+required margins, never the stricter buffer. The subset lower bound is also
+re-evaluated for the original margins. Final update radius, protected drift,
+source dtype, zero/frozen columns and exact native token mapping remain checked.
+
+`solve_native_full_vocabulary` consumes explicit (native position ID, positive
+raw margin) requests from an exact capture; the target is the captured
+canonical token. The shared anchor guard covers streamed tensor reads and
+suppresses output when required events are absent. It distinguishes the
+registered projector vocabulary from the complete tokenizer vocabulary.
+No alternate-answer, native trajectory, independent generation, retention,
+assimilation, or release claim follows from frozen full-vocabulary correctness.
+Reproduce the CPU-only benchmark with
+`python -m tools.probes.benchmark_sll_active_vocabulary` (one OpenBLAS thread
+for the reported measurements). No runtime package or checkpoint is modified.
