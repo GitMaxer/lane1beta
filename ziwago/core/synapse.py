@@ -157,9 +157,9 @@ def _gather_logical_flat(values: torch.Tensor, indices: torch.Tensor) -> torch.T
     return values[tuple(reversed(coordinates))]
 
 
-def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
-                            max_samples: int = QUANTILE_MAX_SAMPLES) -> float:
-    """Estimate a masked absolute-weight quantile with bounded gather buffers."""
+def _bounded_masked_sample(values: torch.Tensor, mask: torch.Tensor,
+                           max_samples: int):
+    """Preserve the existing deterministic masked sampling policy."""
     if type(max_samples) is not int or max_samples < 1:
         raise ValueError("max_samples must be a positive integer")
     values, mask = values.detach(), mask.detach()
@@ -169,13 +169,13 @@ def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
     if values.device != mask.device:
         raise ValueError("values and mask must be on the same device")
     if n == 0:
-        return 0.0
+        return None
     # Keep the existing fast reduction for boolean masks. For other dtypes,
     # count nonzero entries without allocating a full boolean conversion.
     active_count = int((mask.sum() if mask.dtype == torch.bool
                         else torch.count_nonzero(mask)).item())
     if active_count == 0:
-        return 0.0
+        return None
     if active_count <= max_samples:
         if values.is_contiguous() and mask.is_contiguous() and mask.dtype == torch.bool:
             sample = values.view(-1)[mask.view(-1)].abs()
@@ -201,7 +201,26 @@ def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
                 if selected.numel():
                     sample = _gather_logical_flat(values, selected).abs()
                     break
-    return bounded_quantile(sample, q, max_samples=max_samples)
+    return sample
+
+
+def bounded_masked_quantile(values: torch.Tensor, mask: torch.Tensor, q: float,
+                            max_samples: int = QUANTILE_MAX_SAMPLES) -> float:
+    sample = _bounded_masked_sample(values, mask, max_samples)
+    return 0.0 if sample is None else bounded_quantile(sample, q, max_samples=max_samples)
+
+
+def bounded_masked_quantiles(values: torch.Tensor, mask: torch.Tensor, qs,
+                             max_samples: int = QUANTILE_MAX_SAMPLES):
+    """Share sampling and sorting for multiple thresholds, in input order."""
+    qs = tuple(qs)
+    if not qs:
+        raise ValueError("at least one quantile is required")
+    sample = _bounded_masked_sample(values, mask, max_samples)
+    if sample is None:
+        return tuple(0.0 for _ in qs)
+    levels = torch.tensor(qs, dtype=sample.dtype, device=sample.device)
+    return tuple(torch.quantile(sample, levels).tolist())
 
 
 # Уровни структурного каркаса перинейрональной сети (Изъян 7 snnscience.docx §3.7)
@@ -992,8 +1011,7 @@ class GenesisSynapse:
         # Masked quantiles sample the dense tensors directly, avoiding the
         # full-size gather of all active weights before the bounded sort.
         q_pin = max(0.05, min(0.95, float(keep_open_fraction)))
-        thr_pin = bounded_masked_quantile(self.w_slow, self.mask, q_pin)
-        thr_top10 = bounded_masked_quantile(self.w_slow, self.mask, 0.90)
+        thr_pin, thr_top10 = bounded_masked_quantiles(self.w_slow, self.mask, (q_pin, 0.90))
         w_abs = self.w_slow.abs()
         self.pinned_block_mask = self.mask & (w_abs >= thr_pin)
         self.scaffold_state = torch.where(
