@@ -406,6 +406,54 @@ class MinicolumnStateHierarchy:
                 self.tile_t_sleep.detach().cpu().tolist(),
                 self.tile_sleep_conductances_known.detach().cpu().tolist())
 
+    def _same_age_wakeup(self, host, tick):
+        """Local batched calculation for simultaneous fully known CPU wakeups.
+
+        Only arithmetic is batched: callers still publish every tile in the
+        original order, with the original slice copies and version counters.
+        Never retain a plan or result beyond this tick.
+        """
+        if (host is None or self.n_tiles < 8 or self.n_neurons > 65536
+                or type(self) is not MinicolumnStateHierarchy or type(tick) is not int
+                or "exact_lazy_propagate" in self.__dict__):
+            return None
+        aff, spk, tiers, _, clocks, observed = host
+        if (any(len(v) != self.n_tiles for v in (aff, spk, tiers, clocks, observed))
+                or not all(t == TIER_COLD for t in tiers)
+                or not all(observed) or not all(t == clocks[0] for t in clocks)
+                or not all(a > self.wake_threshold or s > 0.0 for a, s in zip(aff, spk))):
+            return None
+        snapshots = (self.v_sleep, self.g_ampa_sleep, self.g_nmda_sleep,
+                     self.g_gaba_sleep, self.adapt_sleep)
+        floating = snapshots + (self.pending_wakeup_v, self.pending_wakeup_adapt)
+        metadata = ((self.pending_wakeup_valid, self.n_neurons, torch.bool),
+                    (self.tile_tier, self.n_tiles, torch.long),
+                    (self.tile_silence, self.n_tiles, torch.long),
+                    (self.tile_t_sleep, self.n_tiles, torch.long),
+                    (self.tile_sleep_conductances_known, self.n_tiles, torch.bool))
+        fields = tuple((v, self.n_neurons, torch.float32) for v in floating) + metadata
+        if not all(type(v) is torch.Tensor and v.device.type == "cpu"
+                   and v.layout == torch.strided and v.shape == (n,)
+                   and v.dtype == dt and v.is_contiguous() and not v.requires_grad
+                   and not v.is_neg() for v, n, dt in fields):
+            return None
+        # A legacy alias could let one tile's publication change a later
+        # tile's snapshot: preserve the old loop for any shared storage.
+        storages = [v.untyped_storage() for v, _, _ in fields]
+        ranges = sorted((s.data_ptr(), s.data_ptr() + s.nbytes()) for s in storages)
+        if any(end > start for (_, end), (start, _) in zip(ranges, ranges[1:])):
+            return None
+        # Do not rely on equal NaN payload propagation in differently sized
+        # SIMD kernels across hosts. Nonfinite historical state takes the
+        # original scalar-tile calculation unchanged.
+        if not all(bool(torch.isfinite(v).all()) for v in snapshots):
+            return None
+        dt_el = float(max(1, tick - int(clocks[0])))
+        v, _, _, _, ad = self.exact_lazy_propagate(*snapshots, dt_el)
+        if not bool(torch.isfinite(v).all()) or not bool(torch.isfinite(ad).all()):
+            return None
+        return v, ad
+
     def update_tiers(
         self,
         tick: int,
@@ -495,6 +543,7 @@ class MinicolumnStateHierarchy:
         conductances_known_this_tick = 0.0
 
         host = self._tier_host_values(aff_1d, spk_1d)
+        same_age = self._same_age_wakeup(host, tick)
         for t_idx in range(self.n_tiles):
             s_i = t_idx * self.tile_size
             e_i = min(self.n_neurons, s_i + self.tile_size)
@@ -514,14 +563,17 @@ class MinicolumnStateHierarchy:
                         self.g_ampa_sleep[s_i:e_i].zero_()
                         self.g_nmda_sleep[s_i:e_i].zero_()
                         self.g_gaba_sleep[s_i:e_i].zero_()
-                    v_w, _, _, _, ad_w = self.exact_lazy_propagate(
-                        self.v_sleep[s_i:e_i],
-                        self.g_ampa_sleep[s_i:e_i],
-                        self.g_nmda_sleep[s_i:e_i],
-                        self.g_gaba_sleep[s_i:e_i],
-                        self.adapt_sleep[s_i:e_i],
-                        dt_el,
-                    )
+                    if same_age is not None:
+                        v_w, ad_w = (x[s_i:e_i] for x in same_age)
+                    else:
+                        v_w, _, _, _, ad_w = self.exact_lazy_propagate(
+                            self.v_sleep[s_i:e_i],
+                            self.g_ampa_sleep[s_i:e_i],
+                            self.g_nmda_sleep[s_i:e_i],
+                            self.g_gaba_sleep[s_i:e_i],
+                            self.adapt_sleep[s_i:e_i],
+                            dt_el,
+                        )
                     # Результат — кандидат, а НЕ запись в живое состояние нейрона.
                     self.pending_wakeup_v[s_i:e_i] = v_w
                     self.pending_wakeup_adapt[s_i:e_i] = ad_w
