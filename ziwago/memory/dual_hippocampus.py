@@ -577,7 +577,8 @@ class DualHippocampus:
         # Slow Verifier: use the already validated native input on the standard
         # path, preserving custom public step overrides on their original path.
         if getattr(self.episodic.step, "__func__", None) is Hippocampus.step:
-            hout = self.episodic._step_from_ec(x_ec, ach, adenosine, learn, valence, salience_boost)
+            hout = self.episodic._step_from_ec(x_ec, ach, adenosine, learn=learn,
+                                               valence=valence, salience_boost=salience_boost)
         else:
             hout = self.episodic.step(x_ec, ach, adenosine, learn=learn,
                                       valence=valence, salience_boost=salience_boost)

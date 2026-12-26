@@ -966,9 +966,9 @@ class Hippocampus:
         if not isinstance(learn, bool):
             raise TypeError("Waking learn flag must be bool")
         return self._step_from_ec(self._prepare_waking_ec(ec_in), ach, adenosine,
-                                  learn, valence, salience_boost)
+                                  learn=learn, valence=valence, salience_boost=salience_boost)
 
-    def _step_from_ec(self, ec_in, ach, adenosine, learn, valence, salience_boost):
+    def _step_from_ec(self, ec_in, ach, adenosine, *, learn, valence, salience_boost):
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
