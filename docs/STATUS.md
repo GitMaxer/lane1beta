@@ -240,3 +240,9 @@ makes the runtime-source SHA distinct from the original G3 pilot; exact
 anchor/preflight must use the newly pinned source identity before any G3
 experiment. No GPU job, training, native attachment, or weight installation
 was performed for this integration.
+
+Current integrated runtime-source SHA:
+700943004796c774eb501a2a50bd927c17b58405e188308387dfe2f848958b10.
+The minimal/active solvers intentionally freeze native zero columns. This is
+stricter than the live handoff contract (which permits zero-to-unit activation);
+an infeasibility result from those solvers does not rule out that wider policy.
