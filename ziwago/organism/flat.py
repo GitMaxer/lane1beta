@@ -638,7 +638,13 @@ def _evaluation_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
             if not (callable(descriptor)
                     or isinstance(descriptor, (staticmethod, classmethod))):
                 continue
-            method = getattr(obj, name, None)
+            # Cache by class only: instance-level overrides, mocks and
+            # temporary evaluation wrappers do NOT define class signatures.
+            # Bind the statically retrieved class descriptor directly.
+            try:
+                method = descriptor.__get__(obj, cls) if hasattr(descriptor, "__get__") else descriptor
+            except (TypeError, AttributeError):
+                continue
             if not callable(method):
                 continue
             if name.startswith(_EVALUATION_MUTATORS):
@@ -657,6 +663,51 @@ def _evaluation_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
     cached = tuple(plan)
     _EVALUATION_PATCH_PLAN_CACHE[cls] = cached
     return cached
+
+
+def _evaluation_instance_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
+    """Apply temporary method-override metadata locally, never to class cache."""
+    base = _evaluation_patch_plan(obj)
+    local = {name: (action, signature) for name, action, signature in base}
+    changed = False
+    cls = type(obj)
+    for name, method in vars(obj).items():
+        if name.startswith("__") or (not callable(method) and name not in local):
+            continue
+        descriptor = inspect.getattr_static(cls, name, None)
+        if not (callable(descriptor) or isinstance(descriptor, (staticmethod, classmethod))):
+            continue
+        if not callable(method):
+            if name in local:
+                local.pop(name)
+                changed = True
+            continue
+        action = local.get(name, (None, None))[0]
+        if name.startswith(_EVALUATION_MUTATORS):
+            local[name] = ("noop", None)
+            changed = True
+            continue
+        try:
+            signature = inspect.signature(method)
+        except (TypeError, ValueError):
+            if action == "learn_false":
+                raise RuntimeError(f"Cannot verify evaluation learning gate of override {name}")
+            continue
+        explicit = "learn" in signature.parameters
+        accepts_kwargs = any(p.kind == inspect.Parameter.VAR_KEYWORD
+                             for p in signature.parameters.values())
+        # An explicit override learn parameter is a real gate. **kwargs
+        # alone does not introduce a new learn parameter on a class method
+        # that never had one (e.g. a wrapping Mock of _update_limbic).
+        if explicit or (accepts_kwargs and action == "learn_false"):
+            local[name] = ("learn_false", signature)
+            changed = True
+        elif action == "learn_false":
+            raise RuntimeError(f"Evaluation override {name} removed its learning gate")
+    return (tuple((name, action, signature) for name, (action, signature) in local.items())
+            if changed else base)
+
+
 from ziwago.cognition.language.syntax import BA44AttractorSyntaxBridge
 from ziwago.cognition.language.readout import DendriticPlateauMatrixReadout
 from ziwago.app.data import TokenizedDialogPair
@@ -1579,7 +1630,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # wrapper below. The wrapper's **kwargs signature can otherwise
             # make the planner inject learn=False into route_top_k_columns(),
             # whose API has no learn parameter.
-            plan = _evaluation_patch_plan(obj)
+            plan = _evaluation_instance_patch_plan(obj)
             if frozen:
                 original = getattr(obj, step_name)
                 had_instance = step_name in vars(obj)

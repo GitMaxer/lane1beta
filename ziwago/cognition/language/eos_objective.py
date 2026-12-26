@@ -76,7 +76,9 @@ def eos_rank_margin(x,w,y,cl,event,*,eos_column,continue_weight=.1,stop_weight=.
 def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096,rank_cache_bytes=64*1024*1024):
     _geometry(x,w,y,cl,event,eos_column,chunk)
     if type(rank_cache_bytes) is not int or rank_cache_bytes<0:raise ValueError("Invalid EOS rank cache byte budget")
-    e=eos_column; original_cl=cl; x=x[event].float(); y=y[event];cl=cl[event];w=w.float();n=len(x)
+    # Preserve FP64 diagnostics rather than inventing FP32 ties.
+    dtype=torch.float64 if x.dtype==torch.float64 or w.dtype==torch.float64 else torch.float32
+    e=eos_column; original_cl=cl; x=x[event].to(dtype); y=y[event];cl=cl[event];w=w.to(dtype);n=len(x)
     stats={'eventful':n,'eventless':len(event)-n,'unknown':int((cl==UNKNOWN).sum()),
            'unknown_total':int((original_cl==UNKNOWN).sum())}
     if not n:
@@ -92,8 +94,12 @@ def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096,rank_cache_bytes=64*1024*
             j=min(i+chunk,w.shape[1]);z=x@w[:,i:j]
             if not bool(torch.isfinite(z).all()): raise ValueError('nonfinite EOS metric logits')
             if cached is not None:cached.append(z)
-            lse=torch.logaddexp(lse,z.logsumexp(-1));mx,ix=z.max(-1)
-            winner=torch.where(mx>best,ix+i,winner);best=torch.maximum(mx,best)
+            mx,ix=z.max(-1);new_best=torch.maximum(mx,best)
+            # Store the partition function relative to the running maximum.
+            # Absolute logsumexp followed by subtraction can erase log(V) at
+            # large common offsets even when all logits are finite.
+            lse=torch.logaddexp(lse+(best-new_best),(z-new_best[:,None]).logsumexp(-1))
+            winner=torch.where(mx>best,ix+i,winner);best=new_best
             inside=(y>=i)&(y<j);selected=z.gather(1,(y-i).clamp(0,j-i-1)[:,None])[:,0]
             chosen=torch.where(inside,selected,chosen)
             if i<=e<j:
@@ -105,13 +111,26 @@ def eos_metrics(x,w,y,cl,event,*,eos_column,chunk=4096,rank_cache_bytes=64*1024*
         for k,i in enumerate(range(0,w.shape[1],chunk)):
             j=min(i+chunk,w.shape[1]);z=cached[k] if cached is not None else x@w[:,i:j];ids=torch.arange(i,j,device=x.device)
             rank+=((z>ez[:,None])|((z==ez[:,None])&(ids<e))).sum(-1)
+        eos_p=((ez-best)-lse).exp()
+        eos_margin=ez-best_non
+        target_nll=lse+(best-chosen)
+        if not bool(torch.isfinite(eos_p).all() and torch.isfinite(eos_margin).all() and torch.isfinite(target_nll).all()):
+            raise ValueError('unrepresentable EOS diagnostic probability/margin/NLL')
         for c,name in ((CONTINUE,'continue'),(STOP,'stop')):
             m=cl==c
-            def mean(a):return float(a[m].float().mean()) if bool(m.any()) else None
+            def mean(a):
+                if not bool(m.any()):return None
+                value=a[m].to(dtype)
+                # Reduce without summing a potentially overflowing batch.
+                scale=value.abs().max()
+                denom=torch.where(scale>0,scale,torch.ones_like(scale))
+                result=(value/denom).mean()*scale
+                if not bool(torch.isfinite(result)):raise ValueError('unrepresentable EOS diagnostic mean')
+                return float(result)
             stats[name]={'total':int((original_cl==c).sum()),'n':int(m.sum()),
                          'eos_top1':int((m&(winner==e)).sum()),'target_correct':int((m&(winner==y)).sum()),
-                         'mean_eos_p':mean((ez-lse).exp()),'mean_eos_rank':mean(rank),
-                         'mean_eos_margin':mean(ez-best_non),'mean_target_nll':mean(lse-chosen)}
+                         'mean_eos_p':mean(eos_p),'mean_eos_rank':mean(rank),
+                         'mean_eos_margin':mean(eos_margin),'mean_target_nll':mean(target_nll)}
     return stats
 
 
@@ -130,6 +149,11 @@ def native_eos_row(token_ids, logits, eos_token_id, *, eventful):
     other=x.masked_fill(indices==col,-torch.inf).max()
     # use original logits for winner/rank, preserve native ties at original precision
     rank=1+int(((logits>logits[col])|((logits==logits[col])&(indices<col))).sum())
+    centered=x-x.max()
+    prob=(centered[col]-centered.logsumexp(0)).exp()
+    margin=eos-other
+    if not bool(torch.isfinite(prob) and torch.isfinite(margin)):
+        raise ValueError('unrepresentable native raw EOS diagnostic')
     out.update(available=True,winner_token_id=int(token_ids[int(logits.argmax())]),
-               eos_rank=rank,eos_probability=float((eos-x.logsumexp(0)).exp()),eos_margin=float(eos-other))
+               eos_rank=rank,eos_probability=float(prob),eos_margin=float(margin))
     return out
