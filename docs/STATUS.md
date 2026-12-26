@@ -246,3 +246,7 @@ Current integrated runtime-source SHA:
 The minimal/active solvers intentionally freeze native zero columns. This is
 stricter than the live handoff contract (which permits zero-to-unit activation);
 an infeasibility result from those solvers does not rule out that wider policy.
+
+Final combined local CI contract: 308/308 tests passed on PyTorch 2.16 CPU;
+3919 tests collected, compileall and git diff --check passed. This is the
+selected CPU gate, not a full GPU/G3 validation or passage of all 3919 tests.
