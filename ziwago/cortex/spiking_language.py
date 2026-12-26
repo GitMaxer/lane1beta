@@ -97,6 +97,57 @@ def _stamp(tensor):
     return (id(tensor), tensor._version)
 
 
+def _receipt_version(value):
+    """Process-local structural/version stamp, not a byte-authentication hash."""
+    if torch.is_tensor(value):
+        return ("tensor", _stamp(value))
+    if isinstance(value, (tuple, list)):
+        return ("sequence", id(value), tuple(_receipt_version(item) for item in value))
+    if value is None or type(value) in (str, int, float, bool):
+        return (type(value).__name__, value)
+    return ("object", id(value))
+
+
+def _owner_credit_stamp(loop, ids, tick_id):
+    columns = getattr(loop.moe_cortex, "columns", ())
+    slots = []
+    for cid in ids:
+        if type(cid) is not int or not 0 <= cid < len(columns):
+            slots.append((cid, "invalid-zone"))
+            continue
+        col = columns[cid]
+        resolve = getattr(col, "_apical_credit_slot", None)
+        resolved = resolve(tick_id) if callable(resolve) else None
+        # The resolved wrapper is newly created on each lookup; stamp the
+        # actual historical trace (including its tensor versions), not that
+        # transient wrapper's identity.
+        slots.append((cid, id(col), None if resolved is None else (
+            _receipt_version(resolved[0]), resolved[1], resolved[2])))
+    return tuple(slots)
+
+
+def _frame_credit_stamp(loop, frame, fallback_ids):
+    ids = tuple(getattr(frame, "active_zone_ids", fallback_ids) or ())
+    slots = _owner_credit_stamp(loop, ids, frame.tick_id)
+    chemistry = getattr(frame, "chemistry", None)
+    if chemistry is None:
+        chemical = None
+    else:
+        state = getattr(chemistry, "global_state", {})
+        chemical = (
+            id(chemistry), _receipt_version(getattr(chemistry, "tick_id", None)),
+            _receipt_version(getattr(chemistry, "mesh_phasic_da_enabled", None)),
+            _receipt_version(state.get("da_phasic")),
+            _receipt_version(state.get("nmda_gain", 1.0)),
+        )
+    return (id(frame), frame.tick_id, ids, slots, chemical,
+            tuple((name, _stamp(t)) for name in (
+                "mesh_activity", "mesh_final_source", "mesh_winner_zones",
+                "zone_afferents", "spikes_by_zone", "mesh_zonal_eligibility",
+                "mesh_recurrent_eligibility", "zone_weights", "router_input")
+                if torch.is_tensor(t := getattr(frame, name, None))))
+
+
 def _credit_stamp(loop, out, scores):
     frames = tuple(getattr(out, "zone_event_frames", ()))
     code = getattr(loop, "architecture_id", None)
@@ -109,6 +160,11 @@ def _credit_stamp(loop, out, scores):
         basis+=(_stamp(loop.partner_trace),_stamp(loop.partner_gate))
     if getattr(loop, "decoder_axis", None) is not None:
         basis += (_stamp(loop.decoder_axis),)
+    output_ids = tuple(getattr(out, "active_expert_ids", ()) or ())
+    legacy = (() if frames else (
+        _owner_credit_stamp(loop, output_ids, None),
+        _receipt_version(getattr(out, "mesh_activity", None)),
+    ))
     return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
@@ -116,10 +172,8 @@ def _credit_stamp(loop, out, scores):
             tuple(loop.token_ids), loop.mode, loop.last_spike_nonzero,
             code, basis, getattr(loop, "trace_control", None),
             getattr(out, "language_onset", None),
-            tuple((id(f), f.tick_id, tuple(_stamp(t) for name in (
-                "mesh_activity", "mesh_final_source", "zone_afferents", "spikes_by_zone",
-                "mesh_zonal_eligibility", "mesh_recurrent_eligibility")
-                if torch.is_tensor(t := getattr(f, name, None)))) for f in frames))
+            output_ids, _receipt_version(getattr(out, "gating_weights", None)),
+            tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
 
 
 @dataclass(frozen=True)

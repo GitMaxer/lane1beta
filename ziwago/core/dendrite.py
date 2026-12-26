@@ -178,7 +178,8 @@ class DendriticTree:
 
     def step(self, x_in: torch.Tensor, soma_spikes: torch.Tensor,
              apical_potential: Optional[torch.Tensor] = None,
-             dt: float = 1.0) -> torch.Tensor:
+             dt: float = 1.0, *,
+             plateau_receipt: Optional[list[torch.Tensor]] = None) -> torch.Tensor:
         """Прямой проход через 7 нелинейных дендритных ветвей с локальными Ca²⁺/NMDA-спайками
         и нелинейной соматической интеграцией:
           `x_in` `[B, D]` → проводимость к соме `[B, N]` + берсты."""
@@ -255,7 +256,8 @@ class DendriticTree:
             torch.full_like(self.plateau, self.plateau_ms),
             (self.plateau - dt).clamp(min=0.0),
         )
-        on = (self.plateau > 0).float()
+        on_mask = self.plateau > 0
+        on = on_mask.float()
         # Без `.item()`: синхронизация снимается только читателем телеметрии.
         self._ca_fraction_last = on.mean()
 
@@ -290,6 +292,11 @@ class DendriticTree:
             device=x_in.device, dtype=x_in.dtype, copy=True
         )
         self.bap_time = bap_age
+        if plateau_receipt is not None:
+            # The predicate is a fresh allocation, not an alias of plateau or
+            # the floating physical cache. Ownership transfers to the caller's
+            # bounded historical receipt without recomputation or clone.
+            plateau_receipt.append(on_mask.detach())
         return somatic_integrated.clamp(0.0, 8.0)
 
     def somatic_prediction(self) -> torch.Tensor:

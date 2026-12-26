@@ -970,7 +970,13 @@ class CorticalColumn:
                 interneuron_rows_updated += pv_rows_updated
 
         # Базальный вход идёт через 7-уровневые ветви Poirazi/Beniaguev: суперлинейная сумма + Ca2+/NMDA-плато + ADCG
-        g_tree = self.dendrite.step(x_ff, pyr_s, apical_potential=self.pyr.v_a, dt=dt)
+        # Experimental compact receipt mode: take ownership of the exact
+        # boolean predicate already computed in DendriticTree.step. The
+        # canonical native floating activity and forward rule are unchanged.
+        plateau_receipt = [] if getattr(self, "branch_credit_bool_enabled", False) is True else None
+        g_tree = self.dendrite.step(
+            x_ff, pyr_s, apical_potential=self.pyr.v_a, dt=dt,
+            **({"plateau_receipt": plateau_receipt} if plateau_receipt is not None else {}))
         g_ampa = (g_ampa + g_tree).clamp(0.0, None)
         if role_vsa_basal_drive is not None:
             if (not isinstance(role_vsa_basal_drive, torch.Tensor)
@@ -1075,10 +1081,21 @@ class CorticalColumn:
         # Capture exposure-time branch drive, plateau and actual SST activity
         # alongside the existing presynaptic/postspike receipt. These tensors
         # must not alias the current physical cache or be consumed by teaching.
+        if plateau_receipt is None:
+            branch_tag = "branch-credit-v1"
+            recorded_on = self.dendrite._last_on.detach().clone()
+        else:
+            if (len(plateau_receipt) != 1
+                    or not isinstance(plateau_receipt[0], torch.Tensor)
+                    or plateau_receipt[0].dtype != torch.bool
+                    or plateau_receipt[0].shape != self.dendrite._last_on.shape):
+                raise ValueError("Invalid compact plateau receipt from dendritic step")
+            branch_tag = "branch-credit-v2-bool"
+            recorded_on = plateau_receipt[0]
         branch_receipt = (
-            "branch-credit-v1", trace_tick,
+            branch_tag, trace_tick,
             self.dendrite._last_branch_act.detach().clone(),
-            self.dendrite._last_on.detach().clone(), self.sst.detach().clone(),
+            recorded_on, self.sst.detach().clone(),
         )
         self._trace_ring[slot] = (
             x_ff.detach().clone(), x_fb.detach().clone(), pyr_s.detach().clone(),
@@ -1471,12 +1488,14 @@ class CorticalColumn:
         legacy snapshots did not record these variables; never guess them.
         """
         trace, stamp, latest = resolved
+        compact = False
         if len(trace) >= 9:
             receipt = trace[8]
             if (not isinstance(receipt, tuple) or len(receipt) != 5
-                    or receipt[0] != "branch-credit-v1"
+                    or receipt[0] not in ("branch-credit-v1", "branch-credit-v2-bool")
                     or type(receipt[1]) is not int or receipt[1] != stamp):
                 raise ValueError("Invalid historical dendritic receipt identity")
+            compact = receipt[0] == "branch-credit-v2-bool"
             act, on, sst = receipt[2:]
         elif latest:
             act = getattr(self.dendrite, "_last_branch_act", None)
@@ -1494,11 +1513,21 @@ class CorticalColumn:
         if (not isinstance(act, torch.Tensor) or not isinstance(on, torch.Tensor)
                 or not isinstance(sst, torch.Tensor) or act.shape != expected
                 or on.shape != expected or sst.shape != self.sst.shape
-                or not all(v.is_floating_point() and v.device == s_post.device
-                           for v in (act, on, sst))
-                or not bool(torch.stack([torch.isfinite(v).all() for v in (act, on, sst)]).all())):
+                or not all(v.device == s_post.device for v in (act, on, sst))
+                or not act.is_floating_point() or not sst.is_floating_point()
+                or (on.dtype != torch.bool if compact else not on.is_floating_point())):
             raise ValueError("Invalid historical dendritic receipt tensors")
-        return act, on, sst
+        checks = [torch.isfinite(act).all(), torch.isfinite(sst).all()]
+        if not compact:
+            checks.append(torch.isfinite(on).all())
+            # Every native plateau mask is binary; malformed legacy values
+            # are not reinterpreted as true or silently compressed.
+            checks.append(((on == 0) | (on == 1)).all())
+        if not bool(torch.stack(checks).all()):
+            raise ValueError("Invalid historical dendritic receipt tensors")
+        # Native step's `(plateau > 0).float()` dtype is FP32, not the
+        # possibly mixed-precision act/error dtype. Reconstruct it exactly.
+        return act, on.to(torch.float32) if compact else on, sst
 
     def learn_apical_gate_for_tick(self, apical_error: torch.Tensor, f_mod: float = 1.0,
                                   tick_id: Optional[int] = None) -> float:
