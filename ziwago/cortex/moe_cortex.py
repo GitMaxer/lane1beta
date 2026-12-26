@@ -3501,6 +3501,7 @@ class SparselyGatedCorticalMoE:
             "stp_gain", "u_syn", "eligibility",
             "last_block_emptiness_ratio", "crossover_density", "last_sparseprop_complexity_ops",
             "last_dense_complexity_ops", "cum_useful_macs", "cum_issued_macs",
+            "last_useful_nnz", "cumulative_useful_nnz",
             "last_flop_efficiency", "sparseprop_heap", "last_pdsr_open_rows",
             "last_pdsr_all_closed_samples",
         )

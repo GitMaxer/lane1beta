@@ -1140,6 +1140,8 @@ class SpikingLanguageLoop:
             "total_steps", "total_updates", "last_loss", "last_spike_raster",
             "last_raw_spike_norm", "last_feature_norm",
             "last_spike_nonzero", "last_zonal_spike_count",
+            "last_zonal_source_mask_any", "last_zonal_source_mask_count",
+            "last_final_mesh_zonal_source_mask_any",
             "last_mesh_winner_count", "nonzero_feature_tokens",
             "neural_spike_tokens", "eventless_tokens",
         )])
