@@ -126,3 +126,62 @@ def test_physical_observer_exception_rolls_back(tiny,monkeypatch,tmp_path):
     assert " sensory" not in tokenizer._WORKER_CACHE
     assert "_event_code" not in vars(tiny.spiking_language_loop)
     assert "cortical_features" not in vars(tiny.spiking_language_loop)
+
+
+@pytest.mark.parametrize("invalid_pair",[False,True])
+def test_pair_diagnostic_preserves_cold_bpe_and_exact_anchor(tiny,monkeypatch,tmp_path,invalid_pair):
+    from ziwago.cognition.language.representation_ceiling import diagnose_native_replay_pairs
+    vocab={" "+w:_encode(w)[0] for w in ["What","neurons","integrate","sensory","signals"]}
+    monkeypatch.setattr(tokenizer,"_WORKER_VOCAB",vocab)
+    monkeypatch.setattr(tokenizer,"_WORKER_MERGES",{})
+    monkeypatch.setattr(tokenizer,"_WORKER_CACHE",{})
+    del tiny.encode_text
+    cfg=copy.deepcopy(tiny.life.cfg)
+    cfg.language_full_window=True;cfg.ticks_per_token=2
+    tiny.enable_integrated_organism(cfg)
+    # Cold response pieces must remain cold through capture AND diagnostics.
+    tiny.encode_text("What")
+    path=tmp_path/"anchor.pt";anchor=save_trace_anchor(tiny,path)
+    before=export_native_bundle(tiny)["export_sha256"]
+    runtime=data_sha256(tiny.export_runtime_state())
+    cases=[NativeReplayCase("a","scene","What neurons","neurons",("neurons",)),
+           NativeReplayCase("b","scene","What signals","sensory",("sensory",))]
+    batch,receipt=capture_native_replay_cases(tiny,cases,anchor_path=path,anchor_receipt=anchor,
+        max_positions=4,max_seconds=60.,max_physical_ticks=100,disposable=True)
+    assert " sensory" not in tokenizer._WORKER_CACHE
+    assert " neurons" not in tokenizer._WORKER_CACHE
+    pair=("a:0","b:0") if not invalid_pair else ("a:0","missing:0")
+    for _ in range(2):
+        if invalid_pair:
+            with pytest.raises(ValueError,match="Unique unambiguous"):
+                diagnose_native_replay_pairs(tiny,batch,cases,receipt,[pair],
+                    anchor_path=path,anchor_receipt=anchor)
+        else:
+            result=diagnose_native_replay_pairs(tiny,batch,cases,receipt,[pair],
+                anchor_path=path,anchor_receipt=anchor)
+            assert result["requested_pairs"]==1 and not result["release_permitted"]
+            assert result["source_restored_after_token_preparation"]
+            assert result["actual_native_ticks"]==0
+        assert export_native_bundle(tiny)["export_sha256"]==before
+        assert data_sha256(tiny.export_runtime_state())==runtime
+        assert " sensory" not in tokenizer._WORKER_CACHE
+        assert " neurons" not in tokenizer._WORKER_CACHE
+
+
+def test_paired_margin_gather_before_double_matches_full_conversion():
+    from ziwago.cognition.language.representation_ceiling import paired_margin_ceiling
+    gen=torch.Generator().manual_seed(7)
+    a=torch.randn(11,516,generator=gen);b=torch.randn(11,516,generator=gen)
+    # Non-contiguous projector; repeated columns and varied labels.
+    w=torch.nn.functional.normalize(torch.randn(97,516,generator=gen),dim=1).T
+    ya=torch.arange(11)%3;yb=ya+3
+    a64,b64,w64=a.double(),b.double(),w.double()
+    diff=w64.T[ya]-w64.T[yb]
+    report=paired_margin_ceiling(a,b,w,ya,yb)
+    assert [r["margin_a"] for r in report["rows"]]==(a64*diff).sum(-1).tolist()
+    assert [r["margin_b"] for r in report["rows"]]==(-b64*diff).sum(-1).tolist()
+    assert [r["margin_upper_bound"] for r in report["rows"]]==(a64-b64).norm(dim=-1).tolist()
+    # Full-projector finiteness is still required even for unselected columns.
+    w[:,90]=float("nan")
+    with pytest.raises(ValueError,match="finite"):
+        paired_margin_ceiling(a,b,w,ya,yb)

@@ -19,8 +19,10 @@ def paired_margin_ceiling(a,b,w,ya,yb,*,required_margin=.1,column_norm_cap=1.):
             or bool((ya==yb).any())
             or any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in (required_margin,column_norm_cap))):
         raise ValueError('Explicit finite disjoint-target decoder feature pairs required')
-    a,b,w=a.double(),b.double(),w.double()
-    wa,wb=w.T[ya],w.T[yb]
+    a,b=a.double(),b.double()
+    # W can be 516 x 50,257. Select the needed columns before FP64
+    # conversion: the calculation is identical, without a full FP64 copy.
+    wa,wb=w.T[ya].double(),w.T[yb].double()
     distance=(a-b).norm(dim=-1)
     margin_a=(a*(wa-wb)).sum(-1);margin_b=(b*(wb-wa)).sum(-1)
     actual_norm=torch.maximum(wa.norm(dim=-1),wb.norm(dim=-1))
@@ -50,7 +52,7 @@ def diagnose_native_replay_pairs(core,batch,cases,capture_receipt,pairs,*,anchor
     """
     from ziwago.organism.trainer_handoff import data_sha256
     from ziwago.organism.native_replay_capture import NativeReplayCase
-    from ziwago.organism.trace_anchor import preflight_trace_anchor
+    from ziwago.organism.trace_anchor import preflight_trace_anchor, _assert_current
     from ziwago.cortex.trace_frozen_replay import _payload,_prepare
     cases=tuple(cases);pairs=tuple(pairs)
     if (not cases or any(type(c) is not NativeReplayCase for c in cases)
@@ -62,12 +64,23 @@ def diagnose_native_replay_pairs(core,batch,cases,capture_receipt,pairs,*,anchor
     anchor=preflight_trace_anchor(core,anchor_path,anchor_receipt)
     if anchor.get('status')!='EXACT_ANCHOR_VERIFIED' or anchor.get('anchor')!=capture_receipt['anchor']:
         raise ValueError('Exact native replay recipient required')
+    # Flat.encode_text can warm the shared BPE cache, which is protected
+    # native runtime state. Prepare only token IDs under the transaction and
+    # verify the exact anchor even when preparation raises.
+    try:
+        with core.evaluation_context():
+            prepared=[(c,tuple(core.encode_text(c.response)),
+                       None if c.acceptable_responses is None else
+                       tuple(tuple(core.encode_text(x)) for x in c.acceptable_responses))
+                      for c in cases]
+    finally:
+        _assert_current(core,anchor_receipt)
+
+    # Reacquire the restored loop, rather than use a possibly stale reference.
     loop=core.spiking_language_loop;device=loop.w_projector.device
     read,targets,event,_,_=_prepare(batch,loop,device)
     lookup={};positions={p:i for i,p in enumerate(batch.case_ids)};eos=core.eos_token_id
-    for c in cases:
-        canonical=tuple(core.encode_text(c.response))
-        alternatives=None if c.acceptable_responses is None else tuple(tuple(core.encode_text(x)) for x in c.acceptable_responses)
+    for c,canonical,alternatives in prepared:
         for pos,target in enumerate(canonical):
             pid=f'{c.case_id}:{pos}'
             if pid not in positions:raise ValueError('Native pair target position missing')
@@ -92,7 +105,8 @@ def diagnose_native_replay_pairs(core,batch,cases,capture_receipt,pairs,*,anchor
     report={'status':'DIAGNOSTIC_NOT_ACCEPTED','requested_pairs':len(pairs),'eventless_pairs':missing,
             'batch_sha256':capture_receipt['batch_sha256'],'native_anchor':capture_receipt['anchor'],
             'pair_semantics':'caller-declared counterfactuals, complete independent alternatives checked',
-            'geometry':None,'release_permitted':False}
+            'geometry':None,'release_permitted':False,
+            'source_restored_after_token_preparation':True,'actual_native_ticks':0}
     if selected:
         left=torch.tensor([p[2] for p in selected],dtype=torch.long,device=device)
         right=torch.tensor([p[3] for p in selected],dtype=torch.long,device=device)
