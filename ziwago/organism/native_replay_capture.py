@@ -63,23 +63,30 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
     if type(eos) is not int or eos not in loop.token_to_col:
         raise ValueError('Native EOS not registered')
     prepared=[]
-    for c in cases:
-        answer=tuple(core.encode_text(c.response))
-        if (not answer or len(answer)>=core.dendritic_plateau_readout.max_pos
-                or eos in answer or any(t not in loop.token_to_col for t in answer)):
-            raise ValueError('Native capture needs complete registered response with EOS room')
-        if c.acceptable_responses is None:
-            alts=None
-        else:
-            if (not isinstance(c.acceptable_responses,tuple) or
-                    any(not isinstance(a,str) or not a.strip() for a in c.acceptable_responses)):
-                raise ValueError('Explicit complete accepted responses required')
-            alts=tuple(tuple(core.encode_text(x)) for x in c.acceptable_responses)
-            if answer not in alts or any(not a or eos in a for a in alts):
-                raise ValueError('Canonical response must belong to complete alternatives without EOS')
-        prepared.append((c,answer,alts))
-    if sum(len(a)+1 for _,a,_ in prepared)>max_positions:
-        raise ValueError('Native capture position budget exceeded')
+    # Encoding can populate the process-local GPT-2 BPE memo cache, which
+    # is part of the exact native runtime snapshot. Prepare answer/alternative
+    # IDs under the existing read-only transaction before any physical ticks.
+    # This is not a cache omission or a new anchor.
+    with core.evaluation_context():
+        for c in cases:
+            answer=tuple(core.encode_text(c.response))
+            if (not answer or len(answer)>=core.dendritic_plateau_readout.max_pos
+                    or eos in answer or any(t not in loop.token_to_col for t in answer)):
+                raise ValueError('Native capture needs complete registered response with EOS room')
+            if c.acceptable_responses is None:
+                alts=None
+            else:
+                if (not isinstance(c.acceptable_responses,tuple) or
+                        any(not isinstance(a,str) or not a.strip() for a in c.acceptable_responses)):
+                    raise ValueError('Explicit complete accepted responses required')
+                alts=tuple(tuple(core.encode_text(x)) for x in c.acceptable_responses)
+                if answer not in alts or any(not a or eos in a for a in alts):
+                    raise ValueError('Canonical response must belong to complete alternatives without EOS')
+            prepared.append((c,answer,alts))
+        if sum(len(a)+1 for _,a,_ in prepared)>max_positions:
+            raise ValueError('Native capture position budget exceeded')
+    if export_native_bundle(core)['export_sha256']!=source['export_sha256']:
+        raise RuntimeError('Native capture source changed during case preflight')
     rows=[];ids=[];families=[];targets=[];classes=[];receipts=[];used_ticks=0
     base_tick=anchor['physical_tick'];zone_cells=0;zone_evidence=[]
     for case,answer,alts in prepared:
