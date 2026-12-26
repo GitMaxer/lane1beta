@@ -518,3 +518,23 @@ checkpoint coverage, and a forced fallback collision from live use. No
 fallback-coordinate migration or new slot activation is authorized by these
 diagnostics. SWR `learn=False` prohibits teaching writes but is not equivalent
 to state-neutral evaluation; retain exact transactional observation.
+
+### Wave32 engineering gates
+
+[Integrated dispositions and independent evidence](archive/WAVE32_ENGINEERING_INTEGRATION.md).
+The native quantile change is an exact arithmetic/work-reduction patch
+with the old sampling policy, not a release of adaptive/stratified structural
+plasticity. The offline active-rank sampler and mask-overlap metrics require
+same-organism measurements before a new sampling policy can be considered.
+The paired [single-contact study](archive/WAVE32_UPSTREAM_SYNAPTIC_IMPORTANCE.md)
+is restricted to standalone, small CPU copies, no outstanding teaching
+receipt, held cue/query and source/protected-weight fingerprints; absence of
+a grounded cue event disqualifies retention even if the answer token matches.
+Do not use it as automatic pruning authority.
+
+The new H2S actuator is an explicit experimental configuration. Absent
+in old/default runtime config means OFF; exact rollback and compatibility
+restore cannot inherit an enabled flag. Sample t-1 H2S before any physical
+mutation and preserve local zonal bounds; after chemistry ablation no
+actuation. It must remain off for the original G3 protocol. Verify a new
+source/state A–G preflight independently of CPU fixture success.

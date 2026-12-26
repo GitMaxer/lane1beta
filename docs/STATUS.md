@@ -335,3 +335,31 @@ Runtime-source SHA:
 No GPU run, master G3 checkpoint, living seed state or learned weight
 modification. Independent strict A–G preflight is required for this source
 before new native G3 GPU research. No restored language or assimilation claim.
+
+### Wave32 — consolidated upstream engineering integration (2026-12-26)
+
+[Independent engineering audit and comparisons](archive/WAVE32_ENGINEERING_INTEGRATION.md).
+Merged PR #7–16 with the pinned integrated branch fc2d3a4 and optional
+H2S branch 4900963, preserving Wave31 conflicts and previously verified
+guards. Repaired numerical underflow/cancellation cases, restored atomic
+volume candidate validation with packed predicates, protected default
+configuration identity, retained old native quantile sampling with fused
+thresholds and exact logical gather. Independent baseline/candidate
+tiny-organism SHA matched initialization and each of five physical ticks.
+Offline representation, snapshot/RNG, causal eligibility, dual-path,
+stratified sampling, structural-mask and single-contact tools incorporated
+without granting live skipping/pruning/stream migration. H2S remains OFF
+by default and for the original G3 protocol. Reproduced 96/96 restored
+counterfactual control observations in the synthetic two-tick native fixture.
+
+Final merged selected contract: **1369 passed, 3 CUDA-dependent skipped**
+in 259.53s (92 test paths, PyTorch 2.16.0+cpu); 4578 tests collected,
+compileall and git diff --check pass. These are selected CPU tests, not
+execution of all 4578 collected or a G3/GPU certification.
+
+Runtime-source SHA:
+`ae9bb3c4f834c3ceec635aae5465ebc96e94cb05f13977e9caca127eaeaf0a31`.
+Original G3 checkpoint, physical identity, seed and learned weights
+unchanged. New exact G3 A–G preflight still required before further
+native experiments. No language-generation recovery or live assimilation
+claimed.
