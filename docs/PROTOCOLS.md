@@ -577,3 +577,26 @@ proof of unnecessary wiring. Require matched-state paired interventions and
 protected semantic/causal retention before altering topology. The residual
 DHT address and nuisance-invariance probes are diagnostics, not activated
 native retrieval or projector policies. New G3 A–G verification required.
+
+### Wave35 physical credit and cost receipts
+
+[Wave35 historical credit](archive/WAVE35_HISTORICAL_CREDIT_20261227.md):
+local cortical feedback now resolves actual physical tick and a versioned
+immutable exposure receipt (`branch-credit-v1`) for branch activity,
+plateau and SST. Existing pre/post/gate evidence remains separate;
+application-time chemistry policy unchanged. Missing/overwritten/idle
+history must not masquerade as current state, and historic legacy
+receivers without the branch data abstain. Full snapshot state includes
+new metadata; compare new-source rollback on exact full bytes, not a
+projection. Old/new ordinary-flow projection is a separate regression only.
+
+[Metabolic ledger](archive/WAVE35_SPATIAL_METABOLIC_EVIDENCE.md) attributes
+actual held-load model gross ATP use/replenishment to adjacent source
+receipts, not net ATP difference, and requires constant-phase observed
+before/after states. Do not equate delivered fresh destination counts with
+semantic importance or physical electricity. Separate boundary truncation
+of NO sources from decay, and test actual pairing of ATP/Ado. Replay
+provenance under interleaved trajectories must be measured, not inferred
+from storage order. No default chemical boundary, topological or replay
+policy changes. New G3 A–G preflight after source revision, exact free
+output and retention still required.

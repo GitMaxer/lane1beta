@@ -420,3 +420,32 @@ push up to 1.70× process CPU. No whole-organism/GPU speedup claim.
 Runtime-source SHA `672845fce03b8cb7143fef2fa23242e6de1fde6769d5bdcc583cea9b2e9fe339`.
 Wave27 continues on its pinned old source and state. New-source G3 A–G
 preflight and native language/retention evidence remain required.
+
+### Wave35 — exposure-time credit and scientific integrity (2026-12-27 EET)
+
+[Consolidated audit and primary literature](archive/WAVE35_SWARM_AUDIT.md).
+Historical apical/dendritic and SST updates now consume exact immutable
+physical exposure evidence instead of later caches. New protected ring
+receipt metadata is intentional. Full strict same-state restore exact;
+ordinary former fields/receipts exact 12/12 after excluding only new tuple
+index 8 (comparison projection, not acceptance). New source SHA:
+`f961d6f2a906ad7fe5ac658acfe631abe103222cb08e52f6f2b4b9d8b63c79b0`.
+Additional verified native physiology, synaptic events, spatial admission,
+memory phase/recall identity and external loss/gradient fixes. Offline
+metabolic delivery, boundary NO, replay provenance and ResponseTwin
+calibration probes are diagnostics, not new live policies.
+
+Final selected local CI **2097 passed, 3 skipped, 15 subtests passed** in
+203.71s (169 entries; PyTorch 2.16.0+cpu), collection 5056. First expanded
+pass also reproduced six pre-existing failures independently on Wave34;
+retained 20 passing cases from those two added test files via explicit
+node selection, with all six baseline failures documented in audit. No
+new failure or claim of all 5056 tests executed.
+
+Isolated CPU performance: same-age simultaneous wake update_tiers 2.36×,
+physiology advance 1.87× with FP64 inputs, REM 1.46×; combined sleep
+safety preflight 0.87× retained as honest tradeoff, no whole/GPU speedup.
+Actual 16-tick tiny CPU metabolic ledger endpoint residual 2.22e−16;
+model gross ATP use/fresh delivery different by ~2.5× between two zones,
+not causality or joules. Old pilot Wave27 untouched, new G3 validation
+required before testing this new runtime source.
