@@ -363,3 +363,38 @@ Original G3 checkpoint, physical identity, seed and learned weights
 unchanged. New exact G3 A–G preflight still required before further
 native experiments. No language-generation recovery or live assimilation
 claimed.
+
+### Wave33 — six-direction native integrity and research swarm (2026-12-27 EET)
+
+[Consolidated audit, evidence and research directions](archive/WAVE33_SWARM_AUDIT.md).
+Native fixes across chemistry/physiology, Cortex/Mesh, integrated credit and
+physical receipts, memory/plasticity, control/homeostasis, language evaluation
+and diagnostics, and synapse/multirate kernels. Preserve ordinary state
+history, reject invalid evidence before guarded writes, and avoid
+speculative changes to the biological model; the explicit locally
+disabled dormant-plasticity gate now follows active-zone semantics.
+Fixed evaluation class-cache poisoning, native feature geometry and
+centered EOS accounting; added offline signed-convex-hull family margin
+bound. No production token bans, new learning rules, forced routing,
+memory code migration or enabled H2S path.
+
+Exact same-seed whole small native CPU state comparison against Wave32 base:
+seven out of seven matched receipts (initial, plan, post-plan, four
+reward/presentation/credit sequences), including after all patches merged.
+Final selected local CI contract **1560 passed, 3 CUDA-dependent skipped,
+15 subtests passed** in 292.36s (114 entries, PyTorch 2.16.0+cpu).
+4746 tests collected, compileall and git diff --check pass. These are selected
+CPU tests, not execution of all collected tests or exact G3 validation.
+Independent baseline-only legacy fixture failures are documented in the
+respective audit archives.
+
+Isolated verified CPU improvements: volume 2.49–2.59×; DHT contextual replay
+2.51× and equal-budget verifier 4.76×; passive working memory 2.08×;
+sparse strided quantile 3.38–6.35× and large resource-spend 1.18×
+(4 MiB temporary avoided). No end-to-end or GPU speedup claim.
+
+Runtime-source SHA:
+`772b244741722963c317d420400b0bc90df0e2d4645007bb42e0784471d3cce3`.
+Original G3 checkpoint, receiver state, learned weights and pinned Wave27
+pilot left unchanged. This source requires new exact G3 A–G preflight and
+native functional/retention evidence before any next transfer experiment.

@@ -538,3 +538,23 @@ restore cannot inherit an enabled flag. Sample t-1 H2S before any physical
 mutation and preserve local zonal bounds; after chemistry ablation no
 actuation. It must remain off for the original G3 protocol. Verify a new
 source/state A–G preflight independently of CPU fixture success.
+
+### Wave33 native and diagnostic boundaries
+
+[Wave33 audit](archive/WAVE33_SWARM_AUDIT.md) separates deterministic
+integrity repairs from proposed future physiology. A malformed address
+or reward cannot publish a local replay/baseline receipt; deferred local
+publication is not a general transaction over an external owner. Physical
+load/continuation evidence requires valid chronological frames, actual
+batch/zone geometry and finite measured values. Dormant zone protection
+follows the same local gate as active zones. Exact snapshot verification
+uses raw native bytes, with deliberate legacy singleton mean correction.
+
+The language diagnostic uses actual observed decoder input after native
+projection; reconstruction tolerance is not feature identity. Stable
+centered EOS metrics and ideal convex-hull family margin are diagnosis,
+not inference changes or actual all-vocabulary materialization proof.
+No new physical diffusion, H2S activation, memory reindexing, or native
+learning rule until source-pinned, seed-matched evidence is available.
+Measure real free continuation, paired role families, all-zone corridors
+and previously demonstrated retention after the new A–G preflight.
