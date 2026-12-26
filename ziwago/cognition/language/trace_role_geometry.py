@@ -14,7 +14,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from ziwago.cognition.language.sll_bulk_objective import exact_chunked_loss
+from ziwago.cognition.language.sll_bulk_objective import exact_chunked_loss, _merge_centered_partition
 
 EPS = 1e-6
 FEATURES = 516
@@ -237,7 +237,24 @@ def native_nll_lower_bound(read_norm: torch.Tensor, vocabulary: int, max_column_
     else:
         _positive_number(max_column_norm, "max_column_norm", allow_zero=True)
     work = read_norm.float() if read_norm.dtype in (torch.float16, torch.bfloat16) else read_norm
-    return torch.logaddexp(torch.zeros_like(work), math.log(vocabulary - 1) - 2 * work * max_column_norm)
+    return torch.logaddexp(torch.zeros_like(work), math.log(vocabulary - 1) - 2 * (work * max_column_norm))
+
+
+def _geometry_norms(read, weight):
+    """Preserve normal norm reductions; re-scale extreme finite rows/columns."""
+    # The common path avoids a full FP64 copy of the native vocabulary.
+    def norms(value, dim):
+        norm=value.norm(dim=dim)
+        fallback=(~torch.isfinite(norm))|(norm==0)
+        if bool(fallback.any()):
+            selected=(value[fallback] if dim==1 else value[:,fallback].T).double()
+            scale=selected.abs().amax(dim=1,keepdim=True)
+            safe_scale=torch.where(scale>0,scale,torch.ones_like(scale))
+            fixed=(selected/safe_scale).norm(dim=1)*scale[:,0]
+            norm=norm.double()
+            norm[fallback]=fixed
+        return norm
+    return norms(read,1),norms(weight,0).max()
 
 
 @torch.no_grad()
@@ -256,7 +273,8 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
         raise ValueError("Invalid chunk size")
     if type(rank_cache_bytes) is not int or rank_cache_bytes < 0:
         raise ValueError("Invalid rank cache byte budget")
-    x, y, observed = read[valid].float(), targets[valid], eventful[valid]
+    dtype = torch.float64 if read.dtype == torch.float64 or weight.dtype == torch.float64 else torch.float32
+    x, y, observed = read[valid].to(dtype), targets[valid], eventful[valid]
     n, v = len(x), weight.shape[1]
     if not n:
         return dict(positions=0, eventful_positions=0, correct=0, mean_nll=None,
@@ -266,23 +284,25 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
     x = torch.where(observed.unsqueeze(-1), x, torch.zeros_like(x))
     cached_logits=[] if n*v*x.element_size()<=rank_cache_bytes else None
     with torch.autocast(device_type=read.device.type, enabled=False):
-        raw_lse = x.new_full((n,), -torch.inf)
-        scaled_lse = raw_lse.clone()
-        best = raw_lse.clone()
-        best_negative = raw_lse.clone()
+        raw_max = x.new_full((n,), -torch.inf)
+        raw_logz = raw_max.clone()
+        scaled_max = raw_max.clone()
+        scaled_logz = raw_max.clone()
+        best = raw_max.clone()
+        best_negative = raw_max.clone()
         winner = torch.zeros(n, dtype=torch.long, device=read.device)
         chosen = x.new_zeros(n)
         # Choose targets from the same GEMMs as competitors to avoid false tie
         # differences caused by a separately reduced dot product.
         for start in range(0, v, chunk):
             end = min(start + chunk, v)
-            logits = x @ weight[:, start:end].float()
+            logits = x @ weight[:, start:end].to(dtype)
             if cached_logits is not None:cached_logits.append(logits)
             scaled_logits=logits*scale
             if not bool(torch.isfinite(logits).all() and torch.isfinite(scaled_logits).all()):
                 raise ValueError("Nonfinite raw/scaled logits")
-            raw_lse = torch.logaddexp(raw_lse, logits.logsumexp(-1))
-            scaled_lse = torch.logaddexp(scaled_lse, scaled_logits.logsumexp(-1))
+            raw_max, raw_logz = _merge_centered_partition(raw_max, raw_logz, logits)
+            scaled_max, scaled_logz = _merge_centered_partition(scaled_max, scaled_logz, scaled_logits)
             value, local_winner = logits.max(-1)
             better = value > best
             winner = torch.where(better, local_winner + start, winner)
@@ -296,20 +316,25 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
         rank = torch.ones_like(y)
         for k,start in enumerate(range(0, v, chunk)):
             end = min(start + chunk, v)
-            logits = cached_logits[k] if cached_logits is not None else x @ weight[:, start:end].float()
+            logits = cached_logits[k] if cached_logits is not None else x @ weight[:, start:end].to(dtype)
             columns = torch.arange(start, end, device=x.device)
             ahead = (logits > chosen[:, None]) | ((logits == chosen[:, None]) & (columns < y[:, None]))
             rank += (ahead & (columns != y[:, None])).sum(-1)
-        raw_nll = raw_lse - chosen
-        scaled_nll = scaled_lse - chosen * scale
-        floor = native_nll_lower_bound(x.norm(dim=-1), v, weight.float().norm(dim=0).max())
+        raw_nll = raw_logz - (chosen - raw_max)
+        scaled_nll = scaled_logz - (chosen * scale - scaled_max)
+        margin = chosen - best_negative
+        if not bool(torch.isfinite(raw_nll).all() and torch.isfinite(scaled_nll).all() and torch.isfinite(margin).all()):
+            raise ValueError("Unrepresentable raw/scaled NLL or margin")
+        # A finite L2 norm may overflow through intermediate squaring.
+        read_norm, weight_norm = _geometry_norms(x, weight.to(dtype))
+        floor = native_nll_lower_bound(read_norm, v, weight_norm)
     def event_mean(value):
-        return float(value[observed].float().mean()) if bool(observed.any()) else None
+        return float(value[observed].to(dtype).mean()) if bool(observed.any()) else None
     return dict(positions=n, eventful_positions=int(observed.sum()),
                 correct=int(((winner == y) & observed).sum()), mean_nll=float(raw_nll.mean()),
                 mean_scaled_nll=float(scaled_nll.mean()), raw_nll_eventful=event_mean(raw_nll),
                 scaled_nll_eventful=event_mean(scaled_nll), mean_rank_eventful=event_mean(rank),
-                mean_margin_eventful=event_mean(chosen - best_negative),
+                mean_margin_eventful=event_mean(margin),
                 mean_raw_nll_floor=float(floor.mean()))
 
 

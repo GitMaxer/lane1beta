@@ -11,19 +11,36 @@ import math
 import torch
 
 
+def _merge_centered_partition(maximum, logz, logits):
+    """Merge a finite logit block without restoring its common offset."""
+    block_max=logits.max(-1).values
+    next_max=torch.maximum(maximum,block_max)
+    block_logz=(logits-block_max[:,None]).logsumexp(-1)
+    return next_max,torch.logaddexp(logz+(maximum-next_max),block_logz+(block_max-next_max))
+
+
 class _ChunkedCE(torch.autograd.Function):
     @staticmethod
     def forward(ctx,x,w,a,b,ids,masses,chunk):
-        # Compute in fp32 for stable normalizers (source may be half precision).
+        # FP32 objective; keep row maximum separate from shifted log partition.
         xf=x.float(); z=xf@a.float();n,v=xf.shape[0],w.shape[1]
-        lse=torch.full((n,),-torch.inf,device=x.device);chosen=xf.new_zeros(n)
+        maximum=xf.new_full((n,),-torch.inf);logz=maximum.clone()
+        selected=xf.new_zeros(ids.shape)
+        finite=torch.ones((),dtype=torch.bool,device=x.device)
         for start in range(0,v,chunk):
             end=min(start+chunk,v);logits=xf@w[:,start:end].float()+z@b[:,start:end].float()
-            lse=torch.logaddexp(lse,logits.logsumexp(-1))
+            finite=finite & torch.isfinite(logits).all()
+            maximum,logz=_merge_centered_partition(maximum,logz,logits)
             valid=(ids>=start)&(ids<end);local=(ids-start).clamp(0,end-start-1)
-            chosen+=(logits.gather(1,local)*masses*valid).sum(1)
-        ctx.save_for_backward(x,w,a,b,ids,masses,lse,z);ctx.chunk=chunk
-        return (lse-chosen).mean()
+            selected=torch.where(valid,logits.gather(1,local),selected)
+        # Work with centered target scores, including mixed soft targets.
+        # Zero-mass support is excluded before multiplication (0*inf).
+        centered=torch.where(masses>0,selected-maximum[:,None],0)
+        loss=-(masses*(centered-logz[:,None])).sum(1).mean()
+        if not bool(finite & torch.isfinite(loss)):
+            raise ValueError("Nonfinite logits or unrepresentable FP32 CE")
+        ctx.save_for_backward(x,w,a,b,ids,masses,maximum,logz,z);ctx.chunk=chunk
+        return loss
     @staticmethod
     def backward(ctx,dout):
         x=ctx.saved_tensors[0]
@@ -32,12 +49,14 @@ class _ChunkedCE(torch.autograd.Function):
 
     @staticmethod
     def _backward_fp32(ctx,dout):
-        x,w,a,b,ids,masses,lse,z=ctx.saved_tensors;xf=x.float();af=a.float();n,v=xf.shape[0],w.shape[1]
+        x,w,a,b,ids,masses,maximum,logz,z=ctx.saved_tensors;xf=x.float();af=a.float();n,v=xf.shape[0],w.shape[1]
         gx=torch.zeros_like(xf);ga=torch.zeros_like(af);gb=torch.empty_like(b);gw=torch.empty_like(w) if ctx.needs_input_grad[1] else None
         gz=torch.zeros_like(z)
+        mass_total=masses.sum(1,keepdim=True)
         for start in range(0,v,ctx.chunk):
             end=min(start+ctx.chunk,v);wc=w[:,start:end].float();bc=b[:,start:end].float()
-            logits=xf@wc+z@bc;prob=(logits-lse[:,None]).exp_()
+            logits=xf@wc+z@bc
+            prob=((logits-maximum[:,None])-logz[:,None]).exp_().mul_(mass_total)
             valid=(ids>=start)&(ids<end);local=(ids-start).clamp(0,end-start-1)
             prob.scatter_add_(1,local,-masses*valid);prob.mul_(dout.float()/n)
             gx.add_(prob@wc.T);gz.add_(prob@bc.T);gb[:,start:end]=(z.T@prob).to(b.dtype)
@@ -59,10 +78,10 @@ def exact_chunked_loss(features,base,targets,*,a=None,b=None,chunk=4096,teacher_
     if type(chunk) is not int or chunk<1 or not math.isfinite(teacher_weight) or not 0<=teacher_weight<=1:raise ValueError('Invalid objective configuration')
     if targets.device!=features.device or base.device!=features.device or bool(((targets<0)|(targets>=base.shape[1])).any()):raise ValueError('Invalid target/device')
     if a is None and b is None:a=features.new_zeros(features.shape[1],0);b=features.new_zeros(0,base.shape[1])
-    if a is None or b is None or a.ndim!=2 or b.shape!=(a.shape[1],base.shape[1]) or a.shape[0]!=base.shape[0] or a.device!=base.device or b.device!=base.device or not torch.isfinite(a).all() or not torch.isfinite(b).all():raise ValueError('Invalid low-rank update')
+    if a is None or b is None or a.ndim!=2 or b.shape!=(a.shape[1],base.shape[1]) or a.shape[0]!=base.shape[0] or a.device!=base.device or b.device!=base.device or not a.is_floating_point() or not b.is_floating_point() or not torch.isfinite(a).all() or not torch.isfinite(b).all():raise ValueError('Invalid low-rank update')
     ids=targets[:,None]; masses=torch.full_like(ids,1-teacher_weight,dtype=torch.float32)
     if teacher_weight:
-        if teacher_ids is None or teacher_probs is None or teacher_ids.ndim!=2 or teacher_ids.shape[0]!=len(features) or teacher_ids.shape!=teacher_probs.shape or teacher_ids.dtype!=torch.long or teacher_ids.device!=features.device or teacher_probs.device!=features.device or not teacher_probs.is_floating_point() or not torch.isfinite(teacher_probs).all() or bool(((teacher_ids<0)|(teacher_ids>=base.shape[1])).any()) or bool((teacher_probs<0).any()) or not torch.allclose(teacher_probs.sum(1),torch.ones(len(features),device=features.device),atol=1e-5,rtol=1e-5):raise ValueError('Teacher support must contain normalized finite probabilities')
+        if teacher_ids is None or teacher_probs is None or teacher_ids.ndim!=2 or teacher_ids.shape[0]!=len(features) or teacher_ids.shape!=teacher_probs.shape or teacher_ids.dtype!=torch.long or teacher_ids.device!=features.device or teacher_probs.device!=features.device or not teacher_probs.is_floating_point() or not torch.isfinite(teacher_probs).all() or bool(((teacher_ids<0)|(teacher_ids>=base.shape[1])).any()) or bool((teacher_probs<0).any()) or not torch.allclose(teacher_probs.sum(1),torch.ones(len(features),device=features.device,dtype=teacher_probs.dtype),atol=1e-5,rtol=1e-5):raise ValueError('Teacher support must contain normalized finite probabilities')
         sorted_ids=teacher_ids.sort(1).values
         if sorted_ids.shape[1]>1 and bool((sorted_ids[:,1:]==sorted_ids[:,:-1]).any()):raise ValueError('Duplicate teacher support IDs')
         ids=torch.cat((ids,teacher_ids),1);masses=torch.cat((masses,teacher_probs.float()*teacher_weight),1)
@@ -110,13 +129,40 @@ class NativeLowRankSLL(torch.nn.Module):
 @torch.no_grad()
 def score_full_vocab(features,weight,targets,chunk=4096):
     """Exact heldout CE and top-1 over all native tokens, no dense N×V tensor."""
+    if (features.ndim!=2 or weight.ndim!=2 or features.shape[1]!=weight.shape[0]
+            or not features.is_floating_point() or not weight.is_floating_point()
+            or targets.shape!=(len(features),) or targets.dtype!=torch.long
+            or targets.device!=features.device or weight.device!=features.device
+            or weight.shape[1]<1 or type(chunk) is not int or chunk<1
+            or bool(((targets<0)|(targets>=weight.shape[1])).any())):
+        raise ValueError("Invalid heldout feature/weight/target/configuration")
     if not len(features):return {'positions':0,'mean_nll':None,'correct':0}
-    x=features.float();lse=torch.full((len(x),),-torch.inf,device=x.device);best=lse.clone();winner=torch.zeros_like(targets);selected=torch.zeros_like(lse)
-    for i in range(0,weight.shape[1],chunk):
-        logits=x@weight[:,i:i+chunk].float();lse=torch.logaddexp(lse,logits.logsumexp(1))
-        local=(targets-i).clamp(0,logits.shape[1]-1);inside=(targets>=i)&(targets<i+logits.shape[1]);selected+=logits.gather(1,local[:,None])[:,0]*inside
-        value,index=logits.max(1);improved=value>best;best=torch.maximum(best,value);winner=torch.where(improved,index+i,winner)
-    return {'positions':len(x),'mean_nll':float((lse-selected).mean()),'correct':int((winner==targets).sum())}
+    dtype=torch.float64 if features.dtype==torch.float64 or weight.dtype==torch.float64 else torch.float32
+    x=features.to(dtype);maximum=x.new_full((len(x),),-torch.inf);logz=maximum.clone()
+    best=maximum.clone();winner=torch.zeros_like(targets);selected=torch.zeros_like(maximum)
+    finite=torch.ones((),dtype=torch.bool,device=features.device)
+    with torch.autocast(device_type=features.device.type,enabled=False):
+        for i in range(0,weight.shape[1],chunk):
+            logits=x@weight[:,i:i+chunk].to(dtype)
+            finite=finite & torch.isfinite(logits).all()
+            maximum,logz=_merge_centered_partition(maximum,logz,logits)
+            local=(targets-i).clamp(0,logits.shape[1]-1);inside=(targets>=i)&(targets<i+logits.shape[1])
+            selected=torch.where(inside,logits.gather(1,local[:,None])[:,0],selected)
+            value,index=logits.max(1);improved=value>best;best=torch.maximum(best,value);winner=torch.where(improved,index+i,winner)
+    nll=logz-(selected-maximum)
+    if not bool(finite & torch.isfinite(nll).all()):raise ValueError("Nonfinite or unrepresentable heldout logits/NLL")
+    return {'positions':len(x),'mean_nll':float(nll.mean()),'correct':int((winner==targets).sum())}
+
+
+def _assert_source_projector(loop, model):
+    """Exact source projector bytes and native vocabulary order, not full state."""
+    source=loop.w_projector
+    base=model.base
+    identical=(source.shape==base.shape and source.dtype==base.dtype and source.device==base.device
+               and torch.equal(source.detach().contiguous().view(torch.uint8),
+                               base.detach().contiguous().view(torch.uint8)))
+    if not identical or list(loop.token_ids)!=model.token_ids or loop.token_to_col!={t:i for i,t in enumerate(model.token_ids)}:
+        raise RuntimeError("Source projector or token mapping changed during external fit")
 
 
 def fit_bulk_sll(loop,train_batches,heldout_batches,feature_provider,*,receiver_seed,receiver_state_fingerprint,tokenizer_sha256,
@@ -157,14 +203,18 @@ def fit_bulk_sll(loop,train_batches,heldout_batches,feature_provider,*,receiver_
     if not steps:raise ValueError('No training batches')
     if device.type=='cuda':torch.cuda.synchronize(device)
     fit_seconds=time.perf_counter()-start;candidate=model.candidate(chunk=chunk,normalize=True)
-    if not torch.equal(loop.w_projector,model.base) or list(loop.token_ids)!=model.token_ids or loop.token_to_col!={t:i for i,t in enumerate(model.token_ids)}:raise RuntimeError('Source projector or token mapping changed during external fit')
+    _assert_source_projector(loop,model)
     def metrics(weight):return {'positions':0,'nll_sum':0.,'correct':0}
     before=metrics(model.base);after=metrics(candidate);eval_start=time.perf_counter()
     with torch.no_grad():
         for batch in heldout_batches:
-            x,y,valid,f=materialize(batch);rows=loop.decoder_input(f[valid]);labels=model.id_to_col[y[valid]]
+            x,y,valid,f=materialize(batch);rows=loop.decoder_input(f[valid]);heldout_ids=y[valid]
+            if heldout_ids.dtype!=torch.long or bool(((heldout_ids<0)|(heldout_ids>=50257)).any()):
+                raise ValueError("Invalid heldout native token target")
+            labels=model.id_to_col[heldout_ids]
             for record,w in ((before,model.base),(after,candidate)):
                 m=score_full_vocab(rows,w,labels,chunk);record['positions']+=m['positions'];record['correct']+=m['correct'];record['nll_sum']+=(m['mean_nll'] or 0.)*m['positions']
+    _assert_source_projector(loop,model)
     for record in (before,after):
         if not record['positions']:raise ValueError('No heldout token positions')
         record['mean_nll']=record.pop('nll_sum')/record['positions']
