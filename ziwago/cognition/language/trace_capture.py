@@ -55,7 +55,7 @@ def _require_receiver(loop, mode):
         raise ValueError("Capture requires normal native coincidence-v1 516D receiver")
 
 
-def _frame_evidence(loop, out):
+def _frame_evidence_reference(loop, out):
     frames = tuple(getattr(out, "zone_event_frames", ()))
     if not frames:
         raise ValueError("Missing physical event frames")
@@ -84,6 +84,85 @@ def _frame_evidence(loop, out):
             raise ValueError("Final winner lacks same-tick cortical grounding")
         ids.append(tick); winning.append(active); grounded.append(supported)
     return tuple(ids), tuple(winning), tuple(grounded)
+
+
+def _frame_evidence_packed(loop, out):
+    """Batch physical-frame validation without altering native evidence.
+
+    Dense, homogeneous frame tensors use one bounded host copy per chunk.
+    Any malformed/heterogeneous input or rejected data take the original
+    sequential path, preserving its validation/error ordering. No persistent
+    cache, owner mutation or inference arithmetic is introduced.
+    """
+    frames = tuple(getattr(out, "zone_event_frames", ()))
+    from types import SimpleNamespace
+    def fallback():
+        return _frame_evidence_reference(loop, SimpleNamespace(zone_event_frames=frames))
+    if not frames:
+        return fallback()
+    z, n = loop.moe_cortex.n_columns, loop.mesh_population_size
+    if z < 1:
+        return fallback()
+
+    # Plain, real tensors with identical per-field signatures are the native
+    # path. Leave unusual layouts/dtypes/devices to the original validator.
+    real_dtypes = (torch.bool, torch.uint8, torch.int8, torch.int16,
+                   torch.int32, torch.int64, torch.float16, torch.bfloat16,
+                   torch.float32, torch.float64)
+    ids, winning, grounded = [], [], []
+    signature = None
+    for start in range(0, len(frames), 64):
+        sources, rasters, activities = [], [], []
+        for frame in frames[start:start + 64]:
+            tick = getattr(frame, "tick_id", None)
+            tensors = (getattr(frame, "mesh_final_source", None),
+                       getattr(frame, "spikes_by_zone", None),
+                       getattr(frame, "mesh_activity", None))
+            if (type(tick) is not int or tick < 0 or (ids and tick <= ids[-1])
+                    or any(type(t) is not torch.Tensor or t.layout != torch.strided
+                           or t.dtype not in real_dtypes for t in tensors)):
+                return fallback()
+            source, spikes, activity = tensors
+            if (source.shape != (1, n) or source.dtype not in (torch.int32, torch.int64)
+                    or spikes.shape != (z, 1, n) or activity.shape != source.shape
+                    or spikes.device != source.device or activity.device != source.device
+                    or source.device.type not in ("cpu", "cuda")):
+                return fallback()
+            sig = tuple((t.device, t.dtype) for t in tensors)
+            if signature is not None and sig != signature:
+                return fallback()
+            signature = sig
+            ids.append(tick)
+            sources.append(source[0])
+            rasters.append(spikes[:, 0])
+            activities.append(activity[0])
+        with torch.no_grad():
+            source = torch.stack(sources)
+            spikes = torch.stack(rasters)
+            activity = torch.stack(activities)
+            valid = (((source >= -2) & (source < z)).all(1)
+                     & torch.isfinite(spikes).all(dim=(1, 2))
+                     & torch.isfinite(activity).all(1)
+                     & (activity >= 0).all(1))
+            chosen = source >= 0
+            active = chosen.any(1)
+            zone_support = (spikes > 0).any(2)
+            # Clamping is only for a safe gather on malformed input; the
+            # original range check above still rejects every invalid source.
+            selected_support = zone_support.gather(1, source.clamp(0, z - 1).long())
+            supported = active & ((~chosen) | selected_support).all(1)
+            flags = torch.stack((valid, active, supported), dim=1).detach().cpu().tolist()
+        for ok, active_flag, support_flag in flags:
+            if not ok or (active_flag and not support_flag):
+                return fallback()
+            winning.append(active_flag)
+            grounded.append(support_flag)
+    return tuple(ids), tuple(winning), tuple(grounded)
+
+
+# Production capture remains on the existing validator until the packed
+# CUDA arm has passed exact G3 preflight and demonstrated a benefit.
+_frame_evidence = _frame_evidence_reference
 
 
 def _zone_frame_rows_reference(loop,out):
@@ -177,16 +256,21 @@ def validate_zonal_destination_support(loop,out):
 
 
 @contextmanager
-def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388608,verify_destination_support=False):
+def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388608,verify_destination_support=False,packed_frame_evidence=False):
     """Wrap one or more complete native cortical feature calls; restore on exit.
 
     Must be used solely around caller-owned evaluation (learning disabled when
     features execute). Exceptions poison the entire capture, including those
     intercepted by the callback. A silence call has zero _event_code invocations.
+    The packed-frame arm is explicitly experimental and defaults to False;
+    native GPU parity/performance must be demonstrated before adoption.
     """
     _require_receiver(loop, None)
     if type(capture_zones) is not bool or type(verify_destination_support) is not bool or type(max_zone_cells) is not int or max_zone_cells<1:
         raise ValueError('Invalid native zone capture budget')
+    if type(packed_frame_evidence) is not bool:
+        raise ValueError("Invalid experimental packed frame evidence option")
+    frame_validator = _frame_evidence_packed if packed_frame_evidence else _frame_evidence
     zone_cells=0
     if getattr(loop.cortical_features, "_f0_capture_wrapper", False):
         raise RuntimeError("Nested capture of the same receiver")
@@ -219,7 +303,7 @@ def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388
             _require_receiver(loop, mode)
             if loop.learning_enabled:
                 raise ValueError("Capture requires native evaluation with learning disabled")
-            ids, winning, grounded = _frame_evidence(loop, out)
+            ids, winning, grounded = frame_validator(loop, out)
             if verify_destination_support:validate_zonal_destination_support(loop,out)
             zone_rows=None
             if capture_zones:

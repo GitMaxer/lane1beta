@@ -8,6 +8,9 @@ the original scorer; a truncated pool is reported, never silently substituted.
 from __future__ import annotations
 
 import math
+from itertools import chain
+
+import numpy as np
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence
 
@@ -20,6 +23,42 @@ class CandidateProposal:
     cols: List[int]
     tokens: List[int]
     report: Dict[str, object]
+
+
+def _pool_a_reference(inverted, qbits, n, limit):
+    counts: Dict[int, int] = {}
+    for bit in qbits:
+        for col in inverted.get(bit, ()):
+            counts[col] = counts.get(col, 0) + 1
+    return sorted(counts, key=lambda c: (-counts[c], c))[:limit]
+
+
+def _pool_a_rank(inverted, qbits, n, limit):
+    """Integer histogram + exact tie-aware cutoff; all arrays query-local.
+
+    No derived cache can go stale on vocabulary append/reorder or restore.
+    Keep the small-query path and bound transient postings to 16 MB. Both
+    paths rank by the original pair (-overlap, column index).
+    """
+    postings = [inverted.get(bit, ()) for bit in qbits]
+    total = sum(map(len, postings))
+    if n < 128 or total < 4096 or total > 2_000_000:
+        return _pool_a_reference(inverted, qbits, n, limit)
+    if not limit:
+        return []
+    flat = np.fromiter(chain.from_iterable(postings), dtype=np.int64, count=total)
+    if flat.min() < 0 or flat.max() >= n:
+        return _pool_a_reference(inverted, qbits, n, limit)
+    hist = np.bincount(flat, minlength=n)
+    positive = np.flatnonzero(hist)
+    if len(positive) > limit:
+        scores = hist[positive]
+        cutoff = np.partition(scores, len(scores) - limit)[len(scores) - limit]
+        stronger = positive[scores > cutoff]
+        # flatnonzero yields ascending native columns, including cutoff ties.
+        tied = positive[scores == cutoff][:limit - len(stronger)]
+        positive = np.concatenate((stronger, tied))
+    return positive[np.lexsort((positive, -hist[positive]))].tolist()
 
 
 class TokenCandidateIndex:
@@ -153,11 +192,7 @@ class TokenCandidateIndex:
         # Candidate pruning and contextual addressing are separate decisions.
         # Even when every readout column fits within the budget, compute its
         # query support so the full candidate set can still condition the mesh.
-        counts: Dict[int, int] = {}
-        for bit in qbits:
-            for col in self._inverted.get(bit, ()):
-                counts[col] = counts.get(col, 0) + 1
-        a_cols = sorted(counts, key=lambda c: (-counts[c], c))[:max(0, int(pool_a))]
+        a_cols = _pool_a_rank(self._inverted, qbits, n, max(0, int(pool_a)))
         b_cols: List[int] = []
         if int(pool_b) > 0 and self._vsa is not None and float(q.norm()) > 0.0:
             sims = self._vsa @ q.to(device=self._vsa.device)
