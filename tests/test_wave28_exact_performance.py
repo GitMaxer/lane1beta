@@ -201,3 +201,24 @@ def test_pool_a_cutoff_ties_and_repeated_postings():
     for prefix in ([], [1], [1, 2], [1, 2, 3], [3]):
         for k in (0, 1, 2, 5, 64, n, n + 1):
             assert tdr._pool_a_rank(inverted, prefix, n, k) == tdr._pool_a_reference(inverted, prefix, n, k)
+
+
+@pytest.mark.parametrize('width', [2, 8, 63, 512, 2048])
+def test_pool_b_ties_follow_stable_native_column_order(width):
+    gen = torch.Generator().manual_seed(9876)
+    for sims in (torch.zeros(width), torch.randint(-4, 5, (width,), generator=gen).float(),
+                 torch.randn(width, generator=gen)):
+        for k in sorted({1, min(5, width), min(64, width), width}):
+            expected = torch.argsort(sims, descending=True, stable=True)[:k].tolist()
+            assert tdr._pool_b_rank(sims, k) == expected
+
+
+def test_pool_b_native_tie_deterministic_full_proposal():
+    index = tdr.TokenCandidateIndex(DenseSDREncoder())
+    ids = [8, 3, 7, 11, 0, 15, 2, 6]
+    q = torch.tensor([0., 0., 0., 1.])
+    one = index.propose(q, [], ids, pool_a=0, pool_b=1, budget=1)
+    assert one.cols == [1] and one.tokens == [3]
+    three = index.propose(q, [], ids, pool_a=0, pool_b=3, budget=3)
+    assert three.cols == [1, 2, 3] and three.tokens == [3, 7, 11]
+    assert three.report['context_scores'] == {3: 1., 7: .5, 11: 1./3.}

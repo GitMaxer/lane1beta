@@ -61,6 +61,25 @@ def _pool_a_rank(inverted, qbits, n, limit):
     return positive[np.lexsort((positive, -hist[positive]))].tolist()
 
 
+def _pool_b_rank(sims: torch.Tensor, k: int) -> List[int]:
+    """Cosine top-k with deterministic lower-column tie order.
+
+    Use the original topk threshold, resolve all cutoff ties by native
+    column order, then stably order the at-most-k admitted columns. Avoid
+    sorting the entire vocabulary; nonfinite/malformed legacy inputs keep
+    the old topk behavior rather than introducing a new validity policy.
+    """
+    values, indices = torch.topk(sims, k=k)
+    if sims.ndim != 1 or not k or not bool(torch.isfinite(values).all()):
+        return indices.tolist()
+    cutoff = values[-1]
+    stronger = indices[values > cutoff].sort().values
+    ties = torch.nonzero(sims == cutoff, as_tuple=False).flatten()
+    admitted = torch.cat((stronger, ties[:k - stronger.numel()]))
+    order = torch.argsort(sims[admitted], descending=True, stable=True)
+    return admitted[order].tolist()
+
+
 class TokenCandidateIndex:
     def __init__(self, encoder):
         self.encoder = encoder
@@ -196,7 +215,7 @@ class TokenCandidateIndex:
         b_cols: List[int] = []
         if int(pool_b) > 0 and self._vsa is not None and float(q.norm()) > 0.0:
             sims = self._vsa @ q.to(device=self._vsa.device)
-            b_cols = torch.topk(sims, k=min(int(pool_b), n)).indices.tolist()
+            b_cols = _pool_b_rank(sims, min(int(pool_b), n))
         rank_weight: Dict[int, float] = {col: float("inf") for col in reserved}
         for cols, gain in ((c_cols, max(0.0, min(4.0, float(pool_c_prior)))),
                            (a_cols, 1.0), (b_cols, 1.0)):
