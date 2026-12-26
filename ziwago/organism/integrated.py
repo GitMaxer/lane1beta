@@ -123,7 +123,9 @@ class IntegrationConfig:
             raise ValueError("criticality_target must lie in (0, 1.5]")
         if not math.isfinite(self.criticality_gain_rate) or self.criticality_gain_rate < 0:
             raise ValueError("criticality_gain_rate must be finite and non-negative")
-        if not 0 < self.criticality_gain_min <= 1 <= self.criticality_gain_max:
+        if (not math.isfinite(self.criticality_gain_min)
+                or not math.isfinite(self.criticality_gain_max)
+                or not 0 < self.criticality_gain_min <= 1 <= self.criticality_gain_max):
             raise ValueError("criticality gain bounds must satisfy 0 < min <= 1 <= max")
         if not 0 <= self.intero_allostatic_threshold <= 1:
             raise ValueError("intero_allostatic_threshold must lie in [0, 1]")
@@ -631,25 +633,51 @@ class IntegratedOrganism:
         if not frames:
             result["reason"] = "missing_current_tick_frame"
             return result
+        stamps = [getattr(frame, "tick_id", None) for frame in frames]
+        if (len(stamps) != planned_ticks
+                or any(type(t) is not int or t < 0 for t in stamps)
+                or any(b != a + 1 for a, b in zip(stamps, stamps[1:]))):
+            result["reason"] = "incomplete_or_nonconsecutive_tick_evidence"
+            return result
+        geometry = None
         for frame in frames:
             mask = getattr(frame, "mesh_final_source", None)
             if not isinstance(mask, torch.Tensor):
                 mask = getattr(frame, "mesh_winner_zones", None)
-            if not isinstance(mask, torch.Tensor):
+            if (not isinstance(mask, torch.Tensor) or mask.numel() == 0
+                    or mask.dtype not in (torch.int8, torch.int16, torch.int32, torch.int64)):
+                result["reason"] = "missing_or_stale_mesh_event_mask"
+                return result
+            spikes = getattr(frame, "spikes_by_zone", None)
+            if (not isinstance(spikes, torch.Tensor) or spikes.ndim != 3
+                    or any(dim == 0 for dim in spikes.shape)
+                    or tuple(mask.shape) != tuple(spikes.shape[1:])
+                    or not bool(torch.isfinite(spikes).all())):
+                result["reason"] = "missing_or_invalid_zonal_spikes"
+                return result
+            if geometry is None:
+                geometry = tuple(spikes.shape)
+            elif tuple(spikes.shape) != geometry:
+                result["reason"] = "inconsistent_window_geometry"
+                return result
+            # Native final-source tags: -2 is recurrent, -1 absent,
+            # 0..Z-1 are actual zonal sources. Neither malformed physical
+            # geometry nor an unknown sentinel can authorize an extra tick.
+            if bool(((mask < -2) | (mask >= spikes.shape[0])).any()):
                 result["reason"] = "missing_or_stale_mesh_event_mask"
                 return result
             if bool((mask >= 0).any()):
                 result["reason"] = "already_eventful_window"
                 return result
-            spikes = getattr(frame, "spikes_by_zone", None)
-            if not isinstance(spikes, torch.Tensor) or not bool(torch.isfinite(spikes).all()):
-                result["reason"] = "missing_or_invalid_zonal_spikes"
-                return result
             if bool((spikes != 0).any()):
                 result["reason"] = "zonal_spike_already_emitted"
                 return result
         current = frames[-1]
-        active = tuple(int(cid) for cid in getattr(current, "active_zone_ids", ()))
+        active = tuple(getattr(current, "active_zone_ids", ()))
+        if (any(type(cid) is not int or not 0 <= cid < current.spikes_by_zone.shape[0]
+                for cid in active) or len(set(active)) != len(active)):
+            result["reason"] = "invalid_active_zone_identity"
+            return result
         zone_rows = getattr(current, "refractory_dwell_by_zone", None)
         if not active or not isinstance(zone_rows, dict):
             result["reason"] = "missing_active_zone_evidence"
@@ -665,22 +693,41 @@ class IntegratedOrganism:
             if not isinstance(row, dict):
                 result["reason"] = "missing_active_zone_evidence"
                 return result
-            if int(row.get("tick_id", -2)) != tick_id or not bool(row.get("valid", False)):
+            if (type(row.get("tick_id")) is not int or row["tick_id"] != tick_id
+                    or row.get("valid") is not True):
                 result["reason"] = "stale_or_invalid_comparator_evidence"
                 return result
-            if int(row.get("nonfinite_count", 1)) != 0:
+            if type(row.get("nonfinite_count")) is not int or row["nonfinite_count"] != 0:
                 result["reason"] = "nonfinite_comparator_evidence"
                 return result
-            batch_sizes.add(int(row.get("batch_size", 0)))
-            qualifying += int(row.get("qualifying_count", 0))
-            other += int(row.get("other_supra_blocker_count", 1))
-            metabolic += int(row.get("metabolic_blocked_supra_count", 0))
+            names = ("batch_size", "qualifying_count", "other_supra_blocker_count",
+                     "metabolic_blocked_supra_count", "supra_count")
+            values = [row.get(k) for k in names]
+            if any(type(v) is not int or v < 0 for v in values):
+                result["reason"] = "invalid_comparator_counts"
+                return result
+            batch_size, q, o, m, supra = values
+            # This gate already required every observed zone to be silent.
+            # The native summary partitions supra-threshold cells into
+            # qualifying and other blockers when no spike was emitted.
+            cell_count = row.get("cell_count")
+            if (q + o != supra or m > supra
+                    or supra > current.spikes_by_zone.shape[1] * current.spikes_by_zone.shape[2]
+                    or (cell_count is not None and
+                        (type(cell_count) is not int or
+                         cell_count != current.spikes_by_zone.shape[1] * current.spikes_by_zone.shape[2]))):
+                result["reason"] = "inconsistent_comparator_counts"
+                return result
+            batch_sizes.add(batch_size)
+            qualifying += q
+            other += o
+            metabolic += m
         result.update({"qualifying_count": qualifying,
                        "other_supra_blocker_count": other,
                        "metabolic_blocked_supra_count": metabolic,
                        "evidence_tick_id": tick_id,
                        "batch_size": sorted(batch_sizes)})
-        if batch_sizes != {1}:
+        if batch_sizes != {1} or current.spikes_by_zone.shape[1] != 1:
             result["reason"] = "batch_not_isolated"
             return result
         if metabolic:
@@ -718,10 +765,33 @@ class IntegratedOrganism:
             raise ValueError("dwell tick bounds must satisfy 1 <= min <= max <= ticks_per_token")
 
         chemistry = core.chemistry
-        energy = max(0.0, float(chemistry.zone_atp.mean()))
+        atp = chemistry.zone_atp
+        if not isinstance(atp, torch.Tensor) or not atp.numel() or not atp.is_floating_point():
+            raise ValueError("dwell ATP must be a nonempty floating tensor")
+        mean_atp = atp.mean()
+        invalid_atp = (~torch.isfinite(atp).all()) | (atp < 0).any()
+        if atp.device.type == "cpu":
+            energy, invalid = float(mean_atp), bool(invalid_atp)
+        else:
+            energy, invalid = torch.stack((mean_atp, invalid_atp.to(mean_atp))).detach().cpu().tolist()
+        if invalid or not math.isfinite(energy):
+            raise ValueError("dwell ATP must be finite and nonnegative")
+        # Match the established canonical +0.0 at zero energy.
+        energy = max(0.0, energy)
         da_enabled = bool(getattr(core, "chemistry_actuation_enabled", True))
         physiology_cfg = chemistry.physiology_cfg
         da_target = float(physiology_cfg.da_tonic_target)
+        phasic_limit = float(physiology_cfg.phasic_limit)
+        if not math.isfinite(da_target) or not math.isfinite(phasic_limit) or phasic_limit <= 0.0:
+            raise ValueError("dwell dopamine calibration must be finite and positive where required")
+        for key in ("dwell_atp_reference", "dwell_atp_floor", "dwell_value_gain",
+                    "dwell_cost_per_tick", "dwell_da_tonic_gain", "dwell_da_phasic_gain",
+                    "dwell_discount"):
+            v = getattr(cfg, key)
+            if (not math.isfinite(v) or v < 0
+                    or (key in ("dwell_atp_reference", "dwell_atp_floor") and v <= 0)
+                    or (key == "dwell_discount" and not 0 < v <= 1)):
+                raise ValueError(f"invalid dwell policy {key}")
         if da_enabled:
             chemical = chemistry.bundle()
             # Dwell is planned before the next cortical tick. Read the current
@@ -733,15 +803,21 @@ class IntegratedOrganism:
             da_phasic = float(chemical["da_phasic"])
         else:
             da, da_phasic = da_target, 0.0
+        if not math.isfinite(da) or not math.isfinite(da_phasic):
+            raise ValueError("dwell dopamine evidence must be finite")
         tonic_deviation = (da - da_target) / max(1.0, da_target)
-        phasic_scale = max(0.25, float(physiology_cfg.phasic_limit) * 0.5)
+        phasic_scale = max(0.25, phasic_limit * 0.5)
         phasic_value = math.tanh(da_phasic / phasic_scale)
-        dopamine_multiplier = max(0.25, min(2.0,
-            1.0 + cfg.dwell_da_tonic_gain * tonic_deviation
-            + cfg.dwell_da_phasic_gain * phasic_value))
+        raw_gain = (1.0 + cfg.dwell_da_tonic_gain * tonic_deviation
+                    + cfg.dwell_da_phasic_gain * phasic_value)
+        if not math.isfinite(raw_gain):
+            raise ValueError("dwell dopamine gain overflow")
+        dopamine_multiplier = max(0.25, min(2.0, raw_gain))
         energy_cost = (cfg.dwell_cost_per_tick * cfg.dwell_atp_reference
                        / max(cfg.dwell_atp_floor, energy))
 
+        if not math.isfinite(energy_cost):
+            raise ValueError("dwell energy cost overflow")
         allocated = min_ticks
         decisions = []
         for extra_index in range(max_ticks - min_ticks):
@@ -749,6 +825,8 @@ class IntegratedOrganism:
                              * (cfg.dwell_discount ** extra_index))
             valued_gain = expected_gain * dopamine_multiplier
             net_value = valued_gain - energy_cost
+            if not math.isfinite(net_value):
+                raise ValueError("dwell marginal value overflow")
             continue_compute = net_value > 0.0
             decisions.append({
                 "next_tick": int(allocated + 1),
@@ -1483,7 +1561,21 @@ class IntegratedOrganism:
         if not self.criticality.get("available") or est is None:
             return
         c = self.cfg
-        g_target = math.exp(c.criticality_gain_rate * (c.criticality_target - float(est)))
+        est = float(est)
+        if (not all(math.isfinite(v) for v in (est, self.criticality_gain,
+                c.criticality_gain_rate, c.criticality_target,
+                c.criticality_gain_min, c.criticality_gain_max))
+                or c.criticality_gain_rate < 0 or not 0 < c.criticality_target <= 1.5
+                or not 0 < c.criticality_gain_min <= 1 <= c.criticality_gain_max
+                or self.criticality_gain <= 0):
+            raise ValueError("invalid criticality gain evidence or bounds")
+        exponent = c.criticality_gain_rate * (c.criticality_target - est)
+        if exponent > math.log(c.criticality_gain_max):
+            g_target = c.criticality_gain_max
+        elif exponent < math.log(c.criticality_gain_min):
+            g_target = c.criticality_gain_min
+        else:
+            g_target = math.exp(exponent)
         g_target = max(c.criticality_gain_min, min(c.criticality_gain_max, g_target))
         self.criticality_gain = max(c.criticality_gain_min, min(c.criticality_gain_max,
                                     0.9 * self.criticality_gain + 0.1 * g_target))
@@ -1491,10 +1583,19 @@ class IntegratedOrganism:
         self.criticality["gain"] = self.criticality_gain
 
     def _observe_cortical_load(self, core, out):
+        cfg = self.cfg
+        if (not math.isfinite(cfg.baseline_load) or not 0 <= cfg.baseline_load <= 1
+                or any(not math.isfinite(v) or v <= 0 for v in
+                       (cfg.spike_reference_per_ms, cfg.current_reference))):
+            raise ValueError("invalid cortical load calibration")
+        active_ids = tuple(out.active_expert_ids)
+        if (any(type(cid) is not int or not 0 <= cid < self.n_zones for cid in active_ids)
+                or len(set(active_ids)) != len(active_ids)):
+            raise ValueError("invalid cortical load zone identities")
         load = [self.cfg.baseline_load] * self.n_zones
         counts = [0.0] * self.n_zones
         calcium_by_zone = [0.0] * self.n_zones
-        for cid in out.active_expert_ids:
+        for cid in active_ids:
             col = core.moe_cortex.columns[cid]
             if col._last_s.device.type == "cpu":
                 # Direct scalar reads avoid a temporary stack on the CPU path.
@@ -1519,20 +1620,34 @@ class IntegratedOrganism:
                 )).detach().cpu().tolist()
                 (spike_count, i_ff, i_fb, i_inh, noise_mean,
                  spike_mean, calcium_mean) = map(float, observations)
+            if any(not math.isfinite(v) or v < 0 for v in
+                   (spike_count, i_ff, i_fb, i_inh, noise_mean, spike_mean, calcium_mean)):
+                raise ValueError("cortical load observations must be finite and nonnegative")
             counts[cid] = spike_count
             current = i_ff + i_fb + i_inh + 1.5 + noise_mean
             load[cid] += (spike_mean / self.cfg.spike_reference_per_ms
                           + current / self.cfg.current_reference)
             # Extra pump work is not free: charge actual removed trace units.
-            load[cid] += float(col._mod_ctx.get("scco_ca_cost", 0.0)) * float(getattr(col.pyr, "last_scco_ca_removed", 0.0))
+            pump_cost = float(col._mod_ctx.get("scco_ca_cost", 0.0))
+            removed = float(getattr(col.pyr, "last_scco_ca_removed", 0.0))
+            if any(not math.isfinite(v) or v < 0 for v in (pump_cost, removed)):
+                raise ValueError("invalid cortical calcium-pump work")
+            load[cid] += pump_cost * removed
             calcium_by_zone[cid] = max(0.0, calcium_mean)
+        if not all(math.isfinite(v) for v in (*load, *counts, *calcium_by_zone)):
+            raise ValueError("cortical load accumulation overflow")
+        spike_total = sum(counts)
+        active_ca = [calcium_by_zone[cid] for cid in active_ids]
+        ca_total = sum(active_ca)
+        if not math.isfinite(spike_total) or not math.isfinite(ca_total):
+            raise ValueError("cortical physical total overflow")
+        tick_id = int(core.chemistry.tick)
         self.previous_load = torch.tensor(load, dtype=torch.float64)
         self.previous_ca_by_zone = torch.tensor(calcium_by_zone, dtype=torch.float64)
-        active_ca = [calcium_by_zone[cid] for cid in out.active_expert_ids]
-        self.previous_ca = sum(active_ca) / max(1, len(active_ca))
-        self.previous_load_tick = int(core.chemistry.tick)
+        self.previous_ca = ca_total / max(1, len(active_ca))
+        self.previous_load_tick = tick_id
         self._prev_spike_total = self._last_spike_total
-        self._last_spike_total = sum(counts)
+        self._last_spike_total = spike_total
         # Report the stored observation, including its representational dtype,
         # so the value shown as "observed" is exactly what the next tick applies.
         return self.previous_load.tolist(), counts
@@ -2119,28 +2234,59 @@ class IntegratedOrganism:
         loss_value = None if loss is None else float(loss)
         if loss_value is not None and (not math.isfinite(loss_value) or loss_value < 0.0):
             raise ValueError("Current token loss must be finite and nonnegative")
+        replay_entry = None
+        meta_priority = 0.0
         if has_current_loss:
-            if len(self.replay) >= self.cfg.replay_capacity:
-                self.replay.pop(0)
-                self.replay_evictions += 1
-            base_priority = float(loss_value) + 1.0 - self.confidence
+            capacity = self.cfg.replay_capacity
+            if type(capacity) is not int or capacity < 1:
+                raise ValueError("replay_capacity must be positive")
+            if (not isinstance(cue, torch.Tensor) or not cue.is_floating_point()
+                    or cue.ndim != 1 or cue.numel() != getattr(self, "n_input", cue.numel())):
+                raise ValueError("replay cue must be a finite vector of the input width")
+            confidence = float(self.confidence)
+            if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+                raise ValueError("replay confidence must lie in [0, 1]")
+            base_priority = float(loss_value) + 1.0 - confidence
             meta_priority = (self._meta_replay_priority_for_credit
                              if self.cfg.meta_replay_priority_enabled else 0.0)
+            priority = base_priority + meta_priority
+            if any(not math.isfinite(v) or v < 0 for v in (base_priority, meta_priority, priority)):
+                raise ValueError("replay priorities must be finite and nonnegative")
+            ids = tuple(cortical_out.active_expert_ids)
+            columns = core.moe_cortex.columns
+            if (any(type(cid) is not int or not 0 <= cid < len(columns) for cid in ids)
+                    or len(set(ids)) != len(ids)):
+                raise ValueError("invalid replay cortical zone identities")
+            pre_rows = []
+            evidence = [(cue, "replay cue must be finite")]
+            for cid in ids:
+                pre = columns[cid]._last_x_ff
+                if (not isinstance(pre, torch.Tensor) or not pre.is_floating_point()
+                        or not pre.numel()):
+                    raise ValueError("replay cortical afferent must be finite")
+                evidence.append((pre, "replay cortical afferent must be finite"))
+                pre_rows.append((cid, pre))
+            pending = {}
+            for tensor, message in evidence:
+                valid = torch.isfinite(tensor).all()
+                if tensor.device.type == "cpu":
+                    if not bool(valid):
+                        raise ValueError(message)
+                else:
+                    pending.setdefault(tensor.device, []).append((valid, message))
+            for group in pending.values():
+                flags = torch.stack([f for f, _ in group]).detach().cpu().tolist()
+                for ok, (_, message) in zip(flags, group):
+                    if not ok:
+                        raise ValueError(message)
+            pre_rows = [{"id": cid, "pre": pre.detach().clone().flatten()}
+                        for cid, pre in pre_rows]
             replay_entry = {
-                "cue": cue.detach().clone(),
-                "priority": base_priority + meta_priority,
-                "base_priority": base_priority,
-                "meta_replay_priority": meta_priority,
-                "learning_receipt": receipt,
-                "columns": [{"id": cid, "pre": core.moe_cortex.columns[cid]._last_x_ff.detach().clone().flatten()}
-                            for cid in cortical_out.active_expert_ids],
+                "cue": cue.detach().clone(), "priority": priority,
+                "base_priority": base_priority, "meta_replay_priority": meta_priority,
+                "learning_receipt": receipt, "columns": pre_rows,
             }
-            self.replay.append(replay_entry)
-            self._last_meta_replay_priority_applied = meta_priority
-            if self.cfg.meta_replay_priority_enabled:
-                self.meta_replay_priority_credit_count += 1
-        else:
-            self._last_meta_replay_priority_applied = 0.0
+        stored = False
         if (store_hippocampus and self.hippo is not None
                 and self._last_hippo is not None):
             h = self._last_hippo.hippo
@@ -2198,19 +2344,44 @@ class IntegratedOrganism:
                         episode_context = raw_context.detach().float().clone()
                     episode_da_tag = float(stored_language_episode.get(
                         "query_da_tag", episode_da_tag))
-            return bool(self.hippo.store_episode(
+            stored = bool(self.hippo.store_episode(
                 episode_ec, episode_dg, episode_ca3,
                 error=float(loss_value) if loss_value is not None else 0.0,
                 uncertainty=1.0 - self.confidence,
                 da_tag=episode_da_tag,
                 concepts=concepts, language_payload=stored_language_episode,
                 context=episode_context))
-        return False
+        # Invalid cues, addresses or downstream episodic admission exceptions
+        # must not evict an existing replay entry or publish a local receipt.
+        # A normal store rejection still admits the ordinary cortical credit.
+        if replay_entry is not None:
+            excess = max(0, len(self.replay) - capacity + 1)
+            if excess:
+                del self.replay[:excess]
+                self.replay_evictions += excess
+            self.replay.append(replay_entry)
+            self._last_meta_replay_priority_applied = meta_priority
+            if self.cfg.meta_replay_priority_enabled:
+                self.meta_replay_priority_credit_count += 1
+        else:
+            self._last_meta_replay_priority_applied = 0.0
+        return stored
 
     def training_reward(self, core, quality: float):
-        rpe = float(quality) - self.reward_baseline
-        self.reward_baseline += 0.05 * rpe
+        if isinstance(quality, bool):
+            raise ValueError("training quality must be finite and nonnegative")
+        quality = float(quality)
+        baseline = float(self.reward_baseline)
+        if not all(math.isfinite(v) and v >= 0 for v in (quality, baseline)):
+            raise ValueError("training quality and baseline must be finite and nonnegative")
+        rpe = quality - baseline
+        updated_baseline = baseline + 0.05 * rpe
+        if not math.isfinite(rpe) or not math.isfinite(updated_baseline):
+            raise ValueError("training reward overflow")
+        # Chemistry owns the physical DA/5HT receipt. Publish the local
+        # baseline and count only after its admission succeeds.
         core.chemistry.reward(rpe)
+        self.reward_baseline = updated_baseline
         self.reward_events += 1
         return rpe
 

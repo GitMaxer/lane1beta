@@ -35,10 +35,10 @@ def _row(tick=3, *, batch=1, qualifying=1, other=0, metabolic=0,
 
 def _frame(*, tick=3, rows=None, active=(0, 1), event=False,
            spike=False, source_available=True):
-    source = torch.full((1, 4), -1, dtype=torch.int64) if source_available else None
+    source = torch.full((1, 32), -1, dtype=torch.int64) if source_available else None
     if event and source is not None:
         source[0, 0] = 0
-    spikes = torch.zeros(2, 1, 32)
+    spikes = torch.zeros(3, 1, 32)
     if spike:
         spikes[0, 0, 0] = 1.0
     return SimpleNamespace(
