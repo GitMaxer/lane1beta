@@ -308,3 +308,30 @@ Runtime-source SHA `e0bf3ca2e6059241837d5dc5a8cdac7fe111604a6258237b88828276217b
 Original G3 checkpoint, seed, runtime-state identity and weights remain
 untouched; this new source requires independent strict A–G preflight before
 any new exact G3 native experiment.
+
+### Wave31 — modular integrity, response geometry and exact performance (2026-12-26)
+
+[Full modular audit](archive/WAVE31_MODULAR_AUDIT.md). Five independent
+module reviews and integrated regression checks fix shared Cortex geometry
+ownership, cross-example connector credit, invalid Mesh/PLV evidence,
+memory trace/replay identities and no-learning callback writes, action and
+control input admission, transactional credit context ownership, and exact
+handoff protection. Ordinary valid fixture paths compared independently.
+Offline response portfolio and VSA feature-equivalence ceilings add new
+diagnostics without activating new slots or changing the native seed, codebook
+or anatomy. Full official GPT-2 reference BPE scan (50,257 tokens) found no
+exact raw SDR or pooled initializer collision; forced fallback aliases are
+conditional, not evidence about the exact G3 checkpoint.
+
+CPU-only isolated exact accelerations: REM recombination 3.63×, CA3
+recall 1.32×, closed-gate language verification 10.91×, complete frozen
+trace preparation 1.16×. These are not end-to-end or GPU speeds.
+
+Final combined local CI-selected contract **1147/1147 passed** in 242.68s
+(PyTorch 2.16.0+cpu; 74 paths); all 4353 tests collected, compileall and
+`git diff --check` passed. This is not execution of all collected tests.
+Runtime-source SHA:
+`e07aa89152033ceabfefeb11633efd7f21fa13c3717eefebad04637029c07dd1`.
+No GPU run, master G3 checkpoint, living seed state or learned weight
+modification. Independent strict A–G preflight is required for this source
+before new native G3 GPU research. No restored language or assimilation claim.

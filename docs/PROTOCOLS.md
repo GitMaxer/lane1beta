@@ -504,3 +504,17 @@ global pressure, phase, gate reasons, physical events and real teaching/update
 receipts; distinguish request-boundary admission from NREM physical ticks.
 Local tick snapshot v2 includes full CPU RNG and conditional CUDA RNG; callback
 side effects outside its roots are expressly not covered by local atomic tick.
+
+### Wave31 modular research boundary
+
+The offline [module response portfolio](archive/WAVE31_MODULE_RESPONSE_PORTFOLIO.md)
+requires measured native responses and retention constraints to make a local
+surrogate relevant; its synthetic feasibility and ideal parameter dimension
+are not proof of actual functional rank or knowledge transfer. Preserve
+protected weights and old vocabulary byte identities, including signed zero.
+The [VSA audit](archive/WAVE31_VSA_IDENTITY_AND_REPRESENTATION_CEILINGS.md)
+distinguishes official reference tokenizer identity coverage from actual
+checkpoint coverage, and a forced fallback collision from live use. No
+fallback-coordinate migration or new slot activation is authorized by these
+diagnostics. SWR `learn=False` prohibits teaching writes but is not equivalent
+to state-neutral evaluation; retain exact transactional observation.
