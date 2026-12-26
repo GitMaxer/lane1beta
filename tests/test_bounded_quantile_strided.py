@@ -74,3 +74,18 @@ def test_masked_empty_and_scalar():
     assert bounded_masked_quantile(torch.tensor(-3.), torch.tensor(True), .5, 1) == 3.
     with pytest.raises(ValueError):
         bounded_masked_quantile(torch.ones(4), torch.ones(3), .5, 2)
+
+
+@pytest.mark.parametrize("budget", [7, 250000])
+@pytest.mark.parametrize("density", [0., .01, .5, 1.])
+@pytest.mark.parametrize("transpose", [False, True])
+def test_fused_masked_quantiles(budget, density, transpose):
+    from ziwago.core.synapse import bounded_masked_quantile, bounded_masked_quantiles
+    rng = torch.Generator().manual_seed(42)
+    values = torch.randn(32, 64, generator=rng)
+    mask = torch.rand(32, 64, generator=rng) < density
+    if transpose:
+        values, mask = values.T, mask.T
+    qs = (.95, .05, .90, .95)
+    expected = tuple(bounded_masked_quantile(values, mask, q, budget) for q in qs)
+    assert bounded_masked_quantiles(values, mask, qs, budget) == expected
