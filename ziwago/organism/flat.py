@@ -38,7 +38,7 @@ from ziwago.cortex.moe_cortex import (
     load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
     validate_runtime_tree_data, compact_generation_snapshots,
 )
-from ziwago.cortex.spiking_language import SpikingLanguageLoop
+from ziwago.cortex.spiking_language import SpikingLanguageLoop, _PREDICTIONS
 from ziwago.cortex.afferent_delivery import recovery_window
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
 from ziwago.cortex.son_reflection import SONReflectiveColumn
@@ -91,6 +91,20 @@ _LANGUAGE_SON_DYNAMIC_PATHS_BASE = (
 _LANGUAGE_SON_DYNAMIC_PATHS_RESERVOIR = (
     ("meta_head", "w_in"), ("meta_head", "w_rec"),
 )
+
+
+def _native_ranked_indices(logits: torch.Tensor, k: int) -> List[int]:
+    """Descending raw score, breaking exact ties by native vocabulary column.
+
+    ``topk`` does not guarantee a consistent order of tied values. Preserve
+    native argmax semantics without biasing scores or doing a full sort for
+    greedy single-path generation.
+    """
+    if k <= 0:
+        return []
+    if k == 1:
+        return [int(logits.argmax())]
+    return torch.argsort(logits, descending=True, stable=True)[:k].tolist()
 
 
 def _move_runtime_tree(value, device, memo=None, skip_ids=None):
@@ -1451,7 +1465,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
         restore all dynamic compartments, telemetry, caches and RNG afterwards.
+        Pending single-use prediction credit cannot cross this transaction.
         """
+        # Pending forward receipts are intentionally not serialized. Restoring
+        # runtime state clears them, even on a no-op evaluation. Refuse before
+        # taking a snapshot rather than silently destroying live credit or
+        # trying to reattach a receipt to potentially different tensor owners.
+        if self.spiking_language_loop in _PREDICTIONS:
+            raise RuntimeError("Consume outstanding SLL prediction credit before evaluation_context")
         # ЛЁГКИЙ снимок: большие матрицы не клонируются (в оценке
         # пластичность выключена), их неизменность проверяется по
         # счётчикам версий. Полный клон дерева стоил ~9 ГБ RAM.
@@ -3457,7 +3478,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 target_local_col = candidate_tokens.index(target) if target_present else -1
                 target_score = (float(logits[target_local_col].detach().float().item())
                                 if event_available and target_present else None)
-                target_rank = (int((logits > logits[target_local_col]).sum().item()) + 1
+                # Equal logits rank by their original vocabulary column, as
+                # in native argmax and the free-generation selection below.
+                target_rank = (1 + int((logits > logits[target_local_col]).sum()
+                                       + (logits[:target_local_col] == logits[target_local_col]).sum())
                                if target_score is not None else None)
                 if not event_available:
                     eventless_token_count += 1
@@ -3472,7 +3496,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     winner_is_target = False
                     target_ranked = False
                     top_count = min(5, int(logits.numel()))
-                    top_indices = torch.topk(logits, k=top_count).indices.tolist() if top_count else []
+                    top_indices = _native_ranked_indices(logits, top_count)
                     top_token_ids = [int(evaluated_tokens[int(index)]) for index in top_indices]
                     predicted_token_ids.append(int(candidate_tokens[int(logits.argmax().item())]))
                 else:
@@ -3480,9 +3504,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     token_nll = -float(logits.log_softmax(0)[local_col])
                     winner_is_target = int(logits.argmax()) == local_col
                     topk = min(max(1, int(top_k)), int(logits.numel()))
-                    target_ranked = local_col in torch.topk(logits, k=topk).indices.tolist()
+                    target_ranked = target_rank <= topk
                     top_count = min(5, int(logits.numel()))
-                    top_indices = torch.topk(logits, k=top_count).indices.tolist() if top_count else []
+                    top_indices = _native_ranked_indices(logits, top_count)
                     top_token_ids = [int(evaluated_tokens[int(index)]) for index in top_indices]
                     predicted_token_ids.append(int(candidate_tokens[int(logits.argmax().item())]))
                 if event_available:
@@ -4790,8 +4814,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     log_probabilities = logits.log_softmax(0)
                     controlled = logits.clone()
                     top_count = min(branch_factor, int(controlled.numel()))
-                    order = (torch.topk(controlled, k=top_count, sorted=True).indices.tolist()
-                             if top_count else [])
+                    order = _native_ranked_indices(controlled, top_count)
                     if not order:
                         parent["evidence_trace"] = append_decision_record(
                             parent, current_ledger, selected_token_id=None,

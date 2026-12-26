@@ -314,8 +314,14 @@ def _weights_valid(base, proposal, constraints, *, require_projector_normalizati
             if (value.ndim != 2 or not ids or len(ids) != value.shape[1] or
                     len(set(ids)) != len(ids) or any(type(t) is not int or t < 0 for t in ids)):
                 raise HandoffError("Projector vocabulary is not the fixed original vocabulary")
+            # Zero columns may already exist in historical native projectors,
+            # and may acquire knowledge. A changed candidate must not erase a
+            # previously nonzero column, or hide extinction below a threshold.
+            support = value.ne(0).any(dim=0)
+            if bool((ref.ne(0).any(dim=0) & ~support).any()):
+                raise HandoffError("Projector candidate erases a nonzero original vocabulary column")
             norms = value.float().norm(dim=0)
-            nonzero = norms[norms > 1e-12]
+            nonzero = norms[support]
             if require_projector_normalization and (not nonzero.numel() or not torch.allclose(nonzero, torch.ones_like(nonzero), rtol=2e-4, atol=2e-5)):
                 raise HandoffError("Projector candidate must be nonempty and L2-normalized")
         else:
