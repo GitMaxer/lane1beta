@@ -97,15 +97,16 @@ def _target_scores(src,x,y,cols,values):
     return scores
 
 
-def _scan(src,x,y,chunk,cols,values,frontier_size):
+def _scan(src,x,y,chunk,cols,values,frontier_size,*,return_amax=False):
     """Exact streaming top-K (target excluded), stable vocabulary-order ties."""
-    m=len(x);k=frontier_size
+    m=len(x);k=frontier_size;amax=0.
     top=np.empty((m,0),dtype=np.float64);ids=np.empty((m,0),dtype=np.int64)
     for lo in range(0,src.shape[1],chunk):
         hi=min(src.shape[1],lo+chunk)
         w=src.block(lo,hi).astype(np.float64,copy=True)
         if not np.isfinite(w).all():raise ValueError('Nonfinite full-vocabulary source column')
         start,end=np.searchsorted(cols,[lo,hi]);w[:,cols[start:end]-lo]=values[:,start:end]
+        if return_amax:amax=max(amax,float(np.max(np.abs(w))))
         scores=x@w
         if not np.isfinite(scores).all():raise ValueError('Nonfinite full-vocabulary score')
         hit=(y>=lo)&(y<hi);scores[np.flatnonzero(hit),y[hit]-lo]=-np.inf
@@ -116,7 +117,7 @@ def _scan(src,x,y,chunk,cols,values,frontier_size):
                np.argsort(-all_scores,axis=1,kind='stable')[:,:k])
         top=np.take_along_axis(all_scores,order,axis=1);ids=np.take_along_axis(all_ids,order,axis=1)
     if not np.isfinite(top).all():raise ValueError('Incomplete competitor frontier')
-    return top,ids
+    return (top,ids,amax) if return_amax else (top,ids)
 
 
 def _frontier_scores(src,x,y,frontier,cols,values):
@@ -138,16 +139,30 @@ def _frontier_scores(src,x,y,frontier,cols,values):
     return best,rival
 
 
-def _metrics(target_score,best,rival,required,atol,rtol):
+def _rounding_guard(x,amax):
+    """Conservative FP64 cancellation safeguard, not an interval proof.
+
+    D*max(abs(x))*max(abs(W)) bounds sum(abs(x_j*w_j)).
+    Account for both dot products and the subsequent margin comparison.
+    """
+    d=x.shape[1];eps=np.finfo(np.float64).eps
+    if 2*d*eps>=1:raise ValueError('Feature dimension exceeds numerical guard')
+    gamma=(2*d*eps)/(1-2*d*eps)
+    guard=np.max(np.abs(x),axis=1)*amax*(8*gamma*d)
+    if not np.isfinite(guard).all():raise ValueError('Nonfinite numerical comparison guard')
+    return guard
+
+
+def _metrics(target_score,best,rival,required,atol,rtol,rounding_guard):
     gap=target_score-best-required
-    tolerance=atol+rtol*np.maximum(1.,np.abs(target_score)+np.abs(best)+np.abs(required))
+    tolerance=atol+rtol*np.maximum(1.,np.abs(target_score)+np.abs(best)+np.abs(required))+rounding_guard
     if not np.isfinite(gap).all() or not np.isfinite(tolerance).all():raise ValueError('Nonfinite margin comparison')
     passed=gap>=tolerance
     return {'verified':bool(passed.all()),'rows':len(gap),'passed_rows':int(passed.sum()),
             'worst_margin_slack':float(gap.min()),'target_scores':target_score.tolist(),
             'strongest_foil_columns':rival.tolist(),'strongest_foil_scores':best.tolist(),
             'margins':(target_score-best).tolist(),'margin_slack':gap.tolist(),
-            'tolerance':tolerance.tolist(),'row_passed':passed.tolist()}
+            'tolerance':tolerance.tolist(),'roundoff_guard':rounding_guard.tolist(),'row_passed':passed.tolist()}
 
 
 def verify_full_vocabulary(features,projector,targets,required_margin,*,radius,patch=None,
@@ -157,8 +172,8 @@ def verify_full_vocabulary(features,projector,targets,required_margin,*,radius,p
     atol,rtol=_limit(atol,'atol'),_limit(rtol,'rtol')
     if min(atol,rtol)<1e-12:raise ValueError('Numerical tolerance cannot be below 1e-12')
     cols,values,norm,drift=_patch(src,patch,rho,mask,q,eps)
-    s,i=_scan(src,x,y,chunk,cols,values,1)
-    out=_metrics(_target_scores(src,x,y,cols,values),s[:,0],i[:,0],r,atol,rtol)
+    s,i,amax=_scan(src,x,y,chunk,cols,values,1,return_amax=True)
+    out=_metrics(_target_scores(src,x,y,cols,values),s[:,0],i[:,0],r,atol,rtol,_rounding_guard(x,amax))
     out.update(vocabulary_columns=src.shape[1],touched_columns=len(cols),final_delta_frobenius=norm,
         protected_drift_frobenius=drift,arithmetic='FP64 frozen features on native-dtype values',native_ticks=0,release_permitted=False)
     return out
@@ -182,8 +197,9 @@ def active_vocab_intervention(features,projector,targets,required_margin,*,radiu
         raise ValueError('Invalid bounded inner solver budget')
     k=min(src.shape[1]-1,len(x)+max_constraints+1)
     empty=np.empty(0,dtype=np.intp);empty_values=np.empty((src.shape[0],0),dtype=src.dtype)
-    frontier=_scan(src,x,y,chunk,empty,empty_values,k)
-    baseline=_metrics(_target_scores(src,x,y,empty,empty_values),frontier[0][:,0],frontier[1][:,0],r,atol,rtol)
+    top,ids,source_amax=_scan(src,x,y,chunk,empty,empty_values,k,return_amax=True)
+    frontier=(top,ids)
+    baseline=_metrics(_target_scores(src,x,y,empty,empty_values),frontier[0][:,0],frontier[1][:,0],r,atol,rtol,_rounding_guard(x,source_amax))
     result={'status':'INCONCLUSIVE','candidate':None,'vocabulary_columns':src.shape[1],
         'frontier_size':k,'frontier_bytes':frontier[0].nbytes+frontier[1].nbytes,
         'full_vocabulary_scans':1,'frontier_checks':0,'baseline':baseline,'rounds':[],
@@ -196,7 +212,8 @@ def active_vocab_intervention(features,projector,targets,required_margin,*,radiu
     active=set();current=baseline
     # Bound the small numerical buffer by the unit-norm score scale. It is a
     # search aid only, never part of a claimed original infeasibility witness.
-    buffer=8*(atol+rtol*np.maximum(1.,2*np.linalg.norm(x,axis=1)*(1+_NORM_RTOL+_NORM_ATOL)+r))
+    buffer=8*(atol+rtol*np.maximum(1.,2*np.linalg.norm(x,axis=1)*(1+_NORM_RTOL+_NORM_ATOL)+r)
+              +_rounding_guard(x,max(source_amax,1+_NORM_RTOL+_NORM_ATOL)))
     for step in range(max_rounds):
         adds={(i,int(current['strongest_foil_columns'][i])) for i,ok in enumerate(current['row_passed']) if not ok}-active
         if not adds:
@@ -234,7 +251,8 @@ def active_vocab_intervention(features,projector,targets,required_margin,*,radiu
         native_patch={'column_indices':cols.tolist(),'values':patch['values'],'dtype':patch['dtype'],'sha256':patch['sha256']}
         touched,values,norm,drift=_patch(src,native_patch,rho,mask,q,eps)
         best,rival=_frontier_scores(src,x,y,frontier,touched,values)
-        current=_metrics(_target_scores(src,x,y,touched,values),best,rival,r,atol,rtol)
+        patched_amax=max(source_amax,float(np.max(np.abs(values)))) if len(touched) else source_amax
+        current=_metrics(_target_scores(src,x,y,touched,values),best,rival,r,atol,rtol,_rounding_guard(x,patched_amax))
         result['frontier_checks']+=1
         log.update(frontier_passed_rows=current['passed_rows'],worst_margin_slack=current['worst_margin_slack'],
                    touched_columns=len(touched),final_delta_frobenius=norm)

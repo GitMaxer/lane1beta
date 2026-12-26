@@ -98,4 +98,16 @@ class ActiveVocabularyTests(unittest.TestCase):
         self.assertTrue(r['full_registered_vocabulary_verified']);self.assertEqual(r['full_vocabulary_scans'],1)
 
 
+    def test_cancellation_does_not_certify_identical_columns(self):
+        x=np.array([[-8530439275735801.,8793979748628286.,-2.3043446547888125e17]])
+        column=np.array([.3743294627595972,-.9259898808264151,-.04919546642926429])
+        w=np.stack([column,column],axis=1)
+        for chunk in (1,2):
+            v=verify(x,w,[0],.1,radius=0.,chunk=chunk)
+            self.assertFalse(v['verified'])
+            self.assertGreater(v['roundoff_guard'][0],0.)
+            r=solve(x,w,[0],.1,radius=0.,chunk=chunk)
+            self.assertNotEqual(r['status'],'ALREADY_SATISFIED')
+            self.assertIsNone(r['candidate'])
+
 if __name__=='__main__':unittest.main()
