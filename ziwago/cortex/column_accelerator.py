@@ -99,6 +99,7 @@ def resident_synapses(columns, device, *, paths=("w_rec","w_fb"), host_matvec=Fa
             raise ValueError("Synapse already resident")
         _BUSY.update(owners)
     original, copies, versions, storage_owners = [], {}, {}, {}
+    storage_ranges = {}
     try:
         # Keep shared lateral kernels shared. Do not expose a half-moved
         # column on allocation failure, even in a multi-column wave.
@@ -114,13 +115,22 @@ def resident_synapses(columns, device, *, paths=("w_rec","w_fb"), host_matvec=Fa
                     # Preserve identical objects. Do not split distinct views
                     # of one storage into independently writable allocations.
                     if t.numel():
-                        storage = t.untyped_storage().data_ptr()
+                        backing = t.untyped_storage()
+                        storage = backing.data_ptr()
                         if storage_owners.setdefault(storage,id(t)) != id(t):
                             raise ValueError("Distinct synaptic views share a storage")
+                        storage_ranges[storage] = storage + backing.nbytes()
                     if id(t) not in copies:
                         copies[id(t)] = t.to(device=device, copy=True)
                         versions[id(t)] = copies[id(t)]._version
                     original.append((syn,key,t))
+            # Separately wrapped external CPU buffers may have distinct
+            # Storage identities/base pointers but still overlap physical
+            # bytes. Independent residency would split their aliasing and
+            # make the write-back order change state. Fail before publishing.
+            ranges = sorted(storage_ranges.items())
+            if any(end > start for (_, end), (start, _) in zip(ranges, ranges[1:])):
+                raise ValueError("Distinct synaptic storage ranges overlap")
             stats = dict(device=str(device),synapses=len(owners),
                          staged_bytes=sum(v.nbytes for v in copies.values()),written_bytes=0,
                          host_matvecs=0,host_block_bytes=0,host_paths=list(host_paths),

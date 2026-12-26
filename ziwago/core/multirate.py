@@ -406,23 +406,8 @@ class MinicolumnStateHierarchy:
                 self.tile_t_sleep.detach().cpu().tolist(),
                 self.tile_sleep_conductances_known.detach().cpu().tolist())
 
-    def _same_age_wakeup(self, host, tick):
-        """Local batched calculation for simultaneous fully known CPU wakeups.
-
-        Only arithmetic is batched: callers still publish every tile in the
-        original order, with the original slice copies and version counters.
-        Never retain a plan or result beyond this tick.
-        """
-        if (host is None or self.n_tiles < 8 or self.n_neurons > 65536
-                or type(self) is not MinicolumnStateHierarchy or type(tick) is not int
-                or "exact_lazy_propagate" in self.__dict__):
-            return None
-        aff, spk, tiers, _, clocks, observed = host
-        if (any(len(v) != self.n_tiles for v in (aff, spk, tiers, clocks, observed))
-                or not all(t == TIER_COLD for t in tiers)
-                or not all(observed) or not all(t == clocks[0] for t in clocks)
-                or not all(a > self.wake_threshold or s > 0.0 for a, s in zip(aff, spk))):
-            return None
+    def _wake_snapshot_inputs(self):
+        """Independent, finite CPU snapshot buffers for local batch arithmetic."""
         snapshots = (self.v_sleep, self.g_ampa_sleep, self.g_nmda_sleep,
                      self.g_gaba_sleep, self.adapt_sleep)
         floating = snapshots + (self.pending_wakeup_v, self.pending_wakeup_adapt)
@@ -448,11 +433,94 @@ class MinicolumnStateHierarchy:
         # original scalar-tile calculation unchanged.
         if not all(bool(torch.isfinite(v).all()) for v in snapshots):
             return None
+        return snapshots
+
+    def _same_age_wakeup(self, host, tick):
+        """Local batched calculation for simultaneous fully known CPU wakeups.
+
+        Only arithmetic is batched: callers still publish every tile in the
+        original order, with the original slice copies and version counters.
+        Never retain a plan or result beyond this tick.
+        """
+        if (host is None or self.n_tiles < 8 or self.n_neurons > 65536
+                or type(self) is not MinicolumnStateHierarchy or type(tick) is not int
+                or "exact_lazy_propagate" in self.__dict__):
+            return None
+        aff, spk, tiers, _, clocks, observed = host
+        if (any(len(v) != self.n_tiles for v in (aff, spk, tiers, clocks, observed))
+                or not all(t == TIER_COLD for t in tiers)
+                or not all(observed) or not all(t == clocks[0] for t in clocks)
+                or not all(a > self.wake_threshold or s > 0.0 for a, s in zip(aff, spk))):
+            return None
+        snapshots = self._wake_snapshot_inputs()
+        if snapshots is None:
+            return None
         dt_el = float(max(1, tick - int(clocks[0])))
         v, _, _, _, ad = self.exact_lazy_propagate(*snapshots, dt_el)
         if not bool(torch.isfinite(v).all()) or not bool(torch.isfinite(ad).all()):
             return None
         return v, ad
+
+    def _grouped_wakeup(self, host, tick):
+        """Batch sufficiently populous equal-elapsed wake groups, in one tick.
+
+        Precompute only known COLD→HOT tiles.  Publishing stays in physical
+        tile order; disjoint snapshot buffers make earlier tile writes unable
+        to affect later groups.  No cached plan survives this method.
+        """
+        if (host is None or self.n_tiles < 8 or self.n_neurons > 65536
+                or type(self) is not MinicolumnStateHierarchy or type(tick) is not int
+                or "exact_lazy_propagate" in self.__dict__):
+            return {}
+        aff, spk, tiers, _, clocks, observed = host
+        # Avoid planning overhead on the ordinary HOT/WARM tick.
+        if TIER_COLD not in tiers:
+            return {}
+        if (any(len(v) != self.n_tiles for v in (aff, spk, tiers, clocks, observed))
+                or type(self.wake_threshold) is not float
+                or any(type(c) is not int for c in clocks)
+                or any(type(t) is not int for t in tiers)
+                or any(type(k) is not bool for k in observed)):
+            return {}
+        groups = {}
+        for i, (a, s, tier, clock, known) in enumerate(zip(aff, spk, tiers, clocks, observed)):
+            if tier == TIER_COLD and known and (a > self.wake_threshold or s > 0.):
+                groups.setdefault(max(1, tick - int(clock)), []).append(i)
+        # The existing same-age path has lower overhead for this condition.
+        if (len(groups) == 1 and len(next(iter(groups.values()))) == self.n_tiles
+                and all(clock == clocks[0] for clock in clocks)):
+            return {}
+        groups = {dt: ids for dt, ids in groups.items() if len(ids) >= 8}
+        if not groups:
+            return {}
+        snapshots = self._wake_snapshot_inputs()
+        if snapshots is None:
+            return {}
+        results = {}
+        try:
+            for dt, ids in groups.items():
+                lo, hi = ids[0] * self.tile_size, min(self.n_neurons, (ids[-1]+1)*self.tile_size)
+                if ids[-1] - ids[0] + 1 == len(ids):
+                    inputs = tuple(x[lo:hi] for x in snapshots)
+                else:
+                    indices = torch.tensor([j for i in ids for j in range(
+                        i*self.tile_size, min(self.n_neurons, (i+1)*self.tile_size))], dtype=torch.long,
+                        device="cpu")
+                    inputs = tuple(x.index_select(0, indices) for x in snapshots)
+                v, _, _, _, ad = self.exact_lazy_propagate(*inputs, float(dt))
+                if not bool(torch.isfinite(v).all()) or not bool(torch.isfinite(ad).all()):
+                    return {}
+                offset = 0
+                for i in ids:
+                    length = min(self.tile_size, self.n_neurons - i*self.tile_size)
+                    results[i] = (v[offset:offset+length], ad[offset:offset+length])
+                    offset += length
+        except (ValueError, OverflowError, RuntimeError):
+            # Planning is read-only. Let the original scalar loop perform its
+            # original partial publications and raise in the original order
+            # if a malformed time constant or historical state causes failure.
+            return {}
+        return results
 
     def update_tiers(
         self,
@@ -544,6 +612,7 @@ class MinicolumnStateHierarchy:
 
         host = self._tier_host_values(aff_1d, spk_1d)
         same_age = self._same_age_wakeup(host, tick)
+        grouped = self._grouped_wakeup(host, tick) if same_age is None else {}
         for t_idx in range(self.n_tiles):
             s_i = t_idx * self.tile_size
             e_i = min(self.n_neurons, s_i + self.tile_size)
@@ -565,6 +634,8 @@ class MinicolumnStateHierarchy:
                         self.g_gaba_sleep[s_i:e_i].zero_()
                     if same_age is not None:
                         v_w, ad_w = (x[s_i:e_i] for x in same_age)
+                    elif t_idx in grouped:
+                        v_w, ad_w = grouped[t_idx]
                     else:
                         v_w, _, _, _, ad_w = self.exact_lazy_propagate(
                             self.v_sleep[s_i:e_i],
