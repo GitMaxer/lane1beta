@@ -85,3 +85,13 @@ def test_protected_connected_signed_zero_is_not_a_legal_slot_mutation():
     assert data_sha256(base['w'][:,:1])!=data_sha256(candidate['w'][:,:1])
     with pytest.raises(HandoffError,match='protection'):_weights_valid(base,candidate,c)
     candidate['w'][0,0]=0.;_weights_valid(base,candidate,c)
+
+
+def test_extreme_unscaled_tiny_budget_or_response_rejected_instead_of_false_certificate():
+    p=np.empty((0,1))
+    with pytest.raises(ValueError):response_portfolios([[1.]],p,[1e-200],['a'],[1.],budget=1e-300,max_groups=1)
+    with pytest.raises(ValueError):response_portfolios([[1e-150]],p,[1e-150],['a'],[1.],budget=.5,max_groups=1)
+    r=response_portfolios([[1e-10]],p,[1e-10],['a'],[1.],budget=.5,max_groups=1)
+    assert r['best_model_fit']['coefficients'][0]==pytest.approx(.5)
+    assert r['best_model_fit']['weighted_norm']<=.5*(1+1e-10)
+    assert r['zero_baseline']['model_verified'] and r['zero_baseline']['weighted_norm']==0.

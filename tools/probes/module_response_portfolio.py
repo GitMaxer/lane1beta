@@ -14,18 +14,32 @@ import math
 import numpy as np
 
 
+_SCALE_FLOOR=1e-12
+
+
+def _scaled_finite(a):
+    mag=np.abs(a)
+    return np.isfinite(a).all() and not np.any((mag>0)&(mag<_SCALE_FLOOR)) and not np.any(mag>1e8)
+
+
+def _norm(x):
+    a=np.asarray(x,dtype=np.float64)
+    scale=float(np.max(np.abs(a))) if a.size else 0.
+    return scale*float(np.linalg.norm(a/scale)) if scale>0 and math.isfinite(scale) else scale
+
+
 def _matrix(x, name, columns=None):
     a=np.asarray(x,dtype=np.float64)
     if a.ndim!=2 or a.shape[0]>4096 or a.shape[1]>128 or (columns is not None and a.shape[1]!=columns):
         raise ValueError(f'{name} must be a bounded 2D matrix with matching directions')
-    if not np.isfinite(a).all() or np.any(np.abs(a)>1e8):
+    if not _scaled_finite(a):
         raise ValueError(f'{name} is outside finite scaled diagnostic domain')
     return a
 
 
 def _target(x,n):
     r=np.asarray(x,dtype=np.float64)
-    if r.shape!=(n,) or not np.isfinite(r).all() or np.any(np.abs(r)>1e8):
+    if r.shape!=(n,) or not _scaled_finite(r):
         raise ValueError('target must match scaled response rows and be finite')
     return r
 
@@ -46,19 +60,22 @@ def _trust_lsq(a,r,budget,rtol,reference_norm):
     keep=s>max(reference_norm*rtol,s[0]*rtol if s.size else 0.)
     if not keep.any():return np.zeros(a.shape[1]),0.,0
     s=s[keep]; b=(u[:,keep].T@r);v=vh[keep].T
+    # Dimensionless secular multiplier λ/smax² avoids a fixed absolute
+    # multiplier bracket when measured response directions are small.
+    scale=float(s[0]);s=s/scale;b=b/scale
     def solution(lam):
         return v@((b/s) if lam==0 else (s*b/(s*s+lam)))
     x=solution(0.)
-    if np.linalg.norm(x)<=budget:return x,0.,int(len(s))
-    low,high=0.,max(1.,float(s[0]**2))
-    while np.linalg.norm(solution(high))>budget:
+    if _norm(x)<=budget:return x,0.,int(len(s))
+    low,high=0.,1.
+    while _norm(solution(high))>budget:
         high*=2
         if not math.isfinite(high):raise ValueError('failed to bracket trust multiplier')
-    for _ in range(90):
+    for _ in range(160):
         mid=(low+high)*.5
-        if np.linalg.norm(solution(mid))>budget:low=mid
+        if _norm(solution(mid))>budget:low=mid
         else:high=mid
-    return solution(high),high,int(len(s))
+    return solution(high),high*scale*scale,int(len(s))
 
 
 def response_portfolios(new_response, protected_response, target, groups, costs, *, budget,
@@ -79,7 +96,7 @@ def response_portfolios(new_response, protected_response, target, groups, costs,
     names=sorted(set(groups));w=np.asarray(costs,dtype=np.float64)
     if w.shape!=(n,) or not np.isfinite(w).all() or np.any(w<1e-8) or np.any(w>1e8):raise ValueError('positive finite scaled costs required')
     if (type(max_groups) is not int or not 1<=max_groups<=min(3,len(names)) or len(names)>20
-            or not math.isfinite(budget) or not 0<=budget<=1e4
+            or not math.isfinite(budget) or not 0<=budget<=1e4 or (0<budget<_SCALE_FLOOR)
             or not math.isfinite(protected_atol) or not 0<protected_atol<=1e-2
             or not math.isfinite(rank_rtol) or not 1e-15<=rank_rtol<=1e-4):raise ValueError('invalid bounded portfolio policy')
     if sum(math.comb(len(names),k) for k in range(1,max_groups+1))>2048:raise ValueError('portfolio count too large')
@@ -87,7 +104,7 @@ def response_portfolios(new_response, protected_response, target, groups, costs,
     if validation_response is not None or validation_target is not None:
         if validation_response is None or validation_target is None:raise ValueError('validation response and target must be paired')
         va=_matrix(validation_response,'validation_response',n);vr=_target(validation_target,va.shape[0])
-    base=float(np.linalg.norm(r));rows=[]
+    base=_norm(r);rows=[]
     for k in range(1,max_groups+1):
         for selected in itertools.combinations(names,k):
             idx=[i for i,g in enumerate(groups) if g in selected];scale=np.sqrt(w[idx])
@@ -96,20 +113,25 @@ def response_portfolios(new_response, protected_response, target, groups, costs,
             b=weighted@null
             # Reference the pre-projection scale so roundoff left by a null
             # projection is not mistaken for a useful response direction.
-            y,lam,rank=_trust_lsq(b,r,budget,rank_rtol,float(np.linalg.norm(weighted)))
+            y,lam,rank=_trust_lsq(b,r,budget,rank_rtol,_norm(weighted))
             delta=np.zeros(n);delta[idx]=(null@y)/scale
             # Independent verification in the ORIGINAL declared matrices, not
             # only whitened or truncated SVD coordinates. Numerical, not interval.
-            norm=float(np.linalg.norm(np.sqrt(w)*delta));drift=float(np.linalg.norm(p@delta));res=float(np.linalg.norm(a@delta-r))
-            valid=bool(np.isfinite(delta).all() and all(math.isfinite(x) for x in (norm,drift,res)) and norm<=budget+1e-10*max(1.,budget) and drift<=protected_atol)
+            norm=_norm(np.sqrt(w)*delta);drift=_norm(p@delta);res=_norm(a@delta-r)
+            valid=bool(np.isfinite(delta).all() and all(math.isfinite(x) for x in (norm,drift,res)) and norm<=budget*(1+1e-10) and drift<=protected_atol)
             row={'groups':selected,'directions':len(idx),'protected_rank':prank,'null_dimension':null.shape[1],
                  'response_rank':rank,'weighted_norm':norm,'protected_drift':drift,'residual':res,
                  'improvement_squared':base*base-res*res,'multiplier':lam,'model_verified':valid,'coefficients':delta.tolist()}
-            if va is not None:row['validation_residual_observational']=float(np.linalg.norm(va@delta-vr))
+            if va is not None:row['validation_residual_observational']=_norm(va@delta-vr)
             rows.append(row)
+    zero={'groups':(), 'directions':0,'protected_rank':0,'null_dimension':0,'response_rank':0,
+          'weighted_norm':0.,'protected_drift':0.,'residual':base,'improvement_squared':0.,
+          'multiplier':0.,'model_verified':True,'coefficients':[0.]*n}
+    if va is not None:zero['validation_residual_observational']=_norm(vr)
     valid=[r for r in rows if r['model_verified']]
-    best=min(valid,key=lambda z:(z['residual'],z['weighted_norm'],len(z['groups']),z['groups'])) if valid else None
-    return {'status':'OFFLINE_LINEAR_RESPONSE_ONLY','native_transfer_claimed':False,'target_norm':base,'budget':budget,'protected_atol':protected_atol,
+    best=min(valid,key=lambda z:(z['residual'],z['weighted_norm'],len(z['groups']),z['groups'])) if valid else zero
+    if best['residual']>base:best=zero
+    return {'zero_baseline':zero,'status':'OFFLINE_LINEAR_RESPONSE_ONLY','native_transfer_claimed':False,'target_norm':base,'budget':budget,'protected_atol':protected_atol,
             'rank_rtol':rank_rtol,'portfolio_count':len(rows),'best_model_fit':best,'rows':rows}
 
 
