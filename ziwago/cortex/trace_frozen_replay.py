@@ -103,6 +103,50 @@ def replay_capture_sha256(anchor, train, dev):
                         'train':_payload(train),'dev':_payload(dev)})
 
 
+def _native_columns_reference(t, mask, shape, mapping, source_device, device):
+    """Original per-position supervision conversion, retained as fallback."""
+    if not torch.is_tensor(t) or t.dtype!=torch.long or t.device!=source_device or t.shape!=shape:
+        raise ValueError('Invalid native token supervision')
+    result=torch.zeros_like(t,device='cpu')
+    for idx in mask.nonzero().cpu().tolist():
+        key=tuple(idx)
+        token=int(t[key])
+        if token not in mapping:
+            raise ValueError('Supervision token not registered in native projector')
+        result[key]=mapping[token]
+    return result.to(device)
+
+
+def _native_columns(t, mask, shape, mapping, source_device, device):
+    """Exact ordered native lookup without per-position transfers.
+
+    Boolean indexing enumerates the same logical row-major order as nonzero.
+    Only selected IDs are copied; masked foils remain zero and are not looked
+    up. Unusual mapping values/devices/shapes take the original conversion.
+    No table is cached (native registration can change between captures).
+    """
+    if not torch.is_tensor(t) or t.dtype!=torch.long or t.device!=source_device or t.shape!=shape:
+        raise ValueError('Invalid native token supervision')
+    if (type(mapping) is not dict or type(t) is not torch.Tensor or type(mask) is not torch.Tensor or mask.dtype!=torch.bool
+            or mask.shape!=t.shape or mask.device!=t.device
+            or t.layout!=torch.strided or mask.layout!=torch.strided
+            or t.device.type not in ('cpu','cuda')):
+        return _native_columns_reference(t,mask,shape,mapping,source_device,device)
+    selected=t[mask].detach().cpu().tolist()
+    columns=[]
+    for token in selected:
+        if token not in mapping:
+            raise ValueError('Supervision token not registered in native projector')
+        col=mapping[token]
+        if type(col) is not int or not -(1<<63)<=col<(1<<63):
+            return _native_columns_reference(t,mask,shape,mapping,source_device,device)
+        columns.append(col)
+    result=torch.zeros_like(t,device='cpu')
+    if columns:
+        result[mask.detach().cpu()]=torch.tensor(columns,dtype=torch.long,device='cpu')
+    return result.to(device)
+
+
 def _prepare(batch, loop, device):
     _payload(batch)
     x = batch.pre_role
@@ -148,16 +192,7 @@ def _prepare(batch, loop, device):
     # Native decoder axis exactly once; no state reset, override or rebase.
     read=loop.decoder_input(reconstructed.detach().to(device)).detach()
     def columns(t,mask,shape):
-        if not torch.is_tensor(t) or t.dtype!=torch.long or t.device!=dev or t.shape!=shape:
-            raise ValueError('Invalid native token supervision')
-        result=torch.zeros_like(t,device='cpu')
-        for idx in mask.nonzero().cpu().tolist():
-            key=tuple(idx)
-            token=int(t[key])
-            if token not in loop.token_to_col:
-                raise ValueError('Supervision token not registered in native projector')
-            result[key]=loop.token_to_col[token]
-        return result.to(device)
+        return _native_columns(t,mask,shape,loop.token_to_col,dev,device)
     yes=torch.ones(n,device=dev,dtype=torch.bool)
     y=columns(batch.targets,yes,(n,))
     foil=fm=None

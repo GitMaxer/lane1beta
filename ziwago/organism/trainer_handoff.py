@@ -45,8 +45,15 @@ def _tensor_chunks(tensor):
     if tensor.is_contiguous() or tensor.numel() * tensor.element_size() <= _CHUNK:
         flat = tensor.reshape(-1)
         size = max(1, _CHUNK // tensor.element_size())
-        for chunk in flat.split(size):
-            yield chunk.detach().cpu().contiguous().view(torch.uint8).numpy()
+        if flat.numel() <= size:
+            # Most runtime metadata tensors are small. Avoid constructing a
+            # tuple of split tensor views for a single logical byte chunk.
+            yield flat.detach().cpu().contiguous().view(torch.uint8).numpy()
+        else:
+            # Keep the original multi-chunk path. A single host byte view
+            # did not show a reliable performance benefit on large CPU tensors.
+            for chunk in flat.split(size):
+                yield chunk.detach().cpu().contiguous().view(torch.uint8).numpy()
     else:
         # Batch logical rows while keeping the same byte stream. Each packed
         # slice is at most _CHUNK bytes; a single larger row recurses as before.
@@ -71,6 +78,9 @@ def data_sha256(value: Any, *, omit_paths=()) -> str:
     omitted = {tuple(p) for p in omit_paths}
     seen_omissions = set()
     tensor_hashes = {}
+    # Repeated dictionary attribute names are immutable text, never live
+    # tensor values. Memoize only their framed sort-key hash within this call.
+    string_key_hashes = {}
     def put(h, tag, raw=b""):
         h.update(tag)
         h.update(struct.pack(">Q", len(raw)))
@@ -112,9 +122,16 @@ def data_sha256(value: Any, *, omit_paths=()) -> str:
             put(h, b"d", struct.pack(">Q", len(child)))
             keys = []
             for k in child:
-                kh = hashlib.sha256()
-                visit(kh, k, (), key=True)
-                keys.append((kh.digest(), k))
+                # Exact str only: arbitrary subclasses, tuple/float and other
+                # keys still use the original typed framing (e.g. signed zero).
+                kd = string_key_hashes.get(k) if type(k) is str else None
+                if kd is None:
+                    kh = hashlib.sha256()
+                    visit(kh, k, (), key=True)
+                    kd = kh.digest()
+                    if type(k) is str and len(string_key_hashes) < 4096:
+                        string_key_hashes[k] = kd
+                keys.append((kd, k))
             for _, k in sorted(keys, key=lambda pair: pair[0]):
                 visit(h, k, (), key=True)
                 visit(h, child[k], path + (k,))

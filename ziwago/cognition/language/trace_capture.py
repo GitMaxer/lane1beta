@@ -360,6 +360,48 @@ def capture_native_observations(loop, *, capture_zones=False,max_zone_cells=8388
                 delattr(loop,name)
 
 
+def _tick_matrices_reference(rows, ticks):
+    n=len(rows)
+    tick_ids = torch.full((n,ticks),-1,dtype=torch.long)
+    winning = torch.zeros(n,ticks,dtype=torch.bool)
+    grounded = torch.zeros_like(winning)
+    for i,r in enumerate(rows):
+        length=len(r.tick_ids)
+        tick_ids[i,:length] = torch.tensor(r.tick_ids)
+        winning[i,:length] = torch.tensor(r.winning)
+        grounded[i,:length] = torch.tensor(r.grounded)
+    return tick_ids,winning,grounded
+
+
+def _tick_matrices(rows, ticks):
+    """Pack ordinary physical evidence metadata without per-row Torch writes.
+
+    Capture produces tuples of plain int tick IDs and bool flags. Keep the
+    exact legacy conversion path for unusual externally constructed rows,
+    including malformed lengths and overflowing/noncanonical scalar types.
+    No sorting, fabricated tick evidence, or observation-state change.
+    """
+    # Bound padded Python metadata to the ordinary frozen replay cell budget.
+    # Very large ragged or malformed requests retain the existing loop.
+    if not rows or type(ticks) is not int or ticks<0 or len(rows)*ticks>262144:
+        return _tick_matrices_reference(rows,ticks)
+    for r in rows:
+        length=len(r.tick_ids)
+        if (type(r.tick_ids) is not tuple or type(r.winning) is not tuple
+                or type(r.grounded) is not tuple or len(r.winning)!=length
+                or len(r.grounded)!=length or length>ticks
+                or any(type(t) is not int or not -(1<<63)<=t<(1<<63) for t in r.tick_ids)
+                or any(type(v) is not bool for v in r.winning)
+                or any(type(v) is not bool for v in r.grounded)):
+            return _tick_matrices_reference(rows,ticks)
+    # Match the three original output dtypes/default-device policy. The
+    # resulting tensors own their data; no state or new runtime cache is kept.
+    tick_ids=torch.tensor([r.tick_ids+(-1,)*(ticks-len(r.tick_ids)) for r in rows],dtype=torch.long)
+    winning=torch.tensor([r.winning+(False,)*(ticks-len(r.winning)) for r in rows],dtype=torch.bool)
+    grounded=torch.tensor([r.grounded+(False,)*(ticks-len(r.grounded)) for r in rows],dtype=torch.bool)
+    return tick_ids,winning,grounded
+
+
 def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets, foils=None, foil_mask=None, eos_class=None):
     """Attach independent labels/IDs only after observation, re-copy all tensors."""
     from ziwago.cortex.trace_frozen_replay import FrozenReplayBatch
@@ -370,14 +412,7 @@ def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets
     if (not torch.is_tensor(targets) or targets.dtype != torch.long or targets.shape != (n,)
             or len(case_ids) != n or len(family_ids) != n):
         raise ValueError("Require independent token targets and IDs per observation")
-    tick_ids = torch.full((n,ticks),-1,dtype=torch.long)
-    winning = torch.zeros(n,ticks,dtype=torch.bool)
-    grounded = torch.zeros_like(winning)
-    for i,r in enumerate(rows):
-        length=len(r.tick_ids)
-        tick_ids[i,:length] = torch.tensor(r.tick_ids)
-        winning[i,:length] = torch.tensor(r.winning)
-        grounded[i,:length] = torch.tensor(r.grounded)
+    tick_ids,winning,grounded = _tick_matrices(rows,ticks)
     presence = torch.tensor([r.role_trace is not None for r in rows])
     role = (torch.stack([r.role_trace if r.role_trace is not None else r.pre_role.new_zeros(8,256)
                          for r in rows]) if bool(presence.any()) else None)
