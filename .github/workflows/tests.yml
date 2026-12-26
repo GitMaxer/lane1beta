@@ -104,3 +104,45 @@ jobs:
           tests/test_v20_action_credit.py
           tests/test_v20_action_lifecycle.py
           tests/test_v23_readout_contracts.py
+          tests/test_tokenizer_cache_hardening.py
+          tests/test_representation_analyzer.py
+          tests/test_runtime_state_diagnostics.py
+          tests/test_bounded_quantile_strided.py
+          tests/test_hierarchical_rng.py
+          tests/test_stable_causal_transport.py
+          tests/test_causal_eligibility.py
+          tests/test_dual_path_validation.py
+          tests/test_native_runtime_adapter.py
+          tests/test_isolated_experiment.py
+          tests/test_performance_observatory.py
+          tests/test_stratified_sampling.py
+          tests/test_adaptive_quantile_budget.py
+          tests/test_plasticity_diagnostics.py
+          tests/test_synaptic_importance.py
+      - name: Replay paired single-contact interventions on CPU
+        run: |
+          python -m tools.experiment_synaptic_importance > synaptic-importance.json
+          python -c "import json; print(json.load(open('synaptic-importance.json'))['groups'])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synaptic-importance
+          path: synaptic-importance.json
+          if-no-files-found: error
+      - name: Benchmark synaptic quantile (diagnostic)
+        run: python -m tools.benchmark_synaptic_quantile > synaptic-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synaptic-benchmark
+          path: synaptic-benchmark.json
+      - name: Benchmark fused masked quantiles
+        run: python -m tools.benchmark_fused_quantiles > fused-quantiles.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fused-quantiles
+          path: fused-quantiles.json
+      - name: Evaluate quantile sampling accuracy
+        run: python -m tools.benchmark_quantile_accuracy > quantile-accuracy.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quantile-accuracy
+          path: quantile-accuracy.json

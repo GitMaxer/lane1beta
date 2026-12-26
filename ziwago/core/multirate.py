@@ -305,17 +305,19 @@ class MinicolumnStateHierarchy:
                 return 0.0
             if difference == 0.0:
                 return (dt_elapsed / tau_m) * exp_m
-            if abs(difference) < 1e-5:
-                # Near cancellation: c = (dt/tau_m) * max(exp_m,exp_k)
-                # * exprel(-abs(delta)), delta=dt*(1/tau_m-1/tau_k).
-                # For separated exponents there's no cancellation, so use
-                # the ordinary expression without a potentially huge dt/tau.
-                dt_m = dt_elapsed / tau_m
-                delta = dt_m * (difference / tau_k)
-                if math.isfinite(delta) and abs(delta) <= .5:
-                    z = abs(delta)
-                    relative = 1.0 if z == 0.0 else -math.expm1(-z) / z
-                    return (dt_m * max(exp_m, exp_k)) * relative
+            # The near-equal time-constant guard is inherited from Wave30.
+            # Also handle nearly coincident *exponents*, even when the time
+            # constants themselves are far apart (very short elapsed time).
+            # Skip the stable branch for separated exponents to preserve the
+            # established ordinary native arithmetic and avoid inf * 0.
+            dt_m = dt_elapsed / tau_m
+            delta = dt_m * (difference / tau_k)
+            if (math.isfinite(delta) and
+                    (abs(delta) <= 1e-5 or
+                     (abs(difference) < 1e-5 and abs(delta) <= .5))):
+                z = abs(delta)
+                relative = 1.0 if z == 0.0 else -math.expm1(-z) / z
+                return (dt_m * max(exp_m, exp_k)) * relative
             return (tau_k / difference) * (exp_k - exp_m)
 
         c_ampa = _duhamel_coeff(self.tau_m, self.tau_ampa, em, ea)
