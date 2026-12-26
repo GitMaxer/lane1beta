@@ -16,7 +16,18 @@ def stable_zone_state_keys(names: Iterable[str]) -> Tuple[str, ...]:
     """
     labels = tuple(str(name) for name in names)
     counts = Counter(labels)
-    return tuple(
-        label if counts[label] == 1 else f"zone:{index}:{label}"
-        for index, label in enumerate(labels)
-    )
+    reserved = set(labels)
+    result = []
+    used = set()
+    for index, label in enumerate(labels):
+        key = label
+        if counts[label] != 1:
+            base = f"zone:{index}:{label}"
+            key = base
+            suffix = 0
+            while key in reserved or key in used:
+                suffix += 1
+                key = f"{base}#{suffix}"
+        used.add(key)
+        result.append(key)
+    return tuple(result)

@@ -99,6 +99,19 @@ class LimbicSystem:
         learning_xt = xt if learning_context is None else feature(
             "learning_context", learning_context, self.input_dim)
 
+        def unit(vector):
+            # Preserve the ordinary FP32 expression exactly. Only the finite
+            # vector / overflowed norm case requires rescaling.
+            norm = vector.norm()
+            if bool(torch.isfinite(norm)):
+                return vector / norm.clamp(min=1e-6)
+            scaled = vector / vector.abs().max()
+            return scaled / scaled.norm()
+
+        xt_norm = unit(xt)
+        sp_norm = unit(sp)
+        learning_xt_norm = xt_norm if learning_xt is xt else unit(learning_xt)
+
         # --- 1. Гипоталамус: вычисление 3 гомеостатических драйвов ---
         d_energy = max(0.0, min(1.0, (0.75 - float(atp_mean)) * 2.0))
         fe_jump = max(0.0, float(free_energy) - self.fe_ema - 0.15)
@@ -108,8 +121,15 @@ class LimbicSystem:
         # Сенсорное однообразие (монотонность): если входной кадр xt повторяется ("the the the"),
         # косинусное сходство с прошлым кадром ≈ 1.0 → скука D_novelty стремительно растёт!
         if self.xt_prev is not None and float(xt.norm()) > 1e-5 and float(self.xt_prev.norm()) > 1e-5:
+            current, previous = xt, self.xt_prev
+            # Cosine's denominator also overflows even if both input frames
+            # are finite. Preserve the direction rather than reporting novelty
+            # for repeated large inputs.
+            if not (math.isfinite(float(xt.norm())) and
+                    math.isfinite(float(self.xt_prev.norm()))):
+                current, previous = xt_norm, unit(self.xt_prev)
             sim_prev = float(torch.nn.functional.cosine_similarity(
-                xt.unsqueeze(0), self.xt_prev.unsqueeze(0)).item())
+                current.unsqueeze(0), previous.unsqueeze(0)).item())
             is_repeat = max(0.0, (sim_prev - 0.85) / 0.15)
         else:
             is_repeat = 0.0
@@ -122,13 +142,10 @@ class LimbicSystem:
         d_novelty = max(0.0, min(1.0, (low_surp_boredom + 0.85 * self.monotony_ema) * (1.0 - d_energy)))
 
         # --- 2. Амигдала (BLA): быстрый таламический + кортикальный пути ---
-        xt_norm = xt / xt.norm().clamp(min=1e-6)
-        sp_norm = sp / sp.norm().clamp(min=1e-6)
         # Activity is evaluated on the current relay. In the integrated
         # organism the reward/error is one cortical tick old, so its plastic
         # association can explicitly use the matching prior sensory frame.
         # Standalone callers retain the historical current-frame behavior.
-        learning_xt_norm = learning_xt / learning_xt.norm().clamp(min=1e-6)
         us_pos = max(0.0, float(ext_reward)) + max(0.0, float(intrinsic_rpe)) * 0.8
         us_neg = max(0.0, -float(ext_reward)) + d_safety * 0.7 + d_energy * 0.6
 

@@ -122,11 +122,11 @@ class HomeostaticController:
         измерение и остальные регулировки, но запрещает SOC записывать этот актуатор.
         """
         c = self.cfg
-        # Config is mutable and can be restored. Reject an invalid cadence
-        # before consuming a controller tick or changing any zone state.
-        if (not isinstance(c.wnorm_every, int) or isinstance(c.wnorm_every, bool)
-                or c.wnorm_every < 0):
-            raise ValueError("wnorm_every must be a nonnegative integer (0 disables scaling)")
+        # Config is mutable and can be restored. Validate the entire actuator
+        # configuration before consuming a tick or touching physical zones.
+        c.__post_init__()
+        if not math.isfinite(c.inh_stdp_rate) or c.inh_stdp_rate < 0:
+            raise ValueError("inh_stdp_rate must be finite and nonnegative")
         columns = self.resolve_columns(source)
         dt_ms = float(dt_ms)
         if not math.isfinite(dt_ms) or dt_ms <= 0.0:
@@ -144,9 +144,69 @@ class HomeostaticController:
         if not math.isfinite(measured_sigma) or not 0.0 <= measured_sigma <= 3.0:
             raise ValueError("sigma measurement must be finite and lie in [0, 3]")
         previous_tick = int(self._tick)
-        self._tick += 1
         labels = [str(col.name) for col in columns]
         zone_keys = stable_zone_state_keys(labels)
+        if len({id(col) for col in columns}) != len(columns):
+            raise ValueError("duplicate physical column")
+        for key in set(labels) | set(zone_keys):
+            for value in (self.monitor.zone_measurement(key),
+                          self.zone_effective_sigma.get(key)):
+                if value is not None and (not math.isfinite(float(value))
+                                          or not 0.0 <= float(value) <= 3.0):
+                    raise ValueError("zone sigma must be finite and lie in [0, 3]")
+        elapsed_scale = dt_ms / float(c.regulation_reference_dt_ms)
+        if not math.isfinite(elapsed_scale) or elapsed_scale <= 0.0:
+            raise ValueError("elapsed scale must be positive and finite")
+        sigma_alpha = 1.0 - (1.0 - float(c.sigma_control_smoothing)) ** elapsed_scale
+        wnorm_period_ms = 0.0
+        if c.wnorm_every > 0:
+            wnorm_period_ms = float(c.wnorm_every) * float(c.regulation_reference_dt_ms)
+            if not math.isfinite(wnorm_period_ms) or wnorm_period_ms <= 0.0:
+                raise ValueError("scaling period must be positive and finite")
+            initial_elapsed_ms = getattr(self, "_wnorm_elapsed_ms", None)
+            if initial_elapsed_ms is None:
+                # Migrate the phase of a legacy call-count timer under its
+                # documented reference cadence. New snapshots preserve the
+                # elapsed millisecond remainder directly.
+                initial_elapsed_ms = (
+                    previous_tick % int(c.wnorm_every)
+                ) * float(c.regulation_reference_dt_ms)
+            candidate_elapsed_ms = float(initial_elapsed_ms) + dt_ms
+            if not math.isfinite(float(initial_elapsed_ms)) or float(initial_elapsed_ms) < 0.0 or not math.isfinite(candidate_elapsed_ms):
+                raise ValueError("invalid scaling timer")
+            # Snap the same numerical tolerance used for due detection at the
+            # phase boundary. A due event just below the period previously
+            # retained an almost-full remainder and fired again next call.
+            tolerance = min(1e-9, 1e-9 * wnorm_period_ms)
+            do_wnorm = candidate_elapsed_ms + tolerance >= wnorm_period_ms
+            if allow_weight_updates:
+                remainder = candidate_elapsed_ms % wnorm_period_ms if do_wnorm else candidate_elapsed_ms
+                if do_wnorm and wnorm_period_ms - remainder <= tolerance:
+                    remainder = 0.0
+                next_elapsed_ms = remainder
+            else:
+                # Read-only regulation may update transient resources, but it
+                # must not consume the next durable scaling opportunity.
+                next_elapsed_ms = float(initial_elapsed_ms)
+        else:
+            do_wnorm = False
+            next_elapsed_ms = 0.0
+        # Materialize scalar factors before any actuator writes. A very large
+        # finite dt can overflow exponentiation; never leave an earlier zone
+        # partially regulated on that failure.
+        try:
+            factors = {
+                name: float(getattr(c, name)) ** elapsed_scale
+                for name in ("u_syn_depression_factor", "pv_in_depression_factor",
+                             "pv_in_potentiation_factor", "met_gain_depression_factor",
+                             "met_gain_potentiation_factor")
+            }
+        except OverflowError as exc:
+            raise ValueError("homeostatic elapsed factor overflow") from exc
+        u_pot = float(c.u_syn_potentiation_rate) * elapsed_scale
+        if not all(math.isfinite(v) for v in (*factors.values(), u_pot)):
+            raise ValueError("homeostatic elapsed factors must be finite")
+        self._tick += 1
         legacy_to_zone_ids: Dict[str, List[str]] = {}
         for label, key in zip(labels, zone_keys):
             if label != key:
@@ -168,37 +228,7 @@ class HomeostaticController:
             name: value for name, value in self.zone_effective_sigma.items()
             if name in active_names
         }
-        elapsed_scale = dt_ms / float(c.regulation_reference_dt_ms)
-        sigma_alpha = 1.0 - (1.0 - float(c.sigma_control_smoothing)) ** elapsed_scale
-        wnorm_period_ms = 0.0
-        if c.wnorm_every > 0:
-            wnorm_period_ms = float(c.wnorm_every) * float(c.regulation_reference_dt_ms)
-            initial_elapsed_ms = getattr(self, "_wnorm_elapsed_ms", None)
-            if initial_elapsed_ms is None:
-                # Migrate the phase of a legacy call-count timer under its
-                # documented reference cadence. New snapshots preserve the
-                # elapsed millisecond remainder directly.
-                initial_elapsed_ms = (
-                    previous_tick % int(c.wnorm_every)
-                ) * float(c.regulation_reference_dt_ms)
-            candidate_elapsed_ms = float(initial_elapsed_ms) + dt_ms
-            # Snap the same numerical tolerance used for due detection at the
-            # phase boundary. A due event just below the period previously
-            # retained an almost-full remainder and fired again next call.
-            tolerance = min(1e-9, 1e-9 * wnorm_period_ms)
-            do_wnorm = candidate_elapsed_ms + tolerance >= wnorm_period_ms
-            if allow_weight_updates:
-                remainder = candidate_elapsed_ms % wnorm_period_ms if do_wnorm else candidate_elapsed_ms
-                if do_wnorm and wnorm_period_ms - remainder <= tolerance:
-                    remainder = 0.0
-                self._wnorm_elapsed_ms = remainder
-            else:
-                # Read-only regulation may update transient resources, but it
-                # must not consume the next durable scaling opportunity.
-                self._wnorm_elapsed_ms = float(initial_elapsed_ms)
-        else:
-            do_wnorm = False
-            self._wnorm_elapsed_ms = 0.0
+        self._wnorm_elapsed_ms = next_elapsed_ms
         report: Dict[str, object] = {"sigma": measured_sigma,
                                      "sigma_target": float(c.target_sigma),
                                      "sigma_error": measured_sigma - float(c.target_sigma),
@@ -237,23 +267,23 @@ class HomeostaticController:
             #    при отклонении σ от критичности (без ежетактового стирания w_slow!)
             if eff_sigma > c.target_sigma + c.sigma_tol:
                 for w in (col.w_ff, col.w_fb, col.w_rec):
-                    w.u_syn.mul_(float(c.u_syn_depression_factor) ** elapsed_scale).clamp_(
+                    w.u_syn.mul_(factors["u_syn_depression_factor"]).clamp_(
                         0.05, 1.0)
                 if allow_weight_updates:
                     col.w_pv_in = (col.w_pv_in *
-                                   (float(c.pv_in_depression_factor) ** elapsed_scale)).clamp(
+                                   (factors["pv_in_depression_factor"])).clamp(
                                        float(c.pv_in_min), float(c.pv_in_max))
                 report["depression"] += 1.0
             elif eff_sigma < c.target_sigma - c.sigma_tol:
                 for w in (col.w_ff, col.w_fb, col.w_rec):
-                    w.u_syn = (w.u_syn + float(c.u_syn_potentiation_rate) * elapsed_scale).clamp(
+                    w.u_syn = (w.u_syn + u_pot).clamp(
                         max=1.0)
                 # A decreasing update must not be reversed by the lower clamp
                 # when legacy/restored weights are already below the configured
                 # floor. The upper bound is directionally safe here.
                 if allow_weight_updates:
                     col.w_pv_in = (col.w_pv_in *
-                                   (float(c.pv_in_potentiation_factor) ** elapsed_scale)).clamp(
+                                   (factors["pv_in_potentiation_factor"])).clamp(
                                        max=float(c.pv_in_max))
                 report["potentiation"] += 1.0
 
@@ -327,11 +357,11 @@ class HomeostaticController:
             if allow_met_gain_updates and eff_sigma < c.target_sigma - c.sigma_tol:
                 pool.met_gain = max(
                     float(c.met_gain_min), getattr(pool, "met_gain", 1.0)
-                    * (float(c.met_gain_depression_factor) ** elapsed_scale))
+                    * (factors["met_gain_depression_factor"]))
             elif allow_met_gain_updates and eff_sigma > c.target_sigma + c.sigma_tol:
                 pool.met_gain = min(
                     float(c.met_gain_max), getattr(pool, "met_gain", 1.0)
-                    * (float(c.met_gain_potentiation_factor) ** elapsed_scale))
+                    * (factors["met_gain_potentiation_factor"]))
             report["met_gain_by_column"][zone_key] = float(getattr(pool, "met_gain", 1.0))
             self.zone_report[zone_key] = {
                 "zone_index": int(column_index),

@@ -347,15 +347,27 @@ class ContextualActionGate:
         if self.pending is None or self.pending["decision_id"] != decision_id:
             return self._noop()
         p, c = self.pending, self.cfg
-        rpe = reward - p["predicted_value"]
-        do_learn = bool(learn and enabled and p["learnable"] and p["plasticity_scale"] > 0.0)
+        # A restored or corrupted ticket must not poison learning or deliver a
+        # nonfinite reward error to the organism's chemistry. Validate before
+        # consuming the matched ticket or writing any weight.
+        action = _integer("pending.action", p["action"], 0, self.n_actions - 1)
+        predicted = _number("pending.predicted_value", p["predicted_value"])
+        scale = _number("pending.plasticity_scale", p["plasticity_scale"], 0.0, 4.0)
+        learnable = _boolean("pending.learnable", p["learnable"])
+        features = self._vector("pending.features", p["features"], self.context_dim)
+        rpe = _number("rpe", reward - predicted)
+        do_learn = bool(learn and enabled and learnable and scale > 0.0)
         changed = False
         if do_learn:
-            delta = rpe * p["plasticity_scale"] * p["features"]
-            action = p["action"]
-            go = (self.w_go[action] + c.learning_rate * delta).clamp(0.0, c.weight_max)
-            nogo = (self.w_nogo[action] - c.learning_rate * delta).clamp(0.0, c.weight_max)
-            critic = (self.w_v + c.critic_learning_rate * delta).clamp(-c.critic_weight_max, c.critic_weight_max)
+            delta = rpe * scale * features
+            go = self.w_go[action] + c.learning_rate * delta
+            nogo = self.w_nogo[action] - c.learning_rate * delta
+            critic = self.w_v + c.critic_learning_rate * delta
+            if not all(bool(torch.isfinite(v).all()) for v in (delta, go, nogo, critic)):
+                raise ValueError("nonfinite pending credit update")
+            go = go.clamp(0.0, c.weight_max)
+            nogo = nogo.clamp(0.0, c.weight_max)
+            critic = critic.clamp(-c.critic_weight_max, c.critic_weight_max)
             changed = not (torch.equal(go, self.w_go[action]) and torch.equal(nogo, self.w_nogo[action])
                            and torch.equal(critic, self.w_v))
             self.w_go[action].copy_(go)
