@@ -3070,31 +3070,50 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Evidence never becomes an output logit here. It selects a small weighted
         superposition of token codes that the cortical zones must process.
         """
+        # Both mapping and tensor evidence use the same FP32 score semantics,
+        # drop nonfinite candidates before flatness/ranking, then break exact
+        # score ties by token ID. topk alone does not specify which tied token
+        # enters the cue at the cutoff (and NaN may displace a valid score).
         if isinstance(scores, dict):
-            items = sorted(((int(t), float(v)) for t, v in scores.items()
-                            if math.isfinite(float(v))), key=lambda item: (-item[1], item[0]))
-            raw_values = torch.as_tensor([score for _, score in items], dtype=torch.float32)
-            if raw_values.numel() > 1 and bool(torch.all(raw_values == raw_values[0])):
-                return torch.zeros_like(like)
-            items = items[:max(1, int(top_k))]
-            ids = [token for token, _ in items]
-            values = [score for _, score in items]
+            ids = [int(token) for token in scores]
+            values_tensor = torch.as_tensor(list(scores.values()), dtype=torch.float32)
         else:
             ids = [int(token) for token in token_ids]
             values_tensor = torch.as_tensor(scores).detach().float().flatten()
-            if values_tensor.numel() != len(ids) or not ids:
-                return torch.zeros_like(like)
-            if values_tensor.numel() > 1 and bool(torch.all(values_tensor == values_tensor[0])):
-                return torch.zeros_like(like)
-            count = min(max(1, int(top_k)), len(ids))
-            values_tensor, selected = torch.topk(values_tensor, k=count)
-            ids = [ids[int(index)] for index in selected.tolist()]
-            values = values_tensor.tolist()
-        if not ids:
+        if values_tensor.numel() != len(ids) or not ids:
             return torch.zeros_like(like)
-        value_tensor = torch.as_tensor(values, dtype=torch.float32, device=like.device)
-        if not bool(torch.isfinite(value_tensor).all()):
+        ids_tensor = torch.as_tensor(ids, dtype=torch.long, device=values_tensor.device)
+        finite = torch.isfinite(values_tensor)
+        values_tensor = values_tensor[finite]
+        ids_tensor = ids_tensor[finite]
+        if not values_tensor.numel():
             return torch.zeros_like(like)
+        if values_tensor.numel() > 1 and bool(torch.all(values_tensor == values_tensor[0])):
+            return torch.zeros_like(like)
+        count = min(max(1, int(top_k)), values_tensor.numel())
+        # Use a bounded top-k plus the next score to detect a tie spanning
+        # the cutoff. Only a crossing tie requires scanning all equal-score
+        # IDs: take the smallest IDs, not the backend's arbitrary top-k ties.
+        # Sort the resulting small candidate set by ID, then stable descending
+        # score to make the accumulation order deterministic as well.
+        if count < values_tensor.numel():
+            leading = torch.topk(values_tensor, k=count + 1)
+            cutoff = leading.values[count - 1]
+            if bool(cutoff > leading.values[count]):
+                candidates = leading.indices[:count]
+            else:
+                better = leading.indices[leading.values > cutoff]
+                tied = torch.nonzero(values_tensor == cutoff, as_tuple=False).flatten()
+                need = count - better.numel()
+                low_ids = torch.topk(ids_tensor[tied], k=need, largest=False).indices
+                candidates = torch.cat((better, tied[low_ids]))
+        else:
+            candidates = torch.arange(values_tensor.numel(), device=values_tensor.device)
+        by_id = candidates[torch.argsort(ids_tensor[candidates], stable=True)]
+        by_score = torch.argsort(values_tensor[by_id], descending=True, stable=True)
+        selected = by_id[by_score]
+        ids = ids_tensor[selected].tolist()
+        value_tensor = values_tensor[selected].to(like.device)
         weights = torch.softmax(value_tensor, dim=0)
         vectors = []
         kept_weights = []

@@ -3,6 +3,7 @@ Preview is read-only and uses the exact host clamping/rounding rule.
 """
 import math
 import torch
+from ..core.synapse import _saturating_increment_
 
 @torch.no_grad()
 def plan_capture(syn, cue, factor):
@@ -47,7 +48,7 @@ def qualified_capture(syn, cue, factor, return_stats=True):
         torch.ones_like(realized), realized)
     syn.tag[ix] = syn.tag[ix] * (1.0 - realized)
     if bool(getattr(syn, 'enable_scaffold', False)):
-        syn.replay_captures[ix] = (syn.replay_captures[ix] + 1).clamp_max(32767)
+        syn.replay_captures[ix] = _saturating_increment_(syn.replay_captures[ix])
         syn.pnn_maturity[ix] = (syn.pnn_maturity[ix] + 0.14).clamp_(0.0, 1.0)
     count = int(moved.sum())
     return dict(matching_synapses=count, requested_transfer_l1=float(portion[moved].abs().sum()),

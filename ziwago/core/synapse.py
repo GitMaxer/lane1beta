@@ -32,6 +32,19 @@ from ..config import USSynapseCfg
 from .local_credit_hooks import before as _lsc_before, after as _lsc_after
 
 
+def _saturating_increment_(counter: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+    """Count eligible events without wrapping at the stored integer ceiling.
+
+    Mask out saturated entries *before* adding so int16 arithmetic cannot
+    overflow. Preserve the existing dtype, shape, and inactive counter bytes.
+    """
+    eligible = counter < torch.iinfo(counter.dtype).max
+    if mask is not None:
+        eligible.logical_and_(mask)
+    counter.add_(eligible.to(counter.dtype))
+    return counter
+
+
 # Кэш float32-маски синапса живёт ВНЕ экземпляра: любое поле объекта
 # попадает в runtime-снимок состояния, а кэш с маской внутри снимка ломал
 # сравнение деревьев состояний. WeakKeyDictionary не мешает сборке мусора.
@@ -1742,12 +1755,18 @@ class GenesisSynapse:
         slow storage; saturated slow weights retain both tag and fast remainder.
         No SHY, forward or RNG occurs.
         """
-        assert replay_x.dim() == 1 and replay_x.numel() == self.n_pre
+        factor = float(factor)
+        if not math.isfinite(factor):
+            raise ValueError("capture factor must be finite")
+        if (not isinstance(replay_x, torch.Tensor) or replay_x.ndim != 1
+                or replay_x.numel() != self.n_pre
+                or not bool(torch.isfinite(replay_x).all())):
+            raise ValueError("replay cue must be a finite vector with width n_pre")
         if not bool(getattr(self, "learning_enabled", True)):
             return ({"matching_synapses": 0, "requested_transfer_l1": 0.0,
                      "applied_transfer_l1": 0.0,
                      "status": "blocked_learning_disabled"} if return_stats else 0)
-        fraction = max(0.0, min(1.0, float(factor)))
+        fraction = max(0.0, min(1.0, factor))
         if fraction == 0.0:
             return ({"matching_synapses": 0, "requested_transfer_l1": 0.0,
                      "applied_transfer_l1": 0.0} if return_stats else 0)
@@ -1780,8 +1799,8 @@ class GenesisSynapse:
             prior_tag = self.tag[indices].clone()
             self.tag[indices] = prior_tag * (1.0 - realized)
             if self.enable_scaffold:
-                self.replay_captures[indices] = (
-                    self.replay_captures[indices] + 1).clamp_max(32767)
+                self.replay_captures[indices] = _saturating_increment_(
+                    self.replay_captures[indices])
                 self.pnn_maturity[indices] = (
                     self.pnn_maturity[indices] + 0.14).clamp_(0.0, 1.0)
         if return_stats:
@@ -1857,12 +1876,12 @@ class GenesisSynapse:
             # 2. Synaptic Intelligence + Tagging & Capture (arxiv 1703.04200 + Frey & Morris 1997):
             #    синапс переходит в SOFT и HARD не просто по совпадению SWR, а по накопленному
             #    математическому интегралу важности Синаптического Интеллекта Ω_ij!
-            self.sleep_cycles_survived.add_(self.mask.to(torch.int16))
+            _saturating_increment_(self.sleep_cycles_survived, self.mask)
             si_boost = (self.si_importance / max(1e-6, self.si_hard_threshold)).clamp(0.0, 1.5)
             applied_transfer = torch.where(
                 mutable, self.w_slow - transfer_baseline, torch.zeros_like(self.w_slow))
             captured = replay_hit_mask & (applied_transfer != 0.0)
-            self.replay_captures.add_(captured.to(torch.int16))
+            _saturating_increment_(self.replay_captures, captured)
             self.pnn_maturity = (
                 self.pnn_maturity + 0.14 * captured.float() + 0.12 * si_boost
             ).clamp(0.0, 1.0)
