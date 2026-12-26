@@ -250,3 +250,32 @@ an infeasibility result from those solvers does not rule out that wider policy.
 Final combined local CI contract: 308/308 tests passed on PyTorch 2.16 CPU;
 3919 tests collected, compileall and git diff --check passed. This is the
 selected CPU gate, not a full GPU/G3 validation or passage of all 3919 tests.
+
+### Wave29 — cumulative organism integrity / exact performance consolidation (2026-12-26)
+
+Rechecked the accumulated Wave11–28 findings against main and integrated
+verified implementation fixes, keeping the previous Wave11–25/PR #3–6 work
+intact. See [cumulative audit ledger](archive/WAVE29_CUMULATIVE_AUDIT.md)
+for each finding, disposition and deferral. Core fixes cover byte-exact
+signed-zero/NaN rollback, pending prediction ownership across failed public
+restores, deterministic PPR/real graph paths, atomic DHT validation and
+unambiguous memory-repair ownership, theta gate/cue handling, saturating
+int16 lifetime counters, nonfinite replay rejection, deterministic TDR and
+pre-Mesh ranking, unique versioned corpus identities and explicit capture
+protocol provenance. Unchanged verified slots avoid redundant writes;
+strided hashing and Pool A ranking preserve their original byte/order
+contracts. Packed-frame observation remains opt-in, not adopted by default.
+Strict opt-in retention baseline and native physical exposure criteria do
+not rewrite previous plans. No change to master checkpoint or original G3
+weights, seed, topology, or native learning rules. No GPU run.
+
+Final combined CI-selected CPU contract: **569/569 passed** in 163.44s on
+PyTorch 2.16.0+cpu, 4052 tests collected; compileall and git diff --check pass.
+The run included 46 test paths (including all new regressions) on the final
+integrated Python source, with no source edits during execution. This is not
+passage of the full 4052-test suite. Earlier unrelated baseline-only fixture
+failures are documented in the audit ledger. New runtime-source SHA:
+`f00e9cfeb2ce0aa4b732943cac1ac1ed4e95d70cda6ad60aa458f93e974dc1bb`.
+The original exact G3 runtime-state SHA is a separate identity. New strict
+A–G preflight is required before any new native G3 GPU experiment. No claim
+of useful language generation or live assimilation is made.
