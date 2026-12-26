@@ -22,6 +22,10 @@ EOS_ID = 50256
 NATIVE_ROLES = ("AGENT", "ACTION", "RECIPIENT", "OBJECT")
 FORMAT = "ziwago.trace-corpus.v1"
 SPLITS = ("train", "dev", "reserve")
+# Keep the existing on-disk schema readable, but version record identities.
+# Old collision-free bundles are loadable without rewriting their hashes.
+RECORD_KEY_POLICY = "normalized_prompt_and_exact_token_ids.v2"
+LEGACY_RECORD_KEY_POLICY = "normalized_prompt.v1"
 
 
 def _text(x, name):
@@ -38,6 +42,14 @@ def _hash(*parts):
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
+
+def _record_key(prompt, prompt_ids, policy=RECORD_KEY_POLICY):
+    # Normalization is a split/grouping heuristic, not native input identity.
+    if policy == LEGACY_RECORD_KEY_POLICY:
+        return _hash(_norm(prompt))
+    if policy != RECORD_KEY_POLICY:
+        raise ValueError("Unknown corpus record key policy")
+    return _hash(RECORD_KEY_POLICY, _norm(prompt), prompt_ids)
 
 def _record_stream_digest(rows):
     h = hashlib.sha256()
@@ -172,6 +184,22 @@ class CompiledCorpus:
                      and int(r.component_id[16:32], 16) % world == rank)
 
     def verify_disjoint(self):
+        # A reloaded or hand-constructed corpus must not bypass identity
+        # constraints that the compiler normally enforces. Native trainers
+        # index calibration and supervision by record key.
+        policy = self.manifest.get("record_key_policy", LEGACY_RECORD_KEY_POLICY)
+        if policy not in (RECORD_KEY_POLICY, LEGACY_RECORD_KEY_POLICY):
+            raise ValueError("Unknown corpus record key policy")
+        if any(r.split not in SPLITS for r in self.records):
+            raise ValueError("Invalid compiled split")
+        if len({r.key for r in self.records}) != len(self.records):
+            raise ValueError("Duplicate record key; recompile with current identity policy")
+        if any(r.key != _record_key(r.raw.prompt, r.raw.prompt_ids, policy) for r in self.records):
+            raise ValueError("Compiled record key differs from input identity")
+        # Identical exact token inputs must have been deduplicated in the
+        # compiler, even when they have different text, family or split.
+        if len({r.raw.prompt_ids for r in self.records}) != len(self.records):
+            raise ValueError("Duplicate native tokenized prompt contamination")
         sets = {split: {r.component_id for r in self.records if r.split == split} for split in SPLITS}
         if any(sets[s] & sets[t] for i, s in enumerate(SPLITS) for t in SPLITS[i+1:]):
             raise ValueError("Family split contamination")
@@ -310,7 +338,7 @@ def _parse(row, encode, max_tokens):
                                tuple(pred_objs))
     # Stable identity for one exact supervised prompt: duplicates must agree
     # on the explicit labels; alternatives are allowed but never silently merged.
-    key = _hash(_norm(prompt))
+    key = _record_key(prompt, prompt_ids)
     record = TraceRecord(key, family, "", scene, contrast, "", source, source_rev, document, license,
                          annotation, variant, float(confidence), text, query, response,
                          TraceInput(prompt, prompt_ids), teacher)
@@ -381,7 +409,7 @@ def compile_records(rows: Iterable[dict], encode: Callable[[str], Sequence[int]]
     for i, (r, split) in enumerate(parsed):
         keys = [("family",_norm(r.family_id)), ("scene",_norm(r.scene_id)),
                 ("contrast",_norm(r.contrast_group)), ("scene-text",_norm(r.text)),
-                ("prompt",r.key), ("prompt-token",r.raw.prompt_ids)]
+                ("prompt",_norm(r.raw.prompt)), ("prompt-token",r.raw.prompt_ids)]
         if r.source_document_id:
             keys.append(("document",_norm(r.source),_norm(r.source_document_id)))
         graph = _semantic_graph_key(r)
@@ -454,7 +482,7 @@ def compile_records(rows: Iterable[dict], encode: Callable[[str], Sequence[int]]
                   "scored_positions":sum(r.scored_positions for r in records if r.split==split)}
            for split in SPLITS}
     role_status=Counter(r.teacher.query_role_status for r in records)
-    manifest={"format":FORMAT,"tokenizer_sha256":tokenizer_sha256,"vocab_size":VOCAB_SIZE,"eos_token_id":EOS_ID,
+    manifest={"format":FORMAT,"record_key_policy":RECORD_KEY_POLICY,"tokenizer_sha256":tokenizer_sha256,"vocab_size":VOCAB_SIZE,"eos_token_id":EOS_ID,
               "records_sha256":_record_stream_digest(asdict(r) for r in records),
               "input_lineage_sha256":_record_stream_digest((asdict(r),s) for r,s in parsed),
               "input_count":n,"duplicates_excluded":len(duplicate_indices),"compiled_count":len(records),
@@ -696,7 +724,8 @@ def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=
             if not ids or any(type(i) is not int or not 0<=i<EOS_ID for i in ids):
                 raise ValueError("Invalid compiled native IDs")
         if (record.raw.prompt!=record.text.rstrip()+"\n"+record.query.lstrip()
-                or record.key!=_hash(_norm(record.raw.prompt))):
+                or record.key!=_record_key(record.raw.prompt, record.raw.prompt_ids,
+                                           m.get("record_key_policy", LEGACY_RECORD_KEY_POLICY))):
             raise ValueError("Compiled prompt differs from original input text")
         if (record.teacher.answer_ids not in record.teacher.acceptable_ids
                 or record.teacher.foil_ids in record.teacher.acceptable_ids):

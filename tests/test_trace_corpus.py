@@ -216,3 +216,76 @@ def test_incremental_leverage_matches_fresh_inverse_selection():
     assert list(actual)==expected
     assert receipt["cost"]==spent
     assert receipt["logdet_gain"]==pytest.approx(np.linalg.slogdet(gram)[1],abs=1e-10)
+
+
+def _case_variants():
+    a, b = rows(2)[0], rows(2)[4]
+    # The normalized prompts are equal, but their exact native IDs differ.
+    # Use plain-language records so span offsets need no synthetic rewrites.
+    a.update(predicates=[], query_role=None, text="Apple", query="Who?", split="train")
+    b.update(predicates=[], query_role=None, text="apple", query="who?", split="train")
+    return a, b
+
+
+def test_normalized_prompt_variants_have_distinct_keys_but_one_component(tmp_path):
+    a, b = _case_variants()
+    corpus = build([a, b])
+    assert len(corpus.records) == 2
+    assert len({r.key for r in corpus.records}) == 2
+    assert len({r.raw.prompt_ids for r in corpus.records}) == 2
+    assert len({r.component_id for r in corpus.records}) == 1
+    assert build([b, a]) == corpus
+    assert corpus.verify_disjoint()
+    dst = tmp_path / "v2"
+    save_compiled(corpus, dst)
+    assert load_compiled(dst, expected_tokenizer_sha256=SHA) == corpus
+    b["split"] = "reserve"
+    with pytest.raises(ValueError, match="conflict"):
+        build([a, b])
+
+
+def test_verify_disjoint_rejects_repeated_native_prompts_and_bad_identity():
+    from ziwago.cognition.language.trace_corpus import CompiledCorpus, _record_key
+    corpus = build(_case_variants())
+    a, b = corpus.records
+    with pytest.raises(ValueError, match="Duplicate record key"):
+        CompiledCorpus((a, replace(b, key=a.key)), corpus.manifest).verify_disjoint()
+    repeated = replace(b, raw=replace(b.raw, prompt_ids=a.raw.prompt_ids),
+                       key=_record_key(b.raw.prompt, a.raw.prompt_ids))
+    # These normalized variants have the same record key if IDs coincide.
+    with pytest.raises(ValueError, match="Duplicate record key"):
+        CompiledCorpus((a, repeated), corpus.manifest).verify_disjoint()
+    different = replace(b, raw=replace(b.raw, prompt="unrelated", prompt_ids=a.raw.prompt_ids),
+                        key=_record_key("unrelated", a.raw.prompt_ids), split="dev")
+    with pytest.raises(ValueError, match="native tokenized prompt"):
+        CompiledCorpus((a, different), corpus.manifest).verify_disjoint()
+    with pytest.raises(ValueError, match="input identity"):
+        CompiledCorpus((replace(a, key="x"), b), corpus.manifest).verify_disjoint()
+
+
+def test_v1_legacy_collision_free_bundle_keeps_original_hash(tmp_path):
+    from dataclasses import asdict
+    from ziwago.cognition.language.trace_corpus import (
+        CompiledCorpus, LEGACY_RECORD_KEY_POLICY, _record_key, _record_stream_digest,
+    )
+    a = build([_case_variants()[0]])
+    old_records = tuple(replace(r, key=_record_key(
+        r.raw.prompt, r.raw.prompt_ids, LEGACY_RECORD_KEY_POLICY)) for r in a.records)
+    old_manifest = {k:v for k,v in a.manifest.items() if k != "record_key_policy"}
+    old_manifest["records_sha256"] = _record_stream_digest(asdict(r) for r in old_records)
+    old = CompiledCorpus(old_records, old_manifest)
+    dst = tmp_path / "v1"
+    save_compiled(old, dst)
+    assert load_compiled(dst, expected_tokenizer_sha256=SHA,
+                         expected_records_sha256=old_manifest["records_sha256"]) == old
+
+
+def test_v1_collision_fails_closed_instead_of_overwriting_calibration_key():
+    from ziwago.cognition.language.trace_corpus import (
+        CompiledCorpus, LEGACY_RECORD_KEY_POLICY, _record_key,
+    )
+    a = build(_case_variants())
+    records = tuple(replace(r, key=_record_key(r.raw.prompt, r.raw.prompt_ids,
+                                               LEGACY_RECORD_KEY_POLICY)) for r in a.records)
+    with pytest.raises(ValueError, match="recompile"):
+        CompiledCorpus(records, {"record_key_policy": LEGACY_RECORD_KEY_POLICY}).verify_disjoint()
