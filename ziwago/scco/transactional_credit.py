@@ -98,7 +98,8 @@ class TransactionalCredit:
         self.pending = None
         return result
 
-    def abort(self, token, tick, epochs):
+    def _aborted_ledger(self, token, tick, epochs):
+        """Prepare loss of attribution without committing a caller-owned scope."""
         self._guard(tick, epochs, idle=False, check_native=False)
         if self.pending is None or token is not self.pending[0]:
             raise ValueError('wrong transaction token')
@@ -110,7 +111,10 @@ class TransactionalCredit:
         candidate.receipts.clear()
         candidate.last_episode = self.last_started
         candidate.advance(tick)
-        self.ledger = candidate
+        return candidate
+
+    def abort(self, token, tick, epochs):
+        self.ledger = self._aborted_ledger(token, tick, epochs)
         self.pending = None
         self.aborted += 1
 

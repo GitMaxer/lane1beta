@@ -76,12 +76,28 @@ class LimbicSystem:
              learn: bool = True,
              learning_context: Optional[torch.Tensor] = None) -> LimbicOut:
         """Один шаг лимбической оценки и эмоционального кондиционирования."""
-        xt = x_thal.detach().float().mean(0) if x_thal.dim() == 2 else x_thal.detach().float()
-        sp = s_pfc.detach().float().mean(0) if s_pfc.dim() == 2 else s_pfc.detach().float()
-        if xt.numel() != self.input_dim:
-            xt = torch.nn.functional.pad(xt, (0, max(0, self.input_dim - xt.numel())))[:self.input_dim]
-        if sp.numel() != self.pfc_dim:
-            sp = torch.nn.functional.pad(sp, (0, max(0, self.pfc_dim - sp.numel())))[:self.pfc_dim]
+        for name, value in (("free_energy", free_energy), ("intrinsic_rpe", intrinsic_rpe),
+                            ("atp_mean", atp_mean), ("ext_reward", ext_reward)):
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
+
+        def feature(name, value, width):
+            if (not isinstance(value, torch.Tensor) or value.ndim not in (1, 2)
+                    or value.numel() == 0 or value.is_complex()):
+                raise ValueError(f"{name} must be a nonempty real feature tensor")
+            vector = value.detach().float()
+            vector = vector.mean(0) if vector.ndim == 2 else vector
+            if not bool(torch.isfinite(vector).all()):
+                raise ValueError(f"{name} must be finite")
+            if vector.numel() != width:
+                vector = torch.nn.functional.pad(
+                    vector, (0, max(0, width - vector.numel())))[:width]
+            return vector
+
+        xt = feature("x_thal", x_thal, self.input_dim)
+        sp = feature("s_pfc", s_pfc, self.pfc_dim)
+        learning_xt = xt if learning_context is None else feature(
+            "learning_context", learning_context, self.input_dim)
 
         # --- 1. Гипоталамус: вычисление 3 гомеостатических драйвов ---
         d_energy = max(0.0, min(1.0, (0.75 - float(atp_mean)) * 2.0))
@@ -112,14 +128,6 @@ class LimbicSystem:
         # organism the reward/error is one cortical tick old, so its plastic
         # association can explicitly use the matching prior sensory frame.
         # Standalone callers retain the historical current-frame behavior.
-        learning_xt = xt
-        if learning_context is not None:
-            learning_xt = (learning_context.detach().float().mean(0)
-                           if learning_context.dim() == 2
-                           else learning_context.detach().float())
-            if learning_xt.numel() != self.input_dim:
-                learning_xt = torch.nn.functional.pad(
-                    learning_xt, (0, max(0, self.input_dim - learning_xt.numel())))[:self.input_dim]
         learning_xt_norm = learning_xt / learning_xt.norm().clamp(min=1e-6)
         us_pos = max(0.0, float(ext_reward)) + max(0.0, float(intrinsic_rpe)) * 0.8
         us_neg = max(0.0, -float(ext_reward)) + d_safety * 0.7 + d_energy * 0.6

@@ -165,6 +165,10 @@ class GlobalWorkspace:
             candidate_vectors.append(torch.nn.functional.pad(vector, (0, d_gw - vector.numel())))
 
         stack = torch.stack(candidate_vectors)
+        phase_tensor = (None if phases is None else
+                        torch.tensor(phases, dtype=stack.dtype, device=stack.device))
+        if phase_tensor is not None and not bool(torch.isfinite(phase_tensor).all()):
+            raise ValueError("lfp_phases must remain finite in float32")
         # All arguments and candidate values have been validated before moving
         # the persistent state to another device/dtype.
         self.x = self.x.to(device=device, dtype=torch.float32)
@@ -177,6 +181,15 @@ class GlobalWorkspace:
         raw_norms = stack.norm(dim=1, keepdim=True).clamp(min=1e-6)
         has_signal = (raw_norms.squeeze(1) > 1e-4).float()
         stack_normed = (stack / raw_norms) * has_signal.unsqueeze(1)
+        # Finite FP32 components can still overflow their L2 norm. Such a
+        # candidate has a valid direction, not a zero vector with positive
+        # ignition. Scale only overflowing rows; normal rows keep their exact
+        # established arithmetic.
+        overflow = ~torch.isfinite(raw_norms.squeeze(1))
+        if bool(overflow.any()):
+            large = stack[overflow]
+            scaled = large / large.abs().amax(dim=1, keepdim=True)
+            stack_normed[overflow] = scaled / scaled.norm(dim=1, keepdim=True)
 
         n_admitted = min(n_cand, n_slots)
         admitted_valid = has_signal[:n_admitted].bool()
@@ -186,8 +199,7 @@ class GlobalWorkspace:
             mean_field = torch.zeros((1, d_gw), dtype=stack.dtype, device=stack.device)
         cos_coh = torch.nn.functional.cosine_similarity(
             stack_normed, mean_field.expand_as(stack_normed), dim=1).clamp(min=0.0)
-        if phases is not None:
-            phase_tensor = torch.tensor(phases, dtype=stack.dtype, device=stack.device)
+        if phase_tensor is not None:
             if bool(admitted_valid.any()):
                 admitted_phases = phase_tensor[:n_admitted][admitted_valid]
                 mean_cos = torch.cos(admitted_phases).mean()

@@ -60,6 +60,7 @@ class AttentionSchema:
 
     def __init__(self, cfg: AttentionSchemaCfg, seed: int = 0,
                  competition_margin: float = 3.0):
+        self._validate_geometry(cfg)
         self.cfg = cfg
         g = torch.Generator().manual_seed(seed)
         self.w_pred = torch.randn(cfg.n_modules, cfg.d_schema,
@@ -73,6 +74,12 @@ class AttentionSchema:
         # Резкость конкуренции: во сколько раз «логарифмический разрыв»
         # между лидером и аутсайдерами нормируется до softmax-профиля.
         self.competition_margin = float(competition_margin)
+
+    @classmethod
+    def _validate_geometry(cls, cfg):
+        if (type(cfg.n_modules) is not int or not 2 <= cfg.n_modules <= len(cls.MODULES)
+                or type(cfg.d_schema) is not int or cfg.d_schema <= 0):
+            raise ValueError("AST requires 2..5 named modules and a positive integer schema width")
 
     # ------------------------------------------------------------------
     def _competitive_priority(self, logits: torch.Tensor) -> torch.Tensor:
@@ -97,6 +104,9 @@ class AttentionSchema:
              actual_gain: float, actual_focus: Optional[int] = None,
              learn: bool = True) -> ASTOut:
         c = self.cfg
+        self._validate_geometry(c)
+        if tuple(self.w_pred.shape) != (c.n_modules, c.d_schema) or tuple(self.state.shape) != (c.d_schema,):
+            raise ValueError("AST state shape does not match configured geometry")
         novelty, error, drive, actual_gain = map(
             float, (novelty, error, drive, actual_gain))
         if not all(math.isfinite(v) for v in (novelty, error, drive, actual_gain)):
@@ -117,8 +127,12 @@ class AttentionSchema:
             self.state[4] = 0.0
         # Фокус: argmax модуля по схеме
         logits = self.w_pred @ self.state
-        self.focus = int(logits.argmax())
-        self.prediction = int(logits.topk(2).indices[-1])
+        # topk tie order is unspecified and can report the focus itself as
+        # runner-up when argmax uses a different tie order. One stable order
+        # defines both positions (equal scores resolve by lower module ID).
+        ranked = torch.argsort(logits, descending=True, stable=True)
+        self.focus = int(ranked[0])
+        self.prediction = int(ranked[1])
         # Причина фокуса: доминирующий признак
         reason_features = (novelty, error, drive)
         if max(reason_features) <= 1e-6:

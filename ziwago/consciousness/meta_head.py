@@ -149,11 +149,13 @@ class MetaHead:
              sensory_frame: Optional[torch.Tensor] = None,
              learn: bool = True) -> MetaOut:
         c = self.cfg
+        if type(c.n_ensemble) is not int or c.n_ensemble <= 0:
+            raise ValueError("n_ensemble must be a positive integer")
         device = gw_broadcast.device
         actual_error = float(actual_error)
         reward = float(reward)
-        if not math.isfinite(actual_error) or not math.isfinite(reward):
-            raise ValueError("actual_error and reward must be finite.")
+        if not math.isfinite(actual_error) or actual_error < 0.0 or not math.isfinite(reward):
+            raise ValueError("actual_error must be finite and nonnegative; reward must be finite.")
         gw = gw_broadcast.detach().to(device=device, dtype=torch.float32).flatten()
         if gw.numel() == 0 or not bool(torch.isfinite(gw).all()):
             raise ValueError("gw_broadcast must be a nonempty finite tensor.")

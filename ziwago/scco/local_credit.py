@@ -24,6 +24,7 @@ class _Observation:
         self.zones = {id(s): z for z,s in enumerate(synapses)}
         self.versions = [_version(s) for s in synapses]
         self.limit = limit
+        self.closed = False
         self.initial = {}
         self.replaced = set()
         self.topology_count = [0]*len(synapses)
@@ -36,7 +37,7 @@ class _Observation:
         self.sampled = 0
 
     def owns(self,s):
-        return id(s) in self.zones
+        return not self.closed and id(s) in self.zones
 
     def check(self,s):
         z=self.zones[id(s)]
@@ -161,7 +162,13 @@ class LocalCredit(TransactionalCredit):
 
     def begin(self,episode,tick,epochs):
         self._guard(tick,epochs)
-        if ACTIVE.get() is not None:raise RuntimeError('nested local observation')
+        active = ACTIVE.get()
+        if active is not None:
+            if not getattr(active, 'closed', False):
+                raise RuntimeError('nested local observation')
+            # Contexts copied during a completed scope may still retain its
+            # value; they must not treat a closed observer as a live owner.
+            ACTIVE.set(None)
         if _integer(episode)<=self.last_started:raise ValueError('duplicate or old episode')
         obs=_Observation(self.synapses,self.max_observed)
         # Only tracked values are sampled at the beginning, not full matrices.
@@ -186,15 +193,29 @@ class LocalCredit(TransactionalCredit):
         rows=obs.finish()
         candidate=copy.deepcopy(self.ledger)
         result=_record(candidate,episode,tick,loss,rows,obs.replaced)
+        self._release_scope(obs)
         self.ledger=candidate;self.native_stamp=native;self.pending=None
-        ACTIVE.reset(self._scope);self._scope=None
         return {**result,'mutation_calls':obs.calls,'dense_mask_cells':obs.scanned,
                 'index_visits':obs.index_visits,'initial_values_sampled':obs.sampled,
                 'skipped_decay_scans':obs.skipped_decay_scans,
                 'topology_events':sum(obs.topology_count),'replaced_addresses':len(obs.replaced)}
 
+    def _release_scope(self, obs):
+        # A copied Context can see the same ACTIVE value, but it does not own
+        # the originating ContextVar token. Reset must succeed before the
+        # transaction publishes its ledger or clears the pending ticket.
+        if ACTIVE.get() is not obs:
+            raise RuntimeError('wrong observation scope')
+        try:
+            ACTIVE.reset(self._scope)
+        except ValueError as exc:
+            raise RuntimeError('wrong observation context') from exc
+        obs.closed=True
+        self._scope=None
+
     def abort(self,token,tick,epochs):
-        super().abort(token,tick,epochs)
-        ACTIVE.reset(self._scope);self._scope=None
+        candidate=self._aborted_ledger(token,tick,epochs)
+        self._release_scope(self.pending[3])
+        self.ledger=candidate;self.pending=None;self.aborted+=1
         # All claims are gone; native counter changes still require explicit
         # notify_generations before any further use, as in I-17.

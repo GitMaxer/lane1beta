@@ -100,6 +100,12 @@ class ThalamusFO:
           - после длительного молчания (>50 мс) или во сне/пробуждении (vigilance < 0.5),
           - либо на границе предложения/клаузы или смене темы (`boundary_burst=True`),
             давая коре чёткий фазовый маркер начала новой синтаксической мысли!"""
+        if (not isinstance(x, torch.Tensor) or x.ndim != 2 or x.shape[0] < 1
+                or x.shape[1] != self.n or not x.is_floating_point()
+                or not bool(torch.isfinite(x).all())):
+            raise ValueError(f"FO input must be a finite floating tensor [B,{self.n}]")
+        if not math.isfinite(float(ach)) or not math.isfinite(float(ne)):
+            raise ValueError("FO modulators must be finite")
         # Граница фразы: явный флаг или одноразовый маркер mark_phrase_boundary().
         # Маркер гасится здесь же — иначе relay залипнет в burst навсегда.
         boundary = bool(boundary_burst or getattr(self, "_boundary_pending", False))
@@ -195,6 +201,13 @@ class ThalamicHO:
         """l5 [B,N_in] драйв → Core + Matrix выход в следующую зону.
 
         bg_release: дизингибиция от BG (0=закрыт, 1=открыт)."""
+        if (not isinstance(l5, torch.Tensor) or l5.ndim != 2 or l5.shape[0] < 1
+                or l5.shape[1] != self.n_in or not l5.is_floating_point()
+                or not bool(torch.isfinite(l5).all())):
+            raise ValueError(f"HO input must be a finite floating tensor [B,{self.n_in}]")
+        if (not math.isfinite(float(bg_release)) or not 0.0 <= float(bg_release) <= 1.0
+                or not math.isfinite(float(lfp_coherence))):
+            raise ValueError("HO release must lie in [0,1] and coherence must be finite")
         self.open_gate = bg_release
         self.matrix_coherence = float(max(0.2, min(1.5, lfp_coherence)))
         if bg_release < 0.5:

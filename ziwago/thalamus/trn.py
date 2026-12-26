@@ -28,6 +28,7 @@ g_AST ≤ 1, r ≤ 1, lateral_inh ≥ 0 ⇒ gate ∈ [0, 1].
 """
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 import torch
@@ -70,6 +71,18 @@ class TRN:
         it preserves the historical L6-only call contract.
 
         Возвращает gate [S]: 0=закрыт, 1=открыт."""
+        # Validate sector geometry and finite evidence before moving or
+        # overwriting recurrent state. One malformed vector must not poison
+        # the slow L6 baseline and every subsequent relay gate.
+        for name, value in (("l6_drive", l6_drive), ("sensory_drive", sensory_drive),
+                            ("ast_priority", ast_priority)):
+            if value is None and name != "l6_drive":
+                continue
+            if (not isinstance(value, torch.Tensor) or tuple(value.shape) != (self.n,)
+                    or value.is_complex() or not bool(torch.isfinite(value).all())):
+                raise ValueError(f"{name} must be a finite real vector of width {self.n}")
+        if not math.isfinite(float(vigilance)):
+            raise ValueError("vigilance must be finite")
         # Sensory input owns the device for this transition. The integrated
         # driver may retain its feedback buffer on CPU while the cortex is on
         # CUDA; move state before any arithmetic so both routes stay aligned.

@@ -136,6 +136,10 @@ class BasalGanglia:
         dt = float(dt_ms)
         if not math.isfinite(dt) or dt <= 0.0:
             raise ValueError("dt_ms must be finite and positive")
+        for name, value in (("ox", ox), ("ado", ado), ("ht", ht),
+                            ("da_d2_shift", da_d2_shift), ("meta_threshold_boost", meta_threshold_boost)):
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         ctx = self._prepare_context(ctx)
         c = self.cfg
 
@@ -176,6 +180,9 @@ class BasalGanglia:
         """
         if self._last_action is None:
             raise RuntimeError("reward requires a committed action from step()")
+        for name, value in (("reward", r), ("da", da), ("ado", ado)):
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         ctx = self._prepare_context(ctx_mean).squeeze(0).detach()
         c = self.cfg
         v_now = float(ctx @ self.w_v) if ctx.numel() else 0.0
