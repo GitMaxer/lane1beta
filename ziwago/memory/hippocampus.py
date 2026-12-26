@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import operator
+import heapq
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
@@ -301,6 +302,12 @@ class Hippocampus:
             return False
         return not torch.equal(p, p[:1].expand_as(p))
 
+    def _check_ca3_write_population(self, pattern: torch.Tensor) -> None:
+        # Called only for an informative sample: preserve the historical
+        # abstention/reset for blank/constant physical observations.
+        if pattern.shape[-1] != self.cfg.n_ca3 or pattern.device != self.w_ca3.device:
+            raise ValueError("CA3 write must match the native population width/device")
+
     def reset_ca3_sequence(self) -> None:
         """End a sequence-learning segment so later writes cannot bridge it."""
         self._prev_ca3_act = None
@@ -321,6 +328,7 @@ class Hippocampus:
             # not let the next valid observation form a spurious long bridge.
             self.reset_ca3_sequence()
             return
+        self._check_ca3_write_population(ca3)
         c = self.cfg
         xi = self._binarize(ca3)
         p = ca3.mean(0) if ca3.dim() == 2 else ca3
@@ -353,6 +361,10 @@ class Hippocampus:
                 or not self._has_informative_ca3_pattern(target)):
             self.reset_ca3_sequence()
             return
+        self._check_ca3_write_population(cue)
+        self._check_ca3_write_population(target)
+        if cue.device != self.w_ca3_assoc.device:
+            raise ValueError("CA3 association must match the native device")
         xi_cue = self._binarize(cue)
         xi_tgt = self._binarize(target)
         dw = torch.outer(xi_tgt, xi_cue) / max(1, self.cfg.n_ca3)
@@ -1581,7 +1593,7 @@ class SBCVSAShardedHippocampus:
 
     def adaptive_num_probes(self, ca1_mismatch: float) -> int:
         """Адаптивно выбирает число LSH-пробников (от 1 до 4) пропорционально сигналу новизны CA1."""
-        m = max(0.0, float(ca1_mismatch))
+        m = max(0.0, _finite_sleep_scalar(ca1_mismatch, "DHT mismatch"))
         if m < 0.15:
             return 1
         if m < 0.35:
@@ -1606,11 +1618,34 @@ class SBCVSAShardedHippocampus:
             codes.append((quant + b * 3) % self.block_len)
         return tuple(codes)
 
+    def _validate_next_episode_id(self) -> None:
+        # A stale allocator in a legacy/corrupt snapshot must not overwrite a
+        # living address (or silently reuse an earlier ID after eviction).
+        # Check before eviction and before the enclosing replay-buffer append.
+        nxt = self.next_ep_id
+        if (type(nxt) is not int or nxt < 0
+                or (self.episodes_vsa and nxt <= max(self.episodes_vsa))
+                or (self._last_stored_ep_id is not None and nxt <= self._last_stored_ep_id)):
+            raise ValueError("DHT episode allocator is not ahead of stored identity")
+
+    def _current_bucket_entry(self, shard_idx, ep_id, code, salience) -> bool:
+        """Reject orphan/stale memberships using the live registry identity.
+
+        Source addresses may be absent from older snapshots: without that
+        receipt do not infer a new address. The live salience still has to
+        agree. A stale record must not suppress a later genuine membership.
+        """
+        live = self.episodes_vsa.get(ep_id)
+        if live is None or live[1] != salience:
+            return False
+        source = getattr(self, "episode_slot_codes", {}).get(ep_id)
+        return not source or tuple(code) == tuple(source[shard_idx % len(source)])
+
     def _validate_episode_write(self, slot_codes, salience, ca1_mismatch, concepts):
         # Validate all supplied addresses and metadata before the first eviction,
         # counter increment, or bucket write. Keep the existing modality cycling
         # contract; even unused codes are persisted in episode_slot_codes.
-        if (self.n_shards < 1 or self.n_blocks < 8 or self.block_len < 1
+        if (not 1 <= self.n_shards <= len(self.SHARD_NAMES) or self.n_blocks < 8 or self.block_len < 1
                 or self.n_lsh_buckets < 1 or not isinstance(slot_codes, (list, tuple))
                 or not slot_codes):
             raise ValueError("Invalid DHT slot geometry")
@@ -1629,6 +1664,7 @@ class SBCVSAShardedHippocampus:
                 raise ValueError("Invalid DHT concepts")
         except (TypeError, OverflowError) as exc:
             raise ValueError("Invalid DHT episode metadata") from exc
+        self._validate_next_episode_id()
         return normalized_codes, salience, ca1_mismatch
 
     def store_composite_episode(
@@ -1659,8 +1695,8 @@ class SBCVSAShardedHippocampus:
             b_id = self._lsh_bucket(filler_code, probe_offset=0)
             bucket = self.shard_buckets[s_idx].setdefault(b_id, [])
             # Связываем с близкими эпизодами в той же LSH-корзине для графа HippoRAG PPR
-            for prev_ep, prev_code, _ in bucket[-8:]:
-                if prev_ep != ep_id and prev_ep in self.episodes_vsa:
+            for prev_ep, prev_code, prev_sal in bucket[-8:]:
+                if prev_ep != ep_id and self._current_bucket_entry(s_idx, prev_ep, prev_code, prev_sal):
                     sim = self.block_similarity(
                         filler_code, prev_code, sparse_activity=(s_idx == 1))
                     if sim >= 0.25:
@@ -1838,14 +1874,15 @@ class SBCVSAShardedHippocampus:
         p0_ep = {k: p0_ep[k] / total_p0 for k in sorted(p0_ep)}
 
         # 2. Итерации Personalized PageRank по графу эпизодов ppr_adj
-        alpha = max(0.05, min(0.95, float(damping)))
+        alpha = max(0.05, min(0.95, _finite_sleep_scalar(damping, "PPR damping")))
+        n_iters = max(1, int(max_iters))
         p_curr: Dict[int, float] = dict(p0_ep)
         parent_map: Dict[int, int] = {k: k for k in p0_ep}
         # Session-local canonical adjacency; the graph is read-only throughout
         # recall, so no persistent index or invalidation contract is needed.
         canonical_neighbors = {}
 
-        for _ in range(max(1, int(max_iters))):
+        for _ in range(n_iters):
             p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
             for u, pu in sorted(p_curr.items()):
                 if pu < 1e-6:
@@ -1865,7 +1902,8 @@ class SBCVSAShardedHippocampus:
                         parent_map[v] = u
             p_curr = p_next
 
-        ranked_eps = sorted(p_curr.items(), key=lambda kv: (-kv[1], kv[0]))[: max(1, int(top_k))]
+        ranked_eps = heapq.nsmallest(max(1, int(top_k)), p_curr.items(),
+                                     key=lambda kv: (-kv[1], kv[0]))
 
         # 3. Персонализированный PageRank по графу концептов для построения явной цепочки Concept A -> Concept B -> Concept C
         concept_chain: List[str] = []
@@ -1879,7 +1917,7 @@ class SBCVSAShardedHippocampus:
                 c_curr = dict(c_p0)
                 c_parent: Dict[str, str] = {c: c for c in c_seeds}
                 canonical_concept_neighbors = {}
-                for _ in range(max(1, int(max_iters))):
+                for _ in range(n_iters):
                     c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
                     for cu, p_cu in sorted(c_curr.items()):
                         if cu not in canonical_concept_neighbors:
@@ -1942,7 +1980,7 @@ class SBCVSAShardedHippocampus:
             "ranked_scores": [round(float(sc), 5) for _, sc in ranked_eps],
             "concept_chain": concept_chain,
             "multi_hop_chain_ids": multi_hop_ep_chain,
-            "iterations": int(max_iters),
+            "iterations": n_iters,
             "status": "seeded",
         }
 
@@ -1996,19 +2034,54 @@ class SBCVSAShardedHippocampus:
                 probed_buckets.add(int(b_id2))
 
             seen_in_shard = set()
+            # Native block_similarity is a pure scalar function of a code and
+            # the fixed query/shard. Repeated addresses are common; share only
+            # its result, never episode votes/salience or inspected-record counts.
+            # Keep custom/overridden similarity hooks on their original path.
+            similarity_fn = self.block_similarity
+            similarity_cache = ({} if getattr(similarity_fn, "__func__", None)
+                                is SBCVSAShardedHippocampus.block_similarity else None)
+            cache_hits = 0
+            # Hoist the live-receipt lookups out of the membership hot loop.
+            get_live = self.episodes_vsa.get
+            get_source = getattr(self, "episode_slot_codes", {}).get
             for b_id in sorted(probed_buckets):
                 for ep_id, stored_code, sal in self.shard_buckets[s_idx].get(b_id, ()):
                     inspected_records += 1
-                    if ep_id in seen_in_shard or ep_id not in self.episodes_vsa:
+                    if ep_id in seen_in_shard:
                         continue
+                    # Same identity check as _current_bucket_entry. Compare the
+                    # ordinary tuple case directly; only legacy representation
+                    # mismatches need explicit tuple conversion.
+                    live = get_live(ep_id)
+                    if live is None or live[1] != sal:
+                        continue
+                    source = get_source(ep_id)
+                    if source:
+                        canonical = source[s_idx % len(source)]
+                        if stored_code != canonical and tuple(stored_code) != tuple(canonical):
+                            continue
                     seen_in_shard.add(ep_id)
-                    sim = self.block_similarity(
-                        q_code, stored_code, sparse_activity=(s_idx == 1))
+                    if similarity_cache is None:
+                        sim = similarity_fn(q_code, stored_code, sparse_activity=(s_idx == 1))
+                    else:
+                        code_key = tuple(stored_code)
+                        sim = similarity_cache.get(code_key)
+                        if sim is None:
+                            sim = similarity_fn(q_code, stored_code, sparse_activity=(s_idx == 1))
+                            similarity_cache[code_key] = sim
+                            # Bound cache overhead on mostly unique addresses.
+                            # This changes only reuse, never ranking or evidence.
+                            if len(similarity_cache) >= 32 and cache_hits < 4:
+                                similarity_cache = None
+                        else:
+                            cache_hits += 1
                     if sim >= 0.25:
                         candidate_scores[ep_id] = candidate_scores.get(ep_id, 0.0) + sim * (1.0 + 0.05 * sal)
                         candidate_shards.setdefault(ep_id, set()).add(s_idx)
 
-        ranked = sorted(candidate_scores.items(), key=lambda kv: (-kv[1], kv[0]))[: max(1, top_k)]
+        ranked = heapq.nsmallest(max(1, top_k), candidate_scores.items(),
+                                 key=lambda kv: (-kv[1], kv[0]))
         flat_scan_records = len(self.episodes_vsa) * self.n_shards
         speedup = (round(float(flat_scan_records) / float(inspected_records), 3)
                    if flat_scan_records > 0 and inspected_records > 0 else None)
@@ -2031,6 +2104,8 @@ class SBCVSAShardedHippocampus:
           порядок развёртывания, фазово привязанный к медленным θ-часам;
         - Каждый 5-й γ-такт (125 мс = полный θ-цикл) выполняет кросс-шардовую сборку
           эпизода через точное развязывание `unbind(bound_code, role_code)`."""
+        if not 1 <= self.n_shards <= len(self.SHARD_NAMES):
+            raise ValueError("Invalid DHT replay shard geometry")
         self.gamma_tick_counter += 1
         raw_focus = (self.gamma_tick_counter - 1) % self.n_shards
         shard_focus = (self.n_shards - 1 - raw_focus) if reverse else raw_focus

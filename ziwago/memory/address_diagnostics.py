@@ -1,0 +1,150 @@
+"""Offline same-organism DHT address geometry probe. Never called by living memory.
+
+This evaluates *exact address ties*, not native multiprobe recall or semantic
+correctness. A deterministic dense Gaussian sidecar can distinguish some
+legacy sampling-nullspace perturbations without changing any native address,
+role code, episode ID, checkpoint, global RNG or learning mechanism. A reduced
+projection has its own nullspace and cannot guarantee collision-free recall.
+"""
+from __future__ import annotations
+
+from collections import Counter
+import hashlib
+import math
+import struct
+from typing import Sequence
+
+import torch
+
+
+@torch.no_grad()
+def probe_residual_addresses(dht, references: torch.Tensor, queries: torch.Tensor,
+                             expected_reference_indices: Sequence[int], *,
+                             source_sha256: str, shard_idx: int,
+                             projection_dim: int = 32) -> dict:
+    """Compare full geometry and a seeded sidecar *within* native exact-code ties.
+
+    ``source_sha256`` identifies the exact captured source by caller attestation;
+    it is not proof of an organism state by itself. ``expected_reference_indices``
+    is external ground truth, not a label inferred from the address or model.
+    Rows are physically measured vectors (flattening/batch semantics are the
+    caller's responsibility); this function does not capture or mutate them.
+    """
+    if (not isinstance(source_sha256, str) or len(source_sha256) != 64
+            or any(c not in "0123456789abcdef" for c in source_sha256)):
+        raise ValueError("An exact source SHA-256 identity is required")
+    if type(shard_idx) is not int or not 0 <= shard_idx < dht.n_shards:
+        raise ValueError("Invalid native shard index")
+    if type(projection_dim) is not int or projection_dim < 1:
+        raise ValueError("projection_dim must be a positive integer")
+    if any(not isinstance(x, torch.Tensor) or x.layout != torch.strided
+           or not x.is_floating_point() or x.ndim != 2 or x.numel() == 0
+           for x in (references, queries)) or references.shape[1] != queries.shape[1]:
+        raise ValueError("Expected nonempty [sample, coordinate] floating tensors of equal width")
+    refs, qs = (x.detach().to(device="cpu", dtype=torch.float64) for x in (references, queries))
+    if not bool(torch.isfinite(refs).all()) or not bool(torch.isfinite(qs).all()):
+        raise ValueError("Address geometry inputs must be finite")
+    expected = list(expected_reference_indices)
+    if (len(expected) != len(qs)
+            or any(type(i) is not int or not 0 <= i < len(refs) for i in expected)):
+        raise ValueError("Expected one valid reference index per query")
+    width = refs.shape[1]
+    namespace = f"lane1-residual-gaussian-v1:{source_sha256}:{shard_idx}:{width}:{projection_dim}"
+    seed = int.from_bytes(hashlib.sha256(namespace.encode()).digest()[:8], "little") & ((1 << 63)-1)
+    rng = torch.Generator(device="cpu").manual_seed(seed)
+    basis = torch.randn(projection_dim, width, generator=rng, dtype=torch.float64) / math.sqrt(projection_dim)
+    basis_sha = hashlib.sha256(struct.pack(f"<{basis.numel()}d", *basis.flatten().tolist())).hexdigest()
+    sampled = sorted({(17*b + shard_idx*13) % width for b in range(dht.n_blocks)})
+    ref_codes = [dht.vector_to_block_code(row, shard_idx=shard_idx) for row in refs]
+    groups = {}
+    for i, code in enumerate(ref_codes):
+        groups.setdefault(code, []).append(i)
+    counts = Counter(len(rows) for rows in groups.values())
+    results = []
+    for q, target in zip(qs, expected):
+        code = dht.vector_to_block_code(q, shard_idx=shard_idx)
+        candidates = groups.get(code, [])
+        full_rank = projected_rank = None
+        projected_distance_ties = None
+        if target in candidates:
+            delta = refs[candidates] - q
+            full = delta.square().sum(dim=-1).tolist()
+            projected = (delta @ basis.t()).square().sum(dim=-1).tolist()
+            if not all(math.isfinite(v) for v in full + projected):
+                raise ValueError("Nonfinite address distance")
+            full_rank = sorted(zip(full, candidates)).index((full[candidates.index(target)], target)) + 1
+            projected_rank = sorted(zip(projected, candidates)).index((projected[candidates.index(target)], target)) + 1
+            projected_distance_ties = projected.count(projected[candidates.index(target)])
+        results.append({"expected_reference_index": target,
+                        "exact_address_candidates": len(candidates),
+                        "target_in_exact_address": target in candidates,
+                        "full_geometry_rank_within_address": full_rank,
+                        "projected_rank_within_address": projected_rank,
+                        "projected_target_distance_ties": projected_distance_ties})
+    return {"protocol": "offline_exact_address_collision_probe_v1",
+            "source_sha256": source_sha256, "basis_sha256_fp64le": basis_sha,
+            "projection_seed": seed, "width": width, "projection_dim": projection_dim,
+            "native_sampled_coordinates": sampled,
+            "native_omitted_coordinates": width-len(sampled),
+            "reference_count": len(refs), "distinct_native_addresses": len(groups),
+            "address_group_size_histogram": dict(sorted(counts.items())),
+            "same_address_reference_pairs": sum(len(v)*(len(v)-1)//2 for v in groups.values()),
+            "rows": results,
+            "claim": "exact-address geometry only; no native recall, training or semantic evidence"}
+
+
+def audit_dht_transition_provenance(hippocampus) -> dict:
+    """Classify stored graph edges against caller-attested observations, read-only.
+
+    This is not a causal-inference algorithm. Even an edge that coincides with
+    observed contiguous steps could have been created by proximity/concept
+    similarity. An unlinked episode or missing receipt is explicitly unknown.
+    """
+    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent
+    dht = getattr(hippocampus, "vsa_dht", None)
+    if dht is None:
+        return {"status": "unavailable", "reason": "missing_vsa_dht"}
+    episodes = list(hippocampus.episodes)
+    records = [_episode_chronology(ep) for ep in episodes]
+    counts = Counter(_chronology_key(record) for record in records if record is not None)
+    owners = {}
+    unlinked = stale = 0
+    for ep, record in zip(episodes, records):
+        payload = ep[5] if len(ep) > 5 and isinstance(ep[5], dict) else {}
+        eid = payload.get("dht_episode_id")
+        if type(eid) is not int:
+            unlinked += 1
+        elif eid not in dht.episodes_vsa:
+            stale += 1
+        else:
+            owners.setdefault(eid, []).append(record)
+    classes = Counter({key: 0 for key in (
+        "ghost_endpoint", "unresolved_owner", "missing_or_ambiguous_provenance",
+        "consistent_forward_observation", "consistent_reverse_observation",
+        "same_trajectory_nonadjacent", "different_source_or_trajectory")})
+    for u, neighbors in dht.ppr_adj.items():
+        for v in neighbors:
+            if u not in dht.episodes_vsa or v not in dht.episodes_vsa:
+                classes["ghost_endpoint"] += 1
+                continue
+            a, b = owners.get(u, []), owners.get(v, [])
+            if len(a) != 1 or len(b) != 1:
+                classes["unresolved_owner"] += 1
+                continue
+            a, b = a[0], b[0]
+            if (a is None or b is None or counts[_chronology_key(a)] != 1
+                    or counts[_chronology_key(b)] != 1):
+                classes["missing_or_ambiguous_provenance"] += 1
+            elif _provenance_adjacent(a, b, 1, counts):
+                classes["consistent_forward_observation"] += 1
+            elif _provenance_adjacent(a, b, -1, counts):
+                classes["consistent_reverse_observation"] += 1
+            elif _chronology_key(a)[:2] == _chronology_key(b)[:2]:
+                classes["same_trajectory_nonadjacent"] += 1
+            else:
+                classes["different_source_or_trajectory"] += 1
+    return {"status": "observed_metadata_only", "episode_rows": len(episodes),
+            "unlinked_episode_rows": unlinked, "stale_link_rows": stale,
+            "contested_owner_ids": sum(len(v) != 1 for v in owners.values()),
+            "directed_graph_edges": sum(classes.values()), "link_classes": dict(classes),
+            "claim": "edge consistency with attested chronology, not causal origin or replay benefit"}

@@ -19,8 +19,8 @@ class ModernHopfieldCA3:
 
     def _pattern(self, pattern):
         p = pattern.mean(0) if pattern.ndim == 2 else pattern
-        if p.ndim != 1 or p.numel() != self.n:
-            raise ValueError("CA3 pattern must match the population width")
+        if p.ndim != 1 or p.numel() != self.n or not bool(torch.isfinite(p).all()):
+            raise ValueError("CA3 pattern must be finite and match the population width")
         return torch.where(p >= p.mean(), torch.ones_like(p), -torch.ones_like(p)).to(self.P_auto)
 
     @torch.no_grad()
@@ -37,8 +37,9 @@ class ModernHopfieldCA3:
         if not self.n_stored:
             raise ValueError("store an auto pattern before its association")
         slot = (self.ptr - 1) % self.cap
-        self.P_assoc_cue[slot].copy_(self._pattern(cue))
-        self.P_assoc_tgt[slot].copy_(self._pattern(target))
+        cue_pattern, target_pattern = self._pattern(cue), self._pattern(target)
+        self.P_assoc_cue[slot].copy_(cue_pattern)
+        self.P_assoc_tgt[slot].copy_(target_pattern)
         self._assoc_valid[slot] = True
 
     @torch.no_grad()
@@ -46,8 +47,9 @@ class ModernHopfieldCA3:
         if not self.n_stored:
             raise ValueError("store an auto pattern before its sequence")
         slot = (self.ptr - 1) % self.cap
-        self.P_seq_pre[slot].copy_(self._pattern(cue))
-        self.P_seq_post[slot].copy_(self._pattern(target))
+        cue_pattern, target_pattern = self._pattern(cue), self._pattern(target)
+        self.P_seq_pre[slot].copy_(cue_pattern)
+        self.P_seq_post[slot].copy_(target_pattern)
         self._seq_valid[slot] = True
 
     @torch.no_grad()

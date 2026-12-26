@@ -1,0 +1,45 @@
+# Wave34: memory identity, bounded retrieval and external geometric diagnostics
+
+Base `9ff448f`. PyTorch 2.16 CPU, two OMP/MKL threads. No live G3, GPU, checkpoints, weights or Kaggle work used. The production learning rules, native DHT hash basis and serialized slot identity are unchanged on valid native paths.
+
+## Demonstrated baseline defects
+
+- **Allocator identity:** setting a legacy/corrupt DHT `next_ep_id=0` after a valid write at ID 0 caused a second distinct address to overwrite ID 0, while all four shard counters became 2 and the registry contained only one identity. Both old and new disjoint queries returned ID 0. `Hippocampus.store_episode` admitted two replay rows linked against one DHT identity. New preflight requires nonnegative integer allocator strictly ahead of all stored IDs and last known store identity, before eviction and before outer replay-row commit. It fails closed: evicted historical IDs cannot be reconstructed if their ledger is absent.
+- **Same-ID stale memberships:** legacy duplicate-address data can leave stale bucket records under an ID that still exists. Checking only live presence was insufficient. Readout and new association edges now check the current address receipt (when available) and current salience, preserving inspected-record accounting and not marking a stale record as seen before the genuine record. No automatic wholesale index migration.
+- **CA3 mutation before failure:** saturated native CA3 decayed old autoassociative weights before a malformed informative width caused tensor addition to fail. Validate the write population width/device before decay or association; blank/constant physical observations still take the existing abstention/reset path.
+- **Optional Modern CA3:** failed target validation after writing a replacement cue left the old valid bit set against a partially replaced pair. Both key/value patterns are prepared (and finite) before committing; same for sequence pairs. This experimental module remains opt-in, not enabled in the organism.
+- **Receipt/geometry:** PPR with `max_iters=0` executed one iteration yet reported zero; receipt now reports effective work (unseeded remains zero). Nonfinite damping/mismatch rejected. Unsupported 5-shard geometry previously advanced gamma five times and then raised indexing error; storage/replay now reject unsupported shard geometry before mutating counters.
+
+## Exact selection optimization
+
+Per-shard repeated identical address codes share only the native pure block-similarity scalar, keeping each episode's salience, scoring order, visited-record count, ranking and tie-break unchanged. Custom similarity hooks bypass this cache. Cache use is call-local, no checkpoint fields; if the first 32 distinct codes reveal little reuse, it is discarded. `heapq.nsmallest` preserves exact ranking by `(-score, episode_id)`. This is not a reduction in records inspected; it reduces duplicate scalar work and full sorting cost.
+
+Broad tests: 239 passed/1 skipped. Subsequent 96 passed; 23 new integrity and offline diagnostic cases passed. Suites overlap. Baseline/function comparison from `git show 9ff448f`: 24 actual public hippocampal stores with both replay and DHT eviction, 20 public Dual.tick waking observations alternating learning on/off, 24 native CA3 pairs across saturation, 16 optional Modern CA3 writes/wrap/recall all matched complete state/output SHA. DHT retrieval/PPR compared 12 alternating pairs with exact reports and unchanged full state SHA.
+
+The first implementation's 2048 episode CPU repeated-code retrieval measured 65.200→18.100 ms (3.60×), PPR query 56.292→23.582 ms (2.39×). Mostly unique address stress measured 92.019→103.835 ms (0.89×); this motivated bounded cache bypass and hoisted live-receipt checks. Timings are fixture-specific and concurrent CPU, not GPU/end-to-end results.
+
+## Offline same-source residual address probe
+
+`ziwago/memory/address_diagnostics.py` is not imported by the native path. `probe_residual_addresses` takes externally observed/reference vectors and explicit expected reference indices. It preserves native exact address and merely ranks *within the tied exact address group* for diagnosis. It namespaces a CPU FP64 dense Gaussian projection by exact caller-attested source SHA, shard and dimensions; local RNG and canonical basis SHA identify the matrix. No global RNG, role-code, slot, DHT or weight mutation. Basis SHA must match before comparison; PRNG/version changes may change the realized basis.
+
+For fixed displacement `d` and `R ~ N(0,1/p)`, `||R d||² / ||d||²` has chi-square distribution `χ²_p/p`, mean 1 and variance `2/p`. Unlike fixed sampled coordinates, dense projections have no deterministic coordinate blind spots with probability 1, but any reduced-dimensional map still has a nullspace. If squared distances distort by at most ±ε, a sufficient rank margin is `D_neg² / D_pos² > (1+ε)/(1−ε)`. Do not assume the bound holds on all observed traces without measurement or sufficient dimension; this is a geometric statement rather than native generalization. See Dasgupta & Gupta, [An elementary proof of a theorem of Johnson and Lindenstrauss](https://doi.org/10.1002/rsa.10073).
+
+Actual synthetic diagnostic: EC32, DG96, CA3-64, context32, four points per shard perturbed only in omitted native coordinates, 8-dimensional sidecar. Every shard had one exact native address and all six pair ties; full and projected conditional target rank1 for all 16 exact-cue cases. Reproduced deterministically and state/global RNG unchanged. More informative noise sweep: 32 references in DG 80-dimensional omitted subspace (width96, same native address), four independently noisy queries each; unit Gaussian reference points, additive Gaussian noise only in omitted coordinates. Full-space target first on all128 cases per noise. Sidecar conditional first-place counts:
+
+| Noise σ | p=8 | p=16 | p=32 | p=64 |
+|---|---:|---:|---:|---:|
+| 0.1 |128|128|128|128|
+| 0.6 |112|128|128|128|
+| 1.2 |70|95|115|127|
+
+This is deliberately synthetic and illustrates precision/compute tradeoff, not semantic recall or native G3 quality. No target outside an exact address receives a projected rank. For native validation use observed, family-disjoint hard negatives; compare exact addresses, actual multiprobe candidates and full geometry independently, then measured native rollback and free generation. Current decoder/organism is not changed.
+
+## Provenance and replay implications
+
+`audit_dht_transition_provenance` classifies directed graph edges by caller-attested source/trajectory, step uniqueness and previous-tick continuity, using existing SWR strict adjacency function; counts unresolved owners/receipts and cross-trajectory links separately. Tested actual interleaved insertion of A0, B0, A1 and one unknown episode. An edge consistent with observed consecutive steps is **not** a proof of causal origin, nor is a nonadjacent similarity edge necessarily wrong. Keep native graph semantics until actual causal experiments specify them.
+
+For future external teacher corpus lifecycle, store three distinct axes: world-valid interval, source revision/transaction-vintage, organism source SHA + acquisition tick. A corrected false fact is audit history, not historically true content; a genuinely changed fact retains valid-time history. Temporal link keys require observed trace IDs, consecutive step and previous physical tick; bitemporal fact labels do not imply physical adjacency. See [On the Semantics of Transaction Time and Valid Time in Bitemporal Databases](https://archive.nyu.edu/jspui/handle/2451/14356?mode=simple), and [Semantics of time-varying information](https://www.sciencedirect.com/science/article/pii/0306437996000178).
+
+Replay priority should ultimately be assessed by measured downstream gain × expected use, not merely error at storage. Mattar & Daw [Prioritized memory access explains planning and hippocampal replay](https://doi.org/10.1038/s41593-018-0232-z) provides an inspiration, not a validated language loss proxy for this organism. External comparison: same exact source/seed; matched wake/sleep budget, random/error/uncertainty/retention-targeted replay arms, protected old-family and held-out content/free-generation metrics, acceptance only with native state and corridor receipts. **Do not change live replay policy** on this evidence. The separate Modern Hopfield candidate should be compared only with actual capacity-conditioned hard-negative retrieval; Ramsauer et al. [Hopfield Networks is All You Need](https://arxiv.org/abs/2008.02217) gives a theoretical capacity result under assumptions, not a G3 capacity estimate.
+
+Final amended cache/identity path: 115 targeted regressions passed. Actual 1024-episode fixtures, 12 alternating matched report pairs and unchanged full state SHA, median repeated-code retrieval 20.207→6.752 ms (**2.99×**), mostly unique stress 26.587→25.021 ms (**1.06×**). This final fixture did not show the earlier unique-code regression, but the result is bounded to that fixture and timing regime.
