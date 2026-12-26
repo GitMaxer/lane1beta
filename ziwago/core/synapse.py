@@ -179,6 +179,20 @@ def _bounded_masked_sample(values: torch.Tensor, mask: torch.Tensor,
     if active_count <= max_samples:
         if values.is_contiguous() and mask.is_contiguous() and mask.dtype == torch.bool:
             sample = values.view(-1)[mask.view(-1)].abs()
+        elif (type(values) is torch.Tensor and type(mask) is torch.Tensor
+              and values.device.type == "cpu" and values.shape == mask.shape
+              and 1 <= mask.ndim <= 3 and values.layout == torch.strided
+              and values.dtype in (torch.float32,torch.float64,torch.complex64,torch.complex128)
+              and mask.layout == torch.strided and mask.dtype in (
+                  torch.bool, torch.uint8, torch.int8, torch.int16, torch.int32,
+                  torch.int64, torch.float16, torch.bfloat16, torch.float32,
+                  torch.float64, torch.complex64, torch.complex128)):
+            # Nonzero coordinates are logical row-major and sorted by the
+            # last index fastest. The active count is already bounded, so
+            # gather only real selected entries, not coordinates for every
+            # logical cell of a strided mask. Keep different-shape, unusual
+            # dtype/layout and accelerator cases on the original path.
+            sample = values[mask.nonzero(as_tuple=True)].abs()
         else:
             parts = []
             for start in range(0, n, max_samples):
@@ -1175,12 +1189,12 @@ class GenesisSynapse:
         c = self.cfg
         x = torch.zeros_like(self.z_pre) if s_pre is None else s_pre.detach()
         post = torch.zeros_like(self.z_post) if s_post is None else s_post.detach()
-        # A singleton mean is a copy. Preserve the independence of the input
-        # even when a caller passed an alias of a trace modified below.
-        x = (x[0].clone() if x.shape == (1, self.n_pre) and x.is_floating_point()
-             else _batch_mean(x, self.n_pre, name="s_pre"))
-        post = (post[0].clone() if post.shape == (1, self.n_post) and post.is_floating_point()
-                else _batch_mean(post, self.n_post, name="s_post"))
+        # The historical batched rule is a mean even for B=1: reducing -0.0
+        # returns +0.0, unlike a cloned singleton row. Preserve arithmetic,
+        # raw trace identity and independent storage when a 2-D input aliases
+        # a trace modified below.
+        x = _batch_mean(x, self.n_pre, name="s_pre")
+        post = _batch_mean(post, self.n_post, name="s_post")
         # Заморозка следов в read-only оценке. tag/eligibility/spine_age/
         # spine_health НЕ участвуют в прямом проходе (эффективный вес — это
         # w_slow + w_fast, маска, u_syn и stp_gain), поэтому в оценке, где
@@ -1226,7 +1240,9 @@ class GenesisSynapse:
             # postsynaptic spike is not required for release, and coupling
             # depletion to post activity made the read-only path silent for
             # subthreshold events that still traverse the synapse.
-            spent = (x.unsqueeze(0) * self.mask).clamp(0.0, 1.0)
+            # Product owns its storage; clamp the temporary in place rather
+            # than allocating another full recurrent resource matrix.
+            spent = (x.unsqueeze(0) * self.mask).clamp_(0.0, 1.0)
             self.u_syn.sub_(spent, alpha=0.15).clamp_(min=0.05)
         if self.enable_scaffold and self.chabc_window_ticks > 0:
             self.chabc_window_ticks = max(0, self.chabc_window_ticks - dt)
@@ -1370,7 +1386,15 @@ class GenesisSynapse:
         # One read per device, not one synchronization per gate. Validate
         # before any durable state mutation; clipping alone cannot remove NaN.
         for group in tensor_groups.values():
-            values = torch.stack([value for _, value in group]).cpu().tolist()
+            scalars = [value for _, value in group]
+            # Mixed-dtype stack promotion can map a finite integer gate to
+            # inf in float16 (or round its value before validation). A Python
+            # float conversion corresponds to float64, so use that for mixed
+            # groups while retaining one host read per device. Homogeneous
+            # groups keep their original representation.
+            if len({value.dtype for value in scalars}) > 1:
+                scalars = [value.to(torch.float64) for value in scalars]
+            values = torch.stack(scalars).cpu().tolist()
             host_values.update((name, value) for (name, _), value in zip(group, values))
         for name, value in host_values.items():
             # Keep the existing finite tensor-clamping policy: tensor gates

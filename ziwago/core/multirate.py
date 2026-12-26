@@ -475,8 +475,11 @@ class MinicolumnStateHierarchy:
                 x = x.abs()
             if x.dim() < 2:
                 return x
-            # Only read from these views. Sleep traces copy into owned storage.
-            return x[0] if x.size(0) == 1 and x.is_floating_point() else x.mean(0)
+            # Absolute afferent/spike views feed comparisons only; their
+            # zero sign cannot affect the tier decision. Physiological sleep
+            # snapshots are stored verbatim and must retain the historical
+            # batch-mean semantics (B=1 mean(-0) is +0, unlike a row view).
+            return x[0] if absolute and x.size(0) == 1 and x.is_floating_point() else x.mean(0)
 
         aff_1d = _as_1d(afferent_drive, absolute=True)
         spk_1d = _as_1d(spikes, absolute=True)
