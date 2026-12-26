@@ -35,8 +35,9 @@ def _rows(loop, features, targets, event_mask):
     if not y_ids or any(t not in loop.token_to_col for t in y_ids):
         raise ValueError("No valid in-vocabulary event training positions")
     x = features.reshape(-1,loop.d_features)[keep.to(features.device)].to(device=source.device,dtype=torch.float32)
-    x = loop.decoder_input(x).detach()
-    if not torch.isfinite(x).all() or bool((x.norm(dim=1) <= 0).any()):
+    with torch.autocast(device_type=source.device.type, enabled=False):
+        x = loop.decoder_input(x).detach()
+    if not torch.isfinite(x).all() or bool((x.abs().amax(dim=1) <= 0).any()):
         raise ValueError("Missing or non-finite native decoder evidence")
     y = torch.tensor([loop.token_to_col[t] for t in y_ids],device=source.device,dtype=torch.long)
     return source, x, y
@@ -121,6 +122,33 @@ def fit_ridge(loop, features, targets, event_mask, *, ridge=.1, margin=1.,
          "exact_unprojected_objective":True,"exact_after_projection":norm_corridor is None})
 
 
+class _SourceTeacherKL(torch.autograd.Function):
+    """Temperature-squared KL with centered dense logits and direct residual.
+
+    A source-teacher identical to the student has exactly zero logit residual,
+    avoiding cancellation in softmax backward amplified by very large features.
+    """
+    @staticmethod
+    def forward(ctx,student,teacher,temperature):
+        from .trace_dual_ce import _scaled_difference
+        scale=1./temperature
+        sl=F.log_softmax(_scaled_difference(student,student.max(-1,keepdim=True).values,scale),dim=-1)
+        tl=F.log_softmax(_scaled_difference(teacher,teacher.max(-1,keepdim=True).values,scale),dim=-1)
+        ps=sl.exp();pt=tl.exp()
+        terms=torch.where(pt>0,tl-sl,0.)
+        value=(pt*terms).sum(-1).mean()*(temperature*temperature)
+        if not bool(torch.isfinite(value)):
+            raise ValueError("Unrepresentable source-teacher KL")
+        ctx.save_for_backward(ps,pt)
+        ctx.factor=temperature/len(student)
+        return value
+
+    @staticmethod
+    def backward(ctx,grad):
+        ps,pt=ctx.saved_tensors
+        return (ps-pt)*(ctx.factor*grad),None,None
+
+
 def fit_adam(loop,features,targets,event_mask,*,epochs=10,batch_size=32,learning_rate=.03,
              anchor_strength=.01,distill=.1,temperature=2.,norm_corridor=(1.,1.),max_logits_bytes=32<<20):
     """Projected Adam on hard targets plus source-teacher KL on same rows.
@@ -137,9 +165,11 @@ def fit_adam(loop,features,targets,event_mask,*,epochs=10,batch_size=32,learning
     with torch.no_grad():
         source,x,y=_rows(loop,features,targets,event_mask)
     base=source.detach().float(); n=len(x); vocab=source.shape[1]
+    if distill and not torch.finfo(torch.float32).tiny<=temperature<=math.sqrt(torch.finfo(torch.float32).max):
+        raise ValueError("Source distillation temperature outside working precision")
     effective=min(batch_size,n,max_logits_bytes//(4*vocab*8))
     if effective<1: raise ValueError("Logit workspace too small")
-    with torch.enable_grad():
+    with torch.enable_grad(), torch.autocast(device_type=source.device.type, enabled=False):
         w=base.clone().requires_grad_()
         opt=torch.optim.Adam([w],lr=learning_rate)
         losses=[]
@@ -148,18 +178,26 @@ def fit_adam(loop,features,targets,event_mask,*,epochs=10,batch_size=32,learning
             for i in range(0,n,effective):
                 xb=x[i:i+effective]; labels=y[i:i+effective]
                 logits=xb@w
-                loss=F.cross_entropy(logits,labels)
+                if not bool(torch.isfinite(logits).all()):
+                    raise ValueError("Nonfinite adaptive logits")
+                loss=(1-distill)*F.cross_entropy(logits,labels) if distill<1. else None
                 if distill:
-                    teacher=F.softmax((xb@base)/temperature,dim=-1)
-                    loss=(1-distill)*loss+distill*temperature**2*F.kl_div(
-                        F.log_softmax(logits/temperature,dim=-1),teacher,reduction="batchmean")
+                    teacher=xb@base
+                    if not bool(torch.isfinite(teacher).all()):
+                        raise ValueError("Nonfinite source-teacher logits")
+                    kl=distill*_SourceTeacherKL.apply(logits,teacher,float(temperature))
+                    loss=kl if loss is None else loss+kl
                 if anchor_strength:
                     loss=loss+(.5*anchor_strength)*(w-base).square().sum()
                 if not torch.isfinite(loss): raise ValueError("Nonfinite adaptive objective")
-                opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+                opt.zero_grad(set_to_none=True); loss.backward()
+                if not bool(torch.isfinite(w.grad).all()):
+                    raise ValueError("Nonfinite adaptive gradient")
+                opt.step()
                 with torch.no_grad():
                     w.copy_(_project(w,norm_corridor))
-                    if not torch.isfinite(w).all(): raise ValueError("Nonfinite adaptive candidate")
+                    if not bool(torch.isfinite(w).all() and torch.isfinite(opt.state[w]["exp_avg_sq"]).all()):
+                        raise ValueError("Nonfinite adaptive candidate or Adam second moment")
                 total+=float(loss.detach())*len(xb)
             losses.append(total/n)
     return _report(source,w,"adam",targets.numel(),n,norm_corridor,
