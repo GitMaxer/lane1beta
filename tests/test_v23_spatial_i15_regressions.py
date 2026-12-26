@@ -125,7 +125,8 @@ def test_interoception_and_limbic_consume_addressed_pfc_context():
     def limbic_step(_relay, signal, **_kwargs):
         captured["signal"] = signal
         return SimpleNamespace(valence=0.0)
-    life.limbic = SimpleNamespace(step=limbic_step)
+    # Match the current limbic owner's physical preceding-context contract.
+    life.limbic = SimpleNamespace(step=limbic_step, xt_prev=None)
     life.pfc_feedback = pfc.clone()
     life.previous_error = 0.0
     life._limbic_fe_ema = None

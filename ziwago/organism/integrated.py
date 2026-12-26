@@ -1113,6 +1113,33 @@ class IntegratedOrganism:
         # Sample and validate the previous physical H2S field before any
         # physiology or control writes. Default-off introduces no reduction.
         h2s_occupancy = self._volume_h2s_preflight(core)
+        # Previous physical measurements are an admission input, not a
+        # post-mutation exception. Do not silently truncate or forge a source
+        # clock and never publish new action context for malformed evidence.
+        chem = core.chemistry
+        old_phase = chem.phase
+        applied_load_source_tick = getattr(self, "previous_load_tick", None)
+        if (type(applied_load_source_tick) is not int or applied_load_source_tick < 0
+                or type(chem.tick) is not int or applied_load_source_tick > chem.tick):
+            raise ValueError("previous metabolic evidence has invalid source tick; use explicit restore migration")
+        def measurement(value, name):
+            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                    or value.is_complex() or value.dtype == torch.bool
+                    or tuple(value.shape) != (self.n_zones,)):
+                raise ValueError(f"previous metabolic {name} has invalid geometry")
+            result = value.detach().to(device="cpu", dtype=torch.float64, copy=True)
+            if not bool(torch.isfinite(result).all()) or bool((result < 0).any()):
+                raise ValueError(f"previous metabolic {name} must be finite and nonnegative")
+            return result
+        applied_load = measurement(self.previous_load, "load")
+        applied_ca_by_zone = measurement(self.previous_ca_by_zone, "calcium")
+        for name in ("previous_ca", "previous_error", "previous_attention"):
+            value = getattr(self, name)
+            if (isinstance(value, bool) or not math.isfinite(float(value)) or float(value) < 0.0):
+                raise ValueError(f"previous metabolic {name} must be finite and nonnegative")
+        # Compatibility for callers which still set the legacy scalar directly.
+        if not bool(applied_ca_by_zone.any()) and self.previous_ca > 0.0:
+            applied_ca_by_zone.fill_(float(self.previous_ca))
         # Corticostriatal context is the current sensory state. Candidate
         # evidence remains an explicit upstream input until the seven action
         # indices have a verified mapping to internal proposals; its request
@@ -1122,15 +1149,6 @@ class IntegratedOrganism:
         self._tick_mutating = True
         self.action_context = x.detach().clone()
         self._begin_meta_replay_priority_tick()
-        chem = core.chemistry
-        old_phase = chem.phase
-        applied_load = self.previous_load.detach().to(device="cpu", dtype=torch.float64).clone()
-        applied_ca_by_zone = self.previous_ca_by_zone.detach().to(
-            device="cpu", dtype=torch.float64).clone()
-        # Compatibility for callers which still set the legacy scalar directly.
-        if not bool(applied_ca_by_zone.any()) and self.previous_ca > 0.0:
-            applied_ca_by_zone.fill_(float(self.previous_ca))
-        applied_load_source_tick = int(getattr(self, "previous_load_tick", chem.tick))
         bundle = chem.advance(applied_load, ca_mean=self.previous_ca,
                               ca_by_zone=applied_ca_by_zone,
                               novelty=self.previous_error, attention=self.previous_attention,
@@ -1878,10 +1896,9 @@ class IntegratedOrganism:
         chemistry = getattr(core, "chemistry", None)
 
         def int_stamp(value):
-            try:
-                return int(value)
-            except (TypeError, ValueError, OverflowError):
-                return None
+            # Truncation/equality must not make a malformed restored geometry
+            # indistinguishable from an already cached integer dimension.
+            return ("int", value) if type(value) is int else ("invalid", type(value).__name__, id(value))
 
         column_stamps = []
         for column in columns:
@@ -1897,9 +1914,9 @@ class IntegratedOrganism:
                 return None
             column_stamps.append((
                 id(column), getattr(column, "name", None),
-                getattr(pyr, "n", None), gradient,
+                int_stamp(getattr(pyr, "n", None)), gradient,
                 self._spatial_slices_stamp(getattr(column, "layer_slices", None)),
-                l5_stamp, id(lfp), getattr(lfp, "n", None),
+                l5_stamp, id(lfp), int_stamp(getattr(lfp, "n", None)),
                 self._spatial_slices_stamp(getattr(lfp, "slices", None)),
                 self._spatial_tensor_stamp(getattr(column, "ff_layer_gain", None)),
                 self._spatial_tensor_stamp(getattr(column, "fb_layer_gain", None)),
@@ -1921,9 +1938,10 @@ class IntegratedOrganism:
             id(core), id(cortex), id(columns), int_stamp(getattr(cortex, "n_columns", -1)),
             int_stamp(getattr(cortex, "neurons_per_column", -1)),
             int_stamp(getattr(cortex, "n_in", -1)),
-            self.n_zones, self.n_neurons, self.n_input,
+            int_stamp(self.n_zones), int_stamp(self.n_neurons), int_stamp(self.n_input),
             id(mesh), int_stamp(getattr(mesh, "n_zones", -1)),
             int_stamp(getattr(mesh, "n_population", -1)),
+            int_stamp(getattr(mesh, "connections_per_source", -1)),
             id(chemistry), chemistry_stamps, target_stamps, tuple(column_stamps),
             self._spatial_tensor_stamp(getattr(self, "pfc_feedback", None)),
             int_stamp(getattr(getattr(self, "ho", None), "n_in", -1)),
@@ -1973,16 +1991,24 @@ class IntegratedOrganism:
         if not isinstance(columns, list) or not columns:
             raise ValueError("spatial contract: MoE columns are missing")
         n_zones = len(columns)
-        n_population = int(getattr(cortex, "neurons_per_column", -1))
-        if (int(getattr(cortex, "n_columns", -1)) != n_zones
-                or self.n_zones != n_zones
-                or int(getattr(cortex, "n_in", -1)) != self.n_input
-                or n_population != self.n_neurons):
+        def dimension(owner, field):
+            value = getattr(owner, field, None)
+            if type(value) is not int or value < 1:
+                raise ValueError(f"spatial contract: {field} must be a positive integer")
+            return value
+        n_population = dimension(cortex, "neurons_per_column")
+        if (dimension(cortex, "n_columns") != n_zones
+                or dimension(self, "n_zones") != n_zones
+                or dimension(cortex, "n_in") != dimension(self, "n_input")
+                or n_population != dimension(self, "n_neurons")):
             raise ValueError("spatial contract: MoE, IntegratedOrganism and population dimensions disagree")
         mesh = getattr(cortex, "synaptic_mesh", None)
-        if (mesh is None or int(getattr(mesh, "n_zones", -1)) != n_zones
-                or int(getattr(mesh, "n_population", -1)) != n_population):
+        if (mesh is None or dimension(mesh, "n_zones") != n_zones
+                or dimension(mesh, "n_population") != n_population):
             raise ValueError("spatial contract: synaptic mesh source/population dimensions disagree with MoE")
+        fanout = dimension(mesh, "connections_per_source")
+        if fanout > n_population:
+            raise ValueError("spatial contract: mesh fanout exceeds population")
         chemistry = getattr(core, "chemistry", None)
         for field_name in ("zone_atp", "zone_ado", "zone_load"):
             value = getattr(chemistry, field_name, None)
@@ -1991,10 +2017,12 @@ class IntegratedOrganism:
         targets = getattr(mesh, "zone_targets", None)
         weights = getattr(mesh, "zone_connection_weights", None)
         eligibility = getattr(mesh, "eligibility", None)
-        target_shape = tuple(targets.shape) if isinstance(targets, torch.Tensor) else ()
-        if (len(target_shape) != 3 or target_shape[:2] != (n_zones, n_population)
-                or not isinstance(weights, torch.Tensor) or tuple(weights.shape) != target_shape
-                or not isinstance(eligibility, torch.Tensor)
+        target_shape = (n_zones, n_population, fanout)
+        if (not isinstance(targets, torch.Tensor) or targets.dtype != torch.long
+                or tuple(targets.shape) != target_shape
+                or not isinstance(weights, torch.Tensor) or not weights.is_floating_point()
+                or tuple(weights.shape) != target_shape
+                or not isinstance(eligibility, torch.Tensor) or not eligibility.is_floating_point()
                 or tuple(eligibility.shape) != target_shape):
             raise ValueError("spatial contract: mesh zonal targets, weights and eligibility are not aligned")
         if bool((targets < 0).any()) or bool((targets >= n_population).any()):
@@ -2002,18 +2030,20 @@ class IntegratedOrganism:
         recurrent_targets = getattr(mesh, "recurrent_targets", None)
         recurrent_weights = getattr(mesh, "recurrent_connection_weights", None)
         recurrent_eligibility = getattr(mesh, "recurrent_eligibility", None)
-        if (not isinstance(recurrent_targets, torch.Tensor)
-                or not isinstance(recurrent_weights, torch.Tensor)
-                or tuple(recurrent_targets.shape) != tuple(recurrent_weights.shape)
-                or not isinstance(recurrent_eligibility, torch.Tensor)
-                or tuple(recurrent_targets.shape) != tuple(recurrent_eligibility.shape)
+        recurrent_shape = (n_population, fanout)
+        if (not isinstance(recurrent_targets, torch.Tensor) or recurrent_targets.dtype != torch.long
+                or tuple(recurrent_targets.shape) != recurrent_shape
+                or not isinstance(recurrent_weights, torch.Tensor) or not recurrent_weights.is_floating_point()
+                or tuple(recurrent_weights.shape) != recurrent_shape
+                or not isinstance(recurrent_eligibility, torch.Tensor) or not recurrent_eligibility.is_floating_point()
+                or tuple(recurrent_eligibility.shape) != recurrent_shape
                 or bool((recurrent_targets < 0).any())
                 or bool((recurrent_targets >= n_population).any())):
             raise ValueError("spatial contract: recurrent mesh targets, weights and eligibility are not aligned")
         from ..cortex.column import barbas_layer_slices
         from ..cortex.moe_cortex import EXPERT_COLUMN_SPECS
         for index, column in enumerate(columns):
-            if int(getattr(getattr(column, "pyr", None), "n", -1)) != n_population:
+            if dimension(getattr(column, "pyr", None), "n") != n_population:
                 raise ValueError(f"spatial contract: column {index} pyramid population has a different width")
             expected_name = EXPERT_COLUMN_SPECS[index % len(EXPERT_COLUMN_SPECS)][0]
             if str(getattr(column, "name", "")) != expected_name:
@@ -2022,18 +2052,29 @@ class IntegratedOrganism:
             l5_idx = getattr(column, "l5_idx", None)
             if not isinstance(layer_slices, dict) or not isinstance(l5_idx, torch.Tensor):
                 raise ValueError(f"spatial contract: column {index} lacks laminar coordinates")
-            expected_layers = barbas_layer_slices(n_population, float(column.zcfg.g), l5_idx)
+            # The actual deep population is the constructor's contiguous
+            # lower-third span. Interior duplicates can retain all shapes and
+            # first-index checks while silently redirecting deep output.
+            expected_idx = torch.arange(2 * n_population // 3, n_population,
+                                        device=l5_idx.device, dtype=torch.long)
+            if l5_idx.ndim != 1 or l5_idx.dtype != torch.long or not torch.equal(l5_idx, expected_idx):
+                raise ValueError(f"spatial contract: column {index} has invalid deep population indices")
+            gradient = float(column.zcfg.g)
+            if not math.isfinite(gradient):
+                raise ValueError(f"spatial contract: column {index} gradient must be finite")
+            expected_layers = barbas_layer_slices(n_population, gradient, l5_idx)
             if layer_slices != expected_layers:
                 raise ValueError(f"spatial contract: column {index} laminar slices disagree with its gradient/output span")
             lfp = getattr(column, "lfp", None)
-            if (lfp is None or int(getattr(lfp, "n", -1)) != n_population
+            if (lfp is None or dimension(lfp, "n") != n_population
                     or getattr(lfp, "slices", None) != layer_slices):
                 raise ValueError(f"spatial contract: column {index} LFP geometry disagrees with laminar slices")
             for gain_name in ("ff_layer_gain", "fb_layer_gain"):
                 gain = getattr(column, gain_name, None)
                 if not isinstance(gain, torch.Tensor) or tuple(gain.shape) != (1, n_population):
                     raise ValueError(f"spatial contract: column {index} {gain_name} has an invalid shape")
-        if tuple(self.pfc_feedback.shape) != (self.ho.n_in,):
+        if (not isinstance(self.pfc_feedback, torch.Tensor)
+                or tuple(self.pfc_feedback.shape) != (dimension(self.ho, "n_in"),)):
             raise ValueError("spatial contract: retained PFC feedback width does not match its consumer")
         return {"status": "valid", "zones": n_zones,
                 "neurons_per_zone": n_population, "mesh_targets": "in_range",
