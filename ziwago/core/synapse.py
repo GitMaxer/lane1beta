@@ -445,6 +445,39 @@ class GenesisSynapse:
     def _mutable_weight_mask(self) -> torch.Tensor:
         return self.mask & ~self._protected_weight_mask()
 
+    def _has_weight_protection(self) -> bool:
+        pinned = getattr(self, "pinned_block_mask", None)
+        return bool(getattr(self, "enable_scaffold", False)) or (
+            isinstance(pinned, torch.Tensor) and pinned.shape == self.mask.shape)
+
+    def _decay_weight_reservoirs(self, dt: float, *, path: str = "clock") -> None:
+        """Apply passive decay without eroding explicit pins or SOFT/HARD weights.
+
+        Preserve the existing arithmetic/dtype of each unpinned legacy path.
+        """
+        if self._has_weight_protection():
+            decay_mask = ~self._protected_weight_mask()
+            if self.enable_scaffold:
+                decay_mask &= self.scaffold_state == SCAFFOLD_PLASTIC
+                if path == "legacy_active":
+                    plastic = decay_mask.float()
+                    self.w_fast.mul_(plastic * (0.9995 ** dt) + (1.0 - plastic))
+                    self.w_slow.mul_(plastic * (self.cfg.decay ** dt) + (1.0 - plastic))
+                    return
+                if path == "legacy_quiet":
+                    decay_mask &= self.mask
+                if path == "clock":
+                    self.w_fast.mul_(torch.where(decay_mask, 0.9995 ** dt, 1.0))
+                    self.w_slow.mul_(torch.where(decay_mask, self.cfg.decay ** dt, 1.0))
+                    return
+            self.w_fast.mul_(torch.where(decay_mask, torch.full_like(self.w_fast, 0.9995 ** dt),
+                                         torch.ones_like(self.w_fast)))
+            self.w_slow.mul_(torch.where(decay_mask, torch.full_like(self.w_slow, self.cfg.decay ** dt),
+                                         torch.ones_like(self.w_slow)))
+        else:
+            self.w_fast.mul_(0.9995 ** dt)
+            self.w_slow.mul_(self.cfg.decay ** dt)
+
     # ------------------------------------------------------------------
     def set_metaplastic(self, gc: float, e2: float, h2s: float,
                         zn: float, mg: float, crh: float = 0.0,
@@ -1091,13 +1124,7 @@ class GenesisSynapse:
             should_decay_weights = should_decay_weights and bool(decay_weights)
         if should_decay_weights:
             _lsc = _lsc_before(self, "decay")
-            if self.enable_scaffold:
-                plastic = self.scaffold_state == SCAFFOLD_PLASTIC
-                self.w_fast.mul_(torch.where(plastic, 0.9995 ** dt, 1.0))
-                self.w_slow.mul_(torch.where(plastic, c.decay ** dt, 1.0))
-            else:
-                self.w_fast.mul_(0.9995 ** dt)
-                self.w_slow.mul_(c.decay ** dt)
+            self._decay_weight_reservoirs(dt)
             _lsc_after(_lsc, self)
         gln_rate = float(getattr(self, "glutamine_rate", 1.0))
         recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
@@ -1243,17 +1270,32 @@ class GenesisSynapse:
         #     часть;
         #   * на SWS-такте элиджибилити не накапливается заново, поэтому
         #     ночной replay не переучивает по дневным следам.
-        for name, value in (("ca_plateau_fraction", ca_plateau_fraction),
-                            ("ltd_shunt", ltd_shunt)):
+        scalar_values = {"f_mod": f_mod, "ca_plateau_fraction": ca_plateau_fraction,
+                         "ltd_shunt": ltd_shunt}
+        host_values = {}
+        tensor_groups = {}
+        for name, value in scalar_values.items():
             if torch.is_tensor(value):
-                # Тензорный путь без хостовых синхронизаций: значение живёт
-                # на устройстве и проверяется тензорно; диапазон дополнительно
-                # гарантируется clamp'ом ниже (колонка передаёт уже
-                # ограниченный гейт).
-                if value.numel() != 1:
-                    raise ValueError(f"{name} must be a scalar tensor")
-            elif not math.isfinite(float(value)) or not 0.0 <= float(value) <= 1.0:
-                raise ValueError(f"{name} must be finite and lie in [0, 1]")
+                if value.numel() != 1 or value.is_complex() or value.layout != torch.strided:
+                    raise ValueError(f"{name} must be a scalar real tensor")
+                tensor_groups.setdefault(value.device, []).append((name, value.detach().reshape(())))
+            else:
+                host_values[name] = float(value)
+        # One read per device, not one synchronization per gate. Validate
+        # before any durable state mutation; clipping alone cannot remove NaN.
+        for group in tensor_groups.values():
+            values = torch.stack([value for _, value in group]).cpu().tolist()
+            host_values.update((name, value) for (name, _), value in zip(group, values))
+        for name, value in host_values.items():
+            # Keep the existing finite tensor-clamping policy: tensor gates
+            # may be outside [0,1] and are clipped below. Numeric gate callers
+            # retain their original explicit range check.
+            if not math.isfinite(value) or (name != "f_mod" and not torch.is_tensor(scalar_values[name])
+                                             and not 0.0 <= value <= 1.0):
+                raise ValueError(f"{name} must be finite" + (" and lie in [0, 1]" if name != "f_mod" else ""))
+        for name, value in (("ach", ach), ("lambda_atp", lambda_atp), ("da_phasic", da_phasic)):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         if not math.isfinite(float(self.eligibility_threshold)) \
                 or float(self.eligibility_threshold) < 0.0:
             raise ValueError("eligibility_threshold must be finite and nonnegative")
@@ -1299,11 +1341,10 @@ class GenesisSynapse:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.spine_age.add_(self._mask_float(), alpha=dt)
             self.spine_health.mul_(math.exp(dt * math.log(0.998)))
-        # Тензорный f_mod (режим без хостовых синхронизаций) считается
-        # открытым по контракту вызываемой стороны: колонка решает гейт на
-        # хосте по исходному f_mod и передаёт тензор только когда гейт открыт
-        # (локальный множитель всегда положителен). Числовой путь не меняется.
-        if not torch.is_tensor(f_mod) and f_mod <= 0.0:
+        # The scalar-group preflight already checked tensor gate finiteness.
+        # Reuse its host value for the same closed-gate semantics as floats;
+        # retain the original tensor in subsequent device arithmetic.
+        if host_values["f_mod"] <= 0.0:
             if not external:
                 # The legacy API has no caller-owned clock. Still advance
                 # elapsed physiology when the teaching gate is closed; the
@@ -1319,21 +1360,7 @@ class GenesisSynapse:
         if float(x_trace.abs().max()) < 1e-6 and float(err.abs().max()) < 1e-6:
             if not external:
                 _lsc = _lsc_before(self, "decay")
-                if self.enable_scaffold:
-                    # The no-event shortcut must obey the same PNN decay
-                    # policy as the ordinary path: only unpinned PLASTIC
-                    # contacts decay; SOFT/HARD weights remain stable.
-                    decay_mask = ((self.scaffold_state == SCAFFOLD_PLASTIC)
-                                  & self._mutable_weight_mask())
-                    self.w_fast.mul_(torch.where(
-                        decay_mask, torch.full_like(self.w_fast, 0.9995 ** dt),
-                        torch.ones_like(self.w_fast)))
-                    self.w_slow.mul_(torch.where(
-                        decay_mask, torch.full_like(self.w_slow, c.decay ** dt),
-                        torch.ones_like(self.w_slow)))
-                else:
-                    self.w_fast.mul_(0.9995 ** dt)
-                    self.w_slow.mul_(c.decay ** dt)
+                self._decay_weight_reservoirs(dt, path="legacy_quiet")
                 _lsc_after(_lsc, self)
                 recovery = 1.0 - _exp_decay(
                     dt * float(getattr(self, "glutamine_rate", 1.0)),
@@ -1341,6 +1368,16 @@ class GenesisSynapse:
                     name="synaptic_resource_tau",
                 )
                 self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
+                self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
+                self.z_pre.mul_(trace_decay).add_(x)
+                self.z_post.mul_(trace_decay).add_(post_rate)
+                ref_decay = _exp_decay(dt, 500.0, name="rate_trace_tau")
+                self.r_err.mul_(ref_decay)
+                self.r_pre.mul_(ref_decay)
+                if self.enable_het_syn:
+                    self.step_het_syn_traces(x, dt=dt, adapt_tau=True)
+                if self.enable_scaffold and self.chabc_window_ticks > 0:
+                    self.chabc_window_ticks = max(0, self.chabc_window_ticks - dt)
                 return SynOut(float(self.w_slow.abs().mean()), 0.0, x)
             # Delayed signed DA must still reach existing eligibility in silence.
 
@@ -1503,14 +1540,15 @@ class GenesisSynapse:
             dw_slow_step = dw_slow_step * noise_gate
 
         # --- Фаза 1 (Изъян 7 snnscience.docx §3.7) + next9.txt #2: CT-PNN + Synaptic Intelligence (arxiv 1703.04200) ---
-        if self.enable_scaffold:
-            if not external and self.chabc_window_ticks > 0:
-                self.chabc_window_ticks -= 1
-            is_hard = self._protected_weight_mask()
-            is_soft = (self.scaffold_state == SCAFFOLD_SOFT) & (~is_hard)
-            # HARD-синапсы (грибовидные шипики в зрелой PNN) полностью неизменяемы (Δw = 0)
+        is_hard = (self._protected_weight_mask() & self.mask
+                   if self._has_weight_protection() else None)
+        if is_hard is not None:
             dw_fast_step = torch.where(is_hard, torch.zeros_like(dw_fast_step), dw_fast_step)
             dw_slow_step = torch.where(is_hard, torch.zeros_like(dw_slow_step), dw_slow_step)
+        if self.enable_scaffold:
+            if not external and self.chabc_window_ticks > 0:
+                self.chabc_window_ticks = max(0, self.chabc_window_ticks - dt)
+            is_soft = (self.scaffold_state == SCAFFOLD_SOFT) & (~is_hard)
             # SOFT-синапсы (незрелая PNN, Frischknecht et al. 2009) ограничивают латеральную диффузию: |Δw| <= v_max
             v_lim = (self.v_max_soft * (1.0 - 0.5 * self.pnn_maturity)).clamp(min=1e-4)
             dw_slow_step = torch.where(
@@ -1528,6 +1566,9 @@ class GenesisSynapse:
         slow_low, slow_high = self._slow_weight_bounds()
         dw_fast_step.add_(self.w_fast).clamp_(fast_low, fast_high).sub_(self.w_fast)
         dw_slow_step.add_(self.w_slow).clamp_(slow_low, slow_high).sub_(self.w_slow)
+        if is_hard is not None:
+            dw_fast_step.masked_fill_(is_hard, 0.0)
+            dw_slow_step.masked_fill_(is_hard, 0.0)
         step_delta_w = (dw_fast_step + dw_slow_step) * mask_float
         local_grad = hom_coinc.detach()
         si_contrib = (local_grad * step_delta_w).clamp(min=0.0)
@@ -1541,9 +1582,17 @@ class GenesisSynapse:
             self.cumulative_updated_nnz.add_(updated_nnz)
 
         _lsc = _lsc_before(self, "learn", delta=dw_fast_step)
-        self.w_fast.add_(dw_fast_step).clamp_(*self._fast_weight_bounds()).mul_(mask_float)
+        if is_hard is None:
+            self.w_fast.add_(dw_fast_step).clamp_(*self._fast_weight_bounds()).mul_(mask_float)
+        else:
+            self.w_fast.copy_(torch.where(is_hard, self.w_fast,
+                self.w_fast.add(dw_fast_step).clamp_(*self._fast_weight_bounds()).mul_(mask_float)))
         _lsc_after(_lsc, self)
-        self.w_slow.add_(dw_slow_step).clamp_(*self._slow_weight_bounds()).mul_(mask_float)
+        if is_hard is None:
+            self.w_slow.add_(dw_slow_step).clamp_(*self._slow_weight_bounds()).mul_(mask_float)
+        else:
+            self.w_slow.copy_(torch.where(is_hard, self.w_slow,
+                self.w_slow.add(dw_slow_step).clamp_(*self._slow_weight_bounds()).mul_(mask_float)))
         # Актиновое здоровье шипика H_ij (Узел 4): укрепляется при ко-активации и теге,
         # медленно распадается при неиспользовании
         use_signal = coinc.add(self.tag, alpha=0.3).mul_(mask_float)
@@ -1553,14 +1602,7 @@ class GenesisSynapse:
         # Медленная утечка к нулю (HARD и SOFT защищены от пассивного стирания!)
         if not external:
             _lsc = _lsc_before(self, "decay")
-            if self.enable_scaffold:
-                plastic_mask = (self.scaffold_state == SCAFFOLD_PLASTIC).float()
-                decay_factor = plastic_mask * (c.decay ** dt) + (1.0 - plastic_mask)
-                self.w_fast.mul_(plastic_mask * (0.9995 ** dt) + (1.0 - plastic_mask))
-                self.w_slow.mul_(decay_factor)
-            else:
-                self.w_fast.mul_(0.9995 ** dt)
-                self.w_slow.mul_(c.decay ** dt)
+            self._decay_weight_reservoirs(dt, path="legacy_active")
             _lsc_after(_lsc, self)
         # SOC-депрессия: спайк тратит ресурс u_syn, а глутаминовый цикл восстанавливает
         if not external and float(x.max()) > 0.0:
@@ -1665,9 +1707,13 @@ class GenesisSynapse:
         cols = cols.to(device=self.mask.device, dtype=torch.long).flatten()
         if rows.numel() == 0:
             return
+        if connected:
+            low, high = self._slow_weight_bounds()
+            weight = min(high, max(low, float(initial_weight)))
+        else:
+            weight = 0.0
         self.mask[rows, cols] = bool(connected)
         self._invalidate_mask_cache()
-        weight = float(initial_weight) if connected else 0.0
         self.w_slow[rows, cols] = weight
         self.w_fast[rows, cols] = 0.0
         self.u_syn[rows, cols] = 1.0
@@ -1843,7 +1889,12 @@ class GenesisSynapse:
 
         slow_before = self.w_slow
         fast_before = self.w_fast.clone()
-        mutable = self._mutable_weight_mask()
+        # Protection applies to the contact state at the beginning of this
+        # transaction. A SOFT contact promoted to HARD after a transfer must
+        # still pay the fast-reservoir debit for that very transfer.
+        protected_before = (self._protected_weight_mask() & self.mask
+                            if self._has_weight_protection() else None)
+        mutable = self.mask if protected_before is None else self.mask & ~protected_before
         transfer_fraction = (factor * tag_boost).clamp(0.0, 1.0)
         transfer = fast_before.clamp(*self._fast_weight_bounds()) * transfer_fraction * mutable.float()
         requested_transfer_l1 = float(transfer.abs().sum().item())
@@ -1852,13 +1903,10 @@ class GenesisSynapse:
         #   Δw_ij = (w_slow_new - si_w_anchor),   Ω_ij += relu(ω_ij) / ((Δw_ij)^2 + ξ)
         slow_bounds = self._slow_weight_bounds()
         w_slow_candidate = ((self.w_slow * 0.995) + transfer).clamp(*slow_bounds) * self.mask
-        delta_w_task = (w_slow_candidate - self.si_w_anchor) * self.mask.float()
-        omega_norm = torch.relu(self.si_omega) / (delta_w_task.pow(2) + self.si_xi)
-        self.si_importance = (0.85 * self.si_importance + omega_norm) * self.mask.float()
 
         if self.enable_scaffold:
             # 1. Мультипликативный SHY-даунскейлинг с сохранением рангов применяется ТОЛЬКО к PLASTIC!
-            is_hard = self._protected_weight_mask()
+            is_hard = protected_before
             is_plastic = (self.scaffold_state == SCAFFOLD_PLASTIC) & mutable
             downscale = torch.where(is_plastic, torch.full_like(self.w_slow, 0.995), torch.ones_like(self.w_slow))
             eff_transfer = torch.where(mutable, transfer, torch.zeros_like(transfer))
@@ -1872,6 +1920,9 @@ class GenesisSynapse:
                     is_soft, (transfer_baseline + soft_delta).clamp(*slow_bounds),
                     self.w_slow) * self.mask
             self.w_slow = torch.where(is_hard, slow_before, self.w_slow) * self.mask
+            delta_w_task = (self.w_slow - self.si_w_anchor) * self.mask.float()
+            omega_norm = torch.relu(self.si_omega) / (delta_w_task.pow(2) + self.si_xi)
+            self.si_importance = (0.85 * self.si_importance + omega_norm) * self.mask.float()
 
             # 2. Synaptic Intelligence + Tagging & Capture (arxiv 1703.04200 + Frey & Morris 1997):
             #    синапс переходит в SOFT и HARD не просто по совпадению SWR, а по накопленному
@@ -1919,13 +1970,21 @@ class GenesisSynapse:
             # SHY (Tononi & Cirelli 2014): лёгкий глобальный даунскейлинг фоновых весов (0.5%)
             self.w_slow = w_slow_candidate
             transfer_baseline = (slow_before * 0.995).clamp(*slow_bounds) * self.mask
+            if protected_before is not None:
+                self.w_slow = torch.where(protected_before, slow_before, self.w_slow)
+                transfer_baseline = torch.where(protected_before, slow_before, transfer_baseline)
+            delta_w_task = (self.w_slow - self.si_w_anchor) * self.mask.float()
+            omega_norm = torch.relu(self.si_omega) / (delta_w_task.pow(2) + self.si_xi)
+            self.si_importance = (0.85 * self.si_importance + omega_norm) * self.mask.float()
 
         # Обновляем опорную точку якоря SI и затухаем текущий путевой интеграл ω_ij для следующей задачи/эпохи
         applied_transfer = torch.where(
             mutable, self.w_slow - transfer_baseline, torch.zeros_like(self.w_slow))
         transferred_synapses = int((applied_transfer != 0.0).sum().item())
-        self.w_fast.copy_(
-            (fast_before - applied_transfer).clamp(*self._fast_weight_bounds()))
+        fast_after = (fast_before - applied_transfer).clamp(*self._fast_weight_bounds())
+        if protected_before is not None:
+            fast_after = torch.where(protected_before, fast_before, fast_after)
+        self.w_fast.copy_(fast_after)
         self.si_w_anchor.copy_(self.w_slow)
         self.si_omega.mul_(0.25)
         self.tag.mul_(0.5)

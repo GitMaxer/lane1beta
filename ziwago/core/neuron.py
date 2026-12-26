@@ -194,24 +194,25 @@ class USNeuronPool:
             return
         c = self.cfg
         tau_m = float(c.c_m) / max(float(c.g_l), 1e-8)
+        tick_ms = float(getattr(c, "dt", 1.0))
+        tau_ca, tau_adapt = float(c.tau_ca), float(c.tau_adapt)
+        for name, value in (("somatic membrane time constant", tau_m), ("neuron dt", tick_ms),
+                            ("tau_ca", tau_ca), ("tau_adapt", tau_adapt),
+                            ("tau_d", float(c.tau_d)), ("tau_d_apical", float(c.tau_d_apical))):
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and positive")
+        tau_ou = float(c.tau_ou)
+        if bool(getattr(c, "stochastic", False)) and (not math.isfinite(tau_ou) or tau_ou <= 0.0):
+            raise ValueError("tau_ou must be finite and positive")
         self.v_s = float(c.e_l) + (self.v_s - float(c.e_l)) * math.exp(-dt / tau_m)
         self.v_d = float(c.e_l) + (self.v_d - float(c.e_l)) * math.exp(
             -dt / max(float(c.tau_d), 1e-8))
         self.v_a = float(c.e_l) + (self.v_a - float(c.e_l)) * math.exp(
             -dt / max(float(c.tau_d_apical), 1e-8))
 
-        tick_ms = float(getattr(c, "dt", 1.0))
-        if not math.isfinite(tick_ms) or tick_ms <= 0.0:
-            raise ValueError("neuron dt must be finite and positive")
         self.refr = (self.refr - dt / tick_ms).clamp_min(0.0)
-        tau_ca = float(c.tau_ca)
-        if not math.isfinite(tau_ca) or tau_ca <= 0.0:
-            raise ValueError("tau_ca must be finite and positive")
         self.ca = (self.ca * math.exp(-dt * clearance_scale / tau_ca)).clamp_min(0.0)
 
-        tau_adapt = float(c.tau_adapt)
-        if not math.isfinite(tau_adapt) or tau_adapt <= 0.0:
-            raise ValueError("tau_adapt must be finite and positive")
         self.theta = self.theta_base + (self.theta - self.theta_base) * math.exp(
             -dt / tau_adapt)
         if isinstance(getattr(self, "r_ip", None), torch.Tensor):
@@ -231,9 +232,6 @@ class USNeuronPool:
         )
 
         if bool(getattr(c, "stochastic", False)):
-            tau_ou = float(c.tau_ou)
-            if not math.isfinite(tau_ou) or tau_ou <= 0.0:
-                raise ValueError("tau_ou must be finite and positive")
             self.noise = self.noise * math.exp(-dt / tau_ou)
         else:
             self.noise = torch.zeros_like(self.noise)
@@ -284,6 +282,26 @@ class USNeuronPool:
             raise ValueError("tau_ca must be finite and positive")
         if c.stochastic and (not math.isfinite(c.tau_ou) or c.tau_ou <= 0):
             raise ValueError("tau_ou must be finite and positive when stochastic noise is enabled")
+        for name in ("c_m", "tau_d", "tau_d_apical", "phi_max", "tau_adapt"):
+            value = float(getattr(c, name))
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and positive, got {value!r}")
+        tau_adapt = float(c.tau_adapt)
+        rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
+        if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:
+            raise ValueError("target_spike_rate must be a finite fraction in (0, 1], "
+                             f"got {rho_tgt!r}")
+        rho_tgt *= target_rate_scale
+        if rho_tgt <= 0.0:
+            raise ValueError("effective target_spike_rate underflowed to zero")
+        theta_limit = float(getattr(c, "theta_homeostasis_limit", 32.0))
+        theta_gain = float(getattr(c, "theta_homeostasis_gain", 0.15))
+        homeostasis_tau_cfg = float(getattr(c, "theta_homeostasis_tau_ms", 1.0))
+        if not math.isfinite(homeostasis_tau_cfg) or homeostasis_tau_cfg <= 0.0:
+            raise ValueError("theta_homeostasis_tau_ms must be finite and positive, "
+                             f"got {homeostasis_tau_cfg!r}")
+        if not math.isfinite(theta_limit) or theta_limit < 0.0 or not math.isfinite(theta_gain):
+            raise ValueError("theta homeostasis limit/gain must be finite and limit nonnegative")
         if g_ampa.ndim != 2 or g_ampa.shape[1] != self.n:
             raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
         if not isinstance(getattr(self, "v_s", None), torch.Tensor):
@@ -479,13 +497,6 @@ class USNeuronPool:
         # Максимизирует взаимную информацию при фиксированном бюджете АТФ (экспоненциальное
         # распределение частот со средним μ = rho_tgt), пробуждая молчащие клетки, укрощая
         # гиперактивные и сохраняя редкие высокоселективные концептуальные нейроны!
-        rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
-        if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:
-            raise ValueError(
-                "target_spike_rate must be a finite fraction in (0, 1], "
-                f"got {rho_tgt!r}"
-            )
-        rho_tgt *= target_rate_scale
         if not hasattr(self, "r_ip"):
             self.r_ip = torch.full_like(s, 0.05)
             self.ip_gain = torch.ones_like(s)
@@ -494,17 +505,18 @@ class USNeuronPool:
         self.r_ip = (1.0 - alpha_ip) * self.r_ip + alpha_ip * s
         rate_err = self.r_ip - rho_tgt
         # Градиент энтропии Триша: ΔΘ_i ∝ (r_i - μ) + 0.25·μ·((2 + 1/μ)r_i - r_i²/μ - 1)
-        triesch_grad = 0.75 * rate_err + 0.25 * rho_tgt * (
-            (2.0 + 1.0 / rho_tgt) * self.r_ip - (self.r_ip ** 2) / rho_tgt - 1.0
-        ).clamp(-0.2, 0.2)
-        theta_limit = float(getattr(c, "theta_homeostasis_limit", 32.0))
-        theta_gain = float(getattr(c, "theta_homeostasis_gain", 0.15))
-        homeostasis_tau_cfg = float(getattr(c, "theta_homeostasis_tau_ms", 1.0))
-        if not math.isfinite(homeostasis_tau_cfg) or homeostasis_tau_cfg <= 0.0:
-            raise ValueError(
-                "theta_homeostasis_tau_ms must be finite and positive, "
-                f"got {homeostasis_tau_cfg!r}"
-            )
+        tiny_target = rho_tgt < torch.finfo(self.r_ip.dtype).tiny
+        if tiny_target:
+            # Algebraically push rho inside the clipped term, avoiding an
+            # overflowing FP32 reciprocal at a valid, very small target.
+            numerator = ((2.0 * rho_tgt) * self.r_ip + self.r_ip
+                         - self.r_ip.square() - rho_tgt)
+            triesch_grad = 0.75 * rate_err + 0.25 * numerator.clamp(
+                -0.2 * rho_tgt, 0.2 * rho_tgt)
+        else:
+            triesch_grad = 0.75 * rate_err + 0.25 * rho_tgt * (
+                (2.0 + 1.0 / rho_tgt) * self.r_ip - (self.r_ip ** 2) / rho_tgt - 1.0
+            ).clamp(-0.2, 0.2)
         homeostasis_tau = max(dt, homeostasis_tau_cfg)
         # Exact first-order relaxation. The previous Euler step became a full
         # reset whenever dt >= tau and erased the distinct ALIF time constant.
@@ -537,15 +549,19 @@ class USNeuronPool:
             c.theta - theta_limit, c.theta + theta_limit)
         # Правило Триша для собственного гейна мембраны a_i:
         v_norm = ((self.v_s - c.e_l) / max(1.0, abs(c.theta - c.e_l))).clamp(0.0, 2.0)
-        da_ip = 0.002 * (1.0 / self.ip_gain.clamp(min=0.4) - v_norm * (rate_err / rho_tgt))
+        if tiny_target:
+            # Multiply before dividing, with a wider exponent range, so a
+            # zero voltage factor stays zero instead of 0 * inf -> NaN.
+            scaled_error = (v_norm.double() * rate_err.double()) / rho_tgt
+            da_ip = (0.002 * (1.0 / self.ip_gain.double().clamp(min=0.4)
+                              - scaled_error)).to(self.ip_gain.dtype)
+        else:
+            da_ip = 0.002 * (1.0 / self.ip_gain.clamp(min=0.4) - v_norm * (rate_err / rho_tgt))
         self.ip_gain = (self.ip_gain + da_ip).clamp(0.5, 2.0)
 
         # ALIF adaptation relaxes toward theta_base only on tau_adapt. Population
         # calibration updates theta_base above; applying its alpha here as well
         # made the individual threshold snap to the population target every tick.
-        tau_adapt = float(c.tau_adapt)
-        if not math.isfinite(tau_adapt) or tau_adapt <= 0.0:
-            raise ValueError(f"tau_adapt must be finite and positive, got {tau_adapt!r}")
         alif_retention = math.exp(-dt / tau_adapt)
         self.theta = self.theta_base + (self.theta - self.theta_base) * alif_retention \
             + c.beta_adapt * s

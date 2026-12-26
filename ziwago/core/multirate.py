@@ -283,8 +283,15 @@ class MinicolumnStateHierarchy:
 
         Интеграл Дюамеля даёт точный аналитический вклад каждой затухающей проводимости в потенциал v(t + Δt)!
         """
-        if dt_elapsed <= 0.0:
+        dt_elapsed = float(dt_elapsed)
+        if not math.isfinite(dt_elapsed) or dt_elapsed < 0.0:
+            raise ValueError("elapsed time must be finite and nonnegative")
+        if dt_elapsed == 0.0:
             return v0, g_ampa0, g_nmda0, g_gaba0, adapt0
+        for name in ("tau_m", "tau_ampa", "tau_nmda", "tau_gaba", "tau_adapt"):
+            tau = float(getattr(self, name))
+            if not math.isfinite(tau) or tau <= 0.0:
+                raise ValueError(f"{name} must be finite and positive")
 
         em = math.exp(-dt_elapsed / self.tau_m)
         ea = math.exp(-dt_elapsed / self.tau_ampa)
@@ -293,9 +300,23 @@ class MinicolumnStateHierarchy:
         ead = math.exp(-dt_elapsed / self.tau_adapt)
 
         def _duhamel_coeff(tau_m: float, tau_k: float, exp_m: float, exp_k: float) -> float:
-            if abs(tau_m - tau_k) < 1e-5:
+            difference = tau_k - tau_m
+            if exp_m == 0.0 and exp_k == 0.0:
+                return 0.0
+            if difference == 0.0:
                 return (dt_elapsed / tau_m) * exp_m
-            return (tau_k / (tau_k - tau_m)) * (exp_k - exp_m)
+            if abs(difference) < 1e-5:
+                # Near cancellation: c = (dt/tau_m) * max(exp_m,exp_k)
+                # * exprel(-abs(delta)), delta=dt*(1/tau_m-1/tau_k).
+                # For separated exponents there's no cancellation, so use
+                # the ordinary expression without a potentially huge dt/tau.
+                dt_m = dt_elapsed / tau_m
+                delta = dt_m * (difference / tau_k)
+                if math.isfinite(delta) and abs(delta) <= .5:
+                    z = abs(delta)
+                    relative = 1.0 if z == 0.0 else -math.expm1(-z) / z
+                    return (dt_m * max(exp_m, exp_k)) * relative
+            return (tau_k / difference) * (exp_k - exp_m)
 
         c_ampa = _duhamel_coeff(self.tau_m, self.tau_ampa, em, ea)
         c_nmda = _duhamel_coeff(self.tau_m, self.tau_nmda, em, en)
@@ -481,6 +502,13 @@ class MinicolumnStateHierarchy:
                 if cur_tier == TIER_COLD:
                     sleep_tick = int(host[4][t_idx]) if host is not None else int(self.tile_t_sleep[t_idx].item())
                     dt_el = float(max(1, tick - sleep_tick))
+                    known = bool(host[5][t_idx]) if host is not None else bool(self.tile_sleep_conductances_known[t_idx].item())
+                    if not known:
+                        # Legacy snapshots may contain cached values despite
+                        # declaring them unobserved. Enforce the zero fallback.
+                        self.g_ampa_sleep[s_i:e_i].zero_()
+                        self.g_nmda_sleep[s_i:e_i].zero_()
+                        self.g_gaba_sleep[s_i:e_i].zero_()
                     v_w, _, _, _, ad_w = self.exact_lazy_propagate(
                         self.v_sleep[s_i:e_i],
                         self.g_ampa_sleep[s_i:e_i],
@@ -493,7 +521,6 @@ class MinicolumnStateHierarchy:
                     self.pending_wakeup_v[s_i:e_i] = v_w
                     self.pending_wakeup_adapt[s_i:e_i] = ad_w
                     self.pending_wakeup_valid[s_i:e_i] = True
-                    known = bool(host[5][t_idx]) if host is not None else bool(self.tile_sleep_conductances_known[t_idx].item())
                     conductances_known_this_tick = max(conductances_known_this_tick, 1.0 if known else 0.0)
                     self.last_wakeup = {
                         "tile": int(t_idx),
@@ -524,6 +551,13 @@ class MinicolumnStateHierarchy:
                         self.g_nmda_sleep[s_i:e_i] = gn_1d[s_i:e_i]
                         self.g_gaba_sleep[s_i:e_i] = gg_1d[s_i:e_i]
                         self.tile_sleep_conductances_known[t_idx] = True
+                    else:
+                        # Missing evidence in this sleep must never inherit an
+                        # earlier sleep's conductances or claim of exactness.
+                        self.g_ampa_sleep[s_i:e_i].zero_()
+                        self.g_nmda_sleep[s_i:e_i].zero_()
+                        self.g_gaba_sleep[s_i:e_i].zero_()
+                        self.tile_sleep_conductances_known[t_idx] = False
                     self.tile_t_sleep[t_idx] = tick
                     self.tile_tier[t_idx] = TIER_COLD
                 elif sil >= self.warm_silence_ticks and cur_tier == TIER_HOT:

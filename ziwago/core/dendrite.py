@@ -182,6 +182,9 @@ class DendriticTree:
         """Прямой проход через 7 нелинейных дендритных ветвей с локальными Ca²⁺/NMDA-спайками
         и нелинейной соматической интеграцией:
           `x_in` `[B, D]` → проводимость к соме `[B, N]` + берсты."""
+        dt = float(dt)
+        if not math.isfinite(dt) or dt <= 0.0:
+            raise ValueError("dendritic dt must be finite and positive")
         if x_in.dim() == 1:
             x_in = x_in.unsqueeze(0)
         B = x_in.shape[0]
