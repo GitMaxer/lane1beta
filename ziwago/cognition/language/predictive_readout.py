@@ -8,6 +8,7 @@ v9 и v11. v14 импортирует отсюда; v11.5 ре-экспорти�
 from __future__ import annotations
 
 import math
+from numbers import Integral
 from typing import Dict, List, Optional
 
 import torch
@@ -59,6 +60,11 @@ class PredictiveCodingCorticalReadout:
         l5_vecs64: torch.Tensor,     # [B, 64]
     ) -> torch.Tensor:
         """Build normalized `[B, d_state]` vectors from four shape-checked blocks."""
+        z = self._state_blocks_batch(prev2_ids, prev1_ids, cur_ids, topic_vecs64, l5_vecs64)
+        return F.normalize(z, p=2, dim=-1)
+
+    def _state_blocks_batch(self, prev2_ids, prev1_ids, cur_ids, topic_vecs64, l5_vecs64):
+        """Unnormalized legacy layout, shared with read-only scoring."""
         device = self.token_embed.device
         if self.w_readout.device != device:
             raise ValueError("token_embed and w_readout must reside on the same device")
@@ -86,8 +92,7 @@ class PredictiveCodingCorticalReadout:
         e_p1 = self.token_embed.index_select(0, prev1_ids)
         e_p2 = self.token_embed.index_select(0, prev2_ids)
         e_syn = 0.65 * e_p1 + 0.35 * e_p2
-        z = torch.cat([topic, l5, e_cur, e_syn], dim=-1)
-        return F.normalize(z, p=2, dim=-1)
+        return torch.cat([topic, l5, e_cur, e_syn], dim=-1)
 
     def train_predictive_coding_step_on_batch(
         self,
@@ -224,18 +229,40 @@ class PredictiveCodingCorticalReadout:
         Production fusion applies its explicit 2.2 pathway scale. Candidate
         indices and state vectors are aligned to the readout's device here.
         """
+        if not isinstance(candidate_ids, (list, tuple)):
+            raise ValueError("Prediction candidate IDs must be a list or tuple of token indices")
         if not candidate_ids:
             return {}
+        ids = (prev2_id, prev1_id, cur_id, *candidate_ids)
+        if any((type(i) is not int and (isinstance(i, bool) or not isinstance(i, Integral)))
+               or not 0 <= i < self.vocab_size for i in ids):
+            raise ValueError("Prediction context and candidate IDs must be native integer token indices")
+        if len(set(candidate_ids)) != len(candidate_ids):
+            raise ValueError("Prediction candidate IDs must be unique")
+        if any(not isinstance(v, torch.Tensor) or v.is_complex()
+               for v in (topic_vec64, l5_vec64)):
+            raise ValueError("Prediction state blocks must be real tensors")
+        prev2_id, prev1_id, cur_id = map(int, ids[:3])
+        candidate_ids = list(map(int, candidate_ids))
         with torch.no_grad():
             device = self.w_readout.device
             c_tensor = torch.tensor(candidate_ids, dtype=torch.long, device=device)
             p2_t = torch.tensor([prev2_id], dtype=torch.long, device=device)
             p1_t = torch.tensor([prev1_id], dtype=torch.long, device=device)
             cur_t = torch.tensor([cur_id], dtype=torch.long, device=device)
-            z = self.build_state_vectors_batch(
+            raw = self._state_blocks_batch(
                 p2_t, p1_t, cur_t, topic_vec64.unsqueeze(0), l5_vec64.unsqueeze(0)
-            )  # [1, 256]
-            w_sub = self.w_readout.index_select(1, c_tensor)  # [256, K]
-            cos_scores = (z @ w_sub).squeeze(0).tolist()
-            return {cid: float(sc) for cid, sc in zip(candidate_ids, cos_scores)}
-
+            )
+            # Same L2 normalization operations as F.normalize, with the
+            # denominator retained for evidence validation. An overflowing
+            # norm can otherwise divide a finite nonzero state to all zeros.
+            norm = raw.norm(p=2, dim=-1, keepdim=True)
+            z = raw / norm.clamp_min(1e-12).expand_as(raw)
+            w_sub = self.w_readout.index_select(1, c_tensor)
+            scores = (z @ w_sub).squeeze(0)
+            # Collect the norm validity in the existing one host receipt,
+            # instead of adding a CUDA scalar synchronization.
+            packed = torch.cat((scores, torch.isfinite(norm).all().to(scores).view(1))).tolist()
+            if packed[-1] != 1.0 or any(not math.isfinite(sc) for sc in packed[:-1]):
+                raise ValueError("Nonfinite or unrepresentable predictive score state")
+            return {cid: float(sc) for cid, sc in zip(candidate_ids, packed[:-1])}
