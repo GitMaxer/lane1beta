@@ -94,3 +94,37 @@ def test_amp_preserves_strict_invalid_dendritic_batch_resize(dtype):
     assert not receipt
     assert all(getattr(tree, name) is x for name, x in
                zip(("branch_v", "plateau", "bap_time"), old, strict=True))
+
+
+@pytest.mark.parametrize("dtype", HALF)
+def test_reduced_precision_reset_and_restored_fractional_clocks(dtype):
+    tree = DendriticTree(2, 3)
+    tree.reset_state(1, dtype=dtype)
+    assert tree.bap_time.dtype == tree.plateau.dtype == torch.float32
+    assert torch.isfinite(tree.bap_time).all() and (tree.bap_time >= tree.bac_window).all()
+    # Restored legacy counter spacing exceeds dt. Widen only physical clocks.
+    tree.bap_time = torch.full((1, 2), 4096., dtype=dtype)
+    tree.plateau = torch.full((1, 2, 7), 60., dtype=dtype)
+    tree.advance_idle(.0078125)
+    tree.step(torch.zeros(1, 3), torch.zeros(1, 2), dt=.0078125)
+    assert tree.bap_time.dtype == tree.plateau.dtype == torch.float32
+    assert (tree.bap_time == 4096.015625).all()
+    assert (tree.plateau == 59.984375).all()
+    tree.reset_state(1, dtype=torch.float64)
+    tree.advance_idle(.125)
+    assert tree.bap_time.dtype == tree.plateau.dtype == torch.float64
+
+
+@pytest.mark.parametrize("dtype", HALF)
+def test_restored_clock_widening_is_transactional(dtype):
+    tree = DendriticTree(2, 3)
+    tree.strict_event_integrity = True
+    tree.bap_time = torch.full((1, 2), float("inf"), dtype=dtype)
+    tree.plateau = torch.full((1, 2, 7), 60., dtype=dtype)
+    old = (tree.bap_time, tree.plateau, tree.branch_v)
+    with pytest.raises(ValueError, match="nonfinite dendritic idle state candidate"):
+        tree.advance_idle(.0078125)
+    assert all(a is b for a, b in zip(old, (tree.bap_time, tree.plateau, tree.branch_v), strict=True))
+    with pytest.raises(ValueError, match="nonfinite dendritic BAC age"):
+        tree.step(torch.zeros(1, 3), torch.zeros(1, 2), dt=.0078125)
+    assert all(a is b for a, b in zip(old, (tree.bap_time, tree.plateau, tree.branch_v), strict=True))
