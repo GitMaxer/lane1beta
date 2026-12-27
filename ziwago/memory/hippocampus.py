@@ -561,7 +561,30 @@ class Hippocampus:
     ) -> int:
         """Закрепляет или обновляет специализированную концептуальную клетку MTL
         для содержательного слова word_id с защитой метапластическим щитом."""
+        # Anchoring is a writer: reject invalid inputs before registering a
+        # word owner, changing a prototype or touching the semantic graph.
+        if (type(word_id) is not int or word_id < 0
+                or not isinstance(learn, bool)
+                or not isinstance(ec_word, torch.Tensor)
+                or ec_word.layout != torch.strided or not ec_word.is_floating_point()
+                or ec_word.ndim not in (1, 2) or ec_word.numel() == 0
+                or ec_word.shape[-1] != self.cfg.n_ec):
+            raise ValueError("Invalid word concept anchor or EC population")
+        salience = _finite_sleep_scalar(salience, "concept salience")
+        valence = _finite_sleep_scalar(valence, "concept valence")
+        limit = torch.finfo(self.concept_valence.dtype).max
+        if abs(valence) > limit or abs(salience) > limit:
+            raise ValueError("Concept modulators are outside the storage range")
+        if pre_clause_trace is not None:
+            if (not isinstance(pre_clause_trace, torch.Tensor)
+                    or pre_clause_trace.layout != torch.strided
+                    or pre_clause_trace.dtype != self.narrative_concept_trace.dtype
+                    or pre_clause_trace.shape != (self.n_concepts,)
+                    or not bool(torch.isfinite(pre_clause_trace).all())):
+                raise ValueError("Pre-clause trace must be one finite concept vector")
         x = ec_word.detach().float().mean(0) if ec_word.dim() == 2 else ec_word.detach().float().flatten()
+        if not bool(torch.isfinite(x).all()):
+            raise ValueError("Word concept input must be finite after FP32 conversion")
         x_norm = x / x.norm().clamp(min=1e-6)
         if word_id in self.concept_word_anchors:
             win_idx = self.concept_word_anchors[word_id]
@@ -641,13 +664,8 @@ class Hippocampus:
 
         c_direct = torch.zeros(self.n_concepts, device=x_norm.device)
         c_direct[win_idx] = 1.0
-        c_vec = c_direct.clone()
-        # Вторая по близости концептуальная клетка создаёт локальный ассоциативный ореол
-        if self.n_concepts >= 2:
-            top2 = sim.topk(2).indices
-            sec_idx = int(top2[1].item())
-            if sec_idx != win_idx:
-                c_vec[sec_idx] = 0.25
+        # Historical second-nearest c_vec was never consumed. The actual
+        # halo is computed below from semantic bridges, not from top2.
 
         if learn and salience > 0.05:
             # Мягкий гомеостатический дрейф неактивных клеток, удерживаемый снизу метапластическим щитом Фузи

@@ -129,14 +129,26 @@ class MergedLaplaceBank:
         """Давность признака: отношение медленной/быстрой шкал → log / (1/τ_fast - 1/τ_slow)."""
         if self.state is None:
             return 0.0
-        col = self.state[:, batch_idx, feature_idx].clamp_min(1e-8)
-        k_fast, k_slow = 1, self.num_scales - 1
+        col = self.state[:, batch_idx, feature_idx]
+        # FP16 cannot represent the historical 1e-8 clamp. Promote only the
+        # elapsed-time diagnostic (not the recurrence or stored state).
+        if col.dtype == torch.float16:
+            col = col.float()
+        col = col.clamp_min(1e-8)
+        k_fast, k_slow = min(1, self.num_scales - 2), self.num_scales - 1
         inv_diff = (1.0 / float(self.taus[k_fast])) - (1.0 / float(self.taus[k_slow]))
         if abs(inv_diff) < 1e-9:
             return 0.0
         ratio = float((col[k_slow] / col[k_fast]).item())
         if ratio <= 1.0:
             return 0.0
+        if not math.isfinite(ratio):
+            slow, fast = float(col[k_slow]), float(col[k_fast])
+            if not (math.isfinite(slow) and math.isfinite(fast)):
+                raise ValueError("Elapsed-time state must be finite")
+            # A finite pair can still overflow its ratio. Subtract logs
+            # only on that path; retain historical FP32 ordinary results.
+            return max(0.0, (math.log(slow) - math.log(fast)) / inv_diff)
         return max(0.0, math.log(ratio) / inv_diff)
 
 
@@ -307,6 +319,11 @@ class NoveltyArbiter:
         similarity = ec_similarity if ec_similarity is not None else resonance
         if similarity is None:
             raise ValueError("An EC similarity score is required")
+        for value, name in ((similarity, "EC similarity"), (mismatch, "mismatch"),
+                            (novelty_da, "novelty DA"), (novelty_ne, "novelty NE"),
+                            (entropy, "entropy")):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError(f"{name} must be finite")
         r = float(max(0.0, min(1.0, similarity)))
         m = float(max(0.0, mismatch))
         ne_restart = False
@@ -557,6 +574,8 @@ class DualHippocampus:
         """Один когнитивный такт: часы → рабочая память → эпизодический core →
         верификация → арбитр. Возвращает интерфейсы всех трёх систем."""
         _validate_waking_scalars(ach, adenosine, valence, salience_boost)
+        if entropy is not None and not math.isfinite(float(entropy)):
+            raise ValueError("Entropy must be finite")
         if not isinstance(token_event, bool):
             raise TypeError("token_event must be bool")
         if not isinstance(learn, bool):
