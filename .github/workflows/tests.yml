@@ -94,6 +94,35 @@ jobs:
           tests/test_zano_structural_repair.py
           tests/test_zano_adaptive_horizon.py
           tests/test_zano_offline_boundary.py
+          tests/test_cam_calibration.py
+          tests/test_cam_compression.py
+          tests/test_cam_context.py
+          tests/test_cam_credit.py
+          tests/test_cam_direction_coherence.py
+          tests/test_cam_directional.py
+          tests/test_cam_native_ca3_frontier.py
+          tests/test_cam_native_stp_chain.py
+          tests/test_cam_optimizer.py
+          tests/test_cam_replay.py
+          tests/test_cam_response.py
+          tests/test_cam_retrieval.py
+          tests/test_cam_suite.py
+          tests/test_deep_research_v_offline.py
+          tests/test_physical_amp_isolation.py
+          tests/test_promoted_research_boundary.py
+          tests/test_research_compositional_offline.py
+          tests/test_research_context_consistency_offline.py
+          tests/test_research_native_continual_offline.py
+          tests/test_research_native_version_routes_offline.py
+          tests/test_research_sensory_reliability_offline.py
+          tests/test_research_shared_cues_offline.py
+          tests/test_wave41_context_atlas.py
+          tests/test_wave41_native_context_atlas.py
+          tests/test_wave43_native_self_education.py
+          tests/test_wave43_self_education.py
+          tests/test_zano_interventional_lag.py
+          tests/test_zano_recurrent_transport.py
+          tests/test_zano_resonant_wiring.py
           tests/test_phase1_tick_atomicity.py
           tests/test_v22_column_cost_conductances.py
           tests/test_v22_multirate_criticality.py
@@ -293,6 +322,9 @@ jobs:
           python -m tools.probes.zano_research.audit_causal_genome > zano-causal-genome.json
           python -m tools.probes.zano_research.audit_structural_repair > zano-structural-repair.json
           python -m tools.probes.zano_research.audit_adaptive_horizon > zano-adaptive-horizon.json
+          python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
+          python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
+          python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes
@@ -300,4 +332,7 @@ jobs:
             zano-causal-genome.json
             zano-structural-repair.json
             zano-adaptive-horizon.json
+            zano-recurrent-transport.json
+            zano-wave40-transport.json
+            zano-wave40-intervention.json
           if-no-files-found: error
