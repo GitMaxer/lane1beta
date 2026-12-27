@@ -9,6 +9,7 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.cortex.spiking_language import SpikingLanguageLoop
+from ziwago.cortex.moe_cortex import ZoneEventFrame
 from .speech_trace import grounded_zone_trace, source_clock_binding
 
 
@@ -244,19 +245,21 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
         if self.trace_control not in {"native", "no-history", "no-post", "rotate-ff"}:
             raise ValueError(f"Unknown coincidence control: {self.trace_control}")
 
-        # The parent evaluates the real final-source gate, ticks, E and T.
-        # Its normalized population direction is NOT a second token vote.
-        native = super().cortical_features(cortical_out, mode="normal")
-        frames = tuple(cortical_out.zone_event_frames)
+        # Admit physical receipt geometry before the parent commits its
+        # observable Mesh bins, clock and event metadata. Otherwise invalid
+        # evidence can throw only after overwriting the previous observation.
+        frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
         if not frames or any(getattr(f, "spikes_by_zone", None) is None for f in frames):
             raise ValueError("Coincidence SLL requires physical zone frames")
         field = grounded_zone_trace(frames, n_zones=self.moe_cortex.n_columns,
-                                    width=64, bins=self.temporal_bins)
-        if tuple(f.tick_id for f in frames) != self.last_mesh_vector_tick_ids:
-            raise ValueError("Mesh clock mismatch")
-        # A spike in another zone or at another tick cannot authorize
-        # transmission of this zone's afferents.
+                                    width=64, bins=self.temporal_bins,
+                                    expected_population=self.mesh_population_size)
+        # Real ZoneEventFrame metadata were already checked by the grounding
+        # helper. Preserve the historical same-tick check for lightweight
+        # arithmetic/probe rows that lack the complete native receipt schema.
         for frame in frames:
+            if isinstance(frame, ZoneEventFrame):
+                continue
             spikes = frame.spikes_by_zone
             if spikes.shape != (self.moe_cortex.n_columns, 1, self.mesh_population_size):
                 raise ValueError("Invalid zone raster shape")
@@ -264,6 +267,28 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
             zones = winning[winning >= 0].long()
             if zones.numel() and not (spikes[:, 0] > 0).any(1)[zones].all():
                 raise ValueError("Final zonal winner without a same-tick cortical spike")
+        role_trace = self._active_role_aligned_trace
+        role_bins = None
+        if role_trace is not None and mode == "normal":
+            if (not torch.is_tensor(role_trace) or role_trace.is_complex()
+                    or role_trace.layout != torch.strided or role_trace.is_quantized
+                    or tuple(role_trace.shape) not in ((8,256),(2048,))
+                    or not bool(torch.isfinite(role_trace).all())
+                    or bool((role_trace < 0).any())):
+                raise ValueError("active role trace must be finite nonnegative [8,256] VSA bins")
+            # Native parent projections are FP32. Transfer first, as in the
+            # original role gate, so valid receiver arithmetic is unchanged.
+            activity = getattr(frames[0], "mesh_activity", None)
+            role_bins = role_trace.to(
+                device=activity.device if torch.is_tensor(activity) else role_trace.device,
+                dtype=torch.float32).reshape(8,256).sum(0)
+            if not bool(torch.isfinite(role_bins).all()):
+                raise ValueError("active role trace is not representable in FP32 pooled bins")
+        # The parent evaluates the real final-source gate, ticks, E and T.
+        # Its normalized population direction is NOT a second token vote.
+        native = super().cortical_features(cortical_out, mode="normal")
+        if tuple(f.tick_id for f in frames) != self.last_mesh_vector_tick_ids:
+            raise ValueError("Mesh clock mismatch")
         if not self.last_spike_nonzero or mode == "disabled":
             features = native.new_zeros(self.d_features)
         elif mode == "constant":
@@ -319,17 +344,13 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
                         else:
                             extra[192:] = self.detail_trace[4]*activation(features,self.partner_gate).to(features)
                 features = torch.cat((features,extra))
-            role_trace = self._active_role_aligned_trace
-            if role_trace is not None and mode == "normal":
-                if (not torch.is_tensor(role_trace)
-                        or tuple(role_trace.shape) not in ((8, 256), (2048,))
-                        or not bool(torch.isfinite(role_trace).all())
-                        or bool((role_trace < 0).any())):
-                    raise ValueError("active role trace must be finite nonnegative [8,256] VSA bins")
-                # The aligned role trace has already driven the cortical zones.
-                # Build its SLL binding only where the actual post-Mesh vector
-                # stream has support; a silent Mesh therefore contributes zero.
-                role_bins = role_trace.to(features).reshape(8, 256).sum(0)
+            if role_bins is not None:
+                # Optional aligned trace is gated by this actual post-Mesh
+                # carrier; it is not evidence that the external role code
+                # itself was transported independently by cortical zones.
+                # Non-FP32 synthetic test/probe stages keep their prior math.
+                if role_bins.dtype != features.dtype or role_bins.device != features.device:
+                    role_bins = role_trace.to(features).reshape(8, 256).sum(0)
                 mesh_bins = self.last_mesh_vector_bins.to(features)
                 if mesh_bins.ndim != 2 or mesh_bins.shape[1] != 256:
                     raise ValueError("role binding requires post-Mesh [ticks,256] bins")
@@ -337,7 +358,19 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
                                 else torch.zeros_like(role_bins))
                 role_binding = role_bins * mesh_support
                 role_binding_norm = role_binding.norm()
-                if bool(role_binding_norm > 1e-6):
+                # Preserve native ordinary FP32 order exactly. A finite
+                # supplied role amplitude can nevertheless overflow FP32
+                # product/norm and erase or NaN the normalized direction.
+                # Recompute only this exceptional 256-coordinate reduction
+                # in FP64; there is no new representation or normal-path math.
+                if not bool(torch.isfinite(role_binding_norm)):
+                    widened = role_bins.double() * mesh_support.double()
+                    wide_norm = widened.norm()
+                    if not bool(torch.isfinite(wide_norm)):
+                        raise ValueError("Nonfinite role binding carrier")
+                    role_binding = ((widened / wide_norm).to(features)
+                                    if bool(wide_norm > 1e-6) else torch.zeros_like(role_binding))
+                elif bool(role_binding_norm > 1e-6):
                     role_binding = role_binding / role_binding_norm
                 else:
                     role_binding = torch.zeros_like(role_binding)
