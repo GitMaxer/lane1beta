@@ -531,3 +531,14 @@ Final selected gate with SciPy import blocked: **2522 passed, 3 skipped,
 (PyTorch 2.16.0+cpu). One initial integration diagnostic mismatch
 corrected; restarted full gate on final source. No G3 or GPU execution;
 Wave27 pilot unchanged and RUNNING at 02:16 EET.
+
+## Wave41 — каузальная диагностика контекстных маршрутов (исследовательская ветка)
+
+- Реализован [атлас и train-only NeuroTrust screen](archive/WAVE41_CAUSAL_CONTEXT_ATLAS.md):
+  точный disposable anchor, нативные абляции, раздельные content/EOS,
+  общие eventful позиции, парные взаимодействия и физические receipts.
+- Локальная проверка: 8/8 детерминированных контрактных тестов (включая mock
+  адаптера); compileall новых Python-файлов прошёл. В CI добавлен отдельный
+  actual tiny Flat CPU test, ещё не проверенный в локальной среде без PyTorch.
+- Нативные эффекты, качество свободной генерации, G3, GPU, retention и
+  калибровка весов не измерялись. Runtime, мастер и правила допуска не менялись.
