@@ -1,0 +1,43 @@
+--- a/ziwago/organism/integrated.py
++++ b/ziwago/organism/integrated.py
+@@ -1446 +1446,6 @@
+-        load, counts = self._observe_cortical_load(core, out)
++        # One same-tick CPU physical measurement can serve load accounting
++        # and interoception. This ephemeral map never becomes organism state.
++        intero_observations = ({} if self.intero is not None and x.device.type == "cpu"
++                               else None)
++        load, counts = self._observe_cortical_load(
++            core, out, intero_observations=intero_observations)
+@@ -1461 +1466,2 @@
+-            core, out, plastic, pfc_feedback=pfc_feedback)
++            core, out, plastic, pfc_feedback=pfc_feedback,
++            intero_observations=intero_observations)
+@@ -1758 +1764 @@
+-    def _observe_cortical_load(self, core, out):
++    def _observe_cortical_load(self, core, out, *, intero_observations=None):
+@@ -1809,0 +1816,4 @@
++            if (intero_observations is not None and col._last_s.device.type == "cpu"
++                    and col.pyr.ca.device.type == "cpu"):
++                # Preserve the measured mean, not a reconstruction from count.
++                intero_observations[cid] = (calcium_mean, spike_mean)
+@@ -2300 +2310,2 @@
+-    def _update_interoception(self, core, out, plastic, pfc_feedback=None):
++    def _update_interoception(self, core, out, plastic, pfc_feedback=None, *,
++                               intero_observations=None):
+@@ -2319,0 +2331 @@
++            current_observation = None
+@@ -2322 +2334,4 @@
+-                rate_tensor = col._last_s.float().mean()
++                if intero_observations is not None and state_v_s.device.type == "cpu":
++                    current_observation = intero_observations.get(cid)
++                rate_tensor = (col._last_s.float().mean() if current_observation is None
++                               else None)
+@@ -2343 +2357,0 @@
+-                calcium = float(state_ca.mean())
+@@ -2345 +2359,5 @@
+-                rate = float(rate_tensor)
++                if current_observation is None:
++                    calcium = float(state_ca.mean())
++                    rate = float(rate_tensor)
++                else:
++                    calcium, rate = current_observation

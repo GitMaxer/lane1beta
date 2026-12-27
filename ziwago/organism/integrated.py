@@ -1568,9 +1568,9 @@ class IntegratedOrganism:
         # measured after physiology.advance(), `bundle["f_mod"]` admitted the
         # cortical work already completed, and these snapshots describe the
         # permission available to a writer that starts after this tick.
-        post_tick_global_plasticity_gate = float(chem.f_mod())
-        post_tick_effective_plasticity_gate = float(
-            self.modulator_bundle(core)["f_mod"])
+        post_tick_bundle = self.modulator_bundle(core)
+        post_tick_global_plasticity_gate = float(post_tick_bundle["raw_f_mod"])
+        post_tick_effective_plasticity_gate = float(post_tick_bundle["f_mod"])
         if self.collect_telemetry:
             self.last_tick = {"time_ms": chem.time_ms, "tick": chem.tick, "phase": chem.phase,
                               "load": load, "spikes": sum(counts), "plasticity_gate": bundle["f_mod"],
