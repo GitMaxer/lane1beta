@@ -1306,3 +1306,49 @@ No external executable, mutable cache, callback, or live owner mutation.
   endpoint owner/trace state. Upload early zano-neurochemical-dynamics-cpu.
   No claim of whole organism speed, GPU, actual physical chemistry,
   training/retention/speech improvement or automatic production admission.
+
+### Wave46 — Neuroenergetic Plasticity & Credit Routing (research only)
+
+* Pinned original native mesh SHA-256 `782f9d260f5acc81bd7e17e514b2cd44c543c3f2f6ad307fbac036d5b2decb3b`.
+  New isolated CPU FP32 B1 fixed-topology session owns a fresh copy. No trainer,
+  checkpoint, generation, live physiology, structural plasticity or main changes.
+  Reward routes nonnegative contact traces through native `learn`, including
+  native DA/NMDA and original additive update, vacancy protection, whole-row
+  rejection and row normalization. Native raw ablation gets the same observed
+  last trace, with one tick-aligned receptor sample and scale=1.
+* Causal multiscale memory uses observable positive native trace increments
+  (after clamp), fast decay .85, slow .975, slow mixture .8. Information lost
+  to trace saturation is not recreated. No per-tick snapshots retained.
+  Optional event-time local ATP/ADO transmission reliability floor .15;
+  recurrent path uses mean zone reliability as experimental heuristic.
+  Reward-time DA/NMDA shared across all modes, no inferred future credit.
+* Signed consensus from actual post-normalization change, EMA .985; only
+  suppress proposals opposing historical sign, strength .8 times consensus.
+  Optional, not irreversible consolidation; can hinder genuine remapping.
+  Episode boundaries explicitly reset transient dynamics, not learned weights
+  or signed memory. Reject external target/support drift; no checkpoint API.
+* Budget is L1 absolute proposed delta over both paths before native nonlinear
+  update, .035 per reward, max amplification 16. Inactive paths or insufficient
+  evidence can underfill. Actual L1/L2/recurrent L1 and wall-clock costs recorded
+  separately; neither budget nor gate is measured bioenergy, speed or FLOPs.
+  Baselines native raw (unmatched), native last budget, online mean native
+  trace history budget (same reward-time gain); ablations dual, dual+chem,
+  dual+protection, full. Histories use shared reward sample rather than
+  tick-specific retrospective DA/NMDA. Comparing equal pre-normalization
+  budget does not guarantee equal actual drift, so report both.
+* Fixed synthetic controlled topology: two zones, population 24, fanout 4,
+  cue/distractor rows all have opportunities to reach four class destinations;
+  random native recurrent graph. Two successive 36-episode tasks (six cues,
+  three overlapping with intentionally changed labels). Balanced cue order,
+  independent distractors, same schedule and teaching vectors across modes;
+  no labels before reward. Six seeds 4601/4607/4613/4621/4637/4643, four regimes:
+  short neutral (2–4 ticks), long neutral, long reliable cue chemistry,
+  long inverted cue chemistry (10–14 ticks). These external chemistry
+  conditions stress the reliability hypothesis; not simulated endogenous ATP.
+  Evaluate perturbed familiar cues and three-silent-tick recurrence on
+  detached owners, task A/B and shared/unique subsets, every 12 episodes.
+  Report paired seed means/ranges/sign counts and full receipts; no performance
+  threshold or post-hoc best-mode selection; no evidence of real speech,
+  training convergence, clinical neuroscience or real energy savings.
+* 7 pure NumPy tests and 4 native tests; native audit and all previous
+  regression stages remain in GitHub CI.
