@@ -75,3 +75,22 @@ replacement or inference token bans.
 
 See the individual Wave39 reports in this archive for methods, primary
 papers, independently reproduced boundary cases, scope and limitations.
+
+## Independent integrated gate
+
+- CPU PyTorch 2.16.0, SciPy imports blocked to match minimal CI.
+- Source and tests compiled; 5,579 tests collected.
+- Executed 210 CI selections: **2,646 passed, 3 CUDA-dependent skipped,
+  15 subtests passed**, wall time 201.69s; zero reported failures.
+- Added 98 new collected regression/diagnostic cases since Wave38.
+- 12/12 raw native CPU fixture state and receipt hashes (same-seed 2×32,
+  no metadata projection) identical to Wave38. Final full state:
+  `d45f538b4ba3220e6f293e06b3656c8e2bf0872bb24e9f60243b2d26c26b7f6c`.
+  See `wave39_native_parity_cpu.json`.
+- Ordinary local regulator and legacy readout paired hashes also exact.
+- Executing package source identity:
+  `cdee27f7545a440ec52b96026b9da7081f9ff3b9ae7d59b4c7cf1b502b1168ef`.
+  This differs from Wave27's executing source and Wave38; it does not
+  imply a changed original G3 runtime-state identity. Re-run the exact
+  G3 integrity preflight on the intended new source before native
+  trainer acceptance. No G3 or GPU claim.
