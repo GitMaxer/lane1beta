@@ -24,6 +24,12 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e .
       - run: python -m unittest discover -s experiments/zano -v
+      - run: python experiments/zano/audit_factorized_dynamics.py > zano-factorized-dynamics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-factorized-dynamics-cpu
+          path: zano-factorized-dynamics.json
+          if-no-files-found: error
       - run: python experiments/zano/audit_factorial.py
       - run: python experiments/zano/audit_admission.py > zano-admission.json
       - run: python experiments/zano/audit_recurrent_transport.py > zano-recurrent-transport.json

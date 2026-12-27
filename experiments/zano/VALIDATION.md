@@ -988,3 +988,106 @@ Run `python experiments/zano/audit_predictive_metabolic.py` (or
 beats fair static baselines and integrated consumer/hardware gates.
 No CUDA, actual ATP, peak RSS, full organism learning/speech or main
 change inferred. No changes to master checkpoint, trainer or generator.
+
+## Wave 42 — Factorized Neurophysical Dynamics
+
+Wave41 native result (ec05c3e; run 52173719759, artifact 18000409676,
+SHA256 80ab790367b55513f009d8acfa2547932ddfc808ee8e823bfe9b3e9a038f58b3):
+9,216/9,216 frame ticks, 12/12 endpoint runs, 832 further manufactured
+control ticks, 290 PASS/1 SKIP. Predictive 2.808201s vs Full 3.183823s,
+split Always 2.903799s and fair one-seal Always 2.783480s. 19,259 vs
+22,701 checks, 23,397 vs 23,385 native ticks; five leases, 36 cost and
+three left-censor vetoes, 58 unprofiled idle epochs. Still 0.89%
+slower than fair Always. No default promotion.
+
+Wave42 deliberately changes the work of the isolated research replay
+rather than the witness-search policy. No changes to native production
+Mesh source, trainer, generator, checkpoint or live owner. Explicit
+single-thread CPU eager FP32 B=1, held chemistry/events and frozen
+wiring. Existing closed owner/tensor/execution seal clones once before
+the schedule. Pin the **entire reviewed native moe_cortex.py source**
+(SHA256 782f9d260f5acc81bd7e17e514b2cd44c543c3f2f6ad307fbac036d5b2decb3b)
+and original native callable/code identities. Reject source drift,
+noncanonical sealed tensor views, unsupported execution/threads or
+unqualified owner; this is conservative research qualification, not an
+authentication or malicious runtime guarantee. Deliberate requalification
+needed after ANY change to that production file.
+
+Each held boundary ALWAYS executes actual native integrate. Prepare at
+most one per-epoch field only if more dynamic work follows. Use original
+native dense zonal projection helper, identical FP32 qualification
+order: routing weight, ATP/(1+(Ado/.35)^2), neutral NE, global release;
+same ACh retention, native zonal argmax/tie semantics. Verify public
+static winner/chemical fields against actual native boundary. Cache
+only the constant field and immutable graph views; no reuse across
+boundaries, even identical input. Scratch recurrent field zeroed at
+each factorized tick; original scatter order, separately rounded .85
+identity/.15 graph/retention, strict recurrent-vs-zonal competition and
+both FP32 trace decay/add/clamp updates remain dynamic. No matrix powers,
+approximation, reordering, zero-event deletion, or ignored logical tick.
+
+**Ablation A (field-only):** cache pre-mask clamped spikes and static
+index/weight views; retain native selected mask, multiply order and
+B=1 mean for each zonal eligibility update.
+
+**Ablation B (factorized edge learning field):** for B=1 the native
+final_source at any destination is either the static zonal winner tag,
+or one of the negative recurrence/silence tags. Precompute two
+*actual native* zonal-eligibility results, with the held raw winner map
+and with an all-silent map. At each dynamic tick use its actual
+nonnegative final_source at each contact target to select the matching
+edge value. Each edge's one-row native masked multiply/mean has already
+been evaluated in the appropriate template. Distinct slots (including
+duplicate targets) retained, no commute of mask with FP32 multiply, no
+assumption about signed zeros. Recurrent eligibility still uses current
+pre-state/post-state/source map and the original FP32 operations.
+Edge table payload capped at 64MiB, fallback to field-only explicitly
+reported. Retained cache bytes are counted once by new storage identity,
+excluding owner views; not peak process RSS or temporary buffers.
+
+Two execution variants per ablation: all dynamic ticks, or exact
+fixed-witness mode. A factorized candidate's equality cannot itself
+admit any trace-only projection omission. Instead execute the next
+actual native logical tick (if enough horizon remains), require
+independent native bitwise equality, then use native _drives to
+advance **both** original FP32 traces each remaining tick. Native
+boundary equality can admit directly. A candidate/native disagreement
+aborts the isolated clone without returning partial state. Source owner
+unchanged. Constructed verification case intentionally spends one
+extra real native logical tick vs native Always. Capture only exposes
+independent tensors; selective eligibility capture changes observation
+not dynamics. This is not a live transaction/rollback or a proof of
+whole-organism equivalence.
+
+9 new native unit tests: varying chemistry, 1/2-tick boundaries,
+both ablations/fixed-witness choices, later native witness, no cache at
+already-fixed boundary, duplicate slots/ties/signed zeros/subnormals,
+edge cap, selective trace snapshot/storage isolation, injected failed
+native verification, pin/contract/threads/endpoint-only. Native oracle
+is the original integrator, not a second factorized implementation.
+Env without torch can only syntax-check and rerun pure controller tests;
+native unit and benchmark run in GitHub CI.
+
+Fair benchmark: one seal in every mode; six random generated graphs
+32/2 zones/3 contacts (641/643), 128/4/4 (647/653), 1024/4/4 (659/661).
+Normal and independently randomized nonuniform normalized weights, dense,
+quiet, mixed, asymmetric chemistry and zero-release regimes; 24 x48
+logical ticks for widths32/128 and 12 x32 for width1024. Three rotating
+endpoint repetitions of native Full/Always, field-only Full/Witness
+and edge-table Full/Witness. Include exact source verification, prep,
+verification ticks and all work in schedule time. All endpoints/owner
+fields bitwise vs native Full, original untouched. Independent capture
+of all five alternate modes against native Full on each workload
+(5,376 unique logical ticks, 18 timed endpoint reps per mode);
+128 extra logical ticks in two constructed native verification controls.
+Count native calls, factorized calls, trace-only ticks, actual native
+zonal projections + one preparation projection, prepared edge tables,
+verification/witness counts and retained cache bytes. Always compare
+one-seal baselines rather than attributing clone/seal improvements to
+factorization. No hardcoded speed threshold or fabricated speedup.
+Run python experiments/zano/audit_factorized_dynamics.py. New audit
+runs early in ZANO CI after units, followed by all prior audits.
+Keep experiment isolated until native parity and measured benefit,
+integrated consumer boundaries, GPU checks and production source
+qualification; no actual ATP, learning, retention, speech or peak RAM
+claims from this isolated held-input experiment.
