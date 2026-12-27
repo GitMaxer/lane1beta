@@ -35,7 +35,16 @@ def compile_native_zone_calibration(core,batch,cases,receipt,corpus):
         or not isinstance(zone.get('evidence'),list) or data_sha256(zone['evidence'])!=zone.get('sha256')):
         raise ValueError('Native physical calibration capture identity mismatch')
     loop=core.spiking_language_loop;z,n=original['original']['topology']
-    read,_,_,_,_=_prepare(batch,loop,loop.w_projector.device);read=read.detach().cpu()
+    # Reconstruction is a validity control (tolerance-close), not the
+    # actual observed F1 response target. Apply the native decoder axis to
+    # separately captured post-role input exactly once at native score dtype.
+    with torch.autocast(device_type=loop.w_projector.device.type,enabled=False):
+        reconstructed,_,_,_,_=_prepare(batch,loop,loop.w_projector.device)
+        observed=loop.decoder_input(batch.captured_post_role.detach().to(loop.w_projector.device)).detach().to(loop.w_projector)
+    error=(observed.double()-reconstructed.to(loop.w_projector).double()).abs().amax()
+    if not bool(torch.isfinite(observed).all() and torch.isfinite(error)):
+        raise ValueError('Unrepresentable actual native calibration read')
+    read=observed.cpu()
     by_key={r.key:r for r in corpus.shard('train')}
     zone_rows=zone['evidence']
     if len(zone_rows)!=len(batch.case_ids) or [r.get('position_id') for r in zone_rows]!=list(batch.case_ids):
@@ -74,6 +83,9 @@ def compile_native_zone_calibration(core,batch,cases,receipt,corpus):
     payload={'runtime_sha256':original['original']['runtime_sha256'],'corpus_records_sha256':corpus.manifest['records_sha256'],
              'traces':traces,'physical_capture_sha256':zone['sha256'],
              'reduction':'first physical router input; per-zone mean over exposed dwell ticks only',
+             'native_read_source':'captured_post_role_native_decoder_input.v1',
+             'max_abs_reconstructed_input_difference':float(error),
+             'capture_protocol_sha256':None if receipt.get('capture_protocol') is None else data_sha256(receipt['capture_protocol']),
              'native_tick_parity_claimed':False}
     payload['calibration_sha256']=data_sha256(payload)
     return payload
