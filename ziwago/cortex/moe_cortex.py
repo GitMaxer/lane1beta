@@ -605,9 +605,9 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
             objects[object_id] = obj
         attrs = state["attributes"]
         # A legacy snapshot must not inherit the receiver's optional
-        # chemical actuators or concentration precision policy.
+        # physical experiments.
         if module == "ziwago.organism.integrated" and name == "IntegrationConfig":
-            for key in cls._VOLUME_OPT_INS:
+            for key in cls._OPT_INS:
                 if key not in attrs:
                     vars(obj).pop(key, None)
         # B.3: снимок родительского класса (напр. v19 NeuroChemistry/ChemState),
@@ -1700,6 +1700,8 @@ class ZoneEventFrame:
     # Router credit is applied after the dwell, so it must not read a mutable
     # column input that later ticks have already overwritten.
     router_input: Optional[torch.Tensor] = None  # [batch, n_in]
+    # Effective zone_f_mod * router weight at the actual learning exposure.
+    local_plasticity: Optional[Tuple[float, ...]] = None
 
 
 @dataclass
@@ -2984,6 +2986,10 @@ class SparselyGatedCorticalMoE:
                         or tuple(zone_learning_enabled.shape) != (self.n_columns,)
                         or zone_learning_enabled.dtype != torch.bool):
                     raise ValueError("organism_context zone_learning_enabled must be a boolean zone vector")
+            capture_credit = organism_context.get("capture_adaptive_credit", False)
+            if (type(capture_credit) is not bool
+                    or (capture_credit and (zone_f_mod is None or zone_learning_enabled is None))):
+                raise ValueError("adaptive credit requires explicit local plasticity gates")
             zone_nmda = organism_context.get("zone_nmda_gain")
             zone_h2s = organism_context.get("zone_h2s_occupancy")
             if (zone_nmda is None) != (zone_h2s is None):
@@ -3524,8 +3530,15 @@ class SparselyGatedCorticalMoE:
                 "bio_rwkv": bio_rwkv_telemetry,
                 "synaptic_mesh": dict(mesh_pattern.telemetry),
             }
+        local_plasticity = None
+        if external and capture_credit:
+            local_plasticity = tuple(
+                zone_f_mod_values[cid] * gate_values[cid]
+                if learn and zone_learning_values[cid] else 0.0
+                for cid in range(self.n_columns))
         zone_event_frame = ZoneEventFrame(
             tick_id=self.global_clock_tick,
+            local_plasticity=local_plasticity,
             active_zone_ids=tuple(active_ids),
             zone_weights=gate_weights.detach().clone(),
             spikes_by_zone=zone_spikes.detach(),

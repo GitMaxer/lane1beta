@@ -390,6 +390,54 @@ class DendriticTree:
                 or not bool(torch.isfinite(value).all())):
             raise ValueError(f"Invalid delayed dendritic {name} evidence")
 
+    @torch.no_grad()
+    def plan_role_contrast(self, evidence):
+        """Preview a bounded change of alpha, without touching live state.
+
+        For each aligned tick d is the difference of two branch drives after
+        removing common mode. Increase existing preference (alpha dot d)
+        locally. Only accept rows whose represented RMS separation improves.
+        Average updates, never raw drives (opposite temporal phases matter).
+        """
+        alpha = self.alpha
+        if (not evidence or alpha.shape != (self.n, self.k) or not alpha.is_floating_point()
+                or not bool(((alpha >= 0.1) & (alpha <= 2.5)).all())):
+            raise ValueError("invalid dendritic contrast owner or evidence")
+        dtype = torch.float64 if alpha.dtype == torch.float64 else torch.float32
+        deltas, gains = [], []
+        for first, second, gain in evidence:
+            if type(gain) is not float or not 0.0 < gain <= 1.0:
+                raise ValueError("invalid contrast gain")
+            for value in (first, second):
+                if (not isinstance(value, torch.Tensor) or value.device != alpha.device
+                        or not value.is_floating_point() or value.shape not in ((1, self.k), alpha.shape)
+                        or not bool((torch.isfinite(value) & (value >= 0)).all())):
+                    raise ValueError("invalid role branch evidence")
+            deltas.append((first.to(dtype) - second.to(dtype)).expand_as(alpha))
+            gains.append(gain)
+        d = torch.stack(deltas)
+        # Subtract a reference first for exact cancellation of constant rows.
+        d = d - d[..., :1]
+        d = d - d.mean(dim=-1, keepdim=True)
+        before = (alpha.to(dtype) * d).sum(dim=-1, keepdim=True)
+        strength = d.new_tensor(gains)[:, None, None] * before.tanh()
+        step = 0.01 * strength * d / (1.0 + d.abs().amax(dim=-1, keepdim=True))
+        candidate = (alpha.to(dtype) + step.mean(0)).clamp(0.1, 2.5).to(alpha)
+        after = (candidate.to(dtype) * d).sum(dim=-1, keepdim=True)
+        before = before.square().mean(0).sqrt()
+        after = after.square().mean(0).sqrt()
+        if not bool((torch.isfinite(before) & torch.isfinite(after)).all()):
+            raise ValueError("nonfinite role contrast")
+        improved = after > before
+        if not bool(improved.any()):
+            return None
+        candidate = torch.where(improved, candidate, alpha)
+        stats = {"aligned_frames": len(gains), "changed_rows": int(improved.sum()),
+                 "max_delta": float((candidate - alpha).abs().max()),
+                 "gap_before": float(before.mean()),
+                 "gap_after": float(torch.where(improved, after, before).mean())}
+        return candidate, stats
+
     def learn(self, error: Optional[torch.Tensor] = None, x_in: Optional[torch.Tensor] = None,
               apical_error: Optional[torch.Tensor] = None,
               f_mod: float = 1.0, eta: float = 1.5e-3,

@@ -4203,6 +4203,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     pair_status["pair_id"], prefix, target_token, q_vec, cortical_out, spiking_update,
                     address=getattr(pair, "event_address", None), episode_end=is_episode_end)
                 current_loss = learning_receipt["loss"]
+                if (life is not None and learn_hippocampus and current_loss is not None
+                        and (life.cfg.role_contrast_enabled or life.cfg.delayed_reward_enabled)):
+                    learning_receipt["role_scope"] = learn_dendritic
                 pair_status["token_credit_receipts"].append(dict(learning_receipt))
                 if life is not None and learn_hippocampus:
                     hippocampal_episode_store_attempts += int(is_episode_end)
@@ -4232,6 +4235,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         language_episode=language_episode,
                         learning_receipt=learning_receipt,
                         store_hippocampus=is_episode_end and learn_hippocampus)
+                    if "role_scope" in learning_receipt:
+                        exposure = life.replay[-1]["exposure"]
+                        pair_status["token_credit_receipts"][-1]["adaptive_credit"] = {
+                            key: exposure[key] for key in ("tick", "reward_open", "pair_open",
+                                                           "frame_count", "missing_branches")}
                     hippocampal_episodes += int(stored_episode)
                     if stored_episode and "hippocampus" in pair_status["module_updates"]:
                         pair_status["module_updates"]["hippocampus"] += 1

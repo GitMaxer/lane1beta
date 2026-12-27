@@ -77,20 +77,29 @@ class IntegrationConfig:
     volume_h2s_nmda_enabled: bool = False
     # Opt in to persistent FP32 fields with FP16/BF16 cortical observations.
     volume_fp32_accumulation_enabled: bool = False
-    _VOLUME_OPT_INS = ("volume_h2s_nmda_enabled", "volume_fp32_accumulation_enabled")
+    delayed_reward_enabled: bool = False
+    energy_routing_enabled: bool = False
+    role_contrast_enabled: bool = False
+    compact_volume_sources_enabled: bool = False
+    fragile_replay_enabled: bool = False
+    _OPT_INS = (
+        "volume_h2s_nmda_enabled", "volume_fp32_accumulation_enabled",
+        "delayed_reward_enabled", "energy_routing_enabled", "role_contrast_enabled",
+        "compact_volume_sources_enabled", "fragile_replay_enabled",
+    )
 
     def __post_init__(self):
         self.validate_controls()
         # Preserve default/legacy runtime-tree bytes (which export vars).
         # The class default remains visible to dataclass equality and replace;
         # explicitly enabled experiments own a snapshot-bound attribute.
-        for key in IntegrationConfig._VOLUME_OPT_INS:
+        for key in IntegrationConfig._OPT_INS:
             if not getattr(self, key):
                 self.__dict__.pop(key, None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
-        for key in IntegrationConfig._VOLUME_OPT_INS:
+        for key in IntegrationConfig._OPT_INS:
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be a bool")
         if not isinstance(self.language_full_window, bool):
@@ -1316,7 +1325,7 @@ class IntegratedOrganism:
         plastic = bool(self.learning_enabled and core.learning_enabled and self.training_active
                        and bundle["f_mod"] > 0)
         replay_item = None
-        qualified_replay = getattr(self.cfg, "replay_qualification_enabled", False)
+        qualified_replay = self.cfg.replay_qualification_enabled or self.cfg.fragile_replay_enabled
         replay_permitted = True
         if metabolic_mode in ("phase", "calcium", "calcium_costly") and chem.phase == "nrem":
             from ..scco.metabolic import replay_allowed
@@ -1337,7 +1346,9 @@ class IntegratedOrganism:
                 if qualified_replay:
                     if chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms:
                         from ..scco.replay_qualification import select_capture
-                        index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
+                        index, scan = select_capture(
+                            core.moe_cortex.columns, self.replay, self.cfg.replay_transfer,
+                            fragile=self.cfg.fragile_replay_enabled)
                         self.last_replay_scan_ms = chem.time_ms
                         sleep_report = getattr(self, "sleep_report", None)
                         if isinstance(sleep_report, dict):
@@ -1447,6 +1458,15 @@ class IntegratedOrganism:
                 ctx["scco_ca_scale"], ctx["scco_ca_cost"] = calcium_policy(
                     metabolic_mode, chem.phase, replay=replay_item is not None)
         routing_bias = resample(self.ast_priority, self.n_zones) - 0.5
+        if self.cfg.delayed_reward_enabled or self.cfg.role_contrast_enabled:
+            ctx["capture_adaptive_credit"] = True
+        routing_report = None
+        if self.cfg.energy_routing_enabled:
+            from .adaptive import route_adjustment
+            adjustment, routing_report = route_adjustment(
+                self, chem, chemistry_enabled, route_lock_ids is not None)
+            if adjustment is not None:
+                routing_bias = routing_bias + adjustment.to(routing_bias)
         # `learn=plastic`, а не `learn=False`: иначе вычисленный выше
         # `ctx["learning_enabled"]` остаётся мёртвым, и правило обучения
         # Bio-RWKV (w_v/w_k) вместе с блочно-разрежённой STDP не включаются
@@ -1459,6 +1479,9 @@ class IntegratedOrganism:
         if not out.active_expert_ids:
             raise RuntimeError("MoE router returned no active expert for an organism tick")
         load, counts = self._observe_cortical_load(core, out)
+        if routing_report is not None:
+            from .adaptive import remember_mesh_yield
+            remember_mesh_yield(self, out, chem, load, routing_report)
         l6 = []
         for cid in out.active_expert_ids:
             column = core.moe_cortex.columns[cid]
@@ -1470,8 +1493,9 @@ class IntegratedOrganism:
         pfc_feedback = self._active_pfc_deep_activity(core, out)
         self.pfc_feedback = (pfc_feedback.detach().clone() if pfc_feedback is not None
                              else torch.zeros_like(self.pfc_feedback))
+        volume_work = None
         if chemistry_enabled:
-            self._distribute_volume_fields(core, out)
+            volume_work = self._distribute_volume_fields(core, out)
         intero_state_age_ms = self._update_interoception(
             core, out, plastic, pfc_feedback=pfc_feedback)
         son = core.son_column
@@ -1625,6 +1649,10 @@ class IntegratedOrganism:
         else:
             # Keep the one field consumed by the sleep-to-SWS provenance path.
             self.last_tick = {"tick": int(chem.tick)}
+        if routing_report is not None:
+            self.last_tick["energy_routing"] = routing_report
+        if self.cfg.compact_volume_sources_enabled:
+            self.last_tick["volume_source_sites"] = volume_work or 0
         out.spike_count_window = torch.tensor(
             [counts], device=out.combined_spikes.device, dtype=out.combined_spikes.dtype)
         return out
@@ -1920,18 +1948,22 @@ class IntegratedOrganism:
             return
         n_pc = self.n_neurons
         first_column = core.moe_cortex.columns[0]
-        ca_all = torch.zeros(
-            1, self.n_zones * n_pc, device=first_column.pyr.ca.device,
-            dtype=first_column.pyr.ca.dtype)
-        sp_all = torch.zeros(
-            1, self.n_zones * n_pc, device=first_column._last_s.device,
-            dtype=first_column._last_s.dtype)
-        for cid in out.active_expert_ids:
+        ids = tuple(out.active_expert_ids)
+        # The source tensors are compact, never the persistent fields. Keep
+        # whole SIMD blocks so that sigmoid has the same vector/tail policy.
+        compact = (self.cfg.compact_volume_sources_enabled and n_pc % 32 == 0
+                   and 0 < len(ids) < self.n_zones)
+        zones = len(ids) if compact else self.n_zones
+        ca_all = first_column.pyr.ca.new_zeros(1, zones * n_pc)
+        sp_all = first_column._last_s.new_zeros(1, zones * n_pc)
+        for pos, cid in enumerate(ids):
             col = core.moe_cortex.columns[cid]
-            off = cid * n_pc
+            off = (pos if compact else cid) * n_pc
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
-        self.volume.step(ca_all, sp_all, fp32_accumulation=self.cfg.volume_fp32_accumulation_enabled)
+        self.volume.step(ca_all, sp_all,
+                         fp32_accumulation=self.cfg.volume_fp32_accumulation_enabled,
+                         source_zones=ids if compact else None)
         # Reuse the already adopted Wave30 whole-field normalization, now
         # through a single layout-validated helper. NO remains independently
         # owned and ejection remains a view of the committed field.
@@ -1939,6 +1971,7 @@ class IntegratedOrganism:
         for col, (no_ltp, eject) in zip(core.moe_cortex.columns, fields):
             col._no_ltp_field = no_ltp
             col._vol_eject = eject
+        return zones * n_pc
 
     def _volume_telemetry(self, core=None):
         if not bool(getattr(self.cfg, "volume_chemistry_enabled", True)):
@@ -2550,6 +2583,10 @@ class IntegratedOrganism:
                 "base_priority": base_priority, "meta_replay_priority": meta_priority,
                 "learning_receipt": receipt, "columns": pre_rows,
             }
+            if (getattr(self.cfg, "delayed_reward_enabled", False)
+                    or getattr(self.cfg, "role_contrast_enabled", False)):
+                from .adaptive import capture_exposure
+                replay_entry["exposure"] = capture_exposure(self, core, frames, receipt)
         stored = False
         if (store_hippocampus and self.hippo is not None
                 and self._last_hippo is not None):
@@ -2631,6 +2668,16 @@ class IntegratedOrganism:
             self._last_meta_replay_priority_applied = 0.0
         return stored
 
+    def settle_delayed_reward(self, core, exposure_tick: int, rpe: float) -> dict:
+        """One external outcome for an explicitly addressed scored presentation."""
+        from .adaptive import settle_delayed_reward
+        return settle_delayed_reward(self, core, exposure_tick, rpe)
+
+    def learn_role_pair(self, core, left_tick: int, right_tick: int) -> dict:
+        """Trainer identifies a matched role swap. No token IDs enter this rule."""
+        from .adaptive import learn_role_pair
+        return learn_role_pair(self, core, left_tick, right_tick)
+
     def training_reward(self, core, quality: float):
         self._assert_tick_consistent("training_reward")
         if isinstance(quality, bool):
@@ -2670,7 +2717,7 @@ class IntegratedOrganism:
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k not in IntegrationConfig._VOLUME_OPT_INS or v},
+                           if k not in IntegrationConfig._OPT_INS or v},
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": dict(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,

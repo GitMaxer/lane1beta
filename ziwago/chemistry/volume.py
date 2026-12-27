@@ -189,12 +189,17 @@ class VolumeTransmission:
 
     # ------------------------------------------------------------------
     def step(self, ca: torch.Tensor, spikes: torch.Tensor,
-             dt_ms: float = 1.0, *, fp32_accumulation: bool = False) -> torch.Tensor:
+             dt_ms: float = 1.0, *, fp32_accumulation: bool = False,
+             source_zones: tuple[int, ...] | None = None) -> torch.Tensor:
         """Integrate one held exposure. Optional FP32 floor for slow fields.
 
         For half inputs the floor applies to the whole recurrence, including
         stored concentrations. Casting back on each tick would lose decay.
         Default operation preserves the input concentration dtype.
+
+        With source_zones, inputs contain only the listed equal-width zones
+        (in that order). Missing zones have zero drive, NOT frozen dynamics.
+        Reassemble NO before diffusion, never convolve across packed edges.
         """
         if type(fp32_accumulation) is not bool:
             raise ValueError("fp32_accumulation must be a bool")
@@ -214,8 +219,24 @@ class VolumeTransmission:
             ca = ca.unsqueeze(0)
         if spikes.ndim == 1:
             spikes = spikes.unsqueeze(0)
+        if source_zones is not None:
+            if (not isinstance(source_zones, tuple) or not source_zones
+                    or ca.ndim != 2 or ca.shape[1] == 0 or ca.shape[1] % len(source_zones)):
+                raise ValueError("compact sources require equal-width zones")
+            width = ca.shape[1] // len(source_zones)
+            if (width % 32 or self.n % width
+                    or any(type(i) is not int or not 0 <= i < self.n // width for i in source_zones)
+                    or len(set(source_zones)) != len(source_zones)):
+                raise ValueError("invalid or unaligned source zones")
+            indices = torch.tensor(source_zones, device=ca.device, dtype=torch.long)
+
+            def expand_sources(values):
+                full = values.new_zeros(values.shape[0], self.n // width, width)
+                full.index_copy_(1, indices, values.reshape(values.shape[0], -1, width))
+                return full.flatten(1)
+
         if (ca.ndim != 2 or spikes.ndim != 2 or ca.shape != spikes.shape
-                or ca.shape[1] != self.n or ca.shape[0] < 1):
+                or (source_zones is None and ca.shape[1] != self.n) or ca.shape[0] < 1):
             raise ValueError(f"ca and spikes must have matching [B, {self.n}] shapes")
         if (not ca.is_floating_point() or not spikes.is_floating_point()
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
@@ -280,6 +301,8 @@ class VolumeTransmission:
             if emit_mask is None:
                 emit_mask = src > 0.5
             emit = emit_mask.to(src.dtype) * src
+            if source_zones is not None:
+                emit = expand_sources(emit)
             # AMP can silently round FP32 diffusion before integration.
             # Only the convolution needs isolation from the caller's policy.
             device_type = emit.device.type
@@ -306,6 +329,8 @@ class VolumeTransmission:
                 integral = self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
                 restored = (spike_rate.double() * (0.001 * integral)).to(spike_rate.dtype)
                 h2s_source = torch.where(lost, restored, h2s_source)
+        if source_zones is not None:
+            h2s_source = expand_sources(h2s_source)
         h2s = self._batched(matched["h2s"]) * h2s_decay + h2s_source
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
@@ -327,11 +352,15 @@ class VolumeTransmission:
                 coeff = 0.02 * integral * b * (1.0 - b)
                 restored = (exp_delta * (coeff / (1.0 + b * exp_delta))).to(src.dtype)
                 ecb_source = torch.where(lost, restored, ecb_source)
+        if source_zones is not None:
+            ecb_source = expand_sources(ecb_source)
         ecb_field = self._batched(matched["ecb_field"]) * ecb_decay + ecb_source
         ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
         previous_duration = self._batched(matched["attract_dur"])
         active = spike_rate > 0.5
+        if source_zones is not None:
+            active = expand_sources(active)
         advanced_duration = previous_duration + dt
         # A positive physical active interval must not silently stall even
         # in the minimum FP32 counter (or a restored FP64 counter).

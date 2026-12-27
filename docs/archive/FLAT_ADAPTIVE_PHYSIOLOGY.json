@@ -1,0 +1,1786 @@
+{
+  "torch_version": "2.16.0+cpu",
+  "g3": false,
+  "volume_16x1024": {
+    "device": "cpu",
+    "source_sites": [
+      16384,
+      2048
+    ],
+    "compare_points": 28,
+    "exact_fields": [
+      "no",
+      "h2s",
+      "ecb_field",
+      "attract_dur",
+      "last_eject"
+    ],
+    "median_us": [
+      1585.56109375,
+      1251.9669374999999
+    ],
+    "dense_over_compact": 1.2664560430933907,
+    "block_us_per_tick": [
+      [
+        1894.079375,
+        2982.015625,
+        939.5378125,
+        1335.39325,
+        1137.878875,
+        1728.2365,
+        1762.5833125,
+        2990.740625,
+        1652.8079375,
+        1033.831,
+        1077.4560625,
+        1518.31425
+      ],
+      [
+        741.938375,
+        2457.8576875,
+        1010.52525,
+        1279.6799375,
+        717.8239375,
+        1285.208,
+        1772.6625,
+        2167.8841875,
+        1188.3743125,
+        950.7565625,
+        1224.2539375,
+        1418.418875
+      ]
+    ]
+  },
+  "flat_2x32": {
+    "device": "cpu",
+    "seed": 19,
+    "synthetic_token_swap": true,
+    "ticks": 28,
+    "trial_status": [
+      [
+        "scored",
+        "scored",
+        "scored"
+      ],
+      [
+        "scored",
+        "scored",
+        "eventless"
+      ]
+    ],
+    "drives": 40,
+    "equal_row_drives": 0,
+    "drive_bytes": 35840,
+    "dense_bytes": 35840,
+    "arms": {
+      "control": {
+        "release_off": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            }
+          ]
+        },
+        "release_on": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            }
+          ]
+        }
+      },
+      "role": {
+        "pair": {
+          "ticks": [
+            6,
+            20
+          ],
+          "applied": true,
+          "skipped": {},
+          "zones": {
+            "0": {
+              "aligned_frames": 4,
+              "changed_rows": 32,
+              "max_delta": 2.682209014892578e-06,
+              "gap_before": 0.010695780627429485,
+              "gap_after": 0.010695845820009708
+            },
+            "1": {
+              "aligned_frames": 4,
+              "changed_rows": 30,
+              "max_delta": 1.3113021850585938e-06,
+              "gap_before": 0.007857970893383026,
+              "gap_after": 0.007857998833060265
+            }
+          }
+        },
+        "release_off": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            }
+          ]
+        },
+        "release_on": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            }
+          ]
+        }
+      },
+      "reward": {
+        "reward": {
+          "tick": 6,
+          "delay_ms": 22.0,
+          "trace": 0.6625954672450934,
+          "effective_rpe": 0.2252465154508822,
+          "priority_before": 3.9892460453598275,
+          "priority_after": 4.438527930856584,
+          "chemistry": {
+            "rpe": 0.2252465154508822,
+            "delta": 0.011262325772544116,
+            "da_phasic_delta": 0.011262325772544116,
+            "ht_delta": 0.0,
+            "time_ms": 28.0,
+            "tick": 28
+          }
+        },
+        "release_off": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            }
+          ]
+        },
+        "release_on": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            }
+          ]
+        }
+      },
+      "both": {
+        "pair": {
+          "ticks": [
+            6,
+            20
+          ],
+          "applied": true,
+          "skipped": {},
+          "zones": {
+            "0": {
+              "aligned_frames": 4,
+              "changed_rows": 32,
+              "max_delta": 2.682209014892578e-06,
+              "gap_before": 0.010695780627429485,
+              "gap_after": 0.010695845820009708
+            },
+            "1": {
+              "aligned_frames": 4,
+              "changed_rows": 30,
+              "max_delta": 1.3113021850585938e-06,
+              "gap_before": 0.007857970893383026,
+              "gap_after": 0.007857998833060265
+            }
+          }
+        },
+        "reward": {
+          "tick": 6,
+          "delay_ms": 22.0,
+          "trace": 0.6625954672450934,
+          "effective_rpe": 0.2252465154508822,
+          "priority_before": 3.9892460453598275,
+          "priority_after": 4.438527930856584,
+          "chemistry": {
+            "rpe": 0.2252465154508822,
+            "delta": 0.011262325772544116,
+            "da_phasic_delta": 0.011262325772544116,
+            "ht_delta": 0.0,
+            "time_ms": 28.0,
+            "tick": 28
+          }
+        },
+        "release_off": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": null,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "no_mesh_event",
+                  "target_nll": null,
+                  "correct_top1": null
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "no_mesh_event",
+                "correct": null,
+                "target_nll": null,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "",
+              "finish": "no_mesh_event"
+            }
+          ]
+        },
+        "release_on": {
+          "teacher": [
+            {
+              "prompt": "neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "reference": "neurons sensory",
+              "positions": [
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.706717014312744,
+                  "correct_top1": false
+                },
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.676886796951294,
+                  "correct_top1": true
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7518157958984375,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "reference": "sensory neurons",
+              "positions": [
+                {
+                  "gold_token_id": 3,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    31,
+                    32,
+                    33,
+                    34
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.658954381942749,
+                  "correct_top1": true
+                },
+                {
+                  "gold_token_id": 1,
+                  "predicted_token_id": 3,
+                  "physical_tick_ids": [
+                    35,
+                    36,
+                    37,
+                    38
+                  ],
+                  "decision_status": "scored",
+                  "target_nll": 2.8348896503448486,
+                  "correct_top1": false
+                }
+              ],
+              "ticks": 14,
+              "eos": {
+                "decision_status": "scored",
+                "correct": false,
+                "target_nll": 2.7697715759277344,
+                "physical_tick_ids": [
+                  39,
+                  40,
+                  41,
+                  42
+                ]
+              }
+            }
+          ],
+          "free": [
+            {
+              "prompt": "neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals neurons sensory",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            },
+            {
+              "prompt": "signals sensory neurons",
+              "text": "sensory sensory sensory",
+              "finish": "no_mesh_event"
+            }
+          ]
+        }
+      }
+    },
+    "arm_results_sha256": "43abe10d35a73cfff8d2007fe6230015a360bb5273c38b8b25a20e5fd9aae95f",
+    "runtime_source_sha256": "e3c79f5b9f42b3ef6b9fba9de2652dd86890fdb2f00c425045e32d8087a86532",
+    "before": "442d3df22328ba0ccc360fef66acc829d062a918709fceaf069dfab3ff75f052",
+    "after": "442d3df22328ba0ccc360fef66acc829d062a918709fceaf069dfab3ff75f052"
+  }
+}
