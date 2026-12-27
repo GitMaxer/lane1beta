@@ -162,3 +162,27 @@ def test_selective_paths_preserve_missing_sentinel_memo_and_leaf_assignment():
     mc.load_runtime_paths(root,snapshot,reuse_current_tensors=True)
     assert root.a['primitive']==4 and root.a['shared'] is root.b
     assert torch.equal(root.b,torch.arange(5.)) and not hasattr(root,'missing')
+
+
+def test_custom_metaclass_hash_or_equality_is_not_called_by_fast_leaf_admission():
+    class NoHashEquality(type):
+        def __hash__(cls):
+            raise AssertionError('custom type hash must not be used by runtime codec')
+        def __eq__(cls, other):
+            raise AssertionError('custom type equality must not be used by runtime codec')
+
+    class CustomInt(int, metaclass=NoHashEquality):
+        pass
+
+    leaf=CustomInt(17)
+    leaf.extra='subclass preserved'
+    current=SimpleNamespace(data=[leaf, {'x':leaf}], scalar=leaf)
+    snapshot=mc.export_runtime_tree(current)
+    mc.validate_runtime_tree_data(snapshot)
+    assert list(mc._iter_runtime_tensors(snapshot))==[]
+    restored=mc.load_runtime_tree(current,snapshot,_reuse_current_tensors=True)
+    assert restored.data[0] is restored.data[1]['x'] is restored.scalar is leaf
+    selective=mc.export_runtime_paths(restored,[('scalar',)])
+    restored.scalar=1
+    mc.load_runtime_paths(restored,selective)
+    assert restored.scalar is leaf
