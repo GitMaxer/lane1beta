@@ -33,7 +33,15 @@ def main():
             evaluation_dataset_sha256=p['dataset_sha256'],disposable=True)
         normalized.append({k:v for k,v in result.items() if not (k.startswith('measured_') or k=='total_trial_wall_seconds')})
         assert digest(c)==anchor
-    valid=dict(prior_sha=handoff.data_sha256(normalized[0]),candidate_sha=handoff.data_sha256(normalized[1]),restored_sha=digest(c),
+    # Combined R16 provenance patches extend the receipt. Verify the added
+    # identities independently and compare only the pre-existing fields.
+    comparable=deepcopy(normalized[1])
+    pins={"source_export_sha256":handoff.data_sha256(e),"candidate_artifact_sha256":handoff.data_sha256(b)}
+    assert {k:comparable.pop(k) for k in pins}==pins
+    stage_pins={**pins,"candidate_payload_sha256":b["payload_sha256"]}
+    assert {k:comparable["stage"].pop(k) for k in stage_pins}==stage_pins
+    assert handoff.data_sha256(normalized[0])==handoff.data_sha256(comparable)
+    valid=dict(prior_sha=handoff.data_sha256(normalized[0]),candidate_sha=handoff.data_sha256(comparable),restored_sha=digest(c),
                actual_tick_ids=[r['tick'] for r in normalized[1]['warmup_trace']],result=normalized[1])
     # One real NREM→REM crossing in a protected evaluation; compare same
     # captured receipt rather than independently regenerating physiology.

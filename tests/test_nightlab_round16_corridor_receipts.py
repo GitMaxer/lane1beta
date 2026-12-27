@@ -66,14 +66,22 @@ def test_direct_corridor_helper_cannot_pass_malformed_observation(kind):
 def test_no_new_phase_requirements_legacy_rows_and_exact_native_parity():
     c,p,e,b=native_fixture();old=prior();anchor=digest(c)
     # Same actual owner and source provenance, old and new evaluator code.
-    # Only incomparable wall-clock measurements are removed; all gate and
-    # physical receipts including zone fields remain exactly identical.
+    # Only incomparable wall-clock measurements and independently checked
+    # additive R16 provenance pins are removed; all prior gate and physical
+    # receipts including zone fields remain exactly identical.
     rs=[]
     for mod in (old,handoff):
         x=mod.run_staged_trial(c,e,b,p,probe=probe,advance_warmup=warmup,
             evaluation_dataset_sha256=p['dataset_sha256'],disposable=True)
         assert digest(c)==anchor and x['status']=='PASS_STAGED_GATES' and x['x_ticks']==0
         rs.append({k:v for k,v in x.items() if not (k.startswith('measured_') or k=='total_trial_wall_seconds')})
+    # The concurrently integrated staged-provenance patch adds these exact
+    # fields. Verify every added pin before comparing the established schema.
+    expected={"source_export_sha256":handoff.data_sha256(e),
+              "candidate_artifact_sha256":handoff.data_sha256(b)}
+    assert {k:rs[1].pop(k) for k in expected}==expected
+    expected_stage={**expected,"candidate_payload_sha256":b["payload_sha256"]}
+    assert {k:rs[1]["stage"].pop(k) for k in expected_stage}==expected_stage
     assert handoff.data_sha256(rs[0])==handoff.data_sha256(rs[1])
     assert handoff._corridor_gate(rows()+rows(),p)['pass'] # explicitly positional legacy exposure helper
 
