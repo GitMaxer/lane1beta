@@ -38,6 +38,14 @@ def _token_ids(values: Sequence[int], *, minimum: int = 0) -> list[int]:
     return list(values)
 
 
+def _usable_native_cue(q: torch.Tensor) -> bool:
+    # Preserve the existing learning/probe floor and native FP32 reduction.
+    # Finite components do not imply a finite L2 norm (sum of squares can
+    # overflow); F.normalize would otherwise silently return a zero cue.
+    norm = float(q.norm(p=2, dim=0, keepdim=True))
+    return math.isfinite(norm) and norm > 1e-8
+
+
 def _origin_tags(tags: dict[int, str], rows: int) -> dict[str, str]:
     if (not isinstance(tags, dict) or any(type(k) is not int for k in tags)
             or set(tags) != set(range(rows)) or not set(tags.values()) <= ORIGINS):
@@ -130,7 +138,7 @@ def compile_append_candidate(readout, episodes: Sequence[dict], existing_origins
         f_mod = float(episode["f_mod"])
         if (not isinstance(q, torch.Tensor) or q.dtype != torch.float32 or q.device.type != "cpu"
                 or tuple(q.shape) != (readout.d_vec,) or not bool(torch.isfinite(q).all())
-                or float(q.norm()) <= 1e-8 or not math.isfinite(f_mod) or f_mod <= 0):
+                or not _usable_native_cue(q) or not math.isfinite(f_mod) or f_mod <= 0):
             raise ValueError("invalid cue or closed/nonfinite chemistry credit")
         response = _token_ids(episode["response_ids"], minimum=2)
         if len(response) > readout.max_pos:
@@ -273,6 +281,8 @@ def native_cleanup_scores(readout, cues: torch.Tensor, q_sdr: torch.Tensor | Non
     state = _state(readout)
     if cues.dtype != torch.float32 or cues.ndim != 2 or cues.shape[1] != readout.d_vec             or not bool(torch.isfinite(cues).all()):
         raise ValueError("invalid query cues")
+    if not bool(torch.isfinite(cues.norm(p=2, dim=1, keepdim=True)).all()):
+        raise ValueError("invalid query cues: nonfinite native FP32 norm")
     n = state["w_ca3_attractors"].shape[0]
     if n == 0:
         return torch.zeros(len(cues), 0), torch.full((len(cues),), -1, dtype=torch.long)
@@ -283,8 +293,13 @@ def native_cleanup_scores(readout, cues: torch.Tensor, q_sdr: torch.Tensor | Non
             raise ValueError("invalid query SDR")
         idf = 1.0 / torch.sqrt(state["sdr_column_usage"])
         rows = state["w_ca3_sdr"] * idf
-        qw = F.normalize(q_sdr * idf + 1e-8, p=2, dim=1)
-        drive = (qw @ rows.T) / rows.norm(p=2, dim=1).clamp_min(1e-8)
+        weighted_query = q_sdr * idf + 1e-8
+        row_norms = rows.norm(p=2, dim=1)
+        if (not bool(torch.isfinite(row_norms).all())
+                or not bool(torch.isfinite(weighted_query.norm(p=2, dim=1, keepdim=True)).all())):
+            raise ValueError("invalid native weighted SDR norm")
+        qw = F.normalize(weighted_query, p=2, dim=1)
+        drive = (qw @ rows.T) / row_norms.clamp_min(1e-8)
         drive = torch.where(cos > .01, drive, 0)
     relevance = cos * (.30 + .25 * (drive > .0125).float()) + .60 * drive
     scores = relevance * (1 + .15 * torch.tanh(state["w_ca3_salience"] - 1))
@@ -323,6 +338,9 @@ def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,
     train_cues={r['cue_sha256'] for r in candidate['manifest']['source_rows']}
     train_directions={_normalized_cue_identity(q) for q in proposed.w_ca3_attractors[n:]}
     seen_directions=set()
+    # Lazily validate the actual hybrid bank once per frozen owner only if
+    # a probe uses SDR. Cold/no-SDR probes do not consume these norms.
+    idfs=None
     for probe in probes:
         ident=probe.get('source_id');kind=probe.get('kind');expected=probe.get('expected_row')
         if (not isinstance(ident,str) or not ident or ident in seen or ident in train_ids
@@ -333,11 +351,23 @@ def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,
             raise ValueError('invalid, reused, or duplicate heldout CA3 probe')
         seen.add(ident);q=probe.get('cue');sdr=probe.get('query_sdr')
         if (not isinstance(q,torch.Tensor) or q.dtype!=torch.float32 or q.device.type!='cpu'
-            or q.shape!=(readout.d_vec,) or not bool(torch.isfinite(q).all()) or float(q.norm())<=1e-8):
+            or q.shape!=(readout.d_vec,) or not bool(torch.isfinite(q).all()) or not _usable_native_cue(q)):
             raise ValueError('invalid probe cue')
         if sdr is not None and (not isinstance(sdr,torch.Tensor) or sdr.dtype!=torch.float32 or sdr.device.type!='cpu'
                 or sdr.shape!=(2048,) or not bool(torch.isfinite(sdr).all()) or bool((sdr<0).any())):
             raise ValueError('invalid probe SDR')
+        if sdr is not None:
+            if idfs is None:
+                idfs=[]
+                for owner in (baseline, proposed):
+                    idf=1.0 / torch.sqrt(owner.sdr_column_usage)
+                    if not bool(torch.isfinite((owner.w_ca3_sdr * idf).norm(p=2, dim=1)).all()):
+                        raise ValueError('invalid native weighted SDR bank norm')
+                    idfs.append(idf)
+            for idf in idfs:
+                norm=float((sdr * idf + 1e-8).norm(p=2, dim=0, keepdim=True))
+                if not math.isfinite(norm) or norm<=0.:
+                    raise ValueError('invalid native weighted probe SDR norm')
         fp=fingerprint_tensor(q);sf=None if sdr is None else fingerprint_tensor(sdr)
         cue_id=(fp['sha256'],None if sf is None else sf['sha256'])
         direction=_normalized_cue_identity(F.normalize(q, p=2, dim=0))

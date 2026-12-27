@@ -1,0 +1,4359 @@
+{
+  "adversarial": {
+    "compiler": {
+      "baseline": {
+        "accepted": true,
+        "new_pole_nonzero": 0,
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05",
+        "stage": {
+          "accepted": false,
+          "error": "CA3 poles must be unit vectors"
+        }
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "invalid cue or closed/nonfinite chemistry credit",
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05"
+      }
+    },
+    "overflow_observations": {
+      "huge_native": {
+        "raw_score": null,
+        "winner": -1
+      },
+      "huge_sdr_native": {
+        "raw_score": null,
+        "winner": -1
+      },
+      "known_native": {
+        "raw_score": 0.2911035716533661,
+        "winner": 1
+      },
+      "normal_sdr_native": {
+        "raw_score": 0.6055055856704712,
+        "winner": 0
+      },
+      "normalized_nonzero": 0,
+      "raw_entries_finite": true,
+      "raw_fp32_norm": "inf",
+      "sdr_entries_finite": true,
+      "weighted_query_fp32_norm": "inf"
+    },
+    "raw_cue": {
+      "baseline": {
+        "accepted": true,
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05",
+        "value": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "bd90a7bb3d5f2240bb07378e5ce67197586a9ba9711a192223aebb6679253c6d",
+          "candidate_sha256": "4491eabd9a21e688c55293bfbde6a151813c919e44b6c18d69e857f0693a5f06",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.29998502135276794,
+              "candidate_row": 0,
+              "candidate_score": 0.29998502135276794,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0997a0fe28fa09efe81ff0aba3e59e54a6c79956c3d90a48f6355a5c86f5a649",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "a21e40241d43be3541f1b9ce4e2d0afb9ea60bb8f344dcaa1e9a784593093760",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "acquired"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "c87c7d537d4523974733e5e99f9afcfec90bd61b330a195a93a029e304170905",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "absent"
+            }
+          ],
+          "probes_sha256": "2818407dbabbcb00ca431fa10e6baaf934b81f2b8085d40666559131d06b6e89",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        }
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "invalid probe cue",
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05"
+      }
+    },
+    "weighted_bank": {
+      "baseline": {
+        "audit": {
+          "accepted": true,
+          "value": {
+            "all_rows_probed": true,
+            "assimilation_claimed": false,
+            "audit_sha256": "64476f98c1f7cb87dd71500a0d8abe24355e27d366386f12ec4ea89b581d697d",
+            "candidate_sha256": "1e21a490f03aa39e4279f9bc1e07d125a9c3533ec3fdea009d06d0933594f0b1",
+            "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+            "counts": {
+              "abstention": 1,
+              "acquisition": 1,
+              "retention": 1
+            },
+            "covered_new_rows": [
+              1
+            ],
+            "covered_old_rows": [
+              0
+            ],
+            "format": "ziwago.ca3-native-probe-audit.v1",
+            "probes": [
+              {
+                "baseline_row": 0,
+                "baseline_score": 0.29998502135276794,
+                "candidate_row": 0,
+                "candidate_score": 0.29998502135276794,
+                "cue": {
+                  "dtype": "torch.float32",
+                  "sha256": "0997a0fe28fa09efe81ff0aba3e59e54a6c79956c3d90a48f6355a5c86f5a649",
+                  "shape": [
+                    64
+                  ]
+                },
+                "expected_row": 0,
+                "kind": "retention",
+                "passed": true,
+                "query_sdr": null,
+                "source_id": "retained"
+              },
+              {
+                "baseline_row": -1,
+                "baseline_score": null,
+                "candidate_row": 1,
+                "candidate_score": 0.2911035716533661,
+                "cue": {
+                  "dtype": "torch.float32",
+                  "sha256": "a21e40241d43be3541f1b9ce4e2d0afb9ea60bb8f344dcaa1e9a784593093760",
+                  "shape": [
+                    64
+                  ]
+                },
+                "expected_row": 1,
+                "kind": "acquisition",
+                "passed": true,
+                "query_sdr": null,
+                "source_id": "acquired"
+              },
+              {
+                "baseline_row": -1,
+                "baseline_score": null,
+                "candidate_row": -1,
+                "candidate_score": null,
+                "cue": {
+                  "dtype": "torch.float32",
+                  "sha256": "e76e41687760cb9361647fa4e930f7201e79767c29e1401747721dbe5ad33ed8",
+                  "shape": [
+                    64
+                  ]
+                },
+                "expected_row": -1,
+                "kind": "abstention",
+                "passed": true,
+                "query_sdr": {
+                  "dtype": "torch.float32",
+                  "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                  "shape": [
+                    2048
+                  ]
+                },
+                "source_id": "absent"
+              }
+            ],
+            "probes_sha256": "f961f341193aa7c5cd5a36c325d08064b430e417a0c1a58b152adf0cae5b56ca",
+            "release_permitted": false,
+            "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+            "supplied_probes_pass": true,
+            "total_new_rows": 1,
+            "total_old_rows": 1
+          }
+        },
+        "cold": {
+          "accepted": true,
+          "ids": [
+            0
+          ],
+          "scores": [
+            [
+              0.30000001192092896
+            ]
+          ]
+        },
+        "hybrid": {
+          "accepted": true,
+          "ids": [
+            0
+          ],
+          "scores": [
+            [
+              0.30000001192092896
+            ]
+          ]
+        },
+        "receiver_sha": "995a78455dfeaae20b01246fdcab54192e7114726aa5fbaacc0262081ea945b3"
+      },
+      "candidate": {
+        "audit": {
+          "accepted": false,
+          "error": "invalid native weighted SDR bank norm"
+        },
+        "cold": {
+          "accepted": true,
+          "ids": [
+            0
+          ],
+          "scores": [
+            [
+              0.30000001192092896
+            ]
+          ]
+        },
+        "hybrid": {
+          "accepted": false,
+          "error": "invalid native weighted SDR norm"
+        },
+        "receiver_sha": "995a78455dfeaae20b01246fdcab54192e7114726aa5fbaacc0262081ea945b3"
+      }
+    },
+    "weighted_sdr": {
+      "baseline": {
+        "accepted": true,
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05",
+        "value": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "648037757e5b840a3c8f20f2e64a935c32353a28d73364de29301b31b2ff1a11",
+          "candidate_sha256": "4491eabd9a21e688c55293bfbde6a151813c919e44b6c18d69e857f0693a5f06",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.29998502135276794,
+              "candidate_row": 0,
+              "candidate_score": 0.29998502135276794,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0997a0fe28fa09efe81ff0aba3e59e54a6c79956c3d90a48f6355a5c86f5a649",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "a21e40241d43be3541f1b9ce4e2d0afb9ea60bb8f344dcaa1e9a784593093760",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "acquired"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "422634b54d5e03765e63234621bf2c32275f385b4dcc49f0e97cb63a0be5aef0",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6f5aa6d3e12db009e690f9a9dbe9a0031ec6b25a8957738cdc1099efcd001620",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            }
+          ],
+          "probes_sha256": "f23b652441e3fb762f29a826eda8325078b9289f26c8af3d77dfb883d92db2eb",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        }
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "invalid native weighted probe SDR norm",
+        "receiver_sha": "3634dcc0930aad586f7ec99bed9f3ca4794739d8702664184a97c919eceb7b05"
+      }
+    }
+  },
+  "base": "0c79da9d3798c06abfe514c7b555b0cef2665e96",
+  "ordinary": [
+    {
+      "count": 1,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "45422dbc529c8eea77a793c6c3a565305485661fca4469458f500b0344da3f93",
+          "candidate_sha256": "b8340dd8e747562da9b60052644edda46226522378372b2b9b94fd3e5cc8e2b0",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "995f06e37603d3f6610613c55974d683bb21cbda1af2bb28ee067c3368c5c5e6",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "d015394ee62a9c0067cb47efa9573fa58715be08497e8b135deeae50454d33c8",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911036014556885,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "9ac8b7cca692e11ff8dfbf6c8c8f4115dc200b0138aafd911c329b734e5fc9f7",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            }
+          ],
+          "probes_sha256": "2d10dec8c8f7ebf8ae9eda10aaf5b2add8bfb926795950967de1793c90f5f288",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        },
+        "owner_sha": "cf48da048abd54609bf0b91faa9696f73898088c28b30149cd6fdd9b1d66467b",
+        "package_sha": "03f58cb53984ff2a7d66089d2078e3269c55e8bb5d372a6c2c84824650347d8d",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "9a99993e6f0d15319a991931710d953e000000000000000000000000000000009a999931710d953e",
+            "scores": [
+              [
+                0.30000001192092896,
+                2.168998980422998e-09
+              ],
+              [
+                2.2351742678949904e-09,
+                0.29111817479133606
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.470348535789981e-09,
+                0.29111817479133606
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "3433933f6f0d15319a9919318bd78e3f000000000000000000000000000000009a9999318bd78e3f",
+            "scores": [
+              [
+                1.1500000953674316,
+                2.168998980422998e-09
+              ],
+              [
+                2.2351742678949904e-09,
+                1.1159528493881226
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.470348535789981e-09,
+                1.1159528493881226
+              ]
+            ]
+          }
+        },
+        "serial_sha": "75bc6a6f70d13ebc2919326591ffc588badbea3553488b592ced43ff7af83b4a",
+        "stage_sha": "da9e5bef311efecd0afa4508078d3904c30a0d216c46f134f693f543ab8171b5"
+      },
+      "seed": 7
+    },
+    {
+      "count": 5,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "8898605595e7ea60fd773881d0e384b79323b38fcabfb7d00de9163b2c9cfdba",
+          "candidate_sha256": "e1f7ed7cde86e79bb8edf94d07669642407962852987830740c2c9d617f18a18",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 5,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "9ee7209a437992901c694b213360c8113456baa159debea97448e3941df037af",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "480f25a019a2adc3e56714a29ef8a396c2f2634946e40fa52f557204e0abe872",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "fe00213300897454159586305e6bf76374e67b3c4d3411fff95c630d42525efe",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226063966751099,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f2f696d7b9a7dbe1d51428b5428a1d65e93ceefa2aa05ff04e574f46974019ab",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110963821411,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "1d64f1063e68062b9be561516abf512727a3c15901367159586d1ef4fc20c3dd",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.136202335357666,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0df7f0075f7abb4e40db4d8518595bb549dab28fae8d2fec69bf39d9f09e9b75",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "754093f4d3d2b891313b1d6be4a8399c11f1200b2ef4db4065374446f0158bda",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            }
+          ],
+          "probes_sha256": "e9f9fa6c859135f9680b6b8e0b1d75441a2540e4e5cc0c71189e9938074fc07f",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 5,
+          "total_old_rows": 1
+        },
+        "owner_sha": "0e24e06fe7eea6d2bdec43a34a1f08d7fa5bfad27dc0a9b94f769cdf707de3bb",
+        "package_sha": "271f13485630c2b329f544fc4b8736eb7e7a6e3c373e8d40c2830d35ca5f377c",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "9a99993e7cb22032dbf1953031d9163000000000000000009a9925326f0d953edbf1953100000000bfc2973100000000000000006f0d952f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c446203200000000ccad983e",
+            "scores": [
+              [
+                0.30000001192092896,
+                9.353808394507723e-09,
+                1.0909916303702971e-09,
+                5.487832965833661e-10,
+                0.0,
+                0.0
+              ],
+              [
+                9.63918900254157e-09,
+                0.2911181151866913,
+                4.3639665214811885e-09,
+                0.0,
+                4.416818466523864e-09,
+                0.0
+              ],
+              [
+                0.0,
+                2.7112487255287476e-10,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                9.329315986406073e-09,
+                0.0,
+                0.29820096492767334
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "3433933f7cb22032dbf1953031d9163000000000000000009a9925328bd78e3fdbf1953100000000bfc2973100000000000000006f0d952f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c4462032000000003951923f",
+            "scores": [
+              [
+                1.1500000953674316,
+                9.353808394507723e-09,
+                1.0909916303702971e-09,
+                5.487832965833661e-10,
+                0.0,
+                0.0
+              ],
+              [
+                9.63918900254157e-09,
+                1.1159528493881226,
+                4.3639665214811885e-09,
+                0.0,
+                4.416818466523864e-09,
+                0.0
+              ],
+              [
+                0.0,
+                2.7112487255287476e-10,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                9.329315986406073e-09,
+                0.0,
+                1.1431037187576294
+              ]
+            ]
+          }
+        },
+        "serial_sha": "65b0ea2ecdd7e3d60fb5d3d2ee33821d38c064315bee444f926804ea1979f178",
+        "stage_sha": "c04d3cb8ce0f1902fd548ecc7bc3b6421a6a9a2b418fe17b8708b34e223defa4"
+      },
+      "seed": 7
+    },
+    {
+      "count": 12,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "ce18f9386c01dd955a574717b40a89dab82bca6a737bea23bf347ed248cef6c5",
+          "candidate_sha256": "84ec4d66d1734f1c63edf5f771ea778ab9cb48f5036a729ac158c074d4055f78",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 12,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358655929565,
+              "candidate_row": 0,
+              "candidate_score": 0.5897194743156433,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "8645cabbf51188819f1ed2a5f29f6413385ed6805f70303005d17708c8bafc7e",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0cbe4f6f1a1b61be17c32cd6a22b243979a65a40c53feb03aae95be7ca0f3b0b",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035418510437,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "786961058cf004b7d84cc4a4ea730dd3b545ebf7a7bef3b0f8461fde5d603735",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226063966751099,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "123dea51e12943e8f4d2b07b78427e524b238b995fd24c02b045ede0077fc705",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110963821411,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f20ad0b94f2316fdba55be49cbb051fff1377467c19968c8f609860a7ebb3ba4",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.1362022161483765,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b1de04dbdf15890f89429253a96a296bba54dc4e2b177aab8cdcf95f2fce7094",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f98878f2fab12906d457a6bab0c866ca8c9d9bf79d714e4dcf36a7e1b2fb6481",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 6,
+              "candidate_score": 1.1499725580215454,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "57f187509727c71842e17af59f9f3132941c36cc35bcb26b7d54bdbe0874dead",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 6,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "f145fd5ca717973aab6468bfefbf3d7fe3a70433ead7b9edec8d68c1f87c0f42",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-5"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 7,
+              "candidate_score": 0.3017839789390564,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "987745679502b73417810e58c10a83deac7ade8fe9937a92e88eb5cfba56120c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 7,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-6"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 8,
+              "candidate_score": 1.1637428998947144,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "66c3998d54ff8763fa29641aaaa0297d69b5a4ab6f5993a21c0e56105409c84b",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 8,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "986f13ad4dd4db4b0ae1d05b04448849c55f5a06bc3c1c8f76630c32451fd85e",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-7"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 9,
+              "candidate_score": 0.30535897612571716,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "6710e55ebd7c4f717f41c361980ee143cbf10366bbac5a3cffba0a1ee6840ed6",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 9,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-8"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 10,
+              "candidate_score": 1.1773388385772705,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "fc47e1978a0d9737f5d08679ddf3bbaa22787a0234e08e2210ec4b3ecc1ec766",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 10,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "b8993a984b2f00ada32c3edd530517bccea28cd797624654e2b1b090195c44cf",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-9"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 11,
+              "candidate_score": 0.3088665008544922,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "6001ae1b7abf9df2bba31f1618c377ffd46fd12987e5a4d0fe7cbc4661fdabe8",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 11,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-10"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 12,
+              "candidate_score": 1.1905944347381592,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "07a17abb7b2f31d75b7693750756a16cbeb4f0f96290280e70356fab2191c1b9",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 12,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "260d929ba800dd4cd04d229901da925085dc159330b25c1cff3eba7c8bb95996",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-11"
+            }
+          ],
+          "probes_sha256": "f4eb1b23ada31dbcc4f3840be6e53e4b0380e70d13bf360d5bb4688372d8735d",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 12,
+          "total_old_rows": 1
+        },
+        "owner_sha": "40ec815586de90e079aacf41bb18dddb6d8e64f8a1d628ee162b1ef30b9233c4",
+        "package_sha": "1e95c12c55c6bfd25b835ee59d31c5ef4edd9a0368a938fff04f5e4f3fd57b3e",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "9b99993e2ab82c30c1c4ac310d09603069e93431000000000000000000000000000000000000000082d4033200000000000000002efd31306f0d953e00000000dbacfb3142ed7a31000000000000000000000000d34dd030000000006404e4310000000084c71b320000000000000000ce4fec310000000000000000a876572f000000000000000000000000795dcf31023d2731ba4e9631000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e2aa16320000000000000000b5f3753100000000112b3032eadcf130744ecb301b21f93000000000000000009d069f3e",
+            "scores": [
+              [
+                0.30000004172325134,
+                6.283494835557235e-10,
+                5.028227167969135e-09,
+                8.150358721259465e-10,
+                2.6326125723841187e-09,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                7.673522262052757e-09,
+                0.0,
+                0.0
+              ],
+              [
+                6.475201486111359e-10,
+                0.2911181151866913,
+                0.0,
+                7.324712836265235e-09,
+                3.6514653523056495e-09,
+                0.0,
+                0.0,
+                0.0,
+                1.5156110810821133e-09,
+                0.0,
+                6.636172500407156e-09,
+                0.0,
+                9.067552042552052e-09
+              ],
+              [
+                0.0,
+                0.0,
+                6.877576730346391e-09,
+                0.0,
+                0.0,
+                1.9596291256362974e-10,
+                0.0,
+                0.0,
+                0.0,
+                6.035119515246379e-09,
+                2.4336377357769834e-09,
+                4.374524742445374e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                8.770003390168313e-09,
+                0.0,
+                0.0,
+                3.5790723718065465e-09,
+                0.0,
+                1.0254340487847458e-08,
+                1.7597845403116708e-09,
+                1.4792491676018926e-09,
+                1.8126543599450429e-09,
+                0.0,
+                0.0,
+                0.31059733033180237
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "3333933f2ab82c30c1c4ac310d09603069e93431000000000000000000000000000000000000000082d4033200000000000000002efd31308bd78e3f00000000dbacfb3142ed7a31000000000000000000000000d34dd030000000006404e4310000000084c71b320000000000000000ce4fec310000000000000000a876572f000000000000000000000000795dcf31023d2731ba4e9631000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e2aa16320000000000000000b5f3753100000000112b3032eadcf130744ecb301b21f93000000000000000005666983f",
+            "scores": [
+              [
+                1.149999976158142,
+                6.283494835557235e-10,
+                5.028227167969135e-09,
+                8.150358721259465e-10,
+                2.6326125723841187e-09,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                7.673522262052757e-09,
+                0.0,
+                0.0
+              ],
+              [
+                6.475201486111359e-10,
+                1.1159528493881226,
+                0.0,
+                7.324712836265235e-09,
+                3.6514653523056495e-09,
+                0.0,
+                0.0,
+                0.0,
+                1.5156110810821133e-09,
+                0.0,
+                6.636172500407156e-09,
+                0.0,
+                9.067552042552052e-09
+              ],
+              [
+                0.0,
+                0.0,
+                6.877576730346391e-09,
+                0.0,
+                0.0,
+                1.9596291256362974e-10,
+                0.0,
+                0.0,
+                0.0,
+                6.035119515246379e-09,
+                2.4336377357769834e-09,
+                4.374524742445374e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                8.770003390168313e-09,
+                0.0,
+                0.0,
+                3.5790723718065465e-09,
+                0.0,
+                1.0254340487847458e-08,
+                1.7597845403116708e-09,
+                1.4792491676018926e-09,
+                1.8126543599450429e-09,
+                0.0,
+                0.0,
+                1.1906230449676514
+              ]
+            ]
+          }
+        },
+        "serial_sha": "246cd920ffd627083f4918a4c324927a64bff6aadb8dfa9af72895d370f22253",
+        "stage_sha": "3485ea2f0fca8aff016dbab01c8aa4705ddd98031020f77b9e1d939803c00404"
+      },
+      "seed": 7
+    },
+    {
+      "count": 1,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "fa8006ea441e2adeb8dd21a2d75f64f1ea5e49da53da380f70a10ca2665a7adf",
+          "candidate_sha256": "aea1d3beab2710f4a41d464c2ad9de25791ab6ffb8994872a8bd152b5cffbe3e",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "2696b4806592a90ba161263c37bbda1394e1f65b7874bc90e2a7596c9581662a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "516ed3eec16812e9f03e2dedc89dbe24890fb83506db780d23ecd7fb9c28c53c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035418510437,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "fd78a724689731161886bbc6a9c6f063d9a11b4778bd7eb7578a935bb7d4d866",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            }
+          ],
+          "probes_sha256": "8fa4aeb55b71b27294386a81aeb4b81e8c11842d177c9e4ce5f18c1c8973bfc7",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        },
+        "owner_sha": "e5164a944ad4f06da9dbdea390817d2ed21c4d8db2958b456597d414ad94b228",
+        "package_sha": "d3cb0334e03c702b7fd04faf759ae91e8fc6e4a8bd74865789d7300d218b75d5",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "9a99993e6f0d15319a9919316e0d953e000000006f0d153100000000000000009a9999316f0d953e",
+            "scores": [
+              [
+                0.30000001192092896,
+                2.168998980422998e-09
+              ],
+              [
+                2.2351742678949904e-09,
+                0.2911180853843689
+              ],
+              [
+                0.0,
+                2.168998980422998e-09
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.470348535789981e-09,
+                0.2911181151866913
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "3433933f6f0d15319a9919318ad78e3f000000006f0d153100000000000000009a9999318bd78e3f",
+            "scores": [
+              [
+                1.1500000953674316,
+                2.168998980422998e-09
+              ],
+              [
+                2.2351742678949904e-09,
+                1.115952730178833
+              ],
+              [
+                0.0,
+                2.168998980422998e-09
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.470348535789981e-09,
+                1.1159528493881226
+              ]
+            ]
+          }
+        },
+        "serial_sha": "13b0ea1c9e12c0d703d1139039255cba5ac8c89afb4e1d50c850ce4d061d7b79",
+        "stage_sha": "92b67053c49e8573218938797114c1a822b44014aeed826250ba3c9b03f16873"
+      },
+      "seed": 19
+    },
+    {
+      "count": 5,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "e3fd8be492ccf567778f99691869d82f6f5ee95b9846a479bd9428c12438c882",
+          "candidate_sha256": "acf0291580aaef8005a5b24aec21872649ebc4bb3ab24fe0e97e0cbf7a08b5fc",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 5,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358655929565,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358655929565,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "006ba4dd3e0278d0463b368379fdbb309342978ddbf060674d10e41cc042057b",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "fd773a93933166d79da2d9a65518b1e1e89914ee7d9d2426d92b9b1c22874bee",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035418510437,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "5c3716b956ccb1677ba96102af63263fc8828eb4f957d7e709263340a945bac6",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226063966751099,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "1661f8319f6a9e711ae783f87f87783303eec9d8acf72a75d3e2bc4001108bab",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110665798187,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "9cb3a11a8e43b3a6b2f0e7dd9e025efbf6535befe95185f87b20ad216e9f0d96",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.136202335357666,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "22aece41869aaa2bc7e7e077389511598e8d508c9a5a10c448b8dad704478f0c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "8ad1747bb2423ef0ce5926d36869eeb5c2c4dc381e9c7879ae737ffb665ff42a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            }
+          ],
+          "probes_sha256": "22514dd147827050222c2e86f1733d39746cce085d5c1f55fb6df7ce6db8d57c",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 5,
+          "total_old_rows": 1
+        },
+        "owner_sha": "777bdbc2a9d5fbb68a3ab4689c5a24b7679c0cd0db4a3491a08eb320d21e8672",
+        "package_sha": "95ba106a55029d0146758d0d44d731a4248645bbdda0a2d01d63dbd865d613f4",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "9a99993e00000000000000000000000000000000ccad9831000000006f0d953e000000007c8f3c32769cf631ccad983000004032000000000000000000000000bfc21731000000000000000000000000000000000000000000000000000000000000000027945f310000000000000000510c8032cbad983e",
+            "scores": [
+              [
+                0.30000001192092896,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                4.443540646548172e-09
+              ],
+              [
+                0.0,
+                0.2911181151866913,
+                0.0,
+                1.0975664821444298e-08,
+                7.1773298415678255e-09,
+                1.110885161637043e-09
+              ],
+              [
+                1.1175870895385742e-08,
+                0.0,
+                0.0,
+                0.0,
+                2.208409233261932e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3.2534985816567996e-09,
+                0.0,
+                0.0,
+                1.4906762046962285e-08,
+                0.29820093512535095
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "3433933f00000000000000000000000000000000ccad9831000000008bd78e3f000000007c8f3c32769cf631ccad983000004032000000000000000000000000bfc21731000000000000000000000000000000000000000000000000000000000000000027945f310000000000000000510c80323851923f",
+            "scores": [
+              [
+                1.1500000953674316,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                4.443540646548172e-09
+              ],
+              [
+                0.0,
+                1.1159528493881226,
+                0.0,
+                1.0975664821444298e-08,
+                7.1773298415678255e-09,
+                1.110885161637043e-09
+              ],
+              [
+                1.1175870895385742e-08,
+                0.0,
+                0.0,
+                0.0,
+                2.208409233261932e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3.2534985816567996e-09,
+                0.0,
+                0.0,
+                1.4906762046962285e-08,
+                1.1431035995483398
+              ]
+            ]
+          }
+        },
+        "serial_sha": "9c8eff621eae91b17605293916e8f7c56ba6477d47a512e6e56bfd6a664caf99",
+        "stage_sha": "42f9d682b320165b2202c448e5a70d0110bddda176ef3709b52a2cab1b3b90d6"
+      },
+      "seed": 19
+    },
+    {
+      "count": 12,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "709e84e53008edcfd871e7c361f497dfd34cd97cd196a9b72b8a8387c83feb86",
+          "candidate_sha256": "b1f3079f0195adcf83e5d5ffe7539b52f4c40ef72ffba1799c55792dc96256c7",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 12,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897194743156433,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "55a2ad42e8322955109eb03a826830937a3b1a23cfe119bac23dd53a898c1c47",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "41aed18f9f71a4ce40a6e091d1dfe28f6ef5d52fc15146ed74191c6ef5650062",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f0abffd7f7b8f1f53b0ae43df8fbb9cdeaf5762c039f9182b86564faa8eac44c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226065158843994,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "52fe6aa556d064524aa20c1d8c586ee4049c1f209f500f5f0e3924b01a97a23c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110665798187,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "2eaaa9fb43d13f069dd98301bce68cd299d5fe9002e6597e6387ed3c0b9f48e4",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.136202335357666,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "17455a9e475de355469428fa21fc9ff50db00036caef6694d52d56a14c28f725",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "45973cac654d987db6c760ef086450ae79fa4aa1275a32df17ed35291cb81408",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 6,
+              "candidate_score": 1.1499724388122559,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "5e983dc80fe2a8cc36371df51d0bc069b550cc96f6417c5759345d4137343f45",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 6,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "f145fd5ca717973aab6468bfefbf3d7fe3a70433ead7b9edec8d68c1f87c0f42",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-5"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 7,
+              "candidate_score": 0.3017839789390564,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b029a92a1d12c9af6d11431da23aadcb5c943a95f008bebfb4010a9c6fd82651",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 7,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-6"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 8,
+              "candidate_score": 1.163743019104004,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "2c61f40e200e31fa33617c376866795732a03e0ec8a5f9aff9f4d1109c1eb1b9",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 8,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "986f13ad4dd4db4b0ae1d05b04448849c55f5a06bc3c1c8f76630c32451fd85e",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-7"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 9,
+              "candidate_score": 0.30535897612571716,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "a519b88efe31cb2d319087bdb3a0e02d3aa832f8a0955c180db0eead394f8211",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 9,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-8"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 10,
+              "candidate_score": 1.177338719367981,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "531a8e7fd1bce248d89e8474b63f4172cf54998e3078558cd93008fd3113ec9e",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 10,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "b8993a984b2f00ada32c3edd530517bccea28cd797624654e2b1b090195c44cf",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-9"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 11,
+              "candidate_score": 0.3088664412498474,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "97ecf891625425d66cf25bd3ac061e2189530f4edaab2596565ae3c088656644",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 11,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-10"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 12,
+              "candidate_score": 1.1905944347381592,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "e52655d12ab7be73db3fc76bed189a531d2555005dd07f98586712065819fd61",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 12,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "260d929ba800dd4cd04d229901da925085dc159330b25c1cff3eba7c8bb95996",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-11"
+            }
+          ],
+          "probes_sha256": "ba30be329a731752f19cc83c2911675e90bb190ac20d3046063548ab1b5d8b83",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 12,
+          "total_old_rows": 1
+        },
+        "owner_sha": "2057f99c2609bfcef4fc97de6349e934f4333cfe5f63bb1522066d3b46038a09",
+        "package_sha": "87bb3ea36f47d8f2f3527418e6902b9ebce71a60b16093401710b738c6bcb201",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "9a99993e14a0a93007c1a1310000000044e3422f1afd8930519f543149640d320000000000000000000000000d4e403200000000edccae30700d953e00000000cc70c73177b25d31000000001b73773100000000c1304330d3920432000000002eac1e318f60a431000000002d326831000000000000000000000000cbb917330c0e143200000000a8b87a31a43217324ff05c3100000000db5643300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000031af0830f580202f000000004ef61432000000000000000000000000ba08b531000000000000000077cc5432000000009d069f3e",
+            "scores": [
+              [
+                0.30000001192092896,
+                1.2341865307519129e-09,
+                4.707661371838867e-09,
+                0.0,
+                1.7724938183860672e-10,
+                1.0039997722088856e-09,
+                3.09406211762564e-09,
+                8.230082393367866e-09,
+                0.0,
+                0.0,
+                0.0,
+                1.119361758838977e-08,
+                0.0
+              ],
+              [
+                1.2718409658774021e-09,
+                0.29111814498901367,
+                0.0,
+                5.8044857809136374e-09,
+                3.226117817334284e-09,
+                0.0,
+                3.6008660497799383e-09,
+                0.0,
+                7.100987020614014e-10,
+                7.716795202838966e-09,
+                0.0,
+                2.308989888177848e-09,
+                4.784005636082611e-09
+              ],
+              [
+                0.0,
+                3.3788964959313716e-09,
+                0.0,
+                0.0,
+                0.0,
+                3.53264049124391e-08,
+                8.617927704790418e-09,
+                0.0,
+                3.648475299655729e-09,
+                8.800871142966571e-09,
+                3.2150813122910904e-09,
+                0.0,
+                7.10640157830511e-10
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                4.972547373860436e-10,
+                1.459772996925679e-10,
+                0.0,
+                8.670737017268948e-09,
+                0.0,
+                0.0,
+                0.0,
+                5.268785407963605e-09,
+                0.0,
+                0.0,
+                1.2386514036677454e-08,
+                0.0,
+                0.31059733033180237
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "3233933f14a0a93007c1a1310000000044e3422f1afd8930519f543149640d320000000000000000000000000d4e403200000000edccae308bd78e3f00000000cc70c73177b25d31000000001b73773100000000c1304330d3920432000000002eac1e318f60a431000000002d326831000000000000000000000000cbb917330c0e143200000000a8b87a31a43217324ff05c3100000000db5643300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000031af0830f580202f000000004ef61432000000000000000000000000ba08b531000000000000000077cc5432000000005666983f",
+            "scores": [
+              [
+                1.1499998569488525,
+                1.2341865307519129e-09,
+                4.707661371838867e-09,
+                0.0,
+                1.7724938183860672e-10,
+                1.0039997722088856e-09,
+                3.09406211762564e-09,
+                8.230082393367866e-09,
+                0.0,
+                0.0,
+                0.0,
+                1.119361758838977e-08,
+                0.0
+              ],
+              [
+                1.2718409658774021e-09,
+                1.1159528493881226,
+                0.0,
+                5.8044857809136374e-09,
+                3.226117817334284e-09,
+                0.0,
+                3.6008660497799383e-09,
+                0.0,
+                7.100987020614014e-10,
+                7.716795202838966e-09,
+                0.0,
+                2.308989888177848e-09,
+                4.784005636082611e-09
+              ],
+              [
+                0.0,
+                3.3788964959313716e-09,
+                0.0,
+                0.0,
+                0.0,
+                3.53264049124391e-08,
+                8.617927704790418e-09,
+                0.0,
+                3.648475299655729e-09,
+                8.800871142966571e-09,
+                3.2150813122910904e-09,
+                0.0,
+                7.10640157830511e-10
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                4.972547373860436e-10,
+                1.459772996925679e-10,
+                0.0,
+                8.670737017268948e-09,
+                0.0,
+                0.0,
+                0.0,
+                5.268785407963605e-09,
+                0.0,
+                0.0,
+                1.2386514036677454e-08,
+                0.0,
+                1.1906230449676514
+              ]
+            ]
+          }
+        },
+        "serial_sha": "ab03c094fe6f026cae7534d05c70b8229669cb18e8f0ad4c86437e2d6f3a2197",
+        "stage_sha": "edd4074f14d08ac6b1e20ea07b3b464b78ed3f2fe7e362887941995073bf7bac"
+      },
+      "seed": 19
+    },
+    {
+      "count": 1,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "ac6b15ea0315bc906576ce54fd270c8d9f8e11eaa362ca66188e3d673c9e160a",
+          "candidate_sha256": "8814903506e4af9c5bb08a3fa48832562c9ff650610ea7ebf12059a0993c124e",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0997a0fe28fa09efe81ff0aba3e59e54a6c79956c3d90a48f6355a5c86f5a649",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "e76e41687760cb9361647fa4e930f7201e79767c29e1401747721dbe5ad33ed8",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "a21e40241d43be3541f1b9ce4e2d0afb9ea60bb8f344dcaa1e9a784593093760",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            }
+          ],
+          "probes_sha256": "d0c199dcdfecf7cea4d8c0a27f0360ff2f1ea978b8dac6b33d5b9d0507dc5778",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        },
+        "owner_sha": "80e255fe711615939618ebe5e41a5ca03028432d423bef198e105ffd89ad6936",
+        "package_sha": "eceb70a8f27ca115b90e09c255545d6d566e393facad2d90bf3cadae6f057c52",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "9999993e2794df306766e6306f0d953e00001032c26b82320000000000000000000040316f0d953e",
+            "scores": [
+              [
+                0.29999998211860657,
+                1.6267492908283998e-09
+              ],
+              [
+                1.6763807009212428e-09,
+                0.2911181151866913
+              ],
+              [
+                8.381903171539307e-09,
+                1.518299441727322e-08
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                2.7939677238464355e-09,
+                0.2911181151866913
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "3433933f2794df306766e6308bd78e3f00001032c26b82320000000000000000000040318bd78e3f",
+            "scores": [
+              [
+                1.1500000953674316,
+                1.6267492908283998e-09
+              ],
+              [
+                1.6763807009212428e-09,
+                1.1159528493881226
+              ],
+              [
+                8.381903171539307e-09,
+                1.518299441727322e-08
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                2.7939677238464355e-09,
+                1.1159528493881226
+              ]
+            ]
+          }
+        },
+        "serial_sha": "2d2dfddc6b7ba42f5b6cae3bd4107773d49b5c7ad67e5825c52e4938dae3d09f",
+        "stage_sha": "a60551f2ba133f431cbf62f9861cb9ca211179860646505c251a4a6f04d198ed"
+      },
+      "seed": 31
+    },
+    {
+      "count": 5,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "d6729b51a47114fff1909e6980e17a055f24a9f82782f4f101bdcf619e94ed38",
+          "candidate_sha256": "6d003c138a7726ea14ab4ab40d9aa7fe32170af81abf73b0b8f923b3d97f0d6a",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 5,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358655929565,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "7fb09a1f47b06fec493b2681b29ef7e4f84901c33097576440c85d81e9d5d2e1",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "bfd95507db1bdff041fb72c4d4940fe1ac0ea70b038218d2c993d2b196eed1b2",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "2def573592a0aa22be2ee263468a8c0f5f3b6153cc861e8afcbdd8bdfcacaff6",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226063966751099,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b31d5f3d5b348c4bdb4f5242dedd75b02b247a936f4d7d6a79d210d024d2816a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.29461103677749634,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "cc79ec294008045a0edd9befa6c57c772680b7feeddd51ad55d09095d5aef354",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.136202335357666,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f109e07a045916a29f4f2a4a78d7a8e971ab09e19b2ed044c4fc0efe97d4ac67",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860935688019,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "1f83e5fd8dfca954d3886a6b7d3ee3a28bb342679977a5a74fb52ef6989e7da1",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            }
+          ],
+          "probes_sha256": "34722f26e2b02de87744df4bf073bbf81cb430ed5c2d457430559fc52ff57382",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 5,
+          "total_old_rows": 1
+        },
+        "owner_sha": "ad96394dc4f062c75b9e5a6173d06b448d31bcd763d66efb2402d9baafaa6e20",
+        "package_sha": "c185057e0a4a32af886449ebf82fc639af636b558addca011c453b6feaee511c",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "9b99993e0000000000000000a36acf31000000000000000000000000700d953e4c42113231d99631000000003ed9be316766663200000000000000000000000000000000b204e53100000000000000000000000000000000000000000000000000000000000000000000000031d9163200000000ccad983e",
+            "scores": [
+              [
+                0.30000004172325134,
+                0.0,
+                0.0,
+                6.0366160958835735e-09,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.29111814498901367,
+                8.455184996591925e-09,
+                4.390266372666929e-09,
+                0.0,
+                5.554425364096005e-09
+              ],
+              [
+                1.3411045607369942e-08,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                6.665310969822258e-09
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                8.780532745333858e-09,
+                0.0,
+                0.29820096492767334
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "3433933f0000000000000000a36acf310000000000000000000000008bd78e3f4c42113231d99631000000003ed9be316766663200000000000000000000000000000000b204e53100000000000000000000000000000000000000000000000000000000000000000000000031d91632000000003951923f",
+            "scores": [
+              [
+                1.1500000953674316,
+                0.0,
+                0.0,
+                6.0366160958835735e-09,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.1159528493881226,
+                8.455184996591925e-09,
+                4.390266372666929e-09,
+                0.0,
+                5.554425364096005e-09
+              ],
+              [
+                1.3411045607369942e-08,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                6.665310969822258e-09
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                8.780532745333858e-09,
+                0.0,
+                1.1431037187576294
+              ]
+            ]
+          }
+        },
+        "serial_sha": "c9648475682cdd1cd3e5fd69f5e400dcc36ae9a82479f32608432ec9043ebb7b",
+        "stage_sha": "e8e13c79875fe83c726eea6db7cbdc5877d2f4a4d707b8f7ef83aa82e282d7b0"
+      },
+      "seed": 31
+    },
+    {
+      "count": 12,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "1da535019edd2c57223423a9d56b108c2e35ae856a63930c647b52bb6c4d031f",
+          "candidate_sha256": "3720df7b7f4134f9f4d52c71559c05734c094a0519df47d8b3c992eb7bc14d68",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 12,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358655929565,
+              "candidate_row": 0,
+              "candidate_score": 0.5897194743156433,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f4eefdcba7b222c3c6fb781367699c1f2762bcab37bec09af0686b8a295ea86d",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b25b36d45697e5799f1099ea2fd59f843fc0109a7305348b519928eb5cda1f87",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035418510437,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "e1e61d47d7ff852593b51f8634e6eb579b0333debf1cf1957f139a4131fd45cc",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226065158843994,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "5dfb5be037be69c2567078526b585b419acd1a739b571b3e17b6871096b11b26",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110665798187,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "1369488f547a078b76b1603fb429e18336fb93d561eb03502b1295e52402f30b",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.1362022161483765,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "84e440fecfb6135567338c25d084e309fb840cf3d3eaddc898623a978038cd63",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "c80a40ca64d65a12e96764d4ef4e0ed1e804f5eaa31a4f3a3e7639fa654898bd",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 6,
+              "candidate_score": 1.149972677230835,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "97717a7bad0b26ec86e9d61af6389884c90cd34f5e6df805068824a1e3f86904",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 6,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "f145fd5ca717973aab6468bfefbf3d7fe3a70433ead7b9edec8d68c1f87c0f42",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-5"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 7,
+              "candidate_score": 0.3017839789390564,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b20dc17b3491d917f54c462c1980507c5f9e0c66aa17892623cbbf8cc28c40dd",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 7,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-6"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 8,
+              "candidate_score": 1.1637428998947144,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "64103f8055bd7b1ea223df8b41d6d5af398edd3b28d58de5fca0680192a88ad9",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 8,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "986f13ad4dd4db4b0ae1d05b04448849c55f5a06bc3c1c8f76630c32451fd85e",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-7"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 9,
+              "candidate_score": 0.30535900592803955,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "620a440f8e96b3bd3fe5cb5b2659de5da2de9fe38f0c865021bebe8209dac49d",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 9,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-8"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 10,
+              "candidate_score": 1.177338719367981,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "10e8806b539f0823a6c793aafba929774c35805e001343eb434a845cc191434c",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 10,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "b8993a984b2f00ada32c3edd530517bccea28cd797624654e2b1b090195c44cf",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-9"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 11,
+              "candidate_score": 0.3088664710521698,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "b31bb4719e516d2f3a54c83c263f7ab672aa7066512154dbd0fb6a4a5ae992fd",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 11,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-10"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 12,
+              "candidate_score": 1.1905944347381592,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "ed643982641b82e0c1b2ac185eb70e8343c1a0d3400bf9dee83ac659f6834705",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 12,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "260d929ba800dd4cd04d229901da925085dc159330b25c1cff3eba7c8bb95996",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-11"
+            }
+          ],
+          "probes_sha256": "da54f9057cd5a2b66fdf69e581dc9d2c17d9fefd022f5f659f4d35abaa8cb1cb",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 12,
+          "total_old_rows": 1
+        },
+        "owner_sha": "930ae9f8ef4f5fd08afcdaa5358aaa524b1142dee69697095d1ecfd1cf81083a",
+        "package_sha": "0daf5a52f3de8f5b1f4dc3ac5bf17e37ebf5668ef97e07ae301ee8560b792f5a",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "9b99993e00000000000000008d5a03329ea9d9302d6671310000000000000000b02580310000000059002f300000000000000000000000006e0d953e0000000003ba12315d1c3e31000000000000000017f7a33171e1b63100000000b175b031000000000000000000000000000000009ef832323a143e318426a1315182c63100000000ea1ef3310000000017d94f3100000000077c153144ca93320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb072d3200000000714d803159e01631000000000000000000000000a77fc3319c069f3e",
+            "scores": [
+              [
+                0.30000004172325134,
+                0.0,
+                0.0,
+                7.645792443611299e-09,
+                1.5837036126953308e-09,
+                3.5128195907674353e-09,
+                0.0,
+                0.0,
+                3.7295748711585475e-09,
+                0.0,
+                6.366512317335093e-10,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.2911180853843689,
+                0.0,
+                2.1351531653834854e-09,
+                2.7664761592660625e-09,
+                0.0,
+                0.0,
+                4.772015227416659e-09,
+                5.322526863693611e-09,
+                0.0,
+                5.135654124188704e-09,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0417492646297433e-08,
+                2.7660136403540037e-09,
+                4.690095423143248e-09,
+                5.777373690563081e-09,
+                0.0,
+                7.075745322993043e-09,
+                0.0,
+                3.024586581190647e-09,
+                0.0,
+                2.1752855072776356e-09,
+                1.7205032065703563e-08
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0071739886541309e-08,
+                0.0,
+                3.7340943670471916e-09,
+                2.195539972049687e-09,
+                0.0,
+                0.0,
+                0.0,
+                5.689759330351762e-09,
+                0.31059730052948
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "3333933f00000000000000008d5a03329ea9d9302d6671310000000000000000b02580310000000059002f300000000000000000000000008ad78e3f0000000003ba12315d1c3e31000000000000000017f7a33171e1b63100000000b175b031000000000000000000000000000000009ef832323a143e318426a1315182c63100000000ea1ef3310000000017d94f3100000000077c153144ca93320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb072d3200000000714d803159e01631000000000000000000000000a77fc3315566983f",
+            "scores": [
+              [
+                1.149999976158142,
+                0.0,
+                0.0,
+                7.645792443611299e-09,
+                1.5837036126953308e-09,
+                3.5128195907674353e-09,
+                0.0,
+                0.0,
+                3.7295748711585475e-09,
+                0.0,
+                6.366512317335093e-10,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.115952730178833,
+                0.0,
+                2.1351531653834854e-09,
+                2.7664761592660625e-09,
+                0.0,
+                0.0,
+                4.772015227416659e-09,
+                5.322526863693611e-09,
+                0.0,
+                5.135654124188704e-09,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0417492646297433e-08,
+                2.7660136403540037e-09,
+                4.690095423143248e-09,
+                5.777373690563081e-09,
+                0.0,
+                7.075745322993043e-09,
+                0.0,
+                3.024586581190647e-09,
+                0.0,
+                2.1752855072776356e-09,
+                1.7205032065703563e-08
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0071739886541309e-08,
+                0.0,
+                3.7340943670471916e-09,
+                2.195539972049687e-09,
+                0.0,
+                0.0,
+                0.0,
+                5.689759330351762e-09,
+                1.1906229257583618
+              ]
+            ]
+          }
+        },
+        "serial_sha": "4d6061b3300882c77fbc077067ece66578eaa7daa4982fdc5e1af557f5161522",
+        "stage_sha": "6cb546541df6ef1143b2960c156da2f9fc9d0030efa31e5d5f130c05f9fafdc8"
+      },
+      "seed": 31
+    },
+    {
+      "count": 1,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "c74f845a663f2af9d2a70ef4206a715d993eb35a0f127cc1a5d07314dd433759",
+          "candidate_sha256": "ab9992bc907caee339d221d1322f01c978607554c42037c249cb9d24c8854ec8",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 1,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358059883118,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "c22c100366228b9b9c737db14ab35b9bfc93ee6bb150dc826ee52dfbc9414069",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "365de21577d03da0eeabc6ad6915a4c38823b8bcbb1c6b17b21b53f0d2dfdf8f",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "55e76273a1552cee583b829661276a1d17690c79c008cd46973f4c611daaec57",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            }
+          ],
+          "probes_sha256": "d7fd8bad73d2adcbf5ec9f983b5af2b63af9ab85bd0f0b66183d59bcf43e4374",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 1,
+          "total_old_rows": 1
+        },
+        "owner_sha": "e361bb0c3025c9a69df1847e6f2a75925a1159e25983016906bb225c00e6c02f",
+        "package_sha": "9e7fb897011b6cd12d07e642bb21d5b65a0140aa305d4d34deab66487c88fe77",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "9c99993e00000000000000006f0d953e000000006f0d95310000000000000000000000006f0d953e",
+            "scores": [
+              [
+                0.30000007152557373,
+                0.0
+              ],
+              [
+                0.0,
+                0.2911181151866913
+              ],
+              [
+                0.0,
+                4.337997960845996e-09
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.2911181151866913
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0100000000000000",
+            "raw_scores": "3533933f00000000000000008bd78e3f000000006f0d95310000000000000000000000008bd78e3f",
+            "scores": [
+              [
+                1.1500002145767212,
+                0.0
+              ],
+              [
+                0.0,
+                1.1159528493881226
+              ],
+              [
+                0.0,
+                4.337997960845996e-09
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.1159528493881226
+              ]
+            ]
+          }
+        },
+        "serial_sha": "9c076addd547b906c9ef4785cd92900821ea45c3fb8c87b6db1afedc63f16981",
+        "stage_sha": "3cf6d8eaa79c9a47ac237fc9620d11897daaccdaba0bf42be75b19ed26978e41"
+      },
+      "seed": 43
+    },
+    {
+      "count": 5,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "09c43e9a2ba61742689ffe08c0248a59f1298a1fbb47b4239f1f717e80aea7a0",
+          "candidate_sha256": "99cc62235ecead400918c5fbf0c419684adc3bd523f6ac11317c285256212ffb",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 5,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897358655929565,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "3a32d51a3b15aa7f7afbfa05fed7888beda1fe6b5d9658ce92017ade4dde1583",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "40c0d18c3a5a318ce5d9a7a9bf07387bed29f56d47491056f785e424061de074",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "4d6c8293fbf5365156cd4bac5265a139d8ca6ad722c3115def8dc3c8cba7f987",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226065158843994,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "ee494d5fbf3246bb673504bf16a9c0acccfc8120dc1ead3e6112e12319ef75bc",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110665798187,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "c3ab2b9d4d678002afba830b918b401a1de032e1ce914f26adc8c0be42bfeb68",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.136202335357666,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "0b9127fe3782c0e910d10f48275601ef99bd4aaec73f830fe23aef04b1a5aac1",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860637664795,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "1139356137466908eed44ea7d50e8cd79dedcc5a0b1db1f91a0c891495110c76",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            }
+          ],
+          "probes_sha256": "02e42fbe53c1aa1f76085f4c35f9046e066b6d18f3003c77cd7df8f3cdbea2dc",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 5,
+          "total_old_rows": 1
+        },
+        "owner_sha": "dda816ad849cdbe00fc2c96c963ca28376080f6bb0b6ef87ae1071d420a0dfcd",
+        "package_sha": "c1c6f7bd32bbcdd3daf7293a4b22118f1eaf41509c8b07a03c35bc547bcdad3e",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "9b99993e6f0d1532c8ea6031c945e23100000000ccad18319a9919326f0d953edbf195317c8fbc3168ca0431000000000000000000000000dbf19530000000001fa4e330000000000000000000000000000000000000000000000000000000006766e63000000000dbf1953000000000bfc21731cdad983e",
+            "scores": [
+              [
+                0.30000004172325134,
+                8.675995921691992e-09,
+                3.272974780088589e-09,
+                6.585399336955788e-09,
+                0.0,
+                2.221770323274086e-09
+              ],
+              [
+                8.940697071579962e-09,
+                0.2911181151866913,
+                4.3639665214811885e-09,
+                5.487832410722149e-09,
+                1.93235827339322e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0909916303702971e-09,
+                0.0,
+                1.6563069804576003e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.6763807009212428e-09,
+                0.0,
+                1.0909916303702971e-09,
+                0.0,
+                2.208409233261932e-09,
+                0.2982009947299957
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              5
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0500000000000000",
+            "raw_scores": "3433933f6f0d1532c8ea6031c945e23100000000ccad18319a9919328bd78e3fdbf195317c8fbc3168ca0431000000000000000000000000dbf19530000000001fa4e330000000000000000000000000000000000000000000000000000000006766e63000000000dbf1953000000000bfc217313951923f",
+            "scores": [
+              [
+                1.1500000953674316,
+                8.675995921691992e-09,
+                3.272974780088589e-09,
+                6.585399336955788e-09,
+                0.0,
+                2.221770323274086e-09
+              ],
+              [
+                8.940697071579962e-09,
+                1.1159528493881226,
+                4.3639665214811885e-09,
+                5.487832410722149e-09,
+                1.93235827339322e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0909916303702971e-09,
+                0.0,
+                1.6563069804576003e-09,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.6763807009212428e-09,
+                0.0,
+                1.0909916303702971e-09,
+                0.0,
+                2.208409233261932e-09,
+                1.1431037187576294
+              ]
+            ]
+          }
+        },
+        "serial_sha": "a7d35eaba52551fc7128412a5800ea9ba6e37a98b7b992c92ce4f04cd67959f0",
+        "stage_sha": "dabe13c567e1240cfb006f6223c6daaef6ac691aaaa4470ce730362b06768d5e"
+      },
+      "seed": 43
+    },
+    {
+      "count": 12,
+      "identical": {
+        "audit": {
+          "all_rows_probed": true,
+          "assimilation_claimed": false,
+          "audit_sha256": "4722cb407c8c003abb4ff316f546a27f7559eb2e626817bf0867b9010aeb39f5",
+          "candidate_sha256": "66e9f8faea4d998d0ef67095c68cd27be1755cf65c64b1144169a253825090f8",
+          "coordinate_sha256": "c989cffe987da3e4dedc8ecb7a17e2938bad8d03696574f84973d0fb6286cb71",
+          "counts": {
+            "abstention": 1,
+            "acquisition": 12,
+            "retention": 1
+          },
+          "covered_new_rows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "covered_old_rows": [
+            0
+          ],
+          "format": "ziwago.ca3-native-probe-audit.v1",
+          "probes": [
+            {
+              "baseline_row": 0,
+              "baseline_score": 0.5897358059883118,
+              "candidate_row": 0,
+              "candidate_score": 0.5897194147109985,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "20002e267e9712903496d40aae05ec2f24a79f46304b961de480125f9bf1565a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 0,
+              "kind": "retention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "retained"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": -1,
+              "candidate_score": null,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "f10f265d0842e61be0ad20f9b85a8e89de478dcc2c447de4658f415a8d512f58",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": -1,
+              "kind": "abstention",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "6fefe4941854124be38c558014efce8ecf4c70074d8d2161e93484c9cdcabaea",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "absent"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 1,
+              "candidate_score": 0.2911035716533661,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "9966353edc2523d374a0eb5d4f14866985c00b6abee199e91a87fe8187ea3674",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 1,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-0"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 2,
+              "candidate_score": 1.1226063966751099,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "264d708aba2eb53e60495d947a339e81bb442c5c0429e66f11474efce5db7ea9",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 2,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "e02df10e48d76633bf3c43d7e7a7595fd9ae8f7460147dafe1b5bbff0e31cde8",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-1"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 3,
+              "candidate_score": 0.2946110665798187,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "2fff6c45c418b9e86776a03da225c400cc2137df0e28e2c5cef63ecc5fa0122d",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 3,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-2"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 4,
+              "candidate_score": 1.1362022161483765,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "fce515e6858d96f62a3e8509521cb7c253fcd113351ad9f833422b2d85e39bea",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 4,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "50ba61c592d6b15cd33124126a1c4aa1923f1c54553e8aef362ad53d2176c1f2",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-3"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 5,
+              "candidate_score": 0.2981860935688019,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "89ac9cbaa32ad65ceac5cfeab8dcb2416f12ebf5872f180890aa831c9f7aad85",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 5,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-4"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 6,
+              "candidate_score": 1.1499724388122559,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "34c95004418f16cba4b2ea2617ec51d14215a937a4f654423c956706b553a2b6",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 6,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "f145fd5ca717973aab6468bfefbf3d7fe3a70433ead7b9edec8d68c1f87c0f42",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-5"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 7,
+              "candidate_score": 0.3017839789390564,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "242caaaec921f9a09a1bc41648c80f46ba1cd63ef6755afe511f84553ca41b93",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 7,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-6"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 8,
+              "candidate_score": 1.1637427806854248,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "e1205d03955e116bff258d909d737ee2f288c9c47d3269dccf8ada7445bf82a5",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 8,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "986f13ad4dd4db4b0ae1d05b04448849c55f5a06bc3c1c8f76630c32451fd85e",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-7"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 9,
+              "candidate_score": 0.30535900592803955,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "67fdfcdd06d6c0d9e8d74721c5e888f5f978c7aca14d100f40d5d1faf1202c2a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 9,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-8"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 10,
+              "candidate_score": 1.177338719367981,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "116217baa03d3492252638b407301304c9903c15728eba8454470d5c982f8c60",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 10,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "b8993a984b2f00ada32c3edd530517bccea28cd797624654e2b1b090195c44cf",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-9"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 11,
+              "candidate_score": 0.3088664710521698,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "a46b97c7660f33a8fc3ab1069bc26dd7b21d02fd83a3babd8abf3b22f06905d5",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 11,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": null,
+              "source_id": "new-10"
+            },
+            {
+              "baseline_row": -1,
+              "baseline_score": null,
+              "candidate_row": 12,
+              "candidate_score": 1.1905944347381592,
+              "cue": {
+                "dtype": "torch.float32",
+                "sha256": "555e9c4386ad3b356baf1bfc00bf5e5218c9a1b858712b952e56dfae9269d26a",
+                "shape": [
+                  64
+                ]
+              },
+              "expected_row": 12,
+              "kind": "acquisition",
+              "passed": true,
+              "query_sdr": {
+                "dtype": "torch.float32",
+                "sha256": "260d929ba800dd4cd04d229901da925085dc159330b25c1cff3eba7c8bb95996",
+                "shape": [
+                  2048
+                ]
+              },
+              "source_id": "new-11"
+            }
+          ],
+          "probes_sha256": "339cbb42199a40b18ec393716a1986e4b2a66c16bc88c19945fabdd6e514e66c",
+          "release_permitted": false,
+          "scope": "actual native cold top-pole selection; caller-attested heldout semantics",
+          "supplied_probes_pass": true,
+          "total_new_rows": 12,
+          "total_old_rows": 1
+        },
+        "owner_sha": "9f83130f749acbe28cb40c6a18c401c19c84d06f193727236ce380b89ca4c45f",
+        "package_sha": "9d01a43a2c2dee327135e68ba1bf02956d483b00fb0b27e70ce9bde71c720343",
+        "scores": {
+          "continuous": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "9a99993ed830f531000000000000000000000000db06ed3114b4003200000000365c5931bb2611320000000090812f32e375de31e5abfc316e0d953e21fa04320000000053b022320000000072113c3275590e3000000000d5b9da3100000000000000006b6507322dcaa03100000000ae9b2e3100000000b675ce31b3f181301536983200000000000000000c15783200000000000000005cfedf31000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009dbd6d3131eac531e2feb3310000000000000000dbc019300000000055482232cfe6063000000000ad1a1631000000009b069f3e",
+            "scores": [
+              [
+                0.30000001192092896,
+                7.1359913533797226e-09,
+                0.0,
+                0.0,
+                0.0,
+                6.898387194809175e-09,
+                7.491525622072004e-09,
+                0.0,
+                3.163007189499467e-09,
+                8.4489171214841e-09,
+                0.0,
+                1.021579976168141e-08,
+                6.474452529658947e-09
+              ],
+              [
+                7.353707420776345e-09,
+                0.2911180853843689,
+                7.740283969326356e-09,
+                0.0,
+                9.469732553668564e-09,
+                0.0,
+                1.0947006856554253e-08,
+                5.178642514813703e-10,
+                0.0,
+                6.3657616955481444e-09,
+                0.0,
+                0.0,
+                7.881093999628774e-09
+              ],
+              [
+                4.679597598311602e-09,
+                0.0,
+                2.5408826154205144e-09,
+                0.0,
+                6.008771258336765e-09,
+                9.4546803719453e-10,
+                1.7719722578135588e-08,
+                0.0,
+                0.0,
+                1.4440285411865261e-08,
+                0.0,
+                0.0,
+                6.5190715048402126e-09
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                3.45958217629061e-09,
+                5.7600790803746804e-09,
+                5.2385624726980495e-09,
+                0.0,
+                0.0,
+                5.593513985324705e-10,
+                0.0,
+                9.446087467779307e-09,
+                4.907691475430909e-10,
+                0.0,
+                2.184303626862061e-09,
+                0.0,
+                0.3105972707271576
+              ]
+            ]
+          },
+          "hybrid": {
+            "ids": [
+              0,
+              1,
+              -1,
+              -1,
+              12
+            ],
+            "raw_ids": "00000000000000000100000000000000ffffffffffffffffffffffffffffffff0c00000000000000",
+            "raw_scores": "3233933fd830f531000000000000000000000000db06ed3114b4003200000000365c5931bb2611320000000090812f32e375de31e5abfc318ad78e3f21fa04320000000053b022320000000072113c3275590e3000000000d5b9da3100000000000000006b6507322dcaa03100000000ae9b2e3100000000b675ce31b3f181301536983200000000000000000c15783200000000000000005cfedf31000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009dbd6d3131eac531e2feb3310000000000000000dbc019300000000055482232cfe6063000000000ad1a1631000000005466983f",
+            "scores": [
+              [
+                1.1499998569488525,
+                7.1359913533797226e-09,
+                0.0,
+                0.0,
+                0.0,
+                6.898387194809175e-09,
+                7.491525622072004e-09,
+                0.0,
+                3.163007189499467e-09,
+                8.4489171214841e-09,
+                0.0,
+                1.021579976168141e-08,
+                6.474452529658947e-09
+              ],
+              [
+                7.353707420776345e-09,
+                1.115952730178833,
+                7.740283969326356e-09,
+                0.0,
+                9.469732553668564e-09,
+                0.0,
+                1.0947006856554253e-08,
+                5.178642514813703e-10,
+                0.0,
+                6.3657616955481444e-09,
+                0.0,
+                0.0,
+                7.881093999628774e-09
+              ],
+              [
+                4.679597598311602e-09,
+                0.0,
+                2.5408826154205144e-09,
+                0.0,
+                6.008771258336765e-09,
+                9.4546803719453e-10,
+                1.7719722578135588e-08,
+                0.0,
+                0.0,
+                1.4440285411865261e-08,
+                0.0,
+                0.0,
+                6.5190715048402126e-09
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                3.45958217629061e-09,
+                5.7600790803746804e-09,
+                5.2385624726980495e-09,
+                0.0,
+                0.0,
+                5.593513985324705e-10,
+                0.0,
+                9.446087467779307e-09,
+                4.907691475430909e-10,
+                0.0,
+                2.184303626862061e-09,
+                0.0,
+                1.1906228065490723
+              ]
+            ]
+          }
+        },
+        "serial_sha": "287788428a4d660733e6a3e1f23a1ffea3f05e3bf5e563eb8cc677b1bed42abe",
+        "stage_sha": "646fa320d7d80ce292ef0bce6da11d38caefb2e7f4e5e33a5b46ba627bb2eac2"
+      },
+      "seed": 43
+    }
+  ]
+}
