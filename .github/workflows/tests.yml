@@ -90,6 +90,10 @@ jobs:
           tests/test_v20_criticality_i10_regressions.py
           tests/test_volume_chemistry.py
           tests/test_zano_promoted_references.py
+          tests/test_zano_causal_genome.py
+          tests/test_zano_structural_repair.py
+          tests/test_zano_adaptive_horizon.py
+          tests/test_zano_offline_boundary.py
           tests/test_phase1_tick_atomicity.py
           tests/test_v22_column_cost_conductances.py
           tests/test_v22_multirate_criticality.py
@@ -279,3 +283,20 @@ jobs:
         with:
           name: quantile-accuracy
           path: quantile-accuracy.json
+      - name: ZANO offline native reference probes
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python -m tools.probes.zano_research.audit_causal_genome > zano-causal-genome.json
+          python -m tools.probes.zano_research.audit_structural_repair > zano-structural-repair.json
+          python -m tools.probes.zano_research.audit_adaptive_horizon > zano-adaptive-horizon.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-offline-native-probes
+          path: |
+            zano-causal-genome.json
+            zano-structural-repair.json
+            zano-adaptive-horizon.json
+          if-no-files-found: error

@@ -570,3 +570,45 @@ Promotion gate on PyTorch 2.16.0+cpu: 158 focused tests passed;
 failure was caused by isolated Python dropping a target-only PYTHONPATH;
 with dependencies installed via the local venv, the isolated CLI test and
 entire selected gate passed. No source change was needed.
+
+### ZANO Waves33–35 — selective offline promotion (2026-12-27 EET)
+
+Source research HEAD `09b0400d2e1e2ad9a3d413c41077f050b6c4b945`;
+main base `22816b81c119e959197e725738e33077202fbba5`. Three research
+references and their disposable synthetic CPU audit entry points have
+been packaged in [tools/probes/zano_research](../tools/probes/zano_research/README.md).
+
+- Wave33: immutable contact identity and paired source ON/OFF repair planner.
+- Wave34: bounded group proposals, exact finite nonnegative-loss screening,
+  reserved held-out validation and immutable before/after checks. Disposable
+  native synthetic lesion tests recovered all four unmasked cases and
+  abstained on all four masked cases; 49-graph batched terminal response/traffic
+  parity. This is not a native structural install, actual ATP or learning.
+- Wave35: conditional optional-value horizon certificate. On 36 native
+  held profiles, all 2,304 logical ticks actually executed; 1,350 optional
+  observations admitted, source changed in six profiles and both traces
+  changed in all 36. Never authorize physical tick suppression or
+  source/eligibility substitution.
+
+The source branch's three CI workflows passed; independent reproduction
+on the current main checkout passed 239 research tests (1 CUDA skip)
+and all nine new native-audit programs. Only Waves33–35 are promoted,
+as explicit offline references. No changes inside `ziwago/`, training,
+configuration, checkpoint, native state schema or active import/call path.
+The new main gate covers adapted focused tests and import boundaries.
+
+Remaining work in [issue #17](https://github.com/GitMaxer/lane1beta/issues/17):
+Wave36 exact held CPU Mesh replay has compelling bitwise value parity but
+needs owner instance callback rejection and independent mutable frame
+snapshots; Wave39b must pin the complete memory policy. Wave31–32 require
+native provenance, physiology/ATP and causal intervention; Waves37–39b
+need robust net measured benefit against always/periodic witness.
+No G3, GPU, actual training, retention, generation or active physiology
+claim from these reference tools.
+
+Final local promotion gate (PyTorch CPU): **2,919 passed, 8 skipped,
+15 subtests passed** across 224 selected entries; 6,867 collected.
+32 focused tests passed. All three native probe module entry points passed;
+exact 38/38 ordinary native state/RNG/output and direct Genesis/Mesh
+owner signatures versus base main (seed 17/29/53, learning off/on).
+No `ziwago/` or `training/` tree changes; raw native source is unchanged.
