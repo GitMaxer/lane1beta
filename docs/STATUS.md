@@ -449,3 +449,27 @@ Actual 16-tick tiny CPU metabolic ledger endpoint residual 2.22e−16;
 model gross ATP use/fresh delivery different by ~2.5× between two zones,
 not causality or joules. Old pilot Wave27 untouched, new G3 validation
 required before testing this new runtime source.
+
+### Wave36 — provenance, precision, memory and restore integrity (2026-12-27 EET)
+
+[Consolidated audit, benchmarks and primary research](archive/WAVE36_SWARM_AUDIT.md).
+Native source SHA `dea00c4fc1d8ffa509ed4cf629e6c125bf4c9aa90b6f26571e84fcab7d162ec8`.
+Exact 12/12 whole raw native same-seed state/receipt hashes versus Wave35;
+default receipt v1 retained. Restore structural admission and fail-stop
+interlocks, FP32 native synaptic credit under ambient AMP, exposure
+provenance, chemical source precision and bounded invalid-input admission,
+memory and mixed-age wake/residency fixes. Offline legal sequence
+marginal objective, response secants, checkpoint planning, chemical
+boundaries and chronological replay; no new native policy selected.
+Optional bool receipt payload 37.39% smaller; mixed-age CPU wake
+1.31–2.53×, quiet/emitting volume 1.14–1.34×, DG2048 3.70×.
+Explicit restore ~1.76× slower; guarded CA3 recall 0.76×;
+none of these are full-organism/GPU performance claims.
+
+Final selected CPU gate with SciPy import blocked:
+**2264 passed, 3 skipped, 15 subtests passed**, 253.06s
+(180 entries, PyTorch 2.16.0+cpu); 5223 tests collected.
+Wave35 hosted CI missing-SciPy reference now replaced with NumPy quadrature.
+One nested evaluation regression detected at integration, fixed and retested
+before final gate. No G3 or GPU execution in Wave36; prior Wave27 pilot
+unchanged. Exact new-source G3 preflight still required.

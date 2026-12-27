@@ -600,3 +600,16 @@ provenance under interleaved trajectories must be measured, not inferred
 from storage order. No default chemical boundary, topological or replay
 policy changes. New G3 A–G preflight after source revision, exact free
 output and retention still required.
+
+[Wave36 verified changes](archive/WAVE36_SWARM_AUDIT.md): tick restore must
+preflight all owners and RNG receipts before mutation; unexpected application
+failure latches fail-stop, including reward/credit/settlement. Default
+historical credit v1 unchanged; optional bool plateau v2 versioned
+explicitly. Prediction-to-credit guards bind scored evidence to its owner
+until consumption, not arbitrary pre-score frame provenance. Keep native
+synaptic credit accumulators in FP32 independently of external AMP.
+For legal-sequence marginal training, independently capture every accepted
+prefix at identical restored anchor; compare shared-prefix native rows,
+include full vocabulary and EOS, and validate actual free generation.
+No offline boundary, chronological replay, checkpoint planning or response
+secant policy enabled. Re-run G3 A–G before claiming transfer.
