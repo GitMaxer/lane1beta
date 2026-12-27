@@ -37,3 +37,29 @@ Exact `python -m tools.probes.audit_monolith_and_syncs --top 12 --with-partition
 ## Additional priorities in progress
 
 End-to-end same-host real native 16×1024 flag ablations; native frame SLTT candidate; online learning/retention. No accepted G3/learning claim from component harness.
+
+## Priority 2: matched-host native BPE/VSA 16×1024, true raster parity, PV
+
+Actual fresh Flat constructor, Coincidence SLL 44 real registered BPE IDs, originally described eight input prompts, automatic routing, stock weights, 1 warmup window excluded, continued state 2×8 measured four-physical-tick windows/device/arm, seed71. Same second disposable Colab T4 host CPU+CUDA, same PyTorch CUDA build, 2 CPU threads; same seeds freshly constructed independently before device transfer, not full exact shared-runtime anchor. Measure native `life.present`+SLL `predict`, synchronize, exclude reporting and extra profiler window. Each arm fresh isolated subprocess. Raw receipt `native_<arm>_<device>.*`; `native_compare_cuda.json` and `native_compare_cpu.json` compare all actual raster, Mesh final-source, route, score and feature arrays retained in disposable host (not just aggregates). The script sets flags on actual owner objects: dense disables CSR on all 48 discovered `GenesisSynapse`s; sparse sets Mesh projection and vectorized learning flag (no learning in this forward throughput run, so vectorized-learning advantage not claimed here). Telemetry toggled on at the constructor.
+
+| Arm | T4 median ms / physical tick | eventful windows /16 | zero final zonal Mesh ticks /64 | single-zone bursts >50% /64 | GPU allocated peak MiB |
+|---|---:|---:|---:|---:|---:|
+| main stock | 99.146 | 16 | 31 | 18 | 1857.3 |
+| candidate stock | 95.496 | 16 | 31 | 18 | 1857.3 |
+| candidate dense | 94.836 | 16 | 31 | 18 | 1857.3 |
+| candidate sparse+vectorize | 92.969 | 16 | 31 | 18 | 1857.3 |
+| candidate sparse+vectorize, telemetry on | 102.318 | 16 | 31 | 18 | 1857.2 |
+| candidate PV gain .1 | 91.287 | 16 | 31 | 18 | 1857.3 |
+| candidate PV gain .5 | 92.364 | 16 | 36 | 18 | 1857.3 |
+
+Same Colab CPU main/candidate 105.780 /105.052 ms/tick. Candidate stock vs main T4 ~3.7% lower median, dense vs candidate only ~0.7%, sparse vs candidate ~2.6%, sparse telemetry ~10% slower than sparse without telemetry. No statistical confidence from one seed/short sequential arms; no major throughput breakthrough or meaningful VRAM gain. Full native 44-candidate, B=1 untrained sensory windows, not vocab-wide generation/training. 44/64 measured frames passed both sparse density and sample gates; additional code prerequisites apply, not a counted branch invocation.
+
+**Actual tensor equality:** CUDA main→candidate stock: all 1,048,576 raster bits and 65,536 final Mesh source IDs equal, 128/128 route IDs, 16/16 event flags and selected IDs equal; max absolute features 8.94e-8, score 2.98e-8. Candidate→dense and candidate→sparse: all raster, final source and routes equal; features max 2.98e-8, scores exact, no token/event changes. Telemetry on vs off: same raster/source/routes/decisions with features max 4.47e-8, score max 2.98e-8. Main→candidate CPU: raster/final source/routes/decisions identical, features max 1.34e-7, scores exact. FP32 tolerance `1e-6` satisfied in these arms. This is measured output parity, not all state/weight/long trajectory parity.
+
+**PV is a different mechanism, not a parity optimization.** Seed71 gain .1 differs by 2276 raster cells, 1609 final source IDs; quiet/burst counts unchanged. Gain .5 differs by 37,448 raster bits, 23,684 final source IDs, 74/128 active route IDs; 5 additional silent ticks with no burst-count reduction. 16/16 window events/selected untrained IDs still match stock in both. Independent local CPU seed43: stock 19 bursts/30 silent; .1 18/37; .5 8/37. Here .5 reduced bursts but increased silence and reduced active firing 20.61%→14.11%. This independently illustrates safety tradeoff, not universal benefit; don't activate default. Separate local CPU seed43 receipts and numeric comparisons included, not a second CUDA seed.
+
+Profiler on candidate stock (one extra four-tick window, excluded from speed): successful CPU+CUDA profiler recorded 16,257 `cudaLaunchKernel`, 2,819 `cudaMemcpyAsync`, 2,390 `cudaStreamSynchronize`, 535.6 ms summed self CPU and 177.6 ms summed self-device (operator/kernel aggregation can overlap, not wall-clock utilization). Indicates fine-grained launch/synchronization overhead. Profiling window includes compact native frame reporting and profiler overhead; no ratio interpreted as exact utilization. Prioritize batching/fusing repeated native small operations and reducing actual sync boundaries rather than inferring 40% native speedup from one CSR kernel.
+
+## Priority 4: actual native frame → SLTT bridge on T4
+
+`native_sltt_frame_probe.py` captured 32 genuine ordered frames from native 16×1024 (8 real-BPE original red/blue cue windows ×4). Every frame contains real `chemistry.global_state['ach']` and `prediction_error_by_zone`, stored exact ticks and digest. Actual `fit_sltt_from_native_frames(... lr=.05)` receives predetermined target columns per window; result `status=NOT_ACCEPTED`, `provenance=exact_native_zone_event_frames`, row simplex max abs 1.19e-7 (passes atol1e-5), finite losses, 1855.4 MiB peak GPU, 45.73 ms/step. Native W/Mesh and captured frames SHA unchanged. **Aggregate loss gate fails on this fixture:** sequential fit first/last 1.09861→0.50776, but fixed-sequence replay mean 1.21066 before→1.47569 after. First-vs-last is confounded by different inputs/targets; not an overall loss decrease. Actual bridge plumbing executes within VRAM, not candidate acceptance or G3. `native_sltt_bridge_cuda.json` contains each pre/post replay loss, native ACh/PE/tick metadata, real target IDs and candidate metrics.

@@ -1,0 +1,133 @@
+{
+  "seed": 71,
+  "device": "cpu",
+  "arms": [
+    "candidate_stock",
+    "main_stock"
+  ],
+  "comparison": {
+    "main_stock_vs_candidate_stock": {
+      "raster": {
+        "shape": [
+          64,
+          16,
+          1,
+          1024
+        ],
+        "different": 0,
+        "elements": 1048576,
+        "exact": true
+      },
+      "mesh": {
+        "shape": [
+          64,
+          1,
+          1024
+        ],
+        "different": 0,
+        "elements": 65536,
+        "exact": true,
+        "max_abs_diff": 0.0
+      },
+      "features": {
+        "shape": [
+          16,
+          516
+        ],
+        "different": 1858,
+        "elements": 8256,
+        "exact": false,
+        "max_abs_diff": 1.341104507446289e-07
+      },
+      "scores": {
+        "shape": [
+          16,
+          44
+        ],
+        "different": 0,
+        "elements": 704,
+        "exact": true,
+        "max_abs_diff": 0.0
+      },
+      "routes": {
+        "shape": [
+          64,
+          2
+        ],
+        "different": 0,
+        "elements": 128,
+        "exact": true,
+        "max_abs_diff": 0.0
+      },
+      "pred": {
+        "shape": [
+          16
+        ],
+        "different": 0,
+        "elements": 16,
+        "exact": true,
+        "max_abs_diff": 0.0
+      },
+      "event": {
+        "shape": [
+          16
+        ],
+        "different": 0,
+        "elements": 16,
+        "exact": true
+      },
+      "joint_event_windows": 16,
+      "joint_event_winner_flips": 0
+    },
+    "candidate_stock_vs_dense": {
+      "missing": [
+        "dense"
+      ]
+    },
+    "candidate_stock_vs_sparse": {
+      "missing": [
+        "sparse"
+      ]
+    },
+    "sparse_vs_sparse_telemetry": {
+      "missing": [
+        "sparse",
+        "sparse_telemetry"
+      ]
+    },
+    "candidate_stock_vs_pv01": {
+      "missing": [
+        "pv01"
+      ]
+    },
+    "candidate_stock_vs_pv05": {
+      "missing": [
+        "pv05"
+      ]
+    },
+    "candidate_stock_vs_pv15": {
+      "missing": [
+        "pv15"
+      ]
+    },
+    "candidate_stock_vs_pv3": {
+      "missing": [
+        "pv3"
+      ]
+    }
+  },
+  "sparse_density_diagnostic": {
+    "candidate_stock": {
+      "ticks": 64,
+      "below_sparse_density_limit": 44,
+      "passes_density_and_sample_gate": 44,
+      "note": "density gates only, not proof of actual sparse implementation branch; other shape/weight/layout requirements apply"
+    },
+    "main_stock": {
+      "ticks": 64,
+      "below_sparse_density_limit": 44,
+      "passes_density_and_sample_gate": 44,
+      "note": "density gates only, not proof of actual sparse implementation branch; other shape/weight/layout requirements apply"
+    }
+  }
+}
