@@ -219,6 +219,32 @@ def _module(core, slot_id):
     raise HandoffError(f"No live staged adapter for slot {slot_id!r}")
 
 
+def _require_disjoint_owner_storage(owners):
+    """Single-slot assignment needs independent physical write coordinates.
+
+    Compare actual address spans, not Python tensor IDs or backing storage
+    identity. Contiguous disjoint views of the same allocation are legal.
+    Intersecting noncontiguous spans cannot establish independent writes and
+    are rejected conservatively (not asserted to overlap at every element).
+    This is metadata-only: no native tensor values are written.
+    """
+    spans = []
+    for name, value in owners.items():
+        if not value.numel():
+            continue
+        if (value.layout != torch.strided or any(s < 0 for s in value.stride())
+                or torch._debug_has_internal_overlap(value) != 0):
+            raise HandoffError(f"Cannot establish independent storage for module owner {name}")
+        start = value.data_ptr()
+        end = start + (1 + sum((n - 1) * s for n, s in zip(value.shape, value.stride()))) * value.element_size()
+        for other, device, low, high, contiguous in spans:
+            if value.device == device and start < high and low < end:
+                if value.is_contiguous() and contiguous:
+                    raise HandoffError(f"Overlapping module owner storage: {other}, {name}")
+                raise HandoffError(f"Cannot establish disjoint module owner storage: {other}, {name}")
+        spans.append((name, value.device, start, end, value.is_contiguous()))
+
+
 def _runtime_digests(core, paths=None, *, owners=None):
     """Hash the actual live state, not a reconstruction from a seed.
 
@@ -365,6 +391,17 @@ def _weights_valid(base, proposal, constraints, *, require_projector_normalizati
             raise HandoffError("Unknown fixed-module tensor adapter")
 
 
+def _binding_slice(core):
+    loop = core.spiking_language_loop
+    return [128, 384] if (loop.architecture_id == "mesh-coincidence-v1-64x2-history"
+                          and loop.d_features == 516) else None
+
+
+def _topology(core):
+    return {"columns": core.moe_cortex.n_columns,
+            "neurons_per_column": core.moe_cortex.neurons_per_column}
+
+
 def export_module(core, slot_id, plan):
     """Export only a detached training module + exact original state identity.
 
@@ -374,6 +411,7 @@ def export_module(core, slot_id, plan):
     validate_plan(plan)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, slot_id)
+    _require_disjoint_owner_storage(owners)
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
         raise HandoffError("Calibration corridor does not cover the original topology")
     full, other, version = _runtime_digests(core, paths, owners=owners)
@@ -389,12 +427,10 @@ def export_module(core, slot_id, plan):
                          "runtime_sha256": full, "non_slot_state_sha256": other,
                          "runtime_source_sha256": runtime_source_sha256(),
                          "torch_version": str(torch.__version__),
-                         "topology": {"columns": core.moe_cortex.n_columns,
-                                      "neurons_per_column": core.moe_cortex.neurons_per_column}},
+                         "topology": _topology(core)},
             "acceptance_plan_sha256": data_sha256(plan), "fit_case_ids": list(plan["fit_case_ids"]),
             "role_vsa_sha": operator_sha256(),
-            "binding_slice": [128, 384] if (core.spiking_language_loop.architecture_id == "mesh-coincidence-v1-64x2-history"
-                                               and core.spiking_language_loop.d_features == 516) else None,
+            "binding_slice": _binding_slice(core),
             "norm_corridors": _owned_evidence({"zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]}),
             "base_weights": weights, "constraints": constraints,
             "module_sha256": data_sha256({"base_weights": weights, "constraints": constraints})}
@@ -452,11 +488,13 @@ def validate_candidate(export, candidate):
             candidate.get("slot_id") != export["slot_id"] or candidate.get("slot_type") != export["slot_type"] or
             candidate.get("payload_sha256") != data_sha256(candidate.get("weights")) or
             candidate.get("live_learning_rule_id") != SAME_RULE_ID or
-            any(candidate.get(k) != export.get(k) for k in ("role_vsa_sha", "binding_slice", "norm_corridors"))):
+            any(data_sha256(candidate.get(k)) != data_sha256(export.get(k))
+                for k in ("role_vsa_sha", "binding_slice", "norm_corridors"))):
         raise HandoffError("Candidate digest/anchor/rule binding mismatch")
     common = ("slot_id", "slot_type", "payload_sha256", "learning_rule_id", "live_learning_rule_id",
               "live_refinement_mode", "role_vsa_sha", "binding_slice", "norm_corridors")
-    if candidate.get("manifest") != {**{k: candidate.get(k) for k in common}, "schema_version": CANDIDATE_FORMAT}:
+    if data_sha256(candidate.get("manifest")) != data_sha256(
+            {**{k: candidate.get(k) for k in common}, "schema_version": CANDIDATE_FORMAT}):
         raise HandoffError("Candidate common slot manifest contradicts its payload")
     _rule(candidate.get("learning_rule_id"), candidate.get("live_refinement_mode"))
     if not _case_ids(candidate, "reported_training_case_ids") <= set(export["fit_case_ids"]):
@@ -471,10 +509,14 @@ def verify_original(core, export, candidate):
     validate_candidate(export, candidate)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, export["slot_id"])
+    _require_disjoint_owner_storage(owners)
     if kind != export["slot_type"] or data_sha256(constraints) != data_sha256(export["constraints"]):
         raise HandoffError("Receiver module geometry/configuration differs from the original")
-    full, other, version = _runtime_digests(core, paths, owners=owners)
     anchor = export["organism"]
+    if (data_sha256(anchor.get("topology")) != data_sha256(_topology(core)) or
+            data_sha256(export.get("binding_slice")) != data_sha256(_binding_slice(core))):
+        raise HandoffError("Export topology/binding declaration differs from actual receiver")
+    full, other, version = _runtime_digests(core, paths, owners=owners)
     if (full != anchor["runtime_sha256"] or other != anchor["non_slot_state_sha256"] or
             version != anchor["runtime_version"] or core.seed != anchor["seed"] or
             runtime_source_sha256() != anchor["runtime_source_sha256"] or
@@ -498,12 +540,14 @@ def stage_module(core, export, candidate, *, disposable=False):
     if disposable is not True:
         raise HandoffError("Explicit disposable same-state stage required; no live commit API")
     owners, paths = verify_original(core, export, candidate)
+    from ziwago.cortex.moe_cortex import _runtime_tensor_bytes_equal
     backup = {k: v.detach().cpu().clone() for k, v in owners.items()}
     staged = {k: value.to(device=owners[k].device).clone() for k, value in candidate["weights"].items()}
     try:
         with torch.no_grad():
             for key, tensor in owners.items():
-                tensor.copy_(staged[key])
+                if not _runtime_tensor_bytes_equal(tensor, staged[key]):
+                    tensor.copy_(staged[key])
         full, other, _ = _runtime_digests(core, paths, owners=owners)
         if (other != export["organism"]["non_slot_state_sha256"] or
                 data_sha256(owners) != candidate["payload_sha256"]):
@@ -515,7 +559,9 @@ def stage_module(core, export, candidate, *, disposable=False):
         _, current, _, _ = _module(core, export["slot_id"])
         with torch.no_grad():
             for key, tensor in current.items():
-                tensor.copy_(backup[key].to(tensor))
+                original = backup[key].to(tensor)
+                if not _runtime_tensor_bytes_equal(tensor, original):
+                    tensor.copy_(original)
         verify_original(core, export, candidate)
 
 
@@ -650,6 +696,13 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
     pinned_plan_sha = export.get("acceptance_plan_sha256")
     if data_sha256(plan) != pinned_plan_sha:
         raise HandoffError("Acceptance plan changed after module export")
+    # These exported fields duplicate a subset of the independently pinned
+    # plan. A recomputed candidate digest is not evidence that the duplicates
+    # came from that plan (e.g. heldout IDs declared as training data).
+    if (data_sha256(export.get("fit_case_ids")) != data_sha256(plan["fit_case_ids"]) or
+            data_sha256(export.get("norm_corridors")) != data_sha256({
+                "zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]})):
+        raise HandoffError("Export fit/corridor declaration differs from the independently pinned plan")
     def check_plan_pin():
         if data_sha256(source_plan) != pinned_plan_sha:
             raise HandoffError("Acceptance plan changed during staged trial")
