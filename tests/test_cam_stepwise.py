@@ -29,21 +29,20 @@ def test_exact_shared_target_receipts_native(tiny,tmp_path):
     assert data_sha256(tiny.export_runtime_state())==before
 
 
-def test_accepted_synthetic_calibration_scope_uses_only_pretarget_observations():
+def test_accepted_synthetic_calibration_scope_uses_only_pretarget_observations(tiny):
     """Wiring check on synthetic labels; not a native accepted calibrator."""
-    from types import SimpleNamespace
     from test_cam_calibration import _rows,_fit,_features,ANCHOR,SOURCES
     from ziwago.research.cam_policy import CAMPolicy,_evaluation_trial,current_cue_policy
-    model=_fit(_rows());core=SimpleNamespace(_evaluation_depth=0,life=None)
+    model=_fit(_rows());core=tiny
     assert model.accepted_sources==SOURCES
     d={s:_features(False,source=s) for s in SOURCES};norms={s:1. for s in SOURCES}
     with pytest.raises(ValueError,match='exact receiver'):
         with _evaluation_trial(core,CAMPolicy(),_calibration_model=model,_calibration_anchor='b'*64):pass
     with _evaluation_trial(core,CAMPolicy(),_calibration_model=model,_calibration_anchor=ANCHOR) as ledger:
-        core._evaluation_depth=1
-        p=current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False,source_score_diagnostics=d,context_norms=norms,position=0)
-        assert p is not None and 0<=p.readout_gain<.2
-        assert ledger['calibrated_positions']==ledger['calibration_attenuated_positions']==1
-        with pytest.raises(RuntimeError,match='teaching'):
-            current_cue_policy(core,cortical_learning=True,include_auxiliary_heads=False,source_score_diagnostics=d,context_norms=norms,position=0)
+        with core.evaluation_context(strict_content=True):
+            p=current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False,source_score_diagnostics=d,context_norms=norms,position=0)
+            assert p is not None and 0<=p.readout_gain<.2
+            assert ledger['calibrated_positions']==ledger['calibration_attenuated_positions']==1
+            with pytest.raises(RuntimeError,match='teaching'):
+                current_cue_policy(core,cortical_learning=True,include_auxiliary_heads=False,source_score_diagnostics=d,context_norms=norms,position=0)
     assert current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False) is None

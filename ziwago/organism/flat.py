@@ -33,6 +33,7 @@ import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
 from ziwago.research.cam_policy import current_cue_policy, mix_native_cues, observed_episodic_tdr_overlap
+from ziwago.research.cam_evaluation_lease import tracked_evaluation
 from ziwago.research.cam_yoked_training import (
     admit_wave as cam_admit_wave, begin_window as cam_begin_window,
     finish_window as cam_finish_window, credit_control as cam_credit_control,
@@ -1732,6 +1733,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if organism_rng is not None:
             self._ensure_local_python_rng().setstate(organism_rng)
 
+    @tracked_evaluation
     @contextmanager
     def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
         """Read-only evaluation, including nested contexts and exceptional exits.

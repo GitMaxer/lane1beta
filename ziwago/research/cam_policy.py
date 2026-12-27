@@ -11,6 +11,8 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 import math
 
+from .cam_evaluation_lease import open_evaluation_lease
+
 
 @dataclass(frozen=True)
 class CAMPolicy:
@@ -47,11 +49,6 @@ class CAMPolicy:
 _ACTIVE = ContextVar('ziwago_cam_evaluation_trial', default=None)
 
 
-def _readonly(core):
-    if int(getattr(core, '_evaluation_depth', 0)) <= 0:
-        raise RuntimeError('CAM interventions require native read-only evaluation')
-
-
 @contextmanager
 def _evaluation_trial(core, policy: CAMPolicy, *, _nested=False, _calibration_model=None, _calibration_anchor=None):
     """Private scope used by exact-anchor native comparison and target probes.
@@ -59,7 +56,8 @@ def _evaluation_trial(core, policy: CAMPolicy, *, _nested=False, _calibration_mo
     ``_nested`` is reserved for an already active read-only native transaction
     whose caller verifies state/RNG rollback for each individual intervention.
     """
-    if type(policy) is not CAMPolicy or _ACTIVE.get() is not None:
+    prior = _ACTIVE.get()
+    if type(policy) is not CAMPolicy or (prior is not None and prior[6].active):
         raise ValueError('One explicit immutable CAM policy per trial required')
     depth=int(getattr(core,'_evaluation_depth',0))
     if type(_nested) is not bool or (depth<=0 if _nested else depth!=0):
@@ -76,10 +74,16 @@ def _evaluation_trial(core, policy: CAMPolicy, *, _nested=False, _calibration_mo
     report = {"cue_interventions": 0, "ca3_calls": 0, "ca3_shortened_calls": 0}
     if _calibration_model is not None:
         report.update(calibrated_positions=0, calibration_attenuated_positions=0)
-    token = _ACTIVE.set((core, hippo, policy, report, _calibration_model, _calibration_anchor))
+    lease = open_evaluation_lease(core, 'cue_policy', nested=_nested)
+    scope = [core, hippo, policy, report, _calibration_model, _calibration_anchor, lease]
+    token = _ACTIVE.set(scope)
     try:
         yield report
     finally:
+        lease.revoke()
+        # Mutable shared scope means a retained copied Context cannot pin the
+        # closed receiver or its calibration artifact after revocation.
+        scope[:6] = [None] * 6
         _ACTIVE.reset(token)
 
 
@@ -93,12 +97,13 @@ def current_cue_policy(core, *, cortical_learning, include_auxiliary_heads,
     to unit gain and never activates a live path.
     """
     current = _ACTIVE.get()
-    if current is None or current[0] is not core:
+    if current is None or current[0] is not core or not current[6].active:
         return None
     policy=current[2]; model=current[4]
     if model is None and not policy.changes_cues:
         return None
-    _readonly(core)
+    if not current[6].permits(core):
+        return None
     if cortical_learning is not False or include_auxiliary_heads is not False:
         raise RuntimeError('CAM cue control is prohibited on teaching paths')
     if model is not None:
@@ -130,9 +135,10 @@ def current_cue_policy(core, *, cortical_learning, include_auxiliary_heads,
 def current_ca3_steps(owner, nominal_steps):
     """Bound an internal CA3 read window; never alter global physical clocks."""
     current = _ACTIVE.get()
-    if current is None or current[1] is not owner or current[2].ca3_read_iteration is None:
+    if current is None or current[1] is not owner or current[2].ca3_read_iteration is None or not current[6].active:
         return nominal_steps
-    _readonly(current[0])
+    if not current[6].permits(current[0]):
+        return nominal_steps
     result = min(nominal_steps,current[2].ca3_read_iteration)
     current[3]["ca3_calls"] += 1
     current[3]["ca3_shortened_calls"] += int(result < nominal_steps)
