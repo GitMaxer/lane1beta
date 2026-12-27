@@ -132,8 +132,9 @@ def test_stop_decision_gate_separates_continue_and_stop():
 
 def test_physiology_smooth_pressure_and_bistable_opt_in():
     default_cfg = PhysiologyConfig()
-    assert "plasticity_deadzone_mode" not in default_cfg.__dict__
-    assert "bistable_feedback_gain" not in default_cfg.__dict__
+    assert default_cfg.plasticity_deadzone_mode == "hard_threshold"
+    assert default_cfg.plasticity_pressure_taper == 0.10
+    assert default_cfg.bistable_feedback_gain == 0.0
 
     p_hard = OrganismPhysiology(n_zones=2, cfg=PhysiologyConfig())
     p_smooth = OrganismPhysiology(

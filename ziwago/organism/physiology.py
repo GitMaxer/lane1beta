@@ -148,12 +148,6 @@ class PhysiologyConfig:
                 continue
             setattr(self, name, _scalar(name, value))
         self._validate_ranges()
-        if self.plasticity_deadzone_mode == "hard_threshold":
-            self.__dict__.pop("plasticity_deadzone_mode", None)
-        if self.plasticity_pressure_taper == 0.10:
-            self.__dict__.pop("plasticity_pressure_taper", None)
-        if self.bistable_feedback_gain == 0.0:
-            self.__dict__.pop("bistable_feedback_gain", None)
 
     def _validate_runtime(self) -> None:
         # A mutable config may have been restored/edited without invoking
