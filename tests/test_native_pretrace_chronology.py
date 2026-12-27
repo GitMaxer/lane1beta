@@ -94,3 +94,40 @@ def test_stale_capture_and_overwritten_historical_trace_refuse_without_owner_cha
 
 def test_genuine_integrated_observation_ordinary_raw_state_and_output_parity():
     assert ordinary_observer_schedule(11,3,64,True)==ordinary_observer_schedule(11,3,64,False)
+
+
+@pytest.mark.parametrize('bad',['foreign','full-ring','same-tick-drift','nonzero-da','duplicate','warmup','rehashed-payload'])
+def test_scope_and_current_delivery_guards_do_not_mutate_owner(bad):
+    from ziwago.organism.trainer_handoff import data_sha256
+    from tools.probes.native_pretrace_chronology import rng_snapshot
+    m,out,receipt=_first_owner()
+    if bad=='foreign':
+        m=copy.deepcopy(m)  # indistinguishable serialized values, different live owner
+    elif bad=='full-ring':
+        # Fails even when the narrower original FF/source/post receipt remains identical.
+        slot=m.columns[0]._trace_ring_tick_id.index(receipt['tick'])
+        m.columns[0]._trace_ring[slot][1].add_(1.)
+    elif bad=='same-tick-drift':
+        m.columns[0].w_ff.z_pre.add_(1.)
+    elif bad=='nonzero-da':
+        m.columns[0]._mod_ctx['da_phasic']=.2
+    elif bad=='duplicate':
+        m.columns[0]._trace_ring_tick_id[1]=receipt['tick']
+    elif bad=='warmup':
+        m.columns[0].freeze_internal_warmup=True
+    elif bad=='rehashed-payload':
+        # Mutating public values and their public local hashes is insufficient.
+        receipt['exposure_z_pre'].add_(1.)
+        receipt.payload['exposure_pretrace_sha']=data_sha256(receipt['exposure_z_pre'])
+    before=digest(m);rng=data_sha256(rng_snapshot())
+    with pytest.raises(ValueError):compare_historical(m,receipt)
+    assert digest(m)==before and data_sha256(rng_snapshot())==rng
+
+
+def test_native_witness_and_integrated_observer_preserve_all_process_rng():
+    from tools.probes.native_pretrace_chronology import rng_snapshot
+    from ziwago.organism.trainer_handoff import data_sha256
+    before=data_sha256(rng_snapshot())
+    native_witness(True,'repeat',123)
+    ordinary_observer_schedule(11,3,64,True)
+    assert data_sha256(rng_snapshot())==before
