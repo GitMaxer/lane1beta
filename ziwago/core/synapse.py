@@ -53,6 +53,7 @@ _MASK_FLOAT_CACHE: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 # Буфер матрицы затухания гетеросинтического следа (вне объекта — чтобы не
 # попасть в runtime-снимок состояния).
 _HET_DECAY_CACHE: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+_HET_VALIDATED_TAU: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
 # Буфер эффективного веса синапса (вне объекта по той же причине).
 _W_EFF_CACHE: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
@@ -1028,22 +1029,43 @@ class GenesisSynapse:
             x = x.clone()
         if x.device != self.w_slow.device:
             raise ValueError("HetSyn pre event device must match synapse")
+        for name in ("pre_silence_ticks", "pre_isi_ema"):
+            state = getattr(self, name)
+            if (not state.is_floating_point() or tuple(state.shape) != (self.n_pre,)
+                    or state.device != self.w_slow.device):
+                raise ValueError(f"{name} must match presynaptic clock shape and device")
         if dt > torch.finfo(self.pre_silence_ticks.dtype).max:
             raise ValueError("HetSyn elapsed time exceeds trace clock range")
         fired = x > 1e-5
-        finite, any_fired = torch.stack((torch.isfinite(x).all(), fired.any())).cpu().tolist()
-        if not finite:
-            raise ValueError("HetSyn pre event must be finite")
         for name in ("tau_syn_het", "het_trace"):
             value = getattr(self, name, None)
-            if value is not None and (tuple(value.shape) != (self.n_post, self.n_pre)
+            if value is not None and (not value.is_floating_point()
+                                      or tuple(value.shape) != (self.n_post, self.n_pre)
                                       or value.device != self.w_slow.device):
                 raise ValueError(f"{name} must match synapse shape and device")
         tau_old, trace_old = getattr(self, "tau_syn_het", None), getattr(self, "het_trace", None)
         if tau_old is not None and trace_old is not None and tau_old.dtype != trace_old.dtype:
             raise ValueError("HetSyn tau and trace tensors must share dtype")
+        next_age = self.pre_silence_ticks + dt
+        tau_needs_validation = tau_old is not None and not self._het_tau_validated(tau_old)
+        # Pack scalar validity/readiness flags in the existing single host
+        # read, scanning the dense tau matrix only on unknown identity/version.
+        flags = [torch.isfinite(x).all(), fired.any(),
+                 (torch.isfinite(next_age) & (self.pre_silence_ticks >= 0.)).all(),
+                 (torch.isfinite(self.pre_isi_ema) & (self.pre_isi_ema >= 0.)).all()]
+        if tau_needs_validation:
+            flags.append((torch.isfinite(tau_old) & (tau_old > 0.)).all())
+        finite, any_fired, age_ok, ema_ok, *tau_ok = torch.stack(flags).cpu().tolist()
+        if not finite:
+            raise ValueError("HetSyn pre event must be finite")
+        if not age_ok or not ema_ok:
+            raise ValueError("HetSyn elapsed clock and ISI EMA must be finite and nonnegative")
+        if tau_needs_validation:
+            if not tau_ok[0]:
+                raise ValueError("HetSyn tau must be finite and positive")
+            self._mark_het_tau_validated(tau_old)
         self._ensure_het_syn_state()
-        self.pre_silence_ticks = self.pre_silence_ticks + dt
+        self.pre_silence_ticks = next_age
         if any_fired:
             obs_isi = self.pre_silence_ticks[fired].clamp(min=1.0, max=5000.0)
             if adapt_tau:
@@ -1052,10 +1074,21 @@ class GenesisSynapse:
             if adapt_tau:
                 target_col_tau = self.pre_isi_ema.unsqueeze(0)
                 self.tau_syn_het = (0.96 * self.tau_syn_het + 0.04 * target_col_tau).clamp(min=1.0, max=5000.0)
+                self._mark_het_tau_validated(self.tau_syn_het)
 
         decay_mat = self._het_decay_matrix(dt)
         self.het_trace.mul_(decay_mat).add_(x.unsqueeze(0)).mul_(self._mask_float())
         return self.het_trace
+
+    def _het_tau_validated(self, tau):
+        if tau.is_inference():
+            return False
+        state = _HET_VALIDATED_TAU.get(self)
+        return state is not None and state[0] is tau and state[1] == int(tau._version)
+
+    def _mark_het_tau_validated(self, tau):
+        if not tau.is_inference():
+            _HET_VALIDATED_TAU[self] = (tau, int(tau._version))
 
     def _het_decay_matrix(self, dt: float) -> torch.Tensor:
         """Матрица затухания гетеросинтического следа — с переиспользованием.
@@ -1071,10 +1104,18 @@ class GenesisSynapse:
         изменились `tau_syn_het` или шаг времени. Арифметика та же:
         ((het*decay) + x) * mask.
         """
+        dt = _elapsed_time(dt)
         tau = self.tau_syn_het
-        entry = _HET_DECAY_CACHE.get(self)
         if tau.device != self.het_trace.device or tau.dtype != self.het_trace.dtype:
             raise ValueError("HetSyn tau and trace tensors must share device and dtype")
+        if not self._het_tau_validated(tau):
+            if not bool((torch.isfinite(tau) & (tau > 0.)).all()):
+                raise ValueError("HetSyn tau must be finite and positive")
+            self._mark_het_tau_validated(tau)
+        if tau.is_inference():
+            # Inference tensors have no version counter; never cache them.
+            return torch.exp(-float(dt) / tau)
+        entry = _HET_DECAY_CACHE.get(self)
         if (entry is None or entry[1] is not tau
                 or entry[2] != int(tau._version) or entry[3] != float(dt)
                 or entry[0].shape != self.het_trace.shape
@@ -1105,6 +1146,7 @@ class GenesisSynapse:
             self.tau_syn_het = tau.clamp(min=1.0, max=5000.0).to(
                 device=self.w_slow.device,
                 dtype=(self.het_trace.dtype if hasattr(self, "het_trace") else self.w_slow.dtype))
+            self._mark_het_tau_validated(self.tau_syn_het)
         if not hasattr(self, "het_trace"):
             self.het_trace = torch.zeros_like(self.tau_syn_het)
 
@@ -1202,7 +1244,8 @@ class GenesisSynapse:
                      decay_weights: Optional[bool] = None,
                      plasticity_enabled: Optional[bool] = None,
                      spend_resource: Optional[bool] = None,
-                     pre_active: Optional[bool] = None) -> None:
+                     pre_active: Optional[bool] = None,
+                     _legacy_spend_first: bool = False) -> None:
         """External elapsed-time update, after forward and before any teaching.
 
         Pre/post activity enters traces once here, even without teaching. The
@@ -1221,6 +1264,9 @@ class GenesisSynapse:
         dt = _elapsed_time(dt)
         if dt == 0.0:
             return
+        if _legacy_spend_first and (bool(getattr(self, "externally_clocked", False))
+                                    or spend_resource is not True):
+            raise ValueError("legacy resource schedule requires standalone presynaptic expenditure")
         c = self.cfg
         x = torch.zeros_like(self.z_pre) if s_pre is None else s_pre.detach()
         post = torch.zeros_like(self.z_post) if s_post is None else s_post.detach()
@@ -1259,6 +1305,8 @@ class GenesisSynapse:
         should_age_traces = bool(getattr(self, "learning_enabled", True))
         if plasticity_enabled is not None:
             should_age_traces = should_age_traces and bool(plasticity_enabled)
+        if should_age_traces and dt > torch.finfo(self.spine_age.dtype).max:
+            raise ValueError("elapsed time exceeds spine age tensor range")
         if should_age_traces:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
@@ -1275,14 +1323,17 @@ class GenesisSynapse:
             _lsc = _lsc_before(self, "decay")
             self._decay_weight_reservoirs(dt)
             _lsc_after(_lsc, self)
-        recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
-        self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
+        if _legacy_spend_first:
+            self._legacy_resource_tick(dt, gln_rate, x)
+        else:
+            recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
+            self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
         if self.enable_het_syn and should_age_traces:
             self.step_het_syn_traces(x, dt=dt, adapt_tau=bool(getattr(self, "learning_enabled", True)))
         should_spend_resource = (
             bool(getattr(self, "externally_clocked", False))
             if spend_resource is None else bool(spend_resource))
-        if should_spend_resource and (
+        if not _legacy_spend_first and should_spend_resource and (
                 pre_active if pre_active is not None else float(x.max()) > 0.0):
             # Vesicle resources are consumed by presynaptic transmission. A
             # postsynaptic spike is not required for release, and coupling
@@ -1307,6 +1358,10 @@ class GenesisSynapse:
         dt = _elapsed_time(dt)
         if dt == 0.0:
             return
+        if (bool(getattr(self, "learning_enabled", True))
+                and (plasticity_enabled is None or bool(plasticity_enabled))
+                and dt > torch.finfo(self.spine_age.dtype).max):
+            raise ValueError("elapsed time exceeds spine age tensor range")
         if per_tick_ms is not None and (not math.isfinite(float(per_tick_ms))
                                         or float(per_tick_ms) <= 0.0):
             raise ValueError("per_tick_ms must be finite and positive")
@@ -1547,6 +1602,8 @@ class GenesisSynapse:
         post_rate = post_batch.mean(dim=0)
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         external = getattr(self, "externally_clocked", False)
+        if not external and dt > torch.finfo(self.spine_age.dtype).max:
+            raise ValueError("elapsed time exceeds spine age tensor range")
         if not external:
             gln_rate = float(getattr(self, "glutamine_rate", 1.0))
             if not math.isfinite(gln_rate):
@@ -1564,23 +1621,20 @@ class GenesisSynapse:
         self.last_ca_gain = ca_gain
         self.last_shunt_gain = shunt_gain
         # In v20 advance_time owns elapsed time, including non-teaching ticks.
+        # Legacy closed teaching has no caller-owned clock; give the entire
+        # elapsed interval to advance_time once. This ages eligibility and
+        # optional HetSyn just as a physical tick does, without durable decay.
+        if host_values["f_mod"] <= 0.0:
+            if not external:
+                self.advance_time(dt=dt, s_pre=s_pre, s_post=s_post,
+                                  decay_weights=False, plasticity_enabled=True,
+                                  spend_resource=True, _legacy_spend_first=True)
+            return SynOut(float(self.w_slow.abs().mean()), 0.0,
+                          torch.zeros_like(x))
         if not external:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.spine_age.add_(self._mask_float(), alpha=dt)
             self.spine_health.mul_(math.exp(dt * math.log(0.998)))
-        # The scalar-group preflight already checked tensor gate finiteness.
-        # Reuse its host value for the same closed-gate semantics as floats;
-        # retain the original tensor in subsequent device arithmetic.
-        if host_values["f_mod"] <= 0.0:
-            if not external:
-                # The legacy API has no caller-owned clock. Still advance
-                # elapsed physiology when the teaching gate is closed; the
-                # tag/spine age above has already advanced once in this call.
-                self.advance_time(dt=dt, s_pre=s_pre, s_post=s_post,
-                                  decay_weights=False, plasticity_enabled=False,
-                                  spend_resource=True)
-            return SynOut(float(self.w_slow.abs().mean()), 0.0,
-                          torch.zeros_like(x))
         # Медленный пре-след + мгновенный вход дают устойчивое окно коинциденции
         x_trace_batch = 0.6 * x_batch + 0.4 * self.z_pre.unsqueeze(0)
         x_trace = x_trace_batch.mean(dim=0)
@@ -1589,12 +1643,7 @@ class GenesisSynapse:
                 _lsc = _lsc_before(self, "decay")
                 self._decay_weight_reservoirs(dt, path="legacy_quiet")
                 _lsc_after(_lsc, self)
-                recovery = 1.0 - _exp_decay(
-                    dt * float(getattr(self, "glutamine_rate", 1.0)),
-                    500.0,
-                    name="synaptic_resource_tau",
-                )
-                self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
+                self._legacy_resource_tick(dt, gln_rate, x)
                 self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
                 self.z_pre.mul_(trace_decay).add_(x)
                 self.z_post.mul_(trace_decay).add_(post_rate)
@@ -1819,34 +1868,32 @@ class GenesisSynapse:
         # Актиновое здоровье шипика H_ij (Узел 4): укрепляется при ко-активации и теге,
         # медленно распадается при неиспользовании
         use_signal = coinc.add(self.tag, alpha=0.3).mul_(mask_float)
-        if not external:
-            self.spine_health.mul_(math.exp(dt * math.log(0.998)))
+        # Passive aging already occurred exactly once in the owning clock.
         self.spine_health.add_(use_signal, alpha=0.025).clamp_(0.0, 1.0)
         # Медленная утечка к нулю (HARD и SOFT защищены от пассивного стирания!)
         if not external:
             _lsc = _lsc_before(self, "decay")
             self._decay_weight_reservoirs(dt, path="legacy_active")
             _lsc_after(_lsc, self)
-        # SOC-депрессия: спайк тратит ресурс u_syn, а глутаминовый цикл восстанавливает
-        if not external and float(x.max()) > 0.0:
-            # Match the externally clocked contract: a presynaptic release
-            # spends resource whether or not a postsynaptic spike follows.
-            # Use only the presynaptic event; E[pre]×E[post] invents
-            # cross-example coactivation in a batch.
-            spent = x.unsqueeze(0).mul(self.mask).clamp_(0.0, 1.0)
-            self.u_syn.sub_(spent, alpha=0.15).clamp_(min=0.05)
+        # Legacy resource evolution must not change its event order with
+        # teaching activity. The external clock remains the physical owner.
         if not external:
-            gln_rate = float(getattr(self, "glutamine_rate", 1.0))
-            recovery = 1.0 - _exp_decay(
-                dt * max(0.0, gln_rate), 500.0, name="synaptic_resource_tau"
-            )
-            self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
+            self._legacy_resource_tick(dt, gln_rate, x)
             if self.enable_het_syn:
                 self.step_het_syn_traces(x, dt=dt, adapt_tau=True)
             self.z_pre.mul_(trace_decay).add_(x)
             self.z_post.mul_(trace_decay).add_(post_rate)
         return SynOut(float(self.w_slow.abs().mean()), float(dw.abs().mean()),
                       x)
+
+    def _legacy_resource_tick(self, dt: float, gln_rate: float,
+                              pre: torch.Tensor) -> None:
+        """Historical standalone expenditure→recovery order for either gate."""
+        if float(pre.max()) > 0.0:
+            spent = (pre.unsqueeze(0) * self.mask).clamp_(0.0, 1.0)
+            self.u_syn.sub_(spent, alpha=0.15).clamp_(min=0.05)
+        recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
+        self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
 
     def structural_plasticity(self, prune_thresh: float = 0.015,
                               max_frac: float = 0.05,

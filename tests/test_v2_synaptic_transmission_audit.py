@@ -230,9 +230,10 @@ def test_legacy_zero_modulator_still_advances_one_physiological_tick():
     syn.learn(torch.zeros(1, 1), torch.ones(1, 1), torch.zeros(1, 1),
               f_mod=0.0)
 
-    # advance_time owns this no-teaching transition: recovery occurs before
-    # the presynaptic release is spent.
-    expected = 0.85
+    # Standalone legacy ticks retain their historical spend→recovery order
+    # regardless of teaching gate. The externally clocked owner separately
+    # retains recovery→spend (see test_external_learning_keeps_activity_driven_resource_spend).
+    expected = 0.85 + 0.15 * (1.0 - torch.exp(torch.tensor(-1.0 / 500.0)).item())
     assert syn.u_syn.item() == pytest.approx(expected)
     assert syn.z_pre.item() == pytest.approx(1.0)
 
