@@ -31,6 +31,14 @@
   с eventful content/EOS, NLL, correctness, cost и rollback guard. Ни один
   профиль не установлен в runtime; reserve, свободная генерация и retention
   остаются независимыми критериями допуска.
+- Wave43: [контур самообразования](archive/WAVE43_SELF_EDUCATION.md) связывает
+  exact native train atlas и корпус по pinned SHA, exact stimulus/target ID
+  и connected component. Eventless/ambiguous семьи требуют диагностики,
+  не weight fit; подтверждённые дефициты номинируют новые train siblings
+  в существующий bounded curriculum selector. Только явно запрошенный
+  raw-text decoder-only TRACE-FIRST fit, с проверкой receipts и rollback,
+  создаёт NOT_ACCEPTED предложение. Matched train re-observation не заменяет
+  независимую нативную acceptance/retention; reserve не оценивается.
 
 
 ## Внешнее обучение и приём знаний: три независимых критерия

@@ -555,3 +555,19 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   (нет PyTorch/полного checkout).
 - Полноценный checkpoint, G3/GPU, held-out reserve, свободная речь,
   retention и live release не измерялись; ни один gain не установлен.
+
+## Wave43 — самообразование по измеренным дефицитам (исследовательская ветка)
+
+- Итог Wave42: [CI #203](https://github.com/GitMaxer/lane1beta/actions/runs/52118826583)
+  полностью зелёный, 2 882 CPU contract + 1 006 Night Lab native тестов,
+  8 skipped, 36 subtests passed; 6 830 collected.
+- [Wave43](archive/WAVE43_SELF_EDUCATION.md): exact train-only diagnosis,
+  выбор новых train siblings в измеренных connected families, bounded
+  curriculum и опциональный one-epoch raw decoder-only detached proposal.
+  Eventless/ambiguous не становятся вымышленными обучающими ошибками;
+  повторное matched train наблюдение даёт backoff/next-action recommendation.
+- Локально 23/23 контрактных тестов Wave41–43, compileall новых файлов прошёл.
+  Два отдельные CPU-теста Wave43 отправлены в CI (actual tiny Flat observation
+  и controlled receipt → actual detached trainer); локально PyTorch отсутствует.
+- Нет native release, reserve, полноразмерного checkpoint/G3/GPU замера,
+  свободной генерации или retention. Runtime и мастер не изменены.
