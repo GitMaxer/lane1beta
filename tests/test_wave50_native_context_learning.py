@@ -27,6 +27,13 @@ def _write(tmp_path, name, report, summary):
 def test_native_context_and_error_balance_factorial(tiny, tmp_path):
     corpus, stages, protected, path, anchor = prepare_sequential_fixture(
         tiny, tmp_path, engineered_threshold=False)
+    # tiny_core uses __new__ rather than Flat.__init__. Once dendritic
+    # tokens exist, TDR really calls neuromodulatory_gains, which requires
+    # the constructor's frozen initial operating point. Capture it once
+    # from the actual fixture chemistry BEFORE either anchor, not per arm.
+    tiny._neuromod_reference = dict(tiny._raw_neuromod_gains())
+    path = tmp_path / "natural-wave50-anchor.pt"
+    anchor = save_trace_anchor(tiny, path)
     initial = export_native_bundle(tiny)
     theta = [float(c.pyr.theta_base.mean()) for c in tiny.moe_cortex.columns]
     assert all(t != -80. for t in theta)
