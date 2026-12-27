@@ -329,6 +329,8 @@ class OrganismPhysiology(NeuroChemistry):
     def reward(self, rpe: float) -> dict:
         """Apply reward-linked DA and negative-outcome 5HT impulses."""
         rpe = _scalar("rpe", rpe, signed=True)
+        self._validate_configuration()
+        self._validate_owned_state()
         p = self.physiology_cfg
         # min/max are not validity checks: Python can turn NaN into a
         # plausible saturated level, hiding an invalid restored reward state.
@@ -373,8 +375,17 @@ class OrganismPhysiology(NeuroChemistry):
 
         Repeated NREM requests are recorded but do not restart the dwell timer.
         """
+        self._validate_configuration()
+        self._validate_owned_state()
+        old_phase, old_awake, old_elapsed = self.phase, self.is_awake, self.phase_elapsed_ms
+        before_events = len(self.phase_events)
         self._transition("nrem", "requested", "requested")
-        return self.bundle()
+        try:
+            return self.bundle()
+        except Exception:
+            self.phase, self.is_awake, self.phase_elapsed_ms = old_phase, old_awake, old_elapsed
+            del self.phase_events[before_events:]
+            raise
 
     def _transition(self, phase: str, reason: str, provenance: str = "natural") -> None:
         self.phase_events.append({
@@ -621,8 +632,34 @@ class OrganismPhysiology(NeuroChemistry):
                 or self.is_awake != (self.phase == "awake")):
             raise ValueError("invalid physiology phase/awake state")
         if (not math.isfinite(self.time_ms) or self.time_ms < 0.0
-                or not math.isfinite(self.phase_elapsed_ms) or self.phase_elapsed_ms < 0.0):
+                or not math.isfinite(self.phase_elapsed_ms) or self.phase_elapsed_ms < 0.0
+                or isinstance(self.tick, bool) or not isinstance(self.tick, Integral) or self.tick < 0
+                or not isinstance(self.phase_events, list)):
             raise ValueError("invalid physiology clock state")
+
+    def _advance_undo(self):
+        """Lightweight local undo for an exceptional later substep.
+
+        The native integrator replaces its zonal tensors rather than editing
+        them in-place, writes only scalar chemistry fields, and appends
+        phase receipts. Holding the old references preserves their exact
+        tensors/identity without a clone of the organism or event history.
+        """
+        names = ("zone_atp", "zone_ado", "zone_load", "last_inputs",
+                 "phase", "is_awake", "time_ms", "tick", "phase_elapsed_ms",
+                 "vlpo", "ticks_awake", "ticks_asleep")
+        return ({name: getattr(self, name) for name in names},
+                self.s, vars(self.s).copy(), self.phase_events, len(self.phase_events))
+
+    def _restore_advance_undo(self, undo) -> None:
+        attrs, state, scalar_values, events, event_count = undo
+        for name, value in attrs.items():
+            setattr(self, name, value)
+        self.s = state
+        vars(state).clear()
+        vars(state).update(scalar_values)
+        self.phase_events = events
+        del events[event_count:]
 
     def advance(self, zone_load: torch.Tensor, *, ca_mean: float = 0.0,
                 ca_by_zone: torch.Tensor | None = None,
@@ -720,10 +757,16 @@ class OrganismPhysiology(NeuroChemistry):
             first_step = min(first_step, p.rem_duration_ms - self.phase_elapsed_ms)
         elif self.phase == "nrem" and self.phase_elapsed_ms < p.nrem_min_ms:
             first_step = min(first_step, p.nrem_min_ms - self.phase_elapsed_ms)
+        expired_rem = self.phase == "rem" and self.phase_elapsed_ms >= p.rem_duration_ms
         if (end_time <= self.time_ms or first_step <= 0.0
-                or dt - first_step >= dt or self.time_ms + first_step <= self.time_ms):
+                or dt - first_step >= dt or self.time_ms + first_step <= self.time_ms
+                or (not expired_rem and self.phase_elapsed_ms + first_step <= self.phase_elapsed_ms)):
             raise ValueError("duration cannot advance the represented physiology clock")
 
+        # Only a multi-substep advance (or zero-time REM reconciliation)
+        # can encounter a later, state-dependent, unrepresentable boundary.
+        # Ordinary one-step ticks retain their no-snapshot hot path.
+        undo = self._advance_undo() if dt > first_step or expired_rem else None
         self.zone_load = load
         self.last_inputs = {
             **inputs,
@@ -736,31 +779,60 @@ class OrganismPhysiology(NeuroChemistry):
         }
         self.tick += 1
         remaining = dt
-        while remaining > 0.0:
-            step = min(remaining, p.integration_step_ms)
-            if self.phase == "rem":
-                step = min(step, p.rem_duration_ms - self.phase_elapsed_ms)
-            elif self.phase == "nrem" and self.phase_elapsed_ms < p.nrem_min_ms:
-                step = min(step, p.nrem_min_ms - self.phase_elapsed_ms)
-            if step <= 0.0:
-                # A restored/corrupted REM dwell can already be past its phase
-                # boundary. Let the state machine repair it, but fail closed if
-                # it cannot advance instead of integrating a negative interval.
-                old_phase = self.phase
+        elapsed = correction = 0.0
+        try:
+            while remaining > 0.0:
+                step = min(remaining, p.integration_step_ms)
+                if self.phase == "rem":
+                    step = min(step, p.rem_duration_ms - self.phase_elapsed_ms)
+                elif self.phase == "nrem" and self.phase_elapsed_ms < p.nrem_min_ms:
+                    step = min(step, p.nrem_min_ms - self.phase_elapsed_ms)
+                if step <= 0.0:
+                    # An expired restored REM dwell can already be past its
+                    # boundary; reconcile it without inventing time.
+                    old_phase = self.phase
+                    self._check_phase()
+                    if self.phase == old_phase:
+                        raise RuntimeError(f"Non-positive physiology substep in {self.phase!r} phase")
+                    continue
+                next_time = self.time_ms + step
+                next_dwell = self.phase_elapsed_ms + step
+                next_remaining = remaining - step
+                if undo is not None:
+                    # Independent compensated relative elapsed sum is used
+                    # only to identify a phantom endpoint remainder from
+                    # repeated subtraction (e.g. ten 0.1ms substeps of 1ms).
+                    # It must never erase a real positive later phase gap.
+                    corrected_step = step - correction
+                    next_elapsed = elapsed + corrected_step
+                    correction = (next_elapsed - elapsed) - corrected_step
+                    elapsed = next_elapsed
+                    if next_remaining > 0.0 and elapsed == dt:
+                        next_remaining = 0.0
+                        next_time = end_time
+                # A tiny positive later phase gap can fail to advance
+                # absolute time or its own elapsed counter/remaining budget.
+                # A final rounding overshoot is limited to the admitted
+                # endpoint *before* recording its phase transition.
+                if next_remaining == 0.0 and next_time > end_time:
+                    next_time = end_time
+                if (next_time <= self.time_ms or next_dwell <= self.phase_elapsed_ms
+                        or next_remaining >= remaining or next_time > end_time
+                        or (next_remaining > 0.0 and next_time >= end_time)):
+                    raise ValueError("later substep cannot advance the represented physiology clock")
+                self._integrate(effective_load, inputs, step)
+                self.time_ms = next_time
+                self.phase_elapsed_ms = next_dwell
+                remaining = next_remaining
                 self._check_phase()
-                if self.phase == old_phase:
-                    raise RuntimeError(
-                        f"Non-positive physiology substep in {self.phase!r} phase")
-                continue
-            self._integrate(effective_load, inputs, step)
-            self.time_ms += step
-            self.phase_elapsed_ms += step
-            remaining -= step
-            self._check_phase()
-        self.time_ms = end_time
-        self.ticks_awake += int(self.is_awake)
-        self.ticks_asleep += int(not self.is_awake)
-        return self.bundle()
+            self.time_ms = end_time
+            self.ticks_awake += int(self.is_awake)
+            self.ticks_asleep += int(not self.is_awake)
+            return self.bundle()
+        except Exception:
+            if undo is not None:
+                self._restore_advance_undo(undo)
+            raise
 
     def f_mod(self, energy_ok: float = 1.0) -> float:
         """A genuinely zero gate in sleep, energy deficit or high pressure.

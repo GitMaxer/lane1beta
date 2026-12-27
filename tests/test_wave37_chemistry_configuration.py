@@ -33,8 +33,8 @@ def test_bad_mutable_chemistry_config_precedes_restore_and_tick(axis,bad):
                                       ("integration_step_ms",0.)])
 def test_bad_mutable_physiological_config_precedes_positive_tick(axis,bad):
     p=OrganismPhysiology(1)
-    setattr(p.physiology_cfg,axis,bad)
     if axis=="ach_nrem_tau_ms":p.request_sleep()
+    setattr(p.physiology_cfg,axis,bad)
     with pytest.raises(ValueError):
         p.advance(torch.ones(1))
     assert p.tick==0 and p.time_ms==0 and not p.last_inputs

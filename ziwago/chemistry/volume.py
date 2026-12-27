@@ -78,7 +78,8 @@ class VolumeTransmission:
         low, high = torch.aminmax(value)
         return float(low), float(high)
 
-    def _matched_batch_state(self, batch: int, *, device, dtype) -> dict[str, torch.Tensor]:
+    def _matched_batch_state(self, batch: int, *, device, dtype,
+                             clock_bounds=None) -> dict[str, torch.Tensor]:
         """Validate and expand candidate fields; never merge trajectories."""
         matched = {}
         packed = self._use_packed_checks(device)
@@ -98,6 +99,7 @@ class VolumeTransmission:
                     raise ValueError(f"invalid {name} state: values must be nonnegative")
                 if high_bound is not None and high > high_bound:
                     raise ValueError(f"invalid {name} state: values must be in [0, {int(high_bound)}]")
+                return low, high
             else:
                 check((~torch.isfinite(value).all()).to(device), f"invalid {name} state: values must be finite")
                 check((value < 0.0).any().to(device), f"invalid {name} state: values must be nonnegative")
@@ -118,9 +120,15 @@ class VolumeTransmission:
             # restored value (e.g. negative FP64 becomes FP16 signed zero).
             # Validate the original values too, only when dtype changes;
             # keep pending flags on the consumer device for packed checking.
-            if raw.dtype != dtype and raw.numel() > 0:
+            # Fatigue time is a physical elapsed counter, not a
+            # concentration. BF16 stalls at 256 consecutive 1ms increments
+            # and FP16 at 2048. Keep this one field at least FP32, and do
+            # not narrow an existing wider elapsed counter on a dtype change.
+            field_dtype = (torch.promote_types(torch.promote_types(dtype, torch.float32), raw.dtype)
+                           if name == "attract_dur" else dtype)
+            if raw.dtype != field_dtype and raw.numel() > 0:
                 check_values(raw, name)
-            value = raw.to(device=device, dtype=dtype)
+            value = raw.to(device=device, dtype=field_dtype)
             if value.ndim == 1:
                 if batch == 1:
                     value = value.contiguous()
@@ -135,7 +143,9 @@ class VolumeTransmission:
                 )
             elif value.ndim != 2:
                 raise ValueError(f"invalid {name} state rank {value.ndim}")
-            check_values(value, name)
+            extrema = check_values(value, name)
+            if name == "attract_dur" and clock_bounds is not None and extrema is not None:
+                clock_bounds.append(extrema[1])
             if batch == 1 and value.ndim == 2:
                 value = value[0]
             matched[name] = value
@@ -237,7 +247,9 @@ class VolumeTransmission:
             emits_no = None
             tiny_ca = bool(((ca > 0.0) & (ca < small_limit)).any())
             tiny_spikes = bool(((spikes > 0.0) & (spikes < small_limit)).any())
-        matched = self._matched_batch_state(ca.shape[0], device=ca.device, dtype=ca.dtype)
+        clock_bounds = [] if ca.device.type == "cpu" and not packed else None
+        matched = self._matched_batch_state(
+            ca.shape[0], device=ca.device, dtype=ca.dtype, clock_bounds=clock_bounds)
         src = ca                         # [B,N], never average independent organisms
         spike_rate = spikes
         # Источник NO при Ca2+ > порога; диффузия свёрткой + распад
@@ -297,14 +309,29 @@ class VolumeTransmission:
         ecb_field = self._batched(matched["ecb_field"]) * ecb_decay + ecb_source
         ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
-        attract_dur = self._batched(matched["attract_dur"])
-        attract_dur = torch.where(spike_rate > 0.5,
-                                  attract_dur + dt,
-                                  torch.zeros_like(attract_dur))
+        previous_duration = self._batched(matched["attract_dur"])
+        active = spike_rate > 0.5
+        advanced_duration = previous_duration + dt
+        # A positive physical active interval must not silently stall even
+        # in the minimum FP32 counter (or a restored FP64 counter).
+        # Candidate check is included in the existing precommit host read.
+        # On CPU the already validated counter maximum gives a conservative
+        # spacing bound for every nonnegative counter. Two spacings of
+        # margin also cover rounding the scalar dt to the counter dtype.
+        # Ordinary ms-scale steps need no additional full-field scan.
+        if clock_bounds:
+            info = torch.finfo(previous_duration.dtype)
+            spacing_bound = max(clock_bounds[0] * info.eps, info.tiny * info.eps)
+            guaranteed = dt > 2.0 * spacing_bound
+        else:
+            guaranteed = False
+        clock_progress = True if guaranteed else ((~active) | (advanced_duration > previous_duration)).all()
+        attract_dur = torch.where(active, advanced_duration,
+                                  torch.zeros_like(previous_duration))
         eject = (attract_dur > 200.0).to(ecb_field.dtype) * ecb_field
         last_eject = eject.clamp(0.0, 1.0)
         if packed or bool(eject.any()):
-            attract_dur *= (1.0 - last_eject)
+            attract_dur *= (1.0 - last_eject.to(attract_dur))
         candidates = dict(no=no, h2s=h2s, ecb_field=ecb_field,
                           attract_dur=attract_dur, last_eject=last_eject)
         # Finite external inputs can still overflow the representable dtype
@@ -318,14 +345,17 @@ class VolumeTransmission:
             finite = all(math.isfinite(lo) and math.isfinite(hi) for lo, hi in extrema)
             nonnegative = all(lo >= 0.0 for lo, _ in extrema)
         else:
-            finite, nonnegative = torch.stack((
+            finite, nonnegative, clock_progress = torch.stack((
                 torch.stack([torch.isfinite(v).all() for v in candidates.values()]).all(),
                 torch.stack([(v >= 0.0).all() for v in candidates.values()]).all(),
+                clock_progress,
             )).detach().cpu().tolist()
         if not finite:
             raise ValueError("volume integration produced a nonfinite field")
         if not nonnegative:
             raise ValueError("volume integration produced a negative field")
+        if not bool(clock_progress):
+            raise ValueError("active fatigue duration cannot advance its represented clock")
         for name, value in candidates.items():
             setattr(self, name, value[0] if ca.shape[0] == 1 else value)
         return self.no
