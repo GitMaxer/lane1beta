@@ -296,6 +296,19 @@ def _full_frame_inputs(a,b):
     return _same(aa,bb) and _same(chemical(ca),chemical(cb))
 
 
+def _effective_field_equal(a,old_frame,b,new_frame):
+    # This is deliberately separate from strict full input equality.
+    # Actual native outputs expose precisely the effective local/NE/release
+    # gains and recurrence retention; irrelevant DA/NMDA/load differences
+    # need not disqualify an otherwise constant numerical forward field.
+    return (_same(a["spikes_by_zone"],b["spikes_by_zone"])
+            and _same(a["zone_weights"].float().clamp_min(0.0),
+                      b["zone_weights"].float().clamp_min(0.0))
+            and all(_same(getattr(old_frame,k),getattr(new_frame,k)) for k in (
+                "local_chemical_gain","ne_surprise_gain_by_zone",
+                "global_release_gain","recurrent_retention")))
+
+
 @torch.no_grad()
 def qualify(segments):
     _source_guard()
@@ -307,11 +320,13 @@ def qualify(segments):
         cache=_ZoneProjection(fast)
         run=_cache_integrator(cache)
         full_ns=fast_ns=0
-        held=0; varying_ne=0; previous=None
+        held=0; effective_held=0; varying_ne=0; previous=None; previous_frame=None
         for call in segment.calls:
             kw=call.kwargs
             if previous is not None and _full_frame_inputs(previous,kw):held+=1
-            previous=kw
+            if previous is not None and _effective_field_equal(previous,previous_frame,kw,call.frame):
+                effective_held+=1
+            previous=kw;previous_frame=call.frame
             t=perf_counter_ns()
             baseline=full.integrate(**kw)
             full_ns+=perf_counter_ns()-t
@@ -328,6 +343,8 @@ def qualify(segments):
                 varying_ne+=1
         rows.append(dict(ticks=len(segment.calls),first_tick=segment.calls[0].kwargs["tick_id"],
                          last_tick=segment.calls[-1].kwargs["tick_id"],held_adjacent=held,
+                         effective_field_held_adjacent=effective_held,
+                         raw_all_zone_spikes_held_adjacent=cache.dirty_by_tick.count(0),
                          neutral_ne_false_ticks=varying_ne,
                          telemetry=segment.start.collect_telemetry,
                          projected_rows=cache.rows,native_projected_rows=cache.full_rows,
@@ -335,6 +352,8 @@ def qualify(segments):
     return dict(scope="detached native Mesh replay of actual recorded input stream; not live speed",
                 native_source_sha256=NATIVE_SOURCE_SHA256,ticks=sum(r["ticks"] for r in rows),
                 segments=len(rows),held_adjacent=sum(r["held_adjacent"] for r in rows),
+                effective_field_held_adjacent=sum(r["effective_field_held_adjacent"] for r in rows),
+                raw_all_zone_spikes_held_adjacent=sum(r["raw_all_zone_spikes_held_adjacent"] for r in rows),
                 neutral_ne_false_ticks=sum(r["neutral_ne_false_ticks"] for r in rows),
                 native_projected_rows=sum(r["native_projected_rows"] for r in rows),
                 projected_rows=sum(r["projected_rows"] for r in rows),

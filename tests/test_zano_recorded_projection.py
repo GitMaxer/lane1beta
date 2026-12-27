@@ -38,6 +38,7 @@ def test_native_dirty_zone_control_real_changing_chemistry():
     assert r["rows"][0]["dirty_by_tick"]==[4,0,1,1,0,0]
     assert r["projected_rows"]==6 and r["native_projected_rows"]==24
     assert r["neutral_ne_false_ticks"]>0
+    assert r["effective_field_held_adjacent"]==0 and r["raw_all_zone_spikes_held_adjacent"]==3
     assert "integrate" not in vars(owner)
 
 

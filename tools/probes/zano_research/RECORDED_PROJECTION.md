@@ -54,9 +54,14 @@ English prompts; four untrained native greedy generations with 17 registered
 candidate tokens (not full vocabulary) and eight continuing actual native
 sensory windows, all eventful. **48/48 actual Mesh frames and complete
 owner states exact**, all six strict anchors restored. 0/42 adjacent pairs
-hold every recorded physical input field except tick; this shows why the
-held-input Wave42 assumption is not admitted for these observations. Yet
-only 92/192 native raw projection rows are needed (52.1% fewer), separately
+hold every recorded physical input field except tick. Separately, **0/42**
+adjacent pairs hold the actual effective forward field and recurrence retention
+(raw spikes, clamped zone weights, actual local/NE/release gains and retention);
+this excludes irrelevant DA/NMDA/load differences from the comparison. **14/42**
+adjacent pairs hold all raw zonal spike rows, with partial-zone stability in
+the other transitions. Wave42's held-input qualification therefore does not
+apply to this panel (telemetry is also enabled). Yet only 92/192 native raw
+projection rows are needed (52.1% fewer), separately
 40/64 rows in free generation and 52/128 in continued sensory windows.
 Actual native NE gain was neutral on this panel; the synthetic adversarial
 control exercises changing nonneutral NE, ATP/ADO, signed zero, duplicate

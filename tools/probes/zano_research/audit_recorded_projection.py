@@ -91,6 +91,8 @@ def run(assets):
                 total_native_rows=sum(r["native_projected_rows"] for r in rows),
                 total_projected_rows=sum(r["projected_rows"] for r in rows),
                 total_held_adjacent=sum(r["held_adjacent"] for r in rows),
+                total_effective_field_held_adjacent=sum(r["effective_field_held_adjacent"] for r in rows),
+                total_raw_all_zone_spikes_held_adjacent=sum(r["raw_all_zone_spikes_held_adjacent"] for r in rows),
                 total_non_neutral_ne_ticks=sum(r["neutral_ne_false_ticks"] for r in rows))
 
 
