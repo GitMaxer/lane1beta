@@ -561,3 +561,65 @@ mode. Record both positive/negative data; no claim that reserved mode
 must beat periodic or every-tick checking. First audit artifact remains
 separate and linked above. Retain all safety gates and disabled
 production integration.
+
+
+## Wave 38 — Adaptive Neuroenergetic Arbitration (measured selected-only cost)
+
+Wave37b confirmed safe fixed-witness reuse but the chemical schedule did
+not beat the simple periodic/every-tick alternatives in measured CPU time.
+Keep four exact modes: full, every-tick witness (Wave36), periodic and
+reserved metabolic (Wave37b). Exclude original unreserved v1 from arms
+because it was dominated in prior controlled audits; it remains in
+Wave37 comparisons. The new isolated controller chooses ONE mode per
+held epoch, sees ONLY its actual elapsed nanoseconds divided by logical
+ticks, and never authorizes reuse. All native exact witness/trace/event
+guards remain in the existing replay. No production imports, owner
+callbacks, live physiology, learner, GPU, approximate commit, or ATP model.
+
+Current causal context: exact Mesh width/zones/fanout, horizon bucket,
+current input event density bucket (not a profile label), estimated
+native ACh-dependent retention and ATP/Ado release gain bins using
+identical chemistry expressions. Context is only an economic feature;
+not a fixed-point proof. Native control verifies retention and local
+gain with fixed input and graph and changed chemistry. Cold/expired or
+capacity-limited context starts full. One outstanding decision identity
+and exact selected timing; 2 samples/arm minimum, recent window 5,
+max age 64 decisions, hard 48 global and 12/context alternative
+exploration, no reset of budget after drift. Local median and MAD
+empirical guards, 3% margin, 2 committed-choice dwell, two consecutive
+large slowdowns of same arm reset context evidence to full; not a
+confidence interval or guarantee of regret or optimality. Bounded context,
+history and decision count. Timing learning is endpoint-only; capture
+is separate recorded-choice replay. Static comparison uses the same
+per-epoch seal/clone and original exact native trace loop, no context
+selection overhead for static; outer actual wall time includes
+arbitration/context extraction and receipt handling. Elapsed selected
+mode alone updates cost model; no oracle or counterfactual cost fed back.
+
+11/11 local tests: identity, bounded local/global exploration, context
+isolation, stale/overflow fallback, drift no budget reset, margin/dwell,
+invalid data, identical prefixes. Reference-only deterministic
+injected-cost experiment 180 decisions/34 explorations/3 drift resets,
+total adaptive cost 7,685,880 vs best constant periodic 8,153,347
+(5.73% less), oracle 6,523,410 (adaptive 17.82% higher).
+Phase 2 adaptive 4,106,083 vs periodic 3,934,849 (4.35% worse).
+These are constructed costs, NOT measured native timing or learned
+speech. Report negative phase as well.
+
+Full CPU audit on new seed38 width32 alternating density/chemistry and
+seed151 width128 blockwise transitions; 60 held epochs ×64 ticks per
+workload. 3 rotating timed repetitions of every static mode + fresh
+adaptive policy; each selected decision recorded with past estimates,
+observed cost, reason, and exact replay counters. Check final listed
+owner fields bitwise against full in each repetition and initial owner
+untouched. Re-execute first actual chosen decision stream with capture
+and independently full native capture, compare every frame and both
+trace states bitwise (7,680 ticks total). Measure whole schedule wall
+time including exploration/selection costs and report actual
+speedups/slowdowns vs full and post-hoc best static. Chemistry,
+invalid-mode veto. Results are hardware-specific, not whole organism,
+CUDA, learning, speech, physical energy or ATP improvements. If static
+wins, report it directly and keep research-only. Run
+`python experiments/zano/audit_neuroenergetic_arbitration.py`
+(or `--reference-only`). Main, trainer, generator, master checkpoint
+untouched.
