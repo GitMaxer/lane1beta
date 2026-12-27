@@ -665,3 +665,16 @@ research refs; old W/context transfer not promoted. Archived trainer v3
 packaging repair delivered separately; no GPU or trainer/weight changes
 in main. [Full admission report](archive/THIRD_SELECTIVE_ADMISSION_2026-12-28.md)
 and [full-vocabulary raw evidence](../reports/research/native_full_vocab_retention/README.md).
+
+### Четвёртая выборочная интеграция (2026-12-28)
+
+[Полный аудит](archive/FOURTH_SELECTIVE_ADMISSION_2026-12-28.md):
+- Диагностический native generation probe учитывает все физические окна
+  восстановления Mesh и видимый декодеру суффикс, без изменения stock policy.
+- Source-sphere AB на двух seed: 22/24 правильных первых токенов; точный EOS
+  остаётся проблемой. Независимый seed83: train-only STOP/CONTINUE margin
+  повышает exact+EOS с 9/12 до 11/12 на всём словаре; не активирован в тренере.
+- Wave43: 48/48 точных физических переходов в detached replay, 92/192
+  зональных проекций пересчитаны; ускорение всей физиологии не доказано.
+- CAM/CA3 ролевые механизмы пока не проходят независимые causal-role gates;
+  оставлены в research. Новый GPU запуск не сделан.
