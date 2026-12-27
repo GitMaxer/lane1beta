@@ -1,0 +1,142 @@
+{
+  "device": "cuda",
+  "runtime_source_sha256": "59e2bd6c2d6adbb2afb4bba9469cce8e0f9f0a1d58a4dc9b8e5be60f9a333c35",
+  "physics_core_sha256": "83a2937e78066d5663bd18208b847ec804940a831fc592039ed8acef61c0bb40",
+  "mesh_arms": [
+    {
+      "competition_mode": "wta",
+      "integration_mode": "max",
+      "timescale_banks": null,
+      "nonstructural_update_mode": "row_reject",
+      "sparse_projection": false,
+      "ms_per_tick": 13.1004,
+      "eventful_fraction": 0.75,
+      "mean_active_fraction": 0.9976,
+      "quiet_tail_active_fraction": 1.0
+    },
+    {
+      "competition_mode": "coincidence_top2",
+      "integration_mode": "gated_blend",
+      "timescale_banks": [
+        0.35,
+        0.65,
+        0.85,
+        0.96
+      ],
+      "nonstructural_update_mode": "exponentiated",
+      "sparse_projection": false,
+      "ms_per_tick": 5.7028,
+      "eventful_fraction": 0.75,
+      "mean_active_fraction": 0.9976,
+      "quiet_tail_active_fraction": 1.0
+    },
+    {
+      "competition_mode": "wta",
+      "integration_mode": "max",
+      "timescale_banks": null,
+      "nonstructural_update_mode": "row_reject",
+      "sparse_projection": true,
+      "ms_per_tick": 3.3044,
+      "eventful_fraction": 0.75,
+      "mean_active_fraction": 0.9976,
+      "quiet_tail_active_fraction": 1.0
+    }
+  ],
+  "mesh_learn_vectorize": {
+    "vectorize_False": {
+      "ms": 5.0349,
+      "update_norm": 0.019369
+    },
+    "vectorize_True": {
+      "ms": 2.3464,
+      "update_norm": 0.019369
+    }
+  },
+  "csr_vs_dense_gpu": {
+    "use_csr_gpu_True": {
+      "ms_per_call": 0.0713
+    },
+    "use_csr_gpu_False": {
+      "ms_per_call": 0.0436
+    }
+  },
+  "sll_logit_scale_sensitivity": {
+    "beta_1": {
+      "target_nll": 6.0895,
+      "target_prob": 0.002266
+    },
+    "beta_4": {
+      "target_nll": 0.4578,
+      "target_prob": 0.632661
+    },
+    "beta_8": {
+      "target_nll": 0.0001,
+      "target_prob": 0.999903
+    },
+    "beta_16": {
+      "target_nll": -0.0,
+      "target_prob": 1.0
+    }
+  },
+  "physiology_deadzone": {
+    "hard_threshold": {
+      "awake_samples": 300,
+      "awake_zero_fmod_samples": 196,
+      "final_phase": "awake",
+      "final_process_s": 0.6269
+    },
+    "smooth_pressure": {
+      "awake_samples": 300,
+      "awake_zero_fmod_samples": 0,
+      "final_phase": "awake",
+      "final_process_s": 0.6269
+    }
+  },
+  "feedforward_pv_damping": {
+    "ff_pv_gain_0": {
+      "mean_rate": 0.1311,
+      "peak_rate": 1.0,
+      "silent_ticks": 22,
+      "burst_gt50_ticks": 3
+    },
+    "ff_pv_gain_0.5": {
+      "mean_rate": 0.0,
+      "peak_rate": 0.0,
+      "silent_ticks": 32,
+      "burst_gt50_ticks": 0
+    },
+    "ff_pv_gain_1.5": {
+      "mean_rate": 0.0,
+      "peak_rate": 0.0,
+      "silent_ticks": 32,
+      "burst_gt50_ticks": 0
+    },
+    "ff_pv_gain_3": {
+      "mean_rate": 0.0,
+      "peak_rate": 0.0,
+      "silent_ticks": 32,
+      "burst_gt50_ticks": 0
+    }
+  },
+  "volume_no_tail": {
+    "peak_normalized": {
+      "after_1ms": 1.0,
+      "after_10s_source_free": 1.0
+    },
+    "hill": {
+      "after_1ms": 0.933059,
+      "after_10s_source_free": 0.000632
+    }
+  },
+  "stop_gate_separability": {
+    "before_cont_stop": [
+      0.48763990993547845,
+      0.49172034834506795
+    ],
+    "after_cont_stop": [
+      0.07339738920458891,
+      0.9473663664797323
+    ]
+  },
+  "note": "Isolated component probe; does not claim live G3 generation or assimilation."
+}

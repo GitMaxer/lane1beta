@@ -1,0 +1,214 @@
+{
+  "schema": "ziwago.monolith-sync-audit.v1",
+  "file_count": 240,
+  "total_lines": 78628,
+  "total_bytes": 4441840,
+  "total_d2h_sync_calls": 786,
+  "top_by_lines": [
+    {
+      "path": "organism/flat.py",
+      "lines": 7782,
+      "bytes": 457056,
+      "d2h_sync_calls": 40
+    },
+    {
+      "path": "cortex/moe_cortex.py",
+      "lines": 4159,
+      "bytes": 245188,
+      "d2h_sync_calls": 48
+    },
+    {
+      "path": "organism/integrated.py",
+      "lines": 2990,
+      "bytes": 180347,
+      "d2h_sync_calls": 23
+    },
+    {
+      "path": "memory/hippocampus.py",
+      "lines": 2742,
+      "bytes": 165116,
+      "d2h_sync_calls": 39
+    },
+    {
+      "path": "core/synapse.py",
+      "lines": 2543,
+      "bytes": 154191,
+      "d2h_sync_calls": 53
+    },
+    {
+      "path": "cortex/column.py",
+      "lines": 1769,
+      "bytes": 103771,
+      "d2h_sync_calls": 28
+    },
+    {
+      "path": "cortex/spiking_language.py",
+      "lines": 1682,
+      "bytes": 99298,
+      "d2h_sync_calls": 20
+    },
+    {
+      "path": "cortex/genesis_engine.py",
+      "lines": 1656,
+      "bytes": 99073,
+      "d2h_sync_calls": 23
+    },
+    {
+      "path": "organism_core.py",
+      "lines": 1587,
+      "bytes": 87810,
+      "d2h_sync_calls": 2
+    },
+    {
+      "path": "evaluation/gates.py",
+      "lines": 1493,
+      "bytes": 81361,
+      "d2h_sync_calls": 6
+    },
+    {
+      "path": "cortex/next16_core.py",
+      "lines": 1337,
+      "bytes": 77906,
+      "d2h_sync_calls": 28
+    },
+    {
+      "path": "cognition/language/syntax.py",
+      "lines": 1189,
+      "bytes": 70186,
+      "d2h_sync_calls": 9
+    }
+  ],
+  "top_by_d2h_syncs": [
+    {
+      "path": "core/synapse.py",
+      "lines": 2543,
+      "bytes": 154191,
+      "d2h_sync_calls": 53
+    },
+    {
+      "path": "cortex/moe_cortex.py",
+      "lines": 4159,
+      "bytes": 245188,
+      "d2h_sync_calls": 48
+    },
+    {
+      "path": "organism/flat.py",
+      "lines": 7782,
+      "bytes": 457056,
+      "d2h_sync_calls": 40
+    },
+    {
+      "path": "memory/hippocampus.py",
+      "lines": 2742,
+      "bytes": 165116,
+      "d2h_sync_calls": 39
+    },
+    {
+      "path": "cortex/column.py",
+      "lines": 1769,
+      "bytes": 103771,
+      "d2h_sync_calls": 28
+    },
+    {
+      "path": "cortex/next16_core.py",
+      "lines": 1337,
+      "bytes": 77906,
+      "d2h_sync_calls": 28
+    },
+    {
+      "path": "cognition/language/parts/readout_math.py",
+      "lines": 515,
+      "bytes": 24788,
+      "d2h_sync_calls": 25
+    },
+    {
+      "path": "core/multirate.py",
+      "lines": 986,
+      "bytes": 59132,
+      "d2h_sync_calls": 25
+    },
+    {
+      "path": "cortex/genesis_engine.py",
+      "lines": 1656,
+      "bytes": 99073,
+      "d2h_sync_calls": 23
+    },
+    {
+      "path": "organism/integrated.py",
+      "lines": 2990,
+      "bytes": 180347,
+      "d2h_sync_calls": 23
+    },
+    {
+      "path": "cortex/spiking_language.py",
+      "lines": 1682,
+      "bytes": 99298,
+      "d2h_sync_calls": 20
+    },
+    {
+      "path": "cortex/trace_first_trainer.py",
+      "lines": 515,
+      "bytes": 34903,
+      "d2h_sync_calls": 20
+    }
+  ],
+  "external_imports_of_legacy_or_scco": {
+    "ziwago.v1_spec": [
+      {
+        "from": "v2_spec/experiments.py",
+        "import": "ziwago.v1_spec.decoder"
+      },
+      {
+        "from": "v2_spec/experiments.py",
+        "import": "ziwago.v1_spec.memory"
+      },
+      {
+        "from": "v2_spec/experiments.py",
+        "import": "ziwago.v1_spec.metrics"
+      },
+      {
+        "from": "v2_spec/experiments.py",
+        "import": "ziwago.v1_spec.state"
+      },
+      {
+        "from": "v2_spec/model.py",
+        "import": "ziwago.v1_spec.metrics"
+      }
+    ],
+    "ziwago.v2_spec": [],
+    "ziwago.scco": [
+      {
+        "from": "organism/flat.py",
+        "import": "ziwago.scco"
+      },
+      {
+        "from": "organism/integrated.py",
+        "import": "ziwago.scco.metabolic"
+      },
+      {
+        "from": "organism/integrated.py",
+        "import": "ziwago.scco.replay_balance"
+      },
+      {
+        "from": "organism/integrated.py",
+        "import": "ziwago.scco.replay_qualification"
+      },
+      {
+        "from": "organism/integrated.py",
+        "import": "ziwago.scco.replay_resilience"
+      },
+      {
+        "from": "organism/integrated.py",
+        "import": "ziwago.scco.tagged_audit"
+      }
+    ]
+  },
+  "parse_errors": [],
+  "source_partition": {
+    "core_file_count": 214,
+    "harness_file_count": 26,
+    "core_sha256": "83a2937e78066d5663bd18208b847ec804940a831fc592039ed8acef61c0bb40",
+    "harness_sha256": "03aded18c6ed2423a5558f2643a3465616c5125b591889272d9c3050a2df3d2c",
+    "full_runtime_sha256": "59e2bd6c2d6adbb2afb4bba9469cce8e0f9f0a1d58a4dc9b8e5be60f9a333c35"
+  }
+}
