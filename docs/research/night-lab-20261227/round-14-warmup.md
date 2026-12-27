@@ -13,7 +13,7 @@ Reproduction: three ordinary physical training ticks on the same core, then six 
 | 0 | 0.0013637766 | 0.00000341237 | 0.0018384457 | 0.0006207228 | 0 | 0 |
 | 1 | 0.0024938434 | 0 | 0.0033379793 | 0.0011735708 | 0 | 0 |
 
-An explicit context with no physical ticks also added a previously absent `_knowledge_pack_warmup_active=False` to serialized runtime, changing the raw SHA even on an empty or exceptional exit. Existing false markers were preserved by the baseline; absent markers were not. E/I/C/R 5/3/1/0=14 for that separate ownership bug.
+An explicit context with no physical ticks also added a previously absent `_knowledge_pack_warmup_active=False` to serialized runtime, changing the raw SHA even on an empty or exceptional exit. Existing false markers were preserved by the baseline; absent markers were not. E/I/C/R 5/3/1/0=15 for that separate ownership bug.
 
 Candidate: let the warmed column's *local forward learner* see `learn=False`, after the existing physical/receptor admission. Keep external `_mod_ctx.learning_enabled`, current chemical exposure, ordinary physical dynamics and SLL-owned apical-credit dispatch intact. Restore marker presence/value on exit instead of synthesizing a serialized flag. Clarify the reported frozen PV/SST receivers. No change to behavior outside the explicit warmup flag. Current fixture did not produce actual positive apical-gate update under the optional direct gate probe; this is **availability**, not evidence the SLL adaptation succeeded. The existing credit API and its admission are not modified. Other integrated learners outside these promised frozen column receivers are not globally frozen by this historical warmup context, and this fix does not claim that they are.
 

@@ -51,3 +51,28 @@ PYTHONPATH=$PWD:$PWD/tests OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m pytest 
 ```
 
 Actual targeted regression: **55 passed**, including 11 new tests, one unrelated pytest deprecation warning, 26.60 s. Full actual results in [evidence](round-14-module-handoff-evidence.json). No real G3 or T4 trial, no trainer authorization or online-continuation claim. Further work should bind training provenance and exact supported module coordinate manifests independently, then validate real native continuation/retention with immutable evidence.
+
+## Root additional boundary experiment (unresolved, no runtime change)
+
+The new single-module helper checks owner spans **inside the selected slot**.
+Root separately tested controlled overlapping FF views across cortex/0 and
+cortex/1 (different Tensor objects, equal backing storage). The complete
+same-owner single-module export still accepts the chosen cortex/0, then
+the actual staged candidate changes one writable contact 2→0, consequently
+also changing the unrelated zone's logical bytes. Current full non-module
+digest gate rejects before yielding the stage:
+
+`Staged install changed non-module runtime state or candidate bytes`
+
+Whole exact original runtime SHA recovered; actual shared version count
+nevertheless +2 (write/restore). [Raw witness](round-14-single-cross-slot-gap.json).
+This is a demonstrated **rejected** stage with late admission, not an
+accepted bypass or live release. V2 full native bundle now checks all
+trainable owner storage spans and rejects the same kind of overlap before
+writes. Single-module preflight could be expanded to all relevant known
+owner coordinates, without cloning whole constraints or claiming a
+complete census of every hidden temporary. Defer to R16 adversarial
+integration with disjoint same-storage and ordinary native parity
+controls; no second runtime edit after R14 combined gate started.
+Reproduce `PYTHONPATH=$PWD:$PWD/tests OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python tools/probes/nightlab_round14_single_cross_slot_gap.py`.
+E5 I4 C3 R0 = **15**, verified diagnostic.
