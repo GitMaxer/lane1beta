@@ -15,8 +15,8 @@ from ziwago.organism.native_replay_capture import NativeReplayCase
 from ziwago.evaluation.native_generation_probe import GenerationCase
 
 
-def test_scope_and_controls_no_target_or_training():
-    owner=object();core=SimpleNamespace(_evaluation_depth=0,life=SimpleNamespace(hippo=SimpleNamespace(episodic=owner)))
+def test_scope_and_controls_no_target_or_training(tiny):
+    core=tiny;owner=core.life.hippo.episodic
     other=SimpleNamespace(_evaluation_depth=1)
     policy=CAMPolicy(group_episodic_tdr=True,ca3_read_iteration=2)
     assert current_ca3_steps(owner,5)==5
@@ -24,14 +24,14 @@ def test_scope_and_controls_no_target_or_training():
     with _evaluation_trial(core,policy) as receipt:
         with pytest.raises(RuntimeError,match='read-only'):current_ca3_steps(owner,5)
         with pytest.raises(RuntimeError,match='read-only'):current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False)
-        core._evaluation_depth=1
-        assert current_cue_policy(other,cortical_learning=False,include_auxiliary_heads=False) is None
-        with pytest.raises(RuntimeError,match='teaching'):current_cue_policy(core,cortical_learning=True,include_auxiliary_heads=False)
-        assert current_ca3_steps(owner,5)==2
-        assert current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False)==policy
-        assert receipt=={'cue_interventions':1,'ca3_calls':1,'ca3_shortened_calls':1}
-        with pytest.raises(ValueError):
-            with _evaluation_trial(core,policy):pass
+        with core.evaluation_context(strict_content=True):
+            assert current_cue_policy(other,cortical_learning=False,include_auxiliary_heads=False) is None
+            with pytest.raises(RuntimeError,match='teaching'):current_cue_policy(core,cortical_learning=True,include_auxiliary_heads=False)
+            assert current_ca3_steps(owner,5)==2
+            assert current_cue_policy(core,cortical_learning=False,include_auxiliary_heads=False)==policy
+            assert receipt=={'cue_interventions':1,'ca3_calls':1,'ca3_shortened_calls':1}
+            with pytest.raises(ValueError):
+                with _evaluation_trial(core,policy,_nested=True):pass
     assert current_ca3_steps(owner,5)==5
     for kw in ({'readout_gain':-.1},{'tdr_gain':float('nan')},{'ca3_read_iteration':True},{'group_episodic_tdr':1}):
         with pytest.raises(ValueError):CAMPolicy(**kw)

@@ -543,10 +543,11 @@ class DendriticPlateauMatrixReadout:
         beta: float = 18.0,
         recent_poles: Optional[List[torch.Tensor]] = None,
     ) -> Tuple[torch.Tensor, List[Tuple[float, torch.Tensor]]]:
+        from ziwago.research.cam_context_transport import begin_ca3, capture_ca3
+        capture_handle = begin_ca3(self)
         result = ReadoutMath.clean_up_stimulus_in_ca3_attractor(
             self, q_raw, q_sdr2048, beta, recent_poles)
-        from ziwago.research.cam_context_transport import capture_ca3
-        capture_ca3(self, q_raw, q_sdr2048, result)
+        capture_ca3(self, q_raw, q_sdr2048, result, capture_handle)
         return result
 
     def discover_second_hop_ca3_pole(
