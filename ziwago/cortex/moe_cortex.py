@@ -308,9 +308,15 @@ def _prepare_overlap_safe_sources(current, state, memo) -> None:
 
     def visit(cur, saved):
         if isinstance(saved, torch.Tensor):
-            key = _storage_key(saved)
-            if cur is not saved and key is not None and key in target_storages:
-                copies.setdefault(id(saved), saved.detach().clone())
+            # setdefault would eagerly materialize its cloned argument for
+            # every occurrence, even after this exact saved owner already has
+            # a safe before-image. Preserve one copy per tensor identity (not
+            # per backing storage; distinct views may cover different bytes).
+            source_id = id(saved)
+            if source_id not in copies:
+                key = _storage_key(saved)
+                if cur is not saved and key is not None and key in target_storages:
+                    copies[source_id] = saved.detach().clone()
             return
         if isinstance(saved, dict):
             if "__object_ref__" in saved or "__path__" in saved or "__slice__" in saved:
