@@ -14,7 +14,7 @@ import statistics
 import time
 from neuroenergetic_arbitration import Arbiter,Config,Context,Decision,MODES,_Cell,_stats
 
-SCHEMA=1
+SCHEMA=2
 MAX_BYTES=1_048_576
 
 
@@ -66,11 +66,15 @@ class MemoryPolicy:
     lease_visits: int=32
     anchor_ratio: float=1.5
     anchor_samples: int=2
+    max_validations: int=24
+    per_context_validations: int=4
 
     def __post_init__(self):
         _int(self.ttl_seconds,1,86400)
         _int(self.lease_visits,1,128)
         _int(self.anchor_samples,1,4)
+        _int(self.max_validations,0,4096)
+        _int(self.per_context_validations,0,128)
         if (type(self.anchor_ratio) not in (int,float) or not math.isfinite(self.anchor_ratio)
                 or not 1<self.anchor_ratio<=3):raise ValueError("anchor ratio")
 
@@ -104,6 +108,8 @@ class MetaArbiter(Arbiter):
         self.events=[]
         self.loaded_digest=None
         self.origin_ns=None
+        self.validations=0
+        self.validation_by_context={}
 
     def _retire(self,context,reason,clear=False):
         self.warm.pop(context,None)
@@ -136,16 +142,19 @@ class MetaArbiter(Arbiter):
                 return super().choose(context,ticks)
             mode,reason,explore="full","memory_anchor",False
         elif w.phase=="candidate":
-            if (self.exploration>=c.global_exploration or
-                    cell.exploration>=c.per_context_exploration):
-                self._retire(context,"memory_budget_exhausted",True)
+            if (self.validations>=self.memory_policy.max_validations or
+                    self.validation_by_context.get(context,0)>=self.memory_policy.per_context_validations):
+                self._retire(context,"memory_validation_budget_exhausted",True)
                 return super().choose(context,ticks)
             if (self.serial-w.validated_at>c.max_age or
                     _stats(cell.samples[w.candidate],c.min_samples) is None):
                 self._retire(context,"candidate_expired",True)
                 return super().choose(context,ticks)
-            mode,reason,explore=w.candidate,"memory_candidate",True
-            self.exploration+=1;cell.exploration+=1
+            # Validation of the measured prior is a separate finite
+            # lifetime resource, not a discovery token or free reset.
+            mode,reason,explore=w.candidate,"memory_candidate",False
+            self.validations+=1
+            self.validation_by_context[context]=self.validation_by_context.get(context,0)+1
         else:
             mode,reason,explore=w.candidate,"memory_lease",False
             cell.dwell+=1
@@ -203,10 +212,16 @@ class LoadResult:
     digest: str|None
 
 
-def export_memory(arb,domain,producer,*,now_ns=None):
+def export_memory(arb,domain,producer,*,now_ns=None,memory_policy=None):
     if type(arb) not in (Arbiter,MetaArbiter) or arb.pending is not None or type(domain) is not Domain:
         raise ValueError("completed trusted arbiter required")
     _str(producer)
+    p=getattr(arb,"memory_policy",None)
+    if memory_policy is not None and (type(memory_policy) is not MemoryPolicy or
+                                      (p is not None and p!=memory_policy)):
+        raise ValueError("memory policy export")
+    p=p or memory_policy or MemoryPolicy()
+    limits={"global":p.max_validations,"per_context":p.per_context_validations}
     now=_int(time.time_ns() if now_ns is None else now_ns,1,2**63-1)
     if arb.serial<=0:raise ValueError("no completed measurements")
     cells=[]
@@ -221,11 +236,13 @@ def export_memory(arb,domain,producer,*,now_ns=None):
         ready=(cell.incumbent=="full" and (all(len(samples[m])>=arb.config.min_samples for m in MODES)
                or (warm is not None and warm.phase=="active" and warm.candidate=="full")))
         cells.append(dict(context=asdict(context),samples=samples,incumbent=cell.incumbent,full_ready=ready,
-                          exploration=cell.exploration,drift_resets=cell.drift_resets))
+                          exploration=cell.exploration,drift_resets=cell.drift_resets,
+                          validations=getattr(arb,"validation_by_context",{}).get(context,0)))
     payload=dict(domain=asdict(domain),config=asdict(arb.config),producer=producer,
                  created_ns=now,origin_ns=getattr(arb,"origin_ns",None) if inherited else now,
                  parent_digest=getattr(arb,"loaded_digest",None),
-                 exploration=arb.exploration,drift_resets=arb.drift_resets,cells=cells)
+                 exploration=arb.exploration,drift_resets=arb.drift_resets,
+                 validation_limits=limits,validations=getattr(arb,"validations",0),cells=cells)
     envelope=dict(schema=SCHEMA,payload=payload,sha256=_digest(payload))
     data=_canonical(envelope)
     if len(data)>MAX_BYTES:raise ValueError("memory size limit")
@@ -247,7 +264,7 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
         if type(env["schema"]) is not int or env["schema"]!=SCHEMA:return cold("schema_version")
         p=env["payload"]
         if env["sha256"]!=_digest(p):return cold("checksum_mismatch")
-        _keys(p,("domain","config","producer","created_ns","origin_ns","parent_digest","exploration","drift_resets","cells"))
+        _keys(p,("domain","config","producer","created_ns","origin_ns","parent_digest","exploration","drift_resets","validation_limits","validations","cells"))
         _keys(p["domain"],asdict(domain));saved_domain=Domain(**p["domain"])
         if saved_domain!=domain:return cold("domain_mismatch")
         _keys(p["config"],asdict(config));saved_config=Config(**p["config"])
@@ -263,12 +280,18 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
             raise ValueError("parent digest")
         ex=_int(p["exploration"],0,config.global_exploration)
         resets=_int(p["drift_resets"],0,10**9)
+        _keys(p["validation_limits"],("global","per_context"))
+        vlim=_int(p["validation_limits"]["global"],0,4096)
+        clim=_int(p["validation_limits"]["per_context"],0,128)
+        if (vlim,clim)!=(policy.max_validations,policy.per_context_validations):
+            return cold("validation_policy_mismatch")
+        validations=_int(p["validations"],0,vlim)
         rows=p["cells"]
         if type(rows) is not list or len(rows)>config.max_contexts:raise ValueError("context count")
-        arb=MetaArbiter(config,policy);arb.exploration=ex;arb.drift_resets=resets
+        arb=MetaArbiter(config,policy);arb.exploration=ex;arb.drift_resets=resets;arb.validations=validations
         ages=set();num=0
         for row in rows:
-            _keys(row,("context","samples","incumbent","full_ready","exploration","drift_resets"))
+            _keys(row,("context","samples","incumbent","full_ready","exploration","drift_resets","validations"))
             _keys(row["context"],Context.__dataclass_fields__)
             ctx=Context(**row["context"])
             if (ctx in arb.cells or row["incumbent"] not in MODES or type(row["full_ready"]) is not bool
@@ -278,6 +301,7 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
             cell.exploration=_int(row["exploration"],0,config.per_context_exploration)
             cell.drift_resets=_int(row["drift_resets"],0,resets)
             arb.cells[ctx]=cell
+            arb.validation_by_context[ctx]=_int(row["validations"],0,clim)
             _keys(row["samples"],MODES)
             for m,values in row["samples"].items():
                 if type(values) is not list or len(values)>config.window:raise ValueError("sample window")
@@ -304,6 +328,8 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
             raise ValueError("exploration ledger")
         if sum(c.drift_resets for c in arb.cells.values())!=resets:
             raise ValueError("drift ledger")
+        if sum(arb.validation_by_context.values())!=validations:
+            raise ValueError("validation ledger")
         arb.loaded_digest=env["sha256"]
         arb.origin_ns=origin
         usable=sum(len(s) for c in arb.cells.values() for s in c.samples.values())

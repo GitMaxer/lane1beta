@@ -37,7 +37,8 @@ class MetaMemoryTests(unittest.TestCase):
         self.assertEqual(step(a).reason,"memory_anchor")
         self.assertEqual(step(a).reason,"memory_candidate")
         d=step(a);self.assertEqual((d.mode,d.reason),("always","memory_lease"))
-        self.assertEqual(a.exploration,old.exploration+1)
+        self.assertEqual(a.exploration,old.exploration)
+        self.assertEqual(a.validations,1)
         self.assertEqual(a.history[0]["serial"],0)
 
     def test_full_incumbent_anchor(self):
@@ -79,7 +80,7 @@ class MetaMemoryTests(unittest.TestCase):
         _,b=calibrated()
         x=json.loads(b);x["payload"]["producer"]="changed"
         self.assertEqual(load(json.dumps(x).encode()).reason,"checksum_mismatch")
-        x=json.loads(b);x["schema"]=2
+        x=json.loads(b);x["schema"]=1
         self.assertEqual(load(json.dumps(x).encode()).reason,"schema_version")
         self.assertEqual(load(b'{"schema":1,"schema":1}').reason,"invalid_memory")
         self.assertEqual(load(b"x"*1_048_577).reason,"size_or_type")
@@ -96,9 +97,29 @@ class MetaMemoryTests(unittest.TestCase):
         old,b=calibrated(cfg);a=load(b,cfg).controller
         self.assertEqual(old.exploration,6)
         step(a)
-        d=step(a);self.assertNotEqual(d.reason,"memory_candidate")
+        d=step(a);self.assertEqual(d.reason,"memory_candidate")
         self.assertEqual(a.exploration,6)
-        self.assertTrue(any(e["reason"]=="memory_budget_exhausted" for e in a.events))
+        self.assertEqual(a.validations,1)
+        self.assertEqual(step(a).reason,"memory_lease")
+
+    def test_validation_budget_and_policy_persist(self):
+        cfg=Config(global_exploration=6,per_context_exploration=6)
+        policy=MemoryPolicy(anchor_samples=1,max_validations=1,per_context_validations=1)
+        old,_=calibrated(cfg)
+        b=export_memory(old,D,"validation-source",now_ns=T,memory_policy=policy)
+        a=load(b,cfg,policy=policy).controller
+        step(a);step(a);step(a)
+        self.assertEqual(a.validations,1)
+        second=export_memory(a,D,"target",now_ns=T+500)
+        loaded=load(second,cfg,policy=policy,now_ns=T+501)
+        c=loaded.controller
+        self.assertEqual(c.validations,1)
+        step(c);d=step(c)
+        self.assertNotEqual(d.reason,"memory_candidate")
+        self.assertTrue(any(e["reason"]=="memory_validation_budget_exhausted" for e in c.events))
+        self.assertEqual(c.validations,1)
+        self.assertEqual(load(second,cfg,policy=replace(policy,max_validations=2),now_ns=T+501).reason,
+                         "validation_policy_mismatch")
 
     def test_lease_expiry_and_drift(self):
         _,b=calibrated();a=load(b,policy=MemoryPolicy(lease_visits=1,anchor_samples=1)).controller

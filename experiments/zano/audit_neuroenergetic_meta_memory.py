@@ -45,7 +45,7 @@ def pure():
             for label,arb in (("cold",cold),("warm",warm)):
                 d=arb.choose(c[j],64);arb.observe(d,cost[d.mode]);total[label]+=cost[d.mode]
         rows.append(dict(stage=stage,loaded=imported.contexts,cost=total,
-                         cold_exploration=cold.exploration,warm_lifetime_exploration=warm.exploration,
+                         cold_exploration=cold.exploration,warm_lifetime_exploration=warm.exploration,warm_lifetime_validations=warm.validations,
                          memory_events=[e["reason"] for e in warm.events],
                          warm_modes=dict(Counter(e["mode"] for e in warm.history))))
         data=export_memory(warm,domains,f"synthetic-target-{stage}",now_ns=now+(stage+1)*1000)
@@ -112,7 +112,7 @@ def native():
 
     rows=[]
     with tempfile.TemporaryDirectory(prefix="zano-memory-") as directory:
-        for n,source_seed,target_seeds in ((32,391,(419,431)),(128,397,(439,449))):
+        for n,source_seed,target_seeds in ((32,463,(479,491)),(128,467,(499,503))):
             source,schedule=fixture(source_seed,n,45,"alternate")
             source_untouched,_=fixture(source_seed,n,45,"alternate")
             calibration=run_schedule(source,schedule,mode="adaptive")
@@ -151,6 +151,8 @@ def native():
                     warm=result["warm"];cold=result["cold"]
                     assert sum(e["exploratory"] for e in warm.epoch_receipts)==warm.exploration
                     assert warm.controller.exploration<=CONFIG.global_exploration
+                    assert warm.controller.validations<=POLICY.max_validations
+                    assert all(v<=POLICY.per_context_validations for v in warm.controller.validation_by_context.values())
                     assert len(warm.epoch_receipts)==len(schedule)
                     if rep==0:
                         # Transfer the FIRST actual target run, not the
@@ -167,6 +169,8 @@ def native():
                                      samples=loaded.samples,cold_exploration=cold.exploration,
                                      warm_exploration=warm.exploration,
                                      lifetime_exploration=warm.controller.exploration,
+                                     warm_validations=sum(e["reason"]=="memory_candidate" for e in warm.epoch_receipts),
+                                     lifetime_validations=warm.controller.validations,
                                      drift_resets=warm.drift_resets,
                                      cold_modes=dict(Counter(e["mode"] for e in cold.epoch_receipts)),
                                      warm_modes=dict(Counter(e["mode"] for e in warm.epoch_receipts)),
@@ -198,9 +202,35 @@ def native():
         incompatible=load_memory(payload,replace(domain,threads="deliberate-mismatch"))
         assert incompatible.reason=="domain_mismatch"
         assert not incompatible.controller.cells
+    # Native regression of the precise v1 failure: source uses every
+    # discovery token, then known incumbent still receives ONE bounded
+    # validation on unseen wiring. No fabricated prior measurements.
+    def dense_only(schedule):
+        rows=[h for h in schedule if h.p_release==2.]
+        return [HeldInput(Epoch(i*64,(i+1)*64),h.spikes,h.zone_weights,h.zone_state,h.ach,h.p_release)
+                for i,h in enumerate(rows)]
+    cfg=replace(CONFIG,global_exploration=6,per_context_exploration=6)
+    source,sc=fixture(509,32,45,"alternate")
+    calibration=run_schedule(source,dense_only(sc),mode="adaptive",config=cfg)
+    assert calibration.controller.exploration==6
+    assert any(c.incumbent!="full" for c in calibration.controller.cells.values())
+    bank=export_memory(calibration.controller,domain,f"exhausted-native-{graph_digest(source)}")
+    imported=load_memory(bank,domain,cfg,POLICY)
+    target,ts=fixture(521,32,36,"alternate")
+    ts=dense_only(ts)
+    actual=run_schedule(target,ts,mode="adaptive",config=cfg,controller=imported.controller)
+    baseline=run_schedule(target,ts,mode="full",config=cfg)
+    owner_parity(actual.owner,baseline.owner)
+    assert actual.controller.exploration==6 and actual.controller.validations==1
+    assert any(e["reason"]=="memory_candidate" for e in actual.epoch_receipts)
     return dict(domain=domain.__dict__,workloads=rows,frame_parity_ticks=sum(t["frame_parity_ticks"] for w in rows for t in w["targets"]),
                 endpoint_parity_runs=sum(t["endpoint_parity_runs"] for w in rows for t in w["targets"]),
-                incompatible_signature_rejected=True)
+                incompatible_signature_rejected=True,
+                exhausted_discovery_control=dict(source_exploration=calibration.controller.exploration,
+                                                 target_exploration=actual.controller.exploration,
+                                                 target_validations=actual.controller.validations,
+                                                 target_memory_events=actual.controller.events,
+                                                 exact_terminal_parity=True))
 
 
 def main():

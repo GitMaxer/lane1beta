@@ -695,3 +695,39 @@ control rejects. Run `python experiments/zano/audit_neuroenergetic_meta_memory.p
 (or `--reference-only`). Keep negative timings, no live production
 activation, CUDA, learning, speech or actual energy/ATP inference.
 Main, trainer, generator, master checkpoint untouched.
+
+
+### Wave 39 first native result and Wave 39b validation-ledger correction
+
+Commit dc06716, audit 52141950198, artifact 17988938152, SHA256
+4b4b99cbfd2820860956e63347cf2335bc0b79ab2d005b6e2cc31f6db7bd91e2.
+238 PASS / 1 SKIP; all three workflows success. 9,216 exact captured
+logical ticks and 12 endpoint parity repetitions, incompatible
+signature rejected. Width32 target419 cold/warm .821296/.817513 s;
+target431 .822008/.921583 s, 0 trace-only ticks after lifetime discovery
+budget blocked known candidate validation. Width128 target439
+.860919/.845885 s, target449 .866957/.839124 s. Cold/warm checks of
+alternative arms per rep 18 vs 6/0/7/1. Width32 two-target wall time
+1.643304 cold vs 1.739658 warm including export (negative); width128
+1.727875 vs 1.685590 (positive). Dedicated calibration 1.029331 and
+1.195288 s is NOT amortized in two target sessions. Always native
+witness still faster on all targets. Important negative: conflating
+discovery budget with revalidation resource blocked an already known
+candidate on the second unseen graph.
+
+Wave39b separates cumulative discovery tokens from separate lifetime
+validation tokens (24 global, 4 per context). Only actual measured
+candidate probes consume validation, no free reset. Both ledgers
+validated on import, fixed validation limits, memory schema v2 (v1
+artifact retained and explicitly rejected by v2). No automatic upgrade
+or expanded discovery budget. Candidate still requires target Full
+anchors and actual benefit; no bypass of exact witness/trace gates.
+15/15 local tests, including exhausted discovery but successful candidate
+probe, and independent validation limit persists across another save/
+load, raised limit rejected. Native control calibrates dense source
+seed509 width32 with exactly 6 discovery tokens exhausted, transfers
+to unseen seed521 dense target, verifies one real validation even though
+discovery remains 6, checked terminal parity. Independent confirmation
+source seeds463/467 and target479/491,499/503, same predeclared metrics
+and three rotated reps, records both cumulative validation and discovery.
+No claimed speed superiority before measuring. Same isolated scope.
