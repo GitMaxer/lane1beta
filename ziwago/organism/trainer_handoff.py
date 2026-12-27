@@ -327,7 +327,9 @@ def validate_plan(plan):
     if not isinstance(zones, list) or not zones:
         raise HandoffError("All-zone active-rate corridors are required")
     for zone, corridor in enumerate(zones):
-        if not isinstance(corridor, dict) or corridor.get("zone") != zone or type(corridor.get("samples")) is not int or corridor["samples"] <= 0:
+        if (not isinstance(corridor, dict) or type(corridor.get("zone")) is not int
+                or corridor["zone"] != zone or type(corridor.get("samples")) is not int
+                or corridor["samples"] <= 0):
             raise HandoffError("Every zone must have a nonempty trainer calibration corridor")
         low = _finite_number(corridor.get("min"), "zone min", minimum=0, maximum=1)
         _finite_number(corridor.get("max"), "zone max", minimum=low, maximum=1)
@@ -638,32 +640,56 @@ def _probe_gates(baseline, candidate, plan):
             "baseline_unproven_retention": unproven, "baseline_below_competence_floor": below_floor}
 
 
+def _validate_corridor_row(row, plan, *, explicit_zone):
+    """Validate complete per-row observation inventory, not caller semantics.
+
+    Standalone corridor arithmetic supports legacy positional evidence (no
+    zone field). Native trace admission always requires explicit integer IDs.
+    """
+    n = len(plan["zone_corridors"])
+    if not isinstance(row, dict) or type(row.get("zones")) is not list or len(row["zones"]) != n:
+        raise HandoffError("Missing all-zone physical tick evidence")
+    for zone, z in enumerate(row["zones"]):
+        if (not isinstance(z, dict) or type(z.get("active")) is not bool
+                or ((explicit_zone or "zone" in z) and
+                    (type(z.get("zone")) is not int or z["zone"] != zone))):
+            raise HandoffError("Malformed/duplicate/wrong-order zone observation")
+        rate = _finite_number(z.get("rate"), "zone spike rate", minimum=0, maximum=1)
+        if not z["active"] and rate != 0:
+            raise HandoffError("Inactive zone reported cached/nonzero spikes")
+    norms = row.get("feature_norms")
+    if not isinstance(norms, dict) or set(norms) != set(plan["feature_norm_corridors"]):
+        raise HandoffError("Missing declared feature-norm observations")
+    for name, value in norms.items():
+        _finite_number(value, name, minimum=0)
+
+
 def _validate_trace(core, plan, start, receipts, count):
-    if not isinstance(receipts, list) or len(receipts) != count or _tick(core) != start + count:
+    if (type(start) is not int or start < 0 or type(count) is not int or count < 0
+            or not isinstance(receipts, list) or len(receipts) != count or _tick(core) != start + count):
         raise HandoffError("Warmup receipt length/physical clock disagrees with predeclared budget")
     # Keep historical observations independently owned across callbacks,
     # including a callback reusing a mutable row buffer for the next chunk.
     receipts = _owned_evidence(receipts)
-    n = len(plan["zone_corridors"])
     for i, row in enumerate(receipts, start + 1):
         if not isinstance(row, dict) or type(row.get("tick")) is not int or row["tick"] != i:
             raise HandoffError("Warmup tick receipt must be the current continuous physical tick")
-        if row.get("case_id") not in plan["warmup_case_ids"]:
+        if type(row.get("case_id")) is not str or row["case_id"] not in plan["warmup_case_ids"]:
             raise HandoffError("Warmup used a non-training case")
-        if type(row.get("zones")) is not list or len(row["zones"]) != n:
-            raise HandoffError("Missing all-zone physical tick evidence")
-        for zone, z in enumerate(row["zones"]):
-            if not isinstance(z, dict) or z.get("zone") != zone or type(z.get("active")) is not bool:
-                raise HandoffError("Malformed/duplicate/wrong-order zone observation")
-            rate = _finite_number(z.get("rate"), "zone spike rate", minimum=0, maximum=1)
-            if not z["active"] and rate != 0:
-                raise HandoffError("Inactive zone reported cached/nonzero spikes")
-        norms = row.get("feature_norms")
-        if not isinstance(norms, dict) or set(norms) != set(plan["feature_norm_corridors"]):
-            raise HandoffError("Missing declared feature-norm observations")
-        for name, value in norms.items():
-            _finite_number(value, name, minimum=0)
+        _validate_corridor_row(row, plan, explicit_zone=True)
         _finite_number(row.get("seconds"), "physical tick duration", minimum=0)
+        # Phase is optional supplementary evidence, not an acceptance
+        # requirement or a new training policy. Missing/None stays unknown.
+        phase = row.get("chemistry_phase")
+        if phase is not None:
+            if type(phase) is not str or phase not in ("awake", "nrem", "rem"):
+                raise HandoffError("Malformed physical chemistry phase observation")
+            # The live end clock can corroborate only the last observation;
+            # a pure report has no native phase owner. Intermediate phase
+            # chronology is independent evaluator evidence, not attested.
+            owner_phase = getattr(core.chemistry, "phase", None)
+            if i == start + count and owner_phase is not None and phase != owner_phase:
+                raise HandoffError("Warmup final chemistry phase disagrees with physical owner")
     return receipts
 
 
@@ -672,6 +698,7 @@ def _corridor_gate(ticks, plan):
     active = [0] * n
     violations = []
     for row in ticks:
+        _validate_corridor_row(row, plan, explicit_zone=False)
         for zone, observation in enumerate(row["zones"]):
             if observation["active"]:
                 active[zone] += 1
@@ -685,6 +712,9 @@ def _corridor_gate(ticks, plan):
     missing = [z for z, count in enumerate(active) if not count]
     minimum = plan.get("min_active_ticks_per_zone", 1)
     minima = [minimum] * n if type(minimum) is int else minimum
+    if (not isinstance(minima, list) or len(minima) != n
+            or any(type(m) is not int or m < 1 for m in minima)):
+        raise HandoffError("Invalid minimum physical zone exposure")
     insufficient = [z for z, count in enumerate(active) if count < minima[z]]
     return {"pass": bool(ticks) and not insufficient and not violations, "active_samples_by_zone": active,
             "missing_zones": missing, "insufficient_exposure_zones": insufficient,
