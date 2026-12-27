@@ -12,7 +12,7 @@ import torch
 import torch.nn.functional as F
 
 from .moe_cortex import (export_runtime_paths, export_runtime_tree, load_runtime_paths,
-                         load_runtime_tree, _RUNTIME_GENERATOR_MEMO)
+                         load_runtime_tree)
 
 
 # Transient, single-use forward ownership. Not part of runtime exports or
@@ -1389,8 +1389,7 @@ class SpikingLanguageLoop:
         restored = load_runtime_tree(
             {k: v for k, v in vars(self).items() if k != "moe_cortex"},
             state,
-            _tensor_memo=({} if generator_memo is None else
-                          {_RUNTIME_GENERATOR_MEMO: generator_memo}),
+            _generator_memo=generator_memo,
             # Как и в moe_cortex: восстановление идёт в живые тензоры, иначе
             # лёгкий снимок клонировался бы целиком при откате.
             _reuse_current_tensors=True,

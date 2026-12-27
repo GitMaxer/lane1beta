@@ -75,3 +75,14 @@ def test_coincidence_native_selective_generator_owners(tiny):
     assert len({id(g) for g in owners()})==3
     assert all(torch.equal(g.get_state(),s) for g,s in zip(owners(),originals))
     assert data_sha256(core.export_runtime_state())==before
+
+
+def test_shared_generator_ledger_does_not_skip_root_tensor_overlap_preflight():
+    # Reversed views share one storage. The existing top-level overlap guard
+    # must run even when the caller provides a generator ownership ledger.
+    slab=torch.arange(4,dtype=torch.float32)
+    live={'left':slab[:2], 'right':slab[2:]}
+    snapshot={'left':live['right'], 'right':live['left']}
+    result=load_runtime_tree(live,snapshot,_reuse_current_tensors=True,_generator_memo={})
+    assert torch.equal(result['left'],torch.tensor([2.,3.]))
+    assert torch.equal(result['right'],torch.tensor([0.,1.]))

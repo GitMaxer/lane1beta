@@ -495,12 +495,17 @@ def _runtime_tensor_bytes_equal(current, saved):
 
 def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=False,
                       _remove_missing_attributes=False, _adopt_checkpoint_tensors=False,
-                      _copy_checkpoint_tensors=False):
+                      _copy_checkpoint_tensors=False, *, _generator_memo=None):
     """Restore data-only state without breaking shared tensor identity."""
     if _tensor_memo is None:
         _tensor_memo = {}
         if _reuse_current_tensors:
             _prepare_overlap_safe_sources(current, state, _tensor_memo)
+    # Generator ownership is independent of tensor alias preparation. Passing
+    # a prefilled tensor memo merely to carry the generator ledger would
+    # bypass the existing root overlap preflight and can corrupt snapshots.
+    if _generator_memo is not None:
+        _tensor_memo[_RUNTIME_GENERATOR_MEMO] = _generator_memo
     if isinstance(state, (torch.Tensor, _PackedSynapse)):
         # Memoize the snapshot owner, never the temporary decompressed view.
         if id(state) not in _tensor_memo:
@@ -3761,8 +3766,7 @@ class SparselyGatedCorticalMoE:
         # клонировался бы целиком — 1.76 ГБ вместо нуля.
         runtime_version = int(state.get("runtime_version", 1))
         load_runtime_tree(self, state["state"],
-                          _tensor_memo=({} if generator_memo is None else
-                                        {_RUNTIME_GENERATOR_MEMO: generator_memo}),
+                          _generator_memo=generator_memo,
                           _reuse_current_tensors=True,
                           _remove_missing_attributes=remove_missing_attributes,
                           _adopt_checkpoint_tensors=adopt_checkpoint_tensors,
