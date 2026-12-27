@@ -1406,8 +1406,18 @@ class ZiwagoOrganism:
 
     def select_action(self, context, evidence):
         core, life = self.core_organism, self.core_organism.life
-        context = torch.as_tensor(context).detach().float().flatten()
-        evidence = torch.as_tensor(evidence).detach().float().flatten()
+        # A facade request must not publish evidence before the physical
+        # owner admits its mutable configuration or releases a torn latch.
+        life._assert_tick_consistent("select_action")
+        life.cfg.validate_controls()
+        budget = life.cfg.decision_budget_ms
+        context = torch.as_tensor(context)
+        evidence = torch.as_tensor(evidence)
+        if (context.layout != torch.strided or evidence.layout != torch.strided
+                or context.is_complex() or evidence.is_complex()):
+            raise ValueError("Action context and evidence must be dense real values")
+        context = context.detach().float().flatten()
+        evidence = evidence.detach().float().flatten()
         if (context.numel() != life.n_input or evidence.numel() != 7
                 or not bool(torch.isfinite(context).all()) or not bool(torch.isfinite(evidence).all())
                 or bool((evidence < 0).any())):
@@ -1425,14 +1435,14 @@ class ZiwagoOrganism:
                 "pending_existing": True,
                 "selection_status": "pending_existing",
                 "elapsed_ms": 0.0,
-                "budget_ms": int(life.cfg.decision_budget_ms),
+                "budget_ms": budget,
                 "budget_exhausted": False,
                 "sleep_interrupted": False,
             }
+        previous_context, previous_evidence = life.action_context, life.action_evidence
         life.action_context = context.clone()
         life.action_evidence = evidence.clone()
         start = core.chemistry.time_ms
-        budget = int(life.cfg.decision_budget_ms)
         ticks_used = 0
         try:
             for _ in range(budget):
@@ -1440,8 +1450,13 @@ class ZiwagoOrganism:
                 ticks_used += 1
                 if life.action_result["committed"] or not core.chemistry.is_awake:
                     break
-        except Exception:
-            if life.actions.pending is None:
+        except BaseException:
+            if ticks_used == 0 and life.torn_tick_report is None:
+                # A rejected first tick was state-neutral at its physical
+                # boundary; undo only the facade's provisional request.
+                life.action_context = previous_context
+                life.action_evidence = previous_evidence
+            elif life.actions.pending is None:
                 life.action_evidence.zero_()
                 life.actions.clear_uncommitted_accumulator()
             raise

@@ -1221,6 +1221,9 @@ class IntegratedOrganism:
         """
         self.cfg.validate_controls()
         self._validate_spatial_contract_cached(core)
+        if (not isinstance(x, torch.Tensor) or x.layout != torch.strided
+                or x.is_complex()):
+            raise ValueError("Sensory input must be a dense real tensor")
         x = x.detach().float().flatten()
         if x.numel() != self.n_input or not bool(torch.isfinite(x).all()):
             raise ValueError("Sensory input must be a finite vector of the configured width")
@@ -2630,8 +2633,12 @@ class IntegratedOrganism:
         # Do not consume a decision or write contextual credit before its
         # physical reward owner accepts the RPE. The action gate prepares all
         # candidate writes before invoking this admission hook.
+        if type(learn) is not bool:
+            raise TypeError("learn must be a bool")
+        if type(self.learning_enabled) is not bool or type(core.learning_enabled) is not bool:
+            raise TypeError("learning_enabled must be a bool")
         result = self.actions.settle(decision_id, reward,
-                                     learn=bool(learn and self.learning_enabled and core.learning_enabled),
+                                     learn=learn and self.learning_enabled and core.learning_enabled,
                                      _admit_rpe=core.chemistry.reward)
         if result["consumed"]:
             self.action_evidence.zero_()
