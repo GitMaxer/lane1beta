@@ -890,7 +890,8 @@ class Hippocampus:
                     "interleaved_pairs": 0, "fresh_episodes": fresh_count,
                     "old_episodes": old_count, "valid_episodes": len(self.episodes),
                     "episodes_aged": len(self.episode_epochs),
-                    "interleaved_episode_pairs": []}
+                    "interleaved_episode_pairs": [],
+                    "transition_provenance": "inferred_rem_bridge"}
         # External bridge callbacks may insert/evict or mutate rows. Pin the
         # EC/CA3 source observations and selection epochs for this phase, just
         # as SWR pins selected sources. Recompute concept projection when a
