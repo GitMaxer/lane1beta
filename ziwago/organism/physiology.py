@@ -59,6 +59,27 @@ def _runtime_config_scalar(name: str, value) -> None:
         raise ValueError(f"{name} must be finite and nonnegative")
 
 
+def _scaled_nonnegative_product(*factors: float) -> float:
+    """Rare overflow fallback: multiply nonnegative finite factors by exponent.
+
+    The ordinary f_mod expression keeps its historical rounding.
+    """
+    for value in factors:
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError("plasticity gain factors must be finite and nonnegative")
+    if any(value == 0.0 for value in factors):
+        return 0.0
+    mantissa, exponent = 1.0, 0
+    for value in factors:
+        m, e = math.frexp(value)
+        mantissa *= m
+        exponent += e
+    try:
+        return math.ldexp(mantissa, exponent)
+    except OverflowError as exc:
+        raise ValueError("plasticity gain exceeds finite representation") from exc
+
+
 def _relax(value: float, target: float, tau_ms: float, dt_ms: float) -> float:
     """Exact constant-target exponential; expm1 also handles very small dt."""
     return value + (target - value) * -math.expm1(-dt_ms / tau_ms)
@@ -487,7 +508,8 @@ class OrganismPhysiology(NeuroChemistry):
                     old_pressure, self.zone_ado, ado_target, ado_rate, x, dt)
             else:
                 delta = k - ado_rate
-                coincident = delta.abs() < 1e-12
+                gap = delta.abs()
+                coincident = gap < 1e-12
                 safe_delta = torch.where(coincident, torch.ones_like(delta), delta)
                 difference = ado_decay - decay
                 convolution = k * difference / safe_delta
@@ -499,28 +521,36 @@ class OrganismPhysiology(NeuroChemistry):
                     # can erase a still-representable subnormal limit.
                     limit = math.exp(math.log(x) - x)
                 convolution = torch.where(coincident, torch.full_like(delta, limit), convolution)
-                # The historical absolute threshold is safe only when
-                # |k-r|*dt is small too. Conversely, distinct exponentials
-                # can round to the same value at tiny intervals. Detect
-                # these mathematically exceptional regimes without a
-                # tensor-dependent decision in the ordinary 1ms path.
-                if dt > 1e4 or dt < 1e-3 or x > 100.0:
-                    gap = delta.abs()
-                    separation = gap * dt
-                    repair = ((coincident & (separation >= 1e-8))
-                              | (~coincident & (difference == 0.0)
-                                 & ((ado_decay > 0.0) | (decay > 0.0))))
+                # Absolute coincidence preserves the historical small-gap
+                # limit, but the adjacent branch can subtract nearly equal
+                # rounded exponentials and lose several significant digits
+                # even at 1ms. Evaluate a stable divided difference in the
+                # ill-conditioned noncoincident region (dimensionless gap
+                # <1e-9), plus the previously verified exceptional cases.
+                threshold = 1e-9 / dt
+                exceptional = dt > 1e4 or dt < 1e-3 or x > 100.0
+                # One reduction on the ordinary CPU zonal path; materialize
+                # additional masks only if a near-cancellation is possible.
+                repair = None
+                if exceptional or float(gap.min()) < threshold:
+                    repair = ~coincident & (gap < threshold)
+                    available = True if decay > 0.0 else (ado_decay > 0.0)
+                    if decay == 0.0:
+                        repair = repair & available
+                    if exceptional:
+                        separation = gap * dt
+                        repair = (repair | (coincident & (separation >= 1e-8))
+                                  | (~coincident & (difference == 0.0) & available))
                     if bool(repair.any()):
                         safe_gap = torch.where(repair, gap, torch.ones_like(gap))
                         stable = (k / safe_gap) * torch.maximum(ado_decay, torch.full_like(ado_decay, decay)) * (
                             -torch.expm1(-safe_gap * dt))
                         convolution = torch.where(repair, stable, convolution)
                 weighted = ado_offset * convolution
-                if decay == 0.0 and 0.0 < x < 800.0:
+                if decay == 0.0 and 0.0 < x < 800.0 and repair is not None:
                     # In this subnormal coincident limit, multiply the
                     # offset in log-space before rounding: rounding the
                     # tiny convolution first can induce double rounding.
-                    # x>100 here, so the exceptional repair mask exists.
                     weighted_limit = (ado_offset.sign() * torch.exp(
                         torch.log(ado_offset.abs()) + (math.log(x) - x)))
                     weighted = torch.where(coincident & ~repair, weighted_limit, weighted)
@@ -668,11 +698,28 @@ class OrganismPhysiology(NeuroChemistry):
         if dt == 0.0:
             return self.bundle()
         self._validate_owned_state()
+        # DA/NE relax toward bounded targets. Only extreme configured
+        # coefficients can make their reachable raw sum nonrepresentable.
+        # Do not let a physical advance commit before its final bundle
+        # fails: the attenuation can itself change over the interval.
+        c = self.cfg
+        if c.alpha_da > _MAX_FLOAT / 4.0 or c.beta_ne > _MAX_FLOAT / 4.0:
+            da_bound = max(self.s.da, p.da_tonic_target)
+            ne_bound = max(self.s.ne, p.ne_baseline + p.ne_novelty_gain)
+            if not math.isfinite(c.alpha_da * da_bound + c.beta_ne * ne_bound):
+                raise ValueError("reachable unattenuated plasticity gain exceeds finite representation")
         # With huge dt (or an extreme configured integration step), float
         # subtraction can leave remaining unchanged forever. Conversely,
         # a positive duration smaller than the clock ULP cannot advance
         # physical time. Reject before touching load, ledger or tick.
         first_step = min(dt, p.integration_step_ms)
+        # Match the first known positive phase boundary as well. A valid
+        # nominal substep is not enough if a shorter current REM/NREM
+        # dwell would record a transition at an unchanged physical time.
+        if self.phase == "rem" and self.phase_elapsed_ms < p.rem_duration_ms:
+            first_step = min(first_step, p.rem_duration_ms - self.phase_elapsed_ms)
+        elif self.phase == "nrem" and self.phase_elapsed_ms < p.nrem_min_ms:
+            first_step = min(first_step, p.nrem_min_ms - self.phase_elapsed_ms)
         if (end_time <= self.time_ms or first_step <= 0.0
                 or dt - first_step >= dt or self.time_ms + first_step <= self.time_ms):
             raise ValueError("duration cannot advance the represented physiology clock")
@@ -723,13 +770,32 @@ class OrganismPhysiology(NeuroChemistry):
         """
         energy_ok = _scalar("energy_ok", energy_ok)
         energy = float(self.zone_atp.mean())
+        if not 0.0 <= energy <= 1.0 or not 0.0 <= self.process_s <= 1.0:
+            raise ValueError("plasticity energy and pressure must be finite and in [0,1]")
         if (self.phase != "awake" or not self.is_awake
                 or energy <= self.cfg.theta_energy
                 or self.process_s >= self.cfg.sleep_threshold):
             return 0.0
-        chemical = max(0.0, self.cfg.alpha_da * self.s.da + self.cfg.beta_ne * self.s.ne)
+        raw = self.cfg.alpha_da * self.s.da + self.cfg.beta_ne * self.s.ne
+        if math.isnan(raw):
+            raise ValueError("plasticity chemical drive must be finite or representably attenuated")
+        chemical = max(0.0, raw)
         ecb_gate = max(0.0, 1.0 - self.cfg.kappa_ecb * self.s.ecb)
-        return chemical * ecb_gate * self.phi_cort() * energy * min(1.0, energy_ok)
+        modulation = min(1.0, energy_ok)
+        # A closed gate is exactly zero even when a large finite DA/NE
+        # coefficient overflows the unattenuated sum; Inf*0 is not a
+        # physiological observation.
+        if ecb_gate == 0.0 or modulation == 0.0:
+            return 0.0
+        cort_gate = self.phi_cort()
+        if math.isfinite(chemical):
+            return chemical * ecb_gate * cort_gate * energy * modulation
+        common = (ecb_gate, cort_gate, energy, modulation)
+        result = (_scaled_nonnegative_product(self.cfg.alpha_da, self.s.da, *common)
+                  + _scaled_nonnegative_product(self.cfg.beta_ne, self.s.ne, *common))
+        if not math.isfinite(result):
+            raise ValueError("plasticity gain exceeds finite representation")
+        return result
 
     def bundle(self) -> dict:
         result = {name: float(getattr(self.s, name)) for name in (
@@ -738,8 +804,14 @@ class OrganismPhysiology(NeuroChemistry):
         # lactate remains a legacy compatibility alias; the owned quantity is
         # the fractional zonal ATP pool, not a modeled lactate concentration.
         result["atp_mean"] = float(self.zone_atp.mean())
-        result.update(p_release=float(self.p_release()), f_mod=float(self.f_mod()),
-                      awake=bool(self.is_awake), phase=self.phase,
+        result.update(p_release=float(self.p_release()), f_mod=float(self.f_mod()))
+        # This receipt is also consumed by pre-tick dwell planning, not
+        # only by advance(). Never publish a NaN chemical actuator for a
+        # restored state that has not passed physical admission yet.
+        if (not all(math.isfinite(v) for v in result.values())
+                or not math.isfinite(self.time_ms) or not math.isfinite(self.tick)):
+            raise ValueError("chemical bundle must contain finite observations")
+        result.update(awake=bool(self.is_awake), phase=self.phase,
                       time_ms=self.time_ms, tick=self.tick)
         return result
 
