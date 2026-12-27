@@ -6,6 +6,8 @@ Scores guide review only: `2E + 2I - C - 2R`. E evidence, I likely impact, C cos
 |---|---|---:|---:|---:|---:|---:|---|---|
 | 06-A | Observed shared-input mass kernel, role continuity, pairwise content-margin feasibility | 4 | 5 | 1 | 0 | 17 | Offline native CPU diagnostic; G3 untested | [Round 06](round-06.md#a-native-same-input-mass-transfer-is-invisible-in-specified-pooled-coordinates--score-17-offline-experiment) |
 | 08-A | Native FO vs SON actuation factorial and producer-consumer gap | 4 | 5 | 1 | 0 | 17 | Offline native CPU experiment; no new wiring | [Round 08](round-08.md) |
+| 09-A | Open tile reserve vs actual local eta/weight update and reopen long-horizon | 4 | 5 | 1 | 0 | 17 | Offline legacy local experiment; no new law | [Round 09](round-09.md) |
+| 09-B | Real DCC/ACL factorial dense protection, bank scope and closure feasibility bound | 4 | 5 | 1 | 0 | 17 | Offline legacy local experiment; native retention untested | [Round 09](round-09.md) |
 | 07-A | Native production-aligned prefix replay, causal recovery and physical state residual | 4 | 5 | 2 | 0 | 16 | Offline native CPU experiment; exact G3 untested | [Round 07](round-07.md) |
 | 01-A | Global RNG receipt admission before native branch writes; no silent NumPy coercion | 5 | 4 | 1 | 1 | 15 | Verified candidate | [Round 01](round-01.md) |
 | 02-A | Full recovery preserves observed zone exposure union and native replay admission | 5 | 4 | 1 | 1 | 15 | Verified candidate | [Round 02](round-02.md#a-native-physical-recovery-loses-earlier-exposed-zones--verified-candidate) |
@@ -18,6 +20,8 @@ Scores guide review only: `2E + 2I - C - 2R`. E evidence, I likely impact, C cos
 | 08-B | Native AST common-mode fallback and near-tie finite precision | 4 | 4 | 1 | 0 | 15 | Offline native CPU experiment; mapping deferred | [Round 08](round-08.md) |
 | 08-C | Reject malformed SON commands/observations before local writes | 5 | 4 | 1 | 1 | 15 | Verified candidate | [Round 08](round-08.md) |
 | 08-D | Native MetaHead unavailable FEP assigned perfect error and replay priority | 4 | 4 | 1 | 0 | 15 | Offline native diagnostic, provenance needed | [Round 08](round-08.md) |
+| 09-C | Per-zone ATP validation before work rather than valid mean | 5 | 4 | 1 | 1 | 15 | Verified candidate | [Round 09](round-09.md) |
+| 09-D | Restore ACL row partition from authenticated saved glial owner | 5 | 4 | 1 | 1 | 15 | Verified candidate, portable fields limited | [Round 09](round-09.md) |
 | 05-F | Same-anchor actual finite response, row-mass-preserving directions and joint nonadditivity | 4 | 4 | 2 | 0 | 14 | Offline experiment only, exact G3 untested | [Round 05](round-05.md#f-true-shared-input-finite-response-geometry--score-14-offline-research) |
 | 06-C | Returned native VSA cache receipt cannot mutate future physical stimulus | 5 | 4 | 2 | 1 | 14 | Verified candidate; CPU microcost, GPU untested | [Round 06](round-06.md#c-native-sensory-cache-returned-mutable-persistent-vector--score-14) |
 | 06-F | Admit actual physical speech receipt and role trace before committing observation | 5 | 4 | 2 | 1 | 14 | Verified candidate; per-frame cost not profiled GPU | [Round 06](round-06.md#f-physical-speech-receipt-must-be-admitted-before-observational-state-mutation--score-14) |
@@ -26,6 +30,8 @@ Scores guide review only: `2E + 2I - C - 2R`. E evidence, I likely impact, C cos
 | 07-E | Reachable EOS and physical FO/SON feedback vs historical fixed-prefix TF | 4 | 4 | 2 | 0 | 14 | Offline native CPU experiment | [Round 07](round-07.md) |
 | 07-F | Explicit local-window vs global-event prefix coordinate contract | 4 | 4 | 2 | 0 | 14 | Verified observation; interface design deferred | [Round 07](round-07.md) |
 | 08-E | Historical dormant apical FEP exposed to native SON as current input | 5 | 3 | 2 | 0 | 14 | Verified observation; availability contract deferred | [Round 08](round-08.md) |
+| 09-E | Admit active ACL config before episode/vocabulary/credit mutation | 5 | 4 | 2 | 1 | 14 | Verified candidate, scoped ACL | [Round 09](round-09.md) |
+| 09-F | Native independent sparse bank still learns at zero ACL dense gate | 5 | 3 | 2 | 0 | 14 | Offline actual readout diagnostic | [Round 09](round-09.md) |
 | 01-C | Distinct generator restore ownership across native sections; shared within-tree generator alias | 5 | 4 | 1 | 2 | 13 | Verified candidate within documented scope | [Round 01](round-01.md) |
 | 02-C | Dendritic receipt type / batch reset threshold / exceptional clock admission before writes | 5 | 3 | 1 | 1 | 13 | Verified candidate, owner-local | [Round 02](round-02.md#c-dendritic-owner-partial-event-writes-and-exceptional-clock-overflow--cheap-admission-candidate-finite-guard-experimental) |
 | 04-B | Joint resident trajectory constraints before explicit strict CA3 replay | 5 | 3 | 1 | 1 | 13 | Verified candidate, opt-in strict policy only | [Round 04](round-04.md#b-strict-replay-local-pair-validity-is-insufficient-when-the-full-trajectory-contradicts-itself--score-13) |
@@ -42,11 +48,15 @@ Scores guide review only: `2E + 2I - C - 2R`. E evidence, I likely impact, C cos
 | 07-I | Native answer-label blindness and valid-recovery training protocol | 4 | 3 | 1 | 0 | 13 | Offline native CPU control; external proposal | [Round 07](round-07.md) |
 | 08-F | TRN relative positive small priority cannot become neutral | 5 | 3 | 1 | 1 | 13 | Verified candidate | [Round 08](round-08.md) |
 | 08-G | Workspace coherence and public nested telemetry owner isolation | 5 | 2 | 1 | 0 | 13 | Verified candidate | [Round 08](round-08.md) |
+| 09-G | Require current readiness for deferred DCC closure | 5 | 3 | 1 | 1 | 13 | Verified candidate, existing contract | [Round 09](round-09.md) |
+| 09-H | ACL raw drive/row authority and safe lazy publication | 5 | 3 | 1 | 1 | 13 | Verified candidate | [Round 09](round-09.md) |
+| 09-I | Rare Fisher convex update intermediate overflow rescue | 5 | 3 | 1 | 1 | 13 | Verified candidate | [Round 09](round-09.md) |
 | 01-B | Optional authenticated content scan to catch unversioned raw writes and stale external cache | 5 | 5 | 4 | 2 | 12 | Experiment-only opt-in (real CPU evidence, G3 cost unknown) | [Round 01](round-01.md) |
 | 03-B | Unit-mass NO source stencil admission, raw geometry, owner-local + actual atomic tick contract | 5 | 3 | 2 | 1 | 12 | Verified candidate | [Round 03](round-03.md#b-no-source-stencil-must-conserve-nominal-mass--score-12) |
 | 03-D | Dormant Ca phase chronology and measured vs hypothetical pump-only load ledger | 5 | 3 | 2 | 1 | 12 | Verified observation only; intervention deferred | [Round 03](round-03.md#d-dormant-calcium-chronology--pump-accounting--score-12-observation-only) |
 | 08-H | Native selected VTE beam owns cue/context and conflict receipts | 5 | 3 | 2 | 1 | 12 | Verified candidate; compact snapshot cost measured | [Round 08](round-08.md) |
 | 08-I | SON same-device numeric staging before local reservoir writes | 5 | 3 | 2 | 1 | 12 | Verified candidate; later/cross-device failure caveat | [Round 08](round-08.md) |
+| 09-J | Initial recall isolation and BPE preparation before retention distractor | 5 | 3 | 2 | 1 | 12 | Verified evaluation candidate; GPU cost unknown | [Round 09](round-09.md) |
 | 02-B | Dtype-conditioned direct calcium survivor under cancellation; stable passive ratio | 5 | 2 | 1 | 1 | 11 | Verified candidate, rare numerical conditions | [Round 02](round-02.md#b-representable-calcium-survivor-erased-by-cancellation--verified-candidate) |
 | 03-C | Stable exceptional H2S held source range before receiving-dtype commit | 5 | 2 | 1 | 1 | 11 | Verified candidate, rare numerical conditions | [Round 03](round-03.md#c-exceptional-held-h2s-source-range--score-11) |
 | 04-D | Exact NSM ring/timestamp and raw real bounded restore receipt | 5 | 2 | 1 | 1 | 11 | Verified candidate, standalone NSM owner | [Round 04](round-04.md#d-narrative-state-restore-exact-ring-identity-and-truthful-declared-time-schema--score-11) |
@@ -54,6 +64,7 @@ Scores guide review only: `2E + 2I - C - 2R`. E evidence, I likely impact, C cos
 | 06-G | Exceptional finite role binding norm with wide fallback | 5 | 2 | 1 | 1 | 11 | Verified rare-range candidate | [Round 06](round-06.md#g-finite-role-amplitude-normalization-overflow-erases-a-true-binding--score-11) |
 | 07-J | Report-only finite row-mean overflow rescue | 5 | 2 | 1 | 1 | 11 | Verified candidate; rare numerical edge | [Round 07](round-07.md) |
 | 08-J | Rare exceptional finite SON direction normalization | 5 | 2 | 1 | 1 | 11 | Verified candidate; rare numerical edge | [Round 08](round-08.md) |
+| 09-K | Atomic bounded Fisher anchor refresh; isolated 3.81× CPU | 5 | 2 | 1 | 1 | 11 | Verified candidate; explicit method only | [Round 09](round-09.md) |
 | 02-Cx | Strict finite dendritic event and candidate receipt check, staged owner commit | 5 | 4 | 4 | 2 | 10 | Experiment-only opt-in, GPU cost unknown | [Round 02](round-02.md#c-dendritic-owner-partial-event-writes-and-exceptional-clock-overflow--cheap-admission-candidate-finite-guard-experimental) |
 | 08-K | Legacy PC raw token/finite norm scorer admission | 5 | 2 | 2 | 1 | 10 | Verified candidate; legacy only, CPU cost | [Round 08](round-08.md) |
 | 04-E | Explicit bitemporal immutable fact/correction and conflicting-source query reference | 4 | 4 | 3 | 2 | 9 | Offline experiment only, no native ingestion | [Round 04](round-04.md#e-bitemporal-external-knowledgeprovenance-oracle--score-9-experiment-only) |
