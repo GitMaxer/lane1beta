@@ -761,3 +761,27 @@ projections for independent checking. Separately measure actual pairwise
 full-vocabulary margins and free completion. No offline axis or classifier
 is used by the native organism and no target enters query preparation.
 Fresh prompt combinations are independent of prior phases; no G3 admission.
+
+### CAM Phase XI — prospective shared-axis local projector credit
+
+`python -m tools.probes.cam_native_phase11 --seeds 17 31 53 --out phase11.json`
+calibrates a signed family-balanced axis and paired midpoints from actual
+**training-only** conditional features at the common exact pretraining
+receiver. The old protected basis is the SVD span of prior *training*
+legal-position features, not old unseen or new fresh evaluation rows.
+The attached scope admits only the latest physical eventful native
+supervised fork receipt, and modifies only the local owned SGD projector
+update. The actual forward, original CE/contrast error and native cortical
+transpose remain intact. On matched STOP/GO training forks a bounded
+heuristic term reinforces the shared sign on canonical EOS/continuation
+columns, gated by the actual signed centered feature projection and actual
+pair margin. No feature or axis is used at inference. Control arms use
+capped native base, old-subspace projection only and equally normed
+orthogonally rotated axis. Every arm is limited to the native per-step
+SGD request norm and final displacement radius 2; protected arms also
+require actual rounded `||Q^T Delta||_F <= 1e-5`. Backtrack or leave the
+projector unchanged if rounded verification fails. Separate projector
+applied-step counts from actual eventful SLL learning and other plasticity.
+Matched prep/physical token clocks, read-only exact old baseline/after
+retention and independent new/fresh free rollouts are mandatory. Frozen
+subspace protection is not native old-trajectory retention or G3 admission.

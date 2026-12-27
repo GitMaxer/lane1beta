@@ -12,6 +12,7 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.research.cam_fork_credit import fork_error_if_scoped
+from ziwago.research.cam_axis_credit import axis_update_if_scoped
 
 from .moe_cortex import (export_runtime_paths, export_runtime_tree, load_runtime_paths,
                          load_runtime_tree)
@@ -970,13 +971,19 @@ class SpikingLanguageLoop:
                     rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
                                             device=self.w_projector.device)
                     self._projector_rms_state = rms_state
-                readout_update_norm, readout_applied_delta_norm = _update_projector(
-                    self.w_projector, read, device_error, self.learning_rate * mod,
-                    optimizer=opt,
-                    weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
-                    rms_state=rms_state,
-                    rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
-                    rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
+                scoped_axis_update = axis_update_if_scoped(
+                    self, read, device_error, logits, cortical_out, self.learning_rate * mod,
+                    optimizer=opt, weight_decay=float(getattr(self, "projector_weight_decay", 0.0)))
+                if scoped_axis_update is None:
+                    readout_update_norm, readout_applied_delta_norm = _update_projector(
+                        self.w_projector, read, device_error, self.learning_rate * mod,
+                        optimizer=opt,
+                        weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+                        rms_state=rms_state,
+                        rms_decay=float(getattr(self, "projector_rms_decay", 0.99)),
+                        rms_eps=float(getattr(self, "projector_rms_eps", 1e-4)))
+                else:
+                    readout_update_norm, readout_applied_delta_norm = scoped_axis_update
             else:
                 readout_update_norm = 0.0
                 readout_applied_delta_norm = 0.0

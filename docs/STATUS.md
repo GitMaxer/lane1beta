@@ -679,3 +679,20 @@ positive dot and zero both-correct conditional/free fresh pairs.
 No learned axis used at inference. Selected CPU 3,147 passed, 8 skipped,
 15 subtests and 1,007 NightLab/native seam. Default projected parity and
 exact own-anchor restoration checked; no G3, deployment or main change.
+
+### CAM Phase XI — native protected shared-axis credit (2026-12-27 EET)
+
+[Mathematical protocol and results](archive/CAM_PHASE11_AXIS_CREDIT_2026-12-27.md).
+Four exact physically matched treatments × three seeds, 576 native free
+rollouts, 1,956 conditional native-logit reconstructions, 8,582 evaluation
+ticks. New scoped projector update uses actual supervised event and
+train-calibrated signed direction, rounded per-step and final radius
+checks, old-feature Q drift <= 3.646e-7 in protected arms.
+Aligned mean fixed protected-axis/actual-column dot on fresh .12164
+vs rotated −.00306, 12/12 vs 5/12 positive. All 48 fresh conditional
+and free pairs lack both correct; pair midpoint-offset dominates
+even where pairwise sum positive. Aligned retains 3/3 old trained
+positive cases but loses 2/3 model-unseen positives, so retention
+not established. 3,160 CPU tests, 8 skipped, 15 subtests and 1,007
+NightLab/native seam. Default projected parity and exact own-anchor
+restores checked. No G3, deployment, external inference decoder or main update.
