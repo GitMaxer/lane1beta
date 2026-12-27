@@ -106,7 +106,7 @@ def feature_coordinates(loop):
 
 def _native_prefill(core,prompt,*,query_preparation_mode="native"):
     """Observe actual first production call; do not provide any target."""
-    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability","role_unit","role_marker","role_fixed","role_blacklist"):
+    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability","role_unit","role_marker","role_fixed","role_blacklist","scope_gate"):
         raise ValueError("Unsupported diagnostic query preparation")
     query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     name='_language_token_distribution';original=getattr(core,name)
@@ -139,11 +139,13 @@ def _native_prefill(core,prompt,*,query_preparation_mode="native"):
         if (not isinstance(receipt,dict) or receipt.get('profile_sha256')!=core.research_sensory_profile_sha256
                 or receipt.get('mode')!=query_preparation_mode or receipt.get('decoder_logit_path') is not False):
             raise RuntimeError('missing physical sensory preparation receipt')
-    if query_preparation_mode in ('role_unit','role_marker','role_fixed','role_blacklist'):
+    if query_preparation_mode in ('role_unit','role_marker','role_fixed','role_blacklist','scope_gate'):
         receipt=result.get('research_role_boundary')
         if (not isinstance(receipt,dict) or receipt.get('profile_sha256')!=core.research_boundary_profile_sha256
                 or receipt.get('mode')!=query_preparation_mode or receipt.get('decoder_logit_path') is not False):
             raise RuntimeError('missing physical role-boundary receipt')
+        if query_preparation_mode=='scope_gate' and receipt.get('policy_sha256')!=core.research_scope_policy_sha256:
+            raise RuntimeError('missing native scope policy receipt')
     query,snapshot,fingerprint=captured[0]
     if data_sha256({'query':query,'snapshot':snapshot})!=fingerprint:
         raise RuntimeError('production prefill capture changed during exploratory free step')

@@ -1274,3 +1274,101 @@ covered by new tests.
 
 Default tiny cross-checkout receipts 15/15 remain identical after documented
 process-local pointer normalization. No main integration or release claim.
+
+## Deep Research V.10 — protected semantic scope and informative judgments
+
+Fresh seeds 97–99, randomized IDs and disjoint effective operand pairs
+per offset. Actual tiny 2 x 128 / 516D Coincidence SLL. Controlled DSL:
+NOTE context is irrelevant, SCOPE payload changes second selected operand;
+COPY/SWAP retains operation semantics. Not actual ASOF version knowledge.
+Both strategies first share 22 input-equivalent NOTE pairs to discover
+two boundary identities. Same seeded four stage-A families and **four
+additional** input judgments per scope policy: positive-only four NOTE
+equivalences, informative two NOTE equivalences, one SCOPE/non-equivalence,
+one equivalent SCOPE relocation. The latter explicitly selected to
+distinguish marker-only and scope-aware rules, not autonomously inferred.
+Neither policy sees output IDs/targets. Learned mode IDs, permission and
+reference marker identity are attested, unknown/conflicting/malformed
+span preserves original native input. Fixed grammar mode+one payload
+token, no universal scope/parser claim.
+
+Single W per seed taught under conservative positive-only. 396 total
+physical teaching captures, 1,188 eventful teaching positions, 3,564
+training ticks, zero eventless. All 396 selected teaching sensory views
+agree across the two policies; 36 additional independent physical
+parity captures (324 ticks) verify equal actual features/targets/ticks,
+excluded from fit. Each stage evaluates unchanged native W; informative
+and marker-only controls do not update it. Total 5,118 free native
+rollouts, 60,105 physical ticks, 4,012 learned-EOS rollouts, zero
+eventless. Separate native scope mode only read-only single-pole, standard
+training and live generation reject it.
+
+### Known versus novel behavior after C
+
+| Fixed-W policy | Seen joint-shift exact /396 | Novel joint-shift exact /132 | Novel SCOPE exact /66 | Novel NOTE-SCOPE both exact /66 | Protected deletion /66 |
+|---|---:|---:|---:|---:|---:|
+| Positive-only (conservative fallback) | 199 | 11 | 0 | 0 | 0 |
+| Informative scope-aware | 396 | 17 | 6 | 1 | 0 |
+| Unsafe marker-only null | not run | 12 | 1 | 0 | 66 |
+
+Known joint-shift SCOPE alone 1/198 -> 198/198, NOTE 198/198 unchanged.
+Informative all 396/396 familiar known cases and 396/396 joint-shift
+known cases exact (familiar is in-sample, shifted wrappers are held out).
+Retains A/B 132/132 per stage for either frame, not general continual
+language retention. Positive-only known familiar also 396/396; all
+SCOPE cases use explicit fallback (not accepted evidence even if correct).
+Informative novel familiar 17/132; same 17/132 across all five supported
+placement/marker cells, paired native chosen poles and actual outputs
+identical across supported frames. NOTE 11/66 and SCOPE 6/66 per cell.
+This is **12.88% exact**, weak compositional acquisition even with correct
+semantic selection, not an improvement over V.8/V.9 task complexity.
+Only 1/66 true NOTE/SCOPE mode-contrast pairs both correct, despite
+distinct chosen poles in 66/66. Candidate full gate 0/3.
+
+### Protected span and coverage
+
+Across five allowed reserve cells, informative and positive-only both
+protect 330/330 meaningful spans (0 false deletions); unsafe marker-only
+erases 330/330 and collapses all 330/330 mode-contrast output pairs,
+zero distinct chosen poles. It still occasionally guesses a scope
+answer (1/66 per cell); that does not make destructive deletion safe.
+Independent actual retained-content-ID audit agrees with kept-position
+audit on all reported cells. On unseen mode, conservative policies
+fall back unchanged 66/66 with zero protected deletion, zero correct
+outputs, versus unsafe marker-only deletes 66/66. On malformed spans
+fallback unchanged 12/12 for both conservative policies and marker
+null, no exact outputs. Repeated/nested/longer unsupported forms
+explicitly reject suppression in tests.
+
+Informative accepts both known modes 132/132 at joint reserve (17 exact),
+positive-only accepts NOTE 66/132 (11 exact) and falls back on 66/132
+SCOPE (0 exact). Risk among accepted cases remains high; coverage is
+not correctness. Familiar policy comparison all 132/132 chosen poles
+and native outputs identical. Joint shifted NOTE outputs 66/66 identical;
+SCOPE six newly correct, zero lost baseline-correct cases, but elsewhere
+some prior fallback-correct cases and EOS regress (see per-seed vetoes).
+No gate passes full novel acquisition. Hypothesis for next wave:
+insufficient per-mode directed-pair teaching coverage and/or interference
+between meaningful mode features in the shared projector; existing
+observations **do not establish the cause**. Test balanced doubled
+operand order and within-mode vs mixed readout, native feature geometry
+and condition/retention receipts on a new reserve, not tune V.10.
+
+Raw seed97 joint novel example `{ scope cue9 } copy cue3 cue8`,
+gold 9 10 31; positive-only fallback `out8 out2 out9 out2` (16 9 14 9);
+unsafe deletes scope and returns `out2 out6` (9 11 31);
+informative returns `out2 out5` (9 10 31), learned EOS. Failure
+`{ scope cue6 } copy cue0 cue5`, gold 14 28 31; informative preserves
+scope but emits 14 17 28 1 (`out9 out0 out3 out1`), token budget.
+All actual outputs, scope action, protected-content/position audit,
+physical ticks and explicit fallback preserved in
+`reports/research/scope_v10/rollouts.csv` and `summary.json`.
+No external decoder or output substitution. No production G3 activation.
+
+Reproduce:
+`python tools/probes/deep_research_v_scope.py --output /tmp/scope-v10.json --evidence-dir /tmp/scope-v10-evidence`.
+
+Targeted regression sweep **122 passed, 3 skipped**, one installed
+anyio/pytest deprecation warning. Default tiny cross-checkout receipts
+15/15 remain identical after documented process-local pointer
+normalization. All scope interventions default off and read-only.

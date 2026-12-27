@@ -286,7 +286,7 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
 def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,query_preparation_mode="native"):
     """Measure production path with fresh rollback for each case. No targets enter it."""
     cases=_validate_cases(cases)
-    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability","role_unit","role_marker","role_fixed","role_blacklist"):
+    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability","role_unit","role_marker","role_fixed","role_blacklist","scope_gate"):
         raise ValueError("Unsupported diagnostic query preparation")
     query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     if (type(max_tokens) is not int or not 1<=max_tokens<=128
@@ -315,11 +315,13 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
                     or sensory_receipt.get('decoder_logit_path') is not False):
                 raise ValueError('missing native sensory reliability receipt')
             role_receipt=generated.get('research_role_boundary')
-            if query_preparation_mode in ('role_unit','role_marker','role_fixed','role_blacklist') and (
+            if query_preparation_mode in ('role_unit','role_marker','role_fixed','role_blacklist','scope_gate') and (
                     not isinstance(role_receipt,dict) or role_receipt.get('mode')!=query_preparation_mode
                     or role_receipt.get('profile_sha256')!=core.research_boundary_profile_sha256
                     or role_receipt.get('decoder_logit_path') is not False):
                 raise ValueError('missing native role boundary receipt')
+            if query_preparation_mode=='scope_gate' and role_receipt.get('policy_sha256')!=core.research_scope_policy_sha256:
+                raise ValueError('missing native scope policy receipt')
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,

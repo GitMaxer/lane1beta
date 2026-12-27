@@ -1242,3 +1242,73 @@ unannotated semantic equivalence, arbitrary noncontiguous or nested spans.
 
 This protocol uses an input-only adaptation comparison at fixed W, not
 another separately trained raw-unit baseline; V.8 supplies that comparison.
+
+## Deep Research V.10 — semantic permission for boundary suppression
+
+V.9 recognizes a marker identity, not permission to erase every span.
+Controlled DSL canary: `COPY a b [ NOTE x ]` is equivalent to plain
+`COPY a b`; `COPY a b [ SCOPE x ]` changes the second operand to x
+(SWAP reverses output order). This is a symbolic scope test, NOT actual
+ASOF world-version semantics. Both mode tokens and payload IDs are input
+tokens; native projected output labels teach the task only. The scope
+selector receives no target token, output labels, response embeddings or
+reserve judgments. Explicit grammar hypothesis: one known marker pair,
+exactly two interior tokens (mode and payload), span scopes over whole
+command. Other shapes (including unclosed/nested or longer spans) and
+unseen modes are untouched with a reported fallback. Do not extrapolate
+this grammar to natural language or real version qualifiers.
+
+Fresh seeds 97–99, randomized IDs and disjoint effective unordered operand
+pairs per stage/development/reserve. Per family a=i,b=i+d,x=i-d so both
+effective operand pairs (a,b) and (a,x) are at same offset d; NOTE/SCOPE
+and COPY/SWAP create 4 cases/family, 44 per cell. First learn boundary
+identity from 22 stage-A NOTE input pairs as in V.9, common to both
+strategies, no output label. A/B markers input-calibrated, B not taught
+to the native readout. Then draw four distinct stage-A families without
+observing results (random fixed seeded sampling). Compare at the exact
+same **four additional input judgment budget**:
+
+- Positive-only: four equivalent plain/NOTE pairs.
+- Informative: two plain/NOTE equivalent pairs, one plain/SCOPE
+  different-intent pair, and one equivalent SCOPE relocation pair,
+  identical outside base and span content, suffix/A vs before/B.
+  This is a deliberately designed informative query panel where marker-only
+  and scope-aware rules disagree, not an autonomous query-selection claim.
+
+For a mode permit deletion iff >=2 distinct positive base observations
+and zero negative ones. Negative evidence protects a mode. Permit
+canonical transport of protected content only when a positive relocation
+receipt establishes one reference suffix and attested marker identities.
+Conflicting, insufficient, malformed or unsupported evidence abstains
+with unchanged sensory input. Scope transport preserves mode/payload
+tokens verbatim and relative base order, canonicalizes only boundary
+syntax to the attested reference markers. It cannot authorize transport
+to an unknown marker or payload structure. Attest immutable boundary
+and scope policy digests, equal judgment counts, preserved positions,
+actual selected IDs, fallback and native chosen pole.
+
+Single native readout trained under positive-only on A/B/C suffix/A
+prompts (132 per seed, 44/stage). Verify all 132 selected teaching views
+match informative policy exactly, plus four actual independent physical
+feature captures per stage with exact equality; parity captures not
+included in fitting. Freeze W for all arm comparisons. Compare
+positive-only conservative fallback vs informative policy vs
+unsafe marker-only deletion on same final native W; the last is a causal
+inference-only null, not separately trained. Both scope policies use new
+opt-in read-only `scope_gate`, marker null uses existing `role_marker`.
+No default changes or live training activation. Actual Flat retains sole
+native SLL choice and native EOS, original dialogue prompt and grounding.
+
+Score known familiar and joint shifted at acquisition/after C, final
+novel reserve suffix/before × marker A/B, plus between/B. Unknown
+mode and malformed-unclosed span separate fallback probes, correctness
+not treated as accepted semantic competence. Report mode-sensitive
+NOTE/SCOPE contrasts (identical base/payload, changed mode and correct
+answer), operation contrasts, protected-token false deletion using
+both original kept-position and actual retained content IDs, fallback
+and accepted-exact separately, paired same-intent pole/output equality,
+old competence and eventless/EOS. Veto any protected false deletion
+or unsupported mode acted upon, any loss of prior competence, and
+incomplete novel composition. No claim that explicit non-equivalence
+supervision was unnecessary, nor that scope content is universally
+inert/meaningful outside this controlled grammar.
