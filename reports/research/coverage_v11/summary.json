@@ -1,0 +1,5375 @@
+{
+  "schema": "ziwago.research.scope_coverage.v1",
+  "seeds": [
+    107,
+    108,
+    109
+  ],
+  "arms": [
+    "shared_sparse",
+    "shared_sparse_mass",
+    "shared_full",
+    "isolated_sparse",
+    "isolated_full"
+  ],
+  "results": [
+    {
+      "seed": 107,
+      "offsets": [
+        1,
+        5,
+        2,
+        3,
+        4
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 7,
+        "cue2": 13,
+        "cue3": 3,
+        "cue4": 23,
+        "cue5": 27,
+        "cue6": 9,
+        "cue7": 19,
+        "cue8": 14,
+        "cue9": 17,
+        "cue10": 30,
+        "out0": 21,
+        "out1": 2,
+        "out2": 28,
+        "out3": 10,
+        "out4": 25,
+        "out5": 29,
+        "out6": 22,
+        "out7": 11,
+        "out8": 5,
+        "out9": 8,
+        "out10": 15,
+        "copy": 18,
+        "swap": 4,
+        "[": 6,
+        "]": 26,
+        "{": 12,
+        "}": 1,
+        "note": 20,
+        "scope": 24,
+        "unseen": 16,
+        "<|endoftext|>": 31
+      },
+      "scope_policy_sha256": "bfc2a978b431667ff70a790b5aa63555d4497e95442004efac12f38fd65ac04a",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 88,
+          "cumulative_sparse": 44,
+          "geometry": {
+            "note": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 14.598611975566431,
+              "largest_singular": 15.438780986644106,
+              "smallest_retained": 0.14038146125236772
+            },
+            "scope": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 9.897639970116062,
+              "largest_singular": 17.031285177519045,
+              "smallest_retained": 0.09490826246200323
+            },
+            "subspace_overlap": 0.5600785550379574,
+            "mean_feature_cosine": 0.8990934171653684,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 7.8056834594562,
+                  "largest_singular": 9.398957436213186,
+                  "smallest_retained": 0.1939080920409303
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 4.7624458719074525,
+                  "largest_singular": 10.676476897229863,
+                  "smallest_retained": 0.1228076260341455
+                },
+                "subspace_overlap": 0.46570267378739155
+              },
+              "1": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 10.004588401815678,
+                  "largest_singular": 9.047303726896887,
+                  "smallest_retained": 0.31073963093500734
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 7.203501996925782,
+                  "largest_singular": 10.005608328348478,
+                  "smallest_retained": 0.2473000568300587
+                },
+                "subspace_overlap": 0.4927403673981247
+              },
+              "2": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 10.34303293467786,
+                  "largest_singular": 9.023782658666262,
+                  "smallest_retained": 0.29310903329531685
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 7.523603664491076,
+                  "largest_singular": 9.949221975826648,
+                  "smallest_retained": 0.2519296164742905
+                },
+                "subspace_overlap": 0.490434838452186
+              }
+            },
+            "aligned_mode_pairs": 44,
+            "first_feature_mean_l2": 1.2870707696505177,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9970871227654688,
+                "mean_nll": 2.5194941260823143
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9951327958015594,
+                "mean_nll": 2.5201578562854965
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9975451978382142,
+                "mean_nll": 2.5191044461474874
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9940909262319527,
+                "mean_nll": 2.520878804568979
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9897588694446323,
+                "mean_nll": 2.5229103183418586
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9948070288020033,
+                "mean_nll": 2.5205065953764256
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9952726806549628,
+                "mean_nll": 2.5201718023908786
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9842201444508768,
+                "mean_nll": 2.523462009958679
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.990474960181323,
+                "mean_nll": 2.522321878685674
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9718842864128406,
+                "mean_nll": 2.5288736264784792
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 176,
+          "cumulative_sparse": 88,
+          "geometry": {
+            "note": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 16.383908470318666,
+              "largest_singular": 21.82379731450281,
+              "smallest_retained": 0.06447317824142156
+            },
+            "scope": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 10.927827056137648,
+              "largest_singular": 24.07951963637749,
+              "smallest_retained": 0.03712060890239757
+            },
+            "subspace_overlap": 0.7566427352218581,
+            "mean_feature_cosine": 0.9000398183313009,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 8.88370794477205,
+                  "largest_singular": 13.279813381035673,
+                  "smallest_retained": 0.12870051686941408
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 5.289450784311071,
+                  "largest_singular": 15.08881232038571,
+                  "smallest_retained": 0.07381445931670605
+                },
+                "subspace_overlap": 0.5355018997015143
+              },
+              "1": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 11.450272098775121,
+                  "largest_singular": 12.773390425356089,
+                  "smallest_retained": 0.20906706644392803
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 8.052059428444853,
+                  "largest_singular": 14.152515929233457,
+                  "smallest_retained": 0.16200696981943286
+                },
+                "subspace_overlap": 0.511886602993511
+              },
+              "2": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 12.171854444187538,
+                  "largest_singular": 12.735503243465166,
+                  "smallest_retained": 0.21972548405689832
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 8.694123716529273,
+                  "largest_singular": 14.059684017255545,
+                  "smallest_retained": 0.18619851920613342
+                },
+                "subspace_overlap": 0.5111196801215702
+              }
+            },
+            "aligned_mode_pairs": 88,
+            "first_feature_mean_l2": 1.2863707106733713,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9955934492153397,
+                "mean_nll": 2.520012870495316
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.984882773659862,
+                "mean_nll": 2.522704240732263
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9919698784370821,
+                "mean_nll": 2.520431238491166
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9910569362593971,
+                "mean_nll": 2.522186051086945
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9707996751612861,
+                "mean_nll": 2.5307405243689507
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9844079117880989,
+                "mean_nll": 2.52475983162966
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.9897795991568628,
+                "mean_nll": 2.5214200923283885
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.8328764652074279,
+                "mean_nll": 2.56757399832264
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.9735575113173178,
+                "mean_nll": 2.5280133438629244
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.7415494309942674,
+                "mean_nll": 2.6264322397707986
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 264,
+          "cumulative_sparse": 132,
+          "geometry": {
+            "note": {
+              "event_rows": 396,
+              "numerical_rank": 388,
+              "effective_rank": 16.94309146584699,
+              "largest_singular": 26.660382697775724,
+              "smallest_retained": 0.00012526629048517708
+            },
+            "scope": {
+              "event_rows": 396,
+              "numerical_rank": 388,
+              "effective_rank": 11.437008105786619,
+              "largest_singular": 29.412362619670805,
+              "smallest_retained": 9.532058581721008e-05
+            },
+            "subspace_overlap": 0.9999999461642971,
+            "mean_feature_cosine": 0.9018381728557472,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 9.239713221839306,
+                  "largest_singular": 16.239751940397156,
+                  "smallest_retained": 0.0844006418322398
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 5.531350286820986,
+                  "largest_singular": 18.475212438739312,
+                  "smallest_retained": 0.05019629224703193
+                },
+                "subspace_overlap": 0.5971502813960324
+              },
+              "1": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 12.00701031308551,
+                  "largest_singular": 15.592073545694163,
+                  "smallest_retained": 0.1426467877261107
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 8.515935285035308,
+                  "largest_singular": 17.284710789056724,
+                  "smallest_retained": 0.12458328340514767
+                },
+                "subspace_overlap": 0.5619745310876847
+              },
+              "2": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 12.825466003146781,
+                  "largest_singular": 15.539660631333554,
+                  "smallest_retained": 0.15040383647591754
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 9.335962672858509,
+                  "largest_singular": 17.125615384664137,
+                  "smallest_retained": 0.13774034743312324
+                },
+                "subspace_overlap": 0.5575458965246596
+              }
+            },
+            "aligned_mode_pairs": 132,
+            "first_feature_mean_l2": 1.2826536118878653,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.993617481551082,
+                "mean_nll": 2.5205983064693767
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9195418987171152,
+                "mean_nll": 2.5375531923031662
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9311661401222694,
+                "mean_nll": 2.5326603923195075
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9848534822988628,
+                "mean_nll": 2.524424968947494
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.8705607951250831,
+                "mean_nll": 2.5656339396254584
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.8909319443999894,
+                "mean_nll": 2.5554714037848005
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.9460758992453615,
+                "mean_nll": 2.530345109893022
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.746605731791505,
+                "mean_nll": 2.6135513029922732
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.901118822295403,
+                "mean_nll": 2.5492415049842996
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.6160343426317691,
+                "mean_nll": 2.695134412862365
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      ],
+      "common_capture_owner": "shared_full",
+      "elapsed_seconds": 367.9489776240007,
+      "delivery_routing_claimed": false,
+      "release_permitted": false,
+      "metrics": {
+        "shared_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 53,
+              "first_correct": 60,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 210,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 53,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 5,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 51,
+              "first_correct": 63,
+              "learned_eos": 75,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 198,
+              "compared_tokens": 278,
+              "physical_ticks": 1010,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 28,
+                    "learned_eos": 38,
+                    "fallback": 0,
+                    "accepted_exact": 28
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 37,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 51,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 23,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 23,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 53,
+              "retained_correct": 45,
+              "lost_correct": 8,
+              "newly_correct": 6,
+              "retained_fraction": 0.8490566037735849,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -13,
+              "position_correct_delta": -12,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 13,
+              "first_correct": 39,
+              "learned_eos": 57,
+              "immediate_eos": 2,
+              "eventless": 0,
+              "position_correct": 122,
+              "compared_tokens": 298,
+              "physical_ticks": 1058,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 9,
+                    "learned_eos": 29,
+                    "fallback": 0,
+                    "accepted_exact": 9
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 4,
+                    "learned_eos": 28,
+                    "fallback": 0,
+                    "accepted_exact": 4
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 13,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 2,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 3,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 13,
+              "first_correct": 39,
+              "learned_eos": 57,
+              "immediate_eos": 2,
+              "eventless": 0,
+              "position_correct": 122,
+              "compared_tokens": 298,
+              "physical_ticks": 1058,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 9,
+                    "learned_eos": 29,
+                    "fallback": 0,
+                    "accepted_exact": 9
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 4,
+                    "learned_eos": 28,
+                    "fallback": 0,
+                    "accepted_exact": 4
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 13,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 2,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 3,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 9,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 4,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_sparse_mass": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 53,
+              "first_correct": 60,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 210,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 53,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 5,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 46,
+              "first_correct": 60,
+              "learned_eos": 71,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 181,
+              "compared_tokens": 282,
+              "physical_ticks": 1022,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 34,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 37,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 46,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 53,
+              "retained_correct": 44,
+              "lost_correct": 9,
+              "newly_correct": 2,
+              "retained_fraction": 0.8301886792452831,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -17,
+              "position_correct_delta": -29,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 6,
+              "first_correct": 29,
+              "learned_eos": 41,
+              "immediate_eos": 1,
+              "eventless": 0,
+              "position_correct": 92,
+              "compared_tokens": 314,
+              "physical_ticks": 1112,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 22,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 0,
+                    "learned_eos": 19,
+                    "fallback": 0,
+                    "accepted_exact": 0
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 6,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 1,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 6,
+              "first_correct": 29,
+              "learned_eos": 41,
+              "immediate_eos": 1,
+              "eventless": 0,
+              "position_correct": 92,
+              "compared_tokens": 314,
+              "physical_ticks": 1112,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 22,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 0,
+                    "learned_eos": 19,
+                    "fallback": 0,
+                    "accepted_exact": 0
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 6,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 1,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 6,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 0,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 66,
+              "first_correct": 73,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 234,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 40,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 40
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 66,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 24,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 25,
+                "quadruple_exact": 5,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 66,
+              "first_correct": 73,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 234,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 40,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 40
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 66,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 24,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 25,
+                "quadruple_exact": 5,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 40,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 26,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 44,
+              "first_correct": 56,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 208,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 44,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 69,
+              "first_correct": 75,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 240,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 42,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 42
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 69,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 27,
+                "mode_pair_collapsed": 3,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 31,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 44,
+              "retained_correct": 44,
+              "lost_correct": 0,
+              "newly_correct": 25,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 32,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 45,
+              "first_correct": 54,
+              "learned_eos": 86,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 194,
+              "compared_tokens": 266,
+              "physical_ticks": 974,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 37,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 37
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 8,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 8
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 45,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 7,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 16,
+                "quadruple_exact": 1,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 45,
+              "first_correct": 54,
+              "learned_eos": 86,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 194,
+              "compared_tokens": 266,
+              "physical_ticks": 974,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 37,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 37
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 8,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 8
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 45,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 7,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 16,
+                "quadruple_exact": 1,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 37,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 8,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 47,
+              "first_correct": 67,
+              "learned_eos": 71,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 193,
+              "compared_tokens": 283,
+              "physical_ticks": 1025,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 37,
+                    "learned_eos": 42,
+                    "fallback": 0,
+                    "accepted_exact": 37
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 10,
+                    "learned_eos": 29,
+                    "fallback": 0,
+                    "accepted_exact": 10
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 47,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 9,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 17,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 47,
+              "first_correct": 67,
+              "learned_eos": 71,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 193,
+              "compared_tokens": 283,
+              "physical_ticks": 1025,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 37,
+                    "learned_eos": 42,
+                    "fallback": 0,
+                    "accepted_exact": 37
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 10,
+                    "learned_eos": 29,
+                    "fallback": 0,
+                    "accepted_exact": 10
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 47,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 9,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 17,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 37,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 10,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        }
+      },
+      "paired_diagnostics": {
+        "shared_sparse->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 32,
+              "lost": 1,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 23,
+              "lost": 1,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 32,
+              "lost": 1,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 23,
+              "lost": 1,
+              "retained": 3
+            }
+          }
+        },
+        "shared_sparse_mass->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 35,
+              "lost": 1,
+              "retained": 5
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 26,
+              "lost": 0,
+              "retained": 0
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 35,
+              "lost": 1,
+              "retained": 5
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 26,
+              "lost": 0,
+              "retained": 0
+            }
+          }
+        },
+        "shared_sparse->shared_sparse_mass": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 3,
+              "retained": 6
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 4,
+              "retained": 0
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 3,
+              "retained": 6
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 4,
+              "retained": 0
+            }
+          }
+        },
+        "shared_sparse->isolated_sparse": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 29,
+              "lost": 1,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 5,
+              "lost": 1,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 29,
+              "lost": 1,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 5,
+              "lost": 1,
+              "retained": 3
+            }
+          }
+        },
+        "shared_full->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 3,
+              "lost": 6,
+              "retained": 34
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 4,
+              "lost": 20,
+              "retained": 6
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 3,
+              "lost": 6,
+              "retained": 34
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 4,
+              "lost": 20,
+              "retained": 6
+            }
+          }
+        },
+        "isolated_sparse->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 6,
+              "lost": 6,
+              "retained": 31
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 5,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 6,
+              "lost": 6,
+              "retained": 31
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 5,
+              "retained": 3
+            }
+          }
+        }
+      },
+      "shared_full_gate": {
+        "component_candidate_pass": false,
+        "veto_reasons": [
+          "suffix:0/shared_sparse:lost_correct_case",
+          "suffix:0/shared_sparse_mass:lost_correct_case",
+          "suffix:0:incomplete_novel_composition",
+          "before:1/shared_sparse:lost_correct_case",
+          "before:1/shared_sparse_mass:lost_correct_case",
+          "before:1:incomplete_novel_composition"
+        ],
+        "release_permitted": false
+      }
+    },
+    {
+      "seed": 108,
+      "offsets": [
+        2,
+        1,
+        5,
+        3,
+        4
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 3,
+        "cue2": 4,
+        "cue3": 9,
+        "cue4": 25,
+        "cue5": 20,
+        "cue6": 30,
+        "cue7": 23,
+        "cue8": 11,
+        "cue9": 29,
+        "cue10": 7,
+        "out0": 8,
+        "out1": 19,
+        "out2": 13,
+        "out3": 24,
+        "out4": 2,
+        "out5": 12,
+        "out6": 10,
+        "out7": 28,
+        "out8": 27,
+        "out9": 14,
+        "out10": 21,
+        "copy": 6,
+        "swap": 22,
+        "[": 1,
+        "]": 15,
+        "{": 16,
+        "}": 26,
+        "note": 5,
+        "scope": 18,
+        "unseen": 17,
+        "<|endoftext|>": 31
+      },
+      "scope_policy_sha256": "1b0293466c84daab2554812452151bc56d3e58aa645f4dfa887e72d8af18e1eb",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 88,
+          "cumulative_sparse": 44,
+          "geometry": {
+            "note": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 13.951058167153683,
+              "largest_singular": 15.621810672271648,
+              "smallest_retained": 0.13107498473843965
+            },
+            "scope": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 12.58740842230223,
+              "largest_singular": 16.18827363360101,
+              "smallest_retained": 0.08749191223737593
+            },
+            "subspace_overlap": 0.5563252849035865,
+            "mean_feature_cosine": 0.8815348438587715,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 7.0744979537315835,
+                  "largest_singular": 9.729862624217601,
+                  "smallest_retained": 0.171890558938319
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 5.842792942644405,
+                  "largest_singular": 10.29167865267278,
+                  "smallest_retained": 0.1181215937609975
+                },
+                "subspace_overlap": 0.4778840590177257
+              },
+              "1": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 9.795424259303285,
+                  "largest_singular": 9.175008356692677,
+                  "smallest_retained": 0.2822125083043716
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 8.82850277247793,
+                  "largest_singular": 9.526735821305055,
+                  "smallest_retained": 0.23720200951003287
+                },
+                "subspace_overlap": 0.4841307147039693
+              },
+              "2": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 10.284032439969232,
+                  "largest_singular": 9.085384200223002,
+                  "smallest_retained": 0.294890199724134
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 9.600130498915268,
+                  "largest_singular": 9.373504536006953,
+                  "smallest_retained": 0.29366464180065627
+                },
+                "subspace_overlap": 0.49308551575815757
+              }
+            },
+            "aligned_mode_pairs": 44,
+            "first_feature_mean_l2": 1.3244058066884643,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9966931276645494,
+                "mean_nll": 2.519690067601579
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9944339932566413,
+                "mean_nll": 2.520507389214282
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9971905259668611,
+                "mean_nll": 2.519281856731445
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9953934997813239,
+                "mean_nll": 2.5202750574163106
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9918033245412986,
+                "mean_nll": 2.521756217077403
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.99585266458452,
+                "mean_nll": 2.5199181266952797
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9935785333013641,
+                "mean_nll": 2.520830714340589
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9806071343693235,
+                "mean_nll": 2.5247218088441827
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9921078820721506,
+                "mean_nll": 2.5214806699144936
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9764518384849983,
+                "mean_nll": 2.5267561013711335
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 176,
+          "cumulative_sparse": 88,
+          "geometry": {
+            "note": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 15.6253625662753,
+              "largest_singular": 22.055095211810258,
+              "smallest_retained": 0.04975246015723192
+            },
+            "scope": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 14.292117992153955,
+              "largest_singular": 22.900867762843927,
+              "smallest_retained": 0.03939913210368641
+            },
+            "subspace_overlap": 0.7522816794272102,
+            "mean_feature_cosine": 0.8826961430125511,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 7.931853821170214,
+                  "largest_singular": 13.751360252454722,
+                  "smallest_retained": 0.10703335737214409
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 6.7173410724483045,
+                  "largest_singular": 14.572957422189923,
+                  "smallest_retained": 0.08037374153285826
+                },
+                "subspace_overlap": 0.5364808364173844
+              },
+              "1": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 11.194588587021885,
+                  "largest_singular": 12.943244051051954,
+                  "smallest_retained": 0.17711042841028282
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 10.308023050303603,
+                  "largest_singular": 13.457981322955359,
+                  "smallest_retained": 0.17364449724192313
+                },
+                "subspace_overlap": 0.5091635907880891
+              },
+              "2": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 11.885791963085872,
+                  "largest_singular": 12.843618208563385,
+                  "smallest_retained": 0.20445043899795165
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 11.335807373045157,
+                  "largest_singular": 13.254857084136683,
+                  "smallest_retained": 0.21822315724875585
+                },
+                "subspace_overlap": 0.5123731844607449
+              }
+            },
+            "aligned_mode_pairs": 88,
+            "first_feature_mean_l2": 1.313373190900027,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9945393656780799,
+                "mean_nll": 2.520404178837655
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9832431164520881,
+                "mean_nll": 2.5237492816088847
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9910837468136708,
+                "mean_nll": 2.5210024136387243
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9924310010327301,
+                "mean_nll": 2.521530134891149
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9773812815305934,
+                "mean_nll": 2.5269359880591256
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9879562082019289,
+                "mean_nll": 2.5227178234586685
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.986575138617374,
+                "mean_nll": 2.522536299170011
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.8095269608479896,
+                "mean_nll": 2.582706557160316
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.9799405667554817,
+                "mean_nll": 2.525175932585562
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.7606947368459382,
+                "mean_nll": 2.6086720268595007
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 264,
+          "cumulative_sparse": 132,
+          "geometry": {
+            "note": {
+              "event_rows": 396,
+              "numerical_rank": 388,
+              "effective_rank": 16.148701961787275,
+              "largest_singular": 26.949399381118628,
+              "smallest_retained": 0.00012325234613211477
+            },
+            "scope": {
+              "event_rows": 396,
+              "numerical_rank": 388,
+              "effective_rank": 15.044947018421619,
+              "largest_singular": 27.970706251798788,
+              "smallest_retained": 9.816027601030497e-05
+            },
+            "subspace_overlap": 0.9999999348996047,
+            "mean_feature_cosine": 0.8841833207412501,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 8.204469948169338,
+                  "largest_singular": 16.783488075189823,
+                  "smallest_retained": 0.0693574827017231
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 7.131047291997081,
+                  "largest_singular": 17.76177449531173,
+                  "smallest_retained": 0.05918915315553783
+                },
+                "subspace_overlap": 0.6004611269558359
+              },
+              "1": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 11.660214685245538,
+                  "largest_singular": 15.820049928466563,
+                  "smallest_retained": 0.12852991947343287
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 10.99465155698206,
+                  "largest_singular": 16.450642945800116,
+                  "smallest_retained": 0.14070853251556628
+                },
+                "subspace_overlap": 0.5554990004194844
+              },
+              "2": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 12.543896676436725,
+                  "largest_singular": 15.691587619145961,
+                  "smallest_retained": 0.15448298506417554
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 12.21223392401428,
+                  "largest_singular": 16.18821335566851,
+                  "smallest_retained": 0.17109068385983445
+                },
+                "subspace_overlap": 0.562760141484973
+              }
+            },
+            "aligned_mode_pairs": 132,
+            "first_feature_mean_l2": 1.3042393582032332,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9912253727773848,
+                "mean_nll": 2.5214687366778725
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9072735139035226,
+                "mean_nll": 2.5451728785231795
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9212786959019477,
+                "mean_nll": 2.5390041494539393
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9876136841634945,
+                "mean_nll": 2.5232673174999958
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.891896846741444,
+                "mean_nll": 2.5532669917582536
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9114891962424897,
+                "mean_nll": 2.5442965278911527
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.9408151062556755,
+                "mean_nll": 2.5328740014385667
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.7154084082979857,
+                "mean_nll": 2.63297001739816
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.9094939935753134,
+                "mean_nll": 2.5454128226352504
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.6404108650549778,
+                "mean_nll": 2.6716126082333864
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      ],
+      "common_capture_owner": "shared_full",
+      "elapsed_seconds": 388.62891167600174,
+      "delivery_routing_claimed": false,
+      "release_permitted": false,
+      "metrics": {
+        "shared_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 56,
+              "first_correct": 67,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 218,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 32,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 32
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 56,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 24,
+                "mode_pair_collapsed": 4,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 25,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 51,
+              "first_correct": 70,
+              "learned_eos": 68,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 196,
+              "compared_tokens": 285,
+              "physical_ticks": 1031,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 35,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 33,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 51,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 23,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 56,
+              "retained_correct": 48,
+              "lost_correct": 8,
+              "newly_correct": 3,
+              "retained_fraction": 0.8571428571428571,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -20,
+              "position_correct_delta": -22,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 15,
+              "first_correct": 56,
+              "learned_eos": 46,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 134,
+              "compared_tokens": 310,
+              "physical_ticks": 1106,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 11,
+                    "learned_eos": 25,
+                    "fallback": 0,
+                    "accepted_exact": 11
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 4,
+                    "learned_eos": 21,
+                    "fallback": 0,
+                    "accepted_exact": 4
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 15,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 2,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 3,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 15,
+              "first_correct": 56,
+              "learned_eos": 46,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 134,
+              "compared_tokens": 310,
+              "physical_ticks": 1106,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 11,
+                    "learned_eos": 25,
+                    "fallback": 0,
+                    "accepted_exact": 11
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 4,
+                    "learned_eos": 21,
+                    "fallback": 0,
+                    "accepted_exact": 4
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 15,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 2,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 3,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 11,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 4,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_sparse_mass": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 56,
+              "first_correct": 67,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 218,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 32,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 32
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 56,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 24,
+                "mode_pair_collapsed": 4,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 25,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 48,
+              "first_correct": 67,
+              "learned_eos": 59,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 182,
+              "compared_tokens": 296,
+              "physical_ticks": 1064,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 25,
+                    "learned_eos": 32,
+                    "fallback": 0,
+                    "accepted_exact": 25
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 27,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 48,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 56,
+              "retained_correct": 47,
+              "lost_correct": 9,
+              "newly_correct": 1,
+              "retained_fraction": 0.8392857142857143,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -29,
+              "position_correct_delta": -36,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 9,
+              "first_correct": 49,
+              "learned_eos": 34,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 112,
+              "compared_tokens": 320,
+              "physical_ticks": 1136,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 18,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 3,
+                    "learned_eos": 16,
+                    "fallback": 0,
+                    "accepted_exact": 3
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 9,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 1,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 9,
+              "first_correct": 49,
+              "learned_eos": 34,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 112,
+              "compared_tokens": 320,
+              "physical_ticks": 1136,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 18,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 3,
+                    "learned_eos": 16,
+                    "fallback": 0,
+                    "accepted_exact": 3
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 9,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 1,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 6,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 3,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 63,
+              "first_correct": 76,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 232,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 39,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 39
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 63,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 20,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 6,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 63,
+              "first_correct": 76,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 232,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 39,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 39
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 63,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 20,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 6,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 39,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 24,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 45,
+              "first_correct": 62,
+              "learned_eos": 88,
+              "immediate_eos": 1,
+              "eventless": 0,
+              "position_correct": 207,
+              "compared_tokens": 264,
+              "physical_ticks": 959,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 45,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 63,
+              "first_correct": 73,
+              "learned_eos": 87,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 229,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 40,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 40
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 63,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 23,
+                "mode_pair_collapsed": 5,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 29,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 45,
+              "retained_correct": 44,
+              "lost_correct": 1,
+              "newly_correct": 19,
+              "retained_fraction": 0.9777777777777777,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -1,
+              "position_correct_delta": 22,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 43,
+              "first_correct": 64,
+              "learned_eos": 83,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 201,
+              "compared_tokens": 269,
+              "physical_ticks": 983,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 36,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 36
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 7,
+                    "learned_eos": 39,
+                    "fallback": 0,
+                    "accepted_exact": 7
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 43,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 5,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 15,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 43,
+              "first_correct": 64,
+              "learned_eos": 83,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 201,
+              "compared_tokens": 269,
+              "physical_ticks": 983,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 36,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 36
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 7,
+                    "learned_eos": 39,
+                    "fallback": 0,
+                    "accepted_exact": 7
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 43,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 5,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 15,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 36,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 7,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 29,
+              "first_correct": 58,
+              "learned_eos": 62,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 166,
+              "compared_tokens": 292,
+              "physical_ticks": 1052,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 38,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 24,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 29,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 4,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 7,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 29,
+              "first_correct": 58,
+              "learned_eos": 62,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 166,
+              "compared_tokens": 292,
+              "physical_ticks": 1052,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 23,
+                    "learned_eos": 38,
+                    "fallback": 0,
+                    "accepted_exact": 23
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 6,
+                    "learned_eos": 24,
+                    "fallback": 0,
+                    "accepted_exact": 6
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 29,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 4,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 7,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 23,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 6,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        }
+      },
+      "paired_diagnostics": {
+        "shared_sparse->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 29,
+              "lost": 1,
+              "retained": 10
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 20,
+              "lost": 0,
+              "retained": 4
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 29,
+              "lost": 1,
+              "retained": 10
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 20,
+              "lost": 0,
+              "retained": 4
+            }
+          }
+        },
+        "shared_sparse_mass->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 34,
+              "lost": 1,
+              "retained": 5
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 21,
+              "lost": 0,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 34,
+              "lost": 1,
+              "retained": 5
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 21,
+              "lost": 0,
+              "retained": 3
+            }
+          }
+        },
+        "shared_sparse->shared_sparse_mass": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 5,
+              "retained": 6
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 1,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 5,
+              "retained": 6
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 1,
+              "retained": 3
+            }
+          }
+        },
+        "shared_sparse->isolated_sparse": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 28,
+              "lost": 3,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 4,
+              "retained": 0
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 28,
+              "lost": 3,
+              "retained": 8
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 4,
+              "retained": 0
+            }
+          }
+        },
+        "shared_full->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 18,
+              "retained": 21
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 18,
+              "retained": 6
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 18,
+              "retained": 21
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 18,
+              "retained": 6
+            }
+          }
+        },
+        "isolated_sparse->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 15,
+              "retained": 21
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 4,
+              "lost": 5,
+              "retained": 2
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 15,
+              "retained": 21
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 4,
+              "lost": 5,
+              "retained": 2
+            }
+          }
+        }
+      },
+      "shared_full_gate": {
+        "component_candidate_pass": false,
+        "veto_reasons": [
+          "suffix:0/shared_sparse:lost_correct_case",
+          "suffix:0/shared_sparse_mass:lost_correct_case",
+          "suffix:0:incomplete_novel_composition",
+          "before:1/shared_sparse:lost_correct_case",
+          "before:1/shared_sparse_mass:lost_correct_case",
+          "before:1:incomplete_novel_composition"
+        ],
+        "release_permitted": false
+      }
+    },
+    {
+      "seed": 109,
+      "offsets": [
+        2,
+        1,
+        3,
+        5,
+        4
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 18,
+        "cue2": 15,
+        "cue3": 1,
+        "cue4": 25,
+        "cue5": 17,
+        "cue6": 23,
+        "cue7": 10,
+        "cue8": 13,
+        "cue9": 30,
+        "cue10": 14,
+        "out0": 19,
+        "out1": 6,
+        "out2": 24,
+        "out3": 11,
+        "out4": 22,
+        "out5": 5,
+        "out6": 9,
+        "out7": 27,
+        "out8": 7,
+        "out9": 4,
+        "out10": 21,
+        "copy": 2,
+        "swap": 26,
+        "[": 12,
+        "]": 16,
+        "{": 8,
+        "}": 29,
+        "note": 20,
+        "scope": 3,
+        "unseen": 28,
+        "<|endoftext|>": 31
+      },
+      "scope_policy_sha256": "ed5995bb934b9514ed634df0b1ab010751cc37eafe7e78216f7527cd80244881",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 88,
+          "cumulative_sparse": 44,
+          "geometry": {
+            "note": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 16.15224230358414,
+              "largest_singular": 14.903616109430475,
+              "smallest_retained": 0.15521581544449778
+            },
+            "scope": {
+              "event_rows": 132,
+              "numerical_rank": 132,
+              "effective_rank": 12.06327518652482,
+              "largest_singular": 16.253575156783292,
+              "smallest_retained": 0.0965779747557615
+            },
+            "subspace_overlap": 0.5567576467459373,
+            "mean_feature_cosine": 0.8955506735289551,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 8.70401609991375,
+                  "largest_singular": 9.070617640935806,
+                  "smallest_retained": 0.1990560091702558
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 6.325914531606983,
+                  "largest_singular": 9.967143822481587,
+                  "smallest_retained": 0.13287894863265812
+                },
+                "subspace_overlap": 0.46151552028440135
+              },
+              "1": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 11.037001594786805,
+                  "largest_singular": 8.754586228478002,
+                  "smallest_retained": 0.3259635077546173
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 8.493235335701598,
+                  "largest_singular": 9.557211932687283,
+                  "smallest_retained": 0.22321796789146256
+                },
+                "subspace_overlap": 0.492774688329405
+              },
+              "2": {
+                "note": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 11.43155852185639,
+                  "largest_singular": 8.67021478907539,
+                  "smallest_retained": 0.3436081116961653
+                },
+                "scope": {
+                  "event_rows": 44,
+                  "numerical_rank": 44,
+                  "effective_rank": 8.86582597833772,
+                  "largest_singular": 9.469222029595237,
+                  "smallest_retained": 0.30481447194088157
+                },
+                "subspace_overlap": 0.48963308970519875
+              }
+            },
+            "aligned_mode_pairs": 44,
+            "first_feature_mean_l2": 1.3088093091226831,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9971969128790561,
+                "mean_nll": 2.5194320113682553
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.995318939832574,
+                "mean_nll": 2.520043875146577
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9976408889899007,
+                "mean_nll": 2.519047040646713
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9952429535720013,
+                "mean_nll": 2.5203239514582427
+              },
+              "shared": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.991958997655894,
+                "mean_nll": 2.5216737526584576
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 66,
+                "correct": 66,
+                "mean_margin": 0.9959359782927754,
+                "mean_nll": 2.519875033233045
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9949781228226903,
+                "mean_nll": 2.5202574148055925
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9834356669790872,
+                "mean_nll": 2.523752900256689
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9922038791027793,
+                "mean_nll": 2.52138437774467
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9751558798303328,
+                "mean_nll": 2.527146807242201
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 176,
+          "cumulative_sparse": 88,
+          "geometry": {
+            "note": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 18.066187330466438,
+              "largest_singular": 21.093743072729463,
+              "smallest_retained": 0.05733221419409082
+            },
+            "scope": {
+              "event_rows": 264,
+              "numerical_rank": 264,
+              "effective_rank": 13.2954594382651,
+              "largest_singular": 23.07476012512791,
+              "smallest_retained": 0.0388877626217062
+            },
+            "subspace_overlap": 0.7518159535344336,
+            "mean_feature_cosine": 0.8920935936120958,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 9.752567077968006,
+                  "largest_singular": 12.855597426140545,
+                  "smallest_retained": 0.13324007262807958
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 7.011701875693604,
+                  "largest_singular": 14.171798307511994,
+                  "smallest_retained": 0.08049270426775831
+                },
+                "subspace_overlap": 0.5256971403872336
+              },
+              "1": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 12.613619075304864,
+                  "largest_singular": 12.37338162682338,
+                  "smallest_retained": 0.20088684945314478
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 9.665176196705934,
+                  "largest_singular": 13.553041776459782,
+                  "smallest_retained": 0.15147932774942285
+                },
+                "subspace_overlap": 0.5109135296933641
+              },
+              "2": {
+                "note": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 13.404582190254647,
+                  "largest_singular": 12.264736287278618,
+                  "smallest_retained": 0.22563435129797474
+                },
+                "scope": {
+                  "event_rows": 88,
+                  "numerical_rank": 88,
+                  "effective_rank": 10.234966010122834,
+                  "largest_singular": 13.436092163812578,
+                  "smallest_retained": 0.19994714979365535
+                },
+                "subspace_overlap": 0.5032033798564544
+              }
+            },
+            "aligned_mode_pairs": 88,
+            "first_feature_mean_l2": 1.3312166528818523,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9956655052124462,
+                "mean_nll": 2.5199926999793494
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9868421632214022,
+                "mean_nll": 2.5223513975696013
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9930432453166872,
+                "mean_nll": 2.5202460117507455
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9921638073354763,
+                "mean_nll": 2.52163217425193
+              },
+              "shared": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9780651024655782,
+                "mean_nll": 2.526889139991632
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 132,
+                "correct": 132,
+                "mean_margin": 0.9884158072388172,
+                "mean_nll": 2.5226780418093138
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.9886870330387775,
+                "mean_nll": 2.5217197594894274
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.8245347563428833,
+                "mean_nll": 2.572845148994652
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.9787659266281337,
+                "mean_nll": 2.525698018833029
+              },
+              "shared": {
+                "rows": 264,
+                "correct": 264,
+                "mean_margin": 0.7479802217956024,
+                "mean_nll": 2.615355334514649
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "captures": 88,
+          "eventful": 264,
+          "eventless": 0,
+          "physical_ticks": 792,
+          "cumulative_full": 264,
+          "cumulative_sparse": 132,
+          "geometry": {
+            "note": {
+              "event_rows": 396,
+              "numerical_rank": 388,
+              "effective_rank": 18.944988629272537,
+              "largest_singular": 25.823271624067043,
+              "smallest_retained": 0.00025544304562956496
+            },
+            "scope": {
+              "event_rows": 396,
+              "numerical_rank": 389,
+              "effective_rank": 14.33867108657098,
+              "largest_singular": 28.29526469719668,
+              "smallest_retained": 2.8621265450560285e-05
+            },
+            "subspace_overlap": 0.9999999763064593,
+            "mean_feature_cosine": 0.8918842764001914,
+            "positions": {
+              "0": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 10.22862840140879,
+                  "largest_singular": 15.74571416805392,
+                  "smallest_retained": 0.09461603450940691
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 7.646763738581982,
+                  "largest_singular": 17.389719432856598,
+                  "smallest_retained": 0.06425263725318107
+                },
+                "subspace_overlap": 0.5936556484908214
+              },
+              "1": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 13.372294491876035,
+                  "largest_singular": 15.146633894589282,
+                  "smallest_retained": 0.14112221580546305
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 10.588996175282432,
+                  "largest_singular": 16.60501189577339,
+                  "smallest_retained": 0.1256559726237502
+                },
+                "subspace_overlap": 0.5506927639001703
+              },
+              "2": {
+                "note": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 14.350842507154399,
+                  "largest_singular": 15.016258263030183,
+                  "smallest_retained": 0.1710122359254881
+                },
+                "scope": {
+                  "event_rows": 132,
+                  "numerical_rank": 132,
+                  "effective_rank": 11.241743893667982,
+                  "largest_singular": 16.483610969881642,
+                  "smallest_retained": 0.17028405124825682
+                },
+                "subspace_overlap": 0.5508507872007066
+              }
+            },
+            "aligned_mode_pairs": 132,
+            "first_feature_mean_l2": 1.3411367811952104,
+            "release_permitted": false
+          },
+          "teacher": {
+            "sparse:note": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9940919006636737,
+                "mean_nll": 2.5203851616240702
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9116119832578833,
+                "mean_nll": 2.5406706875932428
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9223615426216377,
+                "mean_nll": 2.5358551583518754
+              }
+            },
+            "sparse:scope": {
+              "isolated": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.9881220449460976,
+                "mean_nll": 2.5231429961872025
+              },
+              "shared": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.8814241934523034,
+                "mean_nll": 2.5587902278367216
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false,
+              "mass_only": {
+                "rows": 198,
+                "correct": 198,
+                "mean_margin": 0.8998365307508989,
+                "mean_nll": 2.5497580816112024
+              }
+            },
+            "full:note": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.9433107895397218,
+                "mean_nll": 2.531388535153347
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.732112170235102,
+                "mean_nll": 2.6241317598811014
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            },
+            "full:scope": {
+              "isolated": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.9011521576988649,
+                "mean_nll": 2.5485626301497764
+              },
+              "shared": {
+                "rows": 396,
+                "correct": 396,
+                "mean_margin": 0.6207488870733557,
+                "mean_nll": 2.6840251945388394
+              },
+              "isolated_correct_lost_in_shared": 0,
+              "shared_correct_gained": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      ],
+      "common_capture_owner": "shared_full",
+      "elapsed_seconds": 356.76381351999953,
+      "delivery_routing_claimed": false,
+      "release_permitted": false,
+      "metrics": {
+        "shared_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 55,
+              "first_correct": 69,
+              "learned_eos": 87,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 217,
+              "compared_tokens": 265,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 29,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 29
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 55,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 23,
+                "mode_pair_collapsed": 7,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 52,
+              "first_correct": 68,
+              "learned_eos": 73,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 197,
+              "compared_tokens": 282,
+              "physical_ticks": 1022,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 28,
+                    "learned_eos": 38,
+                    "fallback": 0,
+                    "accepted_exact": 28
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 35,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 52,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 23,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 23,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 55,
+              "retained_correct": 47,
+              "lost_correct": 8,
+              "newly_correct": 5,
+              "retained_fraction": 0.8545454545454545,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -14,
+              "position_correct_delta": -20,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 5,
+              "first_correct": 28,
+              "learned_eos": 48,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 100,
+              "compared_tokens": 310,
+              "physical_ticks": 1106,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 3,
+                    "learned_eos": 18,
+                    "fallback": 0,
+                    "accepted_exact": 3
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 2,
+                    "learned_eos": 30,
+                    "fallback": 0,
+                    "accepted_exact": 2
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 5,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 5,
+              "first_correct": 28,
+              "learned_eos": 48,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 100,
+              "compared_tokens": 310,
+              "physical_ticks": 1106,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 3,
+                    "learned_eos": 18,
+                    "fallback": 0,
+                    "accepted_exact": 3
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 2,
+                    "learned_eos": 30,
+                    "fallback": 0,
+                    "accepted_exact": 2
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 5,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 3,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 2,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_sparse_mass": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 55,
+              "first_correct": 69,
+              "learned_eos": 87,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 217,
+              "compared_tokens": 265,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 29,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 29
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 55,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 23,
+                "mode_pair_collapsed": 7,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 24,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 49,
+              "first_correct": 67,
+              "learned_eos": 67,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 189,
+              "compared_tokens": 289,
+              "physical_ticks": 1043,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 25,
+                    "learned_eos": 32,
+                    "fallback": 0,
+                    "accepted_exact": 25
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 24,
+                    "learned_eos": 35,
+                    "fallback": 0,
+                    "accepted_exact": 24
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 49,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 2,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 55,
+              "retained_correct": 45,
+              "lost_correct": 10,
+              "newly_correct": 4,
+              "retained_fraction": 0.8181818181818182,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": -20,
+              "position_correct_delta": -28,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 3,
+              "first_correct": 25,
+              "learned_eos": 37,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 80,
+              "compared_tokens": 325,
+              "physical_ticks": 1151,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 2,
+                    "learned_eos": 15,
+                    "fallback": 0,
+                    "accepted_exact": 2
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 1,
+                    "learned_eos": 22,
+                    "fallback": 0,
+                    "accepted_exact": 1
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 3,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 3,
+              "first_correct": 25,
+              "learned_eos": 37,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 80,
+              "compared_tokens": 325,
+              "physical_ticks": 1151,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 2,
+                    "learned_eos": 15,
+                    "fallback": 0,
+                    "accepted_exact": 2
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 1,
+                    "learned_eos": 22,
+                    "fallback": 0,
+                    "accepted_exact": 1
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 3,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 0,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 0,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 2,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 1,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "shared_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 52,
+              "first_correct": 65,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 213,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 35,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 35
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 17,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 17
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 52,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 13,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 17,
+                "quadruple_exact": 1,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 52,
+              "first_correct": 65,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 213,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 35,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 35
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 17,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 17
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 52,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 13,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 17,
+                "quadruple_exact": 1,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 35,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 17,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_sparse": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 44,
+              "first_correct": 61,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 211,
+              "compared_tokens": 264,
+              "physical_ticks": 965,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 22,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 22
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 44,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 22,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 22,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 67,
+              "first_correct": 79,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 236,
+              "compared_tokens": 265,
+              "physical_ticks": 971,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 41,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 41
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 26,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 26
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 67,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 24,
+                "mode_pair_collapsed": 7,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 30,
+                "quadruple_exact": 11,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 44,
+              "retained_correct": 44,
+              "lost_correct": 0,
+              "newly_correct": 23,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 25,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 45,
+              "first_correct": 61,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 204,
+              "compared_tokens": 267,
+              "physical_ticks": 974,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 33,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 33
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 12,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 12
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 45,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 9,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 16,
+                "quadruple_exact": 3,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 45,
+              "first_correct": 61,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 204,
+              "compared_tokens": 267,
+              "physical_ticks": 974,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 33,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 33
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 12,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 12
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 45,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 9,
+                "mode_pair_collapsed": 1,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 16,
+                "quadruple_exact": 3,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 33,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 12,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        },
+        "isolated_full": {
+          "stage1": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            }
+          },
+          "stage3": {
+            "known_A_crossed": {
+              "cases": 88,
+              "exact": 88,
+              "first_correct": 88,
+              "learned_eos": 88,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 264,
+              "compared_tokens": 264,
+              "physical_ticks": 968,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 44,
+                    "learned_eos": 44,
+                    "fallback": 0,
+                    "accepted_exact": 44
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 88,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 44,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 44,
+                "quadruple_exact": 22,
+                "release_permitted": false
+              }
+            },
+            "retention_A": {
+              "cases": 88,
+              "baseline_correct": 88,
+              "retained_correct": 88,
+              "lost_correct": 0,
+              "newly_correct": 0,
+              "retained_fraction": 1.0,
+              "status": "measurable",
+              "eventless_delta": 0,
+              "eos_delta": 0,
+              "position_correct_delta": 0,
+              "release_permitted": false
+            },
+            "suffix:0": {
+              "cases": 88,
+              "exact": 32,
+              "first_correct": 62,
+              "learned_eos": 71,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 172,
+              "compared_tokens": 285,
+              "physical_ticks": 1031,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 5,
+                    "learned_eos": 28,
+                    "fallback": 0,
+                    "accepted_exact": 5
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 32,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 4,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 6,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "before:1": {
+              "cases": 88,
+              "exact": 32,
+              "first_correct": 62,
+              "learned_eos": 71,
+              "immediate_eos": 0,
+              "eventless": 0,
+              "position_correct": 172,
+              "compared_tokens": 285,
+              "physical_ticks": 1031,
+              "query_preparation_mode": "scope_gate",
+              "release_permitted": false,
+              "scope_metrics": {
+                "by_mode": {
+                  "note": {
+                    "cases": 44,
+                    "exact": 27,
+                    "learned_eos": 43,
+                    "fallback": 0,
+                    "accepted_exact": 27
+                  },
+                  "scope": {
+                    "cases": 44,
+                    "exact": 5,
+                    "learned_eos": 28,
+                    "fallback": 0,
+                    "accepted_exact": 5
+                  }
+                },
+                "protected_cases": 44,
+                "protected_false_deletions": 0,
+                "fallback_cases": 0,
+                "accepted_cases": 88,
+                "accepted_exact": 32,
+                "fallback_exact": 0,
+                "mode_pairs": 44,
+                "mode_pair_exact": 4,
+                "mode_pair_collapsed": 0,
+                "mode_distinct_poles": 44,
+                "operation_pair_exact": 6,
+                "quadruple_exact": 0,
+                "release_permitted": false
+              }
+            },
+            "paired_reserve": {
+              "note": {
+                "cases": 44,
+                "both_exact": 27,
+                "same_outputs": 44,
+                "same_pole": 44
+              },
+              "scope": {
+                "cases": 44,
+                "both_exact": 5,
+                "same_outputs": 44,
+                "same_pole": 44
+              }
+            }
+          }
+        }
+      },
+      "paired_diagnostics": {
+        "shared_sparse->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 32,
+              "lost": 0,
+              "retained": 3
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 15,
+              "lost": 0,
+              "retained": 2
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 32,
+              "lost": 0,
+              "retained": 3
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 15,
+              "lost": 0,
+              "retained": 2
+            }
+          }
+        },
+        "shared_sparse_mass->shared_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 33,
+              "lost": 0,
+              "retained": 2
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 16,
+              "lost": 0,
+              "retained": 1
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 33,
+              "lost": 0,
+              "retained": 2
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 16,
+              "lost": 0,
+              "retained": 1
+            }
+          }
+        },
+        "shared_sparse->shared_sparse_mass": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 1,
+              "retained": 2
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 1,
+              "lost": 2,
+              "retained": 0
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 0,
+              "lost": 1,
+              "retained": 2
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 1,
+              "lost": 2,
+              "retained": 0
+            }
+          }
+        },
+        "shared_sparse->isolated_sparse": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 30,
+              "lost": 0,
+              "retained": 3
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 10,
+              "lost": 0,
+              "retained": 2
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 30,
+              "lost": 0,
+              "retained": 3
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 10,
+              "lost": 0,
+              "retained": 2
+            }
+          }
+        },
+        "shared_full->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 5,
+              "lost": 13,
+              "retained": 22
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 1,
+              "lost": 13,
+              "retained": 4
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 5,
+              "lost": 13,
+              "retained": 22
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 1,
+              "lost": 13,
+              "retained": 4
+            }
+          }
+        },
+        "isolated_sparse->isolated_full": {
+          "suffix:0": {
+            "note": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 13,
+              "retained": 20
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 9,
+              "retained": 3
+            }
+          },
+          "before:1": {
+            "note": {
+              "cases": 44,
+              "gained": 7,
+              "lost": 13,
+              "retained": 20
+            },
+            "scope": {
+              "cases": 44,
+              "gained": 2,
+              "lost": 9,
+              "retained": 3
+            }
+          }
+        }
+      },
+      "shared_full_gate": {
+        "component_candidate_pass": false,
+        "veto_reasons": [
+          "suffix:0:incomplete_novel_composition",
+          "before:1:incomplete_novel_composition"
+        ],
+        "release_permitted": false
+      }
+    }
+  ],
+  "release_permitted": false
+}

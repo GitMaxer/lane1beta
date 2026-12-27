@@ -1312,3 +1312,63 @@ or unsupported mode acted upon, any loss of prior competence, and
 incomplete novel composition. No claim that explicit non-equivalence
 supervision was unnecessary, nor that scope content is universally
 inert/meaningful outside this controlled grammar.
+
+## Deep Research V.11 — coverage × mixed-readout diagnosis
+
+V.10's semantic scope selection was safe but novel composition weak.
+V.11 distinguishes (a) directional training coverage, (b) total objective
+mass and (c) competition between modes at the one native output matrix.
+Fresh seeds 107–109, new vocabulary and offset panel; same V.10
+informative scope policy fitted from paired inputs only (same common
+boundary calibration and four scope judgments). No reserve tuning.
+
+For each family (a,b,n) add orientation (a,n,b); NOTE/SCOPE effective
+operands swap for the matching operation. Both effective unordered pairs
+stay in the same offset, no train/novel reserve overlap. Full panel has
+88 cases per stage (two input orientations, both ops and both modes);
+sparse subset is the original 44 cases per stage. Each mode in the
+full panel covers 22 directed operand pairs (both directions) per offset.
+Generate all 88 physical teacher captures at each A/B/C stage on the
+same predeclared previous **full-shared** projector. All arms consume
+subsets of these exact observations, no per-arm on-policy capture claim.
+
+Five predeclared detached fit arms:
+- shared sparse: both modes, original orientation only;
+- shared sparse mass: same exact sparse rows, double objective mass
+  (mathematically equivalent for summed native ridge to λ/2, no forged
+  duplication or extra physical captures);
+- shared full: same mode mixing, both orientations;
+- isolated sparse and isolated full: independent NOTE/SCOPE last-layer
+  readouts from their respective captured rows, corresponding coverage.
+  These are **offline mode-oracle experimental panels** only: install
+  one W for NOTE prompt inventory, another W for SCOPE prompt inventory,
+  score strict native free generation separately, then join receipts.
+  No mode-conditioned model, router, output selection code or multiple
+  decoder release claim. These diagnostic comparisons can establish
+  whether fitting other-mode rows affects a mode's behavior, not that
+  a multi-decoder architecture should be deployed.
+
+Readout geometry computed on actual post-role native 516D event features:
+FP64 SVD numerical rank (relative threshold 1e-6), spectral-entropy
+effective rank, mean-vector cosine, squared principal-angle overlap
+(sum of cos² angles divided by min rank), per-position overlap for
+complete eventful sequences and L2 for matched first positions within
+same true stage/family/operation. These are geometry diagnostics, not
+physical causal importance or latent interpretation. In the fixed captured
+feature coordinates separately calculate raw linear XW teacher margins,
+NLL and isolated-correct cases flipped by mixed W; these are readout-only
+proxies, not native dynamic score distributions or free correctness. No
+label/target provided to sensory selector or free decoder.
+
+Evaluate crossed known A immediately and after C, all 88 reserve
+novel-pair prompts both familiar and crossed wrapper/marker, five arms
+and all seeds. Score exact native greedy EOS, semantic contrasts,
+protected-scope deletion, paired same-intent equality, lost/gained exact
+cells, and matched A retention. Full and sparse differ in genuine
+training coverage AND physical sample count; the doubled sparse
+objective-mass null controls ridge scaling, not an equal-data
+independent sample comparison. Isolated vs shared compares the same
+mode's physical rows with or without the other mode's data. Do not
+attribute extra accuracy to a unique mechanism if both differences
+operate. Never install isolated arms outside offline diagnostics.
+No release based on these tiny fixture comparisons.

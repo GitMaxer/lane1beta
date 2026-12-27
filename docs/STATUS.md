@@ -1372,3 +1372,102 @@ Targeted regression sweep **122 passed, 3 skipped**, one installed
 anyio/pytest deprecation warning. Default tiny cross-checkout receipts
 15/15 remain identical after documented process-local pointer
 normalization. All scope interventions default off and read-only.
+
+## Deep Research V.11 — directional coverage × shared readout
+
+Fresh seeds 107–109, randomized IDs, disjoint effective unordered operand
+pair offsets, actual tiny 2 x 128 / 516D Coincidence SLL with V.10
+informative scope selector. Expand each (a,b,n) to also (a,n,b); both mode
+effective directed operand pairs now covered at each offset. Actual
+native physical capture count 792 (88/stage/seed), 2,376 eventful training
+positions, 7,128 training physical ticks, zero eventless. All arms use
+subsets of that exact fixed captured inventory on the predeclared prior
+full-shared capture owner, no per-arm on-policy capture. Full has doubled
+actual coverage and data relative to sparse; sparse mass control doubles
+objective mass by halving ridge, not independent samples. 5,280 strict
+free native rollouts, 60,657 physical ticks, 4,498 learned-EOS rollouts,
+zero eventless.
+
+### New effective operand-pair reserve, joint marker/position shift
+
+| Fit | Exact /264 | NOTE /132 | SCOPE /132 | Both mode contrast /132 | Native EOS /264 |
+|---|---:|---:|---:|---:|---:|
+| Shared sparse | 33 (12.50%) | 23 | 10 | 4 | 151 |
+| Shared sparse mass only | 18 (6.82%) | 14 | 4 | 1 | 112 |
+| **Shared full coverage** | **181 (68.56%)** | **114** | **67** | **57** | **264** |
+| Isolated sparse (mode-oracle diagnostic) | 133 (50.38%) | 106 | 27 | 21 | 257 |
+| Isolated full (mode-oracle diagnostic) | 108 (40.91%) | 87 | 21 | 17 | 204 |
+
+Exact per seed shared sparse [13,15,5], sparse mass [6,9,3], shared full
+[66,63,52], isolated sparse [45,43,45], isolated full [47,29,32].
+Familiar reserve exact equals joint-shift count in every arm; all 132
+matched NOTE and 132 SCOPE cases per arm preserve chosen pole and actual
+decision sequence across supported frames. No fallback or protected
+deletion in reserve. Shared full dual operation contrasts 66/132,
+all-four exact 12/66. Full shared vs sparse on crossed reserve: 151
+newly correct, three lost (NOTE gained 93/lost 2; SCOPE gained 58/lost 1).
+Compared to sparse mass, gains 165 and losses 2. Compared to isolated
+full, NOTE full-shared has 37 extra correct vs 10 unique isolated;
+SCOPE 51 extra vs 5 unique isolated. **Interaction:** sparse isolation
+substantially beats sparse shared, but at full directed coverage shared
+beats isolation for both modes on all three seeds. More mass alone fails.
+The additional other-mode observations and directed coverage matter;
+cannot infer from this fixed panel that mixing universally helps or
+that coverage is isolated from data quantity. The mode-oracle panels
+install one W on a predeclared NOTE prompt group and a separate W on
+SCOPE group only for experimental diagnosis, not a deployable router.
+
+Known A crossed (both orientations) from immediately post-A to after C:
+shared sparse 140/164 previously correct retained, 24 lost, 14 new;
+sparse mass 136/164, 28 lost, 7 new; shared full **264/264 retained**,
+zero lost; isolated sparse 132/133, one lost, 67 new; isolated full
+264/264. Known A includes in-sample effective pairs, not independent novel
+composition. Scope gate unchanged. Full shared strict component gate
+0/3: all three incomplete novel composition; seeds107–108 also lose
+some previously correct sparse/mass reserve cases. No activation.
+
+### Physical geometry / readout-only diagnostics
+
+Stage C NOTE numerical/effective rank and SCOPE effective rank show a
+low effective spectrum despite large numerical row span; NOTE effective
+ranks [16.94,16.15,18.94], SCOPE [11.44,15.04,14.34]; all-row squared
+principal-angle overlap nearly 1 at tolerance (saturated, not a direct
+causal interference measure). Matched position 0 overlap
+[0.5972,0.6005,0.5937], position 1 [0.5620,0.5555,0.5507], position 2
+[0.5575,0.5628,0.5509]; mode mean-vector cosine [0.9018,0.8842,0.8919].
+Detached X@W teacher scores: all shared/isolated captured target winners
+correct on each seed (396/396 per mode at full coverage, 198/198 sparse).
+No isolated-correct captured winner flips in shared. Mean full shared
+NOTE margin [0.747,0.715,0.732] vs isolated [0.946,0.941,0.943];
+SCOPE shared [0.616,0.640,0.621] vs isolated [0.901,0.909,0.901].
+Thus higher captured training margin and separation do NOT directly
+predict better free generalization: mixed full has lower linear margins
+yet far stronger free recall. This is native-feature linear diagnostic,
+not actual temporally modulated native logits or causal proof about G3.
+
+Raw gain, seed107 crossed reserve: `{ scope cue8 } copy cue1 cue5`,
+gold 21 29 31. Shared sparse and mass `out6 out5` (22 29 31);
+full shared `out0 out5` (21 29 31), learned EOS. Isolated full
+`out0 out5 out8 out7` (21 29 5 11), budget. Negative example:
+`{ note cue7 } swap cue3 cue10`, gold 15 28 31; sparse shared
+`out10 out2` correct, full shared `out10 out10` (15 15 31), wrong.
+Every raw output, family/orientation and physical ticks recorded in
+`reports/research/coverage_v11/rollouts.csv`; per-seed geometry, teacher
+proxy, paired diagnostics and gate in `summary.json`.
+
+Next prospective direction: sample-efficient orientation coverage
+(active/structured input-only acquisition) against equal **actual physical
+capture budgets**, using independent reserves, frozen single readout,
+no duplicate weighting disguised as new observations, and no
+conditional output routing. If selection uses physical prefill, charge
+all selection ticks as well. Full G3 transfer remains a separate gate.
+
+Reproduce:
+`python tools/probes/deep_research_v_coverage.py --output /tmp/coverage-v11.json --evidence-dir /tmp/coverage-v11-evidence`.
+
+Targeted research/role/native regression suite: **125 passed, 3 skipped**,
+one installed anyio/pytest deprecation warning. The mass-equivalence,
+directed inventory, strict physical receipt and isolated offline panel
+tests pass. Default tiny cross-checkout receipts 15/15 remain identical
+with documented process-local identity normalization. All default
+production paths stay unchanged.
