@@ -751,3 +751,66 @@ projection, ReLU and native bipolarization. It measures unique input,
 DG and informative CA3 addresses and pairwise cosine; the DG usage counter
 is checked unchanged. Distinct content, semantic role, episode identity
 or historical validity must not be inferred from geometry alone.
+
+## Deep Research V.2 — version-attested native recall routing
+
+An explicit evaluation-only version route is now supported by
+DualHippocampus.language_evidence and Flat._language_token_distribution
+(research_version_route). It is **not the default** and does not infer a fact
+key, semantic scope, world time, acquired time, source precedence, or answer
+from a question. The caller must attest these independently.
+
+NativeVersionBinding captures a unique, resident native integer DHT ID,
+complete four-modality address, exact episode + bound slot + role code digest,
+and observed source SHA / trajectory / physical tick / step. Legacy decimal
+aliases count as contested ownership but cannot qualify themselves. No raw
+answer value is stored in the version manifest. A checked manifest is data
+only, externally pinned by a digest, and still revalidated against live
+ownership at query time; a self-reported digest is not a signature.
+
+The route resolves the explicit bitemporal metadata and admits at most one
+native already-recalled ID. It cannot inject a missing recall candidate,
+derive a token from the ledger, increase the native score, displace the SLL
+decoder, bypass CA3 pattern/query similarity or produce surface text. Absent,
+contested, evicted, tampered, stale or not-recalled versions abstain. A full
+Flat caller must enter evaluation_context first. Historical questions use
+different explicit world / knowledge clocks, not the physical simulation tick.
+
+The native version route reference also offers:
+- bounded replay proposals only for a currently eligible, already-recalled
+  native version with an exact owner-bound, separately calibrated utility
+  and tick-cost receipt. Duplicate measurements and mixed query clocks
+  reject. No SWR execution, ATP debit or owner state change.
+- successor feature proposals only for exact observed adjacent source /
+  trajectory steps with matching previous tick, scope and bitemporal clocks,
+  not graph proximity or DHT collisions. No graph write.
+
+### Partial measured cross-source ancestry
+
+With research_trace_ancestry (explicit read-only evaluation) the native
+Pool C vote path records only winning max-vote owner IDs per token (ties are
+retained). TDR records actual surviving positive Pool C rank contributions;
+pre-Mesh scoring records only selected finite nonzero vector contributors.
+The intersection identifies partial common episodic/TDR provenance. Readout
+and CA3 remain explicitly unobserved, and incomplete ancestry must not be
+treated as independence or calibrated reliability. No cue weighting changes.
+
+The existing stepwise probe's --research-shadow includes this observation.
+Its --research-cue-controls adds a separate tdr_pool_c off arm: removes C
+rank support while retaining the episodic route. This can change the TDR
+shortlist and readout input candidates; it is not an isolated output-logit
+intervention. Control arms do not inject correct/wrong-role answer vectors.
+
+### Reproduce version fixture
+
+    python tools/probes/deep_research_v_versioned_native.py --output /tmp/version-native.json
+
+Five seeds, eight synthetic fact families, three distinct observed versions
+per family with deliberately identical native DHT addresses within family.
+Actual DHT/PPR verify and native CA3 predictions feed continuation votes.
+A->B->A variants maintain separate episode IDs despite repeated fact token.
+Compare the existing path and version filter on the same captured recall.
+The semantic key, version relation and world/known time are oracle fixture
+metadata, not learned recognition or proof of native free speech. No G3,
+checkpoint, corpus or GPU measurements. Full release requires the same
+causal/heldout and retention criteria as Deep Research V.

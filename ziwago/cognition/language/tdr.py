@@ -152,6 +152,7 @@ class TokenCandidateIndex:
         pool_c_prior: float = 1.0,
         target_token: Optional[int] = None,
         reserved_tokens: Sequence[int] = (),
+        capture_pool_provenance: bool = False,
     ) -> CandidateProposal:
         """Build a deterministic shortlist from the enabled candidate pools.
 
@@ -192,6 +193,17 @@ class TokenCandidateIndex:
                 key=lambda item: (-item[1], item[0]),
             )[:max(0, int(pool_c))]
         c_cols = [col for col, _ in pool_c_items]
+        def record_c_support():
+            if capture_pool_provenance:
+                # Only support that survived the native contextual shortlist;
+                # a reserved column is not a scored context contributor.
+                selected_scores = report["context_scores"]
+                gain = max(0.0, min(4.0, float(pool_c_prior)))
+                report["pool_c_rank_contributions"] = {
+                    self.token_ids[col]: gain / (rank + 1.0)
+                    for rank, col in enumerate(c_cols)
+                    if gain > 0.0 and self.token_ids[col] in selected_scores
+                }
         report["pool_c_candidates"] = len(c_cols)
         report["pool_c_top_tokens"] = [self.token_ids[col] for col in c_cols[:8]]
         reserved = list(dict.fromkeys(self.token_to_col[t] for t in reserved_tokens
@@ -236,6 +248,7 @@ class TokenCandidateIndex:
                               and math.isfinite(float(score))
                               and float(score) > 0.0
                           })
+            record_c_support()
             return CandidateProposal(list(range(n)), list(self.token_ids), report)
         union = list(dict.fromkeys(reserved + c_cols + a_cols + b_cols))
         report.update(pool_a_candidates=len(a_cols), pool_b_candidates=len(b_cols),
@@ -277,4 +290,5 @@ class TokenCandidateIndex:
         }
         if not cols:
             report.update(mode="empty", reason="empty_candidate_pool")
+        record_c_support()
         return CandidateProposal(cols, [self.token_ids[c] for c in cols], report)

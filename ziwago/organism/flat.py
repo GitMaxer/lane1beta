@@ -2995,12 +2995,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    include_auxiliary_heads: bool = True,
                                    output_token_ids: Optional[List[int]] = None,
                                    mesh_recovery_extra_windows: int = 0,
-                                   research_cue_control=None):
+                                   research_cue_control=None,
+                                   research_trace_ancestry=False):
         """Run one zone/mesh step with separate context and output vocabularies.
 
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
+        if research_trace_ancestry and not int(getattr(self, "_evaluation_depth", 0)):
+            raise ValueError("Research ancestry tracing requires read-only evaluation")
         if research_cue_control is not None:
             from ziwago.research.native import validate_cue_control
             validate_cue_control(research_cue_control)
@@ -3039,12 +3042,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     "mesh_source_episode_ids": [],
                 }
             else:
-                episodic_votes, _ = self._episodic_language_votes(q_vec, prefix)
+                episodic_votes, _ = self._episodic_language_votes(
+                    q_vec, prefix, **({"capture_vote_ancestry": True} if research_trace_ancestry else {}))
         episodic_votes = episodic_votes or {}
         if tdr_context_scores is None:
             tdr_context_scores = self._language_tdr_context_scores(
                 syntax_query, prefix, episodic_votes,
-                enabled=use_tdr_context, ablation=ablation)
+                enabled=use_tdr_context, ablation=ablation,
+                **({"capture_pool_provenance": True} if research_trace_ancestry else {}))
         # The TDR proposal bounds the expensive dendritic readout context, but
         # it never bounds the vocabulary decoded by the temporal mesh.
         report = getattr(self, "_last_tdr_report", None)
@@ -3063,9 +3068,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                           list(self.spiking_language_loop.token_ids) or [int(t) for t in ro.col_to_tok])
         readout_context = (self._language_score_context(readout_token_ids, basal_logits, q_vec)
                            if any(readout_mask.values()) else torch.zeros_like(q_vec))
+        episodic_trace = {} if research_trace_ancestry else None
+        tdr_trace = {} if research_trace_ancestry else None
         episodic_context, episodic_mesh_provenance = self._episodic_mesh_context(
-            q_vec, episodic_votes)
-        tdr_context = self._language_score_context([], tdr_context_scores, q_vec)
+            q_vec, episodic_votes, **({"trace": episodic_trace} if research_trace_ancestry else {}))
+        tdr_context = self._language_score_context([], tdr_context_scores, q_vec,
+            **({"trace": tdr_trace} if research_trace_ancestry else {}))
         # CA3 contributes a confidence-weighted cue to the same mesh input.
         # It no longer adds an independent token-logit vector after the mesh.
         ca3_ablated = bool(ablation.get("ca3", False))
@@ -3211,6 +3219,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         }
         if research_control_report is not None:
             self._last_mesh_context["research_cue_control"] = research_control_report
+        if research_trace_ancestry:
+            from ziwago.research.native import measured_pool_c_ancestry
+            self._last_mesh_context["research_source_ancestry"] = measured_pool_c_ancestry(
+                getattr(self, "_last_pool_c_meta", {}), getattr(self, "_last_tdr_report", None),
+                episodic_trace, tdr_trace, operated_source=research_cue_control)
         token_concepts = self._language_concept_labels(prefix)
         if basal_logits.numel() > 1:
             token_probs = torch.softmax(basal_logits.detach().float(), dim=0)
@@ -3343,7 +3356,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._tdr_index_cache = idx
         return idx
 
-    def _episodic_language_votes(self, q_vec, prefix):
+    def _episodic_language_votes(self, q_vec, prefix, *, research_version_route=None,
+                                 capture_vote_ancestry=False):
+        if research_version_route is not None:
+            from ziwago.research.versioned_routes import NativeVersionRoute
+            if type(research_version_route) is not NativeVersionRoute or not int(getattr(self, "_evaluation_depth", 0)):
+                raise ValueError("Version route requires read-only evaluation and explicit attestation")
         self._last_pool_c_meta = {"status": "disabled", "novelty_da": 0.0,
                                   "novelty_da_multiplier": 1.0, "raw_candidates": 0,
                                   "retrieval_diagnostics": {"status": "disabled"},
@@ -3354,7 +3372,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if hippo is None or not getattr(self, "episodic_token_evidence_enabled", True):
             return {}, "disabled"
         votes, status, retrieval_diagnostics = hippo.language_evidence(
-            life._last_hippo, q_vec, prefix, return_diagnostics=True)
+            life._last_hippo, q_vec, prefix, return_diagnostics=True,
+            **({"research_version_route": research_version_route} if research_version_route is not None else {}),
+            **({"capture_vote_ancestry": True} if capture_vote_ancestry else {}))
         last = getattr(life, "_last_hippo", None)
         hippo_out = getattr(last, "hippo", None)
         novelty_da = max(0.0, float(getattr(hippo_out, "vta_da_burst", 0.0)))
@@ -3430,7 +3450,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return result
 
     def _language_score_context(self, token_ids, scores, like: torch.Tensor,
-                                *, top_k: int = 16) -> torch.Tensor:
+                                *, top_k: int = 16, trace=None) -> torch.Tensor:
         """Turn token evidence into a continuous cue for the mesh input state.
 
         Evidence never becomes an output logit here. It selects a small weighted
@@ -3483,6 +3503,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         weights = torch.softmax(value_tensor, dim=0)
         vectors = []
         kept_weights = []
+        used_ids = [] if trace is not None else None
         for token_id, weight in zip(ids, weights):
             try:
                 vector = self.get_vec64(int(token_id)).detach().to(like).reshape(-1)
@@ -3491,22 +3512,28 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             if vector.shape == like.shape and float(vector.norm()) > 0.0:
                 vectors.append(F.normalize(vector, p=2, dim=0))
                 kept_weights.append(weight)
+                if used_ids is not None:
+                    used_ids.append(int(token_id))
         if not vectors:
             return torch.zeros_like(like)
         weight_tensor = torch.stack(kept_weights)
         weight_tensor = weight_tensor / weight_tensor.sum().clamp_min(1e-12)
         context = torch.stack(vectors, dim=0).transpose(0, 1) @ weight_tensor
+        if trace is not None:
+            trace["used_token_ids"] = [token for token, weight in zip(used_ids, weight_tensor.tolist()) if weight > 0.0]
+            trace["context_nonzero"] = bool(float(context.norm()) > 0.0)
         return F.normalize(context, p=2, dim=0)
 
     def _episodic_mesh_context(self, q_vec: torch.Tensor,
-                               votes: Dict[int, float]) -> tuple[torch.Tensor, dict]:
+                               votes: Dict[int, float], *, trace=None) -> tuple[torch.Tensor, dict]:
         """Adapt episode continuation evidence into one pre-mesh context cue.
 
         Stable episode IDs and their retrieval scores remain attached as
         provenance. The cue is processed by the zones and mesh; it is never a
         parallel decoder-logit source.
         """
-        cue = self._language_score_context([], votes, q_vec)
+        cue = self._language_score_context([], votes, q_vec,
+            **({"trace": trace} if trace is not None else {}))
         meta = dict(getattr(self, "_last_pool_c_meta", {}) or {})
         return cue, {
             "recalled_episode_ids": list(meta.get("recalled_episode_ids", ())),
@@ -3515,12 +3542,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "candidate_token_count": len(votes),
             "cue_norm": float(cue.detach().float().norm()),
             "retrieval_status": str(meta.get("status", "unknown")),
+            **({"research_version_route": dict(meta["retrieval_diagnostics"]["research_version_route"])}
+               if "research_version_route" in meta.get("retrieval_diagnostics", {}) else {}),
         }
 
     def _language_tdr_context_scores(self, query: torch.Tensor, prefix: List[int],
                                      memory: Dict[int, float], *,
                                      enabled: bool = True,
-                                     ablation: Optional[Dict[str, bool]] = None) -> Dict[int, float]:
+                                     ablation: Optional[Dict[str, bool]] = None,
+                                     capture_pool_provenance=False) -> Dict[int, float]:
         """Use TDR as an address/context source, never as a decoder whitelist."""
         ablation = ablation or {}
         ro = self.dendritic_plateau_readout
@@ -3540,12 +3570,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         pool_a = max(1, int(round(int(self.tdr_pool_a) * budget_gain)))
         pool_b = max(1, int(round(int(self.tdr_pool_b) * budget_gain)))
         pool_c_enabled = (bool(getattr(self, "tdr_pool_c_enabled", True))
-                          and not ablation.get("hippo_pool", False))
+                          and not ablation.get("hippo_pool", False)
+                          and not ablation.get("tdr_pool_c", False))
         pool_c = max(0, min(16, int(getattr(self, "tdr_pool_c", 16)))) if pool_c_enabled else 0
         proposal = self._tdr_index().propose(
             query, prefix, ro.col_to_tok, budget=budget,
             pool_a=pool_a, pool_b=pool_b, pool_c=pool_c,
-            pool_c_scores=memory if pool_c_enabled else {}, pool_c_prior=1.0)
+            pool_c_scores=memory if pool_c_enabled else {}, pool_c_prior=1.0,
+            **({"capture_pool_provenance": True} if capture_pool_provenance else {}))
         self._last_tdr_report = proposal.report
         self._last_tdr_report["role"] = "mesh_context_address"
         self._last_tdr_report["decoder_whitelist"] = False
@@ -3565,18 +3597,26 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      ablation: Optional[Dict[str, bool]] = None,
                                      capture_channel_norms: bool = False,
                                      mesh_recovery_extra_windows: int = 0,
-                                     research_cue_control=None):
+                                     research_cue_control=None,
+                                     research_version_route=None,
+                                     research_trace_ancestry=False):
         """Decode one token from the temporal mesh over its full learned vocabulary.
 
         TDR, readout, syntax and episodic retrieval provide input context. The
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        if research_trace_ancestry and not int(getattr(self, "_evaluation_depth", 0)):
+            raise ValueError("Research ancestry tracing requires read-only evaluation")
         if research_cue_control is not None:
             from ziwago.research.native import validate_cue_control
             validate_cue_control(research_cue_control)
             if not int(getattr(self, "_evaluation_depth", 0)):
                 raise ValueError("Research cue controls require read-only evaluation")
+        if research_version_route is not None:
+            from ziwago.research.versioned_routes import NativeVersionRoute
+            if type(research_version_route) is not NativeVersionRoute or not int(getattr(self, "_evaluation_depth", 0)):
+                raise ValueError("Version route requires read-only evaluation and explicit attestation")
         require_quiescent_prediction_credit(self.spiking_language_loop, "language token distribution")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
@@ -3585,7 +3625,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise RuntimeError(
                 "The mesh decoder has no learned vocabulary; train the new architecture first.")
         self._last_tdr_report = None
-        memory, recall_status = self._episodic_language_votes(q_vec, prefix)
+        memory, recall_status = self._episodic_language_votes(
+            q_vec, prefix, **({"research_version_route": research_version_route} if research_version_route is not None else {}),
+            **({"capture_vote_ancestry": True} if research_trace_ancestry else {}))
         if ablation.get("hippo_pool", False):
             memory, recall_status = {}, "disabled_by_ablation"
             self._last_pool_c_meta = {
@@ -3608,7 +3650,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Compute proposal once for telemetry and pass its address cue into the
         # shared component path so training and inference see the same signals.
         tdr_context_scores = self._language_tdr_context_scores(
-            tdr_query, prefix, memory, enabled=use_tdr, ablation=ablation)
+            tdr_query, prefix, memory, enabled=use_tdr, ablation=ablation,
+            **({"capture_pool_provenance": True} if research_trace_ancestry else {}))
         # TDR addresses a bounded dendritic context. Its selected columns help
         # construct the mesh input but do not constrain mesh decoder outputs.
         report = getattr(self, "_last_tdr_report", None) or {}
@@ -3625,7 +3668,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             use_tdr_context=False,
             include_auxiliary_heads=False, output_token_ids=decoder_tokens,
             mesh_recovery_extra_windows=mesh_recovery_extra_windows,
-            **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}))
+            **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}),
+            **({"research_trace_ancestry": True} if research_trace_ancestry else {}))
         logits = components["mesh_decoder"]
         logits_are_tensor = isinstance(logits, torch.Tensor)
         logits_width_ok = (logits_are_tensor and logits.ndim == 1

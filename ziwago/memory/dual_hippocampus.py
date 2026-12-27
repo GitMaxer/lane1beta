@@ -663,13 +663,18 @@ class DualHippocampus:
         )
 
     # -- эпизодическая запись / сон (делегирование живому core) ------------
-    def language_evidence(self, out, query, prefix, *, return_diagnostics: bool = False):
+    def language_evidence(self, out, query, prefix, *, return_diagnostics: bool = False,
+                          research_version_route=None, capture_vote_ancestry=False):
         """Decode a recall on observed language episodes. DHT ids are not buffer offsets.
 
         ``return_diagnostics`` is opt-in so existing callers keep the historical
         two-value contract. The diagnostic reports every gate between an episode
         recall and a Pool C token vote; it does not change retrieval behavior.
         """
+        if research_version_route is not None:
+            from ziwago.research.versioned_routes import NativeVersionRoute
+            if type(research_version_route) is not NativeVersionRoute:
+                raise ValueError("Explicit attested research version route required")
         votes = {}
         diagnostics = {
             "recalled_episode_ids": [], "recall_scores": [], "retained_previous_tick": False,
@@ -679,9 +684,20 @@ class DualHippocampus:
             "episode_comparisons": [], "positive_vote_count": 0,
         }
 
+        vote_owners = {}
         def result(status):
+            if capture_vote_ancestry:
+                diagnostics["vote_owner_episode_ids"] = {
+                    token: sorted(owners) for token, owners in vote_owners.items()
+                }
             diagnostics["status"] = status
             diagnostics["positive_vote_count"] = len(votes)
+            if research_version_route is not None and "research_version_route" not in diagnostics:
+                diagnostics["research_version_route"] = {
+                    "status": "native_" + status, "selected_episode_id": None,
+                    "injected_episode_ids": (), "execution_permitted": False,
+                    "release_permitted": False,
+                }
             if return_diagnostics:
                 return votes, status, diagnostics
             return votes, status
@@ -738,7 +754,17 @@ class DualHippocampus:
         predicted = predicted - predicted.mean()
         if not bool(predicted.any()):
             return result("uninformative_ca3_prediction")
-        recalled = dict(zip(ids, scores))
+        if research_version_route is not None:
+            version_report = research_version_route.report(self.episodic, ids)
+            diagnostics["research_version_route"] = version_report
+            if version_report["status"] != "eligible_recalled_version":
+                return result("research_version_" + version_report["status"])
+            selected = version_report["selected_episode_id"]
+            # Restrict only existing recall evidence, retain its native score.
+            # Do not synthesize a missing address, match or output token.
+            recalled = {selected: scores[ids.index(selected)]}
+        else:
+            recalled = dict(zip(ids, scores))
         linked = continuation = recovered_prefix = False
         max_continuation = 16
         matches = []
@@ -869,6 +895,12 @@ class DualHippocampus:
                 # decaying rank weight preserves its sequential continuation.
                 for offset, token in enumerate(targets[len(prefix):len(prefix) + max_continuation]):
                     continuation_score = strength * (0.85 ** offset)
+                    if capture_vote_ancestry:
+                        previous = votes.get(token, 0.0)
+                        if continuation_score > previous:
+                            vote_owners[token] = {episode_id}
+                        elif continuation_score == previous and continuation_score > 0:
+                            vote_owners.setdefault(token, set()).add(episode_id)
                     votes[token] = max(votes.get(token, 0.0), continuation_score)
         if votes:
             if recovered_prefix:

@@ -669,3 +669,50 @@ claim from the geometry test.
 Final focused test set: **55 passed**, plus the preceding disjoint 186
 current Night/Wave selected tests = **241 targeted passing test cases**.
 Only the research branch is published. No G3/master release.
+
+## Deep Research V.2 — native version / shared-source route
+
+Research branch continuation after b796a7d. Added exact native episode
+binding + data-only pinned manifest, explicit bitemporal pre-Mesh version
+filter, calibration-receipt-bound replay planning and observed-adjacency
+successor feature proposals. Neither version nor replay metadata generates
+answer text. No default live execution, owner write, new checkpoint layout,
+full G3, or master mutation.
+
+Native DHT/PPR + CA3 continuation test (5 seeds, 8 families × 3 versions,
+200 query cases, 40 per time setting):
+
+| World time | Known time | Expected positive /40 (base / gated) | Unique expected owner /40 (base / gated) | Other positive owner incidences (base / gated) |
+|---:|---:|---:|---:|---:|
+| 0 | 3 | 40 / 40 | 0 / 40 | 154 / 0 |
+| 2 | 1 | 40 / 40 | 0 / 40 | 154 / 0 |
+| 2 | 2 | 40 / 40 | 0 / 40 | 154 / 0 |
+| 2 | 3 | 40 / 40 | 0 / 40 | 154 / 0 |
+| 2 | 0 | 0 / 0 | 0 / 0 | 194 / 0 |
+
+All 160 known cases select an already-recalled, independently attested
+expected native owner; all 40 unknown cases abstain. Baseline already gave
+the expected token a positive vote in all known cases; the gain is removal
+of competing owner incidences (616 known, 194 unknown), not an increase in
+retrieval recall or proof of correct text. This is a deliberately constructed
+address-collision test with oracle version/scope metadata, including A->B->A.
+Native score of every surviving vote is unchanged; no missing ID is injected.
+The exact digests of the read-only dual hippocampus before/after matched.
+Separate tests check unknown/scope mismatch, expired validity, historical
+known time, conflicts, unrecalled selected version, tamper, missing context,
+alias owner, eviction, and contradictory chronology.
+
+Native TDR/episodic path: actual max-vote contributing owner 1 is observed
+in retained episodic and TDR pool-C rank-supported vectors, so their common
+origin is measurable, not presumed. Turning off pool C alone removes that
+TDR ancestry while episodic owner 1 persists. Opt-in trace score, event
+counts and L5 match the non-traced branch; no reliability gate activated.
+Replay and successor previews pass only exact attested owner/scope/time
+receipts; no actual sleep or graph writes.
+
+Expanded targeted CPU suite: 319 passed, 1 installed anyio/pytest
+deprecation warning. The default tiny native fixture still matches 15/15
+cross-checkout receipts after normalization of exactly the documented
+process-local apical cache identity/pointer slots. Real G3 free rollouts,
+version/scope extraction from real queries, calibration and live admission
+remain unperformed.

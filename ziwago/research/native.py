@@ -49,8 +49,17 @@ def observed_ancestry(context):
     sources={name:{'status':'unobserved','episode_ids':()} for name in ('readout','tdr','ca3','episodic')}
     if accepted:
         sources['episodic']={'status':'observed_direct_episode_ids','episode_ids':accepted}
-    return {'sources':sources,'complete':False,'gate_applied':False,
+    measured=context.get('research_source_ancestry')
+    report={'sources':sources,'complete':False,'gate_applied':False,
             'execution_permitted':False,'reason':'full cross-source ancestry not attested'}
+    if isinstance(measured,Mapping) and measured.get('status')=='partial_observed':
+        sources['episodic']={'status':'observed_retained_vote_owners',
+                             'episode_ids':tuple(measured['episodic_owner_ids'])}
+        sources['tdr']={'status':'observed_partial_pool_c_rank_support',
+                        'episode_ids':tuple(measured['tdr_pool_c_owner_ids'])}
+        report['shared_owner_ids']=tuple(measured['shared_owner_ids'])
+        report['pre_intervention']=bool(measured['pre_intervention'])
+    return report
 
 
 @torch.no_grad()
@@ -143,3 +152,33 @@ def preview_dg_geometry(hippocampus,ec_input,*,snapshot_id):
             'informative_ca3_unique':ca3_unique,'uninformative_ca3':informative.count(False),
             'ec_cosine':cosine(ec),'dg_cosine':cosine(dg),'ca3_cosine':cosine(code) if all(informative) else None,
             'execution_permitted':False,'release_permitted':False}
+
+
+def measured_pool_c_ancestry(meta,tdr_report,episodic_trace,tdr_trace,*,operated_source=None):
+    """Trace max-vote owners through actual retained pool-C ranks and cues.
+
+    This establishes *partial common origin*, not independence, reliability,
+    complete ancestry or a causal effect on native speech. Rotation/duplicate
+    controls retain pre-intervention provenance; report that explicitly.
+    """
+    diag=meta.get('retrieval_diagnostics',{}) if isinstance(meta,Mapping) else {}
+    owners=diag.get('vote_owner_episode_ids',{}) if isinstance(diag,Mapping) else {}
+    tdr_report=tdr_report if isinstance(tdr_report,Mapping) else {}
+    c_support=tdr_report.get('pool_c_rank_contributions',{})
+    known=diag.get('vote_owner_episode_ids') is not None
+    def from_tokens(tokens):
+        return sorted({eid for token in tokens for eid in owners.get(token,())
+                       if type(eid) is int and eid>=0})
+    ep_tokens=episodic_trace.get('used_token_ids',[]) if episodic_trace.get('context_nonzero') else []
+    tdr_tokens=tdr_trace.get('used_token_ids',[]) if tdr_trace.get('context_nonzero') else []
+    retained_c=[token for token in tdr_tokens if c_support.get(token,0)>0]
+    ep_origins=from_tokens(ep_tokens)
+    tdr_origins=from_tokens(retained_c)
+    return {'status':'partial_observed' if known else 'unobserved_vote_owners',
+            'episodic_owner_ids':ep_origins,'tdr_pool_c_owner_ids':tdr_origins,
+            'shared_owner_ids':sorted(set(ep_origins)&set(tdr_origins)),
+            'episodic_used_token_count':len(ep_tokens),'tdr_used_token_count':len(tdr_tokens),
+            'tdr_pool_c_used_token_count':len(retained_c),
+            'readout_ancestry':'unobserved','ca3_ancestry':'unobserved',
+            'pre_intervention':operated_source is not None,'complete':False,
+            'gate_applied':False,'execution_permitted':False}

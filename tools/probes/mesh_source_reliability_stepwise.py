@@ -59,7 +59,8 @@ def _score_branch(core, item, q_vec, position: int, state_snapshot,
     token_ids, logits, out, _ = core._language_token_distribution(
         q_vec, prefix, position, use_tdr=use_tdr, ablation=ablation,
         capture_channel_norms=True,
-        **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}))
+        **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}),
+        **({"research_trace_ancestry": True} if research_shadow else {}))
     row: dict[str, Any] = {
         "position": int(position),
         "gold_token_id": target,
@@ -195,6 +196,10 @@ def main() -> int:
                                 use_tdr=True, ablation={}, research_shadow=args.research_shadow,
                                 research_cue_control=(source, arm))
                             branch_restore_count += 1
+                    control_rows["tdr_pool_c:off"] = _score_branch(
+                        core, item, q_vec, position, target_snapshot, state_id,
+                        use_tdr=True, ablation={"tdr_pool_c": True}, research_shadow=args.research_shadow)
+                    branch_restore_count += 1
                 pairs = build_target_step_source_pairs(
                     branch_rows, prompt_group_id=family,
                     group_identity="semantic_family")
@@ -262,7 +267,7 @@ def main() -> int:
         "behavior_changed_by_reliability_gate": False,
         "decoder_logits_changed": False,
         **({"research_cue_controls": "evaluation-only native input interventions; no gate or post-Mesh logits",
-            "control_count_per_target": len(OFF_BRANCHES)*3} if args.research_cue_controls else {}),
+            "control_count_per_target": len(OFF_BRANCHES)*3+1} if args.research_cue_controls else {}),
         "training_summary": {key: value for key, value in training.items()
                              if key != "organism"},
         "elapsed_seconds": round(time.perf_counter() - started, 3),
