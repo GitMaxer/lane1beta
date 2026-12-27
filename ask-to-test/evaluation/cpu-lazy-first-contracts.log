@@ -1,0 +1,41 @@
+.............................................F......                     [100%]
+=================================== FAILURES ===================================
+___ test_native_projector_corrupt_before_image_never_reports_repaired[False] ___
+
+cache_hit = False
+
+    @pytest.mark.parametrize("cache_hit", [False, True])
+    def test_native_projector_corrupt_before_image_never_reports_repaired(cache_hit):
+        c = tiny_core()
+        c.spiking_language_loop.ensure_tokens(list(range(600)))
+        bank = c.spiking_language_loop.w_projector
+        assert bank.numel() * bank.element_size() >= 1 << 20
+        anchor = data_sha256(c.export_runtime_state())
+        original_writer = flat._write_runtime_tensor_backups
+        path = None
+        cache = flat.ExternalEvaluationBackupCache() if cache_hit else None
+        mutated_sha = None
+        try:
+            if cache_hit:
+                with c.evaluation_context(external_backup_cache=cache):
+                    pass
+                _, path, records, *_ = cache._entry
+                _corrupt_same_length(path, records[id(bank)]["offset"])
+            def writer(versions, target):
+                nonlocal path
+                metadata = original_writer(versions, target)
+                if not cache_hit:
+                    path = target
+                    _corrupt_same_length(target, metadata[id(bank)]["offset"])
+                return metadata
+            with patch.object(flat, "_write_runtime_tensor_backups", side_effect=writer):
+>               with pytest.raises(RuntimeError, match="source repair failed.*before-image digest mismatch"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: Regex pattern did not match.
+E                 Expected regex: 'source repair failed.*before-image digest mismatch'
+E                 Actual message: 'read-only evaluation mutated aliased large tensor(s); disk-backed rollback restored them before aborting: $runtime.spiking_language_loop.w_projector shape=(516, 600) dtype=torch.float32 version=0->1'
+
+tests/test_wave38_backup_integrity.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wave38_backup_integrity.py::test_native_projector_corrupt_before_image_never_reports_repaired[False]
+1 failed, 51 passed, 1 warning in 5.03s

@@ -1,0 +1,25 @@
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -1785,12 +1785,13 @@
+                 for index, child in enumerate(value):
+                     locate_versioned_tensors(child, f"{path}[{index}]")
+ 
+-        locate_versioned_tensors(snapshot)
+         rollback_completed = False
+         rollback_artifact_preserved = False
+         patched = []
+         visited = set()
+         def disable(obj):
++            if type(obj) in (str,int,float,bool,bytes,type(None)) or isinstance(obj,torch.Tensor):
++                return
+             if id(obj) in visited:
+                 return
+             visited.add(id(obj))
+@@ -1915,6 +1916,7 @@
+                 # live owner, after which repairing only the old source is too
+                 # late.
+                 if changed_before_restore:
++                    locate_versioned_tensors(snapshot)
+                     restore_errors = []
+                     for tid, tensor, _expected, _observed in changed_before_restore:
+                         try:

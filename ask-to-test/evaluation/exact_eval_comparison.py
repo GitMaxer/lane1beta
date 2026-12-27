@@ -3,7 +3,7 @@ Test CPU uncompressed private generation snapshots and GPU batched exact byte
 comparison at restore preflight, preserving existing evaluation guards and
 validation. No source modifications in production; no hidden state skip.
 """
-import argparse,collections,contextlib,cProfile,hashlib,inspect,io,json,pstats,random,time,weakref
+import argparse,collections,contextlib,cProfile,hashlib,inspect,io,json,pstats,random,time,weakref,textwrap
 from pathlib import Path
 import numpy as np
 import psutil
@@ -80,15 +80,33 @@ class BatchExactEqual:
 @contextlib.contextmanager
 def experiment(mode):
     old_paths=mc.export_runtime_paths;old_mc=mc._prepare_overlap_safe_sources;old_fm=fm._prepare_overlap_safe_sources;old_equal=mc._runtime_tensor_bytes_equal;old_fm_eq=fm._runtime_tensor_bytes_equal
-    batch=None
+    batch=None;cls=fm.ZiwagoPureSynapticDialogueOrganismV14;old_context=cls.evaluation_context
     try:
-        if mode=='unpacked_cpu':
+        if mode in ('unpacked_cpu','lazy_unpacked_cpu'):
             def paths(root,paths,*,pack_synapses=False):return old_paths(root,paths,pack_synapses=False)
             mc.export_runtime_paths=paths
         elif mode=='batch_cuda':
             batch=BatchExactEqual();mc._prepare_overlap_safe_sources=batch.prepare;fm._prepare_overlap_safe_sources=batch.prepare;mc._runtime_tensor_bytes_equal=batch.equal;fm._runtime_tensor_bytes_equal=batch.equal
+        if mode in ('lazy_paths','lazy_scalar','lazy_unpacked_cpu'):
+            fn=inspect.unwrap(old_context);source=textwrap.dedent(inspect.getsource(fn))
+            eager='    locate_versioned_tensors(snapshot)\n'; target='            if changed_before_restore:\n                restore_errors = []'
+            assert source.count(eager)==1 and source.count(target)==1
+            source=source.replace(eager,'').replace(target,'            if changed_before_restore:\n                locate_versioned_tensors(snapshot)\n                restore_errors = []')
+            if mode in ('lazy_scalar','lazy_unpacked_cpu'):
+                needle='    def disable(obj):\n        if id(obj) in visited:';assert source.count(needle)==1
+                source=source.replace(needle,'    def disable(obj):\n        if type(obj) in (str,int,float,bool,bytes,type(None)) or isinstance(obj,torch.Tensor):\n            return\n        if id(obj) in visited:')
+            # Keep the original module globals live: test fault injection and
+            # dynamic dependency overrides must still reach the native guard.
+            # A copied globals dict would hide monkeypatches of repair helpers.
+            name='_ask_eval_lazy_context';assert source.count('def evaluation_context(')==1
+            source=source.replace('def evaluation_context(',f'def {name}(',1)
+            g=fn.__globals__;assert name not in g
+            try:
+                exec(compile(source,'<disposable lazy evaluation diagnostics>','exec'),g);cls.evaluation_context=g[name]
+            finally:g.pop(name,None)
         yield batch
     finally:
+        cls.evaluation_context=old_context
         mc.export_runtime_paths=old_paths;mc._prepare_overlap_safe_sources=old_mc;fm._prepare_overlap_safe_sources=old_fm;mc._runtime_tensor_bytes_equal=old_equal;fm._runtime_tensor_bytes_equal=old_fm_eq
 
 def gpu_unit_checks(batch):
