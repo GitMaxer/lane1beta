@@ -1569,14 +1569,42 @@ class BlockSparse32x32Connector:
             weights = self.block_weights.to(device=x_pre.device, dtype=x_pre.dtype)
             dense_weights = torch.zeros(
                 self.n_post, self.n_pre, device=x_pre.device, dtype=x_pre.dtype)
-            post_blocks = torch.arange(self.n_blocks_post, device=x_pre.device)[:, None, None, None]
-            post_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, None, :]
-            pre_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, :, None]
-            rows = (post_blocks * self.block_size + post_offsets).expand_as(weights)
-            cols = (self.col_indices.to(x_pre.device)[:, :, None, None] * self.block_size
-                    + pre_offsets).expand_as(weights)
-            dense_weights.index_put_(
-                (rows.reshape(-1), cols.reshape(-1)), weights.reshape(-1), accumulate=True)
+            indices = self.col_indices.to(x_pre.device)
+            # Canonical, unique CPU block coordinates need no flattened pair
+            # of full-size row/column index arrays. Scatter-add preserves the
+            # original +0 accumulation (including signed zero) and final GEMM.
+            # Keep the existing path on CUDA, low precision, differentiable,
+            # nonfinite, duplicated and malformed/legacy coordinate layouts.
+            fast = (x_pre.device.type == "cpu"
+                    and weights.dtype in (torch.float32, torch.float64)
+                    # Small CPU blocks were slower in paired measurement.
+                    and min(self.n_pre, self.n_post) >= 512
+                    and weights.numel() >= 196608
+                    and not weights.requires_grad and not x_pre.requires_grad
+                    and weights.shape == (self.n_blocks_post, self.active_blocks_per_row,
+                                          self.block_size, self.block_size)
+                    and indices.dtype == torch.long
+                    and indices.layout == torch.strided
+                    and indices.shape == (self.n_blocks_post, self.active_blocks_per_row))
+            if fast:
+                ordered = indices.sort(dim=1).values
+                fast = bool(((ordered >= 0) & (ordered < self.n_blocks_pre)).all()
+                            and (ordered[:, 1:] != ordered[:, :-1]).all()
+                            and torch.isfinite(weights).all())
+            if fast:
+                src = weights.permute(0, 3, 1, 2)
+                dense_weights.view(self.n_blocks_post, self.block_size,
+                                   self.n_blocks_pre, self.block_size).scatter_add_(
+                    2, indices[:, None, :, None].expand_as(src), src)
+            else:
+                post_blocks = torch.arange(self.n_blocks_post, device=x_pre.device)[:, None, None, None]
+                post_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, None, :]
+                pre_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, :, None]
+                rows = (post_blocks * self.block_size + post_offsets).expand_as(weights)
+                cols = (indices[:, :, None, None] * self.block_size
+                        + pre_offsets).expand_as(weights)
+                dense_weights.index_put_(
+                    (rows.reshape(-1), cols.reshape(-1)), weights.reshape(-1), accumulate=True)
             out = x_pre @ dense_weights.t()
             self.last_active_tiles = self.n_blocks_post * self.n_blocks_pre
             self.last_flop_efficiency = 0.0
