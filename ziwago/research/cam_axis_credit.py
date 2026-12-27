@@ -28,8 +28,10 @@ class AxisCreditPolicy:
     joint_strength:float=.5
     joint_margin:float=.05
     repetitions:int=1
+    pace:str='flat'
     def __post_init__(self):
         if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated','joint','joint_rotated','joint_memory','joint_memory_rotated')
+            or self.pace not in ('flat','linear') or (self.pace=='linear' and self.mode=='base')
             or type(self.repetitions) is not int or not 1<=self.repetitions<=3
             or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift,self.balance_strength,self.balance_temperature,self.joint_strength,self.joint_margin))
             or not 0<self.radius<=4 or not 0<=self.strength<=1 or not 0<=self.margin<=2 or not .1<=self.temperature<=2
@@ -52,7 +54,7 @@ def protected_axes(axis,Q):
     return u,torch.zeros_like(u)
 
 
-def bounded_delta(weights,origin,read,error,gain,Q,aux,policy):
+def bounded_delta(weights,origin,read,error,gain,Q,aux,policy,*,progress=None):
     """Compute one proposed source-dtype rounded update, no owner mutation.
 
     All treatments have the same *per-step* bound (the native SGD request
@@ -68,6 +70,13 @@ def bounded_delta(weights,origin,read,error,gain,Q,aux,policy):
         or aux.shape!=weights.shape or type(gain) not in (int,float) or not math.isfinite(gain) or gain<=0
         or not all(bool(torch.isfinite(v).all()) for v in (weights,origin,read,error,Q,aux))):
         raise ValueError('Invalid native projector update geometry')
+    if policy.pace=='linear':
+        from .cam_paced_budget import paced_radius
+        if type(progress) is not tuple or len(progress)!=2:raise ValueError('Exact pacing progress required')
+        radius=paced_radius(policy.radius,*progress)
+    else:
+        if progress is not None:raise ValueError('Progress must not change flat budget')
+        radius=policy.radius
     W=weights.double();base=origin.double();x=read.double();e=error.double()
     if Q.shape[1] and not torch.allclose(Q.T@Q,torch.eye(Q.shape[1],dtype=Q.dtype),atol=1e-9,rtol=0):
         raise ValueError('Protection basis must be orthonormal')
@@ -78,12 +87,12 @@ def bounded_delta(weights,origin,read,error,gain,Q,aux,policy):
     raw=gain*torch.outer(orthogonal(x,Q),e)+aux.double()
     before=W-base;before_norm=float(before.norm())
     before_drift=float((Q.T@before).norm()) if Q.shape[1] else 0.
-    if before_norm>policy.radius or before_drift>policy.protected_drift:
+    if before_norm>radius or before_drift>policy.protected_drift:
         raise RuntimeError('Existing projector exceeds declared final budget')
     requested=float(raw.norm());scale=min(1.,cap/requested*(1.-1e-5)) if requested>0 else 0.
     # Max scalar in the final displacement ball (convex quadratic).
-    aa=float((raw*raw).sum());bb=float((before*raw).sum());cc=before_norm**2-policy.radius**2
-    if aa>0 and scale>0 and float((before+scale*raw).norm())>policy.radius:
+    aa=float((raw*raw).sum());bb=float((before*raw).sum());cc=before_norm**2-radius**2
+    if aa>0 and scale>0 and float((before+scale*raw).norm())>radius:
         disc=max(0.,bb*bb-aa*cc)
         root=(-bb+math.sqrt(disc))/aa
         scale=min(scale,max(0.,root)*(1.-1e-5))
@@ -93,14 +102,19 @@ def bounded_delta(weights,origin,read,error,gain,Q,aux,policy):
         proposed=(W+scale*raw).to(weights)
         d=proposed.double()-W;total=proposed.double()-base
         s=float(d.norm());f=float(total.norm());p=float((Q.T@total).norm()) if Q.shape[1] else 0.
-        if bool(torch.isfinite(proposed).all()) and s<=cap and f<=policy.radius and p<=policy.protected_drift:
+        if bool(torch.isfinite(proposed).all()) and s<=cap and f<=radius and p<=policy.protected_drift:
             candidate=proposed;step=s;final=f;drift=p;break
         scale*=.5
     else:scale=0.
-    return candidate,dict(native_requested_norm=cap,proposal_norm=requested,auxiliary_requested_norm=float(aux.double().norm()),
+    receipt=dict(native_requested_norm=cap,proposal_norm=requested,auxiliary_requested_norm=float(aux.double().norm()),
         applied_norm=step,final_displacement=final,protected_drift=drift,scale=scale,
         nonzero_projector_step=step>0,step_cap_met=step<=cap,wave_radius_met=final<=policy.radius,
         protected_drift_met=drift<=policy.protected_drift)
+    if progress is not None:
+        receipt.update(pace_ordinal=progress[0],pace_total=progress[1],pace_radius=radius,
+                       pace_radius_met=final<=radius,prior_displacement=before_norm,
+                       unused_radial_capacity=policy.radius-radius)
+    return candidate,receipt
 
 
 @contextmanager
@@ -159,11 +173,14 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
             keys[(index,pos)]=key
     if len(slots)!=2*len(lookup)*policy.repetitions or set(counts)!=set(lookup) or any(v!=policy.repetitions for v in counts.values()):raise ValueError('Incomplete training calibration usage')
     from .cam_pair_memory import PairMemory
-    s=dict(memory=PairMemory() if policy.mode in ('joint_memory','joint_memory_rotated') else None,keys=keys,core=core,loop=loop,fork=f,policy=policy,axis=axis,Q=Q,u=u,rotated=v,slots=slots,rows=[],
+    from .cam_paced_budget import PacedBudget
+    pace=PacedBudget([len(p.response_ids)+1 for p in train_pairs],f['plan']) if policy.pace=='linear' else None
+    s=dict(pace=pace,memory=PairMemory() if policy.mode in ('joint_memory','joint_memory_rotated') else None,keys=keys,core=core,loop=loop,fork=f,policy=policy,axis=axis,Q=Q,u=u,rotated=v,slots=slots,rows=[],
            visited=set(),origin=loop.w_projector.detach().clone(),token_ids=tuple(loop.token_ids))
     token=_SCOPE.set(s)
     summary=dict(mode=policy.mode,axis_norm=float(axis.norm()),protected_rank=Q.shape[1],effective_axis_norm=float(u.norm()),
                  rotated_norm=float(v.norm()),axis_rotation_dot=float(u@v),rows=s['rows'])
+    if pace is not None:summary.update(pace=policy.pace,pace_total=pace.total)
     try:
         yield summary
         require_quiescent_prediction_credit(loop,'axis projector completion')
@@ -243,7 +260,8 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
                     aux[:,eos]+=correction;aux[:,c]-=correction
                     joint.update(actual_pre_margins=(joint_rows@before_w).tolist(),
                                  cached_partner_sha256=data_sha256(partner),live_read_sha256=data_sha256(read))
-    candidate,receipt=bounded_delta(W,s['origin'],read,error,gain,Q,aux,p)
+    progress=s['pace'].observe(slot) if s['pace'] is not None else None
+    candidate,receipt=bounded_delta(W,s['origin'],read,error,gain,Q,aux,p,progress=progress)
     W.copy_(candidate);s['visited'].add(slot)
     if balance is not None:
         eos,c=pair_cols;after_w=W[:,eos].double()-W[:,c].double()

@@ -58,7 +58,7 @@ def _full_old_side(core,case,charge,remaining):
         return rows,vectors
 
 def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration=None,training_sha256=None,
-             max_seconds=300.,max_ticks=8192):
+             max_seconds=300.,max_ticks=8192,collect_train_geometry=False):
     if calibrate and (fresh or calibration is not None or not training_sha256):raise ValueError('Calibration strictly train/old only')
     if not calibrate and calibration is None:raise ValueError('Require frozen prospective calibration')
     pinned=_identity(core);source=runtime_source_sha256();clock=int(core.chemistry.tick);used=0;started=time.monotonic()
@@ -98,6 +98,9 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                         delta_alignment=float(dx@v)/n if n>1e-12 else None,stop_full_margin=ss,go_full_margin=gg,
                         both_full_correct=ss>0 and gg>0,both_eos_signs=rs['eos_margin']>0 and rg['eos_margin']<0)
                 conditionals.append(dict(pair_id=p.pair_id,family_id=p.family_id,group=group,cont_token_id=cont,stop=rs,go=rg,both_eventful=both,native=native))
+                if collect_train_geometry and group=='train':
+                    conditionals[-1]['observed_train_reads']={'stop':s['decoder'].tolist() if s['decoder'] is not None else None,
+                                                               'go':g['decoder'].tolist() if g['decoder'] is not None else None}
                 if calibrate:
                     fit_rows.append(dict(pair_id=p.pair_id,stop_ids=core.encode_text(p.stop.prompt),go_ids=core.encode_text(p.go.prompt),
                                     prefix=d['prefix'],cont=cont,midpoint=torch.from_numpy((s['decoder']+g['decoder'])/2.) if both else None,
@@ -158,13 +161,13 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                 geometry=geometry,conditional=conditionals,signed_differences=[dict(pair_id=r['pair_id'],family_id=r['family_id'],group=r['group'],decoder=r['stages']['decoder'].tolist() if r['stages']['decoder'] is not None else None) for r in all_rows],
                 free=free,old=old_results,calibration=cal_report),calibration
 
-def treatment(core,make,indices,anchor,source,plan,calibration,arm,*,repetitions=1):
+def treatment(core,make,indices,anchor,source,plan,calibration,arm,*,repetitions=1,pace='flat'):
     pairs=make();manifest=training_manifest(pairs,MODULES,2,MODE);pos=tuple(j for p in pairs for j in range(len(p.response_ids)+1));start=int(core.chemistry.tick)
     if pos!=plan.positions:raise ValueError('Matched physical position mismatch')
     plan=ExposurePlan(pos,plan.window_ticks,manifest)
     with yoked_training_trial(core,mode='active',positions=pos,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True,plan=plan) as physical, training_transport_trial(core,policy=ContextTransport(),
          query_mode=MODE,train_pairs=pairs,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as queries, fork_training_trial(core,policy=ForkCreditPolicy(.5,.15,.5,True),
-         train_pairs=pairs,fork_indices=indices,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as credit, axis_credit_trial(core,policy=AxisCreditPolicy(arm,repetitions=repetitions),
+         train_pairs=pairs,fork_indices=indices,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as credit, axis_credit_trial(core,policy=AxisCreditPolicy(arm,repetitions=repetitions,pace=pace),
          train_pairs=pairs,fork_indices=indices,calibration=calibration,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as axis:
         result=core.train_wave_with_neuromodulator_reward(pairs,wave_idx=2,training_modules=MODULES,query_preparation_mode=MODE)
     return dict(manifest=manifest,physical_ticks=int(core.chemistry.tick)-start,updates=result['spiking_token_updates'],
