@@ -39,3 +39,14 @@ Flat — цифровой спайковый организм с рекурре�
 ## 3. История
 
 Механизмы старого Flat по-прежнему сохранены: опциональные плотные дендритные банки, RMS-масштабирование столбцов SLL, быстрый расчёт гомеостаза, исправления допуска SWR. Подробные результаты в [STATUS](STATUS.md) и [PROTOCOLS](PROTOCOLS.md). Исторический снимок прежней документации сохранён [отдельно](archive/connectome/history/ARCHITECTURE_2026-12-25.md). Он смешивал описание двух независимых лабораторий; не использовать его в качестве текущего канона.
+
+## 4. CAM research branch (experimental only)
+
+`ziwago/research/` has independent references for retrieval, context, credit,
+compression, response and replay. `cam_native` performs exact-anchor paired
+read-only evaluation using the original trace capture and raw generation.
+A process-local scope admits fixed pre-Mesh cue gains and internal CA3 read
+iteration only for the exact receiver in a native evaluation transaction;
+there is no persisted flag, decoder-logit addition, default policy change,
+new global physical clock, or release path. Candidate weight/credit/replay
+operations remain detached. See [protocol](archive/CAM_DYNAMICS_2026-12-27.md).

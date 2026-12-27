@@ -570,3 +570,32 @@ Promotion gate on PyTorch 2.16.0+cpu: 158 focused tests passed;
 failure was caused by isolated Python dropping a target-only PYTHONPATH;
 with dependencies installed via the local venv, the isolated CLI test and
 entire selected gate passed. No source change was needed.
+
+### CAM-Dynamics — research branch (2026-12-27 EET)
+
+[Research implementation, references, limits and local runbook](archive/CAM_DYNAMICS_2026-12-27.md).
+Twelve mechanism families implemented as bounded detached references and
+candidate diagnostics; exact-anchor read-only native A/B scope connects two
+experimental interventions (pre-Mesh source gains/grouping and internal CA3
+read iteration), inactive in normal operation. Existing native decoder,
+physical clocks and checkpoint/retention contracts remain authoritative.
+
+Final selected CPU gate with 229 entries including CAM: **2996 passed,
+8 skipped, 15 subtests passed** in 124.04 s, PyTorch 2.16.0+cpu. All
+**6944 tests collected**; this is not execution of every collected test.
+Includes 109 new CAM tests, real tiny Flat native comparison and exact rollback,
+actual tiny native CA3 trajectory, Genesis resource, DHT and chronology checks.
+`compileall` and `git diff --check` pass (legacy Windows-path syntax warning).
+
+Paired default tiny native fixture across main and research source (three seeds):
+27/33 raw digests match; six raw differences are the pre-existing wall latency
+and process-local apical cache pointer stamp while inside generation. Separate
+normalized comparison excluding only those fields: 33/33 match. All full
+post-evaluation state digests, CA3, teacher and wake ticks match. No projection
+used for native comparison rollback. See archived receipts.
+
+Runtime-source SHA:
+`417060adab7d06bf9782a6dc9a7a59dc01804792be66795b53f1cbec6ea3ddb5`.
+No master checkpoint, private corpus, current separately pinned pilot, or GPU
+job modified. New exact G3 A–G preflight, actual heldout free speech, retention
+and continued local learning are required before any proposed native release.

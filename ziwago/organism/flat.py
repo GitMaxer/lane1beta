@@ -32,6 +32,7 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
+from ziwago.research.cam_policy import current_cue_policy, mix_native_cues, observed_episodic_tdr_overlap
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -3157,6 +3158,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
         ], dim=0).sum(dim=0)
         mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
+        # CAM is an explicit, target-blind, exact-receiver evaluation arm only.
+        # The default branch keeps the original arithmetic and raw decoder.
+        cam_policy = current_cue_policy(self, cortical_learning=cortical_learning,
+                                        include_auxiliary_heads=include_auxiliary_heads)
+        cam_context_receipt = None
+        if cam_policy is not None:
+            mesh_state, cam_context_receipt = mix_native_cues(
+                cam_policy, syntax_query.to(q_vec), previous[-1].to(q_vec) if prefix else None,
+                readout_context.to(q_vec), episodic_context.to(q_vec), tdr_context.to(q_vec),
+                apical_context.to(q_vec), observed_overlap=(observed_episodic_tdr_overlap(
+                    episodic_mesh_provenance, getattr(self, "_last_tdr_report", None))
+                    if cam_policy.group_by_observed_overlap else None))
         token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
@@ -3178,7 +3191,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "ca3_swr_status": apical_swr_status,
             "ca3_swr_score_span": apical_swr_score_span,
             "source_score_diagnostics": source_score_diagnostics,
-            "source_reliability_contract": {
+            "source_reliability_contract": cam_context_receipt if cam_context_receipt is not None else {
                 "schema": "ziwago.mesh_source_reliability.v1",
                 "status": "uncalibrated_unit_cue_passthrough",
                 "gate_applied": False,

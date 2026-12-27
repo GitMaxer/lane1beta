@@ -12,6 +12,8 @@ P(replay) ∝ |ошибка| + β·uncertainty (HOT), прокси-градие�
 """
 from __future__ import annotations
 
+from ziwago.research.cam_policy import current_ca3_steps
+
 from dataclasses import dataclass
 from copy import deepcopy
 import math
@@ -547,7 +549,9 @@ class Hippocampus:
         n_steps = int(self.cfg.ca3_steps * (1.5 - 0.5 * ach + 0.5 * theta_rec)
                       * (1.0 + 0.5 * ado))
         assoc = cue @ self.w_ca3_assoc.t()
-        for _ in range(max(2, n_steps)):
+        nominal_steps = max(2, n_steps)
+        read_steps = current_ca3_steps(self, nominal_steps)
+        for _ in range(read_steps):
             rec = a @ self.w_ca3.t()
             seq = a @ self.w_ca3_seq.t()
             a = torch.tanh(2.0 * rec + 0.35 * seq + 2.0 * assoc + cue_gain * cue)
@@ -577,8 +581,10 @@ class Hippocampus:
             "sequence_drive_rms": round(0.35 * seq_rms, 6),
             "cue_bias_rms": round(cue_bias, 6),
             "attractor_share": round(rec_rms / total, 4) if total > 0 else 0.0,
-            "n_steps": int(max(2, n_steps)),
+            "n_steps": int(read_steps),
         }
+        if read_steps != nominal_steps:
+            self.last_ca3_metrics["cam_nominal_steps"] = int(nominal_steps)
         return (a > 0).float()
 
     def ca3_metrics(self) -> Dict[str, float]:

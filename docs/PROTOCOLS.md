@@ -640,3 +640,16 @@ F1 calibration uses observed post-axis read; strict legal prefix assembly
 requires individually captured full native alternatives, eventful rows
 and exact shared-prefix evidence. Sparse Mesh remains opt-in research.
 Temporal Laplace readout is not a chronology certificate.
+
+### CAM-Dynamics research branch — opt-in, exact-anchor evaluation
+
+See [CAM-Dynamics research integration](archive/CAM_DYNAMICS_2026-12-27.md).
+`python -m ziwago.research references` runs the bounded detached reference
+portfolio. `python -m ziwago.research native` requires an explicitly disposable
+same receiver, private exact anchor and independent capture/generation families.
+Only fixed CAM cue gains and a bounded internal CA3 read index enter the native
+comparison. They are scoped to one receiver and its read-only evaluation;
+normal behavior and native clocks are unchanged. No target-conditioned gate
+or logits injection. A matched initial anchor is not matched pretarget state.
+No automatic native activation, weight install, retention certification, or
+G3 acceptance. All other mechanisms return detached proposals/diagnostics.
