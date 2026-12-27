@@ -54,7 +54,12 @@ def eos_rank_margin(x,w,y,cl,event,*,eos_column,continue_weight=.1,stop_weight=.
         c=(cl==CONTINUE)&event; s=(cl==STOP)&event
         if continue_weight and bool(c.any()):
             a=xx[c]; gold=(a*ww.T[y[c]]).sum(-1); bad=(a*ww[:,e]).sum(-1)
-            z=z+continue_weight*F.relu(margin-gold+bad).mean()
+            difference=gold-bad
+            penalty=F.relu(margin-difference)
+            if not bool(torch.isfinite(gold).all() and torch.isfinite(bad).all()
+                        and torch.isfinite(difference).all() and torch.isfinite(penalty).all()):
+                raise ValueError("unrepresentable EOS continuation margin")
+            z=z+continue_weight*penalty.mean()
         if stop_weight and bool(s.any()):
             a=xx[s]
             # Bounded chunk traversal selects the exact competing raw column;
@@ -62,13 +67,23 @@ def eos_rank_margin(x,w,y,cl,event,*,eos_column,continue_weight=.1,stop_weight=.
             with torch.no_grad():
                 best=a.new_full((len(a),),-torch.inf)
                 col=torch.zeros(len(a),dtype=torch.long,device=a.device)
+                finite=torch.ones((),dtype=torch.bool,device=a.device)
                 for start in range(0,ww.shape[1],chunk):
                     end=min(start+chunk,ww.shape[1]); logits=a@ww[:,start:end]
+                    finite=finite & torch.isfinite(logits).all()
                     if start<=e<end: logits[:,e-start]=-torch.inf
                     val,ix=logits.max(1); better=val>best
                     col=torch.where(better,ix+start,col);best=torch.maximum(best,val)
+                if not bool(finite):
+                    raise ValueError("nonfinite EOS stopping logits")
             gold=(a*ww[:,e]).sum(-1); bad=(a*ww.T[col]).sum(-1)
-            z=z+stop_weight*F.relu(margin-gold+bad).mean()
+            difference=gold-bad
+            penalty=F.relu(margin-difference)
+            if not bool(torch.isfinite(gold).all() and torch.isfinite(bad).all()
+                        and torch.isfinite(difference).all() and torch.isfinite(penalty).all()):
+                raise ValueError("unrepresentable EOS stopping margin")
+            z=z+stop_weight*penalty.mean()
+    if not bool(torch.isfinite(z)):raise ValueError("unrepresentable EOS objective")
     return z
 
 

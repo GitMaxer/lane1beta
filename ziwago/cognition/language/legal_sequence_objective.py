@@ -14,25 +14,25 @@ from .sll_bulk_objective import _merge_centered_partition
 class _EdgeLogProbability(torch.autograd.Function):
     """Bounded full-normalizer probability for several unique outgoing edges."""
     @staticmethod
-    def forward(ctx,x,w,edge_rows,edge_cols,row_edges,chunk):
+    def forward(ctx,x,w,edge_rows,edge_cols,row_edges,chunk,tile_offsets):
         dtype=torch.float64 if x.dtype==torch.float64 or w.dtype==torch.float64 else torch.float32
         with torch.autocast(device_type=x.device.type,enabled=False):
             xf=x.to(dtype)
             maximum=xf.new_full((len(x),),-torch.inf);logz=maximum.clone()
             selected=xf.new_zeros(edge_cols.shape)
             finite=torch.ones((),dtype=torch.bool,device=x.device)
-            for i in range(0,w.shape[1],chunk):
+            for tile,i in enumerate(range(0,w.shape[1],chunk)):
                 j=min(i+chunk,w.shape[1]);z=xf@w[:,i:j].to(dtype)
                 finite=finite & torch.isfinite(z).all()
                 maximum,logz=_merge_centered_partition(maximum,logz,z)
-                hit=(edge_cols>=i)&(edge_cols<j)
-                val=z[edge_rows,(edge_cols-i).clamp(0,j-i-1)]
-                selected=torch.where(hit,val,selected)
+                lo,hi=tile_offsets[tile:tile+2]
+                if lo<hi:
+                    selected[lo:hi]=z[edge_rows[lo:hi],edge_cols[lo:hi]-i]
             lp=(selected-maximum[edge_rows])-logz[edge_rows]
             if not bool(finite & torch.isfinite(lp).all()):
                 raise ValueError("Nonfinite logits or unrepresentable legal edge probability")
         ctx.save_for_backward(x,w,edge_rows,edge_cols,row_edges,maximum,logz)
-        ctx.chunk=chunk
+        ctx.chunk=chunk;ctx.tile_offsets=tile_offsets
         return lp
 
     @staticmethod
@@ -44,16 +44,17 @@ class _EdgeLogProbability(torch.autograd.Function):
             total=torch.where(row_edges>=0,g[row_edges.clamp_min(0)],0).sum(-1)
             gx=torch.zeros_like(xf) if ctx.needs_input_grad[0] else None
             gw=torch.empty_like(w) if ctx.needs_input_grad[1] else None
-            for i in range(0,w.shape[1],ctx.chunk):
+            for tile,i in enumerate(range(0,w.shape[1],ctx.chunk)):
                 j=min(i+ctx.chunk,w.shape[1]);wc=w[:,i:j].to(dtype);z=xf@wc
                 d=-((z-maximum[:,None])-logz[:,None]).exp_()*total[:,None]
                 # Each (prefix row, token column) is unique by construction.
                 # No atomic duplicate-index accumulation of edge coefficients.
-                hit=(ec>=i)&(ec<j)
-                d[er[hit],ec[hit]-i]+=g[hit]
+                lo,hi=ctx.tile_offsets[tile:tile+2]
+                if lo<hi:
+                    d[er[lo:hi],ec[lo:hi]-i]+=g[lo:hi]
                 if gx is not None:gx.add_(d@wc.T)
                 if gw is not None:gw[:,i:j]=(xf.T@d).to(w.dtype)
-        return None if gx is None else gx.to(x.dtype),gw,None,None,None,None
+        return None if gx is None else gx.to(x.dtype),gw,None,None,None,None,None
 
 
 def legal_sequence_nll(read,weight,*,prefixes,answers,eos_column,eventful,
@@ -103,8 +104,17 @@ def legal_sequence_nll(read,weight,*,prefixes,answers,eos_column,eventful,
     if required!=set(prefixes) or len(edges)>8192:
         raise ValueError("Exact complete shared-prefix observations required, without extra rows")
     pmap={p:i for i,p in enumerate(prefixes)}
-    ordered=sorted(edges,key=lambda edge:(pmap[edge[0]],edge[1]))
+    # Group on host using already-known Python edge IDs. Fixed tile ranges
+    # avoid scanning all edges/boolean nonzero on each device vocabulary chunk.
+    # Within each prefix, token-column order is unchanged, so the sum of
+    # that row's upstream edge gradients has the same reduction order.
+    ordered=sorted(edges,key=lambda edge:(edge[1]//chunk,pmap[edge[0]],edge[1]))
     emap={e:i for i,e in enumerate(ordered)}
+    tile_counts=[0]*((weight.shape[1]+chunk-1)//chunk)
+    for _,col in ordered:tile_counts[col//chunk]+=1
+    tile_offsets=[0]
+    for count in tile_counts:tile_offsets.append(tile_offsets[-1]+count)
+    tile_offsets=tuple(tile_offsets)
     er=torch.tensor([pmap[e[0]] for e in ordered],dtype=torch.long,device=read.device)
     ec=torch.tensor([e[1] for e in ordered],dtype=torch.long,device=read.device)
     per_row=[[] for _ in prefixes]
@@ -112,9 +122,45 @@ def legal_sequence_nll(read,weight,*,prefixes,answers,eos_column,eventful,
     width=max(map(len,per_row))
     row_edges=torch.tensor([r+[-1]*(width-len(r)) for r in per_row],
                            dtype=torch.long,device=read.device)
-    lp=_EdgeLogProbability.apply(read,weight,er,ec,row_edges,chunk)
-    branch_scores=torch.stack([lp[[emap[e] for e in path]].sum() for path in paths])
-    logmass=torch.logsumexp(branch_scores,dim=0)
+    lp=_EdgeLogProbability.apply(read,weight,er,ec,row_edges,chunk,tile_offsets)
+    if len(paths)==1:
+        # A single complete answer has no posterior branch competition.
+        logmass=lp[[emap[e] for e in paths[0]]].sum()
+    else:
+        # Bottom-up trie log mass, not a sum of completed path scores.
+        # A rare shared prefix may be ~-1e20 while suffix log probabilities
+        # differ by O(1). Adding them before normalization invents ties.
+        by_depth={}
+        for prefix in prefixes:by_depth.setdefault(len(prefix),[]).append(prefix)
+        next_values=None
+        next_map={}
+        for depth in sorted(by_depth,reverse=True):
+            group=by_depth[depth]
+            group_rows=[pmap[p] for p in group]
+            edge_index=row_edges[group_rows]
+            valid=edge_index>=0
+            edges_lp=lp[edge_index.clamp_min(0)].masked_fill(~valid,-torch.inf)
+            # Even distinct outgoing legal edges can share a huge offset.
+            # Remove it BEFORE adding their suffixes.
+            edge_center=edges_lp.max(-1).values.detach()
+            combined=edges_lp-edge_center[:,None]
+            if next_values is not None:
+                children=[]
+                for prefix,row in zip(group,group_rows):
+                    ids=[]
+                    for e in per_row[row]:
+                        col=ordered[e][1]
+                        ids.append(-1 if col==eos_column else next_map[prefix+(col,)])
+                    children.append(ids+[-1]*(width-len(ids)))
+                child_index=torch.tensor(children,dtype=torch.long,device=read.device)
+                suffix=torch.where(child_index>=0,next_values[child_index.clamp_min(0)],0.)
+                combined=combined+suffix
+            # Keep responsibilities normalized even if the absolute result
+            # cannot represent the small log partition correction.
+            local_center=combined.max(-1).values.detach()
+            next_values=edge_center+(local_center+torch.logsumexp(combined-local_center[:,None],dim=-1))
+            next_map={p:i for i,p in enumerate(group)}
+        logmass=next_values[next_map[()]]
     if not bool(torch.isfinite(logmass)) or float(logmass.detach())>1e-5:
         raise ValueError("Invalid complete-answer probability mass")
     return -logmass
