@@ -171,6 +171,8 @@ def _credit_stamp(loop, out, scores):
                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
                                       loop.last_mesh_population_ticks)),
             tuple(loop.token_ids), loop.mode, loop.last_spike_nonzero,
+            int(loop.last_zonal_spike_count), int(loop.last_mesh_winner_count),
+            tuple(loop.last_mesh_vector_tick_ids),
             code, basis, getattr(loop, "trace_control", None),
             getattr(out, "language_onset", None),
             output_ids, _receipt_version(getattr(out, "gating_weights", None)),
@@ -308,7 +310,7 @@ class SpikingLanguageLoop:
         self._validate_axis(axis)
         if getattr(self, "decoder_axis", None) is not None:
             raise ValueError("A calibrated decoder cannot be implicitly rebased")
-        _PREDICTIONS.pop(self, None)
+        require_quiescent_prediction_credit(self, "decoder axis calibration")
         self.decoder_axis = axis.detach().clone()
 
     def decoder_input(self, vector):
@@ -329,6 +331,7 @@ class SpikingLanguageLoop:
         new = [int(t) for t in dict.fromkeys(token_ids) if int(t) not in self.token_to_col]
         if not new:
             return
+        require_quiescent_prediction_credit(self, "decoder vocabulary growth")
         if bool(getattr(self, "freeze_vocab_growth", False)):
             raise RuntimeError("Vocabulary growth is frozen during internal warmup")
         provider = getattr(self, "token_code_provider", None)
@@ -447,10 +450,13 @@ class SpikingLanguageLoop:
             final_mesh_zonal_source_mask = self._final_zonal_source_mask(frame)
             if isinstance(final_mesh_zonal_source_mask, torch.Tensor):
                 winner_observed = True
-                has_winner = bool(final_mesh_zonal_source_mask.any().item())
+                # Winner count is mandatory credit provenance, not optional
+                # verbose telemetry. Reuse one reduction for both count and gate
+                # rather than returning a fabricated zero in default mode.
+                tick_winners = int(torch.count_nonzero(final_mesh_zonal_source_mask).item())
+                has_winner = tick_winners > 0
                 has_any_mesh_winner = has_any_mesh_winner or has_winner
-                if self.collect_telemetry:
-                    mesh_winner_count += int(final_mesh_zonal_source_mask.sum().item())
+                mesh_winner_count += tick_winners
                 has_mesh_winner_by_tick.append(has_winner)
             else:
                 has_zonal_event = has_zonal_event or tick_has_zonal_source
@@ -533,10 +539,33 @@ class SpikingLanguageLoop:
         return features
 
     def predict(self, cortical_out, token_ids: Sequence[int], mode: Optional[str] = None) -> torch.Tensor:
-        _PREDICTIONS.pop(self, None)
+        full_ordered = self.token_ids and (token_ids is self.token_ids or
+                        (isinstance(token_ids, (list, tuple)) and list(token_ids) == self.token_ids))
+        issue_credit = (full_ordered and self.learning_enabled and (mode or self.mode) == "normal"
+                        and not torch.is_inference_mode_enabled()
+                        and not any(owner is self for owner in _NO_PREDICTION_CREDIT.get()))
+        if issue_credit and getattr(cortical_out, "_credit_used", False):
+            raise ValueError("Forward already consumed; cannot issue prediction credit again")
+        old = _PREDICTIONS.get(self)
         prior = (self.last_features[64:128].detach().clone()
                  if self.requires_prediction_credit else None)
-        features = self.cortical_features(cortical_out, mode)
+        try:
+            features = self.cortical_features(cortical_out, mode)
+        except BaseException:
+            # A rejected incoming receipt must not erase a still-valid old
+            # forward. If a later feature failure already changed stamped
+            # evidence, keep no invalid outstanding credit. This is not a
+            # rollback of any partial feature state on that failure path.
+            if old is not None:
+                try:
+                    valid = (not getattr(old[0], "_credit_used", False)
+                             and old[3] == _credit_stamp(self, old[0], old[2]))
+                except Exception:
+                    valid = False
+                if not valid:
+                    _PREDICTIONS.pop(self, None)
+            raise
+        _PREDICTIONS.pop(self, None)
         self.last_features = features.clone()
         if self.collect_telemetry:
             self.nonzero_feature_tokens = int(getattr(self, "nonzero_feature_tokens", 0)) + int(
@@ -548,16 +577,12 @@ class SpikingLanguageLoop:
         read = self.decoder_input(features)
         # A gather over the complete ordered vocabulary copies the entire
         # projector for each token. Keep the sparse/reordered contract below.
-        if self.token_ids and (token_ids is self.token_ids or
-                               (isinstance(token_ids, (list, tuple))
-                                and list(token_ids) == self.token_ids)):
+        if full_ordered:
             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
-            if (self.learning_enabled and (mode or self.mode) == "normal"
-                    and not torch.is_inference_mode_enabled()
-                    and not any(owner is self for owner in _NO_PREDICTION_CREDIT.get())):
+            if issue_credit:
+                stamp = _credit_stamp(self, cortical_out, scores)
                 cortical_out._scored_for_credit = True
-                _PREDICTIONS[self] = (cortical_out, prior, scores,
-                                      _credit_stamp(self, cortical_out, scores))
+                _PREDICTIONS[self] = (cortical_out, prior, scores, stamp)
             return scores
         scores = torch.zeros(len(token_ids), device=features.device)
         known = [(i, self.token_to_col[int(t)]) for i, t in enumerate(token_ids) if int(t) in self.token_to_col]
@@ -646,6 +671,12 @@ class SpikingLanguageLoop:
                                      task_modulation, modulators, **kwargs)
         if self.requires_prediction_credit:
             raise RuntimeError("Need this loop's latest full prediction or a frozen LocalProjector")
+        if receipt is not None:
+            # A standalone unscored population lesson must not advance weights
+            # while an unrelated forward still owns the credit boundary.
+            if getattr(cortical_out, "_scored_for_credit", False):
+                raise ValueError("Stale population prediction")
+            raise RuntimeError("Consume outstanding SLL prediction credit before an unscored lesson")
         if getattr(cortical_out, "_scored_for_credit", False):
             raise ValueError("Stale population prediction")
         # Standalone population lessons can still start from an unscored
@@ -1201,6 +1232,10 @@ class SpikingLanguageLoop:
              cortical_step=None):
         do_learn = bool(learn and self.learning_enabled and self.mode == "normal"
                         and (mode is None or mode == "normal"))
+        if do_learn and target_token is not None:
+            # A malformed supervised gain must fail before vocabulary changes
+            # or a caller-provided physical cortical_step advances the clock.
+            self._learning_control_preflight(task_modulation, None)
         if do_learn and target_token is not None and self.requires_prediction_credit:
             self.validate_online_learning()
             # A coincidence forward commits its history. Its target cannot be

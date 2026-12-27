@@ -4139,6 +4139,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         pairs = [p for p in pairs if getattr(p, "split", "train") == "train" and p.response_ids]
         if not pairs:
             return empty_wave
+        require_quiescent_prediction_credit(self.spiking_language_loop, "new supervised learning wave")
         token_vocab = getattr(self, "_id_to_token_raw", None)
         if not isinstance(token_vocab, dict) or not token_vocab:
             raise RuntimeError("Training requires the organism's loaded token vocabulary")
