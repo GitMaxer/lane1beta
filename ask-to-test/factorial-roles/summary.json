@@ -1,0 +1,723 @@
+{
+  "source_sha": "a1666d01d7dfccb0d9ec6ebb15177b300e8a4844",
+  "seeds": {
+    "131": {
+      "native": {
+        "initial_sha": "fb0570bd322da182b7a9b75708a1e2a490cd5fa648eaeb579fd984ff2c97bcbf",
+        "W_sha": "59688d197e5fec01c18c3d94f3d9045a0b48585ab30eefa1c723dc8eca4e07a9",
+        "capture": {
+          "train": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 8,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 8,
+            "assignment_query_aliases": 8,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 4,
+            "referent_query_aliases": 4,
+            "scenes": 4,
+            "scenes_four_distinct_features": 0,
+            "scenes_one_feature": 2,
+            "scenes_zero_interaction": 4
+          },
+          "heldout": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 8,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 8,
+            "assignment_query_aliases": 8,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 4,
+            "referent_query_aliases": 4,
+            "scenes": 4,
+            "scenes_four_distinct_features": 0,
+            "scenes_one_feature": 2,
+            "scenes_zero_interaction": 4
+          }
+        },
+        "free": {
+          "train": {
+            "n": 16,
+            "exact": 8,
+            "first": 8,
+            "premature_eos": 0,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          },
+          "heldout": {
+            "n": 16,
+            "exact": 0,
+            "first": 0,
+            "premature_eos": 12,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          }
+        },
+        "contrast": {
+          "A-train-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "A-train-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "B-train-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "B-train-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "A-heldout-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "A-heldout-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "B-heldout-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "B-heldout-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          }
+        },
+        "budget_peak_bytes": 805306368,
+        "free_median_wall_s": 1.8690764909988502
+      },
+      "consistent": {
+        "initial_sha": "fb0570bd322da182b7a9b75708a1e2a490cd5fa648eaeb579fd984ff2c97bcbf",
+        "W_sha": "59688d197e5fec01c18c3d94f3d9045a0b48585ab30eefa1c723dc8eca4e07a9",
+        "capture": {
+          "train": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 16,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 0,
+            "assignment_query_aliases": 0,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 0,
+            "referent_query_aliases": 0,
+            "scenes": 4,
+            "scenes_four_distinct_features": 4,
+            "scenes_one_feature": 0,
+            "scenes_zero_interaction": 0
+          },
+          "heldout": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 16,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 0,
+            "assignment_query_aliases": 0,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 0,
+            "referent_query_aliases": 0,
+            "scenes": 4,
+            "scenes_four_distinct_features": 4,
+            "scenes_one_feature": 0,
+            "scenes_zero_interaction": 0
+          }
+        },
+        "free": {
+          "train": {
+            "n": 16,
+            "exact": 16,
+            "first": 16,
+            "premature_eos": 0,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 4,
+            "assignment_pairs": 8,
+            "assignment_both": 8,
+            "referent_pairs": 8,
+            "referent_both": 8
+          },
+          "heldout": {
+            "n": 16,
+            "exact": 4,
+            "first": 4,
+            "premature_eos": 5,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          }
+        },
+        "contrast": {
+          "A-train-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.3767809921968626,
+            "target_contrast_zero": false
+          },
+          "A-train-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.27892694859656536,
+            "target_contrast_zero": false
+          },
+          "B-train-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.23239246809951927,
+            "target_contrast_zero": false
+          },
+          "B-train-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.36544575783847755,
+            "target_contrast_zero": false
+          },
+          "A-heldout-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.13021166310933605,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": 0.03487729017112437
+          },
+          "A-heldout-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.39584381151439807,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": -0.11071996352919058
+          },
+          "B-heldout-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.22132879627108737,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": 0.4321426715012701
+          },
+          "B-heldout-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.07905968732542724,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": 0.03419362406605126
+          }
+        },
+        "budget_peak_bytes": 805306368,
+        "free_median_wall_s": 1.79147031750108
+      }
+    },
+    "149": {
+      "native": {
+        "initial_sha": "49e06c374a758352bce7df2c9a3ad978f0b17f7f49a8392dd67d197a4ba0a287",
+        "W_sha": "1d56bacf61d33a29e1bd1bdbdab7572e2d66186b1e7ebb169f58d8f7642d631c",
+        "capture": {
+          "train": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 8,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 8,
+            "assignment_query_aliases": 8,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 4,
+            "referent_query_aliases": 4,
+            "scenes": 4,
+            "scenes_four_distinct_features": 0,
+            "scenes_one_feature": 2,
+            "scenes_zero_interaction": 4
+          },
+          "heldout": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 8,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 8,
+            "assignment_query_aliases": 8,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 4,
+            "referent_query_aliases": 4,
+            "scenes": 4,
+            "scenes_four_distinct_features": 0,
+            "scenes_one_feature": 2,
+            "scenes_zero_interaction": 4
+          }
+        },
+        "free": {
+          "train": {
+            "n": 16,
+            "exact": 8,
+            "first": 8,
+            "premature_eos": 0,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          },
+          "heldout": {
+            "n": 16,
+            "exact": 0,
+            "first": 0,
+            "premature_eos": 16,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          }
+        },
+        "contrast": {
+          "A-train-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "A-train-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "B-train-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "B-train-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true
+          },
+          "A-heldout-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "A-heldout-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "B-heldout-0": {
+            "feature_distinct": 1,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          },
+          "B-heldout-1": {
+            "feature_distinct": 2,
+            "all_eventful": true,
+            "target_contrast_l2": 0.0,
+            "target_contrast_zero": true,
+            "cosine_to_mean_train_family_contrast": null
+          }
+        },
+        "budget_peak_bytes": 805306368,
+        "free_median_wall_s": 1.797649851996539
+      },
+      "consistent": {
+        "initial_sha": "49e06c374a758352bce7df2c9a3ad978f0b17f7f49a8392dd67d197a4ba0a287",
+        "W_sha": "1d56bacf61d33a29e1bd1bdbdab7572e2d66186b1e7ebb169f58d8f7642d631c",
+        "capture": {
+          "train": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 16,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 0,
+            "assignment_query_aliases": 0,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 0,
+            "referent_query_aliases": 0,
+            "scenes": 4,
+            "scenes_four_distinct_features": 4,
+            "scenes_one_feature": 0,
+            "scenes_zero_interaction": 0
+          },
+          "heldout": {
+            "n": 16,
+            "first_eventful": 16,
+            "teacher_eos_eventful": 16,
+            "exact_feature_ceiling": 16,
+            "assignment_pairs": 8,
+            "assignment_both_eventful": 8,
+            "assignment_feature_aliases": 0,
+            "assignment_query_aliases": 0,
+            "referent_pairs": 8,
+            "referent_both_eventful": 8,
+            "referent_feature_aliases": 0,
+            "referent_query_aliases": 0,
+            "scenes": 4,
+            "scenes_four_distinct_features": 4,
+            "scenes_one_feature": 0,
+            "scenes_zero_interaction": 0
+          }
+        },
+        "free": {
+          "train": {
+            "n": 16,
+            "exact": 16,
+            "first": 16,
+            "premature_eos": 0,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 4,
+            "assignment_pairs": 8,
+            "assignment_both": 8,
+            "referent_pairs": 8,
+            "referent_both": 8
+          },
+          "heldout": {
+            "n": 16,
+            "exact": 2,
+            "first": 2,
+            "premature_eos": 8,
+            "learned_eos": 16,
+            "no_mesh": 0,
+            "token_budget": 0,
+            "scenes": 4,
+            "all4": 0,
+            "assignment_pairs": 8,
+            "assignment_both": 0,
+            "referent_pairs": 8,
+            "referent_both": 0
+          }
+        },
+        "contrast": {
+          "A-train-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.217760276498009,
+            "target_contrast_zero": false
+          },
+          "A-train-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.18834339768525268,
+            "target_contrast_zero": false
+          },
+          "B-train-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.12724440411449564,
+            "target_contrast_zero": false
+          },
+          "B-train-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.2159079666843682,
+            "target_contrast_zero": false
+          },
+          "A-heldout-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.36825690107586345,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": -0.3858068467583205
+          },
+          "A-heldout-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.19303883147726278,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": -0.08045243615382264
+          },
+          "B-heldout-0": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.10189077674979537,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": -0.03625318643163812
+          },
+          "B-heldout-1": {
+            "feature_distinct": 4,
+            "all_eventful": true,
+            "target_contrast_l2": 0.3943312228023486,
+            "target_contrast_zero": false,
+            "cosine_to_mean_train_family_contrast": 0.37396442549472964
+          }
+        },
+        "budget_peak_bytes": 805306368,
+        "free_median_wall_s": 1.803047476500069
+      }
+    }
+  },
+  "aggregate": {
+    "native": {
+      "free": {
+        "train": {
+          "n": 32,
+          "exact": 16,
+          "first": 16,
+          "premature_eos": 0,
+          "learned_eos": 32,
+          "no_mesh": 0,
+          "token_budget": 0,
+          "scenes": 8,
+          "all4": 0,
+          "assignment_pairs": 16,
+          "assignment_both": 0,
+          "referent_pairs": 16,
+          "referent_both": 0
+        },
+        "heldout": {
+          "n": 32,
+          "exact": 0,
+          "first": 0,
+          "premature_eos": 28,
+          "learned_eos": 32,
+          "no_mesh": 0,
+          "token_budget": 0,
+          "scenes": 8,
+          "all4": 0,
+          "assignment_pairs": 16,
+          "assignment_both": 0,
+          "referent_pairs": 16,
+          "referent_both": 0
+        }
+      },
+      "capture": {
+        "train": {
+          "n": 32,
+          "first_eventful": 32,
+          "teacher_eos_eventful": 32,
+          "exact_feature_ceiling": 16,
+          "assignment_pairs": 16,
+          "assignment_both_eventful": 16,
+          "assignment_feature_aliases": 16,
+          "assignment_query_aliases": 16,
+          "referent_pairs": 16,
+          "referent_both_eventful": 16,
+          "referent_feature_aliases": 8,
+          "referent_query_aliases": 8,
+          "scenes": 8,
+          "scenes_four_distinct_features": 0,
+          "scenes_one_feature": 4,
+          "scenes_zero_interaction": 8
+        },
+        "heldout": {
+          "n": 32,
+          "first_eventful": 32,
+          "teacher_eos_eventful": 32,
+          "exact_feature_ceiling": 16,
+          "assignment_pairs": 16,
+          "assignment_both_eventful": 16,
+          "assignment_feature_aliases": 16,
+          "assignment_query_aliases": 16,
+          "referent_pairs": 16,
+          "referent_both_eventful": 16,
+          "referent_feature_aliases": 8,
+          "referent_query_aliases": 8,
+          "scenes": 8,
+          "scenes_four_distinct_features": 0,
+          "scenes_one_feature": 4,
+          "scenes_zero_interaction": 8
+        }
+      },
+      "interaction_l2": {
+        "train": {
+          "n": 8,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "heldout": {
+          "n": 8,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "consistent": {
+      "free": {
+        "train": {
+          "n": 32,
+          "exact": 32,
+          "first": 32,
+          "premature_eos": 0,
+          "learned_eos": 32,
+          "no_mesh": 0,
+          "token_budget": 0,
+          "scenes": 8,
+          "all4": 8,
+          "assignment_pairs": 16,
+          "assignment_both": 16,
+          "referent_pairs": 16,
+          "referent_both": 16
+        },
+        "heldout": {
+          "n": 32,
+          "exact": 6,
+          "first": 6,
+          "premature_eos": 13,
+          "learned_eos": 32,
+          "no_mesh": 0,
+          "token_budget": 0,
+          "scenes": 8,
+          "all4": 0,
+          "assignment_pairs": 16,
+          "assignment_both": 0,
+          "referent_pairs": 16,
+          "referent_both": 0
+        }
+      },
+      "capture": {
+        "train": {
+          "n": 32,
+          "first_eventful": 32,
+          "teacher_eos_eventful": 32,
+          "exact_feature_ceiling": 32,
+          "assignment_pairs": 16,
+          "assignment_both_eventful": 16,
+          "assignment_feature_aliases": 0,
+          "assignment_query_aliases": 0,
+          "referent_pairs": 16,
+          "referent_both_eventful": 16,
+          "referent_feature_aliases": 0,
+          "referent_query_aliases": 0,
+          "scenes": 8,
+          "scenes_four_distinct_features": 8,
+          "scenes_one_feature": 0,
+          "scenes_zero_interaction": 0
+        },
+        "heldout": {
+          "n": 32,
+          "first_eventful": 32,
+          "teacher_eos_eventful": 32,
+          "exact_feature_ceiling": 32,
+          "assignment_pairs": 16,
+          "assignment_both_eventful": 16,
+          "assignment_feature_aliases": 0,
+          "assignment_query_aliases": 0,
+          "referent_pairs": 16,
+          "referent_both_eventful": 16,
+          "referent_feature_aliases": 0,
+          "referent_query_aliases": 0,
+          "scenes": 8,
+          "scenes_four_distinct_features": 8,
+          "scenes_one_feature": 0,
+          "scenes_zero_interaction": 0
+        }
+      },
+      "interaction_l2": {
+        "train": {
+          "n": 8,
+          "min": 0.12724440411449564,
+          "median": 0.22507637229876415,
+          "max": 0.3767809921968626
+        },
+        "heldout": {
+          "n": 8,
+          "min": 0.07905968732542724,
+          "median": 0.20718381387417506,
+          "max": 0.39584381151439807
+        }
+      },
+      "heldout_contrast_cosine_to_train_family": {
+        "n": 8,
+        "values": [
+          0.03487729017112437,
+          -0.11071996352919058,
+          0.4321426715012701,
+          0.03419362406605126,
+          -0.3858068467583205,
+          -0.08045243615382264,
+          -0.03625318643163812,
+          0.37396442549472964
+        ],
+        "median": -0.0010297811827934301
+      }
+    }
+  },
+  "receipt_sha256": {
+    "consistent-seed149.jsonl.gz": "1e87f3b6a5af2b686856c6c5d24707b70041328590111561ea2a84c570ddefcb",
+    "native-seed149.jsonl.gz": "b28dd9e1de1d4fbf0f994cc5d04bfe3e03cd380bfbb9e3af25c0be16c64dbc50",
+    "consistent-seed131.jsonl.gz": "a2272c1b481f2f96d91b5862f75b4c5376f2a4cf6a3e18463dd1b769eddd0fe9",
+    "native-seed131.jsonl.gz": "3bf44c1f5e76d7a8c6e5aca0986524475a6d572facd399a3b073dbb2fe9a85b2"
+  }
+}
