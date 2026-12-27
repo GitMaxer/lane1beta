@@ -77,12 +77,50 @@ def _chronology_key(record):
     return record["source_sha256"], record["trajectory_id"], record["step"]
 
 
-def _provenance_adjacent(a, b, step_dir, counts):
+def _chronology_conflicts(records):
+    """Find jointly impossible resident attestations without inferring events.
+
+    Within a source/trajectory namespace, a record asserts its observed
+    step/tick and (for nonzero step) its predecessor's step/tick. A feasible
+    chronology has one tick per step and strictly increasing integer ticks.
+    Missing steps remain unobserved, but the available tick interval must
+    leave room for them. Contradictions quarantine that lineage only in the
+    explicit provenance gate; the default legacy replay remains unchanged.
+    """
+    lineages = {}
+    for record in records:
+        if record is None:
+            continue
+        slots = lineages.setdefault(_chronology_key(record)[:2], {})
+        step = record["step"]
+        slots.setdefault(step, set()).add(record["tick"])
+        if step:
+            slots.setdefault(step - 1, set()).add(record["previous_tick"])
+    conflicts = {}
+    for lineage, slots in lineages.items():
+        reasons = set()
+        if any(len(ticks) != 1 for ticks in slots.values()):
+            reasons.add("conflicting_step_tick")
+        # Single-valued constraints suffice to prove these contradictions.
+        # Multi-valued slots are already contradictory by themselves.
+        ordered = sorted((step, next(iter(ticks))) for step, ticks in slots.items()
+                         if len(ticks) == 1)
+        if any(tick < step for step, tick in ordered):
+            reasons.add("insufficient_origin_ticks")
+        if any(t2 - t1 < s2 - s1 for (s1,t1), (s2,t2) in zip(ordered, ordered[1:])):
+            reasons.add("insufficient_tick_spacing")
+        if reasons:
+            conflicts[lineage] = tuple(sorted(reasons))
+    return conflicts
+
+
+def _provenance_adjacent(a, b, step_dir, counts, conflicts=None):
     earlier, later = (a, b) if step_dir == 1 else (b, a)
     if earlier is None or later is None:
         return False
     ek, lk = _chronology_key(earlier), _chronology_key(later)
     return (counts[ek] == counts[lk] == 1 and ek[:2] == lk[:2]
+            and (conflicts is None or ek[:2] not in conflicts)
             and lk[2] == ek[2]+1 and later["previous_tick"] == earlier["tick"]
             and later["tick"] > earlier["tick"])
 
@@ -1646,6 +1684,7 @@ class Hippocampus:
         captures = ([_episode_chronology(e) for e in self.episodes]
                     if transition_policy == "provenance_only" else None)
         counts = Counter(_chronology_key(c) for c in captures if c is not None) if captures is not None else None
+        conflicts = _chronology_conflicts(captures) if captures is not None else None
         # A callback may insert/evict/reorder episodes or alter a CA3 tensor.
         # Pin selected identities before *either* replay policy calls a writer.
         # Selection, decay and accepted-transition policy remain unchanged.
@@ -1674,7 +1713,7 @@ class Hippocampus:
             if learn and prev_ca3_rep is not None:
                 eligible += 1
             proven = (transition_policy == "legacy" or _provenance_adjacent(
-                prev_chronology, current_chronology, step_dir, counts))
+                prev_chronology, current_chronology, step_dir, counts, conflicts))
             if learn and prev_ca3_rep is not None and proven:
                 accepted += 1
                 c1 = ca3.mean(0)

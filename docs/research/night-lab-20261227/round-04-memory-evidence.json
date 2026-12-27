@@ -1,0 +1,2452 @@
+{
+  "baseline": {
+    "duplicate_physical_tick": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 4,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 3,
+        "expected_blocked": 1.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 3.649999675452783,
+          "expected_abstract_cost": 2.212121450539784,
+          "expected_blocked": 0.0,
+          "expected_events": 1.606060725269892,
+          "expected_proven": 0.606060725269892,
+          "probability_any_proven": 0.606060725269892,
+          "proven_per_event": 0.37735853678138226
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": 4.0,
+          "expected_abstract_cost": 4.0,
+          "expected_blocked": 1.0,
+          "expected_events": 3.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.3333333333333333
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "98c1dcfb9495c8577dc798e11500042dc47743bbe548e330c7158f7bcd3d28c9",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "48d31c9c642ac2a21ec5361e9c1601978e4f03a4fa6572c45ce611eba736b8e5",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "98c1dcfb9495c8577dc798e11500042dc47743bbe548e330c7158f7bcd3d28c9",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "48d31c9c642ac2a21ec5361e9c1601978e4f03a4fa6572c45ce611eba736b8e5",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "275ef90cde00feb7982b2d7a2c58f023421dcb0ba0eff1dbda986d1800a0a1cf",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "abaaf3e0575e4d77ea440a229077304cb615b6afd89ebe3aa12baaef708cf628",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "impossible_gap": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 4,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 3,
+        "expected_blocked": 1.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 3.649999675452783,
+          "expected_abstract_cost": 2.212121450539784,
+          "expected_blocked": 0.0,
+          "expected_events": 1.606060725269892,
+          "expected_proven": 0.606060725269892,
+          "probability_any_proven": 0.606060725269892,
+          "proven_per_event": 0.37735853678138226
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": 4.0,
+          "expected_abstract_cost": 4.0,
+          "expected_blocked": 1.0,
+          "expected_events": 3.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.3333333333333333
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "256cb28732d359c486b8edf02c37a9b73e989906c117e4b649b7f6a52c8ae0ea",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "a87c6409c85c551c0b20d59092969593cda374712a83911da9043f8c55952d8b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "256cb28732d359c486b8edf02c37a9b73e989906c117e4b649b7f6a52c8ae0ea",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "a87c6409c85c551c0b20d59092969593cda374712a83911da9043f8c55952d8b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e70c8d909f47b340bb52ba3dc56b4fdf3236b05bcca6746de344046d0c347eeb",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "085f3c74643532580fd4829159053c6d78193fa9ceb59e1e7f732de569b20ec9",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "impossible_origin": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 2,
+        "episode_rows": 2,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 0,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 2,
+        "expected_blocked": 0.0,
+        "expected_eligible": 1.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 3.0,
+          "expected_abstract_cost": 3.0,
+          "expected_blocked": 0.0,
+          "expected_events": 2.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.5
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 2,
+        "native": {
+          "abstract_cost_per_proven": 3.0,
+          "expected_abstract_cost": 3.0,
+          "expected_blocked": 0.0,
+          "expected_events": 2.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.5
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.5,
+            0.35200000000000004
+          ],
+          "ids": [
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "80f1c29b107f298eacfcb29d5a89a7fec77b7ce31c85ffaf0c48f73149bfee4a",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.5,
+            0.35200000000000004
+          ],
+          "ids": [
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "80f1c29b107f298eacfcb29d5a89a7fec77b7ce31c85ffaf0c48f73149bfee4a",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "independent_valid_namespace": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 20,
+        "episode_rows": 5,
+        "link_classes": {
+          "consistent_forward_observation": 2,
+          "consistent_reverse_observation": 2,
+          "different_source_or_trajectory": 12,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 4,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 5,
+        "expected_blocked": 2.0,
+        "expected_eligible": 4.0,
+        "expected_proven": 2.0,
+        "observed_adjacent_pairs_in_bank": 2,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 2,
+        "candidate": {
+          "abstract_cost_per_proven": 3.2499999953433876,
+          "expected_abstract_cost": 2.600000005960464,
+          "expected_blocked": 0.0,
+          "expected_events": 1.800000002980232,
+          "expected_proven": 0.8000000029802321,
+          "probability_any_proven": 0.8000000029802321,
+          "proven_per_event": 0.4444444453642692
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 5,
+        "native": {
+          "abstract_cost_per_proven": 3.5,
+          "expected_abstract_cost": 7.0,
+          "expected_blocked": 2.0,
+          "expected_events": 5.0,
+          "expected_proven": 2.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.4
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "66e46cff5e93751e32a49bd6f72c1dfe62d1f47dc9505e245aa01d90d5d65ddd",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "24783974654d756613381a2d9f19e82e9c7c49b93f1f9e8f68065dc6be4aaf3c",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005,
+            0.4770304,
+            0.47975628800000003
+          ],
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e11e247a7c9f666042741bde67c8c99f3380fce09cff14ed2396975ea7c18837",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005,
+            0.4770304,
+            0.47975628800000003
+          ],
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "16a093bd3bb729dc64293ccb9b36b8b2f40c0562e36782f190ed20ffbca23147",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "66e46cff5e93751e32a49bd6f72c1dfe62d1f47dc9505e245aa01d90d5d65ddd",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "24783974654d756613381a2d9f19e82e9c7c49b93f1f9e8f68065dc6be4aaf3c",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 2
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "valid_sparse": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 4,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 3,
+        "expected_blocked": 1.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 3.649999675452783,
+          "expected_abstract_cost": 2.212121450539784,
+          "expected_blocked": 0.0,
+          "expected_events": 1.606060725269892,
+          "expected_proven": 0.606060725269892,
+          "probability_any_proven": 0.606060725269892,
+          "proven_per_event": 0.37735853678138226
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": 4.0,
+          "expected_abstract_cost": 4.0,
+          "expected_blocked": 1.0,
+          "expected_events": 3.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.3333333333333333
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "4804f8c97ae59aac434cc6382d432e23f80cd5e8483fda55383680c7a6941ae0",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e36e12d3d1c8f43addf20279b00cd14f2da7653f860df35fa0277c6df0e5765e",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "4804f8c97ae59aac434cc6382d432e23f80cd5e8483fda55383680c7a6941ae0",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e36e12d3d1c8f43addf20279b00cd14f2da7653f860df35fa0277c6df0e5765e",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "d4e5fc2f2830136d59a64c8652468e5c38538741511751c0a84c1357dde4d20d",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "10da32f9dd4ccaaf537956de776014296d1f26c4a7572e1fc3e5ee861b45fce9",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    }
+  },
+  "baseline_sha": "e4b13d360aeb69d0c83f054b182e822b115424d3",
+  "candidate": {
+    "duplicate_physical_tick": {
+      "DHT": {
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "contested_owner_ids": 0,
+        "contradictory_trajectory_count": 1,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 0,
+          "consistent_reverse_observation": 0,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 6,
+          "same_trajectory_nonadjacent": 0,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "contradictory_trajectory_count": 1,
+        "episode_rows": 3,
+        "expected_blocked": 2.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 0.0,
+        "observed_adjacent_pairs_in_bank": 0,
+        "probability_any_proven": 0.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 0,
+        "candidate": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 1.0,
+          "expected_blocked": 0.0,
+          "expected_events": 1.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "contradictory_trajectory_count": 1,
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 3.0,
+          "expected_blocked": 2.0,
+          "expected_events": 3.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "98c1dcfb9495c8577dc798e11500042dc47743bbe548e330c7158f7bcd3d28c9",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [],
+          "state_sha": "ec7e76d91c4da77523e2dbf0bb37d0bf5cc2d886b1ddd1e7316243d1d51bb7fe",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "98c1dcfb9495c8577dc798e11500042dc47743bbe548e330c7158f7bcd3d28c9",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [],
+          "state_sha": "ec7e76d91c4da77523e2dbf0bb37d0bf5cc2d886b1ddd1e7316243d1d51bb7fe",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "275ef90cde00feb7982b2d7a2c58f023421dcb0ba0eff1dbda986d1800a0a1cf",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [],
+          "state_sha": "28277ecf69cac00b6a06eb42d209806f38eec6da83104fba24dbdc3663d8859c",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "impossible_gap": {
+      "DHT": {
+        "chronology_conflict_classes": {
+          "insufficient_tick_spacing": 1
+        },
+        "contested_owner_ids": 0,
+        "contradictory_trajectory_count": 1,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 0,
+          "consistent_reverse_observation": 0,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 6,
+          "same_trajectory_nonadjacent": 0,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "chronology_conflict_classes": {
+          "insufficient_tick_spacing": 1
+        },
+        "contradictory_trajectory_count": 1,
+        "episode_rows": 3,
+        "expected_blocked": 2.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 0.0,
+        "observed_adjacent_pairs_in_bank": 0,
+        "probability_any_proven": 0.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 0,
+        "candidate": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 1.0,
+          "expected_blocked": 0.0,
+          "expected_events": 1.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "chronology_conflict_classes": {
+          "insufficient_tick_spacing": 1
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "contradictory_trajectory_count": 1,
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 3.0,
+          "expected_blocked": 2.0,
+          "expected_events": 3.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "256cb28732d359c486b8edf02c37a9b73e989906c117e4b649b7f6a52c8ae0ea",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [],
+          "state_sha": "51658723330e5f47838efbbcca16070fa5e1153ed7be2e1eab44494e23e74a09",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "256cb28732d359c486b8edf02c37a9b73e989906c117e4b649b7f6a52c8ae0ea",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [],
+          "state_sha": "51658723330e5f47838efbbcca16070fa5e1153ed7be2e1eab44494e23e74a09",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e70c8d909f47b340bb52ba3dc56b4fdf3236b05bcca6746de344046d0c347eeb",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [],
+          "state_sha": "2986469de862dbd107b5b3a0043e0cff1499e457f6afa30b5f4edb17bf961b1e",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 2
+          },
+          "weight_nonzero_count": 0
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "impossible_origin": {
+      "DHT": {
+        "chronology_conflict_classes": {
+          "insufficient_origin_ticks": 1
+        },
+        "contested_owner_ids": 0,
+        "contradictory_trajectory_count": 1,
+        "directed_graph_edges": 2,
+        "episode_rows": 2,
+        "link_classes": {
+          "consistent_forward_observation": 0,
+          "consistent_reverse_observation": 0,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 2,
+          "same_trajectory_nonadjacent": 0,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "chronology_conflict_classes": {
+          "insufficient_origin_ticks": 1
+        },
+        "contradictory_trajectory_count": 1,
+        "episode_rows": 2,
+        "expected_blocked": 1.0,
+        "expected_eligible": 1.0,
+        "expected_proven": 0.0,
+        "observed_adjacent_pairs_in_bank": 0,
+        "probability_any_proven": 0.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 0,
+        "candidate": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 1.0,
+          "expected_blocked": 0.0,
+          "expected_events": 1.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "chronology_conflict_classes": {
+          "insufficient_origin_ticks": 1
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "contradictory_trajectory_count": 1,
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 2,
+        "native": {
+          "abstract_cost_per_proven": null,
+          "expected_abstract_cost": 2.0,
+          "expected_blocked": 1.0,
+          "expected_events": 2.0,
+          "expected_proven": 0.0,
+          "probability_any_proven": 0.0,
+          "proven_per_event": 0.0
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [],
+          "state_sha": "50be14cca6b7c52f94d3aab3c127ca0ac121284b9d7396d935448e0c6777e9ac",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 0
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "404654aee7c46ff9585b5e890199d3fca9a8cca63f0a50b5e8552d16a6d5a94b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44
+          ],
+          "ids": [
+            0,
+            1
+          ],
+          "nonzero_edges": [],
+          "state_sha": "50be14cca6b7c52f94d3aab3c127ca0ac121284b9d7396d935448e0c6777e9ac",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 0
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.5,
+            0.35200000000000004
+          ],
+          "ids": [
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "80f1c29b107f298eacfcb29d5a89a7fec77b7ce31c85ffaf0c48f73149bfee4a",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 1,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.5,
+            0.35200000000000004
+          ],
+          "ids": [
+            1,
+            0
+          ],
+          "nonzero_edges": [],
+          "state_sha": "da9f28efa660117326473e9318d7a1fdcefdd36d32bd743b7028d9c9546e2181",
+          "transition_report": {
+            "accepted": 0,
+            "eligible": 1,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 0
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "independent_valid_namespace": {
+      "DHT": {
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "contested_owner_ids": 0,
+        "contradictory_trajectory_count": 1,
+        "directed_graph_edges": 20,
+        "episode_rows": 5,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 18,
+          "same_trajectory_nonadjacent": 0,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "contradictory_trajectory_count": 1,
+        "episode_rows": 5,
+        "expected_blocked": 3.0,
+        "expected_eligible": 4.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 4.031250550499085,
+          "expected_abstract_cost": 1.984615117769983,
+          "expected_blocked": 0.0,
+          "expected_events": 1.4923075588849914,
+          "expected_proven": 0.49230755888499145,
+          "probability_any_proven": 0.49230755888499145,
+          "proven_per_event": 0.32989684730460606
+        },
+        "chronology_conflict_classes": {
+          "conflicting_step_tick": 1
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "contradictory_trajectory_count": 1,
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 5,
+        "native": {
+          "abstract_cost_per_proven": 6.0,
+          "expected_abstract_cost": 6.0,
+          "expected_blocked": 3.0,
+          "expected_events": 5.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.2
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "66e46cff5e93751e32a49bd6f72c1dfe62d1f47dc9505e245aa01d90d5d65ddd",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "c9877b7c0518e76fddc8d2689360d388f2a85ead0aff3e3f2ff8a9c9a7a2c73b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 3
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005,
+            0.4770304,
+            0.47975628800000003
+          ],
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e11e247a7c9f666042741bde67c8c99f3380fce09cff14ed2396975ea7c18837",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005,
+            0.4770304,
+            0.47975628800000003
+          ],
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "nonzero_edges": [
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "30c08ed71ebc0e906eab75702e0d0f8c096849732747616859947a3c7fa9e5dd",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 3
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ],
+            [
+              3,
+              2,
+              0.029999999329447746
+            ],
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "66e46cff5e93751e32a49bd6f72c1dfe62d1f47dc9505e245aa01d90d5d65ddd",
+          "transition_report": {
+            "accepted": 4,
+            "eligible": 4,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 4
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.8,
+            0.6160000000000001,
+            0.46464000000000005,
+            0.340736,
+            0.23987814400000002
+          ],
+          "ids": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              4,
+              3,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "c9877b7c0518e76fddc8d2689360d388f2a85ead0aff3e3f2ff8a9c9a7a2c73b",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 4,
+            "policy": "provenance_only",
+            "skipped": 3
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    },
+    "valid_sparse": {
+      "DHT": {
+        "contested_owner_ids": 0,
+        "directed_graph_edges": 6,
+        "episode_rows": 3,
+        "link_classes": {
+          "consistent_forward_observation": 1,
+          "consistent_reverse_observation": 1,
+          "different_source_or_trajectory": 0,
+          "ghost_endpoint": 0,
+          "missing_or_ambiguous_provenance": 0,
+          "same_trajectory_nonadjacent": 4,
+          "unresolved_owner": 0
+        },
+        "stale_link_rows": 0,
+        "status": "observed_metadata_only",
+        "unlinked_episode_rows": 0
+      },
+      "expect": {
+        "episode_rows": 3,
+        "expected_blocked": 1.0,
+        "expected_eligible": 2.0,
+        "expected_proven": 1.0,
+        "observed_adjacent_pairs_in_bank": 1,
+        "probability_any_proven": 1.0,
+        "status": "conditional_sampler_expectation"
+      },
+      "guided": {
+        "attested_bank_pairs": 1,
+        "candidate": {
+          "abstract_cost_per_proven": 3.649999675452783,
+          "expected_abstract_cost": 2.212121450539784,
+          "expected_blocked": 0.0,
+          "expected_events": 1.606060725269892,
+          "expected_proven": 0.606060725269892,
+          "probability_any_proven": 0.606060725269892,
+          "proven_per_event": 0.37735853678138226
+        },
+        "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+        "cost_units": {
+          "event": 1.0,
+          "proven_transition": 1.0
+        },
+        "direction": "forward",
+        "episode_rows": 3,
+        "native": {
+          "abstract_cost_per_proven": 4.0,
+          "expected_abstract_cost": 4.0,
+          "expected_blocked": 1.0,
+          "expected_events": 3.0,
+          "expected_proven": 1.0,
+          "probability_any_proven": 1.0,
+          "proven_per_event": 0.3333333333333333
+        },
+        "status": "offline_chronological_candidate"
+      },
+      "native": {
+        "auto_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "4804f8c97ae59aac434cc6382d432e23f80cd5e8483fda55383680c7a6941ae0",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "auto_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e36e12d3d1c8f43addf20279b00cd14f2da7653f860df35fa0277c6df0e5765e",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "forward_legacy": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "4804f8c97ae59aac434cc6382d432e23f80cd5e8483fda55383680c7a6941ae0",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "forward_provenance_only": {
+          "callback_errors": [
+            0.4,
+            0.44,
+            0.46464000000000005
+          ],
+          "ids": [
+            0,
+            1,
+            2
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "e36e12d3d1c8f43addf20279b00cd14f2da7653f860df35fa0277c6df0e5765e",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        },
+        "reverse_legacy": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ],
+            [
+              2,
+              1,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "d4e5fc2f2830136d59a64c8652468e5c38538741511751c0a84c1357dde4d20d",
+          "transition_report": {
+            "accepted": 2,
+            "eligible": 2,
+            "policy": "legacy",
+            "skipped": 0
+          },
+          "weight_nonzero_count": 2
+        },
+        "reverse_provenance_only": {
+          "callback_errors": [
+            0.6000000000000001,
+            0.44,
+            0.30976000000000004
+          ],
+          "ids": [
+            2,
+            1,
+            0
+          ],
+          "nonzero_edges": [
+            [
+              1,
+              0,
+              0.029999999329447746
+            ]
+          ],
+          "state_sha": "10da32f9dd4ccaaf537956de776014296d1f26c4a7572e1fc3e5ee861b45fce9",
+          "transition_report": {
+            "accepted": 1,
+            "eligible": 2,
+            "policy": "provenance_only",
+            "skipped": 1
+          },
+          "weight_nonzero_count": 1
+        }
+      },
+      "read_only_sha_unchanged": true
+    }
+  },
+  "hardware": "CPU, PyTorch 2.6.0+cpu, threads2",
+  "oracle": {
+    "all_match": true,
+    "cases": 2997,
+    "feasible": 220,
+    "infeasible": 2777
+  },
+  "ordinary_parity": {
+    "rows": 94,
+    "sha256": "efe432c348e7149f20f1a63dd5c2e0004f96568faa551b21cbdaa85e9fdbddb0"
+  },
+  "scope": "synthetic attestation inputs through actual Hippocampus store/SWR APIs; not G3"
+}

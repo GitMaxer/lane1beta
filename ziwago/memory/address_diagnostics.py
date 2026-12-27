@@ -93,6 +93,15 @@ def probe_residual_addresses(dht, references: torch.Tensor, queries: torch.Tenso
             "claim": "exact-address geometry only; no native recall, training or semantic evidence"}
 
 
+def _chronology_conflict_fields(conflicts):
+    """Add explicit conflict counts only when the resident evidence conflicts."""
+    if not conflicts:
+        return {}
+    return {"contradictory_trajectory_count": len(conflicts),
+            "chronology_conflict_classes": dict(sorted(Counter(
+                reason for reasons in conflicts.values() for reason in reasons).items()))}
+
+
 def audit_dht_transition_provenance(hippocampus) -> dict:
     """Classify stored graph edges against caller-attested observations, read-only.
 
@@ -100,13 +109,14 @@ def audit_dht_transition_provenance(hippocampus) -> dict:
     observed contiguous steps could have been created by proximity/concept
     similarity. An unlinked episode or missing receipt is explicitly unknown.
     """
-    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent
+    from .hippocampus import _episode_chronology, _chronology_key, _chronology_conflicts, _provenance_adjacent
     dht = getattr(hippocampus, "vsa_dht", None)
     if dht is None:
         return {"status": "unavailable", "reason": "missing_vsa_dht"}
     episodes = list(hippocampus.episodes)
     records = [_episode_chronology(ep) for ep in episodes]
     counts = Counter(_chronology_key(record) for record in records if record is not None)
+    conflicts = _chronology_conflicts(records)
     owners = {}
     unlinked = stale = 0
     for ep, record in zip(episodes, records):
@@ -133,11 +143,13 @@ def audit_dht_transition_provenance(hippocampus) -> dict:
                 continue
             a, b = a[0], b[0]
             if (a is None or b is None or counts[_chronology_key(a)] != 1
-                    or counts[_chronology_key(b)] != 1):
+                    or counts[_chronology_key(b)] != 1
+                    or _chronology_key(a)[:2] in conflicts
+                    or _chronology_key(b)[:2] in conflicts):
                 classes["missing_or_ambiguous_provenance"] += 1
-            elif _provenance_adjacent(a, b, 1, counts):
+            elif _provenance_adjacent(a, b, 1, counts, conflicts):
                 classes["consistent_forward_observation"] += 1
-            elif _provenance_adjacent(a, b, -1, counts):
+            elif _provenance_adjacent(a, b, -1, counts, conflicts):
                 classes["consistent_reverse_observation"] += 1
             elif _chronology_key(a)[:2] == _chronology_key(b)[:2]:
                 classes["same_trajectory_nonadjacent"] += 1
@@ -147,6 +159,7 @@ def audit_dht_transition_provenance(hippocampus) -> dict:
             "unlinked_episode_rows": unlinked, "stale_link_rows": stale,
             "contested_owner_ids": sum(len(v) != 1 for v in owners.values()),
             "directed_graph_edges": sum(classes.values()), "link_classes": dict(classes),
+            **_chronology_conflict_fields(conflicts),
             "claim": "edge consistency with attested chronology, not causal origin or replay benefit"}
 
 
@@ -160,7 +173,7 @@ def audit_swr_provenance_expectation(hippocampus, direction: str = "auto") -> di
     language retention. Noncontiguous but proven pairs outside a selected
     native window are intentionally not promoted to live plasticity.
     """
-    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent, _swr_window
+    from .hippocampus import _episode_chronology, _chronology_key, _chronology_conflicts, _provenance_adjacent, _swr_window
     if direction not in ("auto", "forward", "reverse"):
         raise ValueError("Invalid SWR replay direction")
     n = len(hippocampus.episodes)
@@ -170,14 +183,15 @@ def audit_swr_provenance_expectation(hippocampus, direction: str = "auto") -> di
     _, errs, _, _, probs, k = hippocampus._prepare_swr_replay(learn=True)
     records = [_episode_chronology(ep) for ep in hippocampus.episodes]
     counts = Counter(_chronology_key(c) for c in records if c is not None)
+    conflicts = _chronology_conflicts(records)
     unique = {_chronology_key(c): c for c in records if c is not None and counts[_chronology_key(c)] == 1}
-    bank_proven = sum(_provenance_adjacent(c, unique.get((*key[:2], key[2]+1)), 1, counts)
+    bank_proven = sum(_provenance_adjacent(c, unique.get((*key[:2], key[2]+1)), 1, counts, conflicts)
                       for key, c in unique.items())
     weights = probs.tolist(); total = math.fsum(weights)
     grouped = {}
     for seed, weight in enumerate(weights):
         step_dir, ids = _swr_window(seed, k, n, direction, errs)
-        n_proven = sum(_provenance_adjacent(records[a], records[b], step_dir, counts)
+        n_proven = sum(_provenance_adjacent(records[a], records[b], step_dir, counts, conflicts)
                        for a, b in zip(ids, ids[1:]))
         key = (step_dir, tuple(ids))
         group = grouped.setdefault(key, {"mass": [], "proven": n_proven})
@@ -193,6 +207,7 @@ def audit_swr_provenance_expectation(hippocampus, direction: str = "auto") -> di
             "expected_blocked": max(0., eligible-proven),
             "probability_any_proven": math.fsum(r["probability"] for r in rows if r["proven"] > 0),
             "windows": rows,
+            **_chronology_conflict_fields(conflicts),
             "claim": "exact selection-weight expectation; chronology attestation only, no causal or learning-benefit claim"}
 
 
@@ -208,7 +223,7 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
     storage index. This is a new candidate *hypothesis*, not native policy.
     Costs are caller-supplied abstract units, not measured GPU/physical ticks.
     """
-    from .hippocampus import _episode_chronology, _chronology_key, _provenance_adjacent, _swr_window
+    from .hippocampus import _episode_chronology, _chronology_key, _chronology_conflicts, _provenance_adjacent, _swr_window
     if direction not in ("auto", "forward", "reverse"):
         raise ValueError("Invalid SWR replay direction")
     if any(not isinstance(x, (int,float)) or not math.isfinite(float(x)) or x < 0
@@ -220,12 +235,13 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
     _, errs, _, _, probs, k = hippocampus._prepare_swr_replay(learn=True)
     records = [_episode_chronology(ep) for ep in hippocampus.episodes]
     counts = Counter(_chronology_key(c) for c in records if c is not None)
+    conflicts = _chronology_conflicts(records)
     unique = {_chronology_key(c): idx for idx,c in enumerate(records)
               if c is not None and counts[_chronology_key(c)] == 1}
     next_idx, prev_idx = {}, {}
     for key, i in unique.items():
         j = unique.get((*key[:2], key[2]+1))
-        if j is not None and _provenance_adjacent(records[i], records[j], 1, counts):
+        if j is not None and _provenance_adjacent(records[i], records[j], 1, counts, conflicts):
             next_idx[i], prev_idx[j] = j, i
     component = {}
     for i in range(n):
@@ -244,7 +260,7 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
     for seed, weight in enumerate(weights):
         mass = weight / total
         native_dir, native_ids = _swr_window(seed,k,n,direction,errs)
-        native_good = sum(_provenance_adjacent(records[a], records[b], native_dir, counts)
+        native_good = sum(_provenance_adjacent(records[a], records[b], native_dir, counts, conflicts)
                           for a,b in zip(native_ids,native_ids[1:]))
         chain,pos = component[seed]
         # Auto uses original bank mean, preserving the original error
@@ -256,7 +272,7 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
                                    float(errs[seed]) > 1.25*mean_error else "forward")
         step_dir, positions = _swr_window(pos,kk,len(chain),candidate_direction,errs)
         guided_ids = [chain[p] for p in positions]
-        guided_good = sum(_provenance_adjacent(records[a], records[b], step_dir, counts)
+        guided_good = sum(_provenance_adjacent(records[a], records[b], step_dir, counts, conflicts)
                           for a,b in zip(guided_ids,guided_ids[1:]))
         assert guided_good == max(0,len(guided_ids)-1)
         native_rows.append((mass,len(native_ids),native_good))
@@ -284,6 +300,7 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
             "cost_units": {"event": float(event_cost), "proven_transition": float(transition_cost)},
             "native": summary(native_rows), "candidate": summary(candidate_rows), "windows": results,
             "comparison_scope": "strict provenance gate, not the default legacy transition policy",
+            **_chronology_conflict_fields(conflicts),
             "claim": "same seed-priority mass and attested chronology only; no native scheduler or learning execution"}
 
 
