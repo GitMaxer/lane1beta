@@ -47,7 +47,7 @@ OFF_BRANCHES = {
 def _score_branch(core, item, q_vec, position: int, state_snapshot,
                   state_id: str, *, use_tdr: bool,
                   ablation: dict[str, bool], research_shadow: bool = False,
-                  research_cue_control=None) -> dict[str, Any]:
+                  research_cue_control=None, research_shared_control=None) -> dict[str, Any]:
     import torch
 
     core.load_runtime_state(state_snapshot, remove_missing_attributes=True)
@@ -60,7 +60,8 @@ def _score_branch(core, item, q_vec, position: int, state_snapshot,
         q_vec, prefix, position, use_tdr=use_tdr, ablation=ablation,
         capture_channel_norms=True,
         **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}),
-        **({"research_trace_ancestry": True} if research_shadow else {}))
+        **({"research_trace_ancestry": True} if research_shadow else {}),
+        **({"research_shared_control": research_shared_control} if research_shared_control is not None else {}))
     row: dict[str, Any] = {
         "position": int(position),
         "gold_token_id": target,
@@ -78,12 +79,21 @@ def _score_branch(core, item, q_vec, position: int, state_snapshot,
                 core.spiking_language_loop, token_ids, logits, snapshot_id=state_id)
         else:
             row["research_shadow"]["sll_frontier"] = {"status": "score_unavailable", "execution_permitted": False}
+    if research_shared_control is not None:
+        row["mesh_eventful"] = bool(core.spiking_language_loop.last_spike_nonzero)
+        row["target_worst_rank"] = None
+        row["score_finite"] = bool(torch.isfinite(logits).all())
     if not token_ids or not logits.numel() or target not in token_ids:
         row.update({"target_rank": None, "target_nll": None,
                     "candidate_miss": True})
         return row
     target_col = token_ids.index(target)
     target_score = logits[target_col]
+    if research_shared_control is not None:
+        if not row["score_finite"]:
+            row.update(target_rank=None,target_nll=None,candidate_miss=False)
+            return row
+        row["target_worst_rank"] = int((logits >= target_score).sum().item())
     row.update({
         "target_rank": int((logits > target_score).sum().item()) + 1,
         "target_nll": float(-logits.log_softmax(0)[target_col]),
@@ -112,6 +122,8 @@ def main() -> int:
                         help="Measure ancestry and exact-frontier diagnostics; no runtime changes")
     parser.add_argument("--research-cue-controls", action="store_true",
                         help="Add separate matched-state sham, duplicate, rotated cue arms (costly)")
+    parser.add_argument("--research-shared-controls", action="store_true",
+                        help="Measure the fixed six-arm pre-Mesh shared-origin calibration grid")
     args = parser.parse_args()
 
     group_map = _parse_group_map(args.group_map)
@@ -150,6 +162,7 @@ def main() -> int:
         training_modules=["spiking", "dendritic", "hippocampus"])
 
     paired_rows: list[dict[str, Any]] = []
+    shared_cue_cases = []
     family_reports: dict[str, Any] = {}
     branch_restore_count = 0
     with core.evaluation_context():
@@ -200,6 +213,18 @@ def main() -> int:
                         core, item, q_vec, position, target_snapshot, state_id,
                         use_tdr=True, ablation={"tdr_pool_c": True}, research_shadow=args.research_shadow)
                     branch_restore_count += 1
+                shared_rows = {}
+                if args.research_shared_controls:
+                    from dataclasses import asdict
+                    from ziwago.research.shared_probe import capture_native_shared_case
+                    shared_case, shared_rows = capture_native_shared_case(
+                        core, q_vec, item["response_ids"][:position], position,
+                        int(item["response_ids"][position]),
+                        case_id=f"{args.seed}:{family}:{position}", family_id=family,
+                        split="calibration" if family in fit_groups else "heldout",
+                        state_snapshot=target_snapshot)
+                    shared_cue_cases.append(asdict(shared_case))
+                    branch_restore_count += len(shared_rows)
                 pairs = build_target_step_source_pairs(
                     branch_rows, prompt_group_id=family,
                     group_identity="semantic_family")
@@ -217,6 +242,7 @@ def main() -> int:
                                       for source, branch in branch_rows.items()}}}
                        if args.research_shadow else {}),
                     **({"research_cue_controls": control_rows} if args.research_cue_controls else {}),
+                    **({"research_shared_controls": shared_rows} if args.research_shared_controls else {}),
                     "source_effects": {
                         row["source"]: {
                             "delta_nll_off_minus_on": row["outcome"]["delta_nll_off_minus_on"],
@@ -262,6 +288,8 @@ def main() -> int:
         },
         "heldout_families": family_reports,
         "source_reliability_pairs": paired_rows,
+        **({"shared_cue_schema": "ziwago.research.shared_cue_cases.v1",
+            "shared_cue_cases": shared_cue_cases} if args.research_shared_controls else {}),
         "readiness": readiness,
         "branch_restore_count": branch_restore_count,
         "behavior_changed_by_reliability_gate": False,

@@ -814,3 +814,72 @@ The semantic key, version relation and world/known time are oracle fixture
 metadata, not learned recognition or proof of native free speech. No G3,
 checkpoint, corpus or GPU measurements. Full release requires the same
 causal/heldout and retention criteria as Deep Research V.
+
+## Deep Research V.3 — measured shared-origin dose intervention
+
+Partial common origin is now quantified conservatively. For each token
+actually retained in the TDR contextual vector, take its observed positive
+Pool-C rank contribution divided by the total contextual rank score, times
+its retained pre-normalization softmax mixture weight. The lower bound
+counts a token's contribution only if all its winning native episode
+owners are present in the episodic cue; the upper bound counts any common
+owner. Missing owner/score/weight evidence abstains. This is a partial
+rank-support/mixture proxy, not a causal decomposition of the final unit
+vector, calibrated probability or proof of factual reliability.
+
+Explicit SharedCueControl admits two evaluation-only modes:
+- factorial: (episodic gain, TDR gain) in {0,1}², applied to the already
+  formed unit cues, not upstream ranking or readout candidate membership.
+- overlap: episodic gain remains 1; TDR gain = 1 - lambda * measured lower
+  shared rank mass, lambda in {0,0.5,1}. Unobserved or absent joint ancestry
+  yields gain 1. No input label, gold answer, token-dependent logits or
+  class-specific multiplier.
+
+Scale *after* source normalization, otherwise nonzero gains cancel. Fixed
+arms cannot be combined with the earlier duplicate/rotation controls.
+Record effective pre-Mesh digest, physical event evidence, shared support,
+source gains, actual native score outcomes and censored reasons. No live
+activation or default weighting change.
+
+Same-snapshot receiver adapter: ziwago/research/shared_probe.py
+capture_native_shared_case requires an existing disposable evaluation
+context, restores the exact supplied pretarget snapshot/RNG before each
+of six arms, verifies frozen projector digest and stable pre-intervention
+mass, never passes the supervision target to the forward, computes target
+NLL / pessimistic tied rank only after the actual score, and restores the
+pretarget snapshot on exit. This is not a loader, actual G3 capture
+attestation, or a full runtime model fingerprint.
+
+The existing stepwise microtraining probe now accepts
+--research-shared-controls and exports explicitly typed same-target-step
+shared_cue_cases. Analyse offline with:
+
+    python tools/probes/evaluate_shared_cue_calibration.py --input REPORT.json --output FIT.json
+
+Family split is disjoint; no selection on heldout rows. Case IDs, pretarget
+receipt SHA, projector SHA, family split and outcome availability are
+validated. Choose lambda on calibration-only family-balanced paired NLL
+means; complete coverage and at least three families required. Optional
+--selection-rule rank_guarded also requires calibration top-1 nondecrease
+and non-worsening mean pessimistic rank before a nonzero gain can be chosen.
+Do not choose this alternative using the same already-inspected heldout
+families. The heldout evaluator vetoes worsening NLL or rank regardless
+of fit criterion. Factorial NLL interaction L11-L10-L01+L00 measures
+nonadditivity at the same observed state, not redundancy by itself.
+Censored cases remain in denominators. Even component pass is not release.
+
+Independent executable fixture:
+
+    python tools/probes/deep_research_v_shared_cues.py --output /tmp/shared-nll.json
+    python tools/probes/deep_research_v_shared_cues.py --seeds 47 48 49 50 51 --selection-rule rank_guarded --output /tmp/shared-rank.json
+
+Each seed: six train, four calibration and four heldout families, two
+observations per family. The existing LocalProjector consumes genuine
+eventful native features only from train families. Its output weights
+are then frozen. The calibration and heldout observations use correct or
+misleading native episodic cues, with target withheld from the forward.
+The final fixture queries use independently seeded latent class centroids
+rather than the output-token embedding. The tiny 2x32 synthetic binary
+fixture is deliberately not a language task or a G3 capture. Main remains
+unchanged until actual independent free
+generation, retention, continued learning and exact-anchor admission.

@@ -2996,12 +2996,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    output_token_ids: Optional[List[int]] = None,
                                    mesh_recovery_extra_windows: int = 0,
                                    research_cue_control=None,
-                                   research_trace_ancestry=False):
+                                   research_trace_ancestry=False,
+                                   research_shared_control=None):
         """Run one zone/mesh step with separate context and output vocabularies.
 
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
+        if research_shared_control is not None:
+            from ziwago.research.shared_cues import SharedCueControl
+            if (type(research_shared_control) is not SharedCueControl or research_cue_control is not None
+                    or not int(getattr(self, "_evaluation_depth", 0))):
+                raise ValueError("Shared cue controls require exclusive read-only evaluation")
+            research_trace_ancestry = True
         if research_trace_ancestry and not int(getattr(self, "_evaluation_depth", 0)):
             raise ValueError("Research ancestry tracing requires read-only evaluation")
         if research_cue_control is not None:
@@ -3010,6 +3017,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             if (not int(getattr(self, "_evaluation_depth", 0))
                     or cortical_learning is not False or include_auxiliary_heads):
                 raise ValueError("Research cue controls require read-only evaluation")
+        if research_shared_control is not None and (cortical_learning is not False or include_auxiliary_heads):
+            raise ValueError("Shared cue controls cannot execute learning or auxiliary heads")
         read_only_scoring = not include_auxiliary_heads or cortical_learning is False
         if read_only_scoring:
             require_quiescent_prediction_credit(self.spiking_language_loop, "read-only language scoring")
@@ -3160,7 +3169,27 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "ca3": ca3_score_diagnostics,
         }
         research_control_report = None
-        if research_cue_control is None:
+        ancestry_report = None
+        shared_control_report = None
+        source_gains = None
+        if research_trace_ancestry:
+            from ziwago.research.native import measured_pool_c_ancestry
+            ancestry_report = measured_pool_c_ancestry(
+                getattr(self, "_last_pool_c_meta", {}), getattr(self, "_last_tdr_report", None),
+                episodic_trace, tdr_trace,
+                operated_source=(research_cue_control if research_shared_control is None else "shared"))
+        if research_shared_control is not None:
+            from ziwago.research.shared_cues import resolve_shared_control
+            shared_control_report = resolve_shared_control(research_shared_control, ancestry_report)
+            source_gains = [1.] * len(mesh_base_inputs)
+            for vector, gain in ((readout_context, 1.),
+                                 (episodic_context, shared_control_report["episodic_gain"]),
+                                 (tdr_context, shared_control_report["tdr_gain"])):
+                if float(vector.norm()) > 0.0:
+                    mesh_base_inputs.append(vector)
+                    source_gains.append(gain)
+            apical_contributions = (apical_context,)
+        elif research_cue_control is None:
             mesh_base_inputs.extend(vector for vector in
                                (readout_context, episodic_context, tdr_context)
                                if float(vector.norm()) > 0.0)
@@ -3180,9 +3209,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Keep the existing equal-strength cue mix for the base context sources,
         # but preserve CA3's explicit resonance gain. Normalizing apical_context
         # independently here would turn every nonzero resonance into unit gain.
-        mesh_base_state = torch.stack([
-            F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
-        ], dim=0).sum(dim=0)
+        if source_gains is None:
+            mesh_base_state = torch.stack([
+                F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
+            ], dim=0).sum(dim=0)
+        else:
+            normalized_inputs = [F.normalize(vector.to(q_vec), p=2, dim=0)
+                                 for vector in mesh_base_inputs]
+            # Attenuate AFTER unit normalization. Applying gain before it
+            # would cancel a nonzero gain and not be a valid intervention.
+            mesh_base_state = torch.stack([value if gain == 1. else value * gain
+                                           for value, gain in zip(normalized_inputs, source_gains)],
+                                          dim=0).sum(dim=0)
         # Keep the original addition order for default and sham arms.
         apical_drive = apical_contributions[0].to(q_vec)
         for extra in apical_contributions[1:]:
@@ -3219,11 +3257,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         }
         if research_control_report is not None:
             self._last_mesh_context["research_cue_control"] = research_control_report
-        if research_trace_ancestry:
-            from ziwago.research.native import measured_pool_c_ancestry
-            self._last_mesh_context["research_source_ancestry"] = measured_pool_c_ancestry(
-                getattr(self, "_last_pool_c_meta", {}), getattr(self, "_last_tdr_report", None),
-                episodic_trace, tdr_trace, operated_source=research_cue_control)
+        if ancestry_report is not None:
+            from ziwago.organism.trainer_handoff import data_sha256
+            ancestry_report["effective_pre_mesh_sha256"] = data_sha256(mesh_state)
+            self._last_mesh_context["research_source_ancestry"] = ancestry_report
+        if shared_control_report is not None:
+            self._last_mesh_context["research_shared_control"] = shared_control_report
+            self._last_mesh_context["research_effective_input_sources"] = (
+                sum(gain > 0. for gain in source_gains)
+                + sum(float(vector.norm()) > 0. for vector in apical_contributions))
         token_concepts = self._language_concept_labels(prefix)
         if basal_logits.numel() > 1:
             token_probs = torch.softmax(basal_logits.detach().float(), dim=0)
@@ -3520,7 +3562,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         weight_tensor = weight_tensor / weight_tensor.sum().clamp_min(1e-12)
         context = torch.stack(vectors, dim=0).transpose(0, 1) @ weight_tensor
         if trace is not None:
-            trace["used_token_ids"] = [token for token, weight in zip(used_ids, weight_tensor.tolist()) if weight > 0.0]
+            trace["used_token_weights"] = {token: float(weight)
+                for token, weight in zip(used_ids, weight_tensor.tolist()) if weight > 0.0}
+            trace["used_token_ids"] = list(trace["used_token_weights"])
             trace["context_nonzero"] = bool(float(context.norm()) > 0.0)
         return F.normalize(context, p=2, dim=0)
 
@@ -3599,13 +3643,20 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      mesh_recovery_extra_windows: int = 0,
                                      research_cue_control=None,
                                      research_version_route=None,
-                                     research_trace_ancestry=False):
+                                     research_trace_ancestry=False,
+                                     research_shared_control=None):
         """Decode one token from the temporal mesh over its full learned vocabulary.
 
         TDR, readout, syntax and episodic retrieval provide input context. The
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        if research_shared_control is not None:
+            from ziwago.research.shared_cues import SharedCueControl
+            if (type(research_shared_control) is not SharedCueControl or research_cue_control is not None
+                    or not int(getattr(self, "_evaluation_depth", 0))):
+                raise ValueError("Shared cue controls require exclusive read-only evaluation")
+            research_trace_ancestry = True
         if research_trace_ancestry and not int(getattr(self, "_evaluation_depth", 0)):
             raise ValueError("Research ancestry tracing requires read-only evaluation")
         if research_cue_control is not None:
@@ -3669,7 +3720,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             include_auxiliary_heads=False, output_token_ids=decoder_tokens,
             mesh_recovery_extra_windows=mesh_recovery_extra_windows,
             **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}),
-            **({"research_trace_ancestry": True} if research_trace_ancestry else {}))
+            **({"research_trace_ancestry": True} if research_trace_ancestry else {}),
+            **({"research_shared_control": research_shared_control} if research_shared_control is not None else {}))
         logits = components["mesh_decoder"]
         logits_are_tensor = isinstance(logits, torch.Tensor)
         logits_width_ok = (logits_are_tensor and logits.ndim == 1

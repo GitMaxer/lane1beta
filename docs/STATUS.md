@@ -716,3 +716,61 @@ cross-checkout receipts after normalization of exactly the documented
 process-local apical cache identity/pointer slots. Real G3 free rollouts,
 version/scope extraction from real queries, calibration and live admission
 remain unperformed.
+
+## Deep Research V.3 — label-free shared-cue dose and calibrated veto
+
+Added measured partial rank-support interval, fixed 2x2 factorial native
+pre-Mesh intervention, overlap gain applied after source normalization,
+same-snapshot six-arm receiver capture, disjoint family calibration and
+heldout non-regression veto, plus executable native probe/export evaluator.
+No default activation or post-Mesh score path. Missing observed ancestry
+keeps the normal gain; no inference-time target is provided.
+
+Pilot on native tiny event fixture (seeds 42–46, NLL-only): mean paired
+NLL -0.004256, top-1 -5 percentage points. The pilot used the target-token
+embedding as one component of the synthetic query to give the class
+signal. That is an artificially favorable cue and is excluded from the
+final independent-centroid evidence. It motivated a rank non-regression
+criterion, not a promotion claim. The stricter fixture replaces the
+class signal with separately seeded random centroids unrelated to the
+native output-token embeddings; label is only used after forward for
+training or evaluation. Both policies are re-evaluated in that design.
+
+Final redesigned independent-centroid fixture: class centroids are random
+and independent of native target-token embeddings. Per five-seed series,
+60 eventful train observations, 40 calibration cases, 40 heldout cases,
+480 scored calibration/heldout arms. The rows below are paired heldout
+results; negative NLL and mean rank deltas are favorable. Rule selection
+is fit-only; alternative rank-guarded series uses different seeds, not a
+controlled comparison of algorithms on the same heldout set.
+
+| Seed | Fit rule | Lambda | Heldout NLL delta | Top-1 delta | Component decision |
+|---:|---|---:|---:|---:|---|
+| 42 | NLL-only | 1 | -0.021154 | +.125 | component pass |
+| 43 | NLL-only | 0 | 0 | 0 | retain baseline |
+| 44 | NLL-only | 1 | +0.002553 | 0 | veto NLL |
+| 45 | NLL-only | .5 | +0.001830 | +.125 | veto NLL |
+| 46 | NLL-only | 0 | 0 | 0 | retain baseline |
+| 47 | rank-guarded | 0 | 0 | 0 | retain baseline |
+| 48 | rank-guarded | 0 | 0 | 0 | retain baseline |
+| 49 | rank-guarded | 0 | 0 | 0 | retain baseline |
+| 50 | rank-guarded | 0 | 0 | 0 | retain baseline |
+| 51 | rank-guarded | 1 | -0.011994 | +.125 | component pass |
+
+NLL-only mean -0.003354 and top-1 +5 pp; rank-guarded independent seeds mean
+-0.002399 and top-1 +2.5 pp, with four of five fit families sets choosing
+the baseline. Complete heldout coverage 40/40 in both series. Mean shared
+rank mass .41157/.41126; measured factorial family interaction +.02766 /
++.00464 respectively, opposite sign to the earlier embedding-cue pilot.
+No universal direction of causal interaction or beneficial gain established.
+Only two of four nonzero candidates pass the isolated heldout criterion;
+the six baseline selections are not improvements. All release flags
+remain false. These are native tiny physical events + synthetic classes +
+train-only LocalProjector, not language understanding, full G3 or proof
+of generalized speech.
+
+Final selected native/reference regression suite: **336 passed**,
+one installed anyio/pytest deprecation warning. The default tiny receiver
+15/15 cross-checkout receipts still match after normalizing the documented
+process-local apical-cache pointer/identity slots. No genuine G3 data
+or private checkpoint was accessible; no production cue-gain activation.

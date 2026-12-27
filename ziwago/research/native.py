@@ -174,7 +174,10 @@ def measured_pool_c_ancestry(meta,tdr_report,episodic_trace,tdr_trace,*,operated
     retained_c=[token for token in tdr_tokens if c_support.get(token,0)>0]
     ep_origins=from_tokens(ep_tokens)
     tdr_origins=from_tokens(retained_c)
+    from .shared_cues import shared_rank_mass
+    mass=shared_rank_mass(owners,c_support,tdr_report.get('context_scores',{}),episodic_trace,tdr_trace)
     return {'status':'partial_observed' if known else 'unobserved_vote_owners',
+            'shared_rank_mass':mass,
             'episodic_owner_ids':ep_origins,'tdr_pool_c_owner_ids':tdr_origins,
             'shared_owner_ids':sorted(set(ep_origins)&set(tdr_origins)),
             'episodic_used_token_count':len(ep_tokens),'tdr_used_token_count':len(tdr_tokens),
