@@ -6794,12 +6794,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             column.freeze_internal_warmup = True
         for synapse, _old in synapse_flags:
             synapse.learning_enabled = False
+        marker_present = hasattr(self, "_knowledge_pack_warmup_active")
+        previous_marker = getattr(self, "_knowledge_pack_warmup_active", None)
         self._knowledge_pack_warmup_active = True
         receipt = {
             "mode": "freeze_internal_warmup",
             "allowed_learning_receivers": ["synaptic_mesh", "dendrite.w_apical_gate"],
             "frozen_receivers": ["SLL.w_projector", "SLL encoders/router",
-                                 "column w_ff/w_fb/w_rec", "column SST weights",
+                                 "column w_ff/w_fb/w_rec", "column PV/SST weights",
                                  "dendrite.w_syn/alpha"],
             "live_threshold_path": "existing astrocyte theta_ca_shift; no new constants",
             "started": True,
@@ -6813,7 +6815,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 column.freeze_internal_warmup = old
             for name, old in loop_flags.items():
                 setattr(loop, name, old)
-            self._knowledge_pack_warmup_active = False
+            if marker_present:
+                self._knowledge_pack_warmup_active = previous_marker
+            else:
+                del self._knowledge_pack_warmup_active
             receipt["started"] = False
             receipt["closed"] = True
 

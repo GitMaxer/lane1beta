@@ -771,6 +771,13 @@ class CorticalColumn:
                     gc=0.0, e2=0.0, h2s=0.0, zn=0.0, mg=0.0,
                     theta_shift_ext=(self._bcm_post_activity + theta_ltp_shift))
 
+        # Knowledge-pack warmup deliberately leaves the live chemistry and
+        # SLL-owned apical-gate credit available, but not forward-local
+        # column teaching (which also owns PV/SST and basal dendritic weights,
+        # independently of GenesisSynapse.learning_enabled).
+        if bool(getattr(self, "freeze_internal_warmup", False)):
+            learn = False
+
         # --- Уровень 2 (Hasselmo 2006) + Инновация 6: ACh, Окситоцин, Опиоиды и D1/D2 ---
         # Никотиновые рецепторы α4β2 + окситоцин усиливают восходящий вход (FF) в L4,
         # мускариновые рецепторы M1/M4 подавляют старую реверберацию при высоком ACh,
