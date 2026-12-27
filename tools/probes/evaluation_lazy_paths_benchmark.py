@@ -10,7 +10,11 @@ import argparse
 import json
 from pathlib import Path
 import random
-import resource
+import sys
+try:
+    import resource
+except ImportError:  # Windows does not provide getrusage
+    resource = None
 import statistics
 import time
 
@@ -29,6 +33,7 @@ def main():
     p.add_argument('--width',type=int,default=128)
     p.add_argument('--repeats',type=int,default=5)
     p.add_argument('--recovery',type=int,default=0)
+    p.add_argument('--budget-bytes',type=int,default=None)
     a=p.parse_args()
     if a.repeats<3:raise ValueError('need warm repeat measurements')
     random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed);torch.set_num_threads(1)
@@ -47,15 +52,26 @@ def main():
                  'The orange shell rests here. Which color is it?')
         with ExternalEvaluationBackupCache() as cache:
             for i in range(a.repeats):
-                prompt=prompts[i%len(prompts)];t0=time.perf_counter()
-                with c.evaluation_context(external_backup_cache=cache,strict_content=False):
+                prompt=prompts[i%len(prompts)]
+                opts={};budget=None
+                if a.budget_bytes is not None:
+                    from ziwago.cortex.generation_snapshot_budget import GenerationSnapshotBudget
+                    budget=GenerationSnapshotBudget(a.budget_bytes)
+                    opts['generation_snapshot_budget']=budget
+                t0=time.perf_counter()
+                with c.evaluation_context(external_backup_cache=cache,strict_content=False,**opts):
                     t1=time.perf_counter();tick=int(c.chemistry.tick)
                     result=c.pure_neural_generate_response(prompt,max_tokens=2,beam_width=1,branch_factor=1,
                         mesh_recovery_extra_windows=a.recovery)
                     trace=[(r.get('decision'),r.get('mesh_event_available')) for r in c.last_token_evidence_trace]
                     ticks=int(c.chemistry.tick)-tick;t2=time.perf_counter()
                 t3=time.perf_counter();after=digest();assert before==after
+                accounting=budget.report() if budget is not None else None
+                if accounting is not None:
+                    assert not accounting['evaluation_active']
+                    assert accounting['peak_reserved_payload_bytes']<=a.budget_bytes
                 rows.append(dict(prompt=prompt,entry_s=t1-t0,decode_s=t2-t1,exit_s=t3-t2,total_s=t3-t0,
+                                 budget=accounting,
                                  ticks=ticks,ids=ids,trace_sha=data_sha256(trace),
                                  response=result['pure_weight_generated_response'],
                                  finish=result['generation_finish_reason'],anchor_sha=after))
@@ -63,7 +79,8 @@ def main():
         fields=('entry_s','decode_s','exit_s','total_s')
         report=dict(seed=a.seed,shape=[a.zones,a.width],tokenizer_sha256=c.tokenizer_sha256,
                     input_vocab=len(c._id_to_token_raw),output_vocab=len(ids),recovery=a.recovery,restore_exact=True,
-                    rows=rows,peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    rows=rows,peak_rss_kib=(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                        if resource is not None and sys.platform.startswith('linux') else None),
                     warm_median={k:statistics.median(r[k] for r in rows[1:]) for k in fields},**info)
         print(json.dumps(report,indent=2))
     finally:c.close()

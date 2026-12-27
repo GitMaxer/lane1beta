@@ -22,7 +22,7 @@ from .held_mesh_replay import _seal, _bits, _drives, _FRAME_TENSORS
 # Exact reviewed main fe508f8 source; changing any byte requires a
 # deliberate requalification. This is a conservative research guard, not
 # authentication of an arbitrary Python environment.
-NATIVE_SOURCE_SHA256 = "98ada83af49d217fd2ec989c15f9f4100652d0ae2d38556f423bf152022fd961"
+NATIVE_SOURCE_SHA256 = "a9cd763f37ffac5358b02b9500a2e0274910d9a7a5b98aa84eabd3a0dbad17b8"
 MAX_EDGE_CACHE_BYTES = 64*1024*1024
 _INTEGRATE = CorticalSynapticMesh.integrate
 _PROJECT = _native._project_zonal_events

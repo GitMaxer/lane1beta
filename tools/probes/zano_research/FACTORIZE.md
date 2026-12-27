@@ -28,8 +28,8 @@ clock or learning-path edits. Import explicitly for isolated CPU experiments onl
   witness only). Complete owner and frame bytes are compared, and only the disposable
   returned copy may enter downstream native settlement. Cache byte counts are
   retained new storage only, **not peak RSS / allocated VRAM**.
-- Strong source guard pins the **entire** moe_cortex.py worktree byte hash
-  98ada83af49d217fd2ec989c15f9f4100652d0ae2d38556f423bf152022fd961 and
+- Strong source guard pins the **entire** combined moe_cortex.py worktree byte hash
+  a9cd763f37ffac5358b02b9500a2e0274910d9a7a5b98aa84eabd3a0dbad17b8 and
   native integrate/winner/projection callable identities. It deliberately refuses
   a source change, even if unrelated. Re-pin only after separately reviewing the
   exact native admission metadata, closed field schema, chemistry scalar and FP32
@@ -89,3 +89,15 @@ actually held input prevalence, genuine column/router/learning transaction
 fences and rollback, CPU/GPU agreement, and net wall/peak-RAM measurements
 with real integrated captures. Do not activate any experimental path by
 default or infer reduced actual physical organism ticks.
+
+
+### Combined requalification
+
+The subsequent CPU generation snapshot budget changes only private snapshot
+export/lease and MoE dynamic export. AST equality against initial `fe508f8`
+was verified for the entire `CorticalSynapticMesh` class, `_project_zonal_events`,
+`_zonal_winner_eligibility`, `MeshPopulationPattern`, and `MeshChemicalSnapshot`.
+After reviewing the diff, the full-file guard was re-pinned to
+`a9cd763f37ffac5358b02b9500a2e0274910d9a7a5b98aa84eabd3a0dbad17b8`.
+All 11 focused tests and both actual detached oracle commands passed again
+on the combined source, independently of the original qualification.
