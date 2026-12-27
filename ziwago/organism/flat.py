@@ -3718,6 +3718,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             targets = self.encode_text(reference)
             if not targets or len(targets) > ro.max_pos:
                 return {"available": False, "reason": "Reference is empty or exceeds the positional window."}
+            # Content references exclude the learned stop symbol: this method
+            # measures a separate termination position. Otherwise it scores
+            # fictitious continuation after EOS and may score EOS twice.
+            if self.eos_token_id in targets:
+                return {"available": False,
+                        "reason": "Reference must contain content only, without EOS."}
             if any(int(target) not in self.spiking_language_loop.token_to_col for target in targets):
                 return {"available": False,
                         "reason": "Reference is not present in the learned mesh decoder vocabulary."}
@@ -5919,6 +5925,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         default zero preserves the existing generation policy.
         """
         require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
+        # Admit the decoder budget before any explicit online teaching. A bad
+        # budget must not become a successful imprint followed by a failed (or
+        # silently truncated) decode. Preserve the existing zero budget.
+        if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 0:
+            raise ValueError("max_tokens must be a nonnegative integer")
         for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
                 raise ValueError(f"{name} must be an integer in [1, 8]")
