@@ -1,0 +1,905 @@
+{
+  "main_stock": {
+    "start": {
+      "stage": "start",
+      "arm": "main_stock",
+      "device": "cpu",
+      "seed": 71,
+      "shape": [
+        16,
+        1024
+      ],
+      "torch": "2.14.1+cpu",
+      "runtime_source_sha256": "1e168ca987680797acbd0193fc866d2fe498fdf29a7e0c80bba6bf80d23869c7",
+      "physics_core_sha256": null,
+      "initial_W_sha": "16f2132c9ae02a268588bfc6ddccdd2237eb33a535bf8e780a3ecbd033b43934",
+      "initial_mesh_sha": "a55a42dd4e0783dd38bcbbf853befa067137eb5d62df624ddfa5b44c6d0cb461",
+      "initial_state_sha": "c45acb9ba381f38d6adf75e6c5424c86bcf70e6d47f075f46c53c1ede1075eff",
+      "rows": [
+        {
+          "key": "A-lantern-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the lantern?",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-lantern-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the lantern.",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-cup-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the cup?",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "A-cup-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the cup.",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "B-drum-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the drum?",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-drum-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the drum.",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-kite-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the kite?",
+          "expected": "yellow",
+          "target": 7872
+        },
+        {
+          "key": "B-kite-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the kite.",
+          "expected": "yellow",
+          "target": 7872
+        }
+      ],
+      "repeats": 1,
+      "panel": "mini"
+    },
+    "flags": {
+      "stage": "flags",
+      "logit_scale": 1.0,
+      "adaptive_scale": false,
+      "router_credit_mode": "mean",
+      "encoder_optimizer": "sgd",
+      "mesh_update": "row_reject",
+      "competition": "wta",
+      "integration": "max",
+      "banks": null,
+      "volume_ltp": "peak_normalized",
+      "deadzone": "hard_threshold",
+      "min_fan_in": "bundle: disposable owner-scoped wrapper enforces min_fan_in=1 if native structural_plasticity actually called; no pruning forced; stock unchanged"
+    },
+    "train": [
+      {
+        "stage": "train",
+        "family": "A",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 14,
+            "tokens_trained": 14,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 0,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.45556640625,
+          "last_4_tick_active_fraction": 0.45556640625
+        },
+        "row_observer_active": true
+      },
+      {
+        "stage": "train",
+        "family": "B",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 15,
+            "tokens_trained": 15,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 0,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.37841796875,
+          "last_4_tick_active_fraction": 0.37841796875
+        },
+        "row_observer_active": true
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "arm": "main_stock",
+      "pre": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        }
+      },
+      "after_A": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        }
+      },
+      "after_B": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "learned_eos": 1
+          },
+          "physical_ticks": 6
+        }
+      },
+      "protected_A_exact_after_A": 0,
+      "protected_A_exact_retained_after_B": 0,
+      "W_final_sha": "7e247486dfc7618b449c2f69ab8a715b4a7be20f9c420f16ac7baf2c3a9dfe6b",
+      "peak_cuda_mib": null,
+      "limits": "5 actual BPE output candidates, original lexical synthetic supervised pairs, independent read-only free generation, A->B retention only for acquired exact A cases, no production checkpoint or full-vocabulary G3"
+    },
+    "exact_rollback_all_eval": true
+  },
+  "candidate_stock": {
+    "start": {
+      "stage": "start",
+      "arm": "candidate_stock",
+      "device": "cpu",
+      "seed": 71,
+      "shape": [
+        16,
+        1024
+      ],
+      "torch": "2.14.1+cpu",
+      "runtime_source_sha256": "59e2bd6c2d6adbb2afb4bba9469cce8e0f9f0a1d58a4dc9b8e5be60f9a333c35",
+      "physics_core_sha256": "83a2937e78066d5663bd18208b847ec804940a831fc592039ed8acef61c0bb40",
+      "initial_W_sha": "16f2132c9ae02a268588bfc6ddccdd2237eb33a535bf8e780a3ecbd033b43934",
+      "initial_mesh_sha": "a55a42dd4e0783dd38bcbbf853befa067137eb5d62df624ddfa5b44c6d0cb461",
+      "initial_state_sha": "272c83be601cab63dcd51ea59136df9eff3c8602d1a63b2cc915c404d46332e3",
+      "rows": [
+        {
+          "key": "A-lantern-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the lantern?",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-lantern-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the lantern.",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-cup-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the cup?",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "A-cup-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the cup.",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "B-drum-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the drum?",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-drum-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the drum.",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-kite-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the kite?",
+          "expected": "yellow",
+          "target": 7872
+        },
+        {
+          "key": "B-kite-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the kite.",
+          "expected": "yellow",
+          "target": 7872
+        }
+      ],
+      "repeats": 1,
+      "panel": "mini"
+    },
+    "flags": {
+      "stage": "flags",
+      "logit_scale": 1.0,
+      "adaptive_scale": false,
+      "router_credit_mode": "mean",
+      "encoder_optimizer": "sgd",
+      "mesh_update": "row_reject",
+      "competition": "wta",
+      "integration": "max",
+      "banks": null,
+      "volume_ltp": "peak_normalized",
+      "deadzone": "hard_threshold",
+      "min_fan_in": "bundle: disposable owner-scoped wrapper enforces min_fan_in=1 if native structural_plasticity actually called; no pruning forced; stock unchanged"
+    },
+    "train": [
+      {
+        "stage": "train",
+        "family": "A",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 14,
+            "tokens_trained": 14,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 0,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.45556640625,
+          "last_4_tick_active_fraction": 0.45556640625
+        },
+        "row_observer_active": true
+      },
+      {
+        "stage": "train",
+        "family": "B",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 15,
+            "tokens_trained": 15,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 0,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.37841796875,
+          "last_4_tick_active_fraction": 0.37841796875
+        },
+        "row_observer_active": true
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "arm": "candidate_stock",
+      "pre": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        }
+      },
+      "after_A": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        }
+      },
+      "after_B": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "learned_eos": 2
+          },
+          "physical_ticks": 6
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "learned_eos": 1
+          },
+          "physical_ticks": 6
+        }
+      },
+      "protected_A_exact_after_A": 0,
+      "protected_A_exact_retained_after_B": 0,
+      "W_final_sha": "7e247486dfc7618b449c2f69ab8a715b4a7be20f9c420f16ac7baf2c3a9dfe6b",
+      "peak_cuda_mib": null,
+      "limits": "5 actual BPE output candidates, original lexical synthetic supervised pairs, independent read-only free generation, A->B retention only for acquired exact A cases, no production checkpoint or full-vocabulary G3"
+    },
+    "exact_rollback_all_eval": true
+  },
+  "bundle": {
+    "start": {
+      "stage": "start",
+      "arm": "bundle",
+      "device": "cpu",
+      "seed": 71,
+      "shape": [
+        16,
+        1024
+      ],
+      "torch": "2.14.1+cpu",
+      "runtime_source_sha256": "59e2bd6c2d6adbb2afb4bba9469cce8e0f9f0a1d58a4dc9b8e5be60f9a333c35",
+      "physics_core_sha256": "83a2937e78066d5663bd18208b847ec804940a831fc592039ed8acef61c0bb40",
+      "initial_W_sha": "16f2132c9ae02a268588bfc6ddccdd2237eb33a535bf8e780a3ecbd033b43934",
+      "initial_mesh_sha": "a55a42dd4e0783dd38bcbbf853befa067137eb5d62df624ddfa5b44c6d0cb461",
+      "initial_state_sha": "272c83be601cab63dcd51ea59136df9eff3c8602d1a63b2cc915c404d46332e3",
+      "rows": [
+        {
+          "key": "A-lantern-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the lantern?",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-lantern-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the lantern.",
+          "expected": "red",
+          "target": 2266
+        },
+        {
+          "key": "A-cup-train",
+          "family": "A",
+          "split": "train",
+          "prompt": "What color is the cup?",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "A-cup-heldout",
+          "family": "A",
+          "split": "heldout",
+          "prompt": "Name the color of the cup.",
+          "expected": "blue",
+          "target": 4171
+        },
+        {
+          "key": "B-drum-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the drum?",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-drum-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the drum.",
+          "expected": "green",
+          "target": 4077
+        },
+        {
+          "key": "B-kite-train",
+          "family": "B",
+          "split": "train",
+          "prompt": "What color is the kite?",
+          "expected": "yellow",
+          "target": 7872
+        },
+        {
+          "key": "B-kite-heldout",
+          "family": "B",
+          "split": "heldout",
+          "prompt": "Name the color of the kite.",
+          "expected": "yellow",
+          "target": 7872
+        }
+      ],
+      "repeats": 1,
+      "panel": "mini"
+    },
+    "flags": {
+      "stage": "flags",
+      "logit_scale": 8.0,
+      "adaptive_scale": true,
+      "router_credit_mode": "zone_addressed",
+      "encoder_optimizer": "rmsprop",
+      "mesh_update": "exponentiated",
+      "competition": "coincidence_top2",
+      "integration": "gated_blend",
+      "banks": [
+        0.35,
+        0.65,
+        0.85,
+        0.96
+      ],
+      "volume_ltp": "hill",
+      "deadzone": "smooth_pressure",
+      "min_fan_in": "bundle: disposable owner-scoped wrapper enforces min_fan_in=1 if native structural_plasticity actually called; no pruning forced; stock unchanged"
+    },
+    "train": [
+      {
+        "stage": "train",
+        "family": "A",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 14,
+            "tokens_trained": 14,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 0,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.473388671875,
+          "last_4_tick_active_fraction": 0.473388671875
+        },
+        "row_observer_active": true
+      },
+      {
+        "stage": "train",
+        "family": "B",
+        "actual_physical_ticks": 8,
+        "W_changed": true,
+        "results": [
+          {
+            "pairs": 2,
+            "tokens": 15,
+            "tokens_trained": 15,
+            "spiking_token_updates": 2,
+            "physiology_blocked_pairs": 0,
+            "spiking_mesh_winner_tokens": 2,
+            "spiking_eventless_tokens": 2,
+            "pair_training_status_counts": {
+              "observed": 0,
+              "partially_trained": 0,
+              "fully_trained": 2
+            }
+          }
+        ],
+        "telemetry": {
+          "awake_samples": 8,
+          "awake_zero_fmod_samples": 0,
+          "frames": 4,
+          "silent_mesh_ticks": 2,
+          "burst_zone_ticks": 2,
+          "mesh_learn_calls": 2,
+          "row_reject_would_prune_count": 0,
+          "counterfactual_additive_would_prune_count": 5942,
+          "structural_calls": 0,
+          "structural_min_fan_in_enforced_calls": 0,
+          "mean_final_mesh_active_fraction": 0.48388671875,
+          "last_4_tick_active_fraction": 0.48388671875
+        },
+        "row_observer_active": true
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "arm": "bundle",
+      "pre": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        }
+      },
+      "after_A": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {},
+          "physical_ticks": 0
+        }
+      },
+      "after_B": {
+        "A_train": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_train": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "token_budget": 2
+          },
+          "physical_ticks": 10
+        },
+        "B_heldout": {
+          "attempts": 2,
+          "first_correct": 1,
+          "exact_eos": 0,
+          "finish": {
+            "no_mesh_event": 1,
+            "token_budget": 1
+          },
+          "physical_ticks": 8
+        }
+      },
+      "protected_A_exact_after_A": 0,
+      "protected_A_exact_retained_after_B": 0,
+      "W_final_sha": "212d68c9fcd7b26fa1687adb30ea6cec619c7f2ea1efff8abcecd1e460e63214",
+      "peak_cuda_mib": null,
+      "limits": "5 actual BPE output candidates, original lexical synthetic supervised pairs, independent read-only free generation, A->B retention only for acquired exact A cases, no production checkpoint or full-vocabulary G3"
+    },
+    "exact_rollback_all_eval": true
+  }
+}

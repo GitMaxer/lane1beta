@@ -67,3 +67,52 @@ Profiler on candidate stock (one extra four-tick window, excluded from speed): s
 ## Updated CI-green pin reconciled
 
 [Issue comment 8130453024](https://github.com/GitMaxer/lane1beta/issues/22#issuecomment-8130453024) supplies new pin `d294eca2f60f34e892a738390b01f4b366595cc5` after our original requests were launched. Exact git diff from d4305c9: **one file only**, `tests/test_phase6_burst_sync_and_dr_ports.py`, 8 additions/2 deletions, correct `chem2.tick_id=2` used for integration/frame. `green-pin-test-only.diff` is verbatim. Independent exact seven-module CPU suite at green pin: **54 passed**, 1 warning, 7.82 s. Static audit core/harness/full runtime source hashes all identical to d4305c9, exact git diff has no runtime code modifications. Thus original exact d4305c9 T4 harness/native performance/bridge evidence applies to identical green-pin runtime implementation; the corrected test itself was re-run on CPU, not independently re-run in a new GPU runtime. Do not claim original GPU pytest had zero failures. CI aggregate 3,979 passes is the maintainer's report, not this independent executed suite count.
+
+## Priority 3: true native online learning, A→B and protected retention
+
+`native_phase6_learning.py` uses real `train_wave_with_neuromodulator_reward` (`spiking` + `hippocampus`) on public original synthetic lexical questions, genuine native BPE ids, 5 candidate outputs (red/blue/green/yellow/EOS). Stock physiology and native learned query preparation. No external decoder, no target passed into free evaluation. Each read-only free rollout starts from exact owner-restored state (digest checks around stages). Before fitting, first panel A is red/blue objects, B green/yellow; heldout paraphrase disjoint from teaching prompts. A training then distinct B; retention counts denominator only exact A content+learned EOS previously observed after A. One wave per family, actual native physical and learning receipts (not overall `tokens_trained` alone). CPU mini panel 2 pairs per family, 2 heldout each, 8 prompts across A/B; pre all 8, after A four A probes, after B all 8. GPU full panel 4 pairs per family, 4 heldout each, 16 prompts, pre/after A/after B each all 16. These two panel sizes are **not** pooled or cross-compared as if identical.
+
+Opt-in bundle explicitly applies `logit_scale=8`, adaptive scale, zone-addressed router credit, RMSprop encoder, exponentiated Mesh, coincidence_top2, gated_blend, retention banks [.35,.65,.85,.96], Hill NO field, smooth-pressure taper .1. Native awake structural-pruning callers receive `min_fan_in>=1` only via a scoped diagnostic wrapper (no pruning forced); report actual calls. Observer computes number of before-positive rows that would reach zero under additive update at exact native update boundary, only counts actual row rejects for the row-reject policy; counterfactual for exponentiated is not an actual saved-row or pruned-edge count. Flags never activated in main. EOS classifier is native `tools/probes/eos_diagnostics.py` when available (main lacks it; raw native finish/committed IDs independently available). Train modules, exact prompts/receipts, EOS classification and resource guards in raw files.
+
+### T4 full panel: partial result, bounded wall-time limit
+
+All three arms (main, candidate stock, bundle) reached genuine pre-eval and A native training, then stopped at the per-process **240 s wall guard** during after-A evaluation. No device/generator crash, no memory guard, no B training or retention result on T4; do not infer those missing metrics. Peak process RSS 2,988 / 2,969 / 2,988 MiB. Both main and candidate stock pre free outcomes and train-A receipts identical (main lacks EOS diagnostic function, so raw bare output fields compare). Initial W/Mesh hashes identical across main/candidate, candidate stock/bundle same initial runtime digest before flags.
+
+| Actual first A wave (T4, 4 pairs) | main stock | candidate stock | opt-in bundle |
+|---|---:|---:|---:|
+| Actual physical ticks | 16 | 16 | 16 |
+| Valid native content/EOS updates /8 | 6 | 6 | 6 |
+| Eventless SLL positions /8 | 2 | 2 | 2 |
+| Awake f_mod=0 /16 samples | 0 | 0 | 0 |
+| Captured language frames with >50% any zone spike /8 | 6 | 6 | 6 |
+| Mean fresh zonal Mesh winner fraction | .6431 | .6431 | .7317 |
+| Last 4 captured language ticks fresh winner fraction | .8308 | .8308 | .9902 |
+| Actual row rejects | 0 | 0 | 0 (different rule) |
+| Counterfactual additive would-prune rows | 0 | 0 | 10,079 |
+| Actual structural / enforced minimum fan-in calls | 0/0 | 0/0 | 0/0 |
+
+Higher fraction is not less silence or fewer bursts: same 2/8 captured language frames had no final zonal winner. Last-four ticks are actual training tail, not separately imposed silence; exact harness explicit quiet quarter analyzed separately. Native training status reports all four pairs `fully_trained` although 2/8 SLL positions eventless; behavioral claims must use actual event/credit receipts. GPU raw partial `full_learning_*.jsonl.gz`, guard/exit receipts `full_learning_*-receipt.json`. No accepted GPU retention gate. Both disposable free runtimes finally deleted, verified active count zero (`runtime-cleanup.json`). No additional allocation to bypass wall limits.
+
+### Complete matched native 16×1024 reduced panel, CPU
+
+To obtain an actual end-to-end A→B control rather than three interrupted GPU runs, local CPU three arms ran **same reduced panel** (seed 71, 2 teaching pairs per family and 2 heldout paraphrases per family, no heldout training). Main exact `1a055539`, candidate stock/bundle exact CI-green `d294eca` (runtime identical d4305c9). Same fresh initial W/Mesh hashes for all arms and exact initial runtime equality within candidate stock/bundle. All three exit 0, peak process RSS 2916.5/2917.1/2917.1 MiB; CPU PyTorch 2.14.1+cpu. Each stage's read-only full state restore verified. All 20 free probes/arm, genuine training A and B complete. No independent CUDA seed in learning due bounded runtime; independent CPU seed43 PV test above.
+
+| CPU reduced paired full geometry | main stock | candidate stock | opt-in bundle |
+|---|---:|---:|---:|
+| A actual updates /4 positions | 2 | 2 | 2 |
+| B actual updates /4 positions | 2 | 2 | 2 |
+| Eventless positions A+B /8 | 4 | 4 | 4 |
+| Awake f_mod=0 /16 samples | 0 | 0 | 0 |
+| Captured language burst ticks /8 | 4 | 4 | 4 |
+| Actual row rejects | 0 | 0 | 0 (different rule) |
+| Counterfactual additive would-prune rows in B | 0 | 0 | 5,942 |
+| A correct first decisions after A /4 | 2 | 2 | 2 |
+| A exact content+learned EOS after A /4 | 0 | 0 | 0 |
+| A exact protected retained / acquired after B | 0/0 (undefined) | 0/0 (undefined) | 0/0 (undefined) |
+| A first correct after B /4 | 0 | 0 | 0 |
+| B first correct after B /4 | 0 | 0 | 2 |
+| B exact content+learned EOS after B /4 | 0 | 0 | 0 |
+
+Stock main/candidate training receipts identical and behavioral outputs agree (except EOS diagnostic tool metadata), supporting default-path invariance for this small check. Bundle produced 2/4 B first correct vs 0/4 stock, but no exact response/EOS acquired in any arm. No protected A skill existed at after-A denominator; this is **not zero percent retention** but undefined retention gate. A/B training events remain equally sparse, actual zero-fmod never arose in this low-pressure panel, and no structural pruning caller executed (`min_fan_in` not exercised natively, independent unit test checks it). Bundle's mean fresh final zonal winner count fraction rises A .4556→.4734, B .3784→.4839; same silent/burst counts, not a causal demonstration of longer useful response. After B bundle emitted `token_budget` in 7/8 free responses and `no_mesh_event` in 1/8; stock premature learned EOS in 7/8 and no Mesh event in 1/8. Distinct termination failure mode; not progress on exact free speech. No gain in protected retention or exact heldout EOS justified.
+
+Data: `cpu_full_mini_*.jsonl.gz` complete raw receipts (original literal free texts, training/physics counts, EOS diagnostics), `cpu-full-mini-learning-comparison.json` aggregate and flags. No private corpus/master checkpoint, no merger, no opt-in activation recommendation. Next useful work: improve eval throughput/efficient exact rollback before GPU paired A→B; obtain genuinely learned panel A with independent heldout correct+EOS, then test retention; do not scale mass training on an undefined retention gate. Use measured few-percent throughput differences as candidates, not promises. PR #19 green test fix is verified; runtime default behavior preserved on measured workloads.
