@@ -245,6 +245,24 @@ def _require_disjoint_owner_storage(owners):
         spans.append((name, value.device, start, end, value.is_contiguous()))
 
 
+def _require_native_owner_storage(core):
+    """Check all registered native trainable owner coordinates, metadata only.
+
+    A single selected slot must not alias an unrelated registered slot.
+    This is not a storage census of other runtime tensors or external views.
+    Reduced protocol fixtures may expose no cortical owner inventory.
+    """
+    cortex = core.moe_cortex
+    owners = {(f"cortex/{zone}", name): getattr(column, name).w_slow
+              for zone, column in enumerate(getattr(cortex, "columns", ()))
+              for name in ("w_ff", "w_fb", "w_rec")}
+    mesh = cortex.synaptic_mesh
+    owners.update({("mesh", name): getattr(mesh, name)
+                   for name in ("zone_connection_weights", "recurrent_connection_weights")})
+    owners[("decoder_sll", "w_projector")] = core.spiking_language_loop.w_projector
+    _require_disjoint_owner_storage(owners)
+
+
 def _runtime_digests(core, paths=None, *, owners=None):
     """Hash the actual live state, not a reconstruction from a seed.
 
@@ -411,7 +429,7 @@ def export_module(core, slot_id, plan):
     validate_plan(plan)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, slot_id)
-    _require_disjoint_owner_storage(owners)
+    _require_native_owner_storage(core)
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
         raise HandoffError("Calibration corridor does not cover the original topology")
     full, other, version = _runtime_digests(core, paths, owners=owners)
@@ -509,7 +527,7 @@ def verify_original(core, export, candidate):
     validate_candidate(export, candidate)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, export["slot_id"])
-    _require_disjoint_owner_storage(owners)
+    _require_native_owner_storage(core)
     if kind != export["slot_type"] or data_sha256(constraints) != data_sha256(export["constraints"]):
         raise HandoffError("Receiver module geometry/configuration differs from the original")
     anchor = export["organism"]
