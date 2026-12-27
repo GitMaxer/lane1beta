@@ -37,23 +37,45 @@ class HandoffError(ValueError):
     """Rejected before any assignment, or staged trial failed."""
 
 
+def _logical_byte_chunk(chunk):
+    cpu = chunk.detach().cpu().contiguous()
+    # Resolve lazy value metadata only after the bounded host transfer. A
+    # dtype bitcast does not resolve these flags and raises on a flagged view.
+    if cpu.is_neg():
+        cpu = cpu.resolve_neg()
+    if cpu.is_conj():
+        cpu = cpu.resolve_conj()
+    return cpu.view(torch.uint8).numpy()
+
+
 def _tensor_chunks(tensor):
     # Keep logical row-major bytes and bounded host transfers. A large strided
     # view is traversed by first-axis slices instead of cloning it wholesale.
     if tensor.numel() == 0:
         return
+    # PyTorch's lazy complex negative materialization can produce different
+    # signed-zero bits depending on the chunk layout (including when conjugate
+    # is also set). Require an explicit unflagged materialization in that case;
+    # normal dense complex and isolated conjugate views remain supported.
+    if tensor.is_neg() and tensor.is_complex():
+        raise HandoffError("Materialize a lazy complex negative tensor before fingerprinting")
+    # CPU BF16 lazy neg can also canonicalize NaN payloads differently by
+    # vectorization/chunk size. Preserve the digest's exact-bit contract
+    # instead of silently choosing a chunk-dependent materialization.
+    if tensor.is_neg() and tensor.dtype == torch.bfloat16:
+        raise HandoffError("Materialize a lazy BF16 negative tensor before fingerprinting")
     if tensor.is_contiguous() or tensor.numel() * tensor.element_size() <= _CHUNK:
         flat = tensor.reshape(-1)
         size = max(1, _CHUNK // tensor.element_size())
         if flat.numel() <= size:
             # Most runtime metadata tensors are small. Avoid constructing a
             # tuple of split tensor views for a single logical byte chunk.
-            yield flat.detach().cpu().contiguous().view(torch.uint8).numpy()
+            yield _logical_byte_chunk(flat)
         else:
             # Keep the original multi-chunk path. A single host byte view
             # did not show a reliable performance benefit on large CPU tensors.
             for chunk in flat.split(size):
-                yield chunk.detach().cpu().contiguous().view(torch.uint8).numpy()
+                yield _logical_byte_chunk(chunk)
     else:
         # Batch logical rows while keeping the same byte stream. Each packed
         # slice is at most _CHUNK bytes; a single larger row recurses as before.
