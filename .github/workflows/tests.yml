@@ -122,6 +122,7 @@ jobs:
           tests/test_wave43_native_self_education.py
           tests/test_wave43_self_education.py
           tests/test_zano_interventional_lag.py
+          tests/test_zano_factorized_dynamics.py
           tests/test_zano_recurrent_transport.py
           tests/test_zano_resonant_wiring.py
           tests/test_phase1_tick_atomicity.py
@@ -331,6 +332,8 @@ jobs:
           python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
           python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
           python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
+          python -m tools.probes.zano_research.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
+          python -m tools.probes.zano_research.audit_factorized_settlement > zano-wave42-factorized-settlement.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes
@@ -341,4 +344,6 @@ jobs:
             zano-recurrent-transport.json
             zano-wave40-transport.json
             zano-wave40-intervention.json
+            zano-wave42-factorized-dynamics.json
+            zano-wave42-factorized-settlement.json
           if-no-files-found: error
