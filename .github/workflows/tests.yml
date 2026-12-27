@@ -326,6 +326,11 @@ jobs:
           tests/test_trace_first_trainer.py
           tests/test_trace_frozen_replay.py
           tests/test_v7_query_preparation.py
+          tests/test_mesh_recovery_dwell.py
+          tests/test_voice_event_clock.py
+          tests/test_scalable_unified_credit.py
+          tests/test_scalable_synapse.py
+          tests/test_role_clock_scope.py
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU

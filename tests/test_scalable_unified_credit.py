@@ -151,10 +151,17 @@ def test_restore_disallows_credit_even_if_clocks_repeat():
     state = loop.export_dynamic_state_dict()
     out = _out()
     loop.predict(out, loop.token_ids)
-    loop.load_dynamic_state_dict(state)
-    with pytest.raises(RuntimeError):
-        loop.learn(out, 17)
+    # The current owner contract refuses to discard pending real credit.
+    with pytest.raises(RuntimeError, match="outstanding SLL prediction credit"):
+        loop.load_dynamic_state_dict(state)
     assert not calls
+    assert loop.learn(out, 17)["updated"]
+    assert len(calls) == 1
+    loop.load_dynamic_state_dict(state)
+    # Even if the old receipt clocks now repeat, it is not re-authorized.
+    with pytest.raises((RuntimeError,ValueError), match="consumed|prediction credit"):
+        loop.learn(out, 17)
+    assert len(calls) == 1
 
 
 def test_temporal_eligibility_cannot_be_substituted_after_prediction():

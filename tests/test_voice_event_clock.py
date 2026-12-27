@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from ziwago.organism.integrated import IntegratedOrganism
+from ziwago.organism.integrated import IntegratedOrganism, IntegrationConfig
 
 
 @dataclass
@@ -26,7 +26,7 @@ class _Fixture(IntegratedOrganism):
     """Use the production present() method with only tick() replaced."""
 
     def __init__(self, sources, *, fail_at=None, ticks_per_token=4):
-        self.cfg = SimpleNamespace(ticks_per_token=ticks_per_token)
+        self.cfg = IntegrationConfig(ticks_per_token=ticks_per_token)
         self.training_active = True
         self.sources = list(sources)
         self.fail_at = fail_at
