@@ -522,35 +522,43 @@ class SpikingLanguageLoop:
         # final Mesh cell is zone-sourced; both facts must remain observable.
         zonal_source_mask_any = False
         zonal_source_mask_count = 0
+        # Pre-compute per-frame count tensors and transfer all counts in ONE
+        # packed D2H call instead of 2*T blocking .item() stalls per window.
+        count_tensors = []
+        zonal_slots = []
+        winner_slots = []
         for frame in frame_inputs:
             zonal = getattr(frame, "spikes_by_zone", None)
             if isinstance(zonal, torch.Tensor):
-                # This mask answers whether the observer's actual cortical
-                # source raster fired on this physical tick. It intentionally
-                # does not mean that the Mesh selected a zonal source.
-                zonal_source_mask = zonal != 0
-                # The boolean was already read for every diagnostic pass, so
-                # derive it from one count reduction. Keep count telemetry
-                # truthful even when the optional verbose telemetry is off;
-                # otherwise `any=True, count=0` falsely looks like a reset bug.
-                tick_source_count = int(torch.count_nonzero(zonal).item())
+                zonal_slots.append(len(count_tensors))
+                count_tensors.append(torch.count_nonzero(zonal).to(torch.int64).reshape(()))
+            else:
+                zonal_slots.append(-1)
+            final_mesh_zonal_source_mask = self._final_zonal_source_mask(frame)
+            if isinstance(final_mesh_zonal_source_mask, torch.Tensor):
+                winner_slots.append(len(count_tensors))
+                count_tensors.append(torch.count_nonzero(final_mesh_zonal_source_mask).to(torch.int64).reshape(()))
+            else:
+                winner_slots.append(-1)
+        if count_tensors:
+            if len({t.device for t in count_tensors}) == 1:
+                host_counts = [int(v) for v in torch.stack(count_tensors).cpu().tolist()]
+            else:
+                host_counts = [int(t.item()) for t in count_tensors]
+        else:
+            host_counts = []
+        for z_slot, w_slot in zip(zonal_slots, winner_slots):
+            if z_slot >= 0:
+                tick_source_count = host_counts[z_slot]
                 tick_has_zonal_source = tick_source_count > 0
                 zonal_source_mask_any = zonal_source_mask_any or tick_has_zonal_source
                 zonal_spike_count += tick_source_count
                 zonal_source_mask_count += tick_source_count
             else:
                 tick_has_zonal_source = False
-
-            # This second mask is downstream of recurrent competition. It is
-            # still the event gate for Mesh features; do not conflate it with
-            # raw zone spikes in observer diagnostics.
-            final_mesh_zonal_source_mask = self._final_zonal_source_mask(frame)
-            if isinstance(final_mesh_zonal_source_mask, torch.Tensor):
+            if w_slot >= 0:
                 winner_observed = True
-                # Winner count is mandatory credit provenance, not optional
-                # verbose telemetry. Reuse one reduction for both count and gate
-                # rather than returning a fabricated zero in default mode.
-                tick_winners = int(torch.count_nonzero(final_mesh_zonal_source_mask).item())
+                tick_winners = host_counts[w_slot]
                 has_winner = tick_winners > 0
                 has_any_mesh_winner = has_any_mesh_winner or has_winner
                 mesh_winner_count += tick_winners
@@ -905,13 +913,24 @@ class SpikingLanguageLoop:
             # token features. Apply the same gate to local temporal credit so
             # a retained eligibility trace cannot teach a frame the decoder
             # never observed.
-            forward_event_mask = []
+            # Pack per-frame zonal winner flags into one D2H call (T -> 1 sync).
+            zonal_any_tensors = []
+            zonal_any_slots = []
             for frame in event_frames:
                 zonal_source_mask = self._final_zonal_source_mask(frame)
                 if isinstance(zonal_source_mask, torch.Tensor):
-                    forward_event_mask.append(bool(zonal_source_mask.any().item()))
+                    zonal_any_slots.append(len(zonal_any_tensors))
+                    zonal_any_tensors.append(zonal_source_mask.any().to(torch.int64).reshape(()))
                 else:
-                    forward_event_mask.append(None)
+                    zonal_any_slots.append(-1)
+            if zonal_any_tensors:
+                if len({t.device for t in zonal_any_tensors}) == 1:
+                    any_host = [bool(v) for v in torch.stack(zonal_any_tensors).cpu().tolist()]
+                else:
+                    any_host = [bool(t.item()) for t in zonal_any_tensors]
+            else:
+                any_host = []
+            forward_event_mask = [any_host[slot] if slot >= 0 else None for slot in zonal_any_slots]
             if (len(forward_event_mask) == population_credit_by_tick.shape[0]
                     and all(value is not None for value in forward_event_mask)):
                 mask = torch.tensor(forward_event_mask, device=population_credit_by_tick.device,

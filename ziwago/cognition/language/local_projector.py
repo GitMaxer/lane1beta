@@ -60,6 +60,60 @@ class LocalProjector:
                                     "mask": self.trainable_rows.clone()}
         return state
 
+    def export_compact_state(self):
+        """Lossless sparse sufficient-statistics snapshot (Deep Research V #20).
+
+        Stores only observed token columns (``counts > 0``) instead of the dense
+        ``[width, n_vocab]`` cross-product matrix (~25x-100x smaller when active
+        vocabulary is sparse). Raises if an unsupported column carries nonzero mass.
+        """
+        if hasattr(self, "retention") or hasattr(self, "trainable_rows"):
+            raise ValueError("only unconstrained sufficient statistics can be compacted")
+        active = torch.nonzero(self.counts > 0, as_tuple=False).flatten()
+        absent = self.counts == 0
+        if bool(self.cross[:, absent].ne(0).any()):
+            raise ValueError("unsupported column has nonzero sufficient statistic")
+        return {
+            "schema": "ziwago.local-projector-compact.v1",
+            "ids": list(self.ids),
+            "ridge": float(self.ridge),
+            "gram": self.gram.detach().cpu().clone(),
+            "active_columns": active.detach().cpu().clone(),
+            "cross_support": self.cross[:, active].detach().cpu().clone(),
+            "counts_support": self.counts[active].detach().cpu().clone(),
+        }
+
+    @classmethod
+    def from_compact_state(cls, loop, state, *, device="cpu", pending=False):
+        """Restore a ``LocalProjector`` losslessly from ``export_compact_state()``."""
+        if not isinstance(state, dict) or state.get("schema") != "ziwago.local-projector-compact.v1":
+            raise ValueError("invalid compact projector schema")
+        ids = tuple(state["ids"])
+        width = int(state["gram"].shape[0])
+        active = state["active_columns"].to(dtype=torch.long)
+        if active.ndim != 1 or (active.numel() and (int(active.min()) < 0 or int(active.max()) >= len(ids))):
+            raise ValueError("invalid compact active_columns indices")
+        if active.numel() != len(set(active.tolist())):
+            raise ValueError("duplicate active_columns in compact projector state")
+        cross_sup = state["cross_support"]
+        counts_sup = state["counts_support"]
+        if (cross_sup.shape != (width, active.numel()) or counts_sup.shape != (active.numel(),)
+                or (counts_sup <= 0).any() or not torch.isfinite(cross_sup).all()):
+            raise ValueError("invalid compact projector support tensors")
+        dense_cross = torch.zeros(width, len(ids), dtype=cross_sup.dtype)
+        dense_counts = torch.zeros(len(ids), dtype=counts_sup.dtype)
+        if active.numel():
+            dense_cross[:, active] = cross_sup
+            dense_counts[active] = counts_sup
+        dense_state = {
+            "ids": list(ids),
+            "ridge": state["ridge"],
+            "gram": state["gram"],
+            "cross": dense_cross,
+            "counts": dense_counts,
+        }
+        return cls.resume(loop, dense_state, device=device, pending=pending)
+
     def restrict_rows(self, anchor, trainable):
         """Fit only the eligible input synapses. All output tokens still compete.
 

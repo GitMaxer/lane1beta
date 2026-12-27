@@ -1529,11 +1529,17 @@ class IntegratedOrganism:
             from ..scco.metabolic import sleep_gains, phase_rate_scale, calcium_policy
             effective = torch.as_tensor(
                 chem.last_inputs["effective_load"], dtype=chem.zone_load.dtype)
-            # One transfer per measured vector rather than 3 host reads
-            # per zone. The fields may have heterogeneous devices/dtypes.
-            atp_values = chem.zone_atp.detach().cpu().tolist()
-            ado_values = chem.zone_ado.detach().cpu().tolist()
-            effective_values = effective.detach().cpu().tolist()
+            # Pack all three [Z] vectors into one D2H transfer when colocated (3->1 sync).
+            if (chem.zone_atp.device == chem.zone_ado.device == effective.device
+                    and chem.zone_atp.dtype == chem.zone_ado.dtype == effective.dtype):
+                packed_meta = torch.stack((
+                    chem.zone_atp.detach(), chem.zone_ado.detach(), effective.detach()
+                )).cpu().tolist()
+                atp_values, ado_values, effective_values = packed_meta[0], packed_meta[1], packed_meta[2]
+            else:
+                atp_values = chem.zone_atp.detach().cpu().tolist()
+                ado_values = chem.zone_ado.detach().cpu().tolist()
+                effective_values = effective.detach().cpu().tolist()
             ctx["scco_sleep_gains"] = tuple(sleep_gains(
                 metabolic_mode, chem.phase, float(atp_values[i]),
                 float(ado_values[i]), float(effective_values[i]),
@@ -1714,18 +1720,34 @@ class IntegratedOrganism:
         post_tick_global_plasticity_gate = float(post_tick_bundle["raw_f_mod"])
         post_tick_effective_plasticity_gate = float(post_tick_bundle["f_mod"])
         if self.collect_telemetry:
+            # Pack 4 [Z] telemetry vectors into one host transfer (4->1 sync).
+            if (applied_load.device == self.previous_ca_by_zone.device == zone_f_mod.device == zone_learning_enabled.device):
+                tel_rows = torch.stack((
+                    applied_load.detach().to(torch.float64),
+                    self.previous_ca_by_zone.detach().to(torch.float64),
+                    zone_f_mod.detach().to(torch.float64),
+                    zone_learning_enabled.detach().to(torch.float64),
+                )).cpu().tolist()
+                load_applied_list, ca_obs_list = tel_rows[0], tel_rows[1]
+                zone_f_mod_list = tel_rows[2]
+                zone_learn_list = [bool(v) for v in tel_rows[3]]
+            else:
+                load_applied_list = applied_load.tolist()
+                ca_obs_list = self.previous_ca_by_zone.tolist()
+                zone_f_mod_list = zone_f_mod.tolist()
+                zone_learn_list = zone_learning_enabled.tolist()
             self.last_tick = {"time_ms": chem.time_ms, "tick": chem.tick, "phase": chem.phase,
                               "load": load, "spikes": sum(counts), "plasticity_gate": bundle["f_mod"],
-                              "load_applied": applied_load.tolist(),
+                              "load_applied": load_applied_list,
                               "effective_load_applied": list(chem.last_inputs["effective_load"]),
                               "calcium_load_signal_applied_by_zone": list(
                                   chem.last_inputs["calcium_load_signal_by_zone"]),
                               "load_applied_source_tick": applied_load_source_tick,
                               "load_applied_at_tick": int(chem.tick),
                               "load_observed": list(load),
-                              "calcium_observed_by_zone": self.previous_ca_by_zone.tolist(),
-                              "zone_f_mod": zone_f_mod.tolist(),
-                              "zone_learning_enabled": zone_learning_enabled.tolist(),
+                              "calcium_observed_by_zone": ca_obs_list,
+                              "zone_f_mod": zone_f_mod_list,
+                              "zone_learning_enabled": zone_learn_list,
                               "load_observed_at_tick": int(chem.tick),
                               "intero_state_age_ms_by_zone": intero_state_age_ms,
                               "raw_plasticity_gate": raw_plasticity_gate,

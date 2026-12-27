@@ -970,6 +970,14 @@ class CorticalColumn:
         pv_targets = torch.ones_like(pyr_s)
         pv_targets.scatter_(1, topk_indices, 0.0)
         g_pv = (pv_drive @ self.w_pv_in) * pv_targets
+        # Opt-in same-tick disynaptic feedforward PV inhibition (Pouille & Scanziani 2001):
+        # dampens sudden onset bursts from silent states before delayed feedback PV fires.
+        ff_pv_gain = float(getattr(self, "feedforward_pv_gain", 0.0))
+        if ff_pv_gain != 0.0:
+            if not math.isfinite(ff_pv_gain) or ff_pv_gain < 0.0:
+                raise ValueError("feedforward_pv_gain must be finite and nonnegative")
+            g_ff_pv = g_ampa.detach().clamp_min(0.0).mean(dim=-1, keepdim=True) * ff_pv_gain
+            g_pv = g_pv + g_ff_pv
 
         # Бёрлин E/I: opioids reduce inhibitory gain. The chemistry contract
         # supplies disinhibition in [0, 1], where zero is the resting baseline.

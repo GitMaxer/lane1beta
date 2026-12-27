@@ -240,6 +240,39 @@ def bench_csr_vs_dense(*, neurons: int, device: torch.device, seed: int) -> dict
     return out
 
 
+def bench_feedforward_pv_damping(*, neurons: int, device: torch.device, ticks: int, seed: int) -> dict[str, Any]:
+    """Compare stock delayed-only PV vs same-tick disynaptic feedforward PV inhibition."""
+    out = {}
+    for gain in (0.0, 0.5, 1.5, 3.0):
+        moe = SparselyGatedCorticalMoE(n_columns=2, neurons_per_column=neurons, n_in=64, seed=seed)
+        col = moe.columns[0]
+        if device.type != "cpu":
+            from ziwago.organism.flat import _move_runtime_tree
+            _move_runtime_tree(col, device)
+        col.feedforward_pv_gain = gain
+        gen = torch.Generator(device="cpu").manual_seed(seed + 401)
+        x_ff = torch.abs(torch.randn((1, 64), generator=gen)).to(device) * 2.5
+        x_fb = torch.zeros((1, neurons), device=device)
+        rates = []
+        silent_ticks = 0
+        burst_ticks = 0
+        for _ in range(ticks):
+            co = col.step(x_ff=x_ff, x_fb=x_fb, f_mod=1.0, vip_mod=0.35, learn=False)
+            r = float(co.s.float().mean().item())
+            rates.append(r)
+            if r == 0.0:
+                silent_ticks += 1
+            if r > 0.5:
+                burst_ticks += 1
+        out[f"ff_pv_gain_{gain:g}"] = {
+            "mean_rate": round(sum(rates) / max(1, len(rates)), 4),
+            "peak_rate": round(max(rates) if rates else 0.0, 4),
+            "silent_ticks": silent_ticks,
+            "burst_gt50_ticks": burst_ticks,
+        }
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -272,6 +305,9 @@ def main() -> None:
         "csr_vs_dense_gpu": bench_csr_vs_dense(neurons=args.neurons, device=device, seed=args.seed),
         "sll_logit_scale_sensitivity": bench_sll_logit_scale(device, args.seed),
         "physiology_deadzone": bench_physiology_deadzone(),
+        "feedforward_pv_damping": bench_feedforward_pv_damping(
+            neurons=args.neurons, device=device, ticks=min(32, args.ticks), seed=args.seed
+        ),
         "volume_no_tail": bench_volume_no_tail(),
         "stop_gate_separability": bench_stop_gate(args.seed),
         "note": "Isolated component probe; does not claim live G3 generation or assimilation.",
