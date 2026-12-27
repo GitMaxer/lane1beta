@@ -402,6 +402,31 @@ def _write_runtime_tensor_backups(
     return backups
 
 
+def _runtime_tensor_matches_backup(tensor: torch.Tensor, backup: Dict[str, object]) -> bool:
+    """Content admission against the authenticated logical chunks (no disk read).
+
+    This is deliberately separate from the cheap native version guard. Raw
+    storage/NumPy/.data writers may not bump Tensor._version; scanning every
+    aliased tensor is expensive and is opt-in for strict forensic evaluation.
+    No numeric comparison or dtype conversion is permitted.
+    """
+    if (not isinstance(backup, dict) or tuple(tensor.shape) != backup.get("shape")
+            or tensor.dtype != backup.get("dtype")):
+        return False
+    digests = backup.get("chunk_sha256")
+    if not isinstance(digests, tuple):
+        return False
+    count = 0
+    for index, (_, chunk) in enumerate(_runtime_tensor_chunks(tensor.detach())):
+        if index >= len(digests):
+            return False
+        raw = chunk.detach().to(device="cpu").contiguous().view(torch.uint8).numpy().tobytes()
+        if hashlib.sha256(raw).digest() != digests[index]:
+            return False
+        count += 1
+    return count == len(digests)
+
+
 def _restore_runtime_tensor_backup(
         tensor: torch.Tensor, backup_path: Path, backup: Dict[str, object]) -> None:
     """Authenticate and restore a large aliased tensor from bounded raw chunks.
@@ -474,7 +499,7 @@ class ExternalEvaluationBackupCache:
             self._entry[0].cleanup()
             self._entry = None
 
-    def acquire(self, owner, versions):
+    def acquire(self, owner, versions, *, verify_content=False):
         import weakref
         if self._active:
             raise RuntimeError("Nested/concurrent external evaluation cache")
@@ -490,6 +515,12 @@ class ExternalEvaluationBackupCache:
                     and all(old[k][0]() is versions[k][0] and old[k][1:] == signature[k][1:]
                             for k in signature)
                     and path.is_file() and path.stat().st_size == size)
+            if same and verify_content:
+                # A non-versioned write before entry invalidates the previous
+                # cache, but it does not authorize restoring that earlier
+                # state over the owner's *current* before-image. Rebuild.
+                same = all(tid in backups and _runtime_tensor_matches_backup(tensor, backups[tid])
+                           for tid, (tensor, _) in versions.items())
             if same:
                 self.hits += 1
                 self._active = True
@@ -605,23 +636,28 @@ def _validate_runtime_rng_state(rng_state: object) -> None:
         raise ValueError("Runtime snapshot has an incomplete RNG state")
 
     try:
-        py_probe = random.Random()
+        py_probe = random.Random(0)
         py_probe.setstate(load_runtime_tree(None, rng_state["python"]))
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid Python RNG state") from exc
 
     torch_state = rng_state["torch"]
-    if not isinstance(torch_state, torch.Tensor) or torch_state.dtype != torch.uint8:
+    if (not isinstance(torch_state, torch.Tensor) or torch_state.dtype != torch.uint8
+            or torch_state.device.type != "cpu" or torch_state.ndim != 1
+            or torch_state.layout != torch.strided):
         raise ValueError("Runtime snapshot has an invalid Torch RNG state")
     try:
-        torch.Generator(device="cpu").set_state(torch_state.detach().cpu())
+        # Admit exactly the native receipt that torch.set_rng_state consumes,
+        # not a silently converted device or dtype.
+        torch.Generator(device="cpu").set_state(torch_state)
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid Torch RNG state") from exc
 
     cuda_states = rng_state["cuda"]
     if not isinstance(cuda_states, list) or any(
             not isinstance(item, torch.Tensor) or item.dtype != torch.uint8
-            for item in cuda_states):
+            or item.device.type != "cpu" or item.ndim != 1
+            or item.layout != torch.strided for item in cuda_states):
         raise ValueError("Runtime snapshot has invalid CUDA RNG states")
     if cuda_states and torch.cuda.is_available():
         if len(cuda_states) != torch.cuda.device_count():
@@ -636,14 +672,28 @@ def _validate_runtime_rng_state(rng_state: object) -> None:
     if not isinstance(numpy_state, dict):
         raise ValueError("Runtime snapshot has an invalid NumPy RNG state")
     keys = numpy_state.get("keys")
-    if not isinstance(keys, torch.Tensor):
-        raise ValueError("Runtime snapshot has an invalid NumPy RNG key array")
+    pos, has_gauss = numpy_state.get("pos"), numpy_state.get("has_gauss")
+    cached = numpy_state.get("cached_gaussian")
     try:
-        np_probe = np.random.RandomState()
-        np_probe.set_state((
-            numpy_state["name"], keys.detach().cpu().numpy().astype(np.uint32),
-            numpy_state["pos"], numpy_state["has_gauss"], numpy_state["cached_gaussian"],
-        ))
+        cached_is_finite = type(cached) in (int, float) and math.isfinite(cached)
+    except (TypeError, ValueError, OverflowError):
+        cached_is_finite = False
+    # The v19 exporter uses a signed int64 representation of the exact 624
+    # MT19937 uint32 words. Validate their native domain *before* astype: a
+    # malformed negative, overflowing or fractional receipt otherwise wraps
+    # or truncates to a different stream while apparently restoring cleanly.
+    if (numpy_state.get("name") != "MT19937"
+            or not isinstance(keys, torch.Tensor) or keys.layout != torch.strided
+            or keys.dtype != torch.int64 or keys.device.type != "cpu"
+            or tuple(keys.shape) != (624,) or bool((keys < 0).any())
+            or bool((keys > 2**32 - 1).any()) or type(pos) is not int
+            or not 0 <= pos <= 624 or type(has_gauss) is not int
+            or has_gauss not in (0, 1) or not cached_is_finite):
+        raise ValueError("Runtime snapshot has an invalid NumPy RNG state")
+    try:
+        np_probe = np.random.RandomState(0)
+        np_probe.set_state(("MT19937", keys.numpy().astype(np.uint32),
+                            pos, has_gauss, cached))
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid NumPy RNG state") from exc
 
@@ -1524,8 +1574,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def load_language_dynamic_state(self, state: Dict[str, object]) -> None:
         require_quiescent_prediction_credit(self.spiking_language_loop, "language dynamic state restore")
         import numpy as np
-        if state.get("runtime_version") != 19:
+        if not isinstance(state, dict) or state.get("runtime_version") != 19:
             raise ValueError("Unsupported language dynamic snapshot")
+        # Selective beam restores previously validated only the local Python
+        # RNG. A malformed global receipt could fail after cortical/SON state
+        # and the observer epoch had already been changed. Admission is pure
+        # and must precede all trajectory transitions.
+        _validate_runtime_rng_state(state.get("rng"))
         organism_rng = None
         if state.get("organism_python_rng") is not None:
             try:
@@ -1557,13 +1612,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
-    def evaluation_context(self, *, external_backup_cache=None):
+    def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
         """Read-only evaluation, including nested contexts and exceptional exits.
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
         restore all dynamic compartments, telemetry, caches and RNG afterwards.
         Pending single-use prediction credit cannot cross this transaction.
+        Optional strict_content also hashes all large aliased before-images to
+        detect non-versioned storage writes, trading bandwidth for evidence.
+        It requires a single isolated owner; concurrent writes are unsupported.
         """
+        if type(strict_content) is not bool:
+            raise TypeError("strict_content must be a bool")
         # Pending forward receipts are intentionally not serialized. Restoring
         # runtime state clears them, even on a no-op evaluation. Refuse before
         # taking a snapshot rather than silently destroying live credit or
@@ -1581,7 +1641,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if versions and external_backup_cache is not None:
             if not isinstance(external_backup_cache, ExternalEvaluationBackupCache):
                 raise TypeError("Invalid external evaluation cache")
-            backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
+            if strict_content:
+                backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(
+                    self, versions, verify_content=True)
+            else:
+                backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
         elif versions:
             backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_eval_rollback_")
             backup_path = Path(backup_dir.name) / "large_runtime_tensors.bin"
@@ -1730,11 +1794,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 # Check before restore so a write cannot be mistaken for a version
                 # bump caused by rollback copies. The in-memory light snapshot
                 # aliases large tensors, so changed ones need their disk backup.
-                changed_before_restore = [
-                    (tid, tensor, expected, int(tensor._version))
-                    for tid, (tensor, expected) in versions.items()
-                    if int(tensor._version) != expected
-                ]
+                changed_before_restore = []
+                for tid, (tensor, expected) in versions.items():
+                    observed = int(tensor._version)
+                    if observed != expected:
+                        changed_before_restore.append((tid, tensor, expected, observed))
+                    elif strict_content:
+                        backup = large_tensor_backups.get(tid)
+                        # If content cannot be checked, use the same fail-closed
+                        # authenticated repair path; it retains the artifact if
+                        # metadata or bytes cannot be trusted.
+                        if backup is None or not _runtime_tensor_matches_backup(tensor, backup):
+                            changed_before_restore.append((tid, tensor, expected, observed))
                 # Restore aliased source tensors before rebuilding the object
                 # graph. A writer may have both mutated the old tensor and
                 # rebound its attribute to a new tensor; loading the light
@@ -1794,7 +1865,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         details.append(
                             f"{version_paths.get(tid, '<path unavailable>')} "
                             f"shape={tuple(tensor.shape)} dtype={tensor.dtype} "
-                            f"version={expected}->{observed}")
+                            f"version={expected}->{observed}"
+                            + (" content_sha_mismatch" if expected == observed else ""))
                     more = len(changed_before_restore) - len(details)
                     suffix = f"; and {more} more" if more > 0 else ""
                     raise RuntimeError(
