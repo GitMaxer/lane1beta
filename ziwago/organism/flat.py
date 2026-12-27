@@ -46,6 +46,10 @@ from ziwago.cortex.spiking_language import (
     without_prediction_credit,
 )
 from ziwago.cortex.afferent_delivery import recovery_window
+from ziwago.cortex.generation_snapshot_budget import (
+    GenerationSnapshotBudget, active_generation_budget, evaluation_generation_budget,
+    generation_snapshot_scope,
+)
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
 from ziwago.cortex.son_reflection import SONReflectiveColumn
 from ziwago.evaluation.gates import (
@@ -1761,7 +1765,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
-    def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
+    def evaluation_context(self, *, external_backup_cache=None, strict_content=False,
+                           generation_snapshot_budget: Optional[GenerationSnapshotBudget] = None):
         """Read-only evaluation, including nested contexts and exceptional exits.
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
@@ -1770,6 +1775,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Optional strict_content also hashes all large aliased before-images to
         detect non-versioned storage writes, trading bandwidth for evidence.
         It requires a single isolated owner; concurrent writes are unsupported.
+        An explicit CPU ``generation_snapshot_budget`` may keep eligible
+        transient greedy-generation synapse images uncompressed when their
+        live clone payload fits its allowance. It changes no physical state,
+        full snapshot, rollback guards or public checkpoint representation.
         """
         if type(strict_content) is not bool:
             raise TypeError("strict_content must be a bool")
@@ -1779,6 +1788,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # trying to reattach a receipt to potentially different tensor owners.
         if self.spiking_language_loop in _PREDICTIONS:
             raise RuntimeError("Consume outstanding SLL prediction credit before evaluation_context")
+        with evaluation_generation_budget(self, generation_snapshot_budget):
+            with self._evaluation_context_impl(external_backup_cache, strict_content):
+                yield self
+
+    @contextmanager
+    def _evaluation_context_impl(self, external_backup_cache, strict_content):
         # ЛЁГКИЙ снимок: большие матрицы не клонируются (в оценке
         # пластичность выключена), их неизменность проверяется по
         # счётчикам версий. Полный клон дерева стоил ~9 ГБ RAM.
@@ -5109,6 +5124,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # A single causal trajectory has no siblings to restore. Keep the
         # original rollback snapshot and export only the terminal trajectory.
         single_path = beam_width == 1 and branch_factor == 1
+        if not single_path and active_generation_budget(self.moe_cortex) is not None:
+            raise ValueError("Generation snapshot budget supports only greedy single-path generation")
         initial_state = self.export_language_dynamic_state(include_synapse_matrices=False)
         initial = {
             "role_state_ids": list(initial_role_state_ids or []), "out_ids": [],
@@ -5999,44 +6016,45 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
-        started_at = time.perf_counter()
-        imprinted = self._online_dopamine_imprint_from_user(user_utterance)
-        transaction_state = self._export_language_generation_transaction_state()
-        try:
-            result = self._pure_neural_generate_response_impl(
-                user_utterance,
-                max_tokens=max_tokens,
-                use_ngrams=use_ngrams,
-                enable_multi_hop=enable_multi_hop,
-                enable_active_inference=enable_active_inference,
-                enable_episode_chain=enable_episode_chain,
-                role_filler_bindings=role_filler_bindings,
-                beam_width=beam_width,
-                branch_factor=branch_factor,
-                _mesh_recovery_extra_windows=mesh_recovery_extra_windows,
-                _preimprinted_tokens=imprinted,
-                _started_at=started_at,
-                query_preparation_mode=query_preparation_mode,
-                release_adaptation=release_adaptation,
-            )
-            result["query_preparation_mode"] = query_preparation_mode
-            return result
-        except BaseException as generation_error:
+        with generation_snapshot_scope(self, beam_width, branch_factor):
+            started_at = time.perf_counter()
+            imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+            transaction_state = self._export_language_generation_transaction_state()
             try:
-                # Generation entered quiescent; discard only a receipt that
-                # arose within the failed transaction.
-                _PREDICTIONS.pop(self.spiking_language_loop, None)
-                self._restore_language_generation_transaction_state(transaction_state)
-            except BaseException as rollback_error:
-                self._generation_rollback_failed = {
-                    "generation_error": f"{type(generation_error).__name__}: {generation_error}",
-                    "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
-                }
-                raise RuntimeError(
-                    "language generation failed and runtime rollback was incomplete: "
-                    f"{type(rollback_error).__name__}: {rollback_error}"
-                ) from rollback_error
-            raise
+                result = self._pure_neural_generate_response_impl(
+                    user_utterance,
+                    max_tokens=max_tokens,
+                    use_ngrams=use_ngrams,
+                    enable_multi_hop=enable_multi_hop,
+                    enable_active_inference=enable_active_inference,
+                    enable_episode_chain=enable_episode_chain,
+                    role_filler_bindings=role_filler_bindings,
+                    beam_width=beam_width,
+                    branch_factor=branch_factor,
+                    _mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+                    _preimprinted_tokens=imprinted,
+                    _started_at=started_at,
+                    query_preparation_mode=query_preparation_mode,
+                    release_adaptation=release_adaptation,
+                )
+                result["query_preparation_mode"] = query_preparation_mode
+                return result
+            except BaseException as generation_error:
+                try:
+                    # Generation entered quiescent; discard only a receipt that
+                    # arose within the failed transaction.
+                    _PREDICTIONS.pop(self.spiking_language_loop, None)
+                    self._restore_language_generation_transaction_state(transaction_state)
+                except BaseException as rollback_error:
+                    self._generation_rollback_failed = {
+                        "generation_error": f"{type(generation_error).__name__}: {generation_error}",
+                        "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
+                    }
+                    raise RuntimeError(
+                        "language generation failed and runtime rollback was incomplete: "
+                        f"{type(rollback_error).__name__}: {rollback_error}"
+                    ) from rollback_error
+                raise
 
     def _pure_neural_generate_response_impl(
         self,

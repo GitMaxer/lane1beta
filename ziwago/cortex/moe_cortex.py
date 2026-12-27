@@ -36,6 +36,7 @@ from __future__ import annotations
 from collections import deque
 from contextlib import contextmanager
 from contextvars import ContextVar
+import threading
 import zlib
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -48,6 +49,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import torch
 from ziwago.evaluation.gates import copy_checkpoint_tensor
 from .routing_ids import validate_route_lock_ids
+from .generation_snapshot_budget import active_generation_budget, current_task_ref, matching_task
 
 
 # Порог «большого» тензора для лёгкого снимка: 1 MiB (1 048 576 байт). Замер показал, что
@@ -69,16 +71,32 @@ _LIGHT_SNAPSHOT_MIN_BYTES = 1024 * 1024
 
 # Only private, transient generation snapshots use this codec. Neither
 # export_state_dict nor user-facing dynamic snapshots change their format.
-_PACK_GENERATION = ContextVar("pack_generation_synapses", default=False)
+_PACK_GENERATION = ContextVar("pack_generation_synapses", default=None)
+_GENERATION_PACK_MIN_BYTES = _LIGHT_SNAPSHOT_MIN_BYTES
+
+
+class _PackingLease:
+    def __init__(self):
+        self.active = True
+        self.thread = threading.get_ident()
+        self.task = current_task_ref()
 
 
 @contextmanager
 def compact_generation_snapshots():
-    token = _PACK_GENERATION.set(True)
+    lease = _PackingLease()
+    token = _PACK_GENERATION.set(lease)
     try:
         yield
     finally:
+        lease.active = False
         _PACK_GENERATION.reset(token)
+
+
+def _generation_packing_enabled():
+    lease = _PACK_GENERATION.get()
+    return bool(lease is not None and lease.active
+                and lease.thread == threading.get_ident() and matching_task(lease.task))
 
 
 @dataclass(frozen=True)
@@ -778,10 +796,90 @@ def export_runtime_paths(root, paths, *, pack_synapses=False) -> Dict[str, objec
             values.append({"__runtime_path_missing__": True})
     memo = {}
     if pack_synapses:
+        budget = active_generation_budget(root)
+        if budget is not None:
+            candidates = {}
+            router = getattr(root, "w_router", None)
+            unsupported = not isinstance(router, torch.Tensor) or router.device.type != "cpu"
+            for path, value in zip(paths, values):
+                if path[-1] not in ("u_syn", "eligibility") or not isinstance(value, torch.Tensor):
+                    continue
+                if value.device.type != "cpu":
+                    unsupported = True
+                    continue
+                if (value.dtype == torch.float32
+                        and value.numel() * value.element_size() >= _GENERATION_PACK_MIN_BYTES):
+                    candidates[id(value)] = value
+            # Bound only independent dense CPU clones. For unusual storage
+            # geometry, keep the exact pre-existing compressed path, including
+            # its original restore/alias behavior and error admission.
+            try:
+                storages = set()
+                for value in candidates.values():
+                    if (type(value) is not torch.Tensor or value.requires_grad or value.is_inference()
+                            or value.layout != torch.strided or not value.is_contiguous()
+                            or value.storage_offset() != 0 or value.is_conj() or value.is_neg()
+                            or value.untyped_storage().nbytes() != value.numel() * value.element_size()):
+                        unsupported = True
+                        break
+                    key = _storage_key(value)
+                    if key in storages:
+                        unsupported = True
+                        break
+                    storages.add(key)
+                if not unsupported and candidates:
+                    # A non-eligible view of a candidate is another live storage
+                    # owner in the selective snapshot. Keep the stock encoding
+                    # for such unusual cross-path aliases, even through containers.
+                    for value in _iter_runtime_tensors(values):
+                        if (id(value) not in candidates and value.device.type == "cpu"
+                                and value.layout == torch.strided
+                                and _storage_key(value) in storages):
+                            unsupported = True
+                            break
+            except Exception:
+                unsupported = True
+            if unsupported:
+                budget._note("unsupported")
+            elif not candidates:
+                budget._note("empty")
+            else:
+                amount = sum(v.numel() * v.element_size() for v in candidates.values())
+                if budget._reserve(amount):
+                    remaining = amount
+                    try:
+                        for key, value in candidates.items():
+                            # Exactly the ordinary unpacked tree clone, with
+                            # identical memo identity for repeated paths.
+                            try:
+                                clone = value.detach().clone()
+                                size = value.numel() * value.element_size()
+                                budget._track(clone, size)
+                            except Exception:
+                                # Optional allocation/accounting failure is a
+                                # stock fallback, not a new generation fault.
+                                # The failed clone has not escaped; successful
+                                # earlier tracked storage remains charged until
+                                # its actual last reference dies.
+                                clone = None
+                                memo.clear()
+                                budget._note("unsupported")
+                                break
+                            remaining -= size
+                            memo[key] = clone
+                        else:
+                            result = {"runtime_version": 1, "paths": paths,
+                                      "values": export_runtime_tree(values, _tensor_memo=memo)}
+                            budget._note("unpacked")
+                            return result
+                    finally:
+                        # Track completed clones until their actual lifetime
+                        # ends, including if an exception retains a traceback.
+                        budget._release(remaining)
         for path, value in zip(paths, values):
             if (path[-1] in ("u_syn", "eligibility") and isinstance(value, torch.Tensor)
                     and value.device.type == "cpu" and value.dtype == torch.float32
-                    and value.numel() * value.element_size() >= _LIGHT_SNAPSHOT_MIN_BYTES
+                    and value.numel() * value.element_size() >= _GENERATION_PACK_MIN_BYTES
                     and id(value) not in memo):
                 raw = value.detach().contiguous().numpy()
                 memo[id(value)] = _PackedSynapse(tuple(value.shape), zlib.compress(raw, 1))
@@ -3719,7 +3817,7 @@ class SparselyGatedCorticalMoE:
         """
         paths = self._dynamic_state_paths(include_synapse_matrices)
         return export_runtime_paths(self, paths, pack_synapses=(
-            not include_synapse_matrices and _PACK_GENERATION.get()))
+            not include_synapse_matrices and _generation_packing_enabled()))
 
     def _dynamic_state_paths(self, include_synapse_matrices: bool = True) -> List[Tuple]:
         paths: List[Tuple] = []
