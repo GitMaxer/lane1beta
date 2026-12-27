@@ -663,9 +663,13 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         # an already-enabled experimental actuator from the receiver, even
         # under compatibility restores that retain other new attributes.
         if module == "ziwago.organism.integrated" and name == "IntegrationConfig":
-            for switch in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
+            for switch in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled",
+                           "zano_mesh_credit_mode", "zano_mesh_credit_cost", "zano_mesh_credit_reserve"):
                 if switch not in attrs:
                     vars(obj).pop(switch, None)
+        if (module == "ziwago.organism.integrated" and name == "IntegratedOrganism"
+                and "_zano_credit_forecast" not in attrs):
+            vars(obj).pop("_zano_credit_forecast", None)
         if (module == "ziwago.core.synapse" and name == "GenesisSynapse"
                 and "_local_event_eligibility" not in attrs):
             vars(obj).pop("_local_event_eligibility", None)

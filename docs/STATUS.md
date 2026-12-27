@@ -650,3 +650,71 @@ per-credit provenance and recurrent payer attribution; actual G3 matched
 BASE/OFF/active/sham, native role/content/EOS and independent seed transfer,
 GPU performance and full slot/source/rollback preflight. Existing Wave28b
 runtime-only replay remains pinned and unaffected.
+
+### ZANO native trainer-credit admission — matched CPU pilot (2026-12-27 EET)
+
+Research branch `research/zano-native-admission`, previous commit
+`a7422d8c0395542f34ec2793ec9898d1d4f94f54`. Main 22816b8 is not changed.
+The experiment now reaches the real Flat supervised token-credit entry
+point, not a second/projected answer source.
+
+- `IntegrationConfig.zano_mesh_credit_mode` is default-off. Explicit
+  shadow, zonal-only control and active modes consume the existing single-use
+  SLL prediction, admitted native eligibility frames and actual current
+  physiology payer. Shadow computes the proposal then runs the original
+  native writer (no debit). Zonal-only sham withholds recurrent updates like
+  active but applies admissible zonal rows without pricing. Active prices
+  final accepted stored-dtype changes and debits actual ATP exactly once.
+  No recurrent payer is fabricated; its proposal is visible and withheld.
+- Every receipt binds target token, ordered physical forward ticks and
+  eligible credit ticks, payer/budget/cost/debit, requested mode and reason
+  when not applied. The actual Flat learning report and native replay carry
+  the nested receipt; replay rejects a mismatched target/clock/debit.
+- Full pre-credit CPU snapshot restores weights, physiology, RNG, cache and
+  owner state on failure after settlement. The transient failed forward is
+  invalidated, not resurrected with stale tensor identity; a fresh forward
+  is required. Explicit small-pilot cap (4096 total cortical neurons,
+  CPU-only, no external sleep callback) protects this expensive transactional
+  reference. It is not yet a full-scale G3/GPU trainer path.
+- 5 new actual trainer tests PASS, including post-settlement fault rollback,
+  receipt spoof rejection, native replay provenance, off/shadow trajectory,
+  active single debit and recurrence-matched sham. Full frozen selected
+  222-entry CI CPU gate **2904 PASS / 8 SKIP / 15 subtests PASS** in 115.94 s,
+  6852 tests collected. Matched independent-process default-off training
+  (3 seeds, before/after) = **6/6 exact** after normalizing only pre-existing
+  `_apical_episode_cache.memory_stamp` Python object ID and data pointer
+  fields; all tensor data, versions, RNG and token receipts remain included.
+  Raw cross-process hashes after training differ at those identities (not
+  claimed bitwise whole-export equality across processes); same-process
+  rollback remains full exact hash. Previous 38/38 off evidence at the
+  earlier native-owner commit is separate.
+
+#### Matched small CPU pilot — no language promotion
+
+`python tools/probes/zano_trainer_pilot.py`: 7 predeclared arms × seeds
+17/29/53, same three training relations per seed and reversed unseen pairs
+with same vocabulary; identical 72 training physical ticks per arm. Tiny
+controlled real Flat fixture, no G3/native production quality claim.
+No holdout tuning. Exact runtime hash before/after every heldout evaluation.
+
+| arm | received budget credit / control | actual ATP debit (sum) | heldout scored / correct | mean content NLL | EOS scored / 9 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| base off | — | 0 | 18 / 0 | 2.77205674 | 0 |
+| shadow | 18 shadow | 0 | 18 / 0 | 2.77205674 | 0 |
+| zonal-only sham | 18 control | 0 | 18 / 0 | 2.77205674 | 0 |
+| ATP active | 18 accepted | .02385813743 | 18 / 0 | 2.77206687 | 0 |
+| glia | — | 0 | 18 / 0 | 2.77205670 | 0 |
+| Genesis local event trace | — | 0 | 18 / 0 | 2.77205674 | 0 |
+| combined | 18 accepted | .02385813743 | 18 / 0 | 2.77206687 | 0 |
+
+All arms scored 12/18 training content positions and 6/9 training EOS
+positions, **0 correct** among those scored. Baseline itself fails the tiny
+synthetic task; absence of transfer is not evidence that the hypotheses
+cannot help an adequately eventful trained organism. ATP active versus
+recurrence-matched sham ΔNLL ≈ +1.01e-5 (worse, not improvement). No active
+promotion. Scientific gates remain: meaningful seed-matched learning
+signal and baseline ceiling; replace full snapshot with bounded exact
+before-images for representative G3 geometry, assign recurrent payer or
+retain explicit shadow, separate content/EOS and actual independent role
+transfer, G3 A–G/source import/rollback, GPU profiling. Keep issue #17 open.
+Existing pinned Wave28b replay unchanged.

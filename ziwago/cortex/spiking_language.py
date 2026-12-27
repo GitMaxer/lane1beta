@@ -644,7 +644,10 @@ class SpikingLanguageLoop:
 
     def learn(self, cortical_out, target_token: int, token_ids: Optional[Sequence[int]] = None,
               task_modulation: float = 1.0,
-              modulators: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+              modulators: Optional[Dict[str, float]] = None, *,
+              mesh_credit_receiver=None) -> Dict[str, float]:
+        if mesh_credit_receiver is not None and not callable(mesh_credit_receiver):
+            raise ValueError("invalid experimental Mesh credit receiver")
         self.validate_online_learning()
         task_modulation, modulators = self._learning_control_preflight(task_modulation, modulators)
         receipt = _PREDICTIONS.get(self)
@@ -667,8 +670,12 @@ class SpikingLanguageLoop:
             cortical_out._credit_used = True
             kwargs = ({"coincidence": (previous, scores.detach())} if previous is not None
                       else {"predicted": scores.detach()})
+            if mesh_credit_receiver is not None:
+                kwargs["mesh_credit_receiver"]=mesh_credit_receiver
             return self._learn_token(cortical_out, target_token, self.token_ids,
                                      task_modulation, modulators, **kwargs)
+        if mesh_credit_receiver is not None:
+            raise RuntimeError("experimental Mesh settlement requires current prediction credit")
         if self.requires_prediction_credit:
             raise RuntimeError("Need this loop's latest full prediction or a frozen LocalProjector")
         if receipt is not None:
@@ -684,7 +691,7 @@ class SpikingLanguageLoop:
         return self._learn_token(cortical_out, target_token, token_ids, task_modulation, modulators)
 
     def _learn_token(self, cortical_out, target_token, token_ids, task_modulation,
-                     modulators, *, coincidence=None, predicted=None):
+                     modulators, *, coincidence=None, predicted=None, mesh_credit_receiver=None):
         if not self.learning_enabled or self.mode != "normal" or task_modulation <= 0.0:
             return {"loss": None, "loss_status": "not_updated",
                     "apical_error_norm": 0.0,
@@ -937,18 +944,30 @@ class SpikingLanguageLoop:
                 (self.mesh_vector_encoder - mesh_vector_encoder_before).norm())
             dopamine = float((modulators or {}).get(
                 "da_phasic", (modulators or {}).get("da", 0.5)))
+            zano_mesh_receipt = None
             if not bool(getattr(self, "mesh_synapse_updates_enabled", True)):
                 mesh_update_norm = 0.0
             elif credit_indices:
                 eligible_credit = (population_credit_by_tick if len(credit_indices) == len(event_frames)
                                    else population_credit_by_tick[credit_indices])
-                mesh_update_norm = self.moe_cortex.synaptic_mesh.learn(
-                    eligible_credit, dopamine=dopamine,
-                    eligibility_by_tick=zonal_traces,
-                    recurrent_eligibility_by_tick=recurrent_traces,
-                    plasticity_by_tick=plasticity_samples or None,
-                    temporal_credit_denominator=self.temporal_bins,
-                    task_modulation=mod)
+                if mesh_credit_receiver is None:
+                    mesh_update_norm = self.moe_cortex.synaptic_mesh.learn(
+                        eligible_credit, dopamine=dopamine,
+                        eligibility_by_tick=zonal_traces,
+                        recurrent_eligibility_by_tick=recurrent_traces,
+                        plasticity_by_tick=plasticity_samples or None,
+                        temporal_credit_denominator=self.temporal_bins,
+                        task_modulation=mod)
+                else:
+                    if not clocked:
+                        raise ValueError("experimental Mesh settlement must be externally clocked")
+                    mesh_update_norm,zano_mesh_receipt = mesh_credit_receiver(
+                        eligible_credit, credit_tick_ids=tuple(event_frames[i].tick_id for i in credit_indices),
+                        dopamine=dopamine, eligibility_by_tick=zonal_traces,
+                        recurrent_eligibility_by_tick=recurrent_traces,
+                        plasticity_by_tick=plasticity_samples or None,
+                        temporal_credit_denominator=self.temporal_bins,
+                        task_modulation=mod)
             elif clocked:
                 mesh_update_norm = 0.0
             else:
@@ -992,6 +1011,7 @@ class SpikingLanguageLoop:
                 "mesh_vector_encoder_update_norm": float(mesh_vector_encoder_update.norm()),
                 "mesh_vector_encoder_applied_delta_norm": mesh_vector_encoder_applied_delta_norm,
                 "mesh_update_norm": float(mesh_update_norm),
+                **({"zano_mesh_budget": zano_mesh_receipt} if zano_mesh_receipt is not None else {}),
                 "mesh_recurrent_nmda_gain_mean": (
                     sum(s.nmda_gain for s in plasticity_samples) / len(plasticity_samples)
                     if plasticity_samples else None),

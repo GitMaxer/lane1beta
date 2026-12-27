@@ -77,6 +77,9 @@ class IntegrationConfig:
     # Experimental local co-agonist wiring. Preserve legacy behavior by default.
     volume_h2s_nmda_enabled: bool = False
     zano_glial_nmda_enabled: bool = False  # experimental local Ca × ATP co-agonist
+    zano_mesh_credit_mode: str = "off"  # explicit small-CPU pilot, off/shadow/zonal_control/active
+    zano_mesh_credit_cost: float = .1
+    zano_mesh_credit_reserve: float = .5
 
     def __post_init__(self):
         self.validate_controls()
@@ -86,12 +89,23 @@ class IntegrationConfig:
         for name in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
             if not getattr(self, name):
                 self.__dict__.pop(name, None)
+        if self.zano_mesh_credit_mode == "off":
+            for name in ("zano_mesh_credit_mode", "zano_mesh_credit_cost", "zano_mesh_credit_reserve"):
+                self.__dict__.pop(name, None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
         for name in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
             if type(getattr(self, name)) is not bool:
                 raise ValueError(f"{name} must be a bool")
+        if self.zano_mesh_credit_mode not in ("off", "shadow", "zonal_control", "active"):
+            raise ValueError("invalid ZANO Mesh credit mode")
+        if (isinstance(self.zano_mesh_credit_cost, bool)
+                or not math.isfinite(self.zano_mesh_credit_cost) or self.zano_mesh_credit_cost <= 0
+                or isinstance(self.zano_mesh_credit_reserve, bool)
+                or not math.isfinite(self.zano_mesh_credit_reserve)
+                or not 0 <= self.zano_mesh_credit_reserve <= 1):
+            raise ValueError("invalid ZANO Mesh credit budget parameters")
         if not isinstance(self.language_full_window, bool):
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
@@ -2588,6 +2602,41 @@ class IntegratedOrganism:
         # silently attach a previous token's loss to a newer physical tick.
         # Legacy fixture outputs without frames retain the compatibility path.
         frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
+        budget = receipt.get("zano_mesh_budget")
+        if "zano_mesh_budget" in receipt:
+            ticks=tuple(getattr(frame,"tick_id",None) for frame in frames)
+            if (not isinstance(budget,dict) or not ticks
+                    or any(type(t) is not int or t<0 for t in ticks)
+                    or not isinstance(budget.get("forward_ticks"),(list,tuple))
+                    or tuple(budget["forward_ticks"])!=ticks
+                    or ticks[-1]!=core.chemistry.tick
+                    or type(budget.get("target_token_id")) is not int
+                    or budget["target_token_id"]!=receipt.get("target_token_id")
+                    or budget.get("requested_mode") not in ("shadow","zonal_control","active")
+                    or budget.get("mode") not in ("shadow","control","accepted","not_applied","blocked_by_native_gate")):
+                raise ValueError("ZANO budget receipt contradicts native credit provenance")
+            credit_ticks=budget.get("credit_ticks")
+            debit=budget.get("actual_zonal_debit")
+            if (not isinstance(credit_ticks,(list,tuple))
+                    or any(type(t) is not int or t not in ticks for t in credit_ticks)
+                    or any(a>=b for a,b in zip(credit_ticks,credit_ticks[1:]))
+                    or isinstance(debit,bool) or not isinstance(debit,(int,float))
+                    or not math.isfinite(debit) or debit<0
+                    or (budget["mode"]!="accepted" and debit!=0.)
+                    or (budget["mode"]=="accepted" and budget["requested_mode"]!="active")
+                    or (budget["mode"]=="control" and budget["requested_mode"]!="zonal_control")):
+                raise ValueError("invalid ZANO accepted debit receipt")
+            if budget["mode"]=="accepted":
+                zones=budget.get("zones")
+                if (not isinstance(zones,list) or len(zones)!=self.n_zones
+                        or any(not isinstance(z,dict) or z.get("zone")!=i
+                               or not all(type(z.get(k)) in (int,float) and math.isfinite(z[k])
+                                          and z[k]>=0 for k in ("actual_debit","cost","budget"))
+                               or z["cost"]>z["actual_debit"] or z["actual_debit"]>z["budget"]
+                               for i,z in enumerate(zones))
+                        or debit!=sum(z["actual_debit"] for z in zones)
+                        or budget.get("recurrent_committed") is not False):
+                    raise ValueError("invalid per-zone ZANO accepted debit")
         captured_afferents, captured_spikes = {}, {}
         stores_episode = (store_hippocampus and self.hippo is not None
                           and self._last_hippo is not None)
@@ -2857,7 +2906,8 @@ class IntegratedOrganism:
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k not in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled") or v},
+                           if (k not in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled") or v)
+                           and (not k.startswith("zano_mesh_credit_") or self.cfg.zano_mesh_credit_mode != "off")},
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,

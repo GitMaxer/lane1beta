@@ -4030,6 +4030,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             cue, source = q_vec, "query_fallback_compatibility"
         from ..cognition.language.event_address import locate
         return cue, dict(pair_id=str(pair_id), target_position=len(prefix),
+                         **({"zano_mesh_budget": copy.deepcopy(update["zano_mesh_budget"])}
+                            if update is not None and "zano_mesh_budget" in update else {}),
                          target_token_id=int(target_token), prefix_ids=list(map(int, prefix)),
                          predicted_before_update=(update or {}).get("predicted_before_update"),
                          cue_source=source, mesh_event_available=available,
@@ -4057,6 +4059,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if life is None:
             return self._train_wave_with_neuromodulator_reward(
                 pairs, wave_idx, training_modules=training_modules, **options)
+        if getattr(life.cfg, "zano_mesh_credit_mode", "off") != "off":
+            from ..cortex.mesh_metabolic_admission import validate_training_scope
+            validate_training_scope(self)
         previous = life.training_active
         life.training_active = True
         try:
@@ -4408,9 +4413,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     # but make its meaning a real mesh-winner event.
                     spiking_neural_spike_tokens += int(mesh_winners > 0)
                     spiking_feature_norm_sum += feature_norm
-                    spiking_update = self.spiking_language_loop.learn(
-                        cortical_out, target_token, mesh_token_ids,
-                        task_modulation=f_mod, modulators=self.modulator_bundle())
+                    if life is not None and getattr(life.cfg, "zano_mesh_credit_mode", "off") != "off":
+                        from ..cortex.mesh_metabolic_admission import learn_native_token
+                        spiking_update = learn_native_token(
+                            self, cortical_out, target_token, mesh_token_ids,
+                            task_modulation=f_mod, modulators=self.modulator_bundle())
+                    else:
+                        spiking_update = self.spiking_language_loop.learn(
+                            cortical_out, target_token, mesh_token_ids,
+                            task_modulation=f_mod, modulators=self.modulator_bundle())
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(
