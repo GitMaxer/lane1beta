@@ -41,6 +41,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 import importlib
 import math
+from numbers import Integral
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -1929,22 +1930,41 @@ class CorticalSynapticMesh:
         source using the exact same target indices and connection weights.
         This is a linear transpose, not a normalized inverse projection.
         """
+        # Do not silently convert an invalid address or complex event receipt
+        # into another real feedback path. Native callers supply integer zone
+        # IDs and real credit; NumPy integer scalars remain valid.
+        scalar_tensor = (torch.is_tensor(zone_id) and zone_id.ndim == 0
+                         and zone_id.dtype in (torch.uint8, torch.int8, torch.int16,
+                                               torch.int32, torch.int64))
+        if isinstance(zone_id, bool) or not (isinstance(zone_id, Integral) or scalar_tensor):
+            raise ValueError("zone_id must be an integer scalar")
         zone = int(zone_id)
         if not 0 <= zone < self.n_zones:
             raise ValueError(f"zone_id must be in [0, {self.n_zones}), got {zone}")
-        credit = torch.as_tensor(population_credit).detach().float()
+        raw_credit = torch.as_tensor(population_credit)
+        if raw_credit.is_complex() or raw_credit.layout != torch.strided:
+            raise ValueError("Population credit must be dense real numeric data")
+        credit = raw_credit.detach().float()
         if credit.ndim < 1 or credit.shape[-1] != self.n_population:
             raise ValueError(
                 "Population credit's final dimension must equal mesh width "
                 f"({self.n_population}), got {tuple(credit.shape)}")
         if not bool(torch.isfinite(credit).all()):
             raise ValueError("Population credit must be finite")
-        targets = self.zone_targets[zone].to(device=credit.device, dtype=torch.long)
-        weights = self.zone_connection_weights[zone].to(
-            device=credit.device, dtype=credit.dtype)
-        expected = (self.n_population, self.connections_per_source)
-        if tuple(targets.shape) != expected or tuple(weights.shape) != expected:
+        # Validate the actual sparse map before dtype/device conversion. A
+        # fractional target used to be truncated by .long(), addressing a
+        # potentially different destination than the native forward map.
+        target_map, weight_map = self.zone_targets, self.zone_connection_weights
+        expected = (self.n_zones, self.n_population, self.connections_per_source)
+        if (not torch.is_tensor(target_map) or not torch.is_tensor(weight_map)
+                or target_map.shape != expected or weight_map.shape != expected):
             raise ValueError("Mesh zone projection has an invalid sparse-map shape")
+        if (target_map.layout != torch.strided or weight_map.layout != torch.strided
+                or target_map.dtype not in (torch.int32, torch.int64)
+                or weight_map.is_complex()):
+            raise ValueError("Mesh zone projection requires integer targets and real weights")
+        targets = target_map[zone].to(device=credit.device, dtype=torch.long)
+        weights = weight_map[zone].to(device=credit.device, dtype=credit.dtype)
         if (not bool(torch.isfinite(weights).all())
                 or bool((weights < 0.0).any())
                 or bool((targets < 0).any())
