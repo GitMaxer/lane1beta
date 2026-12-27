@@ -25,7 +25,9 @@ trained-task recall before/after each block and after sleep, including
 actual responses, committed EOS, unavailable, previously acquired and
 earlier tasks. Forgetting = previously observed correct then incorrect;
 unavailable is censored, not a counted loss or retention. First observed
-protected loss remains visible even after recovery. No panel answer ever
+protected loss remains visible even after recovery. Missing intermediate protected observations or missing candidate
+acquired recall cannot yield a positive screen; acquired-task losses are
+reported separately. No panel answer ever
 steers the trainer, selector or threshold. Independent protected panel
 is separate from descriptive train-task recall. Never equate absence of
 known baseline items to successful protection. Incomplete phase/score/

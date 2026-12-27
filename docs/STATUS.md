@@ -644,7 +644,7 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   cycle), actual protected and earlier trained-task recall boundaries,
   first forgetting, initial hash match and later trajectory divergences.
   Native/default runtime unchanged; no automatic priority or deployment.
-- 58/58 pure Wave41–47 tests (6 new), compileall passed. CI diagnostic
+- 60/60 pure Wave41–47 tests (8 new), compileall passed. CI diagnostic
   measures small real Flat with synthetic codec/short phase durations,
   plus 3-seed paired native energy challenge with controlled ATP reset
   and synthetic tags. Full JSON artifact and compact printed evidence;

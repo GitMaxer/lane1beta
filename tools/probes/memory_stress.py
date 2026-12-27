@@ -77,6 +77,8 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
     """
     _require(type(plan) is StressPlan and set(arms) == set(HOMEOSTASIS_ARMS),
              "Incomplete staged native comparison")
+    _require(all(0 < len(row["cycles"]) <= len(plan.stages) for row in arms.values()),
+             "Invalid number of observed stress stages")
     train_keys = [p.key for p in plan.combined.pairs]
     protected_keys = [c.case_id for c in cases]
     baseline_status = _status_rows(baseline, protected_keys)
@@ -105,7 +107,7 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
         ever_acquired = set()
         seen = set()
         profile = []
-        first_losses = {}
+        first_losses, first_acquired_losses = {}, {}
         for i, r in enumerate(row["cycles"]):
             stage = plan.stages[i]
             current = {p.key for p in stage.pairs}
@@ -129,6 +131,11 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
             for phase, protected in (("after_training", protected_awake), ("after_sleep", protected_nrem)):
                 for key in protected["forgotten"]:
                     first_losses.setdefault(key, {"stage": i+1, "phase": phase})
+            for key in acquired_loss["forgotten"]:
+                first_acquired_losses.setdefault(key, {"stage": i+1, "phase": "after_training"})
+            for key in ever_acquired:
+                if asleep[key] == "incorrect":
+                    first_acquired_losses.setdefault(key, {"stage": i+1, "phase": "after_sleep"})
             profile.append({
                 "stage": i+1, "protected_after_training": protected_awake,
                 "protected_after_sleep": protected_nrem,
@@ -145,16 +152,52 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
             })
             prev_protected, prev_train = protected_sleep, asleep
         profiles[arm] = {"stages": profile, "first_protected_losses": first_losses,
+                         "first_acquired_losses": first_acquired_losses,
                          "ever_acquired_train_keys": sorted(ever_acquired)}
     initial = stage_matches[0]
     initial_matched = all(initial[k] for k in ("matched_ticks", "matched_receipts", "matched_trainable_weights"))
     all_ticks = all(r["matched_ticks"] for r in stage_matches)
+    missing_intermediate = any(r["protected_after_training"]["unavailable"]
+                               for p in profiles.values() for r in p["stages"])
+    candidate = profiles["homeostatic"]
+    missing_acquired = any(r["earlier_acquired_tasks_after_training"]["unavailable"]
+                           or r["ever_acquired_unavailable_after_sleep"]
+                           for r in candidate["stages"])
     return {
+        "missing_intermediate_protected_recall": missing_intermediate,
+        "missing_candidate_acquired_recall": missing_acquired,
         "schedule_sha256": plan.sha256, "stage_matches": stage_matches,
         "matched_initial_training": initial_matched, "matched_all_stage_ticks": all_ticks,
         "protected_known_at_baseline": sorted(k for k, v in baseline_status.items() if v == "correct"),
         "profiles": profiles, "release_permitted": False,
     }
+
+
+def stress_status(cycle_screen, profile):
+    """Fail closed for intermediate evidence; observed loss is not causation."""
+    status = cycle_screen["status"]
+    if status.startswith("INVALID_"):
+        return status
+    if not profile["matched_initial_training"]:
+        return "INCONCLUSIVE_UNMATCHED_INITIAL_TRAINING"
+    if not cycle_screen["matched_natural_cycles"]:
+        return status
+    if not profile["matched_all_stage_ticks"]:
+        return "INCONCLUSIVE_UNMATCHED_STAGE_TICKS"
+    if not all(r["all_scored"] for r in profile["stage_matches"]):
+        return "INCONCLUSIVE_NO_SCORED_STAGE"
+    if not any(r["any_overflow"] for r in profile["stage_matches"]):
+        return "INCONCLUSIVE_NO_QUEUE_PRESSURE"
+    candidate = profile["profiles"]["homeostatic"]
+    if candidate["first_protected_losses"] or candidate["first_acquired_losses"]:
+        return "RETENTION_REGRESSION_OBSERVED"
+    if profile["missing_intermediate_protected_recall"]:
+        return "INCONCLUSIVE_MISSING_INTERMEDIATE_RECALL"
+    if profile["profiles"]["no_replay"]["first_protected_losses"]:
+        return "INCONCLUSIVE_CONTROL_REGRESSION"
+    if profile["missing_candidate_acquired_recall"]:
+        return "INCONCLUSIVE_MISSING_ACQUIRED_RECALL"
+    return status
 
 
 def run_stress_experiment(core, corpus, stages, panel, *,

@@ -154,7 +154,8 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
     if _stress_plan is not None:
         from tools.probes.memory_stress import StressPlan
         _require(compare_homeostasis and type(_stress_plan) is StressPlan
-                 and _stress_plan.combined == _pressure_plan and len(_stress_plan.stages) == cycles,
+                 and _stress_plan.combined == _pressure_plan and len(_stress_plan.stages) == cycles
+                 and tuple(p for stage in _stress_plan.stages for p in stage.pairs) == _pressure_plan.pairs,
                  "Invalid sequential stress plan")
     cases = validate_panel(cases, expected_panel_sha256, max_cases=max_cases)
     started = time.monotonic()
@@ -413,25 +414,8 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                            "queue_pressure_observed": overflow if _stress_plan is None else
                                any(r["any_overflow"] for r in stress["stage_matches"])}
     if _stress_plan is not None:
-        # Initial matched training is strictly required. Subsequent
-        # trajectories intentionally diverge, so log receipt/hash deltas
-        # without requiring state equality after different sleep policies.
-        # Negative observations are retained even on another failed gate.
-        if status.startswith("INVALID_") or screen["status"].startswith("INVALID_"):
-            status = screen["status"] if screen["status"].startswith("INVALID_") else status
-        elif not stress["matched_initial_training"]:
-            status = "INCONCLUSIVE_UNMATCHED_INITIAL_TRAINING"
-        elif not stress["matched_all_stage_ticks"]:
-            status = "INCONCLUSIVE_UNMATCHED_STAGE_TICKS"
-        elif not all(r["all_scored"] for r in stress["stage_matches"]):
-            status = "INCONCLUSIVE_NO_SCORED_STAGE"
-        elif not any(r["any_overflow"] for r in stress["stage_matches"]):
-            status = "INCONCLUSIVE_NO_QUEUE_PRESSURE"
-        elif not screen["matched_natural_cycles"]:
-            status = screen["status"]
-        elif stress["profiles"]["homeostatic"]["first_protected_losses"]:
-            status = "RETENTION_REGRESSION_OBSERVED"
-        # All staged results are diagnostic, never release.
+        from tools.probes.memory_stress import stress_status
+        status = stress_status(screen, stress)
     return {"schema": ("ziwago.memory_stress.v1" if _stress_plan is not None
                        else "ziwago.memory_homeostasis.v1" if compare_homeostasis
                        else "ziwago.memory_resilience.v1" if compare_resilience

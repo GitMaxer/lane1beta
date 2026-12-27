@@ -4,7 +4,7 @@ import unittest
 from collections import defaultdict
 
 from test_wave43_self_education import corpus_fixture
-from tools.probes.memory_stress import prepare_stress, stress_profile
+from tools.probes.memory_stress import prepare_stress, stress_profile, stress_status
 from tools.probes.memory_consolidation import HOMEOSTASIS_ARMS, RetentionCase
 
 
@@ -114,6 +114,28 @@ class StressContracts(unittest.TestCase):
         arms["resilient"]["cycles"][0]["stage_training"]["pair_receipts"].reverse()
         with self.assertRaises(ValueError):
             stress_profile(plan, cases, base, train, arms)
+
+    def test_intermediate_unavailable_cannot_yield_positive_status(self):
+        plan, cases, base, train, arms = observation_fixture()
+        screen = {"status": "NO_OBSERVED_HOMEOSTATIC_FORGETTING", "matched_natural_cycles": True}
+        self.assertEqual(stress_status(screen, stress_profile(plan, cases, base, train, arms)),
+                         screen["status"])
+        arms["homeostatic"]["cycles"][0]["protected_after_pressure"]["old"]["status"] = "unavailable"
+        self.assertEqual(stress_status(screen, stress_profile(plan, cases, base, train, arms)),
+                         "INCONCLUSIVE_MISSING_INTERMEDIATE_RECALL")
+        arms["homeostatic"]["cycles"][0]["protected_after_pressure"]["old"]["status"] = "incorrect"
+        self.assertEqual(stress_status(screen, stress_profile(plan, cases, base, train, arms)),
+                         "RETENTION_REGRESSION_OBSERVED")
+
+    def test_earlier_acquired_loss_blocks_positive_status(self):
+        plan, cases, base, train, arms = observation_fixture()
+        screen = {"status": "NO_OBSERVED_HOMEOSTATIC_FORGETTING", "matched_natural_cycles": True}
+        key = plan.stages[0].pairs[0].key
+        arms["homeostatic"]["cycles"][1]["train_recall_after_pressure"][key]["status"] = "incorrect"
+        p = stress_profile(plan, cases, base, train, arms)
+        self.assertEqual(p["profiles"]["homeostatic"]["first_acquired_losses"][key],
+                         {"stage": 2, "phase": "after_training"})
+        self.assertEqual(stress_status(screen, p), "RETENTION_REGRESSION_OBSERVED")
 
 
 if __name__ == "__main__":
