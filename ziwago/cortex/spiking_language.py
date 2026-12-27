@@ -587,10 +587,40 @@ class SpikingLanguageLoop:
             tick_credit[start:end].add_(credit[bin_index] / float(end - start))
         return tick_credit
 
+    def _learning_control_preflight(self, task_modulation, modulators):
+        """Validate all effective plasticity controls before consuming a score.
+
+        Invalid chemistry must not escape a late float conversion after the
+        router, historical dendrites or representation matrices are written.
+        Preserve ordinary finite scalar values and the existing gated path.
+        """
+        try:
+            mod = float(task_modulation)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("task_modulation must be finite") from exc
+        if not math.isfinite(mod):
+            raise ValueError("task_modulation must be finite")
+        if not self.learning_enabled or self.mode != "normal" or mod <= 0.0:
+            return mod, modulators
+        try:
+            source = modulators or {}
+            controls = {"ach": float(source.get("ach", 0.5))}
+            # Preserve the distinction between absent phasic DA (local
+            # apical fallback) and explicitly supplied phasic DA. Mesh DA
+            # prefers phasic DA when supplied, then tonic DA.
+            key = "da_phasic" if "da_phasic" in source else "da"
+            controls[key] = float(source.get(key, 0.5))
+        except (AttributeError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("SLL plasticity modulators must be finite scalars") from exc
+        if not all(math.isfinite(value) for value in controls.values()):
+            raise ValueError("SLL plasticity modulators must be finite scalars")
+        return mod, controls
+
     def learn(self, cortical_out, target_token: int, token_ids: Optional[Sequence[int]] = None,
               task_modulation: float = 1.0,
               modulators: Optional[Dict[str, float]] = None) -> Dict[str, float]:
         self.validate_online_learning()
+        task_modulation, modulators = self._learning_control_preflight(task_modulation, modulators)
         receipt = _PREDICTIONS.get(self)
         if getattr(cortical_out, "_credit_used", False):
             raise ValueError("Forward already consumed")
@@ -1076,6 +1106,8 @@ class SpikingLanguageLoop:
         mod = min(2.5, max(0.0, float(task_modulation)))
         if not math.isfinite(float(task_modulation)):
             raise ValueError("task_modulation must be finite")
+        if outs_window is not None:
+            mod, modulators = self._learning_control_preflight(mod, modulators)
         ids = list(self.token_ids) if token_ids is None else list(token_ids)
         self.ensure_tokens(ids + [int(t) for t in tgt.reshape(-1).tolist()])
         receipts: list = []

@@ -379,13 +379,19 @@ def _write_runtime_tensor_backups(
     with backup_path.open("wb") as stream:
         for tensor_id, (tensor, _version) in versions.items():
             offset = stream.tell()
+            digests = []
             for _selector, chunk in _runtime_tensor_chunks(tensor.detach()):
                 cpu_chunk = chunk.detach().to(device="cpu").contiguous()
-                stream.write(cpu_chunk.view(torch.uint8).numpy().tobytes())
+                raw = cpu_chunk.view(torch.uint8).numpy().tobytes()
+                digests.append(hashlib.sha256(raw).digest())
+                stream.write(raw)
             backups[tensor_id] = {
                 "offset": offset,
                 "shape": tuple(tensor.shape),
                 "dtype": tensor.dtype,
+                # Trust the before-image at capture, not a possibly damaged
+                # later read. Keep bounded per-chunk hashes in live metadata.
+                "chunk_sha256": tuple(digests),
             }
         stream.flush()
         os.fsync(stream.fileno())
@@ -394,24 +400,45 @@ def _write_runtime_tensor_backups(
 
 def _restore_runtime_tensor_backup(
         tensor: torch.Tensor, backup_path: Path, backup: Dict[str, object]) -> None:
-    """Restore one aliased large tensor from bounded raw chunks and verify it."""
+    """Authenticate and restore a large aliased tensor from bounded raw chunks.
+
+    Prevalidate the entire tensor's disk before-image before touching its
+    destination. Recheck every chunk again immediately before its restore
+    copy, so a change between verification and repair cannot be accepted.
+    """
     if tuple(tensor.shape) != tuple(backup["shape"]) or tensor.dtype != backup["dtype"]:
         raise RuntimeError("runtime tensor changed shape or dtype during evaluation")
+    digests = backup.get("chunk_sha256")
+    if not isinstance(digests, tuple):
+        raise RuntimeError("missing disk backup before-image digest")
+
+    def read_verified_chunk(stream, chunk, index):
+        byte_count = int(chunk.numel() * tensor.element_size())
+        raw = bytearray(stream.read(byte_count))
+        if len(raw) != byte_count:
+            raise RuntimeError("truncated disk backup for runtime tensor")
+        if index >= len(digests) or hashlib.sha256(raw).digest() != digests[index]:
+            raise RuntimeError("disk backup before-image digest mismatch")
+        return raw
+
     offset = int(backup["offset"])
     with backup_path.open("rb") as stream:
-        for _selector, target_chunk in _runtime_tensor_chunks(tensor):
-            byte_count = int(target_chunk.numel() * tensor.element_size())
-            stream.seek(offset)
-            raw = bytearray(stream.read(byte_count))
-            if len(raw) != byte_count:
-                raise RuntimeError("truncated disk backup for runtime tensor")
+        stream.seek(offset)
+        count = 0
+        for index, (_selector, target_chunk) in enumerate(_runtime_tensor_chunks(tensor)):
+            read_verified_chunk(stream, target_chunk, index)
+            count += 1
+        if count != len(digests):
+            raise RuntimeError("disk backup before-image chunk count mismatch")
+        stream.seek(offset)
+        for index, (_selector, target_chunk) in enumerate(_runtime_tensor_chunks(tensor)):
+            raw = read_verified_chunk(stream, target_chunk, index)
             source = torch.frombuffer(raw, dtype=torch.uint8).view(tensor.dtype)
             source = source.reshape(target_chunk.shape)
             with torch.no_grad():
                 target_chunk.copy_(source.to(device=tensor.device))
             if not _runtime_tensor_bytes_equal(target_chunk.detach().to(device="cpu"), source):
                 raise RuntimeError("disk-backed runtime tensor rollback verification failed")
-            offset += byte_count
 
 
 class ExternalEvaluationBackupCache:
@@ -1718,6 +1745,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                 f"{version_paths.get(tid, '<path unavailable>')}: "
                                 f"{type(exc).__name__}: {exc}")
                     if restore_errors:
+                        self._evaluation_restore_failed = {
+                            "error": "; ".join(restore_errors),
+                            "rollback_artifact": str(backup_path) if backup_path is not None else None,
+                            "large_tensor_sources_repaired": False,
+                        }
                         raise RuntimeError(
                             "read-only evaluation mutated aliased large tensor(s); "
                             "source repair failed before runtime restore: "
