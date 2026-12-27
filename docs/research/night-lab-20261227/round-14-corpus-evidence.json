@@ -1,0 +1,305 @@
+{
+  "base": {
+    "canonical": {
+      "eos_scored_once": true,
+      "file_sha": {
+        "dev.jsonl": "f368c2d1742ca84a78192f62ac35321e7ccad6d59447e6af825aaeafc8c36a2c",
+        "manifest.json": "9331e0bcfb3e29a970bb9adfb094633f2db73ab54edaed2b1b5f730b0d48151c",
+        "reserve.jsonl": "fa2a85e87fa93c511983d1193a33b44515d4a3acbd1eb494663b2996628a90dc",
+        "train.jsonl": "7ee88fd27fd017a3eb5ce2f49c4b67cee311db81136adb244c4a846562b568b1"
+      },
+      "lineage_sha": "209020aadcf252a25cbf3a69b56857a6f6bc9085ff844145576556e6072f0e74",
+      "manifest": {
+        "compiled_count": 16,
+        "dev_fraction": 0.1,
+        "duplicates_excluded": 1,
+        "eos_token_id": 50256,
+        "format": "ziwago.trace-corpus.v1",
+        "input_count": 17,
+        "input_lineage_sha256": "209020aadcf252a25cbf3a69b56857a6f6bc9085ff844145576556e6072f0e74",
+        "license_verification": "declared metadata only; independent rights review required",
+        "near_components_merged": 0,
+        "near_duplicate_threshold": null,
+        "near_pairs_checked": 0,
+        "provenance": [
+          {
+            "license": "lab-generated",
+            "source": "synthetic:tracefirst-fixture-v1",
+            "source_revision": ""
+          },
+          {
+            "license": "lab-generated",
+            "source": "synthetic:tracefirst-fixture-v1",
+            "source_revision": "1"
+          }
+        ],
+        "record_key_policy": "normalized_prompt_and_exact_token_ids.v2",
+        "records_sha256": "801123db082bbd2baa38311e3845ba9f357b654c99179411f5a1eae560a95289",
+        "reserve_fraction": 0.1,
+        "role_query_status": {
+          "observed": 16
+        },
+        "semantic_dedup_claimed": false,
+        "source_document_id_missing": 1,
+        "source_revision_missing": 1,
+        "split_policy": "connected family+scene+contrast+document+exact normalized text/prompt/token IDs+complete graph, before sharding",
+        "split_seed": 20261225,
+        "splits": {
+          "dev": {
+            "families": 1,
+            "records": 4,
+            "scored_positions": 38
+          },
+          "reserve": {
+            "families": 1,
+            "records": 4,
+            "scored_positions": 38
+          },
+          "train": {
+            "families": 2,
+            "records": 8,
+            "scored_positions": 76
+          }
+        },
+        "tokenizer_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vocab_size": 50257
+      },
+      "records_sha": "801123db082bbd2baa38311e3845ba9f357b654c99179411f5a1eae560a95289",
+      "roundtrip_exact": true,
+      "windows_sha": "380a9fc62c286f8f7c41fd66c4fd030bfa8f3278b4f71a102a83df9d4afd3f43"
+    },
+    "witnesses": {
+      "duplicate_json_key": {
+        "accepted": true,
+        "manifest_sha": "09705d44535d94720448a402cba4d555819dfb1786e0bd945851bf6d99c90b0f",
+        "materialized_digest_matches": true,
+        "materialized_sha": "09705d44535d94720448a402cba4d555819dfb1786e0bd945851bf6d99c90b0f",
+        "records": 2
+      },
+      "empty_foil": {
+        "accepted": true,
+        "manifest_sha": "987ae725ac0d010b15609faca005f5d54239bae04e42053eda13021a70c3d863",
+        "materialized_digest_matches": true,
+        "materialized_sha": "987ae725ac0d010b15609faca005f5d54239bae04e42053eda13021a70c3d863",
+        "records": 2
+      },
+      "family_shard": {
+        "accepted": true,
+        "manifest_sha": "cea8e0e203f2a85aca3545c5ea9dce4be238bda559265a2d106521361462be71",
+        "materialized_digest_matches": true,
+        "materialized_sha": "cea8e0e203f2a85aca3545c5ea9dce4be238bda559265a2d106521361462be71",
+        "records": 2
+      },
+      "family_split": {
+        "accepted": true,
+        "manifest_sha": "654d8f2f7db2a51de6a890953d94eb14ac0a430a0d872f108f73977e344e4f0b",
+        "materialized_digest_matches": true,
+        "materialized_sha": "654d8f2f7db2a51de6a890953d94eb14ac0a430a0d872f108f73977e344e4f0b",
+        "records": 2
+      },
+      "unknown_predicate": {
+        "accepted": true,
+        "manifest_sha": "af19cd9880f50984ee43a99ec1d9b4cbfbf04bc9208aca269dade42baa99ec21",
+        "materialized_digest_matches": false,
+        "materialized_sha": "09705d44535d94720448a402cba4d555819dfb1786e0bd945851bf6d99c90b0f",
+        "records": 2
+      },
+      "wrong_codec_answer": {
+        "codec_recheck": {
+          "supported": false
+        },
+        "digest_only": {
+          "accepted": true,
+          "manifest_sha": "92129a79eeaa6c6e951a3ade857545db642be576b5b2f92de4db3d67ccf1becc",
+          "materialized_digest_matches": true,
+          "materialized_sha": "92129a79eeaa6c6e951a3ade857545db642be576b5b2f92de4db3d67ccf1becc",
+          "records": 2
+        }
+      },
+      "wrong_manifest": {
+        "accepted": true,
+        "manifest_sha": "09705d44535d94720448a402cba4d555819dfb1786e0bd945851bf6d99c90b0f",
+        "materialized_digest_matches": true,
+        "materialized_sha": "09705d44535d94720448a402cba4d555819dfb1786e0bd945851bf6d99c90b0f",
+        "records": 2
+      },
+      "wrong_role_status": {
+        "accepted": true,
+        "manifest_sha": "a7428adf1391d8aa34d319d732c534e5f6773e69833c8a9d4fc327ac61f609a3",
+        "materialized_digest_matches": true,
+        "materialized_sha": "a7428adf1391d8aa34d319d732c534e5f6773e69833c8a9d4fc327ac61f609a3",
+        "records": 2
+      }
+    }
+  },
+  "candidate": {
+    "canonical": {
+      "eos_scored_once": true,
+      "file_sha": {
+        "dev.jsonl": "f368c2d1742ca84a78192f62ac35321e7ccad6d59447e6af825aaeafc8c36a2c",
+        "manifest.json": "9331e0bcfb3e29a970bb9adfb094633f2db73ab54edaed2b1b5f730b0d48151c",
+        "reserve.jsonl": "fa2a85e87fa93c511983d1193a33b44515d4a3acbd1eb494663b2996628a90dc",
+        "train.jsonl": "7ee88fd27fd017a3eb5ce2f49c4b67cee311db81136adb244c4a846562b568b1"
+      },
+      "lineage_sha": "209020aadcf252a25cbf3a69b56857a6f6bc9085ff844145576556e6072f0e74",
+      "manifest": {
+        "compiled_count": 16,
+        "dev_fraction": 0.1,
+        "duplicates_excluded": 1,
+        "eos_token_id": 50256,
+        "format": "ziwago.trace-corpus.v1",
+        "input_count": 17,
+        "input_lineage_sha256": "209020aadcf252a25cbf3a69b56857a6f6bc9085ff844145576556e6072f0e74",
+        "license_verification": "declared metadata only; independent rights review required",
+        "near_components_merged": 0,
+        "near_duplicate_threshold": null,
+        "near_pairs_checked": 0,
+        "provenance": [
+          {
+            "license": "lab-generated",
+            "source": "synthetic:tracefirst-fixture-v1",
+            "source_revision": ""
+          },
+          {
+            "license": "lab-generated",
+            "source": "synthetic:tracefirst-fixture-v1",
+            "source_revision": "1"
+          }
+        ],
+        "record_key_policy": "normalized_prompt_and_exact_token_ids.v2",
+        "records_sha256": "801123db082bbd2baa38311e3845ba9f357b654c99179411f5a1eae560a95289",
+        "reserve_fraction": 0.1,
+        "role_query_status": {
+          "observed": 16
+        },
+        "semantic_dedup_claimed": false,
+        "source_document_id_missing": 1,
+        "source_revision_missing": 1,
+        "split_policy": "connected family+scene+contrast+document+exact normalized text/prompt/token IDs+complete graph, before sharding",
+        "split_seed": 20261225,
+        "splits": {
+          "dev": {
+            "families": 1,
+            "records": 4,
+            "scored_positions": 38
+          },
+          "reserve": {
+            "families": 1,
+            "records": 4,
+            "scored_positions": 38
+          },
+          "train": {
+            "families": 2,
+            "records": 8,
+            "scored_positions": 76
+          }
+        },
+        "tokenizer_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vocab_size": 50257
+      },
+      "records_sha": "801123db082bbd2baa38311e3845ba9f357b654c99179411f5a1eae560a95289",
+      "roundtrip_exact": true,
+      "windows_sha": "380a9fc62c286f8f7c41fd66c4fd030bfa8f3278b4f71a102a83df9d4afd3f43"
+    },
+    "witnesses": {
+      "duplicate_json_key": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Duplicate compiled JSON key"
+      },
+      "empty_foil": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Invalid compiled native IDs"
+      },
+      "family_shard": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Exact family lineage component/split contamination"
+      },
+      "family_split": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Exact family lineage component/split contamination"
+      },
+      "unknown_predicate": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Unknown or invalid compiled predicate fields"
+      },
+      "wrong_codec_answer": {
+        "codec_recheck": {
+          "accepted": false,
+          "error": "ValueError",
+          "message": "Compiled prompt/answer differs from supplied native codec"
+        },
+        "digest_only": {
+          "accepted": true,
+          "manifest_sha": "92129a79eeaa6c6e951a3ade857545db642be576b5b2f92de4db3d67ccf1becc",
+          "materialized_digest_matches": true,
+          "materialized_sha": "92129a79eeaa6c6e951a3ade857545db642be576b5b2f92de4db3d67ccf1becc",
+          "records": 2
+        }
+      },
+      "wrong_manifest": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Compiled manifest summary/count mismatch"
+      },
+      "wrong_role_status": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "Compiled query role status inconsistent with observed spans"
+      }
+    }
+  },
+  "exact_canonical_parity": true,
+  "timing_1000_records": {
+    "base": [
+      {
+        "compile_seconds": 0.3637054979999448,
+        "load_seconds": 0.23247096899990538,
+        "maxrss_kib": 40028,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.1762986630000114
+      },
+      {
+        "compile_seconds": 0.5126171670000303,
+        "load_seconds": 0.2768687320000254,
+        "maxrss_kib": 45404,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.2104144779999615
+      },
+      {
+        "compile_seconds": 0.39918182500002786,
+        "load_seconds": 0.1833249960000103,
+        "maxrss_kib": 46172,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.18470460399998956
+      }
+    ],
+    "candidate": [
+      {
+        "compile_seconds": 0.5918642089999366,
+        "load_seconds": 0.3727874689999453,
+        "maxrss_kib": 41316,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.34285664299989094
+      },
+      {
+        "compile_seconds": 0.5747186170000305,
+        "load_seconds": 0.453765556999997,
+        "maxrss_kib": 46052,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.365892950999978
+      },
+      {
+        "compile_seconds": 0.43768332699994517,
+        "load_seconds": 0.542737944999999,
+        "maxrss_kib": 46692,
+        "records_sha": "c7ddfbe0b265e6b285c7a3cbcd1db726c547518813ec204d01ab9e7c3333218c",
+        "save_seconds": 0.263196741999991
+      }
+    ]
+  }
+}
