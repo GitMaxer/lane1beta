@@ -501,3 +501,33 @@ Final selected CPU gate with SciPy import blocked: **2411 passed,
 3 skipped, 15 subtests passed** in 246.75s (189 entries, PyTorch 2.16.0+cpu).
 5370 collected. All 147 new selected tests pass. No G3 or GPU execution;
 earlier Wave27 pilot unchanged and RUNNING at 02:16 EET.
+
+### Wave38 — paired physical credit, original-byte rollback, observed calibration (2026-12-27 EET)
+
+[Consolidated audit and primary literature](archive/WAVE38_SWARM_AUDIT.md).
+Native source SHA `41ccf6d3ba7bb7233d4170494639c5d65341a6162bef1f6c75723499d07bae55`.
+Exact 12/12 whole raw native state/receipt hashes versus Wave37. Native PV
+B>1 update now uses within-example paired activity: actual erroneous
+cross-example strengthening became correct depression; ordinary B1 exact.
+Physical scale prewrite admission. Disk rollback checks original-byte
+before-image digest, including cached receipt, rather than merely the
+reread bytes. Malformed DA/ACh controls no longer consume prediction
+receipt and partially mutate learning. F1 calibration actual observed
+post-axis features; strict legal prefix assembler abstained on small
+native capture (2/4 eventful, 12 ticks, exact restore), not evidence of
+G3 language or successful transfer. Two-scale temporal age and concept
+admission, proof of Laplace moment nonidentifiability.
+Exact integrated leaky action endpoint diffusion corrects variance at
+nonzero sigma (2000× high-leak actual witness; deterministic default
+exact). TRN/FO/HO state-neutral malformed-input admission. Chemistry
+near-rate precision, attenuated gain and first-phase timing guard;
+240 ordinary full telemetry receipts exact. No new phase or replay
+policy. Opt-in exact sparse CPU Mesh projection isolated 1.39–4.48×;
+full Mesh timing not reliable, default stays dense.
+Explicit safety costs and unresolved legacy baseline failures documented.
+
+Final selected gate with SciPy import blocked: **2522 passed, 3 skipped,
+15 subtests passed** in 234.55s, 198 entries, 5481 collected
+(PyTorch 2.16.0+cpu). One initial integration diagnostic mismatch
+corrected; restarted full gate on final source. No G3 or GPU execution;
+Wave27 pilot unchanged and RUNNING at 02:16 EET.

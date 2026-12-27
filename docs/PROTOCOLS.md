@@ -626,3 +626,17 @@ cell and Mesh activity/source sentinel must agree. Legal sequence
 marginal weights use stable trie posterior rather than rounded full-path
 log scores; EOS margins are difference-first. Hindsight dwell frontier
 must not be deployed as a causal policy or called content evidence.
+
+[Wave38](archive/WAVE38_SWARM_AUDIT.md): sampled leaky action noise uses
+the exact integrated endpoint variance; no continuous first-passage
+or deterministic-draw equivalence for changed subdivision claimed.
+Validate restored action owners/clock/ticket and stage thalamic candidate
+states before publishing; the default silent/normal paths remain exact.
+PV native batched credit uses mean of within-example products (not product
+of means), B1 exact. Before-image disk rollback needs original-byte digest
+verification, not just shape/size or equality to bytes reread. Native
+SLL modulation must be admitted before consumption and physical credit.
+F1 calibration uses observed post-axis read; strict legal prefix assembly
+requires individually captured full native alternatives, eventful rows
+and exact shared-prefix evidence. Sparse Mesh remains opt-in research.
+Temporal Laplace readout is not a chronology certificate.

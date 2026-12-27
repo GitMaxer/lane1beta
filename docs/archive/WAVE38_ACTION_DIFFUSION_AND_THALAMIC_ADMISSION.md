@@ -23,3 +23,5 @@ Thalamic owner faults reproduced: malformed FO base gate/spindle consumed the on
 - 9 new thalamic tests: 8 parent failures, one extreme-saturation control already passed old; all candidate passes. Final focused union 186/186 CPU tests passed.
 - A broader preliminary run included five pre-existing failures independently reproduced on exact pinned parent: two outdated VTE AST structure assertions, one stale phrase-marker AST assertion, two missing neuromodulatory reference in legacy training fixtures. They were not altered or counted as new regressions.
 - No proof of new GPU performance or of useful language generation.
+
+One-thread paired isolated deterministic 7-action64-context CPU gate, 8 alternating 100-call process-time repetitions: medians 591.7→905.5µs (1.53× cost), all numerical owner tensors exactly equal. Shared machine noisy (paired ratios .93–4.65); distinct-process wall timings were particularly confounded and are not an acceleration estimate. Keep state-neutral guard for correctness; GPU relay guard synchronization cost remains unmeasured.
