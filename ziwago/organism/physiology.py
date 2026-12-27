@@ -20,7 +20,7 @@ from weakref import WeakKeyDictionary
 
 import torch
 
-from ..chemistry.modulators import ChemState, NeuroChemistry
+from ..chemistry.modulators import ChemState, NeuroChemistry, _relax
 from ..config import ChemistryCfg
 
 
@@ -78,11 +78,6 @@ def _scaled_nonnegative_product(*factors: float) -> float:
         return math.ldexp(mantissa, exponent)
     except OverflowError as exc:
         raise ValueError("plasticity gain exceeds finite representation") from exc
-
-
-def _relax(value: float, target: float, tau_ms: float, dt_ms: float) -> float:
-    """Exact constant-target exponential; expm1 also handles very small dt."""
-    return value + (target - value) * -math.expm1(-dt_ms / tau_ms)
 
 
 @dataclass
@@ -359,14 +354,16 @@ class OrganismPhysiology(NeuroChemistry):
             raise ValueError("reward bundle must contain finite chemical observations")
         self.s.da_phasic = da_after
         self.s.ht = ht_after
-        self.reward_events += 1
+        # Integral subclasses (e.g. NumPy int64) have fixed-width arithmetic;
+        # receipts are unbounded Python integer counts, never wrapping clocks.
+        self.reward_events = int(self.reward_events) + 1
         self.last_reward = {
             "rpe": rpe,
             "delta": da_delta,
             "da_phasic_delta": da_delta,
             "ht_delta": ht_delta,
             "time_ms": self.time_ms,
-            "tick": self.tick,
+            "tick": int(self.tick),
         }
         return result
 
@@ -391,7 +388,7 @@ class OrganismPhysiology(NeuroChemistry):
         self.phase_events.append({
             "event": "transition" if phase != self.phase else "sleep_request",
             "from": self.phase, "to": phase, "reason": reason,
-            "provenance": provenance, "time_ms": self.time_ms, "tick": self.tick,
+            "provenance": provenance, "time_ms": self.time_ms, "tick": int(self.tick),
             "phase_elapsed_ms": self.phase_elapsed_ms,
             "process_s": self.process_s, "atp_mean": float(self.zone_atp.mean()),
             "vlpo": self.vlpo, "ox": self.s.ox,
@@ -636,6 +633,11 @@ class OrganismPhysiology(NeuroChemistry):
                 or isinstance(self.tick, bool) or not isinstance(self.tick, Integral) or self.tick < 0
                 or not isinstance(self.phase_events, list)):
             raise ValueError("invalid physiology clock state")
+        for name in ("ticks_awake", "ticks_asleep", "reward_events"):
+            value = getattr(self, name)
+            if ((type(value) is not int and (isinstance(value, bool) or not isinstance(value, Integral)))
+                    or value < 0):
+                raise ValueError(f"{name} must be a nonnegative integer receipt count")
 
     def _advance_undo(self):
         """Lightweight local undo for an exceptional later substep.
@@ -777,7 +779,7 @@ class OrganismPhysiology(NeuroChemistry):
             "effective_load": effective_load.tolist(),
             "dt_ms": dt,
         }
-        self.tick += 1
+        self.tick = int(self.tick) + 1
         remaining = dt
         elapsed = correction = 0.0
         try:
@@ -826,8 +828,8 @@ class OrganismPhysiology(NeuroChemistry):
                 remaining = next_remaining
                 self._check_phase()
             self.time_ms = end_time
-            self.ticks_awake += int(self.is_awake)
-            self.ticks_asleep += int(not self.is_awake)
+            self.ticks_awake = int(self.ticks_awake) + int(self.is_awake)
+            self.ticks_asleep = int(self.ticks_asleep) + int(not self.is_awake)
             return self.bundle()
         except Exception:
             if undo is not None:
@@ -881,10 +883,12 @@ class OrganismPhysiology(NeuroChemistry):
         # only by advance(). Never publish a NaN chemical actuator for a
         # restored state that has not passed physical admission yet.
         if (not all(math.isfinite(v) for v in result.values())
-                or not math.isfinite(self.time_ms) or not math.isfinite(self.tick)):
-            raise ValueError("chemical bundle must contain finite observations")
+                or not math.isfinite(self.time_ms)
+                or (type(self.tick) is not int and (isinstance(self.tick, bool) or not isinstance(self.tick, Integral)))
+                or self.tick < 0):
+            raise ValueError("chemical bundle must contain finite observations and a nonnegative integer tick")
         result.update(awake=bool(self.is_awake), phase=self.phase,
-                      time_ms=self.time_ms, tick=self.tick)
+                      time_ms=self.time_ms, tick=int(self.tick))
         return result
 
     def telemetry(self) -> dict:

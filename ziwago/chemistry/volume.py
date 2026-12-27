@@ -17,6 +17,7 @@ H₂S → D-серин → NMDA: астроглиальный путь; H₂S п
 from __future__ import annotations
 
 import math
+from .modulators import _finite_real
 
 import torch
 
@@ -194,6 +195,11 @@ class VolumeTransmission:
             raise ValueError("dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return self.no
+        # Kinetics may be restored or edited independently of construction.
+        # A negative time constant is active exponential growth, not decay.
+        for name in ("tau_no", "tau_h2s"):
+            if _finite_real(name, getattr(self, name)) <= 0.0:
+                raise ValueError(f"{name} must be positive")
         if not isinstance(ca, torch.Tensor) or not isinstance(spikes, torch.Tensor):
             raise ValueError("ca and spikes must be tensors")
         if ca.ndim == 1:

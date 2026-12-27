@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from numbers import Integral, Real
 from typing import Dict
 
 from ..config import ChemistryCfg
@@ -30,9 +31,40 @@ def heaviside(x: float, th: float) -> float:
     return 1.0 if x > th else 0.0
 
 
+def _finite_real(name: str, value) -> float:
+    """Admit scalar chemistry evidence before performing arithmetic."""
+    # Native chemistry supplies builtin floats; avoid the ABC and conversion
+    # cost on that hot path while still admitting ordinary real scalars.
+    if type(value) is not float:
+        if isinstance(value, bool) or not isinstance(value, Real):
+            raise ValueError(f"{name} must be a finite real scalar")
+        try:
+            value = float(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{name} must be a finite real scalar") from exc
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be finite")
+    return value
+
+
 def _relax(value: float, target: float, tau_ms: float, dt_ms: float) -> float:
-    """Exact first-order relaxation for a held target over ``dt_ms``."""
-    return value + (target - value) * -math.expm1(-dt_ms / tau_ms)
+    """Exact held-target relaxation, stable at both integration endpoints.
+
+    Preserve ordinary expm1 arithmetic for short/native steps. Near full
+    relaxation, the same expression subtracts almost all of the old level and
+    can erase a still-representable late tail or tiny target entirely.
+    """
+    ratio = dt_ms / tau_ms
+    alpha = -math.expm1(-ratio)
+    if alpha > 1.0 - 1e-8:
+        delta = value - target
+        decay = math.exp(-ratio)
+        if decay == 0.0 and delta != 0.0 and math.isfinite(delta):
+            # The exponential itself may underflow before multiplication
+            # by a large (but finite) initial concentration.
+            return target + math.copysign(math.exp(math.log(abs(delta)) - ratio), delta)
+        return target + delta * decay
+    return value + (target - value) * alpha
 
 
 @dataclass
@@ -127,58 +159,63 @@ class NeuroChemistry:
             raise ValueError("dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return s
-        # Validate all external drives before advancing any axis or clock.
-        # Python min/max otherwise turn NaN into an arbitrary endpoint.
-        for name, value in (("activity", activity), ("rpe", rpe),
-                            ("novelty", novelty), ("attention", attention),
-                            ("drive", drive), ("stress", stress), ("spikes", spikes)):
-            if not math.isfinite(float(value)):
-                raise ValueError(f"{name} must be finite")
-        w = 1.0 if self.is_awake else 0.0
-        # RPE is an event impulse, while novelty and attention are measured
-        # signals held over the interval. Relax the continuous state exactly
-        # over dt, then apply each event once.
-        s.da = _relax(s.da, 0.5, c.da_tau_tonic, dt) + rpe * 0.05
-        s.da = max(0.0, min(2.0, s.da))
-        # NE: новизна/сюрприз
-        s.ne = _relax(s.ne, 0.3 + novelty * 0.1 * c.ne_tau, c.ne_tau, dt)
-        s.ne = max(0.0, min(2.0, s.ne))
-        # ACh: внимание/обучение. Кламп обязателен: без него аккумулятор
-        # расходился (в кандидате v19 сохранено ach=11.56 при номинальном ~0.4),
-        # и все холинергические гейты (muscarinic, f_mod, порог арбитража)
-        # насыщались. То же, что у остальных осей (da/ne/ado/ox).
-        s.ach = _relax(s.ach, 0.4 + attention * 0.05 * c.ach_tau, c.ach_tau, dt)
-        s.ach = max(0.0, min(2.0, s.ach))
-        # 5-HT: терпение/ожидание награды
-        s.ht = _relax(s.ht, 0.3, c.ht_tau, dt) + max(0.0, -rpe) * 0.02
-        s.ht = max(0.0, min(2.0, s.ht))
-        # Аденозин: процесс S (Borbely)
-        if w:
-            s.ado += dt * c.ado_wake_gain * activity
-        else:
-            s.ado *= math.exp(-dt * c.ado_sleep_gain)
-        s.ado = max(0.0, min(1.0, s.ado))
-        # Орексин: поддержка wake-аттрактора, падает при давлении сна
-        s.ox = _relax(s.ox, drive, c.ox_tau, dt)
-        s.ox = max(0.0, min(1.0, s.ox))
-        # Wake/sleep: S>θ_sleep и OX<θ_collapse → потеря бодрствования
-        if self.is_awake and s.ado > c.sleep_threshold \
-                and s.ox < c.ox_collapse + 0.2:
-            self.is_awake = False
-            self.ticks_asleep = 0
-        elif not self.is_awake and s.ado < c.sleep_threshold * 0.5:
-            self.is_awake = True
-            self.ticks_awake = 0
-        self.ticks_awake += int(self.is_awake)
-        self.ticks_asleep += int(not self.is_awake)
-        # Кортизол: стресс (негеномный быстрый вход + медленный распад)
-        s.cort = _relax(s.cort, stress * 0.01 * c.cort_tau_nongenomic,
-                        c.cort_tau_nongenomic, dt)
-        s.cort = max(0.0, min(2.0, s.cort))
-        # Лактат/ATP: спайки тратят, покой восстанавливает (ANLS-шаттл)
+        # Preflight contextual values, mutable kinetics and legacy scalar
+        # state before computing any candidate. In particular a finite string
+        # is not numeric evidence and an invalid later tau cannot consume RPE.
+        activity, rpe, novelty, attention, drive, stress, spikes = (
+            _finite_real(name, value) for name, value in (
+                ("activity", activity), ("rpe", rpe), ("novelty", novelty),
+                ("attention", attention), ("drive", drive), ("stress", stress),
+                ("spikes", spikes)))
+        for name in ("da_tau_tonic", "ne_tau", "ach_tau", "ht_tau", "ox_tau",
+                     "cort_tau_nongenomic", "lactate_recover"):
+            if _finite_real(name, getattr(c, name)) <= 0.0:
+                raise ValueError(f"{name} must be positive")
+        for name in ("ado_wake_gain", "ado_sleep_gain", "lactate_spend",
+                     "sleep_threshold", "ox_collapse"):
+            if _finite_real(name, getattr(c, name)) < 0.0:
+                raise ValueError(f"{name} must be nonnegative")
+        for name in ("da", "ne", "ach", "ht", "ado", "ox", "cort", "lactate"):
+            _finite_real(name, getattr(s, name))
+        if (type(self.is_awake) is not bool or any(
+                isinstance(v, bool) or not isinstance(v, Integral) or v < 0
+                for v in (self.ticks_awake, self.ticks_asleep))):
+            raise ValueError("legacy chemistry wake clock is invalid")
+        # Compute ordinary values in the historical order, but publish as one
+        # transaction. Reject overflow before clamps can conceal it.
+        da = _relax(s.da, 0.5, c.da_tau_tonic, dt) + rpe * 0.05
+        ne = _relax(s.ne, 0.3 + novelty * 0.1 * c.ne_tau, c.ne_tau, dt)
+        ach = _relax(s.ach, 0.4 + attention * 0.05 * c.ach_tau, c.ach_tau, dt)
+        ht = _relax(s.ht, 0.3, c.ht_tau, dt) + max(0.0, -rpe) * 0.02
+        ado = (s.ado + dt * c.ado_wake_gain * activity if self.is_awake
+               else s.ado * math.exp(-dt * c.ado_sleep_gain))
+        ox = _relax(s.ox, drive, c.ox_tau, dt)
+        cort = _relax(s.cort, stress * 0.01 * c.cort_tau_nongenomic,
+                      c.cort_tau_nongenomic, dt)
         lactate_target = 1.0 - spikes * c.lactate_spend / c.lactate_recover
-        s.lactate = _relax(s.lactate, lactate_target, 1.0 / c.lactate_recover, dt)
-        s.lactate = max(0.0, min(1.0, s.lactate))
+        lactate_tau = 1.0 / c.lactate_recover
+        if not math.isfinite(lactate_tau):
+            raise ValueError("lactate recovery time must be finite")
+        lactate = _relax(s.lactate, lactate_target, lactate_tau, dt)
+        candidates = dict(da=da, ne=ne, ach=ach, ht=ht, ado=ado,
+                          ox=ox, cort=cort, lactate=lactate)
+        for name, value in candidates.items():
+            if not math.isfinite(value):
+                raise ValueError(f"{name} chemistry update must be finite")
+            low, high = self.STATE_BOUNDS[name]
+            candidates[name] = max(low, min(high, value))
+        awake, ticks_awake, ticks_asleep = self.is_awake, self.ticks_awake, self.ticks_asleep
+        # Wake/sleep transition is assessed against the bounded new pools.
+        if awake and candidates["ado"] > c.sleep_threshold \
+                and candidates["ox"] < c.ox_collapse + 0.2:
+            awake, ticks_asleep = False, 0
+        elif not awake and candidates["ado"] < c.sleep_threshold * 0.5:
+            awake, ticks_awake = True, 0
+        for name, value in candidates.items():
+            setattr(s, name, value)
+        self.is_awake = awake
+        self.ticks_awake = int(ticks_awake) + int(awake)
+        self.ticks_asleep = int(ticks_asleep) + int(not awake)
         # 2-AG: синтез по Ca2+-следу (k_synth·σ(Ca-θ)) - MAGL-гидролиз
         return self.s
 
@@ -207,7 +244,13 @@ class NeuroChemistry:
         if (not math.isfinite(synthesis) or synthesis < 0.0
                 or not math.isfinite(raw_tau) or tau <= 0.0):
             raise ValueError("2-AG kinetics require finite nonnegative synthesis and positive tau")
-        drive_rate = synthesis * max(0.0, raw_sig - base) / 20.0
+        delta_sig = max(0.0, raw_sig - base)
+        if 0.0 < ca_mean < 1e-8:
+            # Stable logistic difference around Ca=0, where subtracting
+            # equal rounded probabilities erases a real held source.
+            shifted = math.expm1(8.0 * ca_mean)
+            delta_sig = base * (1.0 - base) * shifted / (1.0 + base * shifted)
+        drive_rate = synthesis * delta_sig / 20.0
         ratio = dt / tau
         decay = math.exp(-ratio)
         if ratio < 1e-8:

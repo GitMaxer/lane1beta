@@ -32,13 +32,14 @@ import math
 from dataclasses import dataclass
 from typing import Dict
 
+from .modulators import _finite_real, _relax
+
 
 def _track(x: float, target: float, dt_s: float, tau_s: float) -> float:
     """Exact first-order relaxation, stable for large or fractional timesteps."""
     if dt_s <= 0.0:
         return float(x)
-    alpha = -math.expm1(-dt_s / tau_s)
-    return float(x + (target - x) * alpha)
+    return float(_relax(x, target, tau_s, dt_s))
 
 
 @dataclass
@@ -95,14 +96,13 @@ class ExtendedChemistry:
             raise ValueError("dt_ms must be finite and nonnegative")
         # A nonfinite contextual drive cannot be used as evidence for release.
         # Validate before advancing even the first concentration.
-        for name, value in (("spikes", spikes), ("stress", stress),
-                            ("arousal", arousal), ("social", social),
-                            ("threat", threat), ("damage", damage)):
-            if not math.isfinite(float(value)):
-                raise ValueError(f"{name} must be finite")
+        spikes, stress, arousal, social, threat, damage = (
+            _finite_real(name, value) for name, value in (
+                ("spikes", spikes), ("stress", stress), ("arousal", arousal),
+                ("social", social), ("threat", threat), ("damage", damage)))
         # A corrupt BDNF time constant used to fail only after nineteen
         # earlier axes were updated, or hide NaN through the final clamp.
-        if not math.isfinite(self.tau_bdnf_s) or self.tau_bdnf_s <= 0.0:
+        if _finite_real("BDNF time constant", self.tau_bdnf_s) <= 0.0:
             raise ValueError("BDNF time constant must be finite and positive")
         l, d = self.l, dt_ms / 1000.0
         # The final clamp is not a restore validator: Python min/max
@@ -117,6 +117,19 @@ class ExtendedChemistry:
             value = getattr(self, name)
             if not 0.0 <= value <= 2.0:
                 raise ValueError(f"{name} hormone state must be finite and in [0,2]")
+        # These two combined source expressions can overflow despite every
+        # individual contextual scalar being finite. Reject before changing
+        # any preceding agent; bounds on the published levels are not a
+        # substitute for finite source evidence.
+        atp_ext_target = 0.5 + 1.0 * damage + 0.2 * spikes
+        bdnf_drive = (0.35 + 0.85 * max(0.0, arousal - 0.55)
+                      + 1.35 * max(0.0, damage - 0.18)
+                      + 0.30 * spikes - 0.45 * stress)
+        if not math.isfinite(atp_ext_target):
+            raise ValueError("atp_ext source must be finite")
+        if not math.isfinite(bdnf_drive):
+            raise ValueError("BDNF source must be finite")
+        bdnf_target = max(0.15, min(1.5, bdnf_drive))
         def track(x, target, tau_s):
             return _track(x, target, d, tau_s)
         l.histamine = track(l.histamine, 0.2 + 0.6 * arousal, 60.0)
@@ -130,7 +143,7 @@ class ExtendedChemistry:
         l.neurotensin = track(l.neurotensin, 0.2 + 0.3 * arousal, 45.0)
         l.oxytocin = track(l.oxytocin, 0.2 + 0.6 * social, 120.0)
         l.co = track(l.co, 0.3 + 0.4 * spikes, 30.0)
-        l.atp_ext = track(l.atp_ext, 0.5 + 1.0 * damage + 0.2 * spikes, 5.0)
+        l.atp_ext = track(l.atp_ext, atp_ext_target, 5.0)
         l.d_serine = track(l.d_serine, 0.8 + 0.1 * spikes, 120.0)
         l.zn = track(l.zn, 0.3 + 0.5 * spikes, 0.5)
         l.glutamine = track(l.glutamine, max(0.0, 0.9 - 0.3 * spikes), 30.0)
@@ -141,17 +154,6 @@ class ExtendedChemistry:
         # BDNF (TrkB): умеренный тонус в спокойном бодрствовании (~0.45-0.55) и мощный выброс
         # при высокой когнитивной новизне/ошибке предсказания (damage > 0.18, arousal > 0.55),
         # подавляемый хроническим стрессом (кортизолом/CRH)
-        bdnf_target = max(
-            0.15,
-            min(
-                1.5,
-                0.35
-                + 0.85 * max(0.0, arousal - 0.55)
-                + 1.35 * max(0.0, damage - 0.18)
-                + 0.30 * spikes
-                - 0.45 * stress,
-            ),
-        )
         l.bdnf = track(l.bdnf, bdnf_target, self.tau_bdnf_s)
         # AgentLevels documents a shared 0..2 concentration range. Bound the
         # transmitter state *before* feeding it to the downstream membrane /
