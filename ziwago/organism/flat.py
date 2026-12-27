@@ -862,6 +862,53 @@ def _evaluation_instance_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
             if changed else base)
 
 
+
+# These exact builtin leaves cannot carry a native learning owner. Do not
+# repeatedly allocate visited-set entries for every token-ID/string/tensor
+# in the vocabulary and state inventories. Subclasses retain the generic path.
+_EVALUATION_PLAIN_LEAF_TYPE_IDS = frozenset(map(id, (
+    type(None), bool, int, float, complex, str, bytes, torch.Tensor)))
+
+
+def _evaluation_version_paths(snapshot, tensor_ids):
+    """Index diagnostic first paths of actual changed tensor identities.
+
+    This is not a guard or a restore plan. It only supplies error labels, and
+    must not run on clean transactions. Preserve the previous traversal order
+    and container-alias handling, even for multiple paths to the same tensor.
+    """
+    version_paths = {}
+    pending = set(tensor_ids)
+    visited = set()
+
+    def locate(value, path="$runtime"):
+        if not pending:
+            return
+        if isinstance(value, torch.Tensor):
+            tensor_id = id(value)
+            if tensor_id in pending:
+                version_paths[tensor_id] = path
+                pending.remove(tensor_id)
+            return
+        if isinstance(value, (dict, list, tuple)):
+            node_id = id(value)
+            if node_id in visited:
+                return
+            visited.add(node_id)
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    locate(child, f"{path}.{key}")
+                    if not pending:
+                        break
+            else:
+                for index, child in enumerate(value):
+                    locate(child, f"{path}[{index}]")
+                    if not pending:
+                        break
+
+    locate(snapshot)
+    return version_paths
+
 from ziwago.cognition.language.syntax import BA44AttractorSyntaxBridge
 from ziwago.cognition.language.readout import DendriticPlateauMatrixReadout
 from ziwago.app.data import TokenizedDialogPair
@@ -1756,41 +1803,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             except BaseException:
                 backup_dir.cleanup()
                 raise
-        version_paths: Dict[int, str] = {}
-        pending_tensor_ids = set(versions)
-        visited_snapshot_nodes = set()
-
-        def locate_versioned_tensors(value, path="$runtime"):
-            if not pending_tensor_ids:
-                return
-            if isinstance(value, torch.Tensor):
-                tensor_id = id(value)
-                if tensor_id in pending_tensor_ids:
-                    version_paths[tensor_id] = path
-                    pending_tensor_ids.remove(tensor_id)
-                return
-            if isinstance(value, dict):
-                node_id = id(value)
-                if node_id in visited_snapshot_nodes:
-                    return
-                visited_snapshot_nodes.add(node_id)
-                for key, child in value.items():
-                    locate_versioned_tensors(child, f"{path}.{key}")
-                return
-            if isinstance(value, (list, tuple)):
-                node_id = id(value)
-                if node_id in visited_snapshot_nodes:
-                    return
-                visited_snapshot_nodes.add(node_id)
-                for index, child in enumerate(value):
-                    locate_versioned_tensors(child, f"{path}[{index}]")
-
-        locate_versioned_tensors(snapshot)
         rollback_completed = False
         rollback_artifact_preserved = False
         patched = []
         visited = set()
         def disable(obj):
+            # Compare exact type identities only; a custom metaclass must
+            # not introduce an equality/hash callback into evaluation admission.
+            if id(type(obj)) in _EVALUATION_PLAIN_LEAF_TYPE_IDS:
+                return
             if id(obj) in visited:
                 return
             visited.add(id(obj))
@@ -1915,6 +1936,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 # live owner, after which repairing only the old source is too
                 # late.
                 if changed_before_restore:
+                    # Tensor versions/strict content were checked independently
+                    # above. Diagnose only the actual offenders, on failure.
+                    # Diagnostic lookup is never allowed to prevent repair.
+                    try:
+                        version_paths = _evaluation_version_paths(
+                            snapshot, (tid for tid, *_ in changed_before_restore))
+                    except BaseException:  # diagnostic only; repair takes priority
+                        version_paths = {}
                     restore_errors = []
                     for tid, tensor, _expected, _observed in changed_before_restore:
                         try:
