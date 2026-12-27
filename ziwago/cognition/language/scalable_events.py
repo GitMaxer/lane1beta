@@ -144,7 +144,9 @@ def local_credit(loop, frames, previous, onset, credit, *, propagate_recurrent: 
             rw = mesh.recurrent_connection_weights.to(device=direct.device, dtype=direct.dtype)
             rec_mask = (src == -2).to(direct.dtype)
             # Single-step local adjoint of recurrent_identity (0.85) + recurrent_graph (0.15).
-            rec_post = (dmass * rec_mask) * float(mesh.base_retention)
+            # dmass is [T, Z]; use zone-neutral mean credit across zones for src == -2
+            # so recurrently won cells never alias zone 0.
+            rec_post = dmass.mean(dim=1, keepdim=True) * rec_mask * float(mesh.base_retention)
             rec_graph_back = (rec_post[:, rt] * rw.unsqueeze(0)).sum(dim=-1)
             rec_back = 0.85 * rec_post + 0.15 * rec_graph_back
             direct = direct + rec_back

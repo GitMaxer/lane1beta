@@ -99,7 +99,12 @@ def test_local_credit_propagate_recurrent_reaches_recurrent_cells():
     _, _, d_on, _ = local_credit(loop, (frame,), prev, True, credit, propagate_recurrent=True)
     assert float(d_off[0, :64].abs().sum()) == 0.0
     assert float(d_on[0, :64].abs().sum()) > 0.0
-    assert torch.equal(d_off[0, 64:], d_on[0, 64:])
+    # Presynaptic cells in 64: that project into src==-2 cells in :64 may also receive graph credit.
+    rt = moe.synaptic_mesh.recurrent_targets
+    feeds_recurrent = (rt < 64).any(dim=-1)[64:]
+    if bool((~feeds_recurrent).any()):
+        assert torch.equal(d_off[0, 64:][~feeds_recurrent], d_on[0, 64:][~feeds_recurrent])
+    assert float((d_on - d_off).abs().sum()) > 0.0
 
 
 def test_sltt_full_mesh_trainer_decreases_loss_and_preserves_simplex():
