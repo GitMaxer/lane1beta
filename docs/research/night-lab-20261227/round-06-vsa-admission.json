@@ -1,0 +1,90 @@
+{
+  "base": [
+    {
+      "admitted": true,
+      "case": "negative_BPE_child",
+      "leaves": [
+        0,
+        1
+      ],
+      "owner_unchanged": true,
+      "same_sdr_as_real_AB": true
+    },
+    {
+      "active": [
+        40.0,
+        40.0
+      ],
+      "admitted": true,
+      "case": "boolean_hashed_IDs",
+      "learned_updates": 1,
+      "owner_changed": true
+    },
+    {
+      "admitted": true,
+      "case": "imaginary",
+      "materialized_finite": true,
+      "owner_changed": true
+    },
+    {
+      "admitted": true,
+      "case": "narrowing_overflow",
+      "materialized_finite": false,
+      "owner_changed": true
+    },
+    {
+      "admitted": true,
+      "case": "float_cache_alias",
+      "owner_unchanged": true,
+      "same_as_real_token0": true
+    },
+    {
+      "actual_router_input_l2": 108.06548309326172,
+      "case": "returned_cache_vector_mutation",
+      "owner_changed": true,
+      "physical_receipt_sha": "a529f1dab28d5ecda334127ce02ce4bb5693e55631b5d76bc6d9982d50e514ad",
+      "physical_tick": 1,
+      "subsequent_input_delta_l2": 793.4027709960938
+    }
+  ],
+  "root": [
+    {
+      "admitted": false,
+      "case": "negative_BPE_child",
+      "error": "BPE child token ID must be nonnegative",
+      "owner_unchanged": true
+    },
+    {
+      "admitted": false,
+      "case": "boolean_hashed_IDs",
+      "error": "token IDs must be a scalar or one-dimensional integer tensor",
+      "owner_changed": false
+    },
+    {
+      "admitted": false,
+      "case": "imaginary",
+      "error": "micro_weights must be a real tensor with the encoder's declared shape.",
+      "owner_changed": false
+    },
+    {
+      "admitted": false,
+      "case": "narrowing_overflow",
+      "error": "micro_weights must be finite after materialization.",
+      "owner_changed": false
+    },
+    {
+      "admitted": false,
+      "case": "float_cache_alias",
+      "error": "token ID must be a nonnegative integer scalar",
+      "owner_unchanged": true
+    },
+    {
+      "actual_router_input_l2": 0.8936553597450256,
+      "case": "returned_cache_vector_mutation",
+      "owner_changed": false,
+      "physical_receipt_sha": "d69604fe7c582c1a37c5b88f9bb6487975f82e9b2ae9d3615760d0e053c2caab",
+      "physical_tick": 1,
+      "subsequent_input_delta_l2": 0.0
+    }
+  ]
+}

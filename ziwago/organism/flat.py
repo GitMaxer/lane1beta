@@ -34,7 +34,7 @@ import torch.nn.functional as F
 from ziwago.organism.physiology import OrganismPhysiology
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
-from ziwago.core.sdr import CompositionalVSABPEEncoder
+from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
 from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, export_runtime_paths, export_runtime_tree,
     load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
@@ -2158,16 +2158,22 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return ids
 
     def get_vec64(self, tid: int) -> torch.Tensor:
-        t = int(tid)
+        t = _exact_nonnegative_id(tid)
         if t in self._vec64_cache:
-            return self._vec64_cache[t]
+            # A returned sensory receipt is caller-owned, not a mutable
+            # address into the encoder's persistent shared input cache.
+            return self._vec64_cache[t].clone()
         v = self.vsa_encoder.project_token_to_cortex(t)
         if len(self._vec64_cache) < 50257:
             self._vec64_cache[t] = v
+            return v.clone()
         return v
 
     def compute_stimulus_vec64(self, token_ids: List[int]) -> torch.Tensor:
         """Интегрирует входные токены реплики собеседника с ацетилхолиновым (ACh) фокусом на содержательных словах."""
+        # Validate the entire sensory address list before the first cache
+        # fill, decoder observation or temporal encoding operation.
+        token_ids = [_exact_nonnegative_id(tid) for tid in token_ids]
         if not token_ids:
             return self.get_vec64(262)
         stop_words = {
