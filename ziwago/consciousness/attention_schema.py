@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from numbers import Integral
 from typing import Dict, Optional
 
 import torch
@@ -74,6 +75,8 @@ class AttentionSchema:
         # Резкость конкуренции: во сколько раз «логарифмический разрыв»
         # между лидером и аутсайдерами нормируется до softmax-профиля.
         self.competition_margin = float(competition_margin)
+        if not math.isfinite(self.competition_margin) or self.competition_margin <= 0.0:
+            raise ValueError("competition_margin must be finite and positive")
 
     @classmethod
     def _validate_geometry(cls, cfg):
@@ -116,6 +119,8 @@ class AttentionSchema:
         # same target. Older runtimes stored actual_focus in state[4], which
         # leaked the label into the prediction. Clear that legacy coordinate.
         if actual_focus is not None:
+            if isinstance(actual_focus, bool) or not isinstance(actual_focus, Integral):
+                raise TypeError("actual_focus must be an integer module index")
             actual_focus = int(actual_focus)
             if actual_focus < 0 or actual_focus >= c.n_modules:
                 raise ValueError("actual_focus is outside the configured modules.")

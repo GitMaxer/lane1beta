@@ -97,6 +97,11 @@ class MetaHead:
     )
 
     def __init__(self, cfg: MetaHeadCfg, d_gw: int, seed: int = 0):
+        if (isinstance(cfg.d_hidden, bool) or not isinstance(cfg.d_hidden, int)
+                or cfg.d_hidden <= 0):
+            raise ValueError("d_hidden must be a positive integer")
+        if isinstance(d_gw, bool) or not isinstance(d_gw, int) or d_gw <= 0:
+            raise ValueError("d_gw must be a positive integer")
         self.cfg = cfg
         self._noise_seed = int(seed) + 17
         self._noise_streams = {}

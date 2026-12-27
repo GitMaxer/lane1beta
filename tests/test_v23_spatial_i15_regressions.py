@@ -36,6 +36,30 @@ def test_ast_target_is_not_part_of_its_predictive_features():
     assert right.state[4].item() == 0.0
 
 
+def test_ast_rejects_fractional_supervision_before_learning():
+    ast = AttentionSchema(AttentionSchemaCfg(d_schema=8, n_modules=5), seed=41)
+    state_before = ast.state.clone()
+    weights_before = ast.w_pred.clone()
+
+    with pytest.raises(TypeError, match="actual_focus"):
+        ast.step(0.3, 0.2, 0.4, 0.7, actual_focus=1.9, learn=True)
+
+    torch.testing.assert_close(ast.state, state_before)
+    torch.testing.assert_close(ast.w_pred, weights_before)
+
+
+@pytest.mark.parametrize(
+    "cfg,margin",
+    [
+        (AttentionSchemaCfg(d_schema=8, n_modules=6), 3.0),
+        (AttentionSchemaCfg(d_schema=8, n_modules=5), float("nan")),
+    ],
+)
+def test_ast_rejects_invalid_fixed_inventory_or_competition_config(cfg, margin):
+    with pytest.raises(ValueError):
+        AttentionSchema(cfg, seed=41, competition_margin=margin)
+
+
 def test_ast_without_observed_focus_does_not_train_a_fabricated_class():
     ast = AttentionSchema(AttentionSchemaCfg(d_schema=8, n_modules=5), seed=43)
     weights_before = ast.w_pred.clone()

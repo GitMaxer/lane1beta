@@ -17,6 +17,7 @@ sub-step; this module provides the readiness signal that ACL consumes.
 from __future__ import annotations
 
 import math
+from numbers import Integral, Real
 from typing import Dict, List, Sequence
 
 import torch
@@ -30,7 +31,8 @@ class DevelopmentalReadinessController:
                  ei_eps: float = 1e-6, ei_activity_floor: float = 1.0,
                  min_plastic_fraction: float = 0.25,
                  weights=(0.4, 0.4, 0.2)):
-        if (int(n_zones) <= 0 or not math.isfinite(eta_max) or eta_max < 0
+        if (isinstance(n_zones, bool) or not isinstance(n_zones, Integral)
+                or n_zones <= 0 or not math.isfinite(eta_max) or eta_max < 0
                 or not math.isfinite(g_inh_max) or g_inh_max < 0 or not math.isfinite(beta) or beta < 0
                 or not math.isfinite(sigma_0) or sigma_0 < 0 or not math.isfinite(k_sigma)
                 or not 0 <= theta_r <= 1 or int(window_w) <= 0
@@ -94,19 +96,43 @@ class DevelopmentalReadinessController:
     def _observe(self, obs: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
         out = {}
         for name in ("itpc", "pred_accuracy", "exc", "inh", "n_events"):
-            t = torch.as_tensor(obs[name], dtype=torch.float32).reshape(-1)
+            raw = torch.as_tensor(obs[name])
+            if raw.is_complex() or raw.dtype == torch.bool or raw.layout != torch.strided:
+                raise ValueError(f"observation {name} must be a dense real tensor")
+            t = raw.to(dtype=torch.float32).reshape(-1)
             if t.numel() != self.n_zones:
                 raise ValueError(f"observation {name} must have n_zones entries")
-            if not torch.isfinite(t).all():
+            if not bool(torch.isfinite(t).all()):
                 raise ValueError(f"observation {name} must contain only finite values")
             out[name] = t
+        devices = {value.device for value in out.values()}
+        if len(devices) != 1:
+            raise ValueError("DCC observations must share a device")
+        for name in ("itpc", "pred_accuracy"):
+            if bool((out[name] < 0.0).any()) or bool((out[name] > 1.0).any()):
+                raise ValueError(f"observation {name} must lie in [0, 1]")
+        for name in ("exc", "inh", "n_events"):
+            if bool((out[name] < 0.0).any()):
+                raise ValueError(f"observation {name} must be nonnegative")
         return out
+
+    def _move_state_to(self, device: torch.device) -> None:
+        for name in ("tau_mature", "age", "maturity", "eta", "g_inh",
+                     "sigma_noise", "readiness", "consecutive_ready", "closed",
+                     "closure_age"):
+            value = getattr(self, name)
+            if value.device != device:
+                setattr(self, name, value.to(device=device))
 
     def tick(self, obs: Dict[str, torch.Tensor], dt: float,
              retention_ok: bool = True) -> torch.Tensor:
-        if not math.isfinite(dt) or dt <= 0:
+        if (isinstance(dt, bool) or not isinstance(dt, Real)
+                or not math.isfinite(float(dt)) or dt <= 0):
             raise ValueError("dt must be finite and positive")
+        if not isinstance(retention_ok, bool):
+            raise TypeError("retention_ok must be bool")
         o = self._observe(obs)
+        self._move_state_to(o["itpc"].device)
         self.age = self.age + float(dt)
         self.maturity = self.maturity_prior(self.age)
         self.eta = self.eta_window(self.maturity)
@@ -142,7 +168,12 @@ class DevelopmentalReadinessController:
     def reopen(self, indices: Sequence[int], reason: str = "distribution_shift") -> int:
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("reopen reason must be a nonempty string")
-        idx = torch.unique(torch.as_tensor(list(indices), dtype=torch.long), sorted=True)
+        values = list(indices)
+        if any(isinstance(index, bool) or not isinstance(index, Integral)
+               for index in values):
+            raise TypeError("zone indices must be integers")
+        idx = torch.unique(torch.tensor(values, dtype=torch.long, device=self.closed.device),
+                           sorted=True)
         if idx.numel() and (int(idx.min()) < 0 or int(idx.max()) >= self.n_zones):
             raise ValueError("zone index out of range")
         self.closed[idx] = False

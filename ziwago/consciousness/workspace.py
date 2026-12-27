@@ -156,6 +156,8 @@ class GlobalWorkspace:
         candidate_vectors = []
         for candidate in candidates:
             raw = torch.as_tensor(candidate, device=device).detach().flatten()
+            if raw.is_complex():
+                raise ValueError("workspace candidates must be real-valued")
             if raw.numel() == 0 or not bool(torch.isfinite(raw).all()):
                 raise ValueError("workspace candidates must be nonempty and finite")
             vector = raw.to(dtype=torch.float32)

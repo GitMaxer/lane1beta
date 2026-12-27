@@ -156,6 +156,18 @@ def _meta_after_steps(n_steps: int = 14, err: float = 0.4, seed: int = 3):
     return meta, out
 
 
+@pytest.mark.parametrize(
+    "cfg,d_gw",
+    [
+        (MetaHeadCfg(d_hidden=0), 8),
+        (MetaHeadCfg(d_hidden=16), 0),
+    ],
+)
+def test_meta_head_rejects_invalid_runtime_dimensions(cfg, d_gw):
+    with pytest.raises(ValueError):
+        MetaHead(cfg, d_gw=d_gw)
+
+
 def test_meta_head_exposes_consumable_gate_contract():
     meta, out = _meta_after_steps()
     app = meta.apply_gates(out, trn_gain=torch.ones(4), beta_gw=8.0, replay_priority=0.5)
@@ -281,6 +293,8 @@ def test_workspace_rejects_invalid_candidates_without_mutating_state():
     old_x, old_gate = gw.x.clone(), gw.gate.clone()
     with pytest.raises(ValueError, match="nonempty and finite"):
         gw.compete([torch.full((32,), float("nan"))], ne=0.5)
+    with pytest.raises(ValueError, match="real-valued"):
+        gw.compete([torch.ones(32, dtype=torch.complex64)], ne=0.5)
     torch.testing.assert_close(gw.x, old_x)
     torch.testing.assert_close(gw.gate, old_gate)
 

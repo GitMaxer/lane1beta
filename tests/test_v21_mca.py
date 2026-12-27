@@ -87,6 +87,16 @@ class MCAMathTests(unittest.TestCase):
         self.assertAlmostEqual(float(gain[2]), 1.0, places=6)
         self.assertLess(float(gain[0]), float(gain[1]))
 
+    def test_row_susceptibility_matches_explicit_device_and_dtype(self):
+        mca = MetaplasticSusceptibility(beta_m=4.0)
+        mca.m = {(0, 0): 0.5}
+        gain = mca.row_susceptibility(
+            [0, 1], n_active=2, device=torch.device("cpu"), dtype=torch.float64)
+        self.assertEqual(gain.device.type, "cpu")
+        self.assertEqual(gain.dtype, torch.float64)
+        torch.testing.assert_close(
+            gain, torch.tensor([1.0 / 3.0, 1.0], dtype=torch.float64))
+
     def test_export_load_round_trip_and_budget_guard(self):
         mca = MetaplasticSusceptibility(max_entries=8, tau_m=2.0, half_sat=1.0)
         mca.observe(torch.randn(2, 3), torch.tensor([0.7, -0.4]), torch.tensor([0.6, -0.3, 0.1]),

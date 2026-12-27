@@ -160,6 +160,36 @@ class DCCDevelopmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "itpc.*finite"):
             dcc.tick(bad, dt=1.0)
 
+    def test_invalid_observations_are_rejected_before_state_advances(self):
+        for name, value in (
+            ("itpc", torch.tensor([0.0, 1.1])),
+            ("pred_accuracy", torch.tensor([-0.1, 0.2])),
+            ("exc", torch.tensor([1.0, -1.0])),
+            ("inh", torch.tensor([1.0, float("inf")])),
+        ):
+            dcc = DevelopmentalReadinessController(n_zones=2)
+            before = dcc.export_state_dict()
+            bad = ready_obs(2)
+            bad[name] = value
+            with self.assertRaises(ValueError):
+                dcc.tick(bad, dt=10.0)
+            after = dcc.export_state_dict()
+            for state_name in (
+                "age", "maturity", "eta", "g_inh", "sigma_noise",
+                "readiness", "consecutive_ready", "closed", "closure_age",
+            ):
+                torch.testing.assert_close(
+                    after[state_name], before[state_name], rtol=0, atol=0)
+
+    @unittest.skipIf(not torch.cuda.is_available(), "CUDA is unavailable")
+    def test_dcc_state_tracks_cuda_observation_device(self):
+        dcc = DevelopmentalReadinessController(n_zones=2)
+        obs = {name: value.cuda() for name, value in ready_obs(2).items()}
+        readiness = dcc.tick(obs, dt=10.0)
+        self.assertEqual(readiness.device.type, "cuda")
+        for name in ("age", "maturity", "eta", "readiness", "closed"):
+            self.assertEqual(getattr(dcc, name).device.type, "cuda")
+
     def test_export_load_round_trip_and_shape_guard(self):
         dcc = DevelopmentalReadinessController(n_zones=4, window_w=3, tau_mature=[100.0, 200.0, 300.0, 400.0])
         for _ in range(5):

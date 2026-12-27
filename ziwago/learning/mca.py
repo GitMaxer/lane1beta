@@ -121,14 +121,15 @@ class MetaplasticSusceptibility:
             self.evicted_entries += evicted
         return applied
 
-    def row_susceptibility(self, rows: Sequence[int], n_active: int) -> torch.Tensor:
+    def row_susceptibility(self, rows: Sequence[int], n_active: int,
+                           *, device=None, dtype=None) -> torch.Tensor:
         rows_t = torch.as_tensor(list(rows), dtype=torch.long)
         agg: Dict[int, float] = {}
         for (r, c), value in self.m.items():
             if 0 <= c < n_active:
                 agg[r] = max(agg.get(r, 0.0), value)
         gains = [1.0 / (1.0 + self.beta_m * agg.get(int(r), 0.0)) for r in rows_t.tolist()]
-        return torch.tensor(gains, dtype=torch.float32)
+        return torch.tensor(gains, dtype=dtype or torch.float32, device=device)
 
     def telemetry(self) -> Dict[str, object]:
         values = list(self.m.values())
