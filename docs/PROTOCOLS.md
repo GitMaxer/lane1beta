@@ -1011,3 +1011,49 @@ ticks. First actual training-feature reversal L2 distances measure
 separability, not learned composition; positive distance alone is insufficient.
 Holdout observations never enter the compact ledger. Full-language and release
 claims remain prohibited.
+
+## Deep Research V.6 — crossed context diagnosis and paired native ridge
+
+V.5 confounded pair retention with a new wrapper. Use
+`tools/probes/deep_research_v_context.py` on a fresh predeclared panel (seeds
+57–59, seed-specific permuted sensory IDs and shuffled pair offsets). All
+five offsets remain disjoint, 11 unordered pairs, two operation and two order
+variants (44 cases/cell). Teach stages A/B/C, two wrappers tag0 and tag1;
+test familiar tag0 and entirely unseen tag2 on both seen and novel pairs.
+Seen/tag0 is a **training-prompt diagnostic**; it never counts as independent
+generalization. Seen/tag2 isolates wrapper novelty; novel/tag0 isolates pair
+novelty; novel/tag2 crosses both. Score known pairs immediately at acquisition
+and after C; development at A and C; reserve once, after C. No choice or
+tuning based on dev/reserve. Entirely separate fresh sensory and output ID
+panel; reserve offset itself randomized per seed. All query/generation calls
+use the existing angle-control path, chosen before this experiment.
+
+The ordinary single-wrapper baseline receives only tag0 (half the capture
+budget). Ordinary multi-wrapper and consistency-ridge receive the **same**
+actual native event rows for both wrappers, at each stage captured on the
+previous ordinary multi-wrapper owner. Equal capture budget applies only to
+these two matched arms. No per-arm on-policy learning claim. Fit the same
+compact sufficient statistics G,C,counts. For each explicitly equivalent
+training intent and scoring position, verify both active ledger receipt
+digests, same role/order/op and target prefix, distinct wrapper, and all
+positions physically eventful. Otherwise skip the entire eventless pair and
+count it; no zip of incomplete rows. No validation/holdout labels enter
+the fit. Define D rows as h(q,tag0) - h(q,tag1), in actual post-role native
+decoder coordinates. Minimize the native summed centered least-squares
+objective plus ridge and fixed strength λ=1 times summed ||D W||²:
+
+    (G + ridge I + λ DᵀD) W = C - mean_full_vocab(C)
+
+Only the detached solve changes. Keep contrast Gram and active receipt
+identities separately attested; original ledger SHA, cross/counts, native
+surface generator and W owner unchanged by proposal. Fold inactive
+vocabulary columns with ordinary full-vocabulary centering, block solve,
+no full dense RHS; candidate/ordinary full W and contrast matrices still
+allocate storage. λ=0 must agree with the ordinary compact solver at native
+precision. Report logit-gap energy on physical training contrast rows (not
+evidence of free response or context robustness); score native greedy raw
+outputs and natural EOS independently. A conservative component gate
+vetoes any lost multi-wrapper reserve exact cases, reduced role contrasts,
+EOS/event regressions, missing prior competence or longitudinal retention
+loss, and requires actual shifted-reserve improvement. No component
+result authorizes release or constitutes real-corpus G3.

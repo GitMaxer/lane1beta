@@ -919,3 +919,88 @@ tests pass, including actual opt-in modes, same-bag invariant null,
 split leakage, inconsistent receipts and exact rollback. Cross-checkout
 default tiny native parity 15/15 with documented process-local pointer
 normalization. This is not a full test-suite pass or G3 validation.
+
+## Deep Research V.6 — crossed wrapper diagnosis and context consistency ridge
+
+Fresh panel seeds 57–59, randomized sensory/output ID inventory and
+pair-offset ordering, actual tiny 2 x 128 / 516D Coincidence SLL using the
+previously examined angle-control query path. Three sequential stages,
+44 teaching intents each and two wrapper variants. 792 physical capture
+cases, 2,376 eventful training positions, 7,128 training ticks, zero eventless.
+The single-wrapper subset receives half those captures; multi and ridge
+receive exactly the same observations, captured at the preceding ordinary
+multi owner. 6,336 actual native free rollouts, 73,074 physical ticks, 5,434
+learned-EOS rollouts, zero eventless. No weights, corpus or G3 release.
+
+### Crossed novelty results after C
+
+| Fit | Seen/familiar /396 | Seen/new wrapper /396 | Novel reserve/familiar /132 | Novel reserve/new wrapper /132 | Both reserve wrappers exact /132 |
+|---|---:|---:|---:|---:|---:|
+| Single-wrapper (half data) | 396 | 19 | 115 | 3 (2.27%) | 3 |
+| Ordinary multi-wrapper | 396 | 172 | 129 | 36 (27.27%) | 35 |
+| Matched context ridge, λ=1 | 396 | 199 | 129 | 49 (37.12%) | 48 |
+
+Seen/familiar is intentional exact training-prompt diagnostic, **not**
+independent language competence. Novel/shifted is new pair AND unseen
+wrapper; same label inventory but neither pair nor wrapper was fitted.
+Per seed novel/shifted exact: single [0,1,2], multi [14,4,18], ridge
+[20,6,23]; paired ridge improvement over equal-data multi on all three.
+Novel/familiar exact: multi [43,44,42], ridge [42,44,43]; aggregate equal
+does not imply no case loss. Reserve shifted both-order contrasts /66:
+0,6,12; operator contrasts /66: 0,7,9; all-four families /33: 0,0,0.
+Native learned EOS on shifted reserve /132: 40,119,124. This is meaningful
+but incomplete cross-context composition, not robust abstraction.
+
+At acquisition (A), familiar seen 132/132 in each arm, unseen wrapper
+61/132 single, 32/132 multi, 30/132 ridge. Therefore context fragility existed
+even before further teaching. After C, all 132/132 A and 132/132 B familiar
+cases in each arm retained, so the prior wrapper-shifted loss is not simply
+ordinary same-context forgetting. Shifted A retention (retained/baseline):
+5/61 single, 24/32 multi, 24/30 ridge; shifted B 1/13, 20/27, 27/34,
+respectively. Newly correct shifted A/B cases: 1/4, 34/37, 43/40,
+respectively. Both robustness and longitudinal shifted retention remain
+distinct; no arm meets an all-old-competence criterion.
+
+### Mechanism and veto
+
+The attached readout is not modified: the detached consistency solver
+uses the same active compact C/counts and adds DᵀD to G+ridge I from
+fully aligned, active native teaching receipts only. All 396 contrast
+rows per seed after C were available; no eventless pair suppressed.
+Final mean squared all-column logit discrepancy (ordinary → ridge)
+seed 57: 0.09177→0.04487; 58: 0.08728→0.04224; 59: 0.09527→0.04503.
+Nine λ=0 comparisons agree with native ordinary at tolerance (max W
+error 2.91e-11, **not bit identity**). Contrast Gram is a separate 2,130,048
+FP64 tensor bytes at 516D, not an extra dense vocabulary RHS; ordinary
+compact persistent statistic tensors 2,179,776 bytes, excludes metadata,
+full W, archived rows, temporary solves and peak memory. The reduction in
+training gap does not prove free invariance. Conservative gate **0/3
+pass**, including shifted retention losses, seed 57 lost familiar reserve
+case and previously correct shifted/known receipts. No automatic activation.
+
+Raw example seed 57 reserve unseen wrapper:
+`swap cue8 cue3 tag2`, gold IDs 10 25 31. Single outputs
+`out7 out7 out3 out8` (budget); multi `out8 out7 out3` (learned EOS);
+ridge `out8 out7` (learned EOS, correct). Full exact surface/ID responses
+including regressions and physical metrics preserved in
+`reports/research/context_v6/rollouts.csv`; stage/seed paired counts,
+regularization receipts and explicit vetoes in `summary.json`.
+No hidden rejection, label injection or output repair. Next prospective
+mechanism: train-only estimates of position-specific nuisance variation
+from matched input wrappers (a sensory reliability/quotient intervention
+before native temporal transmission), with frozen independent reserve and
+role-order preservation checks. Do not select or tune on the V.6 reserve.
+
+Reproduce:
+`python tools/probes/deep_research_v_context.py --output /tmp/context-v6.json --evidence-dir /tmp/context-v6-evidence`.
+
+Targeted research/role/native regression suite: **104 passed, 3 skipped**,
+one installed anyio/pytest deprecation warning. Full G3 and all historical
+suites are not evaluated.
+
+Explicit regression, seed 57 familiar reserve: `copy cue5 cue10 tag0`,
+expected and ordinary multi IDs 1 15 31 (`out1 out3`); ridge IDs 15 1 31
+(`out3 out1`), both learned EOS. The matched gate catches the role-order
+loss despite equal pooled familiar accuracy. Default tiny cross-checkout
+parity 15/15 with normalized process-local identity slots; production
+default untouched.
