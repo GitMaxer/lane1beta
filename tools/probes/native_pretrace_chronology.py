@@ -35,10 +35,16 @@ REFERENCE='8809b9ea66d9601f4aa24e4d4ddb4cce029929a5'
 def digest(owner):return data_sha256(export_runtime_tree(owner))
 
 def source_identity():
+    head=None;dirty=None
     try:
-        head=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True,timeout=5).strip()
-    except (OSError,subprocess.SubprocessError):head=None
+        def git(*args):
+            return subprocess.check_output(['git','-C',str(ROOT),*args],text=True,timeout=5).strip()
+        if Path(git('rev-parse','--show-toplevel')).resolve()==ROOT:
+            head=git('rev-parse','HEAD')
+            dirty=bool(git('status','--porcelain','--untracked-files=no'))
+    except (OSError,subprocess.SubprocessError):pass
     return dict(reference_main=BASE,nightlab_reference=REFERENCE,actual_checkout=head,
+                actual_checkout_tracked_dirty=dirty,
                 runtime_source_sha256=runtime_source_sha256(),probe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 
 def rng_snapshot():return torch.get_rng_state().clone(),random.getstate(),np.random.get_state()
@@ -214,7 +220,7 @@ def _compare_historical(cortex,observation):
                                      observation['gate'][0][0].tolist()),
                 future_only_feature_ids=((historic==0)&(live!=0)&(observation['x'][0]==0)).nonzero().flatten().tolist(),
                 matched_clone_sha=clone_sha,source_before_sha=source_before,source_after_sha=after,
-                same_error=True,post_clone_state_equal=digest(a)==digest(b),
+                same_error=True,process_rng_preserved=True,post_clone_state_equal=digest(a)==digest(b),
                 actual_eligibility_l1_by_feature=da.abs().sum(0).tolist(),
                 exposure_control_eligibility_l1_by_feature=db.abs().sum(0).tolist(),
                 actual_weight_delta_l1_by_feature=(a.w_ff.w-wa).abs().sum(0).tolist(),
@@ -303,7 +309,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     torch.set_num_threads(1)
-    source=source_identity()
+    source=source_identity();rng=rng_digest()
     witnesses=([native_witness(sparse,case,123) for sparse,case in
                 [(True,'repeat'),(True,'repeat_high'),(True,'novel'),(False,'novel'),(True,'same_tick')]]
                if args.quick else
@@ -317,10 +323,12 @@ def main():
                 plain=ordinary_observer_schedule(seed,zones,width,False)
                 observed=ordinary_observer_schedule(seed,zones,width,True)
                 if plain!=observed:raise RuntimeError('Native observer changed ordinary state or output')
-                checks.append(dict(zones=zones,width=width,seed=seed,exact=True,ticks=observed))
+                checks.append(dict(zones=zones,width=width,seed=seed,exact=True,plain_ticks=plain,observed_ticks=observed))
         result['ordinary_observer_parity']=checks
     if source_identity()!=source:raise RuntimeError('Source identity changed during diagnostic')
+    if rng_digest()!=rng:raise RuntimeError('Probe changed process RNG')
     result['source_identity_unchanged']=True
+    result['process_rng_preserved']=True
     result['release_permitted']=False
     with args.output.open('x') as out:json.dump(result,out,indent=2,allow_nan=False);out.write('\n')
     print(json.dumps(dict(status='complete',witnesses=len(witnesses),ordinary_parity=len(result.get('ordinary_observer_parity',[])))))
