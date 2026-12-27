@@ -79,6 +79,31 @@ class SchedulerTests(unittest.TestCase):
         for v in [(1.,.5,.4,.1),(.7,-.1,.4,.1),(.7,.5,1.1,.1),(.7,.5,.4,float("inf"))]:
             with self.assertRaises(ValueError):Observation(*v)
 
+    def test_reservation_preserves_late_witness(self):
+        obs=Observation(.92,1.,1.,0.)
+        results={}
+        for mode in ("metabolic","metabolic_reserved"):
+            s=ProbeScheduler(ComputePolicy(mode=mode),Epoch(0,192))
+            for t in range(192):
+                if s.should_probe(t):
+                    fixed=t>=160
+                    s.record(t,fixed,None if fixed else obs)
+                    if fixed:break
+            results[mode]=s
+        self.assertFalse(results["metabolic"].admitted)
+        self.assertTrue(results["metabolic_reserved"].admitted)
+        self.assertLessEqual(results["metabolic_reserved"].count,16)
+        self.assertGreaterEqual(results["metabolic_reserved"].probes[-1],160)
+
+    def test_reserved_cadence_chemistry(self):
+        p=ComputePolicy(mode="metabolic_reserved")
+        a=ProbeScheduler(p,Epoch(0,128))
+        b=ProbeScheduler(p,Epoch(0,128))
+        for s in (a,b):self.assertTrue(s.should_probe(0))
+        a.record(0,False,Observation(.525,1.,1.,.04))
+        b.record(0,False,Observation(.92,.2,1.,.04))
+        self.assertLess(a.due,b.due)
+
     def test_budget_random(self):
         import random
         r=random.Random(37)

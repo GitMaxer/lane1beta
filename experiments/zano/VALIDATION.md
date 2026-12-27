@@ -524,3 +524,40 @@ learning. Run `python experiments/zano/audit_metabolic_scheduler.py`
 (or `--reference-only`). Authenticated live owner/event provenance and
 full-organism transfer remain prerequisites. Main, trainer, generator,
 master checkpoint untouched.
+
+
+### Wave 37 first native result and budget-reservation correction
+
+Commit b531458, CPU audit 52137710428, artifact 17987157293,
+SHA256 cc3d28dafe472ca10c2bdfbaf498d7edd2c73e1f72b77eb67d64782a0f37a351.
+36/36 exact per-frame and checked owner parity in every mode; 16,704
+logical ticks. Full/native every-probe/periodic/metabolic native calls
+16704/11038/11428/14007; trace-only 0/5666/5276/2697; checks
+0/10912/1383/1882. Original metabolic lost 2969 trace-only ticks versus
+every-tick witness and had 5975 budget-exhausted refusals vs periodic
+959. It was slower than both alternatives on all four endpoint timing
+profiles (dense/mixed/quiet/switching: 1.328/.969/.972/1.067x vs full).
+**Negative result:** chemistry-only cadence is NOT a speed winner, and
+a shrinking residual spent probe budget before late FP32 fixed points.
+Fixed stride wins the declared work-score in this experiment. Actual
+chemistry controls valid: ACh .525→.92 changed first gap 5→24; native
+ATP/Ado release gain 1→.075 changed first gap 4→23. Wave35 optional
+certificate cannot admit exact reuse; guards pass. No change to native
+correctness.
+
+Add independent `metabolic_reserved` mode (original retained as
+control): after failed check, reserve the remaining tokens over the
+remaining affordable horizon, gap=max(chemistry heuristic,
+ceil((last_affordable_tick-current_tick)/checks_left)), capped by
+max_gap. Budget remains hard; if coverage infeasible, budget wins.
+No mandatory tick is delayed; no attempt to infer actual ATP energy.
+Two extra local tests pass (12/12 total): fixed point at tick 160/192
+missed by original early-exhausting policy but found by reservation,
+chemistry still changes reserved cadence. New independent confirmation
+uses seeds 43/89/137, otherwise same declared profiles and widths,
+compares all five modes; endpoint timing on new seed43. Chemistry
+controls unchanged seeds to check actual intervention and reserved
+mode. Record both positive/negative data; no claim that reserved mode
+must beat periodic or every-tick checking. First audit artifact remains
+separate and linked above. Retain all safety gates and disabled
+production integration.

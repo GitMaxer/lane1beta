@@ -140,7 +140,7 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
             exact=_bits(old,state.population_state)
             if clock is not None:
                 obs=None
-                if not exact and policy.mode=="metabolic":
+                if not exact and policy.mode!="periodic":
                     if features is None:
                         # Current observed native chemistry and qualified
                         # drive coverage, constant only within this epoch.

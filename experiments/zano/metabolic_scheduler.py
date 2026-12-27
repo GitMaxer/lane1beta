@@ -23,7 +23,7 @@ class ComputePolicy:
     min_net_gain: float = 2.
 
     def __post_init__(self):
-        if (self.mode not in ("metabolic","periodic")
+        if (self.mode not in ("metabolic","metabolic_reserved","periodic")
                 or any(type(v) is not int for v in (self.max_checks,self.max_gap,
                                                      self.min_remaining,self.periodic_gap))
                 or not 1<=self.max_checks<=512 or not 1<=self.max_gap<=512
@@ -115,7 +115,7 @@ class ProbeScheduler:
 
     def record(self,tick,fixed,obs=None):
         if (type(tick) is not int or tick!=self.pending or type(fixed) is not bool
-                or (not fixed and self.policy.mode=="metabolic" and type(obs) is not Observation)):
+                or (not fixed and self.policy.mode!="periodic" and type(obs) is not Observation)):
             raise ValueError("unmatched native probe")
         self.pending=None; self.count+=1
         self.probes.append(tick)
@@ -123,5 +123,18 @@ class ProbeScheduler:
             self.admitted=True
             return
         gap=next_gap(self.policy,obs)
+        if self.policy.mode=="metabolic_reserved":
+            # Preserve budget across the remaining affordable horizon.
+            # Do not consume all checks early merely because the residual
+            # is small. A strict max_gap can make full coverage infeasible
+            # on a very long epoch; in that case budget still wins.
+            left=self.policy.max_checks-self.count
+            last=self.epoch.end-1-self.policy.min_remaining
+            # Work-score guard may make the effective last tick earlier.
+            while last>tick and not self.policy.affordable(self.epoch.end-last-1):
+                last-=1
+            if left>0:
+                reserve=math.ceil(max(0,last-tick)/left)
+                gap=min(self.policy.max_gap,max(gap,reserve))
         self.gaps.append(gap)
         self.due=tick+gap

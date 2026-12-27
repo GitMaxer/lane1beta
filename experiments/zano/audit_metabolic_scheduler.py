@@ -12,13 +12,14 @@ from dual_time import Epoch
 from metabolic_scheduler import ComputePolicy,Observation,ProbeScheduler
 
 ROOT=Path(__file__).resolve().parents[2]
-SEEDS=(37,79,113)
+SEEDS=(43,89,137)  # independent confirmation after budget-reservation fix
 WIDTHS=(8,32,128)
 PROFILES=("dense","mixed","quiet","switching")
 LENGTHS=(48,96,128,192)
 ACH=(.0,2.,.5,2.)
-MODES=("full","always","periodic","metabolic")
+MODES=("full","always","periodic","metabolic","reserved")
 MET=ComputePolicy()
+RES=ComputePolicy(mode="metabolic_reserved")
 PER=ComputePolicy(mode="periodic")
 
 
@@ -104,7 +105,7 @@ def native():
 
     def run(initial,schedule,mode,capture=False):
         return replay(initial,schedule,enabled=mode!="full",capture=capture,
-                      policy=MET if mode=="metabolic" else PER if mode=="periodic" else None)
+                      policy=MET if mode=="metabolic" else RES if mode=="reserved" else PER if mode=="periodic" else None)
 
     def counts(r):
         admitted=sum(e["admitted_at"] is not None for e in r.epoch_receipts)
@@ -128,12 +129,13 @@ def native():
                     assert result.native_calls+result.trace_only_ticks==base.native_calls
                     assert len(result.frames)==base.native_calls
                     assert all(e["native_calls"]>=1 for e in result.epoch_receipts)
-                    if mode in ("periodic","metabolic"):
+                    if mode in ("periodic","metabolic","reserved"):
                         assert all(e["witness_checks"]<=MET.max_checks for e in result.epoch_receipts)
                     modes[mode]=counts(result)
                 owner_parity(initial,untouched)
                 assert modes["metabolic"]["trace_only_ticks"]<=modes["always"]["trace_only_ticks"]
                 assert modes["periodic"]["trace_only_ticks"]<=modes["always"]["trace_only_ticks"]
+                assert modes["reserved"]["trace_only_ticks"]<=modes["always"]["trace_only_ticks"]
                 rows.append(dict(seed=seed,n=n,profile=profile,modes=modes))
 
     def summarize(group):
@@ -147,10 +149,10 @@ def native():
     quiet=torch.zeros(2,1,32); dense=torch.ones(2,1,32)
     strong=torch.tensor([[1.,0.,0.],[1.,0.,0.]])
     weak=torch.tensor([[.15,.35,0.],[.15,.35,0.]])
-    def control(spikes,chem,ach):
+    def control(spikes,chem,ach,mode="metabolic"):
         s=[HeldInput(Epoch(0,128),spikes,torch.ones(2),chem,ach,1.)]
         f=run(initial,s,"full",True)
-        m=run(initial,s,"metabolic",True)
+        m=run(initial,s,mode,True)
         parity(f,m)
         e=m.epoch_receipts[0]
         assert e["probe_gaps"]
@@ -162,6 +164,12 @@ def native():
     atp_low=control(dense,weak,2.)
     assert ach_low["first_gap"]<ach_high["first_gap"]
     assert atp_high["first_gap"]<atp_low["first_gap"]
+    reserved_controls=dict(ach_low=control(quiet,strong,0.,"reserved"),
+                           ach_high=control(quiet,strong,2.,"reserved"),
+                           atp_high=control(dense,strong,2.,"reserved"),
+                           atp_low=control(dense,weak,2.,"reserved"))
+    assert reserved_controls["ach_low"]["first_gap"]<reserved_controls["ach_high"]["first_gap"]
+    assert reserved_controls["atp_high"]["first_gap"]<reserved_controls["atp_low"]["first_gap"]
 
     # Wave35 optional-value receipt can admit a quiet approximate value;
     # Wave37 must still refuse exact reuse when bits differ.
@@ -203,7 +211,7 @@ def native():
     # same clone/seal, rotating order, 5 repeats, no analytic or capture.
     timings=[]
     for profile in PROFILES:
-        initial=owner(37,128);schedule=inputs(37,128,profile)
+        initial=owner(43,128);schedule=inputs(43,128,profile)
         times={mode:[] for mode in MODES}
         for rep in range(5):
             ordered=MODES[rep%len(MODES):]+MODES[:rep%len(MODES)]
@@ -216,6 +224,8 @@ def native():
         timings.append(dict(profile=profile,seconds=med,
                             speedup_vs_full={mode:med["full"]/med[mode] for mode in MODES[1:]},
                             metabolic_vs_always=med["always"]/med["metabolic"],
+                            reserved_vs_always=med["always"]/med["reserved"],
+                            reserved_vs_periodic=med["periodic"]/med["reserved"],
                             witness_checks={mode:result[mode].witness_checks for mode in MODES},
                             trace_only={mode:result[mode].trace_only_ticks for mode in MODES}))
     return dict(summary=summarize(rows),profiles={p:summarize([r for r in rows if r["profile"]==p])
@@ -223,6 +233,7 @@ def native():
                 cases=rows,parity_cases=len(rows),logical_ticks=sum(LENGTHS)*len(rows),
                 timing=timings,chemistry_controls=dict(ach_low=ach_low,ach_high=ach_high,
                                                        atp_high=atp_high,atp_low=atp_low),
+                reserved_chemistry_controls=reserved_controls,
                 guards=dict(wave35_optional_allow=value_receipt.allow,wave37_trace_only=m.trace_only_ticks,
                             hard_budget_checks=budget.witness_checks,cost_veto_checks=expensive.witness_checks,
                             future_boundary_invariant=True))
@@ -233,7 +244,7 @@ def main():
     parser.add_argument("--reference-only",action="store_true")
     args=parser.parse_args()
     report={"scope":"isolated exact CPU replay; scheduler is compute policy, not ATP energy model",
-            "pure":pure(),"policy":MET.__dict__}
+            "pure":pure(),"policy":MET.__dict__,"reserved_policy":RES.__dict__}
     if not args.reference_only:report["native"]=native()
     print(json.dumps(report,indent=2,allow_nan=False))
 
