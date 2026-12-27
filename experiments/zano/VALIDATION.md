@@ -1356,3 +1356,71 @@ No external executable, mutable cache, callback, or live owner mutation.
   A/B conflicting labels score the identical pattern, and unique/shared
   groups exactly partition the corresponding aggregate. This also reduces
   redundant native evaluation ticks.
+
+### Wave47 — Adaptive Metaplasticity Intelligence (research only)
+
+* Keep pinned Wave46 native source/learn and all Wave46 tests/audits unchanged.
+  CPU FP32 B1 fresh private fixed-topology owner only. Shared streaming bank
+  retains exact Wave46 online native mean, raw fast/slow, event-time
+  chemically gated fast/slow, and mean gated fast trace (new history-chemical
+  arm). Three arms match fixed Wave46 routing without protection; gated mean
+  is new and uses observable post-clamp trace increments, not reconstructed
+  saturated events. Contact array storage O(edges), 45 bytes/contact including
+  target/mask copies, no per-tick snapshots. Current anchor and <=16 prior
+  observed-input anchors, no retained cloned owners. Measure tensor bytes
+  separately from Python metadata and ephemeral peak memory.
+* Six observable contexts: <=5/>5 ticks and first observed active input
+  transmission gain relative to later spike-mass-weighted mean (contrast
+  thresholds +/- .12). No task ID, environment ID, corruption marker,
+  future credit, or evaluation data enters the controller. History incumbent
+  starts each context; neutral contexts qualify history/dual, non-neutral
+  also history-chemical/dual-chemical. Explore only on preallocated probe
+  slots (every second context visit, max 32 per context, min 2 measurements
+  per arm, refresh every 8 probes, EMA .30, hysteresis .00015).
+  No unseen-arm score or counterfactual learning; unprobed visits use
+  incumbent, finite budget can exhaust (no indefinite adaptation guarantee).
+* At reward record current credit and score original first active frame
+  against one native replay of that input after the actual one learn call.
+  Optionally select a different previously observed training anchor,
+  replay before/after on detached reset state, compute signed teacher
+  alignment (normalized by cue amplitude, chemistry and credit L1).
+  Utility=current gain-.5*max(0,-old gain). Old anchor is not held-out
+  evaluation data; it is bounded past training input/credit. No alternate
+  weight updates. Probe count <=3 per probed reward, timing separately
+  charged. Actual gains are noisy/nonstationary and do not prove causal
+  superiority over counterfactual arms. One observation updates only the
+  chosen arm; quality tests are independent detached probes.
+* Dynamic consensus protection starts .20, can rise to .80 with EMA of
+  observed retention-loss share. Dominant sparse first observed source
+  identifies key (ambiguous inputs unkeyed); sign of received teacher vector
+  is considered only at reward. First contradiction scales protection .15,
+  repeated same contradiction confirms (2 observations) and releases
+  strength to zero for that update, then .15 factor for the next two
+  consistent visits. Restore normal afterwards; single challenge that returns
+  to prior sign is not a confirmed remap. Bounded LRU keys/anchors; repeated
+  wrong credit can still cause false remaps. Not context-aware speech or
+  general semantic task inference; contradictory identical inputs cannot
+  both map to different outputs without a context representation.
+* Same pre-normalization L1 cap .035/update and <=16 amplification as Wave46,
+  actual post-normalization change measured separately. Ten modes: native
+  last budget, Wave46 history/dual-chemical/full, new fixed chemical history,
+  fixed .80 and .20 protected history, same .20 history+remap without probes,
+  adaptive no-protection, full adaptive. Fixed shared-bank modes pay shared
+  adapter costs; Wave46 history is the strong economical baseline. No real
+  ATP/GPU budget or claim of improved speech.
+* New six seed IDs 4703/4709/4721/4723/4733/4751. Same native 2-zone
+  population-24 fanout-4 controlled cue association and random recurrence.
+  Two 36-episode tasks with three intentionally conflicting shared cues and
+  three unique cues; four conditions reliable, inverted, switching and
+  noisy-switching. Switching 12-episode blocks long reliable/inverted,
+  short neutral, long reliable/inverted/neutral. Noise uses independent
+  RNG ~15% wrong training targets; identical underlying inputs/true labels
+  to switching; held-out eval always uses true labels, only actually
+  supplied teacher vector available to controller. Identical fixtures across
+  modes and perturbed familiar cue/3-silent-tick evaluation every 12 rewards.
+  Balanced metric is mean of A acquisition, B acquisition, A retention,
+  not a simultaneous conflicting-cue classification claim. Paired seed
+  comparisons to history, all receipts, context decisions, actual/proposed
+  movement, probe/owner costs and full evaluation curves. No post-hoc
+  threshold or selected regime used for admission. 6 pure tests and 4 native
+  tests; upload early Wave47 raw evidence before Wave46 and older regression.
