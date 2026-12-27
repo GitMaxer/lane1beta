@@ -1,0 +1,763 @@
+{
+  "source_sha": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+  "seeds": {
+    "43": {
+      "seed": 43,
+      "initial_sha": "5ef645b1edbd1c5a3adf82967b58672c3e1e68140005e8ff598db78beaecbd36",
+      "initial_nonW_sha": "ffdab169468df4efd134e02e5be06129596c2f0a8555c49bfb1e141786e8d89a",
+      "initial_W_sha": "2d04ccd3d8eaf1c983d377ccf2b55ea4e9561f642c10e6aa7c216bbc59337e22",
+      "teacher_support": {
+        "A": {
+          "observed": 16,
+          "total": 16,
+          "content": 8,
+          "eos": 8,
+          "label_counts": {
+            "2266": 4,
+            "25706": 4,
+            "3797": 0,
+            "3290": 0,
+            "50256": 8
+          }
+        },
+        "B": {
+          "observed": 16,
+          "total": 16,
+          "content": 8,
+          "eos": 8,
+          "label_counts": {
+            "2266": 0,
+            "25706": 0,
+            "3797": 4,
+            "3290": 4,
+            "50256": 8
+          }
+        }
+      },
+      "panels": {
+        "untrained_A": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 0,
+              "first_correct": 1,
+              "learned_eos": 0,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 8,
+              "physical_ticks": 47,
+              "copy_n": 4,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 0,
+              "first_correct": 2,
+              "learned_eos": 0,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 6,
+              "physical_ticks": 34,
+              "copy_n": 2,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "5ef645b1edbd1c5a3adf82967b58672c3e1e68140005e8ff598db78beaecbd36",
+          "exact_restore": true
+        },
+        "after_A": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 35,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 1,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 27,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "26d007266dded86a7240695fc50e45e484c490c58a80d5b3fd5747ec3ce08222",
+          "exact_restore": true
+        },
+        "B_only": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 0,
+              "first_correct": 0,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 38,
+              "copy_n": 4,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 0,
+              "first_correct": 0,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 29,
+              "copy_n": 2,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "B_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 40,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "B_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 27,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "37299da7509f93333ab40a51da8e1828e66025fd501e29fc9b291ed1543c8f03",
+          "exact_restore": true
+        },
+        "A_plus_B_statistics": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 35,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 29,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "B_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 40,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "B_heldout": {
+              "n": 6,
+              "exact": 2,
+              "first_correct": 2,
+              "learned_eos": 6,
+              "premature_eos": 2,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 25,
+              "copy_n": 2,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "92226805fc4eeb30ca30d9e324234d4905fe46baa6e3676271a76690d4d3483e",
+          "exact_restore": true
+        }
+      },
+      "retention": {
+        "B_only": {
+          "train": {
+            "acquired_A_exact": 5,
+            "retained_exact": 0
+          },
+          "heldout": {
+            "acquired_A_exact": 3,
+            "retained_exact": 0
+          }
+        },
+        "A_plus_B_statistics": {
+          "train": {
+            "acquired_A_exact": 5,
+            "retained_exact": 5
+          },
+          "heldout": {
+            "acquired_A_exact": 3,
+            "retained_exact": 3
+          }
+        }
+      },
+      "raw_sha256": "50a2abd131b5b7a3909e37802a3c573fa5213532eb175bfda5ce6abd71aa41e9",
+      "guard": "GUARD peak RSS MiB 3317.7 exit 0"
+    },
+    "97": {
+      "seed": 97,
+      "initial_sha": "18adc31298e3275ff0c2ad90ea7e250ea488f3a61ca6e107e129a2536db9c77a",
+      "initial_nonW_sha": "d45bd18bbf9999cea9b8a5acd093e08e0d88b3e9ab2507d9b6ec6f122195de3d",
+      "initial_W_sha": "4fce0a7044492055ced9d5c3aba3c92bfd79059041b6dff49c0514a4eec629d2",
+      "teacher_support": {
+        "A": {
+          "observed": 16,
+          "total": 16,
+          "content": 8,
+          "eos": 8,
+          "label_counts": {
+            "2266": 4,
+            "25706": 4,
+            "3797": 0,
+            "3290": 0,
+            "50256": 8
+          }
+        },
+        "B": {
+          "observed": 16,
+          "total": 16,
+          "content": 8,
+          "eos": 8,
+          "label_counts": {
+            "2266": 0,
+            "25706": 0,
+            "3797": 4,
+            "3290": 4,
+            "50256": 8
+          }
+        }
+      },
+      "panels": {
+        "untrained_A": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 0,
+              "first_correct": 1,
+              "learned_eos": 0,
+              "premature_eos": 0,
+              "no_mesh_event": 2,
+              "token_budget": 6,
+              "physical_ticks": 46,
+              "copy_n": 4,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 0,
+              "first_correct": 3,
+              "learned_eos": 1,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 5,
+              "physical_ticks": 33,
+              "copy_n": 2,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "18adc31298e3275ff0c2ad90ea7e250ea488f3a61ca6e107e129a2536db9c77a",
+          "exact_restore": true
+        },
+        "after_A": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 40,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 26,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "4533bcb5e0443d4e22702b620086cec79301979bc1dec36094944491a4a66d13",
+          "exact_restore": true
+        },
+        "B_only": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 0,
+              "first_correct": 0,
+              "learned_eos": 8,
+              "premature_eos": 6,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 28,
+              "copy_n": 4,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 0,
+              "first_correct": 0,
+              "learned_eos": 6,
+              "premature_eos": 5,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 19,
+              "copy_n": 2,
+              "copy_exact": 0,
+              "relation_n": 4,
+              "relation_exact": 0,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "B_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 32,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "B_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 28,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "66638ba0e607f1c86da22eddd32c386ce591efbf3463e4e0f287a57748f33145",
+          "exact_restore": true
+        },
+        "A_plus_B_statistics": {
+          "aggregate": {
+            "A_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 40,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "A_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 26,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            },
+            "B_train": {
+              "n": 8,
+              "exact": 5,
+              "first_correct": 5,
+              "learned_eos": 8,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 32,
+              "copy_n": 4,
+              "copy_exact": 2,
+              "relation_n": 4,
+              "relation_exact": 3,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 1
+            },
+            "B_heldout": {
+              "n": 6,
+              "exact": 3,
+              "first_correct": 3,
+              "learned_eos": 6,
+              "premature_eos": 0,
+              "no_mesh_event": 0,
+              "token_budget": 0,
+              "physical_ticks": 28,
+              "copy_n": 2,
+              "copy_exact": 1,
+              "relation_n": 4,
+              "relation_exact": 2,
+              "relation_pairs": 2,
+              "relation_pairs_both_exact": 0
+            }
+          },
+          "state_sha": "93ab154d7cbe03584b85d5d520bb614890aacfe7e4607215a97274774bc2b409",
+          "exact_restore": true
+        }
+      },
+      "retention": {
+        "B_only": {
+          "train": {
+            "acquired_A_exact": 5,
+            "retained_exact": 0
+          },
+          "heldout": {
+            "acquired_A_exact": 3,
+            "retained_exact": 0
+          }
+        },
+        "A_plus_B_statistics": {
+          "train": {
+            "acquired_A_exact": 5,
+            "retained_exact": 5
+          },
+          "heldout": {
+            "acquired_A_exact": 3,
+            "retained_exact": 3
+          }
+        }
+      },
+      "raw_sha256": "64cdc0a08ebbf22ce5cd70c12b3aee75dfcdf151741088a7c0888aa13374ccc5",
+      "guard": "GUARD peak RSS MiB 3324.1 exit 0"
+    }
+  },
+  "combined": {
+    "untrained_A": {
+      "A_train": {
+        "n": 16,
+        "exact": 0,
+        "first_correct": 2,
+        "learned_eos": 0,
+        "premature_eos": 0,
+        "no_mesh_event": 2,
+        "token_budget": 14,
+        "physical_ticks": 93,
+        "copy_n": 8,
+        "copy_exact": 0,
+        "relation_n": 8,
+        "relation_exact": 0,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      },
+      "A_heldout": {
+        "n": 12,
+        "exact": 0,
+        "first_correct": 5,
+        "learned_eos": 1,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 11,
+        "physical_ticks": 67,
+        "copy_n": 4,
+        "copy_exact": 0,
+        "relation_n": 8,
+        "relation_exact": 0,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      }
+    },
+    "after_A": {
+      "A_train": {
+        "n": 16,
+        "exact": 10,
+        "first_correct": 10,
+        "learned_eos": 16,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 75,
+        "copy_n": 8,
+        "copy_exact": 4,
+        "relation_n": 8,
+        "relation_exact": 6,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 2
+      },
+      "A_heldout": {
+        "n": 12,
+        "exact": 6,
+        "first_correct": 6,
+        "learned_eos": 12,
+        "premature_eos": 1,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 53,
+        "copy_n": 4,
+        "copy_exact": 2,
+        "relation_n": 8,
+        "relation_exact": 4,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      }
+    },
+    "B_only": {
+      "A_train": {
+        "n": 16,
+        "exact": 0,
+        "first_correct": 0,
+        "learned_eos": 16,
+        "premature_eos": 6,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 66,
+        "copy_n": 8,
+        "copy_exact": 0,
+        "relation_n": 8,
+        "relation_exact": 0,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      },
+      "A_heldout": {
+        "n": 12,
+        "exact": 0,
+        "first_correct": 0,
+        "learned_eos": 12,
+        "premature_eos": 5,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 48,
+        "copy_n": 4,
+        "copy_exact": 0,
+        "relation_n": 8,
+        "relation_exact": 0,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      },
+      "B_train": {
+        "n": 16,
+        "exact": 10,
+        "first_correct": 10,
+        "learned_eos": 16,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 72,
+        "copy_n": 8,
+        "copy_exact": 4,
+        "relation_n": 8,
+        "relation_exact": 6,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 2
+      },
+      "B_heldout": {
+        "n": 12,
+        "exact": 6,
+        "first_correct": 6,
+        "learned_eos": 12,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 55,
+        "copy_n": 4,
+        "copy_exact": 2,
+        "relation_n": 8,
+        "relation_exact": 4,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      }
+    },
+    "A_plus_B_statistics": {
+      "A_train": {
+        "n": 16,
+        "exact": 10,
+        "first_correct": 10,
+        "learned_eos": 16,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 75,
+        "copy_n": 8,
+        "copy_exact": 4,
+        "relation_n": 8,
+        "relation_exact": 6,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 2
+      },
+      "A_heldout": {
+        "n": 12,
+        "exact": 6,
+        "first_correct": 6,
+        "learned_eos": 12,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 55,
+        "copy_n": 4,
+        "copy_exact": 2,
+        "relation_n": 8,
+        "relation_exact": 4,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      },
+      "B_train": {
+        "n": 16,
+        "exact": 10,
+        "first_correct": 10,
+        "learned_eos": 16,
+        "premature_eos": 0,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 72,
+        "copy_n": 8,
+        "copy_exact": 4,
+        "relation_n": 8,
+        "relation_exact": 6,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 2
+      },
+      "B_heldout": {
+        "n": 12,
+        "exact": 5,
+        "first_correct": 5,
+        "learned_eos": 12,
+        "premature_eos": 2,
+        "no_mesh_event": 0,
+        "token_budget": 0,
+        "physical_ticks": 53,
+        "copy_n": 4,
+        "copy_exact": 1,
+        "relation_n": 8,
+        "relation_exact": 4,
+        "relation_pairs": 4,
+        "relation_pairs_both_exact": 0
+      }
+    }
+  },
+  "asset_sha256": {
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+  }
+}
