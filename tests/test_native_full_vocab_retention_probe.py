@@ -194,8 +194,8 @@ def test_checkout_identity_is_observed_not_historical_constant(monkeypatch,tmp_p
     assert probe.verify_source_identity(archived,probe.source_identity(tmp_path))
 
 
-@pytest.mark.parametrize("eos_weight", [1.,2.])
-def test_sphere_only_ab_uses_original_anchor_and_one_a_conditioned_b_capture(monkeypatch,tmp_path,eos_weight):
+@pytest.mark.parametrize("eos_weight,joint", [(1.,False),(2.,False),(1.,True)])
+def test_sphere_only_ab_uses_original_anchor_and_one_a_conditioned_b_capture(monkeypatch,tmp_path,eos_weight,joint):
     """Orchestration contract; physical evidence remains in actual CPU receipts."""
     from contextlib import nullcontext
     import hashlib
@@ -238,7 +238,7 @@ def test_sphere_only_ab_uses_original_anchor_and_one_a_conditioned_b_capture(mon
         absent=[i for i,t in enumerate(ids) if t not in active]
         assert torch.equal(out[:,absent].contiguous().view(torch.uint8),anchor[:,absent].contiguous().view(torch.uint8))
         torch.testing.assert_close(out.norm(dim=0),anchor.norm(dim=0))
-        fits.append((tuple(y),data_sha256(out),kw.get("eos_weight",1.)))
+        fits.append((tuple(y),data_sha256(out),kw.get("eos_weight",1.),kw.get("joint_margin")))
         return out,active,detail
     monkeypatch.setattr(probe,'capture',capture)
     monkeypatch.setattr(probe,'free',free)
@@ -246,14 +246,21 @@ def test_sphere_only_ab_uses_original_anchor_and_one_a_conditioned_b_capture(mon
     args=SimpleNamespace(seed=42,assets=tmp_path,zones=2,width=128,panel='tiny',vocabulary='pilot',
                          recovery=1,no_release=False,max_ticks=1000,max_seconds=30,max_tokens=3,
                          sphere_only=True,sphere_controls=False,fit_steps=10,ridge=.1,through='AB',
-                         sphere_ab_eos_weight=eos_weight)
+                         sphere_ab_eos_weight=eos_weight,sphere_ab_joint_margin=joint)
     receipts=[]
     result=probe.run(args,receipts.append)
     assert result['source_restored'] and torch.equal(loop.w_projector,anchor)
-    assert [r['stage'] for r in receipts]==['start','initial_A','capture_A','fit_sphere_ce','A_sphere_ce',
-        'capture_B','fit_sphere_ce','B_only_sphere_ce','fit_sphere_ce','AB_sphere_ce'+('_weighted_eos' if eos_weight!=1. else ''),'summary']
-    assert [y for y,_,_ in fits]==[(1,5,2,5),(3,5,4,5),(1,5,2,5,3,5,4,5)]
-    assert [weight for _,_,weight in fits]==[1.,1.,eos_weight]
+    if joint:
+        assert [r['stage'] for r in receipts]==['start','initial_A','capture_A','fit_sphere_ce','A_sphere_ce',
+            'capture_B','fit_sphere_ce','AB_baseline','fit_sphere_ce','AB_joint_margin','summary']
+        assert [y for y,_,_,_ in fits]==[(1,5,2,5),(1,5,2,5,3,5,4,5),(1,5,2,5,3,5,4,5)]
+        assert [m for *_,m in fits]==[None,None,.1]
+        assert all('raw_train_joint_margins' in receipts[i] for i in (6,8))
+    else:
+        assert [r['stage'] for r in receipts]==['start','initial_A','capture_A','fit_sphere_ce','A_sphere_ce',
+            'capture_B','fit_sphere_ce','B_only_sphere_ce','fit_sphere_ce','AB_sphere_ce'+('_weighted_eos' if eos_weight!=1. else ''),'summary']
+        assert [y for y,_,_,_ in fits]==[(1,5,2,5),(3,5,4,5),(1,5,2,5,3,5,4,5)]
+        assert [weight for _,_,weight,_ in fits]==[1.,1.,eos_weight]
     assert len(captures)==4 and all(w==data_sha256(anchor) for fam,_,w in captures if fam=='A')
     assert all(w==fits[0][1] for fam,_,w in captures if fam=='B')
     assert receipts[2]['capture_owner_W_sha']==data_sha256(anchor)
@@ -280,3 +287,43 @@ def test_sphere_eos_weighted_objective_matches_full_native_competition():
     torch.testing.assert_close(candidate.norm(dim=0),anchor.norm(dim=0))
     assert report['train_eos_weight']==2. and report['train_eos_id']==eos
     with pytest.raises(ValueError):sphere_competitor_fit(anchor,x,labels,ids,eos_id=-1,eos_weight=2.)
+
+
+def test_joint_margin_objective_and_receipt_include_strongest_frozen_non_eos():
+    from tools.probes.native_full_vocab_retention import sphere_competitor_fit,raw_train_joint_margins
+    g=torch.Generator().manual_seed(83)
+    x=torch.randn(8,7,generator=g)
+    anchor=torch.nn.functional.normalize(torch.randn(7,29,generator=g),dim=0)
+    ids=tuple(range(29));eos=28
+    labels=(1,eos,2,eos,1,eos,2,eos)
+    candidate,active,detail=sphere_competitor_fit(anchor,x,labels,ids,max_iter=40,block=3,eos_id=eos,joint_margin=.1)
+    def direct(w):
+        logits=x.double()@w.double()
+        ce=torch.nn.functional.cross_entropy(logits,torch.tensor(labels),reduction='sum')
+        raw=torch.stack([r[eos]-r[:eos].max() if y==eos else r[y]-r[eos] for r,y in zip(logits,labels)])
+        return float(ce+torch.relu(.1-raw).sum()+.05*(w[:,list(active)].double()-anchor[:,list(active)].double()).square().sum())
+    assert abs(detail['loss_before']-direct(anchor))<1e-10
+    assert abs(detail['loss_after']-direct(candidate))<2e-6
+    absent=[t for t in ids if t not in active]
+    assert torch.equal(candidate[:,absent].contiguous().view(torch.uint8),anchor[:,absent].contiguous().view(torch.uint8))
+    torch.testing.assert_close(candidate.norm(dim=0),anchor.norm(dim=0))
+    assert detail['joint_margin']==.1 and detail['joint_margin_coefficient']==1.
+    observed=raw_train_joint_margins(candidate,x,labels,ids,eos)
+    for r,feature in zip(observed['rows'],x):
+        logits=feature@candidate
+        if r['kind']=='STOP':
+            assert r['competitor']==int(logits[:eos].argmax())
+            expected=float(logits[eos].double()-logits[:eos].max().double())
+        else:
+            assert r['competitor']==eos
+            expected=float(logits[r['target']].double()-logits[eos].double())
+        assert r['margin']==expected
+        assert r['satisfied']==(expected>=.1)
+    with pytest.raises(ValueError):sphere_competitor_fit(anchor,x,labels,ids,eos_id=-1,joint_margin=.1)
+    with pytest.raises(ValueError):sphere_competitor_fit(anchor,x,labels,ids,eos_id=eos,joint_margin=.1,eos_weight=2.)
+    # Explicit STOP fixture where the largest rival is unsupported.
+    w=torch.tensor([[.1,.2,.9,.4],[0.,0.,0.,0.]])
+    report=raw_train_joint_margins(w,torch.tensor([[1.,0.],[1.,0.]]),(3,0),(0,1,2,3),3)
+    assert report['rows'][0]['competitor']==2
+    assert report['rows'][0]['margin']<0 and report['rows'][1]['margin']<0
+    assert not report['all_satisfied']
