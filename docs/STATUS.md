@@ -626,3 +626,19 @@ audit entry points succeeded. No private G3/CUDA run, production weight
 install or live experimental policy. The public runtime-source pin
 changed; acquire a new exact source pin and applicable admission before
 future training. [Full review, provenance and deferred gates](archive/SELECTIVE_MULTI_BRANCH_INTEGRATION_2026-12-27.md).
+
+### 2026-12-27/28 — Phase 6 second selective admission
+
+Exact Genesis homeostasis and PDSR scalar telemetry port (CUDA grouping
+only; CPU retains scalar reads), transactional detached binary delay ring
+with per-zone observation identity, and explicit aligned CPU compact
+volume-source path with full physical fields. **3326 CPU tests passed,
+56 skipped, 32 subtests**; **1006 Night Lab passed**, **7313 collected**.
+84 direct Genesis/PDSR signatures, 90 original native receipts, 12
+native SLL cases exact; 24 matched entire native owner cases for compact
+chemistry and 288 component ticks exact. Larger sparse CPU volume path
+1.14–1.23× component speed; small volume and delay packing slower. No
+experimental default activation, private G3/CUDA run, or trainer change.
+Independent ledger observed constrained A+B lexical retention 10/10 A
+and 9/10 B; not unrestricted language or native self-improvement.
+[Second review, raw benchmarks and remaining gates](archive/PHASE6_SECOND_ADMISSION_2026-12-27.md).
