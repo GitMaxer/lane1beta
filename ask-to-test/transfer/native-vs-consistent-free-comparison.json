@@ -1,0 +1,611 @@
+{
+  "matched_initial_state_sha": "2118ae8234d7b7622325f692b7a3b99b769d84e579e5186e7e2153d9c36776da",
+  "matched_initial_W_sha": "8e2e0385b591a5e0b4eb8bb4ea6ba2194d13265323e9425a6651f9a62cc98c75",
+  "panel_identical": true,
+  "mode_native": {
+    "stage": "summary",
+    "fit": true,
+    "exact_initial_and_trained_state_rollback": true,
+    "initial_w_sha": "8e2e0385b591a5e0b4eb8bb4ea6ba2194d13265323e9425a6651f9a62cc98c75",
+    "trained_w_sha": "4e93febfef0a5a9795e10dd3872c7749bd5d6c2c7211054ec071002f9250c5bb",
+    "fit_support": [
+      4,
+      4,
+      6
+    ],
+    "teacher_free_first_agreement_before": 16,
+    "teacher_free_first_agreement_after": 16,
+    "total_prompts": 16,
+    "teacher_before": {
+      "train": {
+        "attempts": 8,
+        "content_eventful": 8,
+        "content_correct": 3,
+        "binary_content_correct": 4,
+        "eos_eventful": 6,
+        "eos_correct": 0,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 4,
+        "mean_query_cosine_within_scene": 0.8798403590917587,
+        "mean_eventful_feature_cosine_within_scene": 0.8793958127498627,
+        "eventful_feature_pairs": 4,
+        "mean_first_margin": -0.007828300818800926,
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 1,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.9535286128520966,
+        "mean_eventful_feature_cosine_within_scene": 0.9096419513225555,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.0019499100744724274,
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 0,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.953575611114502,
+        "mean_eventful_feature_cosine_within_scene": 0.9504865407943726,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.01714480295777321,
+        "physical_ticks": 16
+      }
+    },
+    "teacher_after": {
+      "train": {
+        "attempts": 8,
+        "content_eventful": 8,
+        "content_correct": 6,
+        "binary_content_correct": 6,
+        "eos_eventful": 6,
+        "eos_correct": 6,
+        "both_content_correct_pairs": 3,
+        "paired_scenes": 4,
+        "mean_query_cosine_within_scene": 0.8798403590917587,
+        "mean_eventful_feature_cosine_within_scene": 0.8793958127498627,
+        "eventful_feature_pairs": 4,
+        "mean_first_margin": 0.004672583192586899,
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 2,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.9535286128520966,
+        "mean_eventful_feature_cosine_within_scene": 0.9096419513225555,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.0011981744319200516,
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 2,
+        "both_content_correct_pairs": 1,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.953575611114502,
+        "mean_eventful_feature_cosine_within_scene": 0.9504865407943726,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.00033821631222963333,
+        "physical_ticks": 16
+      }
+    },
+    "free_before": {
+      "train": {
+        "attempts": 8,
+        "first_eventful": 8,
+        "first_correct": 3,
+        "exact_content": 0,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 4,
+        "finish_reasons": {
+          "token_budget": 6,
+          "learned_eos": 2
+        },
+        "physical_ticks": 36
+      },
+      "wrapper": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 2,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "no_mesh_event": 4
+        },
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 0,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "token_budget": 4
+        },
+        "physical_ticks": 20
+      }
+    },
+    "free_after": {
+      "train": {
+        "attempts": 8,
+        "first_eventful": 8,
+        "first_correct": 6,
+        "exact_content": 6,
+        "exact_content_and_eos": 5,
+        "both_correct_pair": 2,
+        "paired_scenes": 4,
+        "finish_reasons": {
+          "learned_eos": 6,
+          "no_mesh_event": 2
+        },
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 2,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "no_mesh_event": 4
+        },
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 2,
+        "exact_content_and_eos": 1,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "learned_eos": 2,
+          "no_mesh_event": 2
+        },
+        "physical_ticks": 16
+      }
+    },
+    "rss_mib": 2560.98046875,
+    "gpu_peak_mib": null,
+    "limitations": "fresh stock native Flat with real BPE/VSA, 3 candidate tokens, frozen physiology, LocalProjector only, balanced synthetic paired scenes, teacher prefix diagnostic, actual independent greedy free rollout; not full vocabulary/G3 or semantic language competence; no production checkpoint"
+  },
+  "mode_consistent": {
+    "stage": "summary",
+    "fit": true,
+    "exact_initial_and_trained_state_rollback": true,
+    "initial_w_sha": "8e2e0385b591a5e0b4eb8bb4ea6ba2194d13265323e9425a6651f9a62cc98c75",
+    "trained_w_sha": "f7abc1870747cb79039f8ec61bf33697a6abeb5494d2d5b3e985a05adc618635",
+    "fit_support": [
+      4,
+      4,
+      5
+    ],
+    "teacher_free_first_agreement_before": 16,
+    "teacher_free_first_agreement_after": 16,
+    "total_prompts": 16,
+    "teacher_before": {
+      "train": {
+        "attempts": 8,
+        "content_eventful": 8,
+        "content_correct": 4,
+        "binary_content_correct": 4,
+        "eos_eventful": 5,
+        "eos_correct": 1,
+        "both_content_correct_pairs": 1,
+        "paired_scenes": 4,
+        "mean_query_cosine_within_scene": 0.8867169320583344,
+        "mean_eventful_feature_cosine_within_scene": 0.8984201699495316,
+        "eventful_feature_pairs": 4,
+        "mean_first_margin": -0.006244925782084465,
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 3,
+        "binary_content_correct": 3,
+        "eos_eventful": 3,
+        "eos_correct": 0,
+        "both_content_correct_pairs": 1,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.9547401368618011,
+        "mean_eventful_feature_cosine_within_scene": 0.9193156063556671,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": 0.0012428350746631622,
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 0,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.935445636510849,
+        "mean_eventful_feature_cosine_within_scene": 0.93687704205513,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": 0.0001372210681438446,
+        "physical_ticks": 16
+      }
+    },
+    "teacher_after": {
+      "train": {
+        "attempts": 8,
+        "content_eventful": 8,
+        "content_correct": 8,
+        "binary_content_correct": 8,
+        "eos_eventful": 5,
+        "eos_correct": 5,
+        "both_content_correct_pairs": 4,
+        "paired_scenes": 4,
+        "mean_query_cosine_within_scene": 0.8867169320583344,
+        "mean_eventful_feature_cosine_within_scene": 0.8984201699495316,
+        "eventful_feature_pairs": 4,
+        "mean_first_margin": 0.3480600987095386,
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 3,
+        "binary_content_correct": 3,
+        "eos_eventful": 3,
+        "eos_correct": 3,
+        "both_content_correct_pairs": 1,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.9547401368618011,
+        "mean_eventful_feature_cosine_within_scene": 0.9193156063556671,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.026449535973370075,
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "content_eventful": 4,
+        "content_correct": 2,
+        "binary_content_correct": 2,
+        "eos_eventful": 2,
+        "eos_correct": 2,
+        "both_content_correct_pairs": 0,
+        "paired_scenes": 2,
+        "mean_query_cosine_within_scene": 0.935445636510849,
+        "mean_eventful_feature_cosine_within_scene": 0.93687704205513,
+        "eventful_feature_pairs": 2,
+        "mean_first_margin": -0.1332993283867836,
+        "physical_ticks": 16
+      }
+    },
+    "free_before": {
+      "train": {
+        "attempts": 8,
+        "first_eventful": 8,
+        "first_correct": 4,
+        "exact_content": 3,
+        "exact_content_and_eos": 1,
+        "both_correct_pair": 0,
+        "paired_scenes": 4,
+        "finish_reasons": {
+          "token_budget": 2,
+          "no_mesh_event": 3,
+          "learned_eos": 3
+        },
+        "physical_ticks": 34
+      },
+      "wrapper": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 3,
+        "exact_content": 1,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "token_budget": 3,
+          "no_mesh_event": 1
+        },
+        "physical_ticks": 19
+      },
+      "novel": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 0,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "token_budget": 4
+        },
+        "physical_ticks": 20
+      }
+    },
+    "free_after": {
+      "train": {
+        "attempts": 8,
+        "first_eventful": 8,
+        "first_correct": 8,
+        "exact_content": 8,
+        "exact_content_and_eos": 5,
+        "both_correct_pair": 1,
+        "paired_scenes": 4,
+        "finish_reasons": {
+          "learned_eos": 5,
+          "no_mesh_event": 3
+        },
+        "physical_ticks": 32
+      },
+      "wrapper": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 3,
+        "exact_content": 3,
+        "exact_content_and_eos": 2,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "learned_eos": 3,
+          "no_mesh_event": 1
+        },
+        "physical_ticks": 16
+      },
+      "novel": {
+        "attempts": 4,
+        "first_eventful": 4,
+        "first_correct": 2,
+        "exact_content": 2,
+        "exact_content_and_eos": 0,
+        "both_correct_pair": 0,
+        "paired_scenes": 2,
+        "finish_reasons": {
+          "no_mesh_event": 4
+        },
+        "physical_ticks": 16
+      }
+    },
+    "rss_mib": 2565.79296875,
+    "gpu_peak_mib": null,
+    "limitations": "fresh stock native Flat with real BPE/VSA, 3 candidate tokens, frozen physiology, LocalProjector only, balanced synthetic paired scenes, teacher prefix diagnostic, actual independent greedy free rollout; not full vocabulary/G3 or semantic language competence; no production checkpoint"
+  },
+  "actual_free_paired_outcomes": [
+    {
+      "key": "train-0-0-0",
+      "split": "train",
+      "target": 2266,
+      "native_response": "blue",
+      "native_finish": "learned_eos",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "red",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "train-0-0-1",
+      "split": "train",
+      "target": 4171,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "train-0-1-0",
+      "split": "train",
+      "target": 4171,
+      "native_response": "blue",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "train-0-1-1",
+      "split": "train",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": true,
+      "native_exact_eos": false,
+      "consistent_response": "red",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "train-1-0-0",
+      "split": "train",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "red",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "train-1-0-1",
+      "split": "train",
+      "target": 4171,
+      "native_response": "blue",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "blue",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "train-1-1-0",
+      "split": "train",
+      "target": 4171,
+      "native_response": "blue",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "train-1-1-1",
+      "split": "train",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "red",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "wrapper-0-0-0",
+      "split": "wrapper",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": true,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": false,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "wrapper-0-0-1",
+      "split": "wrapper",
+      "target": 4171,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "wrapper-0-1-0",
+      "split": "wrapper",
+      "target": 4171,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "wrapper-0-1-1",
+      "split": "wrapper",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": true,
+      "native_exact_eos": false,
+      "consistent_response": "red",
+      "consistent_finish": "learned_eos",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": true
+    },
+    {
+      "key": "novel-0-0-0",
+      "split": "novel",
+      "target": 2266,
+      "native_response": "red",
+      "native_finish": "learned_eos",
+      "native_correct_first": true,
+      "native_exact_eos": true,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": false,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "novel-0-0-1",
+      "split": "novel",
+      "target": 4171,
+      "native_response": "blue",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": true,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "novel-0-1-0",
+      "split": "novel",
+      "target": 4171,
+      "native_response": "red",
+      "native_finish": "learned_eos",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": true,
+      "consistent_exact_eos": false
+    },
+    {
+      "key": "novel-0-1-1",
+      "split": "novel",
+      "target": 2266,
+      "native_response": "blue",
+      "native_finish": "no_mesh_event",
+      "native_correct_first": false,
+      "native_exact_eos": false,
+      "consistent_response": "blue",
+      "consistent_finish": "no_mesh_event",
+      "consistent_correct_first": false,
+      "consistent_exact_eos": false
+    }
+  ]
+}

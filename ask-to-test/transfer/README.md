@@ -71,3 +71,28 @@ Causal targeted test (`native_clause_filter_probe.py`): three transient bound co
 | `>=1` | 4/4 | 0 | 0 | 0 |
 
 Raw actual token traces, frame hashes and matched rollback in `cpu-16x1024-clause-filter-causal.jsonl.gz` and `clause-filter-causal-summary.json`. Do not simply make the floor global default: small atoms, negation, numbers, names, short non-English BPE pieces, unwanted noise and trained CA3 admission are other necessary tests. This is causal on fresh fallback only. It points to the need for a loss-audited contextual input contract before training at larger scale. The existing ordered preparation mode is a separate, label-free way of preserving differences, subject to independent actual free-generation tests. We did not change `main` or source code in the ledger branch.
+
+On the two originally collapsed pairs the `>=3`/`>=1` ablation produces query L2 0.02782/0.03253 and event-feature L2 0.10663/0.07053. Thus preserving short content solves exact loss in this panel but leaves a weak order-dependent difference; `consistent` produced substantially larger distances. This further separates **information preservation** from **useful relational encoding**. Both need an independent behavioral gate.
+
+## Matched full-size free-generation test of existing `consistent` mode
+
+Independent rerun with exact same initialized runtime digest `2118ae8234d7b7622325f692b7a3b99b769d84e579e5186e7e2153d9c36776da`, initial W digest, BPE assets, seed, panel and output vocabulary. Train-only ridge=.1 applied to actual native features captured in this mode alone; no heldout selection. Same physical budget (4 actual ticks per measured teacher prompt and post-fit free prompt); no forced route/spike or adaptive extra window. Differences in actual event support are preserved. `consistent` chooses existing ordered residual prefill/answer pole, not a new decoder. 13/13 supported train positions correct in fitted projection vs native 12/14; support [4,4,5] vs [4,4,6]. All 8 content train vectors distinct; feature-only exact-collision ceiling now 8/8. Actual greedy first correct 8/8 train vs 6/8 native. Teacher/free first decision agreement 16/16 both before/after; exact rollback verified. CPU only, peak process RSS 2565.8 MiB.
+
+| Actual free results, same panel | Native | `consistent` |
+|---|---:|---:|
+| Train first correct | 6/8 | 8/8 |
+| New wrapper first correct | 2/4 | 3/4 |
+| Novel objects first correct | 2/4 | 2/4 |
+| Heldout first correct | 4/8 | 5/8 |
+| Train exact content + learned EOS | 5/8 | 5/8 |
+| New wrapper exact content + learned EOS | 0/4 | 2/4 |
+| Novel objects exact content + learned EOS | 1/4 | 0/4 |
+| Heldout exact content + learned EOS | 1/8 | 2/8 |
+| All exact content + learned EOS | 6/16 | 7/16 |
+| Heldout opposite-question scene pairs both exact + EOS | 0/4 | 0/4 |
+| Stopped via learned EOS | 8/16 | 8/16 |
+| Stopped by no Mesh event | 8/16 | 8/16 |
+
+**Conclusion:** the order-sensitive existing input mode solves train collision and improves isolated content on this one fixture; it does not establish contextual generalization, and full-size termination opportunity remains a major blocker. Of the heldout end-to-end outcomes, 2 changes gained exact+EOS and one previously correct novel case lost it. Retaining short tokens is a causal prerequisite for preserving the input distinctions, not a guarantee of speech. Carefully distinguish EOS being the top learned candidate when a valid event exists from actual EOS opportunity. No G3 or default activation. Future priorities: independent seeds/lexical families, native fallback loss-admission tests for short BPE chunks, mixed train-only relation contrasts, explicit EOS opportunity/quiet-recovery matched controls, then retention once there is a verified baseline skill to retain. CPU probes preceded further GPU allocations because the identified filter precedes physical computation and the end-to-end gate remains negative.
+
+Complete ordered arm receipts `cpu-16x1024-consistent-pilot.jsonl.gz`, `native-vs-consistent-free-comparison.json` (paired literal free responses), `contrast-analysis-full-native-vs-consistent.json` (exact feature collision and vector contrasts). All results tied to exact source SHA, no production changes.
