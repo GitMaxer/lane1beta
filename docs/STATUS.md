@@ -570,3 +570,20 @@ Promotion gate on PyTorch 2.16.0+cpu: 158 focused tests passed;
 failure was caused by isolated Python dropping a target-only PYTHONPATH;
 with dependencies installed via the local venv, the isolated CLI test and
 entire selected gate passed. No source change was needed.
+
+## Deep Research V — research branch references (2026-12-27 EET)
+
+Base main: 22816b81c119e959197e725738e33077202fbba5. The research branch
+implements A–J isolated reference kernels and read-only CA3/SLL adapters.
+An explicit --research-shadow option in the stepwise Mesh reliability probe
+adds ancestry/frontier observations without changing the existing behavior.
+No new runtime owner, checkpoint format change, gate on, weight write,
+native free-generation claim or release admission.
+
+Initial cloud CPU focused test command:
+tests/test_deep_research_v.py, tests/test_mesh_source_reliability_contract.py,
+tests/test_coincidence_sll.py, tests/test_ca3_batch.py = 49 passed (2.31 s),
+one unrelated installed anyio/pytest deprecation warning. Python 3.12.16,
+torch 2.6.0+cpu, NumPy 2.3.5; this differs from the owner's Windows/GPU
+environment. The CA3 and SLL checks use small native owner fixtures, not a
+full G3, private corpus, current master checkpoint or GPU benchmark.

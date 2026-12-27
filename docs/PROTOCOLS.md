@@ -640,3 +640,50 @@ F1 calibration uses observed post-axis read; strict legal prefix assembly
 requires individually captured full native alternatives, eventful rows
 and exact shared-prefix evidence. Sparse Mesh remains opt-in research.
 Temporal Laplace readout is not a chronology certificate.
+
+## Deep Research V — opt-in shadow reference suite
+
+The experimental namespace is **ziwago/research/**; it is not an alternate
+organism, answer path, checkpoint owner or live physiology. A reference return
+value, even when admitted mathematically, never authorizes native promotion.
+
+- A provenance fusion: cluster only attested common ancestors, require an
+  independently calibrated residual covariance; missing ancestry abstains.
+- B CA3: per-row nullspace-constrained replacement under native zero-diagonal
+  and box invariants, plus a bounded soft alternative. Report unresolved rows,
+  novelty, update norm, raw fit, protected spill, and before/candidate digests.
+- C dual semantic/identity addressing and bitemporal metadata-only episode
+  ledger. No answer value, no future-recorded episode, conflicts remain visible.
+- D isolated receipt-based retractable ridge oracle; rebuilds C/M from active
+  receipts deliberately (not yet an optimized Cholesky downdate). Row-wise
+  constrained solve prevents silent diagonal zeroing after regression.
+- E antisymmetric order sketch, F scope-checked budgeted replay proposal,
+  G signed diffusive credit proposal, H bounded verification decision, J
+  successor feature proposal: independent reference kernels, no physical ticks,
+  ATP debits, receipt consumption in live owners or sleep writes.
+- I quantized residual frontier: exact candidate rescoring in float64
+  reference, compare against the native full score vector, no replacement.
+  The float64 slack is not an FP32/CUDA certificate; full softmax, training,
+  sampling and EOS policy are out of scope. Native exact score remains authority.
+
+Use the explicit native adapters in ziwago/research/native.py. CA3 preview uses the existing owner's bipolarization and association
+matrix without writing; SLL frontier uses the actual ordered vocabulary,
+decoder_input and last eventful feature, and checks the existing native
+score vector. Neither function changes RNG, features or weights. A caller
+snapshot ID is an attestation, not itself proof of a checkpoint digest.
+
+The existing same-target-step calibration probe accepts --research-shadow
+to record the observed episodic ancestry and SLL frontier independently for
+the all-source and ablation branches. Other ancestry paths are explicitly
+unobserved, not assumed independent; no gate or logits change. Existing
+family splits and shared-state contract remain mandatory.
+
+Focused tests: python -m pytest -q tests/test_deep_research_v.py
+tests/test_mesh_source_reliability_contract.py tests/test_coincidence_sll.py
+tests/test_ca3_batch.py
+
+Before promotion: exact source/checkpoint/capture binding, held-out family
+separation, actual physical events and post-role features, native free
+generation, retention/continued learning, no-op/rollback, matched budget,
+and true wall/VRAM profiling. Never interpret a synthetic result as a
+native G3 improvement.

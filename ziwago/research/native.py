@@ -1,0 +1,83 @@
+"""Read-only adapters to exact current CA3 and SLL owners.
+
+The caller supplies snapshot identity and captures; this module never changes
+runtime attributes, advances ticks, writes weights or selects a surface token.
+"""
+from __future__ import annotations
+from collections.abc import Mapping
+import hashlib
+import numpy as np
+import torch
+from .memory import constrained_ca3_delta
+from .frontier import candidate_frontier
+
+
+def _identity(value,name):
+    if not isinstance(value,str) or not value:
+        raise ValueError(f'{name} must identify the caller capture')
+    return value
+
+
+@torch.no_grad()
+def preview_ca3_native(hippocampus,cue,target,protected,*,snapshot_id,**options):
+    """Use exactly the owner's current bipolar population encoding."""
+    _identity(snapshot_id,'snapshot_id')
+    if not isinstance(protected,(list,tuple)): raise ValueError('explicit protected samples required')
+    encoded=[]
+    for item in (cue,target,*protected):
+        if not hippocampus._has_informative_ca3_pattern(item):
+            raise ValueError('uninformative native CA3 population')
+        hippocampus._check_ca3_write_population(item)
+        if item.device!=hippocampus.w_ca3_assoc.device: raise ValueError('CA3 device mismatch')
+        encoded.append(hippocampus._binarize(item).detach().cpu().double().numpy())
+    W=hippocampus.w_ca3_assoc.detach().cpu().double().numpy().copy()
+    a=np.stack(encoded[2:]) if protected else np.empty((0,W.shape[1]))
+    report=constrained_ca3_delta(W,*encoded[:2],a,**options)
+    report.update({'snapshot_id':snapshot_id,'owner':'Hippocampus.w_ca3_assoc',
+                   'release_permitted':False,'native_write_performed':False,
+                   'claim':'linear association proposal only, not recurrent CA3 recall'})
+    return report
+
+
+def observed_ancestry(context):
+    """Do not infer independence from missing data or pole numeric IDs."""
+    if not isinstance(context,Mapping): raise ValueError('context must be mapping')
+    raw=context.get('episodic_mesh_provenance',{})
+    ids=raw.get('mesh_source_episode_ids',()) if isinstance(raw,Mapping) else ()
+    accepted=tuple(sorted({str(x) for x in ids if type(x) in (str,int) and str(x)}))
+    sources={name:{'status':'unobserved','episode_ids':()} for name in ('readout','tdr','ca3','episodic')}
+    if accepted:
+        sources['episodic']={'status':'observed_direct_episode_ids','episode_ids':accepted}
+    return {'sources':sources,'complete':False,'gate_applied':False,
+            'execution_permitted':False,'reason':'full cross-source ancestry not attested'}
+
+
+@torch.no_grad()
+def shadow_sll_frontier(loop,token_ids,scored_logits,*,snapshot_id,bits=8):
+    """Compare reference frontier against the real score vector, never replace it."""
+    _identity(snapshot_id,'snapshot_id')
+    if not bool(getattr(loop,'last_spike_nonzero',False)):
+        return {'status':'no_mesh_event','snapshot_id':snapshot_id,'execution_permitted':False}
+    ids=list(token_ids)
+    if ids!=list(loop.token_ids) or not ids or not isinstance(scored_logits,torch.Tensor) or scored_logits.shape!=(len(ids),):
+        raise ValueError('full ordered scored vocabulary is required')
+    w=loop.w_projector.detach()
+    features=loop.last_features.detach()
+    if not bool(torch.isfinite(scored_logits).all()): raise ValueError('nonfinite native score')
+    read=loop.decoder_input(features).to(w)
+    expected=(read@w).to(features)
+    if not torch.equal(expected,scored_logits):
+        return {'status':'native_score_contract_mismatch','snapshot_id':snapshot_id,
+                'execution_permitted':False}
+    result=candidate_frontier(w.T.cpu().double().numpy(),read.cpu().double().numpy(),bits=bits)
+    native=int(scored_logits.argmax().item())
+    return {'status':'shadow_measured','snapshot_id':snapshot_id,
+            'architecture_id':str(loop.architecture_id),'source_dtype':str(w.dtype),'source_device':str(w.device),
+            'bits':bits,'full_vocab':len(ids),'candidate_count':result['candidate_count'],
+            'reference_winner_matches_native':result['winner_index']==native,
+            'native_winner_inside_frontier':bool(native in result['candidates']),
+            'reference_oracle_match':result['oracle_match'],
+            'weight_sha256_fp64':result['weight_sha256'],
+            'source_token_order_sha256':hashlib.sha256(repr(ids).encode()).hexdigest(),
+            'native_winner_index':native,'no_runtime_shortcut':True,'release_permitted':False,
+            'execution_permitted':False}

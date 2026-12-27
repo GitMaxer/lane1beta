@@ -46,7 +46,7 @@ OFF_BRANCHES = {
 
 def _score_branch(core, item, q_vec, position: int, state_snapshot,
                   state_id: str, *, use_tdr: bool,
-                  ablation: dict[str, bool]) -> dict[str, Any]:
+                  ablation: dict[str, bool], research_shadow: bool = False) -> dict[str, Any]:
     import torch
 
     core.load_runtime_state(state_snapshot, remove_missing_attributes=True)
@@ -67,6 +67,14 @@ def _score_branch(core, item, q_vec, position: int, state_snapshot,
         "candidate_count": int(len(token_ids)),
         "mesh_context": dict(getattr(core, "_last_mesh_context", {}) or {}),
     }
+    if research_shadow:
+        from ziwago.research.native import observed_ancestry, shadow_sll_frontier
+        row["research_shadow"] = {"ancestry": observed_ancestry(row["mesh_context"])}
+        if token_ids and logits.numel():
+            row["research_shadow"]["sll_frontier"] = shadow_sll_frontier(
+                core.spiking_language_loop, token_ids, logits, snapshot_id=state_id)
+        else:
+            row["research_shadow"]["sll_frontier"] = {"status": "score_unavailable", "execution_permitted": False}
     if not token_ids or not logits.numel() or target not in token_ids:
         row.update({"target_rank": None, "target_nll": None,
                     "candidate_miss": True})
@@ -97,6 +105,8 @@ def main() -> int:
     parser.add_argument("--evaluation-groups", default=",".join(DEFAULT_EVAL_GROUPS))
     parser.add_argument("--seed", type=int, default=20261202)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--research-shadow", action="store_true",
+                        help="Measure ancestry and exact-frontier diagnostics; no runtime changes")
     args = parser.parse_args()
 
     group_map = _parse_group_map(args.group_map)
@@ -161,7 +171,7 @@ def main() -> int:
                 ).hexdigest()
                 all_on = _score_branch(
                     core, item, q_vec, position, target_snapshot, state_id,
-                    use_tdr=True, ablation={})
+                    use_tdr=True, ablation={}, research_shadow=args.research_shadow)
                 branch_restore_count += 1
                 branch_rows = {source: {"on": [all_on], "off": []}
                                for source in OFF_BRANCHES}
@@ -169,7 +179,7 @@ def main() -> int:
                     off = _score_branch(
                         core, item, q_vec, position, target_snapshot, state_id,
                         use_tdr=condition["use_tdr"],
-                        ablation=condition["ablation"])
+                        ablation=condition["ablation"], research_shadow=args.research_shadow)
                     branch_restore_count += 1
                     branch_rows[source]["off"].append(off)
                 pairs = build_target_step_source_pairs(
@@ -184,6 +194,10 @@ def main() -> int:
                     "all_source_rank": all_on.get("target_rank"),
                     "all_source_nll": all_on.get("target_nll"),
                     "candidate_miss": bool(all_on.get("candidate_miss")),
+                    **({"research_shadow": {"all_sources": all_on.get("research_shadow"),
+                        "ablations": {source: branch["off"][0].get("research_shadow")
+                                      for source, branch in branch_rows.items()}}}
+                       if args.research_shadow else {}),
                     "source_effects": {
                         row["source"]: {
                             "delta_nll_off_minus_on": row["outcome"]["delta_nll_off_minus_on"],
