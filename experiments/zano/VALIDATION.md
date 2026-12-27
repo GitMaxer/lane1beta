@@ -115,3 +115,58 @@ claim. Small N is still slower than scalar.
 - Native replay provenance/forgetting, role-transfer and coverage on new
   held-out families/seeds. External context banks remain research-only.
 - Independent G3 A–G and scientific acceptance before activation.
+
+
+## Wave 31 — capacity-aware recurrent transport (research only)
+
+Base `c0e02e2`. Native Mesh silent recurrence (actual source
+`ziwago/cortex/moe_cortex.py`, fixed 0.85 identity / 0.15 graph):
+`x_next = clamp(r*(.85*x + .15*W^T*x), 0, 2)`.
+For normalized nonnegative rows and no clipping, its total activity is
+exactly r times prior activity in real arithmetic. The cap can discard
+additional activity at convergent destinations; changing retention
+to compensate would alter every source, including uncongested ones.
+
+`recurrent_transport.py` introduces a shadow flux allocator. First decay
+x to r*x. Each source offers a fixed fraction m of that activity over its
+existing contacts; self offers and structurally empty rows retain their
+share. Non-self incoming offers are proportionally gated by conservative
+destination headroom (2 - r*x_j). Rejected transfers stay at the source.
+Accepted flux is subtracted once at source and added once at destination.
+Because incoming <= 2 - r*x_j and outgoing <= m*r*x_i, the output lies
+in [0,2] and sum(output) = r*sum(input), up to floating-point roundoff.
+Normalized rows are required within 1e-6 tolerance and normalized in the
+shadow; this is intentionally a changed operator, not bit-exact native
+parity. Two duplicate slots remain distinct offers. The conservative
+headroom can underutilize destinations whose outgoing traffic frees
+capacity simultaneously. This is a mathematical activity budget, not ATP.
+
+Separate opt-in chemical mobility m in [.05,.50] permits a retention-
+matched ACh/NE experiment, nominal .15. Parameters are phenomenological;
+native ACh also changes retention and must be separated in a factorial.
+No pool, weight, owner clock, trainer, readout or checkpoint is modified.
+The shadow is defined ONLY on recurrent proposals in isolation, not
+zonal-vs-recurrent competition or eligibility. Before activation, define
+accepted flux eligibility, source winner semantics, chemistry owner,
+ATP costs, disabled-path exact state/RNG and native rollout/rollback.
+
+Local standard-library tests: 8/8 pass (200 seeded randomized graphs,
+capacity/mass/edge permutation, dead rows, duplicate slots, sham,
+invalid inputs, unsaturated control); no local torch. Reference-only
+audit, 16-node directed chain, 10 ticks, fixed retention .70:
+all arms total mass .0282475249. At >=4 hops the normalized mass is
+.00102850 / .04996980 / .76200541 (mobility .05 / .15 / .46363636).
+At the source it is .59873694 / .19687440 / .00197058. High mobility
+trades localization for propagation; this is not a learning-quality gain.
+Forced 32-node hub x=2, r=.92, m=.15: expected post-decay mass 58.88,
+native-formula cap 50.484, capacity shadow 58.88; 8.396 rejected and
+retained upstream. The stress graph is intentionally artificial; native
+random topology incidence and actual native FP32 comparison run in CI.
+
+Run `python experiments/zano/audit_recurrent_transport.py --reference-only`
+for pure evidence. Full command without the flag executes the real
+disposable CorticalSynapticMesh.integrate for 12 configurations ×12
+ticks, plus one forced hub; retains original weights, compares native
+FP32 output to shadow baseline FP64, and reports saturation incidence.
+CI uploads JSON; no native/GPU speed, retention transfer, language,
+or learning qualification claimed.
