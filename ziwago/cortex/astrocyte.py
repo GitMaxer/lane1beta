@@ -122,6 +122,32 @@ class AstrocyteMicrodomain:
         else:
             self.ca = (self.ca * decay).clamp(0.0, 2.0)
 
+    @torch.no_grad()
+    def coagonist_occupancy(self, atp: float, idle_dt_ms: float = 0.0) -> float:
+        """Experimental bounded read of the existing Ca owner, no new pool.
+
+        Project the same silent rehydration as the column before reading a
+        dormant zone. Local fractional ATP is the previously owned pool.
+        This normalized Ca*ATP co-agonist hypothesis is not a calibrated
+        D-serine concentration and never mutates astrocytic state.
+        """
+        from copy import copy
+        if not math.isfinite(atp) or not 0 <= atp <= 1:
+            raise ValueError("glial ATP must be in [0,1]")
+        if (not math.isfinite(idle_dt_ms) or idle_dt_ms < 0
+                or not math.isfinite(float(self.tau_ca)) or self.tau_ca <= 0
+                or not math.isfinite(float(self.diffusion)) or self.diffusion < 0):
+            raise ValueError("invalid glial idle projection")
+        ca = self.ca
+        if (not torch.is_tensor(ca) or ca.layout != torch.strided
+                or not ca.is_floating_point() or ca.shape != (1, self.n)
+                or not bool((torch.isfinite(ca) & (ca >= 0) & (ca <= 2)).all())):
+            raise ValueError("invalid glial Ca owner")
+        shadow = copy(self)
+        shadow.ca = ca.detach().clone()
+        shadow.advance_idle(idle_dt_ms)
+        return float(shadow.ca.mean()) * 0.5 * atp
+
     def theta_ca_shift(self) -> float:
         """Сдвиг θ_Ca плато дендрита: активный астроцит облегчает
         Ca-плато → расширяет LTP-окно (D-серин из глии). Возвращается один

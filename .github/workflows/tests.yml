@@ -90,6 +90,7 @@ jobs:
           tests/test_v20_criticality_i10_regressions.py
           tests/test_volume_chemistry.py
           tests/test_zano_promoted_references.py
+          tests/test_zano_native_admission.py
           tests/test_phase1_tick_atomicity.py
           tests/test_v22_column_cost_conductances.py
           tests/test_v22_multirate_criticality.py
@@ -250,6 +251,13 @@ jobs:
           tests/test_v22_meta_replay_priority.py::test_present_credit_delay_changes_the_next_replay_selection
           tests/test_v22_meta_replay_priority.py::test_meta_replay_priority_config_requires_a_boolean
           tests/test_v22_meta_replay_priority.py::test_invalid_meta_replay_priority_is_rejected
+      - name: Run isolated ZANO native admission audit
+        run: python tools/probes/zano_native_admission.py > zano-native-admission.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-native-admission-cpu
+          path: zano-native-admission.json
+          if-no-files-found: error
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU

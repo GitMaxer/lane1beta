@@ -570,3 +570,83 @@ Promotion gate on PyTorch 2.16.0+cpu: 158 focused tests passed;
 failure was caused by isolated Python dropping a target-only PYTHONPATH;
 with dependencies installed via the local venv, the isolated CLI test and
 entire selected gate passed. No source change was needed.
+
+### ZANO native admission — explicit CPU causal owners (2026-12-27 EET)
+
+Research branch `research/zano-native-admission`, base main
+`22816b81c119e959197e725738e33077202fbba5`. Related isolated ZANO repair
+`c0e02e2fde451b21a892907c8aec84cda34bef2d` is separate. Issue #17
+remains open; no default activation, trainer change, main merge, GPU,
+master checkpoint or G3 claim. The following are opt-in native-owner
+experiments, not external answer heads.
+
+- **Column glia → NMDA:** `IntegrationConfig(zano_glial_nmda_enabled=True)`
+  reads the existing `AstrocyteMicrodomain.ca` and prior zonal ATP without a
+  duplicate glial reservoir. Silent gap observation uses a disposable
+  projection of the native idle dynamics at the actual owner clock. The
+  H2S and glial occupancies share one bounded local D-serine headroom
+  `0.2 * (h + (1-h)*g)`; no writes to the global pool and no direct
+  recurrent Mesh NMDA command. Immediate locality, sham, H2S × glia
+  factorial, actual 3-zone dormant rehydration, ablation, legacy restore,
+  preflight atomicity and midtick rollback passed. At control prior Ca=.8
+  in zone 0: baseline/glia/H2S/both NMDA gains 1.00000007/1.03623196/
+  1.06465525/1.07227899, measured native apical-current L2
+  105.70433/106.25394/106.68488/106.80043. Zone 1 unchanged
+  (105.68426), global D-serine .8 in all four. This is a bounded
+  phenomenological co-agonist hypothesis, not a measured biochemical fit.
+- **Mesh native ATP:** `ziwago/cortex/mesh_metabolic_admission.py` invokes
+  the actual native writer on a disposable copy. Explicit row projection
+  receipts identify structural deletion rejection and untouched rows; these
+  rows stay byte-identical/no debit. Price accepted stored-dtype L1 by
+  zonal payer after mask/clamp/reject/normalization, not unconstrained
+  proposal or aggregate L2. Convex interpolation is a feasible reference,
+  not a claimed utility optimum. Preserve native local/global energy gate
+  and reserve at least native threshold. Exact rational cost and
+  representable debit admission. Default shadow is state-neutral; explicit
+  `apply=True` checks current owner tick/update counter and atomically
+  commits zonal weights and existing ATP pool plus lactate mirror with
+  rollback; does not add a second load charge or mutate the previous
+  metabolic receipt. Native trainer is **not wired** to this API. Synthetic
+  three-contact fixture: projected movement .14545457 against .10000000 cap;
+  accepted/debited .099999964237, ATP .4→.300000035763; untouched payer zero.
+  Recurrent proposal L1 .121212095 withheld, no assigned payer. Repeated
+  stale settlement rejected; rollback after injected post-debit failure
+  restores exact state.
+- **GenesisSynapse native event eligibility:** explicit
+  `enable_local_event_eligibility()` only for external-clock owner with
+  an empty prior reservoir; no extra per-contact tensor. Acquire bounded
+  paired within-sample pre/post positive activity at `advance_time`
+  before any teaching, use same 1000 ms decay, age only during declared
+  sleep/no-new-event intervals. `learn` uses current error for its existing
+  immediate channel and late signed DA for the existing reservoir, not a
+  second error-acquired trace. Positive/negative late DA vs zero control
+  remains signed at all tested 0/1/5/20/100/1000 ms delays; explicit
+  trace-off sham equals zero. At 1000 ms controlled contact deltas vs DA=0:
+  +7.24196e-6 and -2.19047e-6. Actual column physical-clock acquisition
+  validated with a controlled threshold and real emitted spikes;
+  cross-sample false coincidence, sleep acquisition, restore and state-neutral
+  malformed input gates covered. Existing Mesh already has an event-derived
+  trace (norm 1→.44370544 after five silent ticks), so no duplicate Mesh trace
+  or spurious signed-DA policy added there.
+
+Reproducible CPU report: `python tools/probes/zano_native_admission.py`
+(actual small native owners, controlled fixtures/synthetic credit; not
+full-scale learning or generation). `tests/test_zano_native_admission.py`
+12/12 passed; default-off paired native state/RNG/output and direct
+synapse/Mesh writer signatures 38/38 exact vs pinned main (three seeds,
+inference and enabled learning paths, initial + four ticks). Python compile
+and **6847 collected**; final frozen selected 221-entry CI CPU contract gate
+**2899 PASS, 8 SKIP, 15 subtests PASS** in 103.13 s on Torch 2.16.0+cpu.
+Initial run overlapped source edits and one RFNL source-identity mismatch
+occurred; focused and frozen final reruns passed. The entire
+test_mesh_vector_contract_v3.py (beyond the selected CI entries) has the
+same four pre-existing failing tests on pinned main and this branch:
+recurrent-only residue, task modulation receiver, local column transpose
+teaching, and DA tick receipt error wording. No claim to fix those
+unrelated baseline failures.
+
+Remaining before promotion: native trainer/credit-owner call seam,
+per-credit provenance and recurrent payer attribution; actual G3 matched
+BASE/OFF/active/sham, native role/content/EOS and independent seed transfer,
+GPU performance and full slot/source/rollback preflight. Existing Wave28b
+runtime-only replay remains pinned and unaffected.

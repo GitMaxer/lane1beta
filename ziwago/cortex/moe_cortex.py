@@ -662,9 +662,13 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         # IntegrationConfig objects. An old configuration must never inherit
         # an already-enabled experimental actuator from the receiver, even
         # under compatibility restores that retain other new attributes.
-        if (module == "ziwago.organism.integrated" and name == "IntegrationConfig"
-                and "volume_h2s_nmda_enabled" not in attrs):
-            vars(obj).pop("volume_h2s_nmda_enabled", None)
+        if module == "ziwago.organism.integrated" and name == "IntegrationConfig":
+            for switch in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
+                if switch not in attrs:
+                    vars(obj).pop(switch, None)
+        if (module == "ziwago.core.synapse" and name == "GenesisSynapse"
+                and "_local_event_eligibility" not in attrs):
+            vars(obj).pop("_local_event_eligibility", None)
         # Old DHT snapshots may omit the reverse PPR adjacency cache. The
         # restored forward graph may have a different owner; keeping the
         # recipient's old reverse map would leave dangling edges on eviction.
@@ -2270,7 +2274,12 @@ class CorticalSynapticMesh:
               temporal_credit_denominator: Optional[int] = None,
               recurrent_plasticity_gain_by_tick: Optional[Sequence[float]] = None,
               plasticity_by_tick: Optional[Sequence[MeshPlasticitySample]] = None,
-              task_modulation: float = 1.0) -> float:
+              task_modulation: float = 1.0, *,
+              projection_receipt: Optional[dict] = None) -> float:
+        # Optional diagnostic-only row admission, typically on a disposable
+        # writer. No receipt or extra per-row work on the legacy path.
+        if projection_receipt is not None and (type(projection_receipt) is not dict or projection_receipt):
+            raise ValueError("Mesh projection receipt must be an empty dictionary")
         task_modulation = float(task_modulation)
         if not math.isfinite(task_modulation) or task_modulation < 0.0:
             raise ValueError("Mesh task_modulation must be finite and nonnegative")
@@ -2381,7 +2390,8 @@ class CorticalSynapticMesh:
 
         def apply_nonstructural_update(weights: torch.Tensor,
                                        update: torch.Tensor,
-                                       before: torch.Tensor) -> None:
+                                       before: torch.Tensor,
+                                       owner: str) -> None:
             proposed = (weights + update).clamp(0.0, 1.0)
             would_prune = ((before > 0.0) & (proposed <= 0.0)).any(
                 dim=-1, keepdim=True)
@@ -2389,11 +2399,16 @@ class CorticalSynapticMesh:
             row_sum = proposed.sum(dim=-1, keepdim=True)
             normalized = proposed / row_sum.clamp_min(1e-8)
             weights.copy_(torch.where(row_sum > 1e-8, normalized, proposed))
+            if projection_receipt is not None:
+                projection_receipt[owner] = {
+                    "rejected_prune": would_prune.squeeze(-1).detach().clone(),
+                    "requested_nonzero": update.ne(0.).any(dim=-1).detach().clone(),
+                }
 
         apply_nonstructural_update(
-            self.zone_connection_weights, delta, weights_before)
+            self.zone_connection_weights, delta, weights_before, "zonal")
         apply_nonstructural_update(
-            self.recurrent_connection_weights, recurrent_delta, recurrent_before)
+            self.recurrent_connection_weights, recurrent_delta, recurrent_before, "recurrent")
         self.total_updates += 1
         # Report the effect after clipping and row normalization, not merely
         # the unconstrained local update proposal.
@@ -3119,10 +3134,12 @@ class SparselyGatedCorticalMoE:
                     raise ValueError("organism_context zone_learning_enabled must be a boolean zone vector")
             zone_nmda = organism_context.get("zone_nmda_gain")
             zone_h2s = organism_context.get("zone_h2s_occupancy")
-            if (zone_nmda is None) != (zone_h2s is None):
-                raise ValueError("zone H2S occupancy and NMDA gain must be supplied together")
+            zone_glial = organism_context.get("zone_glial_occupancy")
+            if (zone_nmda is None) != (zone_h2s is None and zone_glial is None):
+                raise ValueError("zone coagonist occupancy and NMDA gain must be supplied together")
             for name, vec, low, high in (("zone_nmda_gain", zone_nmda, 0.1, 2.0),
-                                         ("zone_h2s_occupancy", zone_h2s, 0.0, 1.0)):
+                                         ("zone_h2s_occupancy", zone_h2s, 0.0, 1.0),
+                                         ("zone_glial_occupancy", zone_glial, 0.0, 1.0)):
                 if vec is not None and (not isinstance(vec, (tuple, list))
                         or len(vec) != self.n_columns
                         or any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -3236,7 +3253,7 @@ class SparselyGatedCorticalMoE:
             scalars = {key: value for key, value in organism_context.items()
                        if key not in ("zone_atp", "zone_ado", "zone_load",
                                       "zone_f_mod", "zone_learning_enabled",
-                                      "zone_nmda_gain", "zone_h2s_occupancy")}
+                                      "zone_nmda_gain", "zone_h2s_occupancy", "zone_glial_occupancy")}
             a1_gains = [1.0 / (1.0 + (ado / 0.35) ** 2) for ado in zone_ado_values]
             for cid, col in enumerate(self.columns):
                 atp = float(zone_atp_values[cid])
@@ -3249,7 +3266,10 @@ class SparselyGatedCorticalMoE:
                                     is_sleep_tick=is_sleep_tick, clock_tick=self.global_clock_tick)
                 if zone_nmda is not None:
                     col._mod_ctx["nmda_gain"] = float(zone_nmda[cid])
-                    col._mod_ctx["h2s_receptor_occupancy"] = float(zone_h2s[cid])
+                    if zone_h2s is not None:
+                        col._mod_ctx["h2s_receptor_occupancy"] = float(zone_h2s[cid])
+                    if zone_glial is not None:
+                        col._mod_ctx["glial_receptor_occupancy"] = float(zone_glial[cid])
                 if "scco_sleep_gains" in scalars:
                     col._mod_ctx["scco_basal_gain"], col._mod_ctx["scco_apical_gain"] = scalars["scco_sleep_gains"][cid]
                 col.pyr.energy.fill_(atp)

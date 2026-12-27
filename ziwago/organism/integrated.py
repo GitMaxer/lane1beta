@@ -76,19 +76,22 @@ class IntegrationConfig:
     language_full_window: bool = False
     # Experimental local co-agonist wiring. Preserve legacy behavior by default.
     volume_h2s_nmda_enabled: bool = False
+    zano_glial_nmda_enabled: bool = False  # experimental local Ca × ATP co-agonist
 
     def __post_init__(self):
         self.validate_controls()
         # Preserve default/legacy runtime-tree bytes (which export vars).
         # The class default remains visible to dataclass equality and replace;
         # explicitly enabled experiments own a snapshot-bound attribute.
-        if not self.volume_h2s_nmda_enabled:
-            self.__dict__.pop("volume_h2s_nmda_enabled", None)
+        for name in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
+            if not getattr(self, name):
+                self.__dict__.pop(name, None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
-        if type(self.volume_h2s_nmda_enabled) is not bool:
-            raise ValueError("volume_h2s_nmda_enabled must be a bool")
+        for name in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be a bool")
         if not isinstance(self.language_full_window, bool):
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
@@ -1304,6 +1307,7 @@ class IntegratedOrganism:
         # Sample and validate the previous physical H2S field before any
         # physiology or control writes. Default-off introduces no reduction.
         h2s_occupancy = self._volume_h2s_preflight(core)
+        glial_occupancy = self._zano_glial_preflight(core)
         # Previous physical measurements are an admission input, not a
         # post-mutation exception. Do not silently truncate or forge a source
         # clock and never publish new action context for malformed evidence.
@@ -1474,7 +1478,8 @@ class IntegratedOrganism:
         if chemistry_enabled:
             ctx.update(self._update_extended_chemistry(
                 bundle, x, ne_baseline=float(chem.physiology_cfg.ne_baseline)))
-            ctx.update(self._volume_h2s_context(h2s_occupancy))
+            ctx.update(self._volume_h2s_context(h2s_occupancy) if glial_occupancy is None
+                       else self._zano_coagonist_context(h2s_occupancy, glial_occupancy))
         # I-11 opt-in sleep receptor regulation; chemistry still receives the
         # unmodified measured currents, spikes and calcium on the next tick.
         if metabolic_mode != "off":
@@ -1955,6 +1960,57 @@ class IntegratedOrganism:
         gains = tuple(self.xchem.nmda_gain(d_serine_override=min(2.0, dser + 0.2 * v))
                       for v in occupancy)
         return {"zone_h2s_occupancy": occupancy, "zone_nmda_gain": gains}
+
+    def _zano_glial_preflight(self, core):
+        """Read prior physical astrocytic Ca and ATP; no new state or clock."""
+        if (not self.cfg.zano_glial_nmda_enabled
+                or not bool(getattr(core, "chemistry_actuation_enabled", True))
+                or self.xchem is None):
+            return None
+        for name in ("d_serine", "glycine", "zn", "dhea"):
+            level = getattr(self.xchem.l, name)
+            if type(level) not in (int, float) or not math.isfinite(level) or not 0 <= level <= 2:
+                raise ValueError(f"invalid glial coagonist level {name}")
+        cortex = core.moe_cortex
+        tick = core.chemistry.tick
+        last = cortex.column_last_active_tick
+        if (type(tick) is not int or len(last) != self.n_zones
+                or len(cortex.columns) != self.n_zones
+                or any(type(t) is not int or not 0 <= t <= tick for t in last)):
+            raise ValueError("invalid glial prior owner clock")
+        atp = core.chemistry._validated_fraction_pool("zone_atp").tolist()
+        values = []
+        for cid, col in enumerate(cortex.columns):
+            astro = getattr(col, "astrocyte", None)
+            if astro is None or not callable(getattr(astro, "coagonist_occupancy", None)):
+                raise ValueError("glial owner requires explicit migration")
+            dt = float(col.pyr.cfg.dt)
+            if not math.isfinite(dt) or dt <= 0:
+                raise ValueError("invalid glial physical step")
+            values.append(astro.coagonist_occupancy(float(atp[cid]), (tick-last[cid])*dt))
+        return tuple(values)
+
+    def _zano_coagonist_context(self, h2s, glial):
+        """One shared bounded receptor actuator; preserve existing H2S path.
+
+        The combined occupancy h+(1-h)*g shares the original +0.2 headroom;
+        two sources cannot repeatedly charge the global co-agonist pool.
+        The vector reaches columns only, not the global Mesh NMDA sample.
+        """
+        dser = self.xchem.l.d_serine
+        if not math.isfinite(dser) or not 0 <= dser <= 2:
+            raise ValueError("invalid post-update D-serine")
+        hs = (0.,)*len(glial) if h2s is None else h2s
+        if (len(hs)!=self.n_zones or len(glial)!=self.n_zones
+                or any(type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1 for v in (*hs,*glial))):
+            raise ValueError("invalid coagonist zone geometry or occupancy")
+        combined = tuple(h+(1-h)*g for h,g in zip(hs,glial))
+        result = {"zone_glial_occupancy": glial,
+                  "zone_nmda_gain": tuple(self.xchem.nmda_gain(d_serine_override=min(2., dser+.2*v))
+                                          for v in combined)}
+        if h2s is not None:
+            result["zone_h2s_occupancy"] = h2s
+        return result
 
     def _distribute_volume_fields(self, core, out):
         # Opt-in (М-4): объёмная передача NO/2-AG/H2S. Источники — ТОЛЬКО активные
@@ -2801,7 +2857,7 @@ class IntegratedOrganism:
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k != "volume_h2s_nmda_enabled" or v},
+                           if k not in ("volume_h2s_nmda_enabled", "zano_glial_nmda_enabled") or v},
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,

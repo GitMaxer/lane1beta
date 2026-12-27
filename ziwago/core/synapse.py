@@ -1273,6 +1273,20 @@ class GenesisSynapse:
         self.z_pre = self.z_pre * decay + x
         self.z_post = self.z_post * decay + post
 
+    def enable_local_event_eligibility(self) -> None:
+        """Explicit ZANO experiment: reuse, never duplicate, the reservoir.
+
+        The mode is externally clocked only and must be enabled on an empty
+        legacy trace. Do not mix error-acquired and event-acquired history.
+        """
+        if not bool(getattr(self, "externally_clocked", False)):
+            raise ValueError("local event eligibility requires external clock")
+        if getattr(self, "_local_event_eligibility", False):
+            return
+        if not bool(torch.isfinite(self.eligibility).all()) or bool(self.eligibility.count_nonzero()):
+            raise ValueError("local event eligibility requires an empty admitted reservoir")
+        self._local_event_eligibility = True
+
     def advance_time(self, dt: float = 1.0,
                      s_pre: Optional[torch.Tensor] = None,
                      s_post: Optional[torch.Tensor] = None,
@@ -1280,7 +1294,8 @@ class GenesisSynapse:
                      plasticity_enabled: Optional[bool] = None,
                      spend_resource: Optional[bool] = None,
                      pre_active: Optional[bool] = None,
-                     _legacy_spend_first: bool = False) -> None:
+                     _legacy_spend_first: bool = False,
+                     acquire_local_event: bool = True) -> None:
         """External elapsed-time update, after forward and before any teaching.
 
         Pre/post activity enters traces once here, even without teaching. The
@@ -1358,9 +1373,45 @@ class GenesisSynapse:
             raise ValueError("elapsed time exceeds spine age tensor range")
         het_plan = (self._prepare_het_syn_traces(x, dt)
                     if self.enable_het_syn and should_age_traces else None)
+        local_eligibility = getattr(self, "_local_event_eligibility", False)
+        local_next = None
+        if type(local_eligibility) is not bool:
+            raise ValueError("invalid local event eligibility mode")
+        if local_eligibility:
+            if type(local_eligibility) is not bool or not bool(getattr(self, "externally_clocked", False)) or type(acquire_local_event) is not bool:
+                raise ValueError("invalid local event eligibility owner")
+            if should_age_traces:
+                current = self.eligibility
+                if not bool((torch.isfinite(current) & (current>=0) & (current<=1)).all()):
+                    raise ValueError("invalid local event eligibility reservoir")
+                a = -math.expm1(-dt/1000.)
+                # No fresh event on an idle interval, and no new acquisition
+                # on a caller-declared sleep/replay interval.
+                target = torch.zeros_like(current)
+                if acquire_local_event and s_pre is not None and s_post is not None:
+                    pre_rows = _batch_rows(s_pre.detach(), self.n_pre, name="local s_pre")
+                    post_rows = _batch_rows(s_post.detach(), self.n_post, name="local s_post")
+                    if pre_rows.shape[0] != post_rows.shape[0]:
+                        raise ValueError("local event batch mismatch")
+                    _require_finite_payloads([("local pre",pre_rows),("local post",post_rows)])
+                    pre_rows=pre_rows.to(current).clamp(0,1)
+                    post_rows=post_rows.to(current).clamp(0,1)
+                    # Preserve within-sample coincidence, never the outer
+                    # product of independently averaged pre/post batches.
+                    if current.device.type in ("cpu","cuda"):
+                        with torch.autocast(device_type=current.device.type, enabled=False):
+                            target=(post_rows.T@pre_rows)/pre_rows.shape[0]
+                    else:
+                        target=(post_rows.T@pre_rows)/pre_rows.shape[0]
+                    target=target.clamp(0.,1.).mul_(self.mask)
+                local_next=torch.lerp(current,target,a)
+                _require_finite_payloads([("local eligibility proposal",local_next)])
         if should_age_traces:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
-            self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
+            if local_next is None:
+                self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
+            else:
+                self.eligibility.copy_(local_next)
         self.z_pre.mul_(trace_decay).add_(x)
         self.z_post.mul_(trace_decay).add_(post)
         ref_decay = _exp_decay(dt, 500.0, name="rate_trace_tau")
@@ -1660,6 +1711,10 @@ class GenesisSynapse:
         post_rate = post_batch.mean(dim=0)
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         external = getattr(self, "externally_clocked", False)
+        local_eligibility = getattr(self, "_local_event_eligibility", False)
+        if type(local_eligibility) is not bool or (local_eligibility and (not external
+                or not bool((torch.isfinite(self.eligibility)&(self.eligibility>=0)&(self.eligibility<=1)).all()))):
+            raise ValueError("invalid local event learning owner")
         if not external and dt > torch.finfo(self.spine_age.dtype).max:
             raise ValueError("elapsed time exceeds spine age tensor range")
         if not external:
@@ -1780,14 +1835,14 @@ class GenesisSynapse:
         bcm_gain_batch = torch.where(post_batch > self.theta_m, 1.0, 0.5)
         hom_coinc = ((credit_err_batch * bcm_gain_batch).transpose(0, 1) @ credit_pre_batch)
         hom_coinc = hom_coinc.div_(float(err_batch.shape[0])).mul_(mask_float)
-        if not external:
-            self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
-        if not bool(sleep_phase):
-            self.eligibility.add_(hom_coinc, alpha=0.5 + 0.5 * ach)
-        else:
-            # SWS: зрелые следы не усиливаются новой коинциденцией; слабые
-            # источники и так отсекаются по абсолютной величине.
-            self.eligibility.add_(hom_coinc, alpha=0.15 * (0.5 + 0.5 * ach))
+        if not local_eligibility:
+            if not external:
+                self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
+            if not bool(sleep_phase):
+                self.eligibility.add_(hom_coinc, alpha=0.5 + 0.5 * ach)
+            else:
+                # SWS: legacy error-dependent trace receives attenuated credit.
+                self.eligibility.add_(hom_coinc, alpha=0.15 * (0.5 + 0.5 * ach))
 
         # External DA is a signed phasic signal, never a tonic f_mod alias.
         if external:
@@ -1879,8 +1934,10 @@ class GenesisSynapse:
         # Порог 0.0 — окно открыто полностью: ветка не выполняется вовсе,
         # путь побитово совпадает с прежним поведением (гейт паритета).
         if self.eligibility_threshold > 0.0:
-            window = (hom_coinc.abs()
-                      >= float(self.eligibility_threshold)).to(dw.dtype)
+            evidence=hom_coinc.abs()
+            if local_eligibility and float(da_gate)!=0.0:
+                evidence=torch.maximum(evidence,self.eligibility.abs())
+            window = (evidence >= float(self.eligibility_threshold)).to(dw.dtype)
             dw.mul_(window)
 
         # Запись: 70% в быстрый синаптический след w_fast, 30% в структурный w_slow.

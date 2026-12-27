@@ -599,11 +599,17 @@ class CorticalColumn:
             syn.theta_m = (syn.cfg.theta_m0 + self._bcm_post_activity
                            + chemical_theta_shift)
             device = syn.w_fast.device
-            syn.advance_time(dt=dt_ms, s_pre=pre.to(device), s_post=s_post.to(device),
-                             decay_weights=decay_weights,
-                             plasticity_enabled=plasticity_enabled,
-                             spend_resource=True,
-                             pre_active=zone_gate)
+            if getattr(syn, "_local_event_eligibility", False):
+                syn.advance_time(dt=dt_ms, s_pre=pre.to(device), s_post=s_post.to(device),
+                                 decay_weights=decay_weights, plasticity_enabled=plasticity_enabled,
+                                 spend_resource=True, pre_active=zone_gate,
+                                 acquire_local_event=isinstance(mod_ctx, dict) and not bool(mod_ctx.get("is_sleep_tick", False)))
+            else:
+                syn.advance_time(dt=dt_ms, s_pre=pre.to(device), s_post=s_post.to(device),
+                                 decay_weights=decay_weights,
+                                 plasticity_enabled=plasticity_enabled,
+                                 spend_resource=True,
+                                 pre_active=zone_gate)
 
     def advance_idle_synaptic_clock(self, dt_ms: float, *, decay_weights: bool = True,
                                     plasticity_enabled: Optional[bool] = None) -> None:
