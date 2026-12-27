@@ -8,6 +8,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from collections import Counter
 import math
 import torch
 
@@ -26,8 +27,10 @@ class AxisCreditPolicy:
     balance_temperature:float=.5
     joint_strength:float=.5
     joint_margin:float=.05
+    repetitions:int=1
     def __post_init__(self):
-        if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated','joint','joint_rotated')
+        if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated','joint','joint_rotated','joint_memory','joint_memory_rotated')
+            or type(self.repetitions) is not int or not 1<=self.repetitions<=3
             or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift,self.balance_strength,self.balance_temperature,self.joint_strength,self.joint_margin))
             or not 0<self.radius<=4 or not 0<=self.strength<=1 or not 0<=self.margin<=2 or not .1<=self.temperature<=2
             or not 1e-7<=self.protected_drift<=1e-4 or not 0<=self.balance_strength<=1 or not .1<=self.balance_temperature<=2 or not 0<=self.joint_strength<=1 or not 0<=self.joint_margin<=2):
@@ -126,11 +129,12 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
         raise ValueError('Calibration geometry invalid')
     if policy.mode=='base':Q=Q[:,:0]
     u,v=protected_axes(axis,Q)
-    slots={};lookup={(tuple(r['stop_ids']),tuple(r['go_ids'])):r for r in calibration['pairs']}
+    slots={};keys={};counts=Counter();lookup={(tuple(r['stop_ids']),tuple(r['go_ids'])):r for r in calibration['pairs']}
     if len(lookup)!=len(calibration['pairs']):raise ValueError('Repeated train calibration pair')
     for a,b in fork_indices:
         p,g=train_pairs[a],train_pairs[b];key=(tuple(p.stimulus_ids),tuple(g.stimulus_ids))
         if key not in lookup:raise ValueError('Training pair missing exact train-only calibration')
+        counts[key]+=1
         r=lookup[key];pos=len(p.response_ids);cont=int(g.response_ids[pos])
         if r['cont']!=cont or tuple(r['prefix'])!=tuple(p.response_ids):raise ValueError('Calibration target geometry mismatch')
         mid=r['midpoint']
@@ -147,13 +151,15 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
             go=go.detach().to(device='cpu',dtype=torch.float64).clone()
             if (stop.shape!=(D,) or go.shape!=(D,) or not bool(torch.isfinite(stop).all() and torch.isfinite(go).all())
                 or mid is None or not torch.equal((stop+go)*.5,mid)):raise ValueError('Paired midpoint does not match observed coordinates')
-        if policy.mode in ('balanced','balance_rotated','joint','joint_rotated') and mid is not None and stop is None:
+        if policy.mode in ('balanced','balance_rotated','joint','joint_rotated','joint_memory','joint_memory_rotated') and mid is not None and stop is None:
             raise ValueError('Balance needs both genuinely observed training coordinates')
         refdiff=stop-go if stop is not None else None
         for index,sign,partner in ((a,1,go),(b,-1,stop)):
             slots[(index,pos)]=(sign,cont,mid,float(r['scale']),partner,refdiff)
-    if len(slots)!=2*len(lookup):raise ValueError('Incomplete training calibration usage')
-    s=dict(core=core,loop=loop,fork=f,policy=policy,axis=axis,Q=Q,u=u,rotated=v,slots=slots,rows=[],
+            keys[(index,pos)]=key
+    if len(slots)!=2*len(lookup)*policy.repetitions or set(counts)!=set(lookup) or any(v!=policy.repetitions for v in counts.values()):raise ValueError('Incomplete training calibration usage')
+    from .cam_pair_memory import PairMemory
+    s=dict(memory=PairMemory() if policy.mode in ('joint_memory','joint_memory_rotated') else None,keys=keys,core=core,loop=loop,fork=f,policy=policy,axis=axis,Q=Q,u=u,rotated=v,slots=slots,rows=[],
            visited=set(),origin=loop.w_projector.detach().clone(),token_ids=tuple(loop.token_ids))
     token=_SCOPE.set(s)
     summary=dict(mode=policy.mode,axis_norm=float(axis.norm()),protected_rank=Q.shape[1],effective_axis_norm=float(u.norm()),
@@ -192,7 +198,7 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
         or data_sha256(logits)!=row['raw_logits_sha256']):raise RuntimeError('Native forward credit identity mismatch')
     p=s['policy'];W=loop.w_projector;axis=s['axis'];Q=s['Q'];aux=torch.zeros_like(W,dtype=torch.float64)
     gate=0.;slope=0.;gap=None;balance=None;extra=None;axis_requested_norm=0.;joint=None;joint_rows=None
-    pair_mid=pair_live_diff=pair_ref=None;before_w=None;pair_cols=None
+    pair_mid=pair_live_diff=pair_ref=None;before_w=None;pair_cols=None;memory_row=None
     if slot in s['slots']:
         sign,cont,mid,scale,partner,refdiff=s['slots'][slot]
         eos=loop.token_to_col[s['core'].eos_token_id];c=loop.token_to_col[cont]
@@ -219,7 +225,7 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
                                reference_difference_sha256=data_sha256(refdiff),live_read_sha256=data_sha256(read))
                 if p.mode in ('balanced','balance_rotated'):
                     aux[:,eos]+=extra;aux[:,c]-=extra
-                if p.mode in ('joint','joint_rotated'):
+                if p.mode in ('joint','joint_rotated','joint_memory','joint_memory_rotated'):
                     from .cam_pair_joint import joint_request
                     # Solve relative to the *unrounded projected native base
                     # proposal*, not a separately installed patch. The total
@@ -227,9 +233,13 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
                     base=gain*torch.outer(orthogonal(read.double(),Q),error.double())
                     w_base=before_w+base[:,eos]-base[:,c]
                     native_cap=gain*float(torch.outer(read.double(),error.double()).norm())
-                    radius=math.sqrt(2.)*p.joint_strength*native_cap
+                    share=p.joint_strength
+                    if s['memory'] is not None:
+                        partner,memory_row=s['memory'].prepare(s['keys'][slot],sign,int(s['core'].chemistry.tick),partner,share)
+                        share=memory_row['auxiliary_share']
+                    radius=math.sqrt(2.)*share*native_cap
                     correction,joint,joint_rows=joint_request(read.double(),partner,w_base,Q,
-                        sign=sign,radius=radius,margin=p.joint_margin,rotated=p.mode=='joint_rotated')
+                        sign=sign,radius=radius,margin=p.joint_margin,rotated=p.mode in ('joint_rotated','joint_memory_rotated'))
                     aux[:,eos]+=correction;aux[:,c]-=correction
                     joint.update(actual_pre_margins=(joint_rows@before_w).tolist(),
                                  cached_partner_sha256=data_sha256(partner),live_read_sha256=data_sha256(read))
@@ -246,6 +256,9 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
         actual=joint_rows@after_w
         joint.update(actual_rounded_margins=actual.tolist(),actual_residual_deficits=(p.joint_margin-actual).clamp_min(0).tolist(),
                      actual_rounded_both_met=bool((actual>=p.joint_margin).all()))
+        if memory_row is not None:
+            memory_row['debt_after']=s['memory'].commit(s['keys'][slot],sign,memory_row['physical_tick'],read,joint['actual_residual_deficits'])
+            joint['memory']=memory_row
     receipt.update(pair_index=slot[0],position=slot[1],target=row['target'],matched_fork=slot in s['slots'],
                    gate=gate,slope=slope,actual_pair_gap=gap,raw_logits_sha256=row['raw_logits_sha256'],shared_axis_requested_norm=axis_requested_norm,balance=balance,joint=joint)
     s['rows'].append(receipt)

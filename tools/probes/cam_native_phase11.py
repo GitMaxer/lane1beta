@@ -158,13 +158,13 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                 geometry=geometry,conditional=conditionals,signed_differences=[dict(pair_id=r['pair_id'],family_id=r['family_id'],group=r['group'],decoder=r['stages']['decoder'].tolist() if r['stages']['decoder'] is not None else None) for r in all_rows],
                 free=free,old=old_results,calibration=cal_report),calibration
 
-def treatment(core,make,indices,anchor,source,plan,calibration,arm):
+def treatment(core,make,indices,anchor,source,plan,calibration,arm,*,repetitions=1):
     pairs=make();manifest=training_manifest(pairs,MODULES,2,MODE);pos=tuple(j for p in pairs for j in range(len(p.response_ids)+1));start=int(core.chemistry.tick)
     if pos!=plan.positions:raise ValueError('Matched physical position mismatch')
     plan=ExposurePlan(pos,plan.window_ticks,manifest)
     with yoked_training_trial(core,mode='active',positions=pos,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True,plan=plan) as physical, training_transport_trial(core,policy=ContextTransport(),
          query_mode=MODE,train_pairs=pairs,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as queries, fork_training_trial(core,policy=ForkCreditPolicy(.5,.15,.5,True),
-         train_pairs=pairs,fork_indices=indices,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as credit, axis_credit_trial(core,policy=AxisCreditPolicy(arm),
+         train_pairs=pairs,fork_indices=indices,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as credit, axis_credit_trial(core,policy=AxisCreditPolicy(arm,repetitions=repetitions),
          train_pairs=pairs,fork_indices=indices,calibration=calibration,training_sha256=manifest,anchor_sha256=anchor,source_sha256=source,disposable=True) as axis:
         result=core.train_wave_with_neuromodulator_reward(pairs,wave_idx=2,training_modules=MODULES,query_preparation_mode=MODE)
     return dict(manifest=manifest,physical_ticks=int(core.chemistry.tick)-start,updates=result['spiking_token_updates'],
