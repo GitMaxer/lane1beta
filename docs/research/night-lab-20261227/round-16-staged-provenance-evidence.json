@@ -1,0 +1,1566 @@
+{
+  "base": "0c79da9d3798c06abfe514c7b555b0cef2665e96",
+  "torch": "2.6.0+cpu",
+  "adversarial": [
+    {
+      "prior": {
+        "phase": "baseline",
+        "kind": "payload",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+          "acceptance_plan_sha256": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+          "reported_pretrain_seconds": 10.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "859569833e42841c9845112c7366acf6a6cb69572d76ec5cac435e5eb056ef81",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 0,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "baseline",
+        "kind": "payload",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          }
+        ],
+        "warmup_calls": 0,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 0
+      }
+    },
+    {
+      "prior": {
+        "phase": "endpoint",
+        "kind": "payload",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+          "acceptance_plan_sha256": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+          "reported_pretrain_seconds": 10.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 0,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "endpoint",
+        "kind": "payload",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          }
+        ],
+        "warmup_calls": 0,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      }
+    },
+    {
+      "prior": {
+        "phase": "final_endpoint",
+        "kind": "payload",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+          "acceptance_plan_sha256": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+          "reported_pretrain_seconds": 10.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 0,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "final_endpoint",
+        "kind": "payload",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      }
+    },
+    {
+      "prior": {
+        "phase": "warmup",
+        "kind": "payload",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+          "acceptance_plan_sha256": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+          "reported_pretrain_seconds": 10.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 0,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "warmup",
+        "kind": "payload",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "2605eaa6df74a355fb75e86f5e2d27d6ae79fb047c4c982f1ceb771f537b4c32",
+        "final_artifact_plan": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+        "final_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "final_candidate": "129cc76cfee43ec9ad70cfab854af55a7aeb9045a11ba802164a313ef198057d",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          }
+        ],
+        "warmup_calls": 1,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      }
+    },
+    {
+      "prior": {
+        "phase": "warmup",
+        "kind": "cost_rule",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+        "initial_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+        "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "final_artifact_plan": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+        "final_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+        "final_candidate": "ef98d28ade581471b87815168809ecefadbd43b97ac00adb1a44957ddb2c1009",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "acceptance_plan_sha256": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+          "reported_pretrain_seconds": 10000000000.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 1,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 3.3792862999916908e-12
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "warmup",
+        "kind": "cost_rule",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+        "initial_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+        "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "final_artifact_plan": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+        "final_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+        "final_candidate": "ef98d28ade581471b87815168809ecefadbd43b97ac00adb1a44957ddb2c1009",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          }
+        ],
+        "warmup_calls": 1,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      }
+    },
+    {
+      "prior": {
+        "phase": "endpoint",
+        "kind": "plan",
+        "status": "PASS_STAGED_GATES",
+        "error": null,
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "final_artifact_plan": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "final_export": "4eb738a6161fb898e89f2e1a7cc485de0767ba281f40b0aabcf997d345777596",
+        "final_candidate": "39609b81ae9237d804cd8d0ddfa5c61d7aadd9e7433568349b12eac1c2ddb680",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 2
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 3
+          }
+        ],
+        "warmup_calls": 2,
+        "report": {
+          "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "acceptance_plan_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "reported_pretrain_seconds": 10.0,
+          "stage": {
+            "status": "STAGED_ONLY",
+            "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+            "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+          },
+          "x_ticks": 0,
+          "cost_gate_pass": true,
+          "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0
+        },
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      },
+      "candidate": {
+        "phase": "endpoint",
+        "kind": "plan",
+        "status": "REJECTED",
+        "error": "HandoffError: Export or candidate artifact changed during staged trial",
+        "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "initial_export": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "initial_candidate": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+        "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "final_artifact_plan": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "final_export": "4eb738a6161fb898e89f2e1a7cc485de0767ba281f40b0aabcf997d345777596",
+        "final_candidate": "39609b81ae9237d804cd8d0ddfa5c61d7aadd9e7433568349b12eac1c2ddb680",
+        "mutations": 1,
+        "actual_native_probe_rows": [
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-0",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "old-1",
+            "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          },
+          {
+            "case": "heldout-0",
+            "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+            "physical_tick": 1
+          }
+        ],
+        "warmup_calls": 0,
+        "report": null,
+        "raw_restored": true,
+        "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+        "actual_version_delta": 2
+      }
+    }
+  ],
+  "cost_without_drift": {
+    "prior": {
+      "phase": "never",
+      "kind": "cost_rule",
+      "status": "REJECTED_STAGED_GATES",
+      "error": null,
+      "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "initial_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+      "initial_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+      "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "final_artifact_plan": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+      "final_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+      "final_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+      "mutations": 0,
+      "actual_native_probe_rows": [
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        }
+      ],
+      "warmup_calls": 2,
+      "report": {
+        "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "acceptance_plan_sha256": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+        "reported_pretrain_seconds": 10.0,
+        "stage": {
+          "status": "STAGED_ONLY",
+          "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+          "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390"
+        },
+        "x_ticks": 1,
+        "cost_gate_pass": false,
+        "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.015530402100000628
+      },
+      "raw_restored": true,
+      "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "actual_version_delta": 2
+    },
+    "candidate": {
+      "phase": "never",
+      "kind": "cost_rule",
+      "status": "REJECTED_STAGED_GATES",
+      "error": null,
+      "initial_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "initial_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+      "initial_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+      "final_artifact_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "final_artifact_plan": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+      "final_export": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+      "final_candidate": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4",
+      "mutations": 0,
+      "actual_native_probe_rows": [
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 1
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 2
+        },
+        {
+          "case": "heldout-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        },
+        {
+          "case": "old-0",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        },
+        {
+          "case": "old-1",
+          "actual_owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "candidate_declared_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "physical_tick": 3
+        }
+      ],
+      "warmup_calls": 2,
+      "report": {
+        "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "acceptance_plan_sha256": "3bdbd8faaada7c1fa30d247d174bca3e01eb64d62ec510c1e9407758760d2405",
+        "reported_pretrain_seconds": 10.0,
+        "stage": {
+          "status": "STAGED_ONLY",
+          "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+          "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390",
+          "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+          "source_export_sha256": "f2d77c2335d24a3f8bfcd669d54bda75eb1d992d62226084c7f6f4aeb7978c24",
+          "candidate_artifact_sha256": "f1d696cfa1cafd4150eb56beff46a211f3a6333a05b9e26eeff4f43bbb0373b4"
+        },
+        "x_ticks": 1,
+        "cost_gate_pass": false,
+        "measured_warmup_wall_cost_ratio_to_reported_pretrain": 0.0032100324999987605
+      },
+      "raw_restored": true,
+      "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "actual_version_delta": 2
+    }
+  },
+  "direct_slot_drift": {
+    "prior": {
+      "status": "REJECTED",
+      "error": "KeyError: 'zone_connection_weights'",
+      "raw_restored": false,
+      "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "restored_sha": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+      "owner_payload": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "original_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9"
+    },
+    "candidate": {
+      "status": "REJECTED",
+      "error": "HandoffError: Export or candidate artifact changed during staged trial",
+      "raw_restored": true,
+      "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "owner_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9",
+      "original_payload": "602382ffc45d46e5d1963f9701a18d975c63da8bdd1e9d328fa8b6a6f6198ab9"
+    }
+  },
+  "ordinary": {
+    "prior_sha": "d3ed21f18fef15de941278b96df41f058657f4668c0629e5e1bfc017beac317d",
+    "candidate_sha": "d3ed21f18fef15de941278b96df41f058657f4668c0629e5e1bfc017beac317d",
+    "exact": true,
+    "additive_provenance": {
+      "source_export_sha256": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+      "candidate_artifact_sha256": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e"
+    },
+    "actual_installed_provenance": {
+      "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "source_export_sha256": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+      "candidate_artifact_sha256": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e"
+    },
+    "native_report": {
+      "status": "REJECTED_STAGED_GATES",
+      "organism_runtime_sha256": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+      "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+      "source_export_sha256": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+      "candidate_artifact_sha256": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e",
+      "acceptance_plan_sha256": "e481d175fa1a16f8d17a55b58e62cebd6e71ee051a457ddd3b0edc409e7f0506",
+      "stage": {
+        "status": "STAGED_ONLY",
+        "runtime_sha256": "c039c66c153369e58c06df161d5ea408a5e69c036df0ac688ab3276ef8688682",
+        "non_slot_state_sha256": "aff957f730caa7f0b8a1e386f15154cae32e90c0e18f26485ddd4a5768b3a390",
+        "candidate_payload_sha256": "7f976531d5655b4545846a3b8e77f6ad8e145132755714a1307be4b06afa3aed",
+        "source_export_sha256": "e0969d16a5dc7dfd356ec5e78eb40012e6de6f5316df9a38300bce2b0b378bbe",
+        "candidate_artifact_sha256": "8d3e02db0228f548c93beb1415db85930b14798cb516994b5ab3da8142411f8e"
+      },
+      "baseline": {
+        "heldout-0": {
+          "score": 0.0,
+          "eventful": true,
+          "observed_output": {
+            "token": 9,
+            "raw_logits": [
+              -0.009984715841710567,
+              0.03740483522415161
+            ],
+            "physical_ticks": [
+              1
+            ]
+          },
+          "physical_ticks": 1
+        },
+        "old-0": {
+          "score": 0.0,
+          "eventful": true,
+          "observed_output": {
+            "token": 9,
+            "raw_logits": [
+              -0.009984715841710567,
+              0.03740483522415161
+            ],
+            "physical_ticks": [
+              1
+            ]
+          },
+          "physical_ticks": 1
+        },
+        "old-1": {
+          "score": 1.0,
+          "eventful": true,
+          "observed_output": {
+            "token": 9,
+            "raw_logits": [
+              -0.009984715841710567,
+              0.03740483522415161
+            ],
+            "physical_ticks": [
+              1
+            ]
+          },
+          "physical_ticks": 1
+        }
+      },
+      "candidate_endpoints": [
+        {
+          "heldout-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.00998472236096859,
+                -0.03740484640002251
+              ],
+              "physical_ticks": [
+                1
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.00998472236096859,
+                -0.03740484640002251
+              ],
+              "physical_ticks": [
+                1
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-1": {
+            "score": 0.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.00998472236096859,
+                -0.03740484640002251
+              ],
+              "physical_ticks": [
+                1
+              ]
+            },
+            "physical_ticks": 1
+          }
+        },
+        {
+          "heldout-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.004279355518519878,
+                -0.04363565146923065
+              ],
+              "physical_ticks": [
+                2
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.004279355518519878,
+                -0.04363565146923065
+              ],
+              "physical_ticks": [
+                2
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-1": {
+            "score": 0.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                0.004279355518519878,
+                -0.04363565146923065
+              ],
+              "physical_ticks": [
+                2
+              ]
+            },
+            "physical_ticks": 1
+          }
+        },
+        {
+          "heldout-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                -0.002586232265457511,
+                -0.055176593363285065
+              ],
+              "physical_ticks": [
+                3
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-0": {
+            "score": 1.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                -0.002586232265457511,
+                -0.055176593363285065
+              ],
+              "physical_ticks": [
+                3
+              ]
+            },
+            "physical_ticks": 1
+          },
+          "old-1": {
+            "score": 0.0,
+            "eventful": true,
+            "observed_output": {
+              "token": 7,
+              "raw_logits": [
+                -0.002586232265457511,
+                -0.055176593363285065
+              ],
+              "physical_ticks": [
+                3
+              ]
+            },
+            "physical_ticks": 1
+          }
+        }
+      ],
+      "endpoint_physical_tick_offsets": [
+        0,
+        1,
+        2
+      ],
+      "endpoint_gates": [
+        {
+          "pass": false,
+          "heldout_score": 1.0,
+          "heldout_total": 1,
+          "retention_total": 2,
+          "retention_failures": [
+            "old-1"
+          ],
+          "candidate_missing_events": [],
+          "baseline_missing_retention_events": [],
+          "baseline_unproven_retention": [
+            "old-0"
+          ],
+          "baseline_below_competence_floor": []
+        },
+        {
+          "pass": false,
+          "heldout_score": 1.0,
+          "heldout_total": 1,
+          "retention_total": 2,
+          "retention_failures": [
+            "old-1"
+          ],
+          "candidate_missing_events": [],
+          "baseline_missing_retention_events": [],
+          "baseline_unproven_retention": [
+            "old-0"
+          ],
+          "baseline_below_competence_floor": []
+        },
+        {
+          "pass": false,
+          "heldout_score": 1.0,
+          "heldout_total": 1,
+          "retention_total": 2,
+          "retention_failures": [
+            "old-1"
+          ],
+          "candidate_missing_events": [],
+          "baseline_missing_retention_events": [],
+          "baseline_unproven_retention": [
+            "old-0"
+          ],
+          "baseline_below_competence_floor": []
+        }
+      ],
+      "all_tick_corridors": {
+        "pass": true,
+        "active_samples_by_zone": [
+          2,
+          2
+        ],
+        "missing_zones": [],
+        "insufficient_exposure_zones": [],
+        "min_active_ticks_by_zone": [
+          1,
+          1
+        ],
+        "violations": [],
+        "ticks": 2
+      },
+      "stable_suffix_corridors": {
+        "pass": true,
+        "active_samples_by_zone": [
+          1,
+          1
+        ],
+        "missing_zones": [],
+        "insufficient_exposure_zones": [],
+        "min_active_ticks_by_zone": [
+          1,
+          1
+        ],
+        "violations": [],
+        "ticks": 1
+      },
+      "x_ticks": null,
+      "minimum_between_endpoints_not_established": false,
+      "tick_cost_through_x_seconds": null,
+      "reported_pretrain_seconds": 10.0,
+      "reported_tick_only_warmup_cost_ratio": null,
+      "cost_gate_pass": false,
+      "warmup_trace": [
+        {
+          "tick": 1,
+          "case_id": "fit-0",
+          "seconds": 0.01,
+          "zones": [
+            {
+              "zone": 0,
+              "active": true,
+              "rate": 1.0
+            },
+            {
+              "zone": 1,
+              "active": true,
+              "rate": 1.0
+            }
+          ],
+          "feature_norms": {
+            "decoder": 1.059018850326538
+          }
+        },
+        {
+          "tick": 2,
+          "case_id": "fit-0",
+          "seconds": 0.01,
+          "zones": [
+            {
+              "zone": 0,
+              "active": true,
+              "rate": 0.28125
+            },
+            {
+              "zone": 1,
+              "active": true,
+              "rate": 0.28125
+            }
+          ],
+          "feature_norms": {
+            "decoder": 1.0299558639526367
+          }
+        }
+      ],
+      "learning_during_trial": false,
+      "scope": "fixed endpoint live score gates + reported continuous all-zone/feature corridor, staged only; no live commit",
+      "assimilation_claimed": false,
+      "online_continuation_tested": false,
+      "original_stage_state_restored": true
+    },
+    "original_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed",
+    "restored_sha": "df9083c6d7c39844b8f919123ee2fde3dbfdd9679f061b7b8cde07b9a7cb0bed"
+  }
+}

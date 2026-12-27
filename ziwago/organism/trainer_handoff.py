@@ -548,6 +548,24 @@ def verify_original(core, export, candidate):
     return owners, paths
 
 
+def _staged_artifact_pins(export, candidate):
+    return data_sha256(export), data_sha256(candidate)
+
+
+def _staged_artifacts_match(export, candidate, pins):
+    # A callback may replace a field with non-data, not just another valid
+    # rehashed artifact. Treat an unhashable mutation as a closed gate.
+    try:
+        return _staged_artifact_pins(export, candidate) == pins
+    except Exception:
+        return False
+
+
+def _check_staged_artifact_pins(export, candidate, pins):
+    if not _staged_artifacts_match(export, candidate, pins):
+        raise HandoffError("Export or candidate artifact changed during staged trial")
+
+
 @contextmanager
 def stage_module(core, export, candidate, *, disposable=False):
     """Only on a disposable same-state stage; restore original module on exit.
@@ -559,7 +577,16 @@ def stage_module(core, export, candidate, *, disposable=False):
     """
     if disposable is not True:
         raise HandoffError("Explicit disposable same-state stage required; no live commit API")
+    pins = _staged_artifact_pins(export, candidate)
     owners, paths = verify_original(core, export, candidate)
+    _check_staged_artifact_pins(export, candidate, pins)
+    # Pin rollback address and original identity independently of caller-owned
+    # mutable dictionaries. Never choose the restore destination after yield.
+    slot_id = export["slot_id"]
+    original_full = export["organism"]["runtime_sha256"]
+    original_other = export["organism"]["non_slot_state_sha256"]
+    original_version = export["organism"]["runtime_version"]
+    installed_payload = candidate["payload_sha256"]
     from ziwago.cortex.moe_cortex import _runtime_tensor_bytes_equal
     backup = {k: v.detach().cpu().clone() for k, v in owners.items()}
     staged = {k: value.to(device=owners[k].device).clone() for k, value in candidate["weights"].items()}
@@ -569,19 +596,30 @@ def stage_module(core, export, candidate, *, disposable=False):
                 if not _runtime_tensor_bytes_equal(tensor, staged[key]):
                     tensor.copy_(staged[key])
         full, other, _ = _runtime_digests(core, paths, owners=owners)
-        if (other != export["organism"]["non_slot_state_sha256"] or
-                data_sha256(owners) != candidate["payload_sha256"]):
+        if (other != original_other or data_sha256(owners) != installed_payload):
             raise HandoffError("Staged install changed non-module runtime state or candidate bytes")
-        yield {"status": "STAGED_ONLY", "runtime_sha256": full, "non_slot_state_sha256": other}
+        _check_staged_artifact_pins(export, candidate, pins)
+        yield {"status": "STAGED_ONLY", "runtime_sha256": full, "non_slot_state_sha256": other,
+               "candidate_payload_sha256": installed_payload,
+               "source_export_sha256": pins[0], "candidate_artifact_sha256": pins[1]}
     finally:
         # Probes are expected to restore their own state. Reacquire the live
         # owners after evaluation, which may have reconstructed tensor attrs.
-        _, current, _, _ = _module(core, export["slot_id"])
+        _, current, _, _ = _module(core, slot_id)
         with torch.no_grad():
             for key, tensor in current.items():
                 original = backup[key].to(tensor)
                 if not _runtime_tensor_bytes_equal(tensor, original):
                     tensor.copy_(original)
+        if not _staged_artifacts_match(export, candidate, pins):
+            # Do not verify against an altered caller manifest. Independently
+            # prove that the *original* full and non-slot runtime bytes were
+            # restored before reporting the provenance violation.
+            full, other, version = _runtime_digests(core, paths, owners=current)
+            if (full != original_full or other != original_other or
+                    version != original_version or data_sha256(current) != data_sha256(backup)):
+                raise HandoffError("Original stage state not restored after artifact drift")
+            raise HandoffError("Export or candidate artifact changed during staged trial")
         verify_original(core, export, candidate)
 
 
@@ -751,21 +789,30 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
             data_sha256(export.get("norm_corridors")) != data_sha256({
                 "zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]})):
         raise HandoffError("Export fit/corridor declaration differs from the independently pinned plan")
+    artifact_pins = _staged_artifact_pins(export, candidate)
     def check_plan_pin():
         if data_sha256(source_plan) != pinned_plan_sha:
             raise HandoffError("Acceptance plan changed during staged trial")
+        _check_staged_artifact_pins(export, candidate, artifact_pins)
+    def pinned_probe(owner, case_id):
+        value = probe(owner, case_id)
+        check_plan_pin()
+        return value
     if evaluation_dataset_sha256 != plan["dataset_sha256"]:
         raise HandoffError("Independent evaluation dataset digest differs from the frozen plan")
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
         raise HandoffError("Acceptance plan misses original zones")
     verify_original(core, export, candidate)
+    check_plan_pin()
+    report_pretrain_seconds = float(candidate["reported_pretrain_seconds"])
+    report_original_runtime_sha = export["organism"]["runtime_sha256"]
     cases = plan["heldout_case_ids"] + plan["retention_case_ids"]
     started = time.perf_counter()
-    baseline = _score_cases(core, cases, probe)
+    baseline = _score_cases(core, cases, pinned_probe)
     check_plan_pin()
     verify_original(core, export, candidate)
     with stage_module(core, export, candidate, disposable=True) as staged:
-        scores0 = _score_cases(core, cases, probe)
+        scores0 = _score_cases(core, cases, pinned_probe)
         with core.evaluation_context():
             offset = _tick(core)
             n = plan["settling_ticks"]
@@ -773,14 +820,18 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
             warm_started = time.perf_counter()
             raw1 = advance_warmup(core, tuple(plan["warmup_case_ids"]), n) if n else []
             warm_wall1 = time.perf_counter() - warm_started if n else 0.0
+            # The integrity check is evaluator overhead, not physical warmup
+            # cost. Reject a changed artifact before examining returned rows.
+            check_plan_pin()
             ticks1 = _validate_trace(core, plan, offset, raw1, n)
-            scores1 = _score_cases(core, cases, probe) if n else scores0
+            scores1 = _score_cases(core, cases, pinned_probe) if n else scores0
             n_stable = plan["stable_ticks"]
             warm_started = time.perf_counter()
             raw2 = advance_warmup(core, tuple(plan["warmup_case_ids"]), n_stable)
             warm_wall2 = time.perf_counter() - warm_started
+            check_plan_pin()
             ticks2 = _validate_trace(core, plan, offset + n, raw2, n_stable)
-            scores2 = _score_cases(core, cases, probe)
+            scores2 = _score_cases(core, cases, pinned_probe)
         # Evaluation restored the installed candidate, not an evolved warmup.
         gates = [_probe_gates(baseline, scores, plan) for scores in (scores0, scores1, scores2)]
         all_corridor = _corridor_gate(ticks1 + ticks2, plan)
@@ -788,16 +839,19 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
         x = (0 if all(g["pass"] for g in gates) and all_corridor["pass"] else
              n if n > 0 and gates[1]["pass"] and gates[2]["pass"] and suffix_corridor["pass"] else None)
         tick_only_cost = None if x is None else sum(float(t["seconds"]) for t in (ticks1 + ticks2)[:x])
-        pretrain = float(candidate["reported_pretrain_seconds"])
+        check_plan_pin()
+        pretrain = report_pretrain_seconds
         ratio = None if tick_only_cost is None else tick_only_cost / pretrain
         wall_cost = None if x is None else 0.0 if x == 0 else warm_wall1
         wall_ratio = None if wall_cost is None else wall_cost / pretrain
         cost_pass = x is not None and ("max_warmup_to_pretrain_ratio" not in plan or
             wall_ratio <= plan["max_warmup_to_pretrain_ratio"])
         result = {"status": "PASS_STAGED_GATES" if x is not None and cost_pass else "REJECTED_STAGED_GATES",
-                  "organism_runtime_sha256": export["organism"]["runtime_sha256"],
-                  "candidate_payload_sha256": candidate["payload_sha256"],
-                  "acceptance_plan_sha256": export["acceptance_plan_sha256"],
+                  "organism_runtime_sha256": report_original_runtime_sha,
+                  "candidate_payload_sha256": staged["candidate_payload_sha256"],
+                  "source_export_sha256": artifact_pins[0],
+                  "candidate_artifact_sha256": artifact_pins[1],
+                  "acceptance_plan_sha256": pinned_plan_sha,
                   "stage": staged, "baseline": baseline, "candidate_endpoints": [scores0, scores1, scores2],
                   "endpoint_physical_tick_offsets": [0, n, n + n_stable],
                   "endpoint_gates": gates, "all_tick_corridors": all_corridor, "stable_suffix_corridors": suffix_corridor,
