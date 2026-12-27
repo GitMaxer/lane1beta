@@ -47,6 +47,13 @@ def main(argv=None):
     delivery.add_argument('--disposable',action='store_true',required=True);delivery.add_argument('--out',required=True,type=Path)
     delivery.add_argument('--caps',nargs='+',type=int,default=[0,1,2,4]);delivery.add_argument('--tokens',type=int,default=16)
     delivery.add_argument('--physical-ticks',type=int,default=16384);delivery.add_argument('--seconds',type=float,default=300.)
+    quiet=sub.add_parser('quiet',help='Exact anchor native zero-sensory settlement and paired fast-state controls (no live installation)')
+    quiet.add_argument('--factory',required=True);quiet.add_argument('--anchor',required=True,type=Path);quiet.add_argument('--anchor-receipt',required=True,type=Path)
+    quiet.add_argument('--cases',required=True,type=Path,help='JSON declared GenerationCase array')
+    quiet.add_argument('--disposable',action='store_true',required=True);quiet.add_argument('--out',required=True,type=Path)
+    quiet.add_argument('--ticks',nargs='+',type=int,default=[0,1,2,4,8,16,24]);quiet.add_argument('--adaptive-cap',type=int,default=8)
+    quiet.add_argument('--refractory-target',type=float,default=.10);quiet.add_argument('--no-counterfactuals',action='store_true')
+    quiet.add_argument('--tokens',type=int,default=16);quiet.add_argument('--physical-ticks',type=int,default=16384);quiet.add_argument('--seconds',type=float,default=300.)
     a=p.parse_args(argv)
     if a.out is not None and (a.out.exists() or a.out.is_symlink()):p.error('Refusing to overwrite an existing report')
     if a.command=='references':
@@ -59,6 +66,14 @@ def main(argv=None):
         core=_factory(a.factory)()
         report=capture_cam_source_pairs(core,capture,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),
             disposable=a.disposable,max_positions=a.positions,max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
+    elif a.command=='quiet':
+        from .cam_quiet_frontier import run_quiet_frontier
+        from ziwago.evaluation.native_generation_probe import GenerationCase
+        cases=[GenerationCase(**{**x,'accepted':tuple(x['accepted'])}) for x in _json(a.cases)]
+        core=_factory(a.factory)()
+        report=run_quiet_frontier(core,cases,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),disposable=a.disposable,
+              fixed_ticks=a.ticks,adaptive_cap=a.adaptive_cap,refractory_target=a.refractory_target,
+              counterfactuals=not a.no_counterfactuals,max_tokens=a.tokens,max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
     elif a.command=='delivery':
         from .cam_delivery_frontier import run_delivery_frontier
         from ziwago.evaluation.native_generation_probe import GenerationCase
