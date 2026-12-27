@@ -2653,7 +2653,7 @@ class IntegratedOrganism:
                 "meta_head": core.son_column.meta_head.telemetry(
                     recent=recent_meta,
                     replay_priority_connected=self.cfg.meta_replay_priority_enabled),
-                "global_workspace": dict(core.son_column.gw.telemetry),
+                "global_workspace": deepcopy(core.son_column.gw.telemetry),
                 "reward_events": self.reward_events, "criticality": dict(self.criticality),
                 "homeostasis": {"enabled": self.cfg.criticality_control_enabled,
                                 **self.homeostatic_status},
