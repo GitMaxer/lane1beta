@@ -80,6 +80,21 @@ def _pool_b_rank(sims: torch.Tensor, k: int) -> List[int]:
     return admitted[order].tolist()
 
 
+def _pool_c_rank_contributions(token_ids, c_cols, gain, selected_scores):
+    """Selected context support only: same actual rank gain as proposal."""
+    result = {}
+    if gain <= 0.0:
+        return result
+    for rank, col in enumerate(c_cols):
+        token = token_ids[col]
+        if token in selected_scores:
+            # The legacy pool accepts int-convertible score keys; if aliases
+            # occur it adds each rank. Reflect that arithmetic, do not erase
+            # earlier contributions or silently change its validity policy.
+            result[token] = result.get(token, 0.0) + gain / (rank + 1.0)
+    return result
+
+
 class TokenCandidateIndex:
     def __init__(self, encoder):
         self.encoder = encoder
@@ -152,6 +167,7 @@ class TokenCandidateIndex:
         pool_c_prior: float = 1.0,
         target_token: Optional[int] = None,
         reserved_tokens: Sequence[int] = (),
+        capture_pool_provenance: bool = False,
     ) -> CandidateProposal:
         """Build a deterministic shortlist from the enabled candidate pools.
 
@@ -159,7 +175,14 @@ class TokenCandidateIndex:
         order. If the budget is smaller than the reserved set, non-reserved
         candidates receive no slots; the report identifies reserved tokens
         that were dropped by the budget.
+
+        Opt-in provenance reports Pool C's positive rank-normalized component
+        only for finite context-supported selected tokens. Reserved, dropped,
+        zero-gain and merely forced candidates are never given synthetic credit.
+        This is a shortlist support receipt, not a decoder-logit attribution.
         """
+        if type(capture_pool_provenance) is not bool:
+            raise ValueError("capture_pool_provenance must be bool")
         self.ensure_vocab(token_ids)
         n = len(self.token_ids)
         report: Dict[str, object] = {
@@ -176,6 +199,8 @@ class TokenCandidateIndex:
             "reserved_requested": [], "reserved_selected": [], "reserved_dropped": [],
             "reason": "ok",
         }
+        if capture_pool_provenance:
+            report["pool_c_rank_contributions"] = {}
         if n == 0:
             report.update(mode="empty", reason="empty_vocabulary")
             return CandidateProposal([], [], report)
@@ -192,6 +217,7 @@ class TokenCandidateIndex:
                 key=lambda item: (-item[1], item[0]),
             )[:max(0, int(pool_c))]
         c_cols = [col for col, _ in pool_c_items]
+
         report["pool_c_candidates"] = len(c_cols)
         report["pool_c_top_tokens"] = [self.token_ids[col] for col in c_cols[:8]]
         reserved = list(dict.fromkeys(self.token_to_col[t] for t in reserved_tokens
@@ -217,8 +243,8 @@ class TokenCandidateIndex:
             sims = self._vsa @ q.to(device=self._vsa.device)
             b_cols = _pool_b_rank(sims, min(int(pool_b), n))
         rank_weight: Dict[int, float] = {col: float("inf") for col in reserved}
-        for cols, gain in ((c_cols, max(0.0, min(4.0, float(pool_c_prior)))),
-                           (a_cols, 1.0), (b_cols, 1.0)):
+        c_gain = max(0.0, min(4.0, float(pool_c_prior)))
+        for cols, gain in ((c_cols, c_gain), (a_cols, 1.0), (b_cols, 1.0)):
             for rank, col in enumerate(cols):
                 rank_weight[col] = rank_weight.get(col, 0.0) + gain / (rank + 1.0)
         report.update(pool_a_candidates=len(a_cols), pool_b_candidates=len(b_cols))
@@ -236,6 +262,9 @@ class TokenCandidateIndex:
                               and math.isfinite(float(score))
                               and float(score) > 0.0
                           })
+            if capture_pool_provenance:
+                report["pool_c_rank_contributions"] = _pool_c_rank_contributions(
+                    self.token_ids, c_cols, c_gain, report["context_scores"])
             return CandidateProposal(list(range(n)), list(self.token_ids), report)
         union = list(dict.fromkeys(reserved + c_cols + a_cols + b_cols))
         report.update(pool_a_candidates=len(a_cols), pool_b_candidates=len(b_cols),
@@ -277,4 +306,7 @@ class TokenCandidateIndex:
         }
         if not cols:
             report.update(mode="empty", reason="empty_candidate_pool")
+        if capture_pool_provenance:
+            report["pool_c_rank_contributions"] = _pool_c_rank_contributions(
+                self.token_ids, c_cols, c_gain, report["context_scores"])
         return CandidateProposal(cols, [self.token_ids[c] for c in cols], report)

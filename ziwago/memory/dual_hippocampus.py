@@ -663,13 +663,21 @@ class DualHippocampus:
         )
 
     # -- эпизодическая запись / сон (делегирование живому core) ------------
-    def language_evidence(self, out, query, prefix, *, return_diagnostics: bool = False):
+    def language_evidence(self, out, query, prefix, *, return_diagnostics: bool = False,
+                          capture_vote_ancestry: bool = False):
         """Decode a recall on observed language episodes. DHT ids are not buffer offsets.
 
         ``return_diagnostics`` is opt-in so existing callers keep the historical
         two-value contract. The diagnostic reports every gate between an episode
         recall and a Pool C token vote; it does not change retrieval behavior.
+        With diagnostics enabled, capture_vote_ancestry adds contributing
+        positive native DHT episode identities and the identities tied for
+        each actual maximum vote. No new recall or token support is created.
         """
+        if type(capture_vote_ancestry) is not bool:
+            raise ValueError("capture_vote_ancestry must be bool")
+        if capture_vote_ancestry and return_diagnostics is not True:
+            raise ValueError("capture_vote_ancestry requires return_diagnostics=True")
         votes = {}
         diagnostics = {
             "recalled_episode_ids": [], "recall_scores": [], "retained_previous_tick": False,
@@ -679,7 +687,17 @@ class DualHippocampus:
             "episode_comparisons": [], "positive_vote_count": 0,
         }
 
+        vote_owners = {} if capture_vote_ancestry else None
+        winning_owners = {} if capture_vote_ancestry else None
+
         def result(status):
+            if capture_vote_ancestry:
+                diagnostics["vote_owner_episode_ids"] = {
+                    token: sorted(owners) for token, owners in vote_owners.items()
+                }
+                diagnostics["vote_winning_episode_ids"] = {
+                    token: sorted(owners) for token, owners in winning_owners.items()
+                }
             diagnostics["status"] = status
             diagnostics["positive_vote_count"] = len(votes)
             if return_diagnostics:
@@ -869,7 +887,14 @@ class DualHippocampus:
                 # decaying rank weight preserves its sequential continuation.
                 for offset, token in enumerate(targets[len(prefix):len(prefix) + max_continuation]):
                     continuation_score = strength * (0.85 ** offset)
-                    votes[token] = max(votes.get(token, 0.0), continuation_score)
+                    prior_vote = votes.get(token, 0.0)
+                    votes[token] = max(prior_vote, continuation_score)
+                    if capture_vote_ancestry and continuation_score > 0.0:
+                        vote_owners.setdefault(token, set()).add(episode_id)
+                        if continuation_score > prior_vote:
+                            winning_owners[token] = {episode_id}
+                        elif continuation_score == prior_vote:
+                            winning_owners.setdefault(token, set()).add(episode_id)
         if votes:
             if recovered_prefix:
                 return result("recovered_previous_prefix")
