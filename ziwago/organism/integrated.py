@@ -1315,6 +1315,10 @@ class IntegratedOrganism:
         single-tick form.
         """
         self.cfg.validate_controls()
+        from .token_balance import current_training_scope
+        training_scope = current_training_scope(core, physical_tick=True)
+        if training_scope is not None:
+            training_scope.admit_tick()
         from .recall_probe import current_probe
         recall_probe = current_probe(core)
         if recall_probe is not None:

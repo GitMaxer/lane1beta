@@ -31,10 +31,11 @@ def _write_report(tmp_path, name, report, summary):
     print("WAVE47_" + name.upper() + " " + json.dumps(summary, ensure_ascii=False, allow_nan=False))
 
 
-def prepare_sequential_fixture(tiny, tmp_path):
+def prepare_sequential_fixture(tiny, tmp_path, *, engineered_threshold=True):
     # Explicit fixture with shortened natural sleep dwell, tiny synthetic
     # vocabulary/VSA, no production weights. No seeding of replay tags here.
-    _, _, _, path, anchor = _tiny_anchor(tiny, tmp_path, short_phases=True)
+    _, _, _, path, anchor = _tiny_anchor(tiny, tmp_path, short_phases=True,
+                                          engineered_threshold=engineered_threshold)
     rows = list(synthetic_rows(4))
     for i, row in enumerate(rows):
         row["split"] = ("train", "train", "dev", "reserve")[i//4]

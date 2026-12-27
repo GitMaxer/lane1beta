@@ -27,6 +27,15 @@ jobs:
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
         run: python -m pytest tests -q --collect-only
+      - name: Measure Wave50 native context learning and distinct event pressure
+        env:
+          WAVE50_REPORT_DIR: wave50-reports
+        run: python -m pytest -q -s tests/test_wave50_native_context_learning.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave50-native-context-learning
+          path: wave50-reports/*.json
+          if-no-files-found: error
       - name: Measure Wave49 native causal recall and capacity (small fixtures)
         env:
           WAVE49_REPORT_DIR: wave49-reports
@@ -220,6 +229,7 @@ jobs:
           tests/test_wave47_memory_stress.py
           tests/test_wave48_memory_allocation.py
           tests/test_wave49_causal_recall.py
+          tests/test_wave50_context_learning.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py

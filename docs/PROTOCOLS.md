@@ -721,3 +721,16 @@ Temporal Laplace readout is not a chronology certificate.
   speculative paths separately from selected clock; exact restored anchor,
   pinned post-decode scoring, no release. Same-anchor Wave48 capacity
   sweep distinguishes oversubscription from spare capacity.
+- Wave50: [Context Discrimination & Endogenous Token Learning](archive/WAVE50_CONTEXT_DISCRIMINATION.md).
+  Explicit owner-bound training scope, separate prior scored native NLL EMA
+  for content/EOS; damp lower-error class by bounded factor [0.5,1],
+  never exceed physiological gain or alter inference logits/replay NLL.
+  Four exact-anchor arms (existing spiking+hippocampus, plus dendritic,
+  balance, both), fixed pinned train opportunities; distinguish genuine
+  eventful credit from censored positions. Independent post-decode onset
+  discrimination, raw EOS margin, source candidate/norm/status receipts,
+  valid native supra/refractory counts and exact recall; no target or
+  policy selection from protected prompts. Physical training and free
+  evaluation budgets include prep/speculation, exact rollback mandatory.
+  Distinct-event queue pressure at 4/8/16/32 after natural short wake,
+  matched FF hashes and explicit synthetic credit boundary. No release.

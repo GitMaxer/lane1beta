@@ -19,10 +19,11 @@ def _number(value):
 
 
 class _Probe:
-    def __init__(self, core, arm, max_ticks):
+    def __init__(self, core, arm, max_ticks, capture_context_discrimination=False):
         self.core = core
         self.arm = arm
         self.max_ticks = max_ticks
+        self.capture_context_discrimination = capture_context_discrimination
         self.executed_ticks = 0
         self.actuator_rows = []
 
@@ -64,12 +65,13 @@ def current_probe(core):
 
 
 @contextmanager
-def recall_probe(core, arm, max_ticks):
-    if arm not in ARMS or type(max_ticks) is not int or not 1 <= max_ticks <= 65536:
+def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False):
+    if (arm not in ARMS or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
+            or type(capture_context_discrimination) is not bool):
         raise ValueError("Invalid Wave49 physical budget or arm")
     if _SCOPE.get() is not None:
         raise RuntimeError("Nested Wave49 scope")
-    probe = _Probe(core, arm, max_ticks)
+    probe = _Probe(core, arm, max_ticks, capture_context_discrimination)
     token = _SCOPE.set(probe)
     try:
         current_probe(core)

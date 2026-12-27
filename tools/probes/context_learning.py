@@ -1,0 +1,321 @@
+"""Wave50: matched native context learning experiment; no deployment route.
+
+Compare two independent factors using identical pinned train events from an
+exact disposable source: native dendritic imprint and prior-error balancing
+of the native SLL teaching gain. Free generation receives ONLY the prompt.
+"""
+from collections import Counter
+from copy import deepcopy
+from statistics import mean
+import math
+import time
+
+from tools.probes.causal_context_atlas import _anchor_api, _require, _digest
+from tools.probes.memory_consolidation import validate_panel, classify_recall
+from tools.probes.eos_diagnostics import diagnose_eos
+from tools.probes.causal_recall import localize
+from ziwago.organism.token_balance import token_training_scope, KINDS
+from ziwago.organism.recall_probe import recall_probe
+
+ARMS = {
+    "baseline": (False, False),
+    "dendritic": (True, False),
+    "token_balance": (False, True),
+    "joint": (True, True),
+}
+
+
+def credit_summary(presentations, eos):
+    """Denominators retain all planned targets, including unpresented ones."""
+    totals = {k: Counter() for k in KINDS}
+    nll, gains, deltas = ({k: [] for k in KINDS} for _ in range(3))
+    for p in presentations:
+        targets, rows = p["targets"], p["receipts"]
+        _require(bool(targets) and targets[-1] == eos and eos not in targets[:-1]
+                 and len(rows) <= len(targets), "Invalid training target schedule")
+        for i, t in enumerate(targets):
+            kind = "eos" if t == eos else "content"
+            count = totals[kind]
+            count["planned"] += 1
+            if i >= len(rows):
+                count["unpresented"] += 1
+                continue
+            r = rows[i]
+            ctrl = r["wave50_balance"]
+            _require(r["target_position"] == i and r["target_token_id"] == t
+                     and r["prefix_ids"] == targets[:i] and ctrl["kind"] == kind,
+                     "Native token receipt does not match planned target")
+            _require(.5 <= ctrl["factor"] <= 1. and
+                     0 <= ctrl["applied_gain"] <= ctrl["native_gain"] <= 2.2
+                     and ctrl["applied_gain"] == ctrl["factor"]*ctrl["native_gain"],
+                     "Invalid physiological credit receipt")
+            status = r["loss_status"]
+            _require(status in ("scored", "eventless", "not_updated"), "Unknown native credit status")
+            count[status] += 1
+            if status == "scored":
+                _require(r["mesh_event_available"] is True and type(r["loss"]) in (int, float)
+                         and math.isfinite(r["loss"]) and r["loss"] >= 0,
+                         "Missing native eventful loss")
+                nll[kind].append(r["loss"])
+                gains[kind].append(ctrl["applied_gain"])
+                count["correct_before_update"] += int(r["predicted_before_update"] == t)
+                count["damped_scored"] += int(ctrl["factor"] < 1.)
+                delta = ctrl.get("readout_applied_delta_norm")
+                if delta is not None:
+                    _require(type(delta) in (float, int) and math.isfinite(delta) and delta >= 0,
+                             "Invalid native applied weight delta")
+                    deltas[kind].append(delta)
+            else:
+                _require(r["loss"] is None, "Unscored position must not invent NLL")
+    return {k: {**{field: totals[k][field] for field in
+                   ("planned", "unpresented", "scored", "eventless", "not_updated",
+                    "correct_before_update", "damped_scored")},
+                "mean_native_nll": mean(nll[k]) if nll[k] else None,
+                "mean_applied_gain": mean(gains[k]) if gains[k] else None,
+                "actual_projector_delta_norm_sum": sum(deltas[k]) if deltas[k] else None,
+                "measured_projector_deltas": len(deltas[k])}
+            for k in KINDS}
+
+
+def source_states(context):
+    """Explain a missing/zero cue from the measured native receipt."""
+    out = {}
+    diagnostics = context.get("source_score_diagnostics", {}) or {}
+    for key, candidates in (("readout", "readout_context_candidates"),
+                            ("episodic", "episodic_candidates"),
+                            ("tdr", "tdr_context_candidates"), ("ca3", None)):
+        norm = context.get(key + "_norm")
+        d = diagnostics.get(key, {}) or {}
+        count = context.get(candidates) if candidates else None
+        if norm is None:
+            state = "missing"
+        elif norm > 0:
+            state = "active"
+        elif key == "ca3":
+            state = context.get("ca3_trace_status") or "zero_cue"
+        elif count == 0:
+            state = "no_candidates"
+        elif d.get("candidate_count", 0) > 1 and d.get("selected_score_span") == 0.:
+            state = "flat_scores"
+        else:
+            state = "zero_cue"
+        out[key] = {"state": state, "norm": norm, "candidates": count,
+                    "source_scores": d}
+    out["episodic"]["retrieval_status"] = context.get("episodic_status")
+    out["ca3"].update(trace_status=context.get("ca3_trace_status"),
+                      pole_idx=context.get("ca3_pole_idx"),
+                      match_resonance=context.get("ca3_match_resonance"),
+                      cue_available=context.get("ca3_cue_available"),
+                      swr_status=context.get("ca3_swr_status"))
+    return out
+
+
+def physical_profile(frames):
+    """Aggregate only valid native zone rows; eventless is not zero evidence."""
+    zones = [z for f in frames for z in f.get("zones", []) if z.get("valid") is True]
+    required = ("cell_count", "supra_count", "refractory_blocked_supra_count",
+                "metabolic_blocked_supra_count", "emitted_supra_count")
+    valid = [z for z in zones if all(type(z.get(k)) is int and z[k] >= 0 for k in required)]
+    sums = {k: sum(z[k] for z in valid) for k in required}
+    cells = sums["cell_count"]
+    return {"valid_zone_rows": len(valid), **sums,
+            "supra_fraction": sums["supra_count"]/cells if cells else None,
+            "emitted_supra_fraction": sums["emitted_supra_count"]/cells if cells else None}
+
+
+def discrimination(rows):
+    """Correct distinguishable native onsets, not merely different hashes."""
+    train = [r for r in rows.values() if r["split"] == "train"]
+    expected = [r["expected_onsets"][0] for r in train]
+    first = [r["first"]["selected_id"] if r["first"] and r["first"]["eventful"] is True
+             else None for r in train]
+    return {"train_cases": len(train), "distinct_expected_onsets": len(set(expected)),
+            "committed_first_decisions": sum(t is not None for t in first),
+            "correct_onsets": sum(a == b for a,b in zip(first, expected)),
+            "distinct_selected_onsets": len(set(t for t in first if t is not None)),
+            "all_correct_distinct_onsets": bool(len(train) >= 2 and
+                len(set(expected)) == len(train) and first == expected),
+            "exact_train_recall": sum(r["status"] == "correct" for r in train),
+            "exact_protected_recall": sum(r["status"] == "correct" for r in rows.values()
+                                         if r["split"] == "protected"),
+            "statuses": dict(Counter(r["status"] for r in rows.values()))}
+
+
+class _RollbackArm(Exception):
+    pass
+
+
+def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha256,
+                         expected_panel_sha256, anchor_path, anchor_receipt,
+                         disposable=False, rounds=2, max_tokens=4,
+                         recovery_extra_windows=1, max_train_ticks=512,
+                         max_eval_ticks=4096, max_seconds=300.):
+    """Exact source, four arms, fixed order and opportunities; no held-out fit.
+
+    Caller must use an exclusive disposable recipient. Hard tick budgets
+    include all actual train and speculative evaluation ticks; wall time is
+    cooperative. No result is returned on budget or source-restore failure.
+    """
+    _require(disposable is True and not getattr(core, "_evaluation_depth", 0),
+             "Exclusive disposable native source required")
+    _require(type(rounds) is int and 1 <= rounds <= 4 and type(max_tokens) is int
+             and 2 <= max_tokens <= 16 and type(recovery_extra_windows) is int
+             and 0 <= recovery_extra_windows <= 4 and type(max_train_ticks) is int
+             and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
+             and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
+             and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
+    for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
+        _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
+    from tools.probes.memory_resilience import prepare_pressure, prepare_native_pairs
+    from ziwago.organism.flat import _checkpoint_restore_transaction
+    from ziwago.organism.native_slot_bundle import _inventory
+    from ziwago.organism.trainer_handoff import data_sha256, _quiescent
+
+    start_time = time.monotonic()
+    def check_time():
+        if time.monotonic()-start_time >= max_seconds:
+            raise TimeoutError("Wave50 time budget exhausted; no partial report")
+
+    protected = validate_panel(protected, expected_panel_sha256, max_cases=8)
+    plan = prepare_pressure(corpus, keys, expected_corpus_sha256=expected_corpus_sha256,
+                            max_pairs=8, max_positions=64)
+    preflight, assert_current = _anchor_api()
+    proof = preflight(core, anchor_path, anchor_receipt)
+    anchor = anchor_receipt["anchor"]
+    _require(proof["status"] == "EXACT_ANCHOR_VERIFIED" and proof["anchor"] == anchor
+             and proof["restore_verified"] is True and proof["original_restored"] is True,
+             "Exact preflight required")
+    eos = core.eos_token_id
+    _require(core.chemistry.is_awake and core.chemistry.phase == "awake"
+             and core.learning_enabled and core.life.learning_enabled
+             and core.life.cfg.language_full_window and core.life.cfg.ticks_per_token > 1
+             and eos in core.spiking_language_loop.token_to_col,
+             "Full-window awake learning-capable Flat required")
+    def weights():
+        return data_sha256(_inventory(core)[0])
+
+    start_weights = weights()
+    cases, protected_ids = {}, set()
+    try:
+        with core.evaluation_context(strict_content=True):
+            for case in protected:
+                ids = tuple(core.encode_text(case.prompt))
+                options = tuple(tuple(core.encode_text(r)) for r in case.accepted_responses)
+                _require(0 < len(ids) <= 64 and ids not in protected_ids
+                         and all(0 < len(o) < max_tokens and eos not in o
+                                 and all(t in core.spiking_language_loop.token_to_col for t in o)
+                                 for o in options), "Invalid protected native stimulus/options")
+                protected_ids.add(ids)
+                cases["protected/" + case.case_id] = (case.prompt, options, "protected")
+            native = prepare_native_pairs(core, plan, protected_ids, {p.family_id for p in protected})
+            _require(all(len(p.answer_ids) < max_tokens for p in plan.pairs)
+                     and len({p.prompt_ids for p in plan.pairs}) == len(plan.pairs)
+                     and len({p.answer_ids[0] for p in plan.pairs}) >= 2,
+                     "Contrastive panel needs distinct prompts and at least two distinct target onsets")
+            for p in plan.pairs:
+                cases["train/" + p.key] = (p.prompt, (p.answer_ids,), "train")
+    finally:
+        assert_current(core, anchor_receipt)
+
+    eval_ticks = 0
+    def measure():
+        nonlocal eval_ticks
+        results = {}
+        for case_id, (prompt, options, split) in cases.items():
+            check_time()
+            before = weights()
+            with core.evaluation_context(strict_content=True):
+                if eval_ticks >= max_eval_ticks:
+                    raise TimeoutError("Wave50 evaluation tick budget exhausted")
+                with recall_probe(core, "baseline", max_eval_ticks-eval_ticks,
+                                  capture_context_discrimination=True) as scope:
+                    start = int(core.chemistry.tick)
+                    output = core.pure_neural_generate_response(
+                        prompt, max_tokens=max_tokens, use_ngrams=False,
+                        enable_active_inference=False, release_adaptation=False,
+                        beam_width=1, branch_factor=1,
+                        mesh_recovery_extra_windows=recovery_extra_windows)
+                    ticks = int(core.chemistry.tick)-start
+                    executed = scope.executed_ticks
+                _require(0 <= ticks <= executed, "Invalid free-generation clock")
+                _require(weights() == before, "Read-only native weights changed")
+                d = diagnose_eos(output, options, eos, ticks)
+                loc = localize(output, d, eos)
+                first = loc["first"]
+                ledger = (output.get("token_evidence_trace") or [{}])[0]
+                if first is not None:
+                    first["sources"] = source_states(ledger.get("context", {}) or {})
+                    first["activity"] = physical_profile(first["physical"])
+                    first["fingerprints"] = ledger.get("wave50_discrimination", {})
+                # Reference options first affect the classification here,
+                # after the native prompt-only generation has finished.
+                results[case_id] = {"split": split, "expected_onsets": sorted({o[0] for o in options}),
+                    "expected_ids": options,
+                    "status": classify_recall(output, options, eos) if ticks > 0 else "unavailable",
+                    "response": output.get("pure_weight_generated_response"),
+                    "surface_ids": output.get("selected_surface_token_ids"),
+                    "decoder_ids": output.get("selected_decoder_decision_token_ids"),
+                    "diagnostic": d, "first_stage": loc["stage"], "first": first,
+                    "selected_ticks": ticks, "executed_ticks": executed}
+            _require(weights() == before, "Read-only rollback weight mismatch")
+            eval_ticks += executed
+        return results
+
+    try:
+        before = measure()
+    finally:
+        assert_current(core, anchor_receipt)
+    reports = {}
+    for arm, (dendritic, balance) in ARMS.items():
+        check_time()
+        assert_current(core, anchor_receipt)
+        try:
+            with _checkpoint_restore_transaction(core):
+                modules = ("spiking", "hippocampus") + (("dendritic",) if dendritic else ())
+                presentations = []
+                clock, phase_rows, replay = (int(core.chemistry.tick),
+                    len(core.chemistry.phase_events), core.life.replay_events)
+                with token_training_scope(core, max_ticks=max_train_ticks, balance=balance) as scope:
+                    for epoch in range(rounds):
+                        for i, pair in enumerate(native):
+                            check_time()
+                            result = core.train_wave_with_neuromodulator_reward(
+                                [deepcopy(pair)], wave_idx=epoch*len(native)+i+1, training_modules=modules,
+                                mesh_recovery_extra_windows=recovery_extra_windows)
+                            row, = result["pair_training_statuses"]
+                            presentations.append({"key": plan.pairs[i].key, "round": epoch,
+                                "targets": [*pair.response_ids, eos], "receipts": row["token_credit_receipts"],
+                                "training_status": row["training_status"], "module_updates": row["module_updates"],
+                                "episode_trace_status": row.get("episode_trace_status"),
+                                "reason": row.get("reason"),
+                                "hippocampal_store_attempts": result["hippocampal_episode_store_attempts"]})
+                            _require(core.chemistry.is_awake and core.life.replay_events == replay
+                                     and all(p.get("to") == "awake" for p in core.chemistry.phase_events[phase_rows:]),
+                                     "Training left matched awake regime")
+                    train_ticks = scope.executed_ticks
+                _quiescent(core)
+                _require(int(core.chemistry.tick)-clock == train_ticks, "Training clock mismatch")
+                credits = credit_summary(presentations, eos)
+                trained_weights = weights()
+                after = measure()
+                reports[arm] = {"modules": modules, "balance_enabled": balance,
+                    "physical_training_ticks": train_ticks, "initial_weights_sha256": start_weights,
+                    "final_weights_sha256": trained_weights,
+                    "schedule_sha256": _digest([(p["key"], p["round"], p["targets"]) for p in presentations]),
+                    "credit": credits, "presentations": presentations, "recall": after,
+                    "discrimination": discrimination(after)}
+                raise _RollbackArm()
+        except _RollbackArm:
+            pass
+        finally:
+            assert_current(core, anchor_receipt)
+    _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
+    scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
+    return {"schema": "ziwago.context_learning.v1",
+            "status": "NATIVE_DIAGNOSTIC_ONLY" if scored else "INCONCLUSIVE_NO_SCORED_MESH_LEARNING",
+            "source_restored": True, "release_permitted": False, "automatic_policy_selection": False,
+            "anchor_sha256": anchor["runtime_sha256"], "plan_sha256": plan.sha256,
+            "panel_sha256": expected_panel_sha256, "rounds": rounds,
+            "recovery_extra_windows": recovery_extra_windows, "eval_executed_ticks": eval_ticks,
+            "matched_training_ticks": len({r["physical_training_ticks"] for r in reports.values()}) == 1,
+            "before": before, "before_discrimination": discrimination(before), "arms": reports}

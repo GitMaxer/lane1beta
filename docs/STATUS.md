@@ -683,3 +683,21 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   separate same-anchor Wave48 4/8/16/32 capacity sweep with matched six
   arms. Native results pending CI. 75/75 local pure Wave41–49 tests
   (6 new), compileall OK. Full trained anchor unavailable; no release.
+
+## Wave50 — Context Discrimination & Endogenous Token Learning (research)
+
+- Итог Wave49: [CI #259](https://github.com/GitMaxer/lane1beta/actions/runs/52161163867)
+  green: 2955 CPU passed, 1006 Night Lab passed, 8 skipped, 43 subtests,
+  6912 collected. Seven arms on tiny synthetic codec: 24/24 greedy
+  responses empty with raw EOS rank 1, beam2 4/4 wrong "basal";
+  no acquired recall. AHP conductance -60%, GABA input -25%, EOS
+  margin essentially unchanged; all initial context norms zero,
+  -80 mV saturated threshold. Capacity 4 had record overflow but
+  no distinct-event reservation; 8/16/32 had no pressure.
+- [Wave50](archive/WAVE50_CONTEXT_DISCRIMINATION.md): opt-in native SLL
+  prior-error content/EOS balance, bounded by existing physiological gain;
+  matched 2x2 learning-factor test at unmodified vs engineered thresholds,
+  actual context evidence, committed onsets and exact free responses;
+  4/8/16/32 distinct-event overload after actual native wake.
+- 81/81 local pure Wave41–50 tests (6 new), compileall OK. Native CI
+  outcomes pending. No master checkpoint or automatic deployment.

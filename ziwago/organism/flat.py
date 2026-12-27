@@ -3737,7 +3737,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                          "surface_token_ids": [], "committed": False},
         }
         from .recall_probe import current_probe, competition_receipt, physical_receipt
-        if current_probe(self) is not None:
+        native_probe = current_probe(self)
+        if native_probe is not None:
+            if native_probe.capture_context_discrimination:
+                from .trainer_handoff import data_sha256
+                presented = getattr(out, "presented_input", None)
+                ledger["wave50_discrimination"] = {
+                    "presented_mesh_input_sha256": (data_sha256(presented)
+                        if isinstance(presented, torch.Tensor) else None),
+                    "raw_mesh_scores_sha256": (data_sha256(logits)
+                        if ledger["mesh_event_available"] and bool(torch.isfinite(logits).all()) else None),
+                }
             ledger["wave49_competition"] = competition_receipt(
                 logits, decoder_tokens, self.eos_token_id, ledger["mesh_event_available"])
             ledger["wave49_physical"] = physical_receipt(getattr(out, "zone_event_frames", ()))
@@ -4116,6 +4126,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         с модуляцией от биологических нейромедиаторов (`DA`, `ACh`, `NE`, `5-HT`, `ATP`) и удаляет сырые пары после записи!"""
         t0 = time.perf_counter()
         selected_modules = self._normalize_training_modules(training_modules)
+        from .token_balance import current_training_scope
+        token_scope = current_training_scope(self)
+        if token_scope is not None and "spiking" not in selected_modules:
+            raise ValueError("Wave50 credit scope requires native spiking learning")
         learn_dendritic = "dendritic" in selected_modules
         learn_spiking = "spiking" in selected_modules
         if learn_spiking:
@@ -4445,9 +4459,16 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     # but make its meaning a real mesh-winner event.
                     spiking_neural_spike_tokens += int(mesh_winners > 0)
                     spiking_feature_norm_sum += feature_norm
+                    # Wave50's explicit owner-bound experiment may damp the
+                    # lower-error token class. It never replaces a forward
+                    # prediction or increases the current physiological gain.
+                    token_control = (token_scope.control(target_token, self.eos_token_id, f_mod)
+                                     if token_scope is not None else None)
                     spiking_update = self.spiking_language_loop.learn(
                         cortical_out, target_token, mesh_token_ids,
-                        task_modulation=f_mod, modulators=self.modulator_bundle())
+                        task_modulation=(token_control["applied_gain"]
+                                         if token_control is not None else f_mod),
+                        modulators=self.modulator_bundle())
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(
@@ -4480,7 +4501,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     pair_status["pair_id"], prefix, target_token, q_vec, cortical_out, spiking_update,
                     address=getattr(pair, "event_address", None), episode_end=is_episode_end)
                 current_loss = learning_receipt["loss"]
-                pair_status["token_credit_receipts"].append(dict(learning_receipt))
+                audit_receipt = dict(learning_receipt)
+                if token_scope is not None:
+                    # Audit only: replay/hippocampal admission keeps the
+                    # original native receipt and unscaled pre-update NLL.
+                    audit_receipt["wave50_balance"] = token_scope.consume(
+                        token_control, learning_receipt, spiking_update)
+                pair_status["token_credit_receipts"].append(audit_receipt)
                 if life is not None and learn_hippocampus:
                     hippocampal_episode_store_attempts += int(is_episode_end)
                     language_episode = None

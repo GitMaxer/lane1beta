@@ -75,7 +75,7 @@ def test_native_energy_and_cadence_hold_preserve_queue_cooldown_and_clock():
     assert life.sleep_report["cortical_tagged_replay_audit"]["consumed_without_transfer"] == 0
 
 
-def _tiny_anchor(tiny, tmp_path, *, short_phases):
+def _tiny_anchor(tiny, tmp_path, *, short_phases, engineered_threshold=True):
     cfg = copy.deepcopy(tiny.life.cfg)
     cfg.language_full_window = True
     cfg.ticks_per_token = 2
@@ -85,8 +85,9 @@ def _tiny_anchor(tiny, tmp_path, *, short_phases):
         tiny._id_to_token_raw.setdefault(token, f" fixture{token}")
     for col in tiny.moe_cortex.columns:
         col.pyr.cfg.stochastic = False
-        col.pyr.theta.fill_(-80.)
-        col.pyr.theta_base.fill_(-80.)
+        if engineered_threshold:
+            col.pyr.theta.fill_(-80.)
+            col.pyr.theta_base.fill_(-80.)
     if short_phases:
         # Explicit engineered fixture: real physiology transitions with
         # shorter configured dwell, no forced wake or fabricated phase rows.

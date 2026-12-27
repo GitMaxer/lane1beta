@@ -43,16 +43,22 @@ def test_native_allocation_opt_in_and_mutable_validation():
     assert c.chemistry.tick == tick
 
 
-def _pressure(seed, allocate, old_loss, fresh_loss):
+def _pressure(seed, allocate, old_loss, fresh_loss, *, capacity=2):
     c = reduced(seed)
     life, chem = c.life, c.chemistry
     _enable(life, True)
     life.cfg.replay_homeostasis_enabled = True
     if allocate:
         life.cfg.replay_allocation_enabled = True
-    life.cfg.replay_capacity = 2
-    for name in ("old-a", "old-b"):
+    life.cfg.replay_capacity = capacity
+    old_ids = ["old-a", "old-b"] if capacity == 2 else [f"old-{i:02}" for i in range(capacity)]
+    fresh_ids = ["fresh-a", "fresh-b"] if capacity == 2 else [f"fresh-{i:02}" for i in range(capacity)]
+    start_tick = chem.tick
+    max_queue = 0
+    for name in old_ids:
         _credit(c, name, old_loss)
+        max_queue = max(max_queue, len(life.replay))
+        assert chem.is_awake and len(life.replay) <= capacity
     # Engineered short dwell and matched clock veto retain the earlier receipts
     # across a REAL NREM/REM/wake cycle, without invoking forced wake.
     chem.physiology_cfg.nrem_min_ms = 3.
@@ -73,15 +79,21 @@ def _pressure(seed, allocate, old_loss, fresh_loss):
         phases[chem.phase] += 1
     assert natural_cycle(chem.phase_events[start:], phases, chem.phase)
     assert awake_epoch(chem.phase_events) > previous
-    assert {event_identity(r) for r in life.replay} == {"old-a", "old-b"}
-    for name in ("fresh-a", "fresh-b"):
+    assert {event_identity(r) for r in life.replay} == set(old_ids)
+    admission_before = life.telemetry(c)["replay_resilience"]["admission"]["attempts"]
+    for name in fresh_ids:
         _credit(c, name, fresh_loss)
+        max_queue = max(max_queue, len(life.replay))
+        assert chem.is_awake and len(life.replay) <= capacity
     survivors = sorted(event_identity(r) for r in life.replay)
     # Raw per-column cortical weight ownership, no allocation metadata.
     weight_sha = data_sha256([(col.w_ff.w_slow, col.w_ff.w_fast)
                               for col in c.moe_cortex.columns])
     t = life.telemetry(c)
     return {"survivors": survivors, "weight_sha256": weight_sha,
+            "capacity": capacity, "max_queue": max_queue, "old_presented": len(old_ids),
+            "fresh_presented": len(fresh_ids), "physical_ticks": chem.tick-start_tick,
+            "fresh_admission_attempts": t["replay_resilience"]["admission"]["attempts"]-admission_before,
             "awake_epoch": awake_epoch(chem.phase_events),
             "phase_ticks": dict(phases), "admission": t["replay_resilience"]["admission"],
             "coverage": t.get("replay_allocation"), "evictions": life.replay_evictions,
