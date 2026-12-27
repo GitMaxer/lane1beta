@@ -551,6 +551,8 @@ class Hippocampus:
         assoc = cue @ self.w_ca3_assoc.t()
         nominal_steps = max(2, n_steps)
         read_steps = current_ca3_steps(self, nominal_steps)
+        from ziwago.research.cam_adaptive_ca3 import adaptive_steps_if_scoped
+        read_steps = adaptive_steps_if_scoped(self, cue, cue_gain, nominal_steps, read_steps)
         for _ in range(read_steps):
             rec = a @ self.w_ca3.t()
             seq = a @ self.w_ca3_seq.t()
