@@ -97,7 +97,7 @@ radius can repair those specified singleton constraints while
 retaining those caps. At .25/.5 the inverted necessary global
 radius lower .16303993 (19) and .14190926 (23). This is a
 **narrower declared update set**, not refutation of the old
-certificate or an unconditional capacity limit. Search did not
+certificate or an unconditional capacity limit. We did not attempt a constructive full-train search or
 find a full-train feasible witness; no global infeasibility
 claimed outside these caps. Evidence covers both content and EOS
 obstructions separately. Actual selected source fields remain exact.
