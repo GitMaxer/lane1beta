@@ -82,7 +82,7 @@ def test_real_target_blind_detailed_native_receipts(tiny):
     def run(ref):return run_native_generation_probe(c,[GenerationCase('c','family',CASE.prompt,(ref,))],max_tokens=2,
                  release_adaptation=True,detailed_delivery=True)['rows'][0]
     a,b=run('Answer'),run('sensory')
-    omit={'canonical_reference','content_exact','completed_correct'}
+    omit={'canonical_reference','eos_opportunities','content_exact','completed_correct'}
     assert {k:v for k,v in a.items() if k not in omit}=={k:v for k,v in b.items() if k not in omit}
     assert sha(c)==before
 

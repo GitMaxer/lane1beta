@@ -33,6 +33,11 @@ import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
 from ziwago.research.cam_policy import current_cue_policy, mix_native_cues, observed_episodic_tdr_overlap
+from ziwago.research.cam_yoked_training import (
+    admit_wave as cam_admit_wave, begin_window as cam_begin_window,
+    finish_window as cam_finish_window, credit_control as cam_credit_control,
+    finish_credit as cam_finish_credit,
+)
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -2923,7 +2928,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
     def _present_language_window(self, x, *, concepts, cortical_learning,
                                  hippocampal_learning, dwell_value_signal,
-                                 min_dwell, extra_windows):
+                                 min_dwell, extra_windows, fixed_recovery_windows=False):
         """One onset per token, bounded physical continuation, one decoder read."""
         life = self._require_life()
         full = getattr(life.cfg, "language_full_window", False)
@@ -2950,7 +2955,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             reports.append(dict(window=attempt, actual_ticks=len(frames), final_zonal_event=event))
             if full:
                 windows.append(result)
-            if event or not observed or str(self.chemistry.phase) != "awake":
+            if (event and not fixed_recovery_windows) or not observed or str(self.chemistry.phase) != "awake":
                 break
         output = copy.copy(result)
         total = sum(row["actual_ticks"] for row in reports)
@@ -3240,10 +3245,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         or not 0 <= extra_windows <= 16):
                     raise ValueError(
                         "mesh_recovery_extra_windows must be an integer in [0, 16]")
+                cam_window = cam_begin_window(self, pos, training_window, extra_windows)
+                if cam_window is not None:
+                    extra_windows = cam_window["extra_windows"]
                 result = self._present_language_window(
                     x, concepts=token_concepts, cortical_learning=cortical_learning,
                     hippocampal_learning=hippocampal_learning, dwell_value_signal=dwell_value_signal,
-                    min_dwell=min_dwell, extra_windows=extra_windows)
+                    min_dwell=min_dwell, extra_windows=extra_windows,
+                    **({"fixed_recovery_windows":True} if cam_window is not None and cam_window["fixed"] else {}))
+                cam_finish_window(self, cam_window, result)
                 adaptive_dwell_report = dict(getattr(result, "dwell_telemetry", {}) or {})
                 if getattr(self.spiking_language_loop, "requires_language_onset", False):
                     # Boundary only. Do not clear the ongoing physiological state.
@@ -4060,6 +4070,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError("Unknown training query preparation mode")
+        cam_admit_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
@@ -4425,9 +4436,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     # but make its meaning a real mesh-winner event.
                     spiking_neural_spike_tokens += int(mesh_winners > 0)
                     spiking_feature_norm_sum += feature_norm
+                    cam_credit = cam_credit_control(self, cortical_out, f_mod, target_token)
                     spiking_update = self.spiking_language_loop.learn(
                         cortical_out, target_token, mesh_token_ids,
-                        task_modulation=f_mod, modulators=self.modulator_bundle())
+                        task_modulation=(cam_credit[0]["effective_credit_gain"] if cam_credit is not None else f_mod),
+                        modulators=self.modulator_bundle())
+                    cam_finish_credit(self, cam_credit, spiking_update)
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(

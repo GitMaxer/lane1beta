@@ -350,6 +350,8 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
                 from ziwago.research.cam_delivery import score_reference_on_free_prefix
                 validate_fast_release(generated,observed_release,release_adaptation)
                 row['canonical_reference']=score_reference_on_free_prefix(core,case.accepted[0],receipts)
+                from ziwago.research.cam_eos_opportunities import score_eos_opportunities
+                row['eos_opportunities']=score_eos_opportunities(core,case.accepted,receipts,row)
                 row['observed_fast_release']=observed_release
                 row['adaptation_release']=dict(generated['cortical_fast_adaptation_release'])
                 row['recovery']=dict(generated['mesh_recovery'])
