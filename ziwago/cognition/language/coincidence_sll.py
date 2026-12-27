@@ -143,7 +143,7 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
                 snapshot["values"].append(getattr(self,name).detach().clone())
         return snapshot
 
-    def load_dynamic_state_dict(self, state):
+    def load_dynamic_state_dict(self, state, *, generator_memo=None):
         if not isinstance(state,dict) or len(state.get("paths",())) != len(state.get("values",())):
             raise ValueError("Invalid SLL dynamic state")
         expected = self.EVENT_FOCUS if self.architecture_id == self.EVENT_FOCUS else None
@@ -174,7 +174,7 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
             if len(features)!=1:
                 raise ValueError("Missing or duplicate SLL history")
             check(features[0], (self.d_features,))
-        super().load_dynamic_state_dict(state)
+        super().load_dynamic_state_dict(state, generator_memo=generator_memo)
 
     def predict(self, cortical_out, token_ids, mode=None):
         scores = super().predict(cortical_out, token_ids, mode)

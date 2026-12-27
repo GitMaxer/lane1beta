@@ -55,3 +55,23 @@ def test_shared_generator_within_one_export_tree_retains_alias_after_save():
                                _reuse_current_tensors=True)
     assert restored['left'] is restored['right']
     assert torch.equal(restored['left'].get_state(),receipt)
+
+
+from test_trace_first_trainer import tiny
+
+
+def test_coincidence_native_selective_generator_owners(tiny):
+    core = tiny
+    # The current native CoincidenceLanguageLoop has its own layout-aware
+    # dynamic loader override. It must preserve cross-section RNG admission
+    # without bypassing that layout validation.
+    owners=lambda:(core.temporal_generator,core.life.actions.generator,core.spiking_language_loop.generator)
+    originals=tuple(g.get_state().clone() for g in owners())
+    before=data_sha256(core.export_runtime_state())
+    snap=core.export_language_dynamic_state(include_synapse_matrices=False)
+    core.life.actions.generator=core.temporal_generator
+    core.spiking_language_loop.generator=core.temporal_generator
+    core.load_language_dynamic_state(snap)
+    assert len({id(g) for g in owners()})==3
+    assert all(torch.equal(g.get_state(),s) for g,s in zip(owners(),originals))
+    assert data_sha256(core.export_runtime_state())==before
