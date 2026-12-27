@@ -31,6 +31,7 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
+from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder
 from ziwago.cortex.moe_cortex import (
@@ -61,6 +62,51 @@ import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
+
+
+# Frozen reference values must be realizable outputs of the existing raw
+# neuromodulator equations. Additive channels allow zero; scale channels do
+# not. This is a read-only schema check, not a recalibration policy.
+_NEUROMOD_REFERENCE_BOUNDS = (
+    ("cortical_gain", 0.5, 2.0),
+    ("readout_gain", 0.5, 2.0),
+    ("threshold_shift", -0.02, 0.02),
+    ("pc_gain", 0.5, 1.5),
+    ("retrieval_budget_gain", 0.75, 1.5),
+    ("eos_bias", -0.3, 0.3),
+)
+_NEUROMOD_ADDITIVE_CHANNELS = frozenset(("threshold_shift", "eos_bias"))
+
+
+def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+    """Admit existing channels without changing the frozen operating point.
+
+    Only the explicit legacy migration can admit absent channels for a
+    documented backfill. Never normalize a corrupt persisted baseline into an
+    apparently valid one or replace a stored zero denominator with 1.
+    """
+    if reference is None and allow_missing:
+        return {}
+    if reference is not None and not isinstance(reference, dict):
+        raise ValueError("Neuromodulatory reference must be a channel dictionary")
+    if reference is None or (not reference and not allow_missing):
+        raise RuntimeError(
+            "Neuromodulatory reference is missing; initialize the organism "
+            "or run the explicit legacy checkpoint migration before use.")
+    missing = [key for key, _, _ in _NEUROMOD_REFERENCE_BOUNDS if key not in reference]
+    if missing and not allow_missing:
+        raise RuntimeError(
+            "Neuromodulatory reference channels are missing: " + ", ".join(missing)
+            + "; run the explicit legacy checkpoint migration before use.")
+    values = {}
+    for key, low, high in _NEUROMOD_REFERENCE_BOUNDS:
+        if key in reference:
+            value = _finite_real("neuromodulatory reference " + key, reference[key])
+            if not low <= value <= high:
+                raise ValueError(
+                    f"neuromodulatory reference {key} must be in [{low}, {high}]")
+            values[key] = value
+    return values
 
 
 _EVALUATION_MUTATORS = (
@@ -2586,14 +2632,24 @@ class ZiwagoPureSynapticDialogueOrganismV14:
           DA   ↑ — дофаминергическая gates пластичности и сигнал вознаграждения;
           5-HT ↑ — терпение/ожидание, снижает импульсивность выбора.
         """
+        # These are actual transmitted chemical observations. The owner has
+        # scalar [0,2] concentration states; NaN/Inf or a malformed restored
+        # axis is not equivalent to a nominal or saturated receptor signal.
         try:
             s = self.chemistry.s
-            ach = float(getattr(s, "ach", 0.5))
-            ne = float(getattr(s, "ne", 0.3))
-            da = float(getattr(s, "da", 0.5))
-            ht = float(getattr(s, "ht", 0.3))
-        except (AttributeError, TypeError, ValueError):
-            ach, ne, da, ht = 0.5, 0.3, 0.5, 0.3
+        except AttributeError as exc:
+            raise ValueError("neuromodulatory chemistry state is missing") from exc
+        levels = {}
+        for channel in ("ach", "ne", "da", "ht"):
+            try:
+                raw_level = getattr(s, channel)
+            except AttributeError as exc:
+                raise ValueError(f"neuromodulatory chemistry {channel} is missing") from exc
+            value = _finite_real("neuromodulatory chemistry " + channel, raw_level)
+            if not 0.0 <= value <= 2.0:
+                raise ValueError(f"neuromodulatory chemistry {channel} must be in [0, 2]")
+            levels[channel] = value
+        ach, ne, da, ht = (levels[channel] for channel in ("ach", "ne", "da", "ht"))
         # нормировка к номинальным значениям ChemState (da .5 / ne .3 / ach .5 / ht .3)
         ach_n = ach / 0.5
         ne_n = ne / 0.3
@@ -2626,18 +2682,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         поведение — это и есть «разные состояния → разная генерация».
         """
         raw = self._raw_neuromod_gains()
-        ref = getattr(self, "_neuromod_reference", None)
-        if not isinstance(ref, dict) or not ref:
-            raise RuntimeError(
-                "Neuromodulatory reference is missing; initialize the organism "
-                "or run the explicit legacy checkpoint migration before use.")
+        ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
         gains = {}
         for key, value in raw.items():
-            base = float(ref.get(key, value)) or 1.0
-            if key in {"threshold_shift", "eos_bias"}:
-                gains[key] = float(value - float(ref.get(key, 0.0)))
+            if key in _NEUROMOD_ADDITIVE_CHANNELS:
+                gains[key] = float(value - ref[key])
             else:
-                gains[key] = float(value / base)
+                gains[key] = float(value / ref[key])
         return gains
 
     def _language_conflict_signal(self, logits: torch.Tensor) -> float:
@@ -3354,16 +3405,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      enabled: bool = True,
                                      ablation: Optional[Dict[str, bool]] = None) -> Dict[int, float]:
         """Use TDR as an address/context source, never as a decoder whitelist."""
-        self._last_tdr_report = None
         ablation = ablation or {}
         ro = self.dendritic_plateau_readout
         if (not enabled or not bool(getattr(self, "tdr_enabled", False))
                 or not ro.col_to_tok):
+            self._last_tdr_report = None
             return {}
         chemistry_enabled = (not ablation.get("chemistry", False)
                              and bool(getattr(self, "neuromodulation_enabled", False))
                              and bool(getattr(self, "chemistry_actuation_enabled", True)))
         gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+        # Do not erase a preceding valid TDR receipt merely because a new
+        # chemical-reference admission failed before the retrieval attempt.
+        self._last_tdr_report = None
         budget_gain = float(gains.get("retrieval_budget_gain", 1.0))
         budget = max(1, int(round(int(self.tdr_candidate_budget) * budget_gain)))
         pool_a = max(1, int(round(int(self.tdr_pool_a) * budget_gain)))
@@ -6673,6 +6727,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Здесь все такие разрывы закрываются ОДИН раз и ОТЧЁТНО пишутся в
         `restore_migrations`: миграция должна быть видна, а не «тихой».
         """
+        # Existing calibration is immutable evidence. Reject corrupt
+        # channels before unrelated legacy migrations mutate other owners;
+        # absence alone is admitted for the documented backfill below.
+        _validated_neuromod_reference(
+            getattr(self, "_neuromod_reference", None), allow_missing=True)
         report: Dict[str, object] = {}
         metabolic_gate_migrations = self.moe_cortex.migrate_metabolic_down_phase_config()
         if metabolic_gate_migrations:
