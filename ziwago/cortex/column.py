@@ -865,13 +865,21 @@ class CorticalColumn:
         bg_conductance = float(getattr(self.pyr.cfg, "background_event_conductance", 0.08))
         g_ampa = (g_ampa + bg_events * bg_conductance).clamp_min(0.0)
         if self.collect_telemetry:
+            # One packed D2H transfer replaces 5 separate scalar .item() stalls.
+            bg_vals = torch.stack((
+                rate_hz.detach().float().mean().reshape(()),
+                bg_events.detach().float().sum().reshape(()),
+                (bg_events * bg_conductance).detach().float().sum().reshape(()),
+                local_ado_gain.detach().float().mean().reshape(()),
+                energy_gain.detach().float().mean().reshape(()),
+            )).cpu().tolist()
             self.last_background_stats = {
-                "rate_hz_mean": float(rate_hz.detach().float().mean().item()),
-                "event_count": float(bg_events.sum().item()),
-                "conductance_sum": float((bg_events * bg_conductance).sum().item()),
+                "rate_hz_mean": float(bg_vals[0]),
+                "event_count": float(bg_vals[1]),
+                "conductance_sum": float(bg_vals[2]),
                 "ach_gain": float(ach_gain), "zone_gain": float(zone_gain),
-                "ado_gain_mean": float(local_ado_gain.mean().item()),
-                "energy_gain_mean": float(energy_gain.mean().item()),
+                "ado_gain_mean": float(bg_vals[3]),
+                "energy_gain_mean": float(bg_vals[4]),
             }
         else:
             self.last_background_stats = {}
@@ -1008,8 +1016,12 @@ class CorticalColumn:
             self.w_pv_in = torch.where(active, candidate, self.w_pv_in)
             if self.collect_telemetry:
                 changed = self.w_pv_in != w_pv_before
-                pv_weight_updates = int(changed.sum().item())
-                pv_rows_updated = int(changed.any(dim=1).sum().item())
+                pv_counts = torch.stack((
+                    changed.sum().reshape(()),
+                    changed.any(dim=1).sum().reshape(()),
+                )).cpu().tolist()
+                pv_weight_updates = int(pv_counts[0])
+                pv_rows_updated = int(pv_counts[1])
                 interneuron_weight_updates += pv_weight_updates
                 interneuron_rows_updated += pv_rows_updated
 
@@ -1186,18 +1198,24 @@ class CorticalColumn:
         excitatory_conductance = (g_ampa + g_nmda).clamp_min(0.0).mean()
         inhibitory_conductance = (g_gaba_pv + g_sst_apical).clamp_min(0.0).mean()
         if self.collect_telemetry:
-            low_energy_fraction = float(
+            # Pack all 4 pathology scalars into a single D2H transfer.
+            path_vals = torch.stack((
                 (self.pyr.energy <= float(getattr(self.pyr, "theta_down_atp", 0.02)))
-                .detach().float().mean().item())
+                .detach().float().mean().reshape(()),
+                torch.count_nonzero(out.s.detach()).float().reshape(()),
+                excitatory_conductance.detach().float().reshape(()),
+                inhibitory_conductance.detach().float().reshape(()),
+            )).cpu().tolist()
+            low_energy_fraction = float(path_vals[0])
             pathology_state = self._ensure_pathology_state()
             pathology_metrics = _advance_pathology_state(
                 pathology_state, self.pathology_cfg,
-                spike_count=int(torch.count_nonzero(out.s.detach()).item()),
+                spike_count=int(path_vals[1]),
                 neuron_count=int(out.s.numel()),
                 local_sigma=float(self.local_sigma),
                 low_energy_fraction=low_energy_fraction,
-                excitatory_drive=float(excitatory_conductance.detach().item()),
-                inhibitory_drive=float(inhibitory_conductance.detach().item()),
+                excitatory_drive=float(path_vals[2]),
+                inhibitory_drive=float(path_vals[3]),
                 dt_ms=float(dt),
             )
             self.last_pathology_report = pathology_metrics
@@ -1216,8 +1234,12 @@ class CorticalColumn:
             self.w_sst_in = torch.where(active, candidate, self.w_sst_in)
             if self.collect_telemetry:
                 changed = self.w_sst_in != w_sst_before
-                sst_weight_updates = int(changed.sum().item())
-                sst_rows_updated = int(changed.any(dim=1).sum().item())
+                sst_counts = torch.stack((
+                    changed.sum().reshape(()),
+                    changed.any(dim=1).sum().reshape(()),
+                )).cpu().tolist()
+                sst_weight_updates = int(sst_counts[0])
+                sst_rows_updated = int(sst_counts[1])
                 interneuron_weight_updates += sst_weight_updates
                 interneuron_rows_updated += sst_rows_updated
 
@@ -1255,6 +1277,7 @@ class CorticalColumn:
             # pyr_s was captured before the neuron step, so it is the actual
             # recurrent presynaptic state for this transition in both clock
             # modes. self._last_s is updated to out.s above and is post-state.
+            syn_count_tensors = [] if self.collect_telemetry else None
             for syn, pre, transmission_gate in (
                     (self.w_ff, x_ff, self._last_ff_transmission_gate),
                     (self.w_fb, x_fb, self._last_fb_transmission_gate),
@@ -1267,8 +1290,13 @@ class CorticalColumn:
                           ltd_shunt=sst_shunt, sleep_phase=sleep_phase_teach)
                 if self.collect_telemetry:
                     changed = ((syn.w_fast + syn.w_slow) != before) & syn.mask
-                    synaptic_rows_updated += int(changed.any(dim=1).sum().item())
-                    synaptic_weight_updates += int(changed.sum().item())
+                    syn_count_tensors.append(changed.any(dim=1).sum().to(torch.int64).reshape(()))
+                    syn_count_tensors.append(changed.sum().to(torch.int64).reshape(()))
+            if syn_count_tensors:
+                # One packed D2H transfer for all three synaptic pathways (6->1 sync).
+                host_counts = torch.stack(syn_count_tensors).cpu().tolist()
+                synaptic_rows_updated += int(sum(host_counts[0::2]))
+                synaptic_weight_updates += int(sum(host_counts[1::2]))
             ap_err_step = ((self.pyr.v_a - self.pyr.cfg.e_l) / 25.0).clamp(-1.5, 1.5)
             # The tree records the prior-cycle soma target in step(); this
             # same-cycle neuron error is the owning column's teaching signal.
@@ -1313,6 +1341,36 @@ class CorticalColumn:
             voltage_p99 = torch.quantile(torch.stack((
                 out.v_s.detach().float().flatten(), out.v_s_pre_reset.detach().float().flatten()
             )), 0.99, dim=1).tolist()
+            # Single packed D2H transfer replaces 25 individual .item() stalls per column tick.
+            p1_vals = torch.stack((
+                out.s.detach().float().mean().reshape(()),
+                self.pyr.theta.detach().float().mean().reshape(()),
+                self.pyr.theta_base.detach().float().mean().reshape(()),
+                out.theta_eff.detach().float().mean().reshape(()),
+                out.v_s.detach().float().mean().reshape(()),
+                out.v_s_pre_reset.detach().float().mean().reshape(()),
+                (out.v_s_pre_reset.detach().float()
+                 > (out.theta_eff.detach().float() - 5.0)).float().mean().reshape(()),
+                (out.theta_eff - out.v_s_pre_reset).detach().float().mean().reshape(()),
+                g_ampa.detach().float().mean().reshape(()),
+                g_ampa.detach().float().max().reshape(()),
+                self.pyr.r_ip.detach().float().mean().reshape(()),
+                self.pyr.ado_i.detach().float().mean().reshape(()),
+                self.pyr.energy.detach().float().mean().reshape(()),
+                out.v_d.detach().float().mean().reshape(()),
+                out.v_a.detach().float().mean().reshape(()),
+                self.pyr.last_i_ff.detach().float().mean().reshape(()),
+                self.pyr.last_i_inh.detach().float().mean().reshape(()),
+                inhibitory_apical_current.detach().float().reshape(()),
+                met_conductance.detach().float().mean().reshape(()),
+                g_gaba.detach().float().mean().reshape(()),
+                g_gaba_pv.detach().float().mean().reshape(()),
+                g_sst_apical.detach().float().mean().reshape(()),
+                excitatory_current.detach().float().reshape(()),
+                inhibitory_current.detach().float().reshape(()),
+                (g_ampa + g_nmda).detach().float().mean().reshape(()),
+                (g_gaba_pv + g_sst_apical).detach().float().mean().reshape(()),
+            )).cpu().tolist()
             self.last_phase1_stats.update(
                 measured_neuron_step_elements=int(out.s.numel()),
                 measured_neuron_updates=batch_size * self.zcfg.n_neurons,
@@ -1338,55 +1396,48 @@ class CorticalColumn:
                 snr_boost=snr_boost,
                 recurrent_modulator_gain=musc_rec_gate,
                 ff_modulator_gain=nic_ff_gain,
-                spike_fraction=float(out.s.detach().float().mean().item()),
-                threshold_mean=float(self.pyr.theta.detach().float().mean().item()),
-                threshold_base_mean=float(self.pyr.theta_base.detach().float().mean().item()),
-                threshold_eff_mean=float(out.theta_eff.detach().float().mean().item()),
-                soma_voltage_mean=float(out.v_s.detach().float().mean().item()),
+                spike_fraction=float(p1_vals[0]),
+                threshold_mean=float(p1_vals[1]),
+                threshold_base_mean=float(p1_vals[2]),
+                threshold_eff_mean=float(p1_vals[3]),
+                soma_voltage_mean=float(p1_vals[4]),
                 soma_voltage_p99=voltage_p99[0],
-                soma_voltage_pre_reset_mean=float(
-                    out.v_s_pre_reset.detach().float().mean().item()),
+                soma_voltage_pre_reset_mean=float(p1_vals[5]),
                 soma_voltage_pre_reset_p99=voltage_p99[1],
-                soma_threshold_near_fraction=float(
-                    (out.v_s_pre_reset.detach().float()
-                     > (out.theta_eff.detach().float() - 5.0))
-                    .float().mean().item()),
-                soma_threshold_gap_mean=float((out.theta_eff - out.v_s_pre_reset)
-                                              .detach().float().mean().item()),
-                basal_input_mean=float(g_ampa.detach().float().mean().item()),
-                basal_input_max=float(g_ampa.detach().float().max().item()),
-                intrinsic_rate_mean=float(self.pyr.r_ip.detach().float().mean().item()),
-                local_ado_mean=float(self.pyr.ado_i.detach().float().mean().item()),
-                local_energy_mean=float(self.pyr.energy.detach().float().mean().item()),
-                basal_voltage_mean=float(out.v_d.detach().float().mean().item()),
-                apical_voltage_mean=float(out.v_a.detach().float().mean().item()),
-                effective_ff_current_mean=float(self.pyr.last_i_ff.detach().float().mean().item()),
-                inhibitory_current_mean=float(self.pyr.last_i_inh.detach().float().mean().item()),
-                apical_inhibitory_current_mean=float(inhibitory_apical_current.detach().float().item()),
-                metabolic_conductance_mean=float(met_conductance.detach().float().mean().item()),
+                soma_threshold_near_fraction=float(p1_vals[6]),
+                soma_threshold_gap_mean=float(p1_vals[7]),
+                basal_input_mean=float(p1_vals[8]),
+                basal_input_max=float(p1_vals[9]),
+                intrinsic_rate_mean=float(p1_vals[10]),
+                local_ado_mean=float(p1_vals[11]),
+                local_energy_mean=float(p1_vals[12]),
+                basal_voltage_mean=float(p1_vals[13]),
+                apical_voltage_mean=float(p1_vals[14]),
+                effective_ff_current_mean=float(p1_vals[15]),
+                inhibitory_current_mean=float(p1_vals[16]),
+                apical_inhibitory_current_mean=float(p1_vals[17]),
+                metabolic_conductance_mean=float(p1_vals[18]),
                 release_probability=float(mod_ctx.get("p_rel", 1.0)),
                 a1_gain=float(mod_ctx.get("a1_gain", 1.0)),
                 gaba_tonic=float(mod_ctx.get("gaba_tonic", 1.0)),
-                gaba_conductance_mean=float(g_gaba.detach().float().mean().item()),
+                gaba_conductance_mean=float(p1_vals[19]),
                 ach=float(ach_val), lambda_atp=float(lambda_atp),
                 background_event_count=float(self.last_background_stats["event_count"]),
                 background_rate_hz_mean=float(self.last_background_stats["rate_hz_mean"]),
-                pv_gaba_conductance_mean=float(g_gaba_pv.detach().float().mean().item()),
-                sst_apical_gaba_conductance_mean=float(g_sst_apical.detach().float().mean().item()),
+                pv_gaba_conductance_mean=float(p1_vals[20]),
+                sst_apical_gaba_conductance_mean=float(p1_vals[21]),
                 pv_istdp_target_rate=float(rho0),
-                excitatory_synaptic_current_mean=float(excitatory_current.detach().float().item()),
-                inhibitory_synaptic_current_mean=float(inhibitory_current.detach().float().item()),
-                excitatory_synaptic_conductance_mean=float(
-                    (g_ampa + g_nmda).detach().float().mean().item()),
-                inhibitory_synaptic_conductance_mean=float(
-                    (g_gaba_pv + g_sst_apical).detach().float().mean().item()),
+                excitatory_synaptic_current_mean=float(p1_vals[22]),
+                inhibitory_synaptic_current_mean=float(p1_vals[23]),
+                excitatory_synaptic_conductance_mean=float(p1_vals[24]),
+                inhibitory_synaptic_conductance_mean=float(p1_vals[25]),
                 ei_conductance_ratio=pathology_metrics["last_ei_conductance_ratio"],
                 opioid_disinhibition=disinh,
                 disinhibition_ei_scale=ei_scale,
                 ei_charge_ratio=min(
                     1_000_000.0,
-                    float(excitatory_current.detach().item()) /
-                    max(1e-8, float(inhibitory_current.detach().item()))),
+                    float(p1_vals[22]) /
+                    max(1e-8, float(p1_vals[23]))),
                 last_pathology_report=pathology_metrics,
                 pathology_state_restore_status=self.pathology_state_restore_status,
             )

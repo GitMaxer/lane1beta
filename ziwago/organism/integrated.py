@@ -76,6 +76,8 @@ class IntegrationConfig:
     language_full_window: bool = False
     # Experimental local co-agonist wiring. Preserve legacy behavior by default.
     volume_h2s_nmda_enabled: bool = False
+    replay_balanced_enabled: bool = False  # Wave44; qualified event scheduling
+    replay_resilience_enabled: bool = False  # Wave45; diversity admission + retry cooldown
 
     def __post_init__(self):
         self.validate_controls()
@@ -84,6 +86,10 @@ class IntegrationConfig:
         # explicitly enabled experiments own a snapshot-bound attribute.
         if not self.volume_h2s_nmda_enabled:
             self.__dict__.pop("volume_h2s_nmda_enabled", None)
+        if not self.replay_balanced_enabled:
+            self.__dict__.pop("replay_balanced_enabled", None)
+        if not self.replay_resilience_enabled:
+            self.__dict__.pop("replay_resilience_enabled", None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
@@ -93,6 +99,14 @@ class IntegrationConfig:
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
             raise ValueError("replay_qualification_enabled must be a boolean")
+        if type(self.replay_balanced_enabled) is not bool:
+            raise ValueError("replay_balanced_enabled must be a bool")
+        if self.replay_balanced_enabled and not self.replay_qualification_enabled:
+            raise ValueError("balanced replay requires qualified capture")
+        if type(self.replay_resilience_enabled) is not bool:
+            raise ValueError("replay_resilience_enabled must be a bool")
+        if self.replay_resilience_enabled and not self.replay_balanced_enabled:
+            raise ValueError("replay resilience requires balanced qualified replay")
         if not isinstance(self.replay_audit_enabled, bool):
             raise ValueError("replay_audit_enabled must be a boolean")
         if not isinstance(self.meta_replay_priority_enabled, bool):
@@ -1366,6 +1380,8 @@ class IntegratedOrganism:
                        and bundle["f_mod"] > 0)
         replay_item = None
         qualified_replay = getattr(self.cfg, "replay_qualification_enabled", False)
+        balanced_replay = self.cfg.replay_balanced_enabled
+        resilient_replay = self.cfg.replay_resilience_enabled
         replay_permitted = True
         if metabolic_mode in ("phase", "calcium", "calcium_costly") and chem.phase == "nrem":
             from ..scco.metabolic import replay_allowed
@@ -1386,7 +1402,31 @@ class IntegratedOrganism:
                 if qualified_replay:
                     if chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms:
                         from ..scco.replay_qualification import select_capture
-                        index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
+                        if balanced_replay:
+                            from ..scco.replay_balance import nrem_bout_marker
+                            from ..scco.replay_qualification import select_balanced_capture
+                            marker = nrem_bout_marker(chem.phase_events)
+                            if (not hasattr(self, "_balanced_replay_event_counts")
+                                    or getattr(self, "_balanced_replay_bout", None) != marker):
+                                self._balanced_replay_bout = marker
+                                self._balanced_replay_event_counts = {}
+                                if resilient_replay or hasattr(self, "_replay_retry_deferred_event"):
+                                    self._replay_retry_deferred_event = None
+                            if resilient_replay:
+                                from ..scco.replay_qualification import select_resilient_capture
+                                deferred = getattr(self, "_replay_retry_deferred_event", None)
+                                index, scan = select_resilient_capture(
+                                    core.moe_cortex.columns, self.replay, self.cfg.replay_transfer,
+                                    self._balanced_replay_event_counts, deferred)
+                                # Consume at the next actual scan, not elapsed
+                                # time or a blocked metabolic/learning tick.
+                                self._replay_retry_deferred_event = None
+                            else:
+                                index, scan = select_balanced_capture(
+                                    core.moe_cortex.columns, self.replay, self.cfg.replay_transfer,
+                                    self._balanced_replay_event_counts)
+                        else:
+                            index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
                         self.last_replay_scan_ms = chem.time_ms
                         sleep_report = getattr(self, "sleep_report", None)
                         if isinstance(sleep_report, dict):
@@ -1573,6 +1613,36 @@ class IntegratedOrganism:
                         return_stats=True)
                 for key in tagged_stats:
                     tagged_stats[key] += result[key]
+            if balanced_replay:
+                from ..scco.replay_balance import event_identity
+                event = event_identity(replay_item)
+                if event is None:
+                    raise RuntimeError("balanced replay lost its admitted event")
+                positive = tagged_stats["applied_transfer_l1"] > 0
+                if positive:
+                    event_captures = self._balanced_replay_event_counts
+                    event_captures[event] = event_captures.get(event, 0) + 1
+                else:
+                    # Activity during the tick can invalidate the preview.
+                    # Retain this record and its original priority/position.
+                    self.replay.insert(index, replay_item)
+                    if resilient_replay:
+                        self._replay_retry_deferred_event = event
+                balance_report = getattr(self, "sleep_report", None)
+                if isinstance(balance_report, dict):
+                    balance_report = balance_report.setdefault("cortical_replay_balance", {
+                        "positive_captures": 0, "zero_transfer_requeued": 0,
+                        "event_counts": {},
+                    })
+                    if positive:
+                        balance_report["positive_captures"] += 1
+                        totals = balance_report["event_counts"]
+                        totals[event] = totals.get(event, 0) + 1
+                    else:
+                        balance_report["zero_transfer_requeued"] += 1
+                        if resilient_replay:
+                            balance_report["retry_cooldowns_scheduled"] = (
+                                balance_report.get("retry_cooldowns_scheduled", 0) + 1)
             self.replay_events += 1
             self.replay_synapses += int(tagged_stats["matching_synapses"])
             sleep_report = getattr(self, "sleep_report", None)
@@ -2490,6 +2560,11 @@ class IntegratedOrganism:
         self._assert_tick_consistent("record_credit")
         if not self.learning_enabled or not core.learning_enabled or not core.chemistry.is_awake:
             return False
+        resilient_admission = getattr(self.cfg, "replay_resilience_enabled", False)
+        if type(resilient_admission) is not bool:
+            raise ValueError("replay_resilience_enabled must be a bool")
+        if resilient_admission:
+            self.cfg.validate_controls()
         has_current_loss = loss is not None
         loss_value = None if loss is None else float(loss)
         if isinstance(loss, bool) or (loss_value is not None and
@@ -2580,6 +2655,7 @@ class IntegratedOrganism:
                     or captured_ids != set(reported_ids)):
                 raise ValueError("replay exposure does not match the physical presentation")
         replay_entry = None
+        resilience_plan = None
         meta_priority = 0.0
         evidence, comparisons = [], []
 
@@ -2674,6 +2750,11 @@ class IntegratedOrganism:
                 "base_priority": base_priority, "meta_replay_priority": meta_priority,
                 "learning_receipt": receipt, "columns": pre_rows,
             }
+            if resilient_admission:
+                # Prepare purely before any episodic storage. A failed
+                # native presentation or store must not rewrite the queue.
+                from ..scco.replay_resilience import plan_admission
+                resilience_plan = plan_admission(self.replay, replay_entry, capacity)
         stored = False
         if stores_episode:
             h = self._last_hippo.hippo
@@ -2750,13 +2831,34 @@ class IntegratedOrganism:
         # must not evict an existing replay entry or publish a local receipt.
         # A normal store rejection still admits the ordinary cortical credit.
         if replay_entry is not None:
-            excess = max(0, len(self.replay) - capacity + 1)
-            if excess:
-                del self.replay[:excess]
-                self.replay_evictions += excess
-            self.replay.append(replay_entry)
-            self._last_meta_replay_priority_applied = meta_priority
-            if self.cfg.meta_replay_priority_enabled:
+            admitted = True
+            if resilient_admission:
+                kept, admission = resilience_plan
+                pool = [*self.replay, replay_entry]
+                self.replay[:] = [pool[i] for i in kept]
+                self.replay_evictions += admission["evicted_existing"]
+                admitted = admission["incoming_admitted"]
+                totals = getattr(self, "_replay_resilience_admission", None)
+                if totals is None:
+                    totals = self._replay_resilience_admission = {
+                        "attempts": 0, "admitted": 0, "rejected": 0,
+                        "evicted_existing": 0, "evicted_legacy": 0,
+                        "lost_preexisting_events": 0,
+                    }
+                totals["attempts"] += 1
+                totals["admitted"] += int(admitted)
+                totals["rejected"] += int(not admitted)
+                for name in ("evicted_existing", "evicted_legacy", "lost_preexisting_events"):
+                    totals[name] += admission[name]
+                totals["last"] = admission
+            else:
+                excess = max(0, len(self.replay) - capacity + 1)
+                if excess:
+                    del self.replay[:excess]
+                    self.replay_evictions += excess
+                self.replay.append(replay_entry)
+            self._last_meta_replay_priority_applied = meta_priority if admitted else 0.0
+            if admitted and self.cfg.meta_replay_priority_enabled:
                 self.meta_replay_priority_credit_count += 1
         else:
             self._last_meta_replay_priority_applied = 0.0
@@ -2800,8 +2902,17 @@ class IntegratedOrganism:
     def telemetry(self, core):
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
+        resilience = {}
+        if self.cfg.replay_resilience_enabled:
+            from ..scco.replay_resilience import queue_coverage
+            resilience["replay_resilience"] = {
+                "admission": deepcopy(getattr(self, "_replay_resilience_admission", {})),
+                "queue_coverage": queue_coverage(self.replay),
+                "retry_deferred_event": getattr(self, "_replay_retry_deferred_event", None),
+            }
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k != "volume_h2s_nmda_enabled" or v},
+                           if k not in ("volume_h2s_nmda_enabled", "replay_resilience_enabled") or v},
+                **resilience,
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,

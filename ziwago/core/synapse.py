@@ -747,18 +747,31 @@ class GenesisSynapse:
         post = norms_after[valid]
         rel_before = (norm - target_valid).abs() / target_valid.clamp(min=1e-8)
         rel_after = (post - target_valid).abs() / target_valid.clamp(min=1e-8)
+        # Single packed D2H transfer replaces 10 separate .item() stalls.
+        norm_vals = torch.stack((
+            (applied.sub(1.0).abs() > 1e-8).sum().to(torch.float64).reshape(()),
+            (raw_ratio != clipped_ratio).sum().to(torch.float64).reshape(()),
+            norm.detach().to(torch.float64).mean().reshape(()),
+            target_valid.detach().to(torch.float64).mean().reshape(()),
+            post.detach().to(torch.float64).mean().reshape(()),
+            rel_before.detach().to(torch.float64).mean().reshape(()),
+            rel_after.detach().to(torch.float64).mean().reshape(()),
+            applied.detach().to(torch.float64).min().reshape(()),
+            applied.detach().to(torch.float64).mean().reshape(()),
+            applied.detach().to(torch.float64).max().reshape(()),
+        )).cpu().tolist()
         base.update({
             "status": "applied",
-            "rows_scaled": int((applied.sub(1.0).abs() > 1e-8).sum().item()),
-            "rows_clipped": int((raw_ratio != clipped_ratio).sum().item()),
-            "pre_row_norm_mean": float(norm.mean().item()),
-            "target_row_norm_mean": float(target_valid.mean().item()),
-            "post_row_norm_mean": float(post.mean().item()),
-            "relative_error_before": float(rel_before.mean().item()),
-            "relative_error_after": float(rel_after.mean().item()),
-            "applied_factor_min": float(applied.min().item()),
-            "applied_factor_mean": float(applied.mean().item()),
-            "applied_factor_max": float(applied.max().item()),
+            "rows_scaled": int(norm_vals[0]),
+            "rows_clipped": int(norm_vals[1]),
+            "pre_row_norm_mean": float(norm_vals[2]),
+            "target_row_norm_mean": float(norm_vals[3]),
+            "post_row_norm_mean": float(norm_vals[4]),
+            "relative_error_before": float(norm_vals[5]),
+            "relative_error_after": float(norm_vals[6]),
+            "applied_factor_min": float(norm_vals[7]),
+            "applied_factor_mean": float(norm_vals[8]),
+            "applied_factor_max": float(norm_vals[9]),
         })
         return base
 
@@ -900,9 +913,7 @@ class GenesisSynapse:
         n_pre_blocks = (self.n_pre + b_sz - 1) // b_sz
         total_blocks = max(1, n_post_blocks * n_pre_blocks)
         if self.collect_telemetry:
-            # A host row count is needed below for the compaction path and the
-            # block diagnostics; the .item() here is diagnostic-only cost.
-            self.last_pdsr_open_rows = int(post_open.sum().item())
+            # One packed D2H transfer replaces 4 separate diagnostic .item() stalls.
             pad_post = n_post_blocks * b_sz - self.n_post
             pad_pre = n_pre_blocks * b_sz - self.n_pre
             eff_mask_2d = self.mask & post_open.unsqueeze(1) & act_pre_cols.unsqueeze(0)
@@ -910,13 +921,19 @@ class GenesisSynapse:
                 eff_mask_2d = torch.nn.functional.pad(eff_mask_2d, (0, pad_pre, 0, pad_post))
             block_view = eff_mask_2d.view(n_post_blocks, b_sz, n_pre_blocks, b_sz)
             block_any = block_view.any(dim=3).any(dim=1)
-            empty_blocks = int((~block_any).sum().item())
-            self.last_pdsr_all_closed_samples = int(
-                (~post_open_by_sample.any(dim=1)).sum().item())
             useful_nnz_tensor = eff_mask_2d[:self.n_post, :self.n_pre].sum()
             self.last_useful_nnz.copy_(useful_nnz_tensor)
             self.cumulative_useful_nnz.add_(useful_nnz_tensor)
-            useful_nnz = int(useful_nnz_tensor.item())
+            pdsr_vals = torch.stack((
+                post_open.sum().to(torch.int64).reshape(()),
+                (~block_any).sum().to(torch.int64).reshape(()),
+                (~post_open_by_sample.any(dim=1)).sum().to(torch.int64).reshape(()),
+                useful_nnz_tensor.to(torch.int64).reshape(()),
+            )).cpu().tolist()
+            self.last_pdsr_open_rows = int(pdsr_vals[0])
+            empty_blocks = int(pdsr_vals[1])
+            self.last_pdsr_all_closed_samples = int(pdsr_vals[2])
+            useful_nnz = int(pdsr_vals[3])
             self.last_block_emptiness_ratio = round(empty_blocks / float(total_blocks), 4)
             hw_crossover_density = 0.40 if self.gpu_arch_profile.lower() == "volta" else 0.50
             self.crossover_density = hw_crossover_density
@@ -1013,14 +1030,21 @@ class GenesisSynapse:
         """Materialize opt-in synapse telemetry outside the tick hot path."""
         if not self.collect_telemetry:
             return {"enabled": False, "name": self.name}
-        structural = int(self.mask.sum().item())
-        useful = int(self.last_useful_nnz.item())
-        updated = int(self.last_updated_nnz.item())
+        dev = self.mask.device
+        structural, useful, updated, cum_useful, cum_updated = (
+            int(v) for v in torch.stack((
+                self.mask.sum().to(device=dev, dtype=torch.int64).reshape(()),
+                self.last_useful_nnz.to(device=dev, dtype=torch.int64).reshape(()),
+                self.last_updated_nnz.to(device=dev, dtype=torch.int64).reshape(()),
+                self.cumulative_useful_nnz.to(device=dev, dtype=torch.int64).reshape(()),
+                self.cumulative_updated_nnz.to(device=dev, dtype=torch.int64).reshape(()),
+            )).cpu().tolist()
+        )
         return {
             "enabled": True,
             "name": self.name,
             "useful_nnz": useful,
-            "cumulative_useful_nnz": int(self.cumulative_useful_nnz.item()),
+            "cumulative_useful_nnz": cum_useful,
             "structural_synapses": structural,
             "useful_fraction": useful / max(1, structural),
             "last_pdsr_open_rows": int(self.last_pdsr_open_rows),
@@ -1028,7 +1052,7 @@ class GenesisSynapse:
             "last_block_emptiness_ratio": float(self.last_block_emptiness_ratio),
             "last_flop_efficiency": float(self.last_flop_efficiency),
             "updated_nnz": updated,
-            "cumulative_updated_nnz": int(self.cumulative_updated_nnz.item()),
+            "cumulative_updated_nnz": cum_updated,
             "updated_fraction": updated / max(1, structural),
             "eligibility_threshold": float(self.eligibility_threshold),
             "hetero_ltd_suppress_inactive_pre": bool(self.hetero_ltd_suppress_inactive_pre),
