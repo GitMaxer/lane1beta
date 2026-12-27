@@ -78,6 +78,7 @@ class IntegrationConfig:
     volume_h2s_nmda_enabled: bool = False
     replay_balanced_enabled: bool = False  # Wave44; qualified event scheduling
     replay_resilience_enabled: bool = False  # Wave45; diversity admission + retry cooldown
+    replay_homeostasis_enabled: bool = False  # Wave46; energy/pressure scan cadence
 
     def __post_init__(self):
         self.validate_controls()
@@ -90,6 +91,8 @@ class IntegrationConfig:
             self.__dict__.pop("replay_balanced_enabled", None)
         if not self.replay_resilience_enabled:
             self.__dict__.pop("replay_resilience_enabled", None)
+        if not self.replay_homeostasis_enabled:
+            self.__dict__.pop("replay_homeostasis_enabled", None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
@@ -107,6 +110,10 @@ class IntegrationConfig:
             raise ValueError("replay_resilience_enabled must be a bool")
         if self.replay_resilience_enabled and not self.replay_balanced_enabled:
             raise ValueError("replay resilience requires balanced qualified replay")
+        if type(self.replay_homeostasis_enabled) is not bool:
+            raise ValueError("replay_homeostasis_enabled must be a bool")
+        if self.replay_homeostasis_enabled and not self.replay_resilience_enabled:
+            raise ValueError("replay homeostasis requires resilient qualified replay")
         if not isinstance(self.replay_audit_enabled, bool):
             raise ValueError("replay_audit_enabled must be a boolean")
         if not isinstance(self.meta_replay_priority_enabled, bool):
@@ -1382,6 +1389,7 @@ class IntegratedOrganism:
         qualified_replay = getattr(self.cfg, "replay_qualification_enabled", False)
         balanced_replay = self.cfg.replay_balanced_enabled
         resilient_replay = self.cfg.replay_resilience_enabled
+        homeostatic_replay = self.cfg.replay_homeostasis_enabled
         replay_permitted = True
         if metabolic_mode in ("phase", "calcium", "calcium_costly") and chem.phase == "nrem":
             from ..scco.metabolic import replay_allowed
@@ -1400,7 +1408,33 @@ class IntegratedOrganism:
                             or not math.isfinite(priority) or priority < 0):
                         raise ValueError("replay priority must be finite and nonnegative")
                 if qualified_replay:
-                    if chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms:
+                    scan_due = chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms
+                    if scan_due and homeostatic_replay:
+                        from ..scco.replay_homeostasis import plan_scan
+                        # Post-advance physical measurements, paired by zone.
+                        # Neither an energy/cadence hold nor an empty addressed
+                        # queue consumes scan time, retry cooldown or quota.
+                        elapsed = chem.time_ms - max(self.last_replay_ms, getattr(self, "last_replay_scan_ms", 0.0))
+                        plan = plan_scan(
+                            self.replay, self.cfg.replay_capacity,
+                            chem.zone_atp.detach().cpu().tolist(),
+                            chem.zone_ado.detach().cpu().tolist(),
+                            float(chem.cfg.theta_energy), self.cfg.replay_interval_ms, elapsed)
+                        scan_due = plan.permitted
+                        homeostasis_report = getattr(self, "_replay_homeostasis", None)
+                        if homeostasis_report is None:
+                            homeostasis_report = self._replay_homeostasis = {"checks": 0, "reasons": {}}
+                        homeostasis_report["checks"] += 1
+                        reasons = homeostasis_report["reasons"]
+                        reasons[plan.reason] = reasons.get(plan.reason, 0) + 1
+                        homeostasis_report["last"] = {**asdict(plan), "tick": int(chem.tick)}
+                        sleep_report = getattr(self, "sleep_report", None)
+                        if isinstance(sleep_report, dict):
+                            hr = sleep_report.setdefault("cortical_replay_homeostasis", {"checks": 0, "reasons": {}})
+                            hr["checks"] += 1
+                            hr["reasons"][plan.reason] = hr["reasons"].get(plan.reason, 0) + 1
+                            hr["last"] = dict(homeostasis_report["last"])
+                    if scan_due:
                         from ..scco.replay_qualification import select_capture
                         if balanced_replay:
                             from ..scco.replay_balance import nrem_bout_marker
@@ -2563,7 +2597,10 @@ class IntegratedOrganism:
         resilient_admission = getattr(self.cfg, "replay_resilience_enabled", False)
         if type(resilient_admission) is not bool:
             raise ValueError("replay_resilience_enabled must be a bool")
-        if resilient_admission:
+        homeostatic_admission = getattr(self.cfg, "replay_homeostasis_enabled", False)
+        if type(homeostatic_admission) is not bool:
+            raise ValueError("replay_homeostasis_enabled must be a bool")
+        if resilient_admission or homeostatic_admission:
             self.cfg.validate_controls()
         has_current_loss = loss is not None
         loss_value = None if loss is None else float(loss)
@@ -2910,8 +2947,11 @@ class IntegratedOrganism:
                 "queue_coverage": queue_coverage(self.replay),
                 "retry_deferred_event": getattr(self, "_replay_retry_deferred_event", None),
             }
+        if self.cfg.replay_homeostasis_enabled:
+            resilience["replay_homeostasis"] = deepcopy(getattr(self, "_replay_homeostasis", {}))
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k not in ("volume_h2s_nmda_enabled", "replay_resilience_enabled") or v},
+                           if k not in ("volume_h2s_nmda_enabled", "replay_resilience_enabled",
+                                        "replay_homeostasis_enabled") or v},
                 **resilience,
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),

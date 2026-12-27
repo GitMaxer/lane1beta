@@ -15,6 +15,7 @@ from tools.probes.causal_context_atlas import _anchor_api, _digest, _require, _s
 
 ARMS = ("no_replay", "qualified_priority", "balanced")
 RESILIENCE_ARMS = (*ARMS, "resilient")
+HOMEOSTASIS_ARMS = (*RESILIENCE_ARMS, "homeostatic")
 RECALL_STATES = ("correct", "incorrect", "unavailable")
 
 
@@ -74,8 +75,9 @@ def retention_screen(cases, baseline, arms, *, min_known_families=2, candidate_a
     """
     _require(type(min_known_families) is int and min_known_families > 0,
              "Invalid known-family floor")
-    _require(candidate_arm in ("balanced", "resilient"), "Unknown candidate arm")
-    expected_arms = ARMS if candidate_arm == "balanced" else RESILIENCE_ARMS
+    _require(candidate_arm in ("balanced", "resilient", "homeostatic"), "Unknown candidate arm")
+    expected_arms = {"balanced": ARMS, "resilient": RESILIENCE_ARMS,
+                     "homeostatic": HOMEOSTASIS_ARMS}[candidate_arm]
     keys = {c.case_id for c in cases}
     _require(len(keys) == len(cases) and bool(keys) and set(arms) == set(expected_arms),
              "Incomplete retention comparison")
@@ -116,11 +118,13 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                    disposable=False, sleep_ticks=128, max_cases=8, max_tokens=16,
                    max_prompt_tokens=64, min_known_families=2, max_seconds=300.,
                    compare_resilience=False, _pressure_plan=None, _pressure_capacity=None,
-                   _max_training_ticks=4096):
+                   _max_training_ticks=4096, compare_homeostasis=False, cycles=1):
     """Matched fixed-tick trajectories; naturally wake or abstain.
 
     Wave44 defaults to three arms. Wave45 adds a fourth opt-in arm and,
     through run_resilience_experiment, a pinned native training pressure plan.
+    Wave46 adds a fifth arm and matched fixed budgets for repeated complete
+    native NREM/REM/wake cycles; no forcing wake to complete a cycle.
 
     No forced wake, teacher prompts, training on the panel, candidate export,
     or live installation. Requires exclusive disposable recipient. Sleep tick
@@ -140,10 +144,13 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
              and type(max_cases) is int and 0 < max_cases <= 32 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0,
              "Invalid bounded experiment")
-    _require(type(compare_resilience) is bool and
-             (_pressure_plan is None or compare_resilience), "Invalid comparison mode")
-    experiment_arms = RESILIENCE_ARMS if compare_resilience else ARMS
-    candidate_arm = "resilient" if compare_resilience else "balanced"
+    _require(type(compare_resilience) is bool and type(compare_homeostasis) is bool and
+             type(cycles) is int and 1 <= cycles <= 4 and cycles * sleep_ticks <= 16384 and
+             (_pressure_plan is None or compare_resilience) and
+             (not compare_homeostasis or (compare_resilience and _pressure_plan is not None)) and
+             (compare_homeostasis or cycles == 1), "Invalid comparison mode")
+    experiment_arms = HOMEOSTASIS_ARMS if compare_homeostasis else RESILIENCE_ARMS if compare_resilience else ARMS
+    candidate_arm = "homeostatic" if compare_homeostasis else "resilient" if compare_resilience else "balanced"
     cases = validate_panel(cases, expected_panel_sha256, max_cases=max_cases)
     started = time.monotonic()
     def check_time():
@@ -186,33 +193,45 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
     finally:
         assert_current(core, anchor_receipt)
 
+    def recall_prompt(prompt, accepted_ids):
+        check_time()
+        if not core.chemistry.is_awake:
+            return {"status": "unavailable", "reason": "not_awake", "physical_ticks": 0}
+        with core.evaluation_context(strict_content=True):
+            tick = int(core.chemistry.tick)
+            out = core.pure_neural_generate_response(
+                prompt, max_tokens=max_tokens, use_ngrams=False,
+                enable_active_inference=False, release_adaptation=False)
+            ticks = int(core.chemistry.tick) - tick
+            state = (classify_recall(out, accepted_ids, eos)
+                     if ticks > 0 else "unavailable")
+            row = {
+                "status": state, "physical_ticks": ticks,
+                "response": out.get("pure_weight_generated_response"),
+                "finish_reason": out.get("generation_finish_reason"),
+                "surface_ids": out.get("selected_surface_token_ids"),
+                "decoder_ids": out.get("selected_decoder_decision_token_ids"),
+            }
+        check_time()
+        return row
+
     def panel():
+        return {case.case_id: recall_prompt(case.prompt, accepted[case.case_id]) for case in cases}
+
+    def train_recall():
+        # Descriptive recall of actual training prompts, NOT independent
+        # generalization. Labels only score generated output after decoding.
         rows = {}
-        for case in cases:
-            check_time()
-            if not core.chemistry.is_awake:
-                rows[case.case_id] = {"status": "unavailable", "reason": "not_awake", "physical_ticks": 0}
-                continue
-            with core.evaluation_context(strict_content=True):
-                tick = int(core.chemistry.tick)
-                out = core.pure_neural_generate_response(
-                    case.prompt, max_tokens=max_tokens, use_ngrams=False,
-                    enable_active_inference=False, release_adaptation=False)
-                ticks = int(core.chemistry.tick) - tick
-                state = (classify_recall(out, accepted[case.case_id], eos)
-                         if ticks > 0 else "unavailable")
-                rows[case.case_id] = {
-                    "status": state, "physical_ticks": ticks,
-                    "response": out.get("pure_weight_generated_response"),
-                    "finish_reason": out.get("generation_finish_reason"),
-                    "surface_ids": out.get("selected_surface_token_ids"),
-                    "decoder_ids": out.get("selected_decoder_decision_token_ids"),
-                }
-            check_time()
+        for pair in _pressure_plan.pairs:
+            if len(pair.answer_ids) >= max_tokens or len(pair.prompt_ids) > max_prompt_tokens:
+                rows[pair.key] = {"status": "unavailable", "reason": "generation_budget", "physical_ticks": 0}
+            else:
+                rows[pair.key] = recall_prompt(pair.prompt, (pair.answer_ids,))
         return rows
 
     try:
         baseline = panel()
+        train_baseline = train_recall() if compare_homeostasis else None
     finally:
         assert_current(core, anchor_receipt)
 
@@ -224,10 +243,14 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
             with _checkpoint_restore_transaction(core):
                 life, chem = core.life, core.chemistry
                 life.cfg.replay_qualification_enabled = True
-                life.cfg.replay_balanced_enabled = arm in ("balanced", "resilient")
+                life.cfg.replay_balanced_enabled = arm in ("balanced", "resilient", "homeostatic")
                 # Wave44 remains an exact three-arm comparison even if the
                 # source anchor was created with Wave45 enabled.
-                life.cfg.replay_resilience_enabled = arm == "resilient"
+                life.cfg.replay_resilience_enabled = arm in ("resilient", "homeostatic")
+                if arm == "homeostatic":
+                    life.cfg.replay_homeostasis_enabled = True
+                else:
+                    life.cfg.__dict__.pop("replay_homeostasis_enabled", None)
                 life.cfg.replay_audit_enabled = True
                 pressure = None
                 if native_pressure is not None:
@@ -238,65 +261,108 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                         core, _pressure_plan, native_pressure, _pressure_capacity,
                         _max_training_ticks, check_time)
                 life.cfg.validate_controls()
-                life.sleep_report = {}
-                start, before_queue, before_events = int(chem.tick), len(life.replay), life.replay_events
-                if arm == "no_replay":
-                    # Suppress only the cortical tagged queue selector for the
-                    # fixed budget; other physiology/replay paths stay native.
-                    life.last_replay_ms = chem.time_ms + (sleep_ticks + 1) * 2.
-                chem.request_sleep()
-                phases = Counter()
-                cue = torch.zeros(life.n_input, device=core.moe_cortex.columns[0].w_ff.w_fast.device)
-                for _ in range(sleep_ticks):
-                    check_time()
-                    life.tick(core, cue)
-                    phases[chem.phase] += 1
-                _require(int(chem.tick) - start == sleep_ticks, "Unmatched native physical tick budget")
-                report = life.sleep_report
-                tagged = report.get("cortical_tagged_replay", {})
-                capture = report.get("cortical_tagged_replay_audit", {})
-                locators = tagged.get("locators", [])
-                known_events = {r["event_id"] for r in locators
-                                if r.get("status") == "present" and isinstance(r.get("event_id"), str)
-                                and r.get("applied_transfer_l1", 0) > 0}
-                reports[arm] = {
-                    "start_tick": start, "physical_ticks": sleep_ticks, "phase_ticks": dict(phases),
-                    "end_phase": chem.phase, "queue_before": before_queue, "queue_after": len(life.replay),
-                    "replay_attempts": life.replay_events - before_events,
-                    "applied_transfer_l1": tagged.get("applied_transfer_l1", 0.),
-                    "positive_located_captures": sum(r.get("status") == "present"
-                          and r.get("applied_transfer_l1", 0) > 0 for r in locators),
-                    "distinct_positive_located_events": len(known_events),
-                    "locator_omitted": tagged.get("locator_omitted", 0),
-                    "qualification": report.get("cortical_replay_qualification", {}),
-                    "balance": report.get("cortical_replay_balance", {}),
-                    "audit": capture,
-                    **({"training_pressure": pressure} if pressure is not None else {}),
-                    "recall": panel(),
-                }
+                train_after_pressure = train_recall() if compare_homeostasis else None
+                cycle_reports = []
+                for cycle_index in range(cycles):
+                    life, chem = core.life, core.chemistry
+                    life.sleep_report = {}
+                    start, before_queue, before_events = int(chem.tick), len(life.replay), life.replay_events
+                    if arm == "no_replay":
+                        # Suppress only the cortical tagged queue selector for the
+                        # fixed budget; other physiology/replay paths stay native.
+                        life.last_replay_ms = chem.time_ms + (sleep_ticks + 1) * 2.
+                    phase_start = len(chem.phase_events)
+                    chem.request_sleep()
+                    phases = Counter()
+                    cue = torch.zeros(life.n_input, device=core.moe_cortex.columns[0].w_ff.w_fast.device)
+                    min_atp, max_ado = 1., 0.
+                    for _ in range(sleep_ticks):
+                        check_time()
+                        life.tick(core, cue)
+                        phases[chem.phase] += 1
+                        if compare_homeostasis:
+                            min_atp = min(min_atp, float(chem.zone_atp.min()))
+                            max_ado = max(max_ado, float(chem.zone_ado.max()))
+                    _require(int(chem.tick) - start == sleep_ticks, "Unmatched native physical tick budget")
+                    report = life.sleep_report
+                    tagged = report.get("cortical_tagged_replay", {})
+                    capture = report.get("cortical_tagged_replay_audit", {})
+                    locators = tagged.get("locators", [])
+                    known_events = {r["event_id"] for r in locators
+                                    if r.get("status") == "present" and isinstance(r.get("event_id"), str)
+                                    and r.get("applied_transfer_l1", 0) > 0}
+                    cycle_row = {
+                        "start_tick": start, "physical_ticks": sleep_ticks, "phase_ticks": dict(phases),
+                        "end_phase": chem.phase, "queue_before": before_queue, "queue_after": len(life.replay),
+                        "replay_attempts": life.replay_events - before_events,
+                        "applied_transfer_l1": tagged.get("applied_transfer_l1", 0.),
+                        "positive_located_captures": sum(r.get("status") == "present"
+                              and r.get("applied_transfer_l1", 0) > 0 for r in locators),
+                        "distinct_positive_located_events": len(known_events),
+                        "locator_omitted": tagged.get("locator_omitted", 0),
+                        "qualification": report.get("cortical_replay_qualification", {}),
+                        "balance": report.get("cortical_replay_balance", {}),
+                        "audit": capture,
+                        **({"training_pressure": pressure} if pressure is not None and not compare_homeostasis else {}),
+                        "recall": panel(),
+                    }
+                    if compare_homeostasis:
+                        from tools.probes.memory_homeostasis import natural_cycle
+                        transitions = [dict(p) for p in chem.phase_events[phase_start:]]
+                        cycle_row.update(
+                            cycle=cycle_index+1, phase_transitions=transitions,
+                            natural_cycle=natural_cycle(transitions, phases, chem.phase),
+                            min_zone_atp=min_atp, max_zone_ado=max_ado,
+                            homeostasis=report.get("cortical_replay_homeostasis", {}),
+                            train_recall=train_recall(),
+                        )
+                    cycle_reports.append(cycle_row)
+                    if compare_homeostasis and not cycle_row["natural_cycle"]:
+                        break
+                if compare_homeostasis:
+                    reports[arm] = {
+                        "cycles": cycle_reports, "end_phase": chem.phase,
+                        "physical_ticks": sum(r["physical_ticks"] for r in cycle_reports),
+                        "replay_attempts": sum(r["replay_attempts"] for r in cycle_reports),
+                        "applied_transfer_l1": sum(r["applied_transfer_l1"] for r in cycle_reports),
+                        "training_pressure": pressure,
+                        "train_recall_after_pressure": train_after_pressure,
+                    }
+                else:
+                    reports[arm] = cycle_reports[0]
                 raise _RollbackArm()
         except _RollbackArm:
             pass
         finally:
             assert_current(core, anchor_receipt)
     check_time()
-    statuses = lambda rows: {k: v["status"] for k, v in rows.items()}
-    retention = retention_screen(cases, statuses(baseline),
-                                 {a: statuses(reports[a]["recall"]) for a in experiment_arms},
-                                 min_known_families=min_known_families, candidate_arm=candidate_arm)
-    balanced = reports[candidate_arm]
-    # Audit is evidence about the local transfer only, not about memory identity.
-    audit_clear = (balanced["audit"].get("events", 0) > 0
-                   and balanced["audit"].get("consumed_without_transfer") == 0
-                   and balanced["audit"].get("changes_outside_cue") == 0
-                   and balanced["audit"].get("sum_error_max", math.inf) <= 1e-5)
-    control_clear = reports["no_replay"]["replay_attempts"] == 0
-    matched_wake = all(reports[a]["end_phase"] == "awake" for a in experiment_arms)
-    positive = balanced["balance"].get("positive_captures", 0)
-    status = ("INVALID_REPLAY_CONTROL" if not control_clear else
-              "INCONCLUSIVE_NO_NATURAL_WAKE" if not matched_wake else
-              "INCONCLUSIVE_NO_BALANCED_TRANSFER" if not positive else
-              "INVALID_TRANSFER_AUDIT" if not audit_clear else retention["status"])
+    if compare_homeostasis:
+        from tools.probes.memory_homeostasis import screen_cycles, summarize_acquisition
+        screen = screen_cycles(cases, baseline, reports, cycles,
+                               min_known_families=min_known_families)
+        retention, status = screen["retention"], screen["status"]
+        control_clear = screen["control_clear"]
+        matched_wake = screen["matched_natural_cycles"]
+        audit_clear = screen["transfer_audit_clear"]
+        acquisition = summarize_acquisition(train_baseline, reports)
+    else:
+        statuses = lambda rows: {k: v["status"] for k, v in rows.items()}
+        retention = retention_screen(cases, statuses(baseline),
+                                     {a: statuses(reports[a]["recall"]) for a in experiment_arms},
+                                     min_known_families=min_known_families, candidate_arm=candidate_arm)
+        balanced = reports[candidate_arm]
+        # Audit is evidence about the local transfer only, not about memory identity.
+        audit_clear = (balanced["audit"].get("events", 0) > 0
+                       and balanced["audit"].get("consumed_without_transfer") == 0
+                       and balanced["audit"].get("changes_outside_cue") == 0
+                       and balanced["audit"].get("sum_error_max", math.inf) <= 1e-5)
+        control_clear = reports["no_replay"]["replay_attempts"] == 0
+        matched_wake = all(reports[a]["end_phase"] == "awake" for a in experiment_arms)
+        positive = balanced["balance"].get("positive_captures", 0)
+        status = ("INVALID_REPLAY_CONTROL" if not control_clear else
+                  "INCONCLUSIVE_NO_NATURAL_WAKE" if not matched_wake else
+                  "INCONCLUSIVE_NO_BALANCED_TRANSFER" if not positive else
+                  "INVALID_TRANSFER_AUDIT" if not audit_clear else retention["status"])
     pressure_report = {}
     if native_pressure is not None:
         measured = [reports[a]["training_pressure"] for a in experiment_arms]
@@ -314,8 +380,12 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                            "matched_training_receipts_and_ticks": matched,
                            "matched_native_trainable_weights": weights_matched,
                            "queue_pressure_observed": overflow}
-    return {"schema": ("ziwago.memory_resilience.v1" if compare_resilience
+    return {"schema": ("ziwago.memory_homeostasis.v1" if compare_homeostasis
+                       else "ziwago.memory_resilience.v1" if compare_resilience
                        else "ziwago.memory_consolidation.v1"), "status": status,
+            **({"cycle_screen": screen, "requested_cycles": cycles,
+                "physical_ticks_per_cycle": sleep_ticks, "trained_task_baseline": train_baseline,
+                "trained_task_recall": acquisition} if compare_homeostasis else {}),
             **pressure_report,
             "evidence_kind": "native_disposable_rollback_verified",
             "panel_sha256": expected_panel_sha256, "anchor_sha256": anchor["runtime_sha256"],

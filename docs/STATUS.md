@@ -616,3 +616,20 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   прошли; train-pressure fixture не имел полного synthetic BPE vocabulary.
   Дополнен fixture до anchor и добавлен fail-closed preflight vocab.
   Нативный trainer validation не ослаблен. Повторный CI обязателен.
+
+## Wave46 — Adaptive Memory Homeostasis (исследовательская ветка)
+
+- Итог Wave45: [CI #210](https://github.com/GitMaxer/lane1beta/actions/runs/52125990544)
+  полностью зелёный, 2917 CPU contract + 1006 Night Lab native,
+  8 skipped, 43 subtests; 6865 collected.
+- [Wave46](archive/WAVE46_MEMORY_HOMEOSTASIS.md): opt-in NREM scan governor
+  uses actual zonal paired ATP/Ado and event pressure, 1/2/4x cadence + energy
+  hold, no forced wake, no change of fixed capture fraction/tag law/quota.
+  Holds never consume retry cooldown; Wave45 remains capacity/discard owner.
+- Five-arm matched awake train-pressure + 1–4 fixed-budget cycles; natural
+  NREM→REM→awake receipts, protected free recall after every cycle, separate
+  descriptive trained-task acquisition/persistence, exact source rollback.
+- Локально 52/52 pure Wave41–46 tests (11 новых), включая 512 randomized
+  cadence checks; compileall прошёл. Четыре native tests в CPU CI; локально
+  нет полного checkout/PyTorch. Полноразмерного trained checkpoint,
+  нормальных циклов, G3/GPU замера и release пока нет.

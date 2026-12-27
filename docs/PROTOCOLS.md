@@ -681,3 +681,14 @@ Temporal Laplace readout is not a chronology certificate.
   same capacity, exact credit receipts/ticks/trainable owner hashes) then
   Wave44 sleep/independent recall; unmatched or absent evidence is
   inconclusive, rollback mandatory, no release.
+- Wave46: [Adaptive Memory Homeostasis](archive/WAVE46_MEMORY_HOMEOSTASIS.md).
+  Optional NREM cadence veto after existing metabolic eligibility: actual
+  paired zonal ATP/Ado reserve and addressed queue pressure, base/2x/4x
+  interval or energy hold; original transfer factor, quota, priority and
+  cooldown semantics remain unchanged. No new weight/episode erasure;
+  event-diverse queue capacity policy remains Wave45. Five-arm exact
+  disposable native train-pressure comparison, 1–4 fixed-tick cycles,
+  actual requested NREM and natural REM/wake transitions, per-cycle
+  independent protected recall and separately labeled trained-task
+  acquisition. Missing phase/transfer/recall/control evidence is inconclusive,
+  no release or protected-target feedback. Exact rollback mandatory.
