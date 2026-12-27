@@ -46,6 +46,10 @@ from ziwago.cortex.spiking_language import (
     without_prediction_credit,
 )
 from ziwago.cortex.afferent_delivery import recovery_window
+from ziwago.cortex.generation_snapshot_budget import (
+    GenerationSnapshotBudget, active_generation_budget, evaluation_generation_budget,
+    generation_snapshot_scope,
+)
 from ziwago.cortex.genesis_engine import ThetaGammaSpikingPhaseMultiplexer
 from ziwago.cortex.son_reflection import SONReflectiveColumn
 from ziwago.evaluation.gates import (
@@ -861,6 +865,53 @@ def _evaluation_instance_patch_plan(obj) -> Tuple[Tuple[str, str, object], ...]:
     return (tuple((name, action, signature) for name, (action, signature) in local.items())
             if changed else base)
 
+
+
+# These exact builtin leaves cannot carry a native learning owner. Do not
+# repeatedly allocate visited-set entries for every token-ID/string/tensor
+# in the vocabulary and state inventories. Subclasses retain the generic path.
+_EVALUATION_PLAIN_LEAF_TYPE_IDS = frozenset(map(id, (
+    type(None), bool, int, float, complex, str, bytes, torch.Tensor)))
+
+
+def _evaluation_version_paths(snapshot, tensor_ids):
+    """Index diagnostic first paths of actual changed tensor identities.
+
+    This is not a guard or a restore plan. It only supplies error labels, and
+    must not run on clean transactions. Preserve the previous traversal order
+    and container-alias handling, even for multiple paths to the same tensor.
+    """
+    version_paths = {}
+    pending = set(tensor_ids)
+    visited = set()
+
+    def locate(value, path="$runtime"):
+        if not pending:
+            return
+        if isinstance(value, torch.Tensor):
+            tensor_id = id(value)
+            if tensor_id in pending:
+                version_paths[tensor_id] = path
+                pending.remove(tensor_id)
+            return
+        if isinstance(value, (dict, list, tuple)):
+            node_id = id(value)
+            if node_id in visited:
+                return
+            visited.add(node_id)
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    locate(child, f"{path}.{key}")
+                    if not pending:
+                        break
+            else:
+                for index, child in enumerate(value):
+                    locate(child, f"{path}[{index}]")
+                    if not pending:
+                        break
+
+    locate(snapshot)
+    return version_paths
 
 from ziwago.cognition.language.syntax import BA44AttractorSyntaxBridge
 from ziwago.cognition.language.readout import DendriticPlateauMatrixReadout
@@ -1714,7 +1765,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
-    def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
+    def evaluation_context(self, *, external_backup_cache=None, strict_content=False,
+                           generation_snapshot_budget: Optional[GenerationSnapshotBudget] = None):
         """Read-only evaluation, including nested contexts and exceptional exits.
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
@@ -1723,6 +1775,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Optional strict_content also hashes all large aliased before-images to
         detect non-versioned storage writes, trading bandwidth for evidence.
         It requires a single isolated owner; concurrent writes are unsupported.
+        An explicit CPU ``generation_snapshot_budget`` may keep eligible
+        transient greedy-generation synapse images uncompressed when their
+        live clone payload fits its allowance. It changes no physical state,
+        full snapshot, rollback guards or public checkpoint representation.
         """
         if type(strict_content) is not bool:
             raise TypeError("strict_content must be a bool")
@@ -1732,6 +1788,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # trying to reattach a receipt to potentially different tensor owners.
         if self.spiking_language_loop in _PREDICTIONS:
             raise RuntimeError("Consume outstanding SLL prediction credit before evaluation_context")
+        with evaluation_generation_budget(self, generation_snapshot_budget):
+            with self._evaluation_context_impl(external_backup_cache, strict_content):
+                yield self
+
+    @contextmanager
+    def _evaluation_context_impl(self, external_backup_cache, strict_content):
         # ЛЁГКИЙ снимок: большие матрицы не клонируются (в оценке
         # пластичность выключена), их неизменность проверяется по
         # счётчикам версий. Полный клон дерева стоил ~9 ГБ RAM.
@@ -1756,41 +1818,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             except BaseException:
                 backup_dir.cleanup()
                 raise
-        version_paths: Dict[int, str] = {}
-        pending_tensor_ids = set(versions)
-        visited_snapshot_nodes = set()
-
-        def locate_versioned_tensors(value, path="$runtime"):
-            if not pending_tensor_ids:
-                return
-            if isinstance(value, torch.Tensor):
-                tensor_id = id(value)
-                if tensor_id in pending_tensor_ids:
-                    version_paths[tensor_id] = path
-                    pending_tensor_ids.remove(tensor_id)
-                return
-            if isinstance(value, dict):
-                node_id = id(value)
-                if node_id in visited_snapshot_nodes:
-                    return
-                visited_snapshot_nodes.add(node_id)
-                for key, child in value.items():
-                    locate_versioned_tensors(child, f"{path}.{key}")
-                return
-            if isinstance(value, (list, tuple)):
-                node_id = id(value)
-                if node_id in visited_snapshot_nodes:
-                    return
-                visited_snapshot_nodes.add(node_id)
-                for index, child in enumerate(value):
-                    locate_versioned_tensors(child, f"{path}[{index}]")
-
-        locate_versioned_tensors(snapshot)
         rollback_completed = False
         rollback_artifact_preserved = False
         patched = []
         visited = set()
         def disable(obj):
+            # Compare exact type identities only; a custom metaclass must
+            # not introduce an equality/hash callback into evaluation admission.
+            if id(type(obj)) in _EVALUATION_PLAIN_LEAF_TYPE_IDS:
+                return
             if id(obj) in visited:
                 return
             visited.add(id(obj))
@@ -1915,6 +1951,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 # live owner, after which repairing only the old source is too
                 # late.
                 if changed_before_restore:
+                    # Tensor versions/strict content were checked independently
+                    # above. Diagnose only the actual offenders, on failure.
+                    # Diagnostic lookup is never allowed to prevent repair.
+                    try:
+                        version_paths = _evaluation_version_paths(
+                            snapshot, (tid for tid, *_ in changed_before_restore))
+                    except BaseException:  # diagnostic only; repair takes priority
+                        version_paths = {}
                     restore_errors = []
                     for tid, tensor, _expected, _observed in changed_before_restore:
                         try:
@@ -5139,6 +5183,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # A single causal trajectory has no siblings to restore. Keep the
         # original rollback snapshot and export only the terminal trajectory.
         single_path = beam_width == 1 and branch_factor == 1
+        if not single_path and active_generation_budget(self.moe_cortex) is not None:
+            raise ValueError("Generation snapshot budget supports only greedy single-path generation")
         initial_state = self.export_language_dynamic_state(include_synapse_matrices=False)
         initial = {
             "role_state_ids": list(initial_role_state_ids or []), "out_ids": [],
@@ -5579,9 +5625,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 max_resonance_seen = 2.5
             else:
                 u_ids = self.encode_text(cleaned_utt)
+                # Opt-in threshold (default 4 preserves stock parity). Dot's causal
+                # localization (#22) proved >=4 drops short content words (red, cup,
+                # tan, cat, dog), collapsing 12/16 opposing training pairs.
+                fb_min_len = int(getattr(self, "fallback_min_word_len", 4))
+                if isinstance(getattr(self, "fallback_min_word_len", 4), bool) or fb_min_len < 1:
+                    raise ValueError("fallback_min_word_len must be a positive integer")
                 c_ids = [
                     tid for tid in u_ids
-                    if len(self.decode_token(tid).strip(p_strip)) >= 4
+                    if len(self.decode_token(tid).strip(p_strip)) >= fb_min_len
                     and self.decode_token(tid).strip(p_strip).lower() not in stop_words
                 ] or u_ids
                 p_fallback, fb_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(
@@ -6029,44 +6081,45 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
-        started_at = time.perf_counter()
-        imprinted = self._online_dopamine_imprint_from_user(user_utterance)
-        transaction_state = self._export_language_generation_transaction_state()
-        try:
-            result = self._pure_neural_generate_response_impl(
-                user_utterance,
-                max_tokens=max_tokens,
-                use_ngrams=use_ngrams,
-                enable_multi_hop=enable_multi_hop,
-                enable_active_inference=enable_active_inference,
-                enable_episode_chain=enable_episode_chain,
-                role_filler_bindings=role_filler_bindings,
-                beam_width=beam_width,
-                branch_factor=branch_factor,
-                _mesh_recovery_extra_windows=mesh_recovery_extra_windows,
-                _preimprinted_tokens=imprinted,
-                _started_at=started_at,
-                query_preparation_mode=query_preparation_mode,
-                release_adaptation=release_adaptation,
-            )
-            result["query_preparation_mode"] = query_preparation_mode
-            return result
-        except BaseException as generation_error:
+        with generation_snapshot_scope(self, beam_width, branch_factor):
+            started_at = time.perf_counter()
+            imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+            transaction_state = self._export_language_generation_transaction_state()
             try:
-                # Generation entered quiescent; discard only a receipt that
-                # arose within the failed transaction.
-                _PREDICTIONS.pop(self.spiking_language_loop, None)
-                self._restore_language_generation_transaction_state(transaction_state)
-            except BaseException as rollback_error:
-                self._generation_rollback_failed = {
-                    "generation_error": f"{type(generation_error).__name__}: {generation_error}",
-                    "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
-                }
-                raise RuntimeError(
-                    "language generation failed and runtime rollback was incomplete: "
-                    f"{type(rollback_error).__name__}: {rollback_error}"
-                ) from rollback_error
-            raise
+                result = self._pure_neural_generate_response_impl(
+                    user_utterance,
+                    max_tokens=max_tokens,
+                    use_ngrams=use_ngrams,
+                    enable_multi_hop=enable_multi_hop,
+                    enable_active_inference=enable_active_inference,
+                    enable_episode_chain=enable_episode_chain,
+                    role_filler_bindings=role_filler_bindings,
+                    beam_width=beam_width,
+                    branch_factor=branch_factor,
+                    _mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+                    _preimprinted_tokens=imprinted,
+                    _started_at=started_at,
+                    query_preparation_mode=query_preparation_mode,
+                    release_adaptation=release_adaptation,
+                )
+                result["query_preparation_mode"] = query_preparation_mode
+                return result
+            except BaseException as generation_error:
+                try:
+                    # Generation entered quiescent; discard only a receipt that
+                    # arose within the failed transaction.
+                    _PREDICTIONS.pop(self.spiking_language_loop, None)
+                    self._restore_language_generation_transaction_state(transaction_state)
+                except BaseException as rollback_error:
+                    self._generation_rollback_failed = {
+                        "generation_error": f"{type(generation_error).__name__}: {generation_error}",
+                        "rollback_error": f"{type(rollback_error).__name__}: {rollback_error}",
+                    }
+                    raise RuntimeError(
+                        "language generation failed and runtime rollback was incomplete: "
+                        f"{type(rollback_error).__name__}: {rollback_error}"
+                    ) from rollback_error
+                raise
 
     def _pure_neural_generate_response_impl(
         self,

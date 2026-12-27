@@ -121,13 +121,18 @@ def fit_sltt_from_native_frames(
     frames: Sequence,
     targets: torch.Tensor,
     *,
-    lr: float = 0.05,
+    lr: float = 0.01,
+    epochs: int = 1,
+    accumulate_ticks: bool = True,
     device: Optional[torch.device | str] = None,
 ) -> Dict[str, object]:
     """Fit ``SLTTFullMeshTrainer`` on exact native frames and emit a staged candidate.
 
     Always returns ``status="NOT_ACCEPTED"`` so callers must pass exact-organism
     ``trainer_handoff`` staged evaluation gates before any reintegration.
+    Defaults to ``accumulate_ticks=True, lr=0.01`` so alternating target windows
+    do not oscillate across transitions (T4 Phase 6 receipt: online stepping at
+    lr=0.05 spiked to 8.6-11.7 and raised mean replay loss 1.21 -> 1.48).
     """
     if not isinstance(trainer, SLTTFullMeshTrainer):
         raise TypeError("trainer must be an SLTTFullMeshTrainer")
@@ -152,26 +157,16 @@ def fit_sltt_from_native_frames(
     if tgt.shape != (t_len, batch):
         raise ValueError(f"Expected targets shape {(t_len, batch)}, got {tuple(tgt.shape)}")
 
-    opt = torch.optim.AdamW(trainer.parameters(), lr=float(lr))
-    state = spikes_seq.new_zeros((batch, trainer.n_population))
-    losses: List[float] = []
-    for t in range(t_len):
-        opt.zero_grad(set_to_none=True)
-        logits, state = trainer.step_sltt(
-            spikes_seq[t],
-            zw_seq[t],
-            state,
-            ach=ach_seq[t],
-            pe_mean=pe_seq[t],
-        )
-        loss = F.cross_entropy(logits, tgt[t])
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(trainer.parameters(), 1.0)
-        opt.step()
-        with torch.no_grad():
-            norms = trainer.projector.norm(dim=0, keepdim=True).clamp_min(1e-12)
-            trainer.projector.div_(norms)
-        losses.append(float(loss.detach().item()))
+    metrics = trainer.fit_sequence_sltt(
+        spikes_seq,
+        zw_seq,
+        tgt,
+        lr=float(lr),
+        epochs=epochs,
+        accumulate_ticks=accumulate_ticks,
+        ach_seq=ach_seq,
+        pe_seq=pe_seq,
+    )
 
     return {
         "status": "NOT_ACCEPTED",
@@ -179,11 +174,6 @@ def fit_sltt_from_native_frames(
         "tick_ids": tick_ids,
         "ach_seq": ach_seq,
         "pe_mean_seq": pe_seq,
-        "metrics": {
-            "steps": float(t_len),
-            "loss_first": losses[0],
-            "loss_last": losses[-1],
-            "loss_mean": sum(losses) / len(losses),
-        },
+        "metrics": metrics,
         "candidates": trainer.export_candidates(),
     }

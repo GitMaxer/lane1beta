@@ -167,5 +167,5 @@ def test_dual_hippocampus_capture_vote_ancestry():
 
 def test_bench_feedforward_pv_damping_cpu_smoke():
     res = bench_feedforward_pv_damping(neurons=32, device=torch.device("cpu"), ticks=6, seed=11)
-    assert "ff_pv_gain_0" in res and "ff_pv_gain_3" in res
-    assert 0.0 <= res["ff_pv_gain_3"]["peak_rate"] <= 1.0
+    assert "stock" in res and "excess_thr2.0_gain1.5" in res
+    assert 0.0 <= res["excess_thr2.0_gain1.5"]["peak_rate"] <= 1.0

@@ -612,3 +612,69 @@ Final local promotion gate (PyTorch CPU): **2,919 passed, 8 skipped,
 exact 38/38 ordinary native state/RNG/output and direct Genesis/Mesh
 owner signatures versus base main (seed 17/29/53, learning off/on).
 No `ziwago/` or `training/` tree changes; raw native source is unchanged.
+
+### 2026-12-27 — selective multi-branch integration
+
+Six independent reviews covered 38 refs (including main), pinned requests
+#17, #18/#19, #20 and #21. Selected native FP32 AMP/physical-clock fixes
+and exact scalar/event readback packing, plus explicit detached CAM,
+Deep Research, ZANO and NeuroTrust tools. Combined CPU contracts:
+**3231 passed, 19 skipped, 32 subtests**; separate Night Lab **1006
+passed**; **7190 collected**. 38/38 ordinary native, 90/90 scalar
+receipts and 12/12 native SLL comparison scenarios bit-exact; 13 offline
+audit entry points succeeded. No private G3/CUDA run, production weight
+install or live experimental policy. The public runtime-source pin
+changed; acquire a new exact source pin and applicable admission before
+future training. [Full review, provenance and deferred gates](archive/SELECTIVE_MULTI_BRANCH_INTEGRATION_2026-12-27.md).
+
+### 2026-12-27/28 — Phase 6 second selective admission
+
+Exact Genesis homeostasis and PDSR scalar telemetry port (CUDA grouping
+only; CPU retains scalar reads), transactional detached binary delay ring
+with per-zone observation identity, and explicit aligned CPU compact
+volume-source path with full physical fields. **3326 CPU tests passed,
+56 skipped, 32 subtests**; **1006 Night Lab passed**, **7313 collected**.
+84 direct Genesis/PDSR signatures, 90 original native receipts, 12
+native SLL cases exact; 24 matched entire native owner cases for compact
+chemistry and 288 component ticks exact. Larger sparse CPU volume path
+1.14–1.23× component speed; small volume and delay packing slower. No
+experimental default activation, private G3/CUDA run, or trainer change.
+Independent ledger observed constrained A+B lexical retention 10/10 A
+and 9/10 B; not unrestricted language or native self-improvement.
+[Second review, raw benchmarks and remaining gates](archive/PHASE6_SECOND_ADMISSION_2026-12-27.md).
+
+### 2026-12-28 — third selective integration and full-vocabulary controls
+
+Six parallel research assignments. Native evaluation now defers diagnostic
+path traversal until a real mutation is detected, preserves all readonly
+restore guards; explicit CPU live-payload budget permits safe private
+synapse uncompression on suitable greedy evaluations. Actual 16×1024
+public BPE stock/opt-in four probes match entire rollback, free decisions
+and ticks; warm whole evaluation 3.050→1.644 s (1.85×), extra RSS ~750MiB.
+Detached Wave42 exact held Mesh/SLL settlement; no live tick skipping.
+Native full-BPE diagnostic: genuine A6/6 exact+EOS among 50,257 outputs,
+also 6/6 with original source-sphere norms and 50,254 other columns exact.
+Unconstrained A+B A5/6 retained/B6/6; role heldout paired gates fail. No
+production weight install or claim of self-improvement.
+
+Local combined 3370 CPU passed, 56 skipped, 32 subtests, 1006 Night Lab;
+subsequent detached source-attribution-only 10/10 tests and 7358 final
+collection. Native 90+12+84 signature scenarios exact, not a G3/CUDA gate.
+CAM safety and CA3 information-loss correction published only in separate
+research refs; old W/context transfer not promoted. Archived trainer v3
+packaging repair delivered separately; no GPU or trainer/weight changes
+in main. [Full admission report](archive/THIRD_SELECTIVE_ADMISSION_2026-12-28.md)
+and [full-vocabulary raw evidence](../reports/research/native_full_vocab_retention/README.md).
+
+### Четвёртая выборочная интеграция (2026-12-28)
+
+[Полный аудит](archive/FOURTH_SELECTIVE_ADMISSION_2026-12-28.md):
+- Диагностический native generation probe учитывает все физические окна
+  восстановления Mesh и видимый декодеру суффикс, без изменения stock policy.
+- Source-sphere AB на двух seed: 22/24 правильных первых токенов; точный EOS
+  остаётся проблемой. Независимый seed83: train-only STOP/CONTINUE margin
+  повышает exact+EOS с 9/12 до 11/12 на всём словаре; не активирован в тренере.
+- Wave43: 48/48 точных физических переходов в detached replay, 92/192
+  зональных проекций пересчитаны; ускорение всей физиологии не доказано.
+- CAM/CA3 ролевые механизмы пока не проходят независимые causal-role gates;
+  оставлены в research. Новый GPU запуск не сделан.

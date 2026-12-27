@@ -970,14 +970,21 @@ class CorticalColumn:
         pv_targets = torch.ones_like(pyr_s)
         pv_targets.scatter_(1, topk_indices, 0.0)
         g_pv = (pv_drive @ self.w_pv_in) * pv_targets
-        # Opt-in same-tick disynaptic feedforward PV inhibition (Pouille & Scanziani 2001):
-        # dampens sudden onset bursts from silent states before delayed feedback PV fires.
+        # Opt-in same-tick disynaptic feedforward PV inhibition (Pouille & Scanziani 2001).
+        # Dot's T4 Phase 6 receipt proved constant DC shunting (threshold=0) kills
+        # firing (32/32 silent at gain >= 0.5). Setting feedforward_pv_threshold > 0
+        # enables an excess-only surge clamp: identically 0 during normal drive,
+        # engaging only on synchronous high-conductance bursts.
         ff_pv_gain = float(getattr(self, "feedforward_pv_gain", 0.0))
         if ff_pv_gain != 0.0:
             if not math.isfinite(ff_pv_gain) or ff_pv_gain < 0.0:
                 raise ValueError("feedforward_pv_gain must be finite and nonnegative")
-            g_ff_pv = g_ampa.detach().clamp_min(0.0).mean(dim=-1, keepdim=True) * ff_pv_gain
-            g_pv = g_pv + g_ff_pv
+            ff_pv_thr = float(getattr(self, "feedforward_pv_threshold", 0.0))
+            if not math.isfinite(ff_pv_thr) or ff_pv_thr < 0.0:
+                raise ValueError("feedforward_pv_threshold must be finite and nonnegative")
+            mean_drive = g_ampa.detach().clamp_min(0.0).mean(dim=-1, keepdim=True)
+            excess_drive = torch.relu(mean_drive - ff_pv_thr) if ff_pv_thr > 0.0 else mean_drive
+            g_pv = g_pv + excess_drive * ff_pv_gain
 
         # Бёрлин E/I: opioids reduce inhibitory gain. The chemistry contract
         # supplies disinhibition in [0, 1], where zero is the resting baseline.
@@ -1057,9 +1064,14 @@ class CorticalColumn:
         g_ampa = (g_ampa + g_tree).clamp(0.0, None)
         if role_vsa_basal_drive is not None:
             if (not isinstance(role_vsa_basal_drive, torch.Tensor)
-                    or tuple(role_vsa_basal_drive.shape) != tuple(g_ampa.shape)
-                    or not bool(torch.isfinite(role_vsa_basal_drive).all())
-                    or bool((role_vsa_basal_drive < 0.0).any())):
+                    or tuple(role_vsa_basal_drive.shape) != tuple(g_ampa.shape)):
+                raise ValueError(
+                    "role_vsa_basal_drive must be a finite nonnegative [batch, neurons] tensor")
+            role_ok = torch.stack((
+                torch.isfinite(role_vsa_basal_drive).all(),
+                ~(role_vsa_basal_drive < 0.0).any(),
+            )).all()
+            if not bool(role_ok):
                 raise ValueError(
                     "role_vsa_basal_drive must be a finite nonnegative [batch, neurons] tensor")
             # Experimental sparse role sender enters the same basal AMPA

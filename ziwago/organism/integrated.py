@@ -2056,7 +2056,7 @@ class IntegratedOrganism:
                       for v in occupancy)
         return {"zone_h2s_occupancy": occupancy, "zone_nmda_gain": gains}
 
-    def _distribute_volume_fields(self, core, out):
+    def _distribute_volume_fields(self, core, out, *, compact_sources=False):
         # Opt-in (М-4): объёмная передача NO/2-AG/H2S. Источники — ТОЛЬКО активные
         # колонки (неактивные не шагают в moe_cortex.step, их Ca/spikes устарели).
         # Поле гетеро-LTP раздаётся колонкам в _no_ltp_field, который читает
@@ -2071,20 +2071,35 @@ class IntegratedOrganism:
                 if hasattr(column, "_vol_eject"):
                     column._vol_eject = None
             return
+        if type(compact_sources) is not bool:
+            raise ValueError("compact_sources must be a bool")
         n_pc = self.n_neurons
         first_column = core.moe_cortex.columns[0]
+        ids = tuple(out.active_expert_ids)
+        # Explicit diagnostic request only. No configuration or checkpoint
+        # schema change, no CUDA activation, no default change.
+        compact = (compact_sources and n_pc >= 32 and n_pc % 32 == 0
+                   and self.n_zones * n_pc <= 16384 and 0 < len(ids) < self.n_zones
+                   and all(type(cid) is int and 0 <= cid < self.n_zones for cid in ids)
+                   and len(set(ids)) == len(ids)
+                   and first_column.pyr.ca.device.type == first_column._last_s.device.type == "cpu"
+                   and first_column.pyr.ca.dtype == first_column._last_s.dtype == torch.float32)
+        zones = len(ids) if compact else self.n_zones
         ca_all = torch.zeros(
-            1, self.n_zones * n_pc, device=first_column.pyr.ca.device,
+            1, zones * n_pc, device=first_column.pyr.ca.device,
             dtype=first_column.pyr.ca.dtype)
         sp_all = torch.zeros(
-            1, self.n_zones * n_pc, device=first_column._last_s.device,
+            1, zones * n_pc, device=first_column._last_s.device,
             dtype=first_column._last_s.dtype)
-        for cid in out.active_expert_ids:
+        for pos, cid in enumerate(ids):
             col = core.moe_cortex.columns[cid]
-            off = cid * n_pc
+            off = (pos if compact else cid) * n_pc
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
-        self.volume.step(ca_all, sp_all)
+        if compact:
+            self.volume.step(ca_all, sp_all, source_zones=ids, source_zone_width=n_pc)
+        else:
+            self.volume.step(ca_all, sp_all)
         # Reuse the already adopted Wave30 whole-field normalization, now
         # through a single layout-validated helper. NO remains independently
         # owned and ejection remains a view of the committed field.

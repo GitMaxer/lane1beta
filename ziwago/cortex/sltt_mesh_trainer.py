@@ -134,27 +134,84 @@ class SLTTFullMeshTrainer(nn.Module):
         logits = self.logit_scale * (features @ self.projector)
         return logits, activity.detach()
 
-    def fit_sequence_sltt(self, spikes_seq: torch.Tensor, zone_weights_seq: torch.Tensor,
-                          targets: torch.Tensor, *, lr: float = 0.05) -> dict[str, float]:
-        """Optimize one ``[T, Z, B, P]`` sequence with O(1) temporal backward memory."""
+    @torch.no_grad()
+    def evaluate_sequence(self, spikes_seq: torch.Tensor, zone_weights_seq: torch.Tensor,
+                          targets: torch.Tensor, *,
+                          ach_seq: tuple[float, ...] | list[float] | None = None,
+                          pe_seq: tuple[float, ...] | list[float] | None = None) -> dict[str, object]:
+        """Frozen full-sequence forward loss evaluation (no input/target order confound)."""
         if spikes_seq.ndim != 4 or spikes_seq.shape[1] != self.n_zones or spikes_seq.shape[3] != self.n_population:
             raise ValueError("Expected spikes_seq shape [T, Z, B, P]")
         t_len, _, batch, _ = spikes_seq.shape
-        opt = torch.optim.AdamW(self.parameters(), lr=lr)
         state = spikes_seq.new_zeros((batch, self.n_population))
-        losses = []
+        per_tick: list[float] = []
         for t in range(t_len):
-            opt.zero_grad(set_to_none=True)
-            logits, state = self.step_sltt(spikes_seq[t], zone_weights_seq[t], state)
-            loss = F.cross_entropy(logits, targets[t])
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
-            opt.step()
-            with torch.no_grad():
-                norms = self.projector.norm(dim=0, keepdim=True).clamp_min(1e-12)
-                self.projector.div_(norms)
-            losses.append(float(loss.detach().item()))
-        return {"steps": float(t_len), "loss_first": losses[0], "loss_last": losses[-1], "loss_mean": sum(losses) / len(losses)}
+            ach_t = 0.5 if ach_seq is None else float(ach_seq[t])
+            pe_t = 0.0 if pe_seq is None else float(pe_seq[t])
+            logits, state = self.step_sltt(spikes_seq[t], zone_weights_seq[t], state, ach=ach_t, pe_mean=pe_t)
+            per_tick.append(float(F.cross_entropy(logits, targets[t]).item()))
+        return {"losses": per_tick, "loss_mean": sum(per_tick) / max(1, len(per_tick))}
+
+    def fit_sequence_sltt(self, spikes_seq: torch.Tensor, zone_weights_seq: torch.Tensor,
+                          targets: torch.Tensor, *, lr: float = 0.01,
+                          epochs: int = 1, accumulate_ticks: bool = True,
+                          ach_seq: tuple[float, ...] | list[float] | None = None,
+                          pe_seq: tuple[float, ...] | list[float] | None = None) -> dict[str, object]:
+        """Optimize ``[T, Z, B, P]`` sequence with O(1) temporal backward memory.
+
+        ``accumulate_ticks=True`` (default after T4 Phase 6 oscillation receipt)
+        accumulates ``(loss / T).backward()`` across all ticks before a single
+        AdamW step per epoch, eliminating target-transition overshoot (8.6-11.7
+        spikes seen with per-tick online stepping at lr=0.05).
+        """
+        if spikes_seq.ndim != 4 or spikes_seq.shape[1] != self.n_zones or spikes_seq.shape[3] != self.n_population:
+            raise ValueError("Expected spikes_seq shape [T, Z, B, P]")
+        if isinstance(epochs, bool) or not isinstance(epochs, int) or epochs < 1:
+            raise ValueError("epochs must be a positive integer")
+        if not math.isfinite(lr) or lr <= 0.0:
+            raise ValueError("lr must be finite and positive")
+        t_len, _, batch, _ = spikes_seq.shape
+        before = self.evaluate_sequence(spikes_seq, zone_weights_seq, targets, ach_seq=ach_seq, pe_seq=pe_seq)
+        opt = torch.optim.AdamW(self.parameters(), lr=float(lr))
+        losses: list[float] = []
+        for _ in range(epochs):
+            state = spikes_seq.new_zeros((batch, self.n_population))
+            if accumulate_ticks:
+                opt.zero_grad(set_to_none=True)
+            for t in range(t_len):
+                if not accumulate_ticks:
+                    opt.zero_grad(set_to_none=True)
+                ach_t = 0.5 if ach_seq is None else float(ach_seq[t])
+                pe_t = 0.0 if pe_seq is None else float(pe_seq[t])
+                logits, state = self.step_sltt(spikes_seq[t], zone_weights_seq[t], state, ach=ach_t, pe_mean=pe_t)
+                loss = F.cross_entropy(logits, targets[t])
+                (loss / float(t_len) if accumulate_ticks else loss).backward()
+                if not accumulate_ticks:
+                    torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
+                    opt.step()
+                    with torch.no_grad():
+                        norms = self.projector.norm(dim=0, keepdim=True).clamp_min(1e-12)
+                        self.projector.div_(norms)
+                losses.append(float(loss.detach().item()))
+            if accumulate_ticks:
+                torch.nn.utils.clip_grad_norm_(self.parameters(), 1.0)
+                opt.step()
+                with torch.no_grad():
+                    norms = self.projector.norm(dim=0, keepdim=True).clamp_min(1e-12)
+                    self.projector.div_(norms)
+        after = self.evaluate_sequence(spikes_seq, zone_weights_seq, targets, ach_seq=ach_seq, pe_seq=pe_seq)
+        return {
+            "steps": float(t_len * epochs),
+            "epochs": float(epochs),
+            "accumulate_ticks": bool(accumulate_ticks),
+            "loss_first": losses[0],
+            "loss_last": losses[-1],
+            "loss_mean": sum(losses) / len(losses),
+            "mean_loss_before": float(before["loss_mean"]),
+            "mean_loss_after": float(after["loss_mean"]),
+            "fixed_sequence_loss_before": before["losses"],
+            "fixed_sequence_loss_after": after["losses"],
+        }
 
     def export_candidates(self) -> dict[str, dict[str, torch.Tensor]]:
         zw, rw = self.native_weights()

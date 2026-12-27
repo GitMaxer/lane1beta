@@ -64,8 +64,11 @@ jobs:
           tests/test_wave28_plasticity_regressions.py
           tests/test_wave27_28_memory_integrity.py
           tests/test_wave28_restore_integrity.py
+          tests/test_eval_lazy_version_paths.py
+          tests/test_generation_snapshot_budget.py
           tests/test_wave28_exact_performance.py
           tests/test_native_generation_protocol_seam.py
+          tests/test_native_generation_recovery_probe.py
           tests/test_trace_corpus.py
           tests/test_trainer_handoff.py
           tests/test_trace_acceptance.py
@@ -94,9 +97,46 @@ jobs:
           tests/test_zano_structural_repair.py
           tests/test_zano_adaptive_horizon.py
           tests/test_zano_offline_boundary.py
+          tests/test_cam_calibration.py
+          tests/test_cam_compression.py
+          tests/test_cam_context.py
+          tests/test_cam_credit.py
+          tests/test_cam_direction_coherence.py
+          tests/test_cam_directional.py
+          tests/test_cam_native_ca3_frontier.py
+          tests/test_cam_native_stp_chain.py
+          tests/test_cam_optimizer.py
+          tests/test_cam_replay.py
+          tests/test_cam_response.py
+          tests/test_cam_retrieval.py
+          tests/test_cam_suite.py
+          tests/test_deep_research_v_offline.py
+          tests/test_physical_amp_isolation.py
+          tests/test_promoted_research_boundary.py
+          tests/test_research_compositional_offline.py
+          tests/test_research_context_consistency_offline.py
+          tests/test_research_native_continual_offline.py
+          tests/test_research_native_version_routes_offline.py
+          tests/test_research_sensory_reliability_offline.py
+          tests/test_research_shared_cues_offline.py
+          tests/test_wave41_context_atlas.py
+          tests/test_wave41_native_context_atlas.py
+          tests/test_wave43_native_self_education.py
+          tests/test_wave43_self_education.py
+          tests/test_zano_interventional_lag.py
+          tests/test_zano_factorized_dynamics.py
+          tests/test_zano_recorded_projection.py
+          tests/test_native_full_vocab_retention_probe.py
+          tests/test_zano_recurrent_transport.py
+          tests/test_zano_resonant_wiring.py
           tests/test_phase1_tick_atomicity.py
           tests/test_v22_column_cost_conductances.py
           tests/test_v22_multirate_criticality.py
+          tests/test_phase6_packed_native_reads.py
+          tests/test_phase6_homeostasis_readbacks.py
+          tests/test_phase6_delay_ring.py
+          tests/test_phase6_compact_volume.py
+          tests/test_p0_homeostatic_plasticity.py
           tests/test_wave31_module_response_portfolio.py
           tests/test_w31_vsa_collision_audit.py
           tests/test_wave31_control_integrity.py
@@ -208,6 +248,7 @@ jobs:
           tests/test_phase4_innovations.py
           tests/test_phase5_optimizations.py
           tests/test_phase6_burst_sync_and_dr_ports.py
+          tests/test_phase7_dot_feedback_fixes.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py
@@ -218,6 +259,7 @@ jobs:
           tests/test_language_wiring_credit.py::test_fast_tick_delivers_current_novelty_and_refreshes_next_tick_load
           tests/test_language_wiring_credit.py::test_training_rows_from_one_source_reach_actual_rem_matcher
           tests/test_language_wiring_credit.py::test_chemistry_policy_is_not_a_parallel_token_head
+          tests/test_phase6_packed_sll_counts.py
           tests/test_mesh_vector_contract_v3.py::test_mesh_vector_frame_is_256d_and_preserves_tick_order
           tests/test_mesh_vector_contract_v3.py::test_local_credit_traverses_both_projections_into_tick_mesh_credit
           tests/test_mesh_vector_contract_v3.py::test_eventless_forward_frame_receives_no_temporal_mesh_credit
@@ -299,6 +341,11 @@ jobs:
           python -m tools.probes.zano_research.audit_causal_genome > zano-causal-genome.json
           python -m tools.probes.zano_research.audit_structural_repair > zano-structural-repair.json
           python -m tools.probes.zano_research.audit_adaptive_horizon > zano-adaptive-horizon.json
+          python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
+          python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
+          python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
+          python -m tools.probes.zano_research.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
+          python -m tools.probes.zano_research.audit_factorized_settlement > zano-wave42-factorized-settlement.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes
@@ -306,4 +353,9 @@ jobs:
             zano-causal-genome.json
             zano-structural-repair.json
             zano-adaptive-horizon.json
+            zano-recurrent-transport.json
+            zano-wave40-transport.json
+            zano-wave40-intervention.json
+            zano-wave42-factorized-dynamics.json
+            zano-wave42-factorized-settlement.json
           if-no-files-found: error

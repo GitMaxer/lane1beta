@@ -16,6 +16,7 @@ H₂S → D-серин → NMDA: астроглиальный путь; H₂S п
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import math
 from .modulators import _finite_real
 
@@ -246,8 +247,16 @@ class VolumeTransmission:
 
     # ------------------------------------------------------------------
     def step(self, ca: torch.Tensor, spikes: torch.Tensor,
-             dt_ms: float = 1.0) -> torch.Tensor:
-        """ca [B,N] пост-Ca2+ → источники NO; возвращает поле LTP."""
+             dt_ms: float = 1.0, *, source_zones: tuple[int, ...] | None = None,
+             source_zone_width: int | None = None) -> torch.Tensor:
+        """Integrate full physical fields; optionally provide compact CPU sources.
+
+        ``source_zones`` describes observed equal-width physical zones, not
+        a new diffusion geometry. Unlisted zones have zero drive but all five
+        persistent fields still advance. The detached compact port is limited
+        to CPU FP32 single-sample, contiguous 32-cell-aligned zones; other
+        cases require the established dense entry point. No precision switch.
+        """
         dt = float(dt_ms)
         if not math.isfinite(dt) or dt < 0.0:
             raise ValueError("dt_ms must be finite and nonnegative")
@@ -264,12 +273,35 @@ class VolumeTransmission:
             ca = ca.unsqueeze(0)
         if spikes.ndim == 1:
             spikes = spikes.unsqueeze(0)
+        compact = source_zones is not None
+        if compact != (source_zone_width is not None):
+            raise ValueError("compact source zones and width must be declared together")
         if (ca.ndim != 2 or spikes.ndim != 2 or ca.shape != spikes.shape
-                or ca.shape[1] != self.n or ca.shape[0] < 1):
+                or (not compact and ca.shape[1] != self.n) or ca.shape[0] < 1):
             raise ValueError(f"ca and spikes must have matching [B, {self.n}] shapes")
         if (not ca.is_floating_point() or not spikes.is_floating_point()
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
             raise ValueError("ca and spikes must share a floating dtype and device")
+        if compact:
+            width = source_zone_width
+            if (type(width) is not int or width < 32 or width % 32 or self.n % width
+                    or type(source_zones) is not tuple or not source_zones
+                    or any(type(z) is not int or not 0 <= z < self.n // width for z in source_zones)
+                    or len(set(source_zones)) != len(source_zones)
+                    or ca.shape != (1, width * len(source_zones))
+                    or ca.device.type != "cpu" or ca.dtype != torch.float32
+                    or type(ca) is not torch.Tensor or type(spikes) is not torch.Tensor
+                    or ca.layout != torch.strided or spikes.layout != torch.strided
+                    or not ca.is_contiguous() or not spikes.is_contiguous()
+                    or ca.requires_grad or spikes.requires_grad or ca.is_neg() or spikes.is_neg()
+                    or self.n > 16384):
+                raise ValueError("compact sources require explicit aligned CPU FP32 single-sample geometry")
+            indices = torch.tensor(source_zones, device=ca.device, dtype=torch.long)
+
+            def expand_sources(values):
+                full = values.new_zeros(1, self.n // width, width)
+                full.index_copy_(1, indices, values.reshape(1, -1, width))
+                return full.flatten(1)
         packed = self._use_packed_checks(ca.device)
         kernel_flags = self._kernel_admission(ca.device, packed)
         small_limit = 2.0 * torch.finfo(ca.dtype).eps
@@ -332,9 +364,20 @@ class VolumeTransmission:
             if emit_mask is None:
                 emit_mask = src > 0.5
             emit = emit_mask.to(src.dtype) * src
-            conv = torch.nn.functional.conv1d(
-                emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
-                padding=self.radius).squeeze(1)
+            if compact:
+                # Expand BEFORE convolution, including zeros at inactive-zone
+                # addresses. Packed adjacency must never become physical adjacency.
+                emit = expand_sources(emit)
+            # A caller's AMP policy must not round FP32 diffusion before
+            # integrating the physical NO concentration. Explicit lower-
+            # precision inputs still follow their existing dtype policy.
+            device_type = emit.device.type
+            isolate_amp = (emit.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                           and torch.is_autocast_enabled(device_type))
+            with torch.autocast(device_type, enabled=False) if isolate_amp else nullcontext():
+                conv = torch.nn.functional.conv1d(
+                    emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
+                    padding=self.radius).squeeze(1)
             no = no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay, h2s_source_fraction = self._decay_source(dt, self.tau_h2s)
@@ -373,6 +416,8 @@ class VolumeTransmission:
                 integral = self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
                 restored = (spike_rate.double() * (0.001 * integral)).to(spike_rate.dtype)
                 h2s_source = torch.where(lost, restored, h2s_source)
+        if compact:
+            h2s_source = expand_sources(h2s_source)
         h2s = self._batched(matched["h2s"]) * h2s_decay + h2s_source
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
@@ -394,11 +439,15 @@ class VolumeTransmission:
                 coeff = 0.02 * integral * b * (1.0 - b)
                 restored = (exp_delta * (coeff / (1.0 + b * exp_delta))).to(src.dtype)
                 ecb_source = torch.where(lost, restored, ecb_source)
+        if compact:
+            ecb_source = expand_sources(ecb_source)
         ecb_field = self._batched(matched["ecb_field"]) * ecb_decay + ecb_source
         ecb_field.clamp_(0.0, 2.0)
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
         previous_duration = self._batched(matched["attract_dur"])
         active = spike_rate > 0.5
+        if compact:
+            active = expand_sources(active)
         advanced_duration = previous_duration + dt
         # A positive physical active interval must not silently stall even
         # in the minimum FP32 counter (or a restored FP64 counter).

@@ -241,15 +241,23 @@ def bench_csr_vs_dense(*, neurons: int, device: torch.device, seed: int) -> dict
 
 
 def bench_feedforward_pv_damping(*, neurons: int, device: torch.device, ticks: int, seed: int) -> dict[str, Any]:
-    """Compare stock delayed-only PV vs same-tick disynaptic feedforward PV inhibition."""
+    """Compare stock delayed-only PV vs DC shunt (negative control) vs excess-only surge clamp."""
+    arms = (
+        ("stock", 0.0, 0.0),
+        ("dc_neg_control_0.5", 0.5, 0.0),
+        ("excess_thr1.0_gain0.5", 0.5, 1.0),
+        ("excess_thr1.5_gain1.0", 1.0, 1.5),
+        ("excess_thr2.0_gain1.5", 1.5, 2.0),
+    )
     out = {}
-    for gain in (0.0, 0.5, 1.5, 3.0):
+    for label, gain, thr in arms:
         moe = SparselyGatedCorticalMoE(n_columns=2, neurons_per_column=neurons, n_in=64, seed=seed)
         col = moe.columns[0]
         if device.type != "cpu":
             from ziwago.organism.flat import _move_runtime_tree
             _move_runtime_tree(col, device)
         col.feedforward_pv_gain = gain
+        col.feedforward_pv_threshold = thr
         gen = torch.Generator(device="cpu").manual_seed(seed + 401)
         x_ff = torch.abs(torch.randn((1, 64), generator=gen)).to(device) * 2.5
         x_fb = torch.zeros((1, neurons), device=device)
@@ -264,11 +272,44 @@ def bench_feedforward_pv_damping(*, neurons: int, device: torch.device, ticks: i
                 silent_ticks += 1
             if r > 0.5:
                 burst_ticks += 1
-        out[f"ff_pv_gain_{gain:g}"] = {
+        out[label] = {
+            "gain": gain,
+            "threshold": thr,
             "mean_rate": round(sum(rates) / max(1, len(rates)), 4),
             "peak_rate": round(max(rates) if rates else 0.0, 4),
             "silent_ticks": silent_ticks,
             "burst_gt50_ticks": burst_ticks,
+        }
+    return out
+
+
+def bench_sltt_accumulation(*, zones: int, neurons: int, device: torch.device, seed: int) -> dict[str, Any]:
+    """Compare online per-tick AdamW (old) vs full-sequence accumulated SLTT on alternating targets."""
+    from ziwago.cortex.moe_cortex import CorticalSynapticMesh
+    from ziwago.cortex.sltt_mesh_trainer import SLTTFullMeshTrainer
+
+    out = {}
+    t_len = 16
+    gen = torch.Generator(device="cpu").manual_seed(seed + 503)
+    spikes_seq = (torch.rand((t_len, zones, 1, neurons), generator=gen) > 0.92).float().to(device)
+    zw_seq = torch.full((t_len, zones), 1.0 / zones, device=device)
+    # Mirror Dot's alternating 4-tick windows: 0,0,0,0, 1,1,1,1, 0,0,0,0, 1,1,1,1.
+    targets = torch.tensor([[0 if (t // 4) % 2 == 0 else 1] for t in range(t_len)], dtype=torch.long, device=device)
+    for label, accum, lr, epochs in (
+        ("online_lr0.05", False, 0.05, 1),
+        ("accum_lr0.01_ep1", True, 0.01, 1),
+        ("accum_lr0.02_ep4", True, 0.02, 4),
+    ):
+        mesh = CorticalSynapticMesh(n_zones=zones, n_population=neurons, seed=seed)
+        moe = SparselyGatedCorticalMoE(n_columns=zones, neurons_per_column=neurons, n_in=16, seed=seed)
+        loop = SpikingLanguageLoop(moe, seed=seed + 1)
+        loop.ensure_tokens([10, 20, 30])
+        trainer = SLTTFullMeshTrainer(mesh, loop).to(device)
+        res = trainer.fit_sequence_sltt(spikes_seq, zw_seq, targets, lr=lr, epochs=epochs, accumulate_ticks=accum)
+        out[label] = {
+            "mean_loss_before": round(float(res["mean_loss_before"]), 5),
+            "mean_loss_after": round(float(res["mean_loss_after"]), 5),
+            "delta": round(float(res["mean_loss_after"]) - float(res["mean_loss_before"]), 5),
         }
     return out
 
@@ -307,6 +348,9 @@ def main() -> None:
         "physiology_deadzone": bench_physiology_deadzone(),
         "feedforward_pv_damping": bench_feedforward_pv_damping(
             neurons=args.neurons, device=device, ticks=min(32, args.ticks), seed=args.seed
+        ),
+        "sltt_accumulation": bench_sltt_accumulation(
+            zones=min(8, args.zones), neurons=min(256, args.neurons), device=device, seed=args.seed
         ),
         "volume_no_tail": bench_volume_no_tail(),
         "stop_gate_separability": bench_stop_gate(args.seed),

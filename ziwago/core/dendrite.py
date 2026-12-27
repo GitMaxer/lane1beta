@@ -21,6 +21,7 @@ r"""Дендритные ветви Poirazi (Neuron 2003) + Beniaguev-inspired �
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 import math
 from typing import Optional
@@ -138,8 +139,11 @@ class DendriticTree:
         self.theta_ca = self.theta_ca_base
         z = lambda *s: torch.zeros(batch, *s, device=device, dtype=dtype)
         self.branch_v = z(self.n, self.k).fill_(-70.0)
-        self.plateau = z(self.n, self.k)
-        self.bap_time = z(self.n).fill_(1e9)
+        # Physical durations must retain the finite no-spike sentinel and
+        # sub-millisecond decrements even for reduced-precision observations.
+        clock_dtype = torch.float32 if dtype in (torch.float16, torch.bfloat16) else dtype
+        self.plateau = torch.zeros(batch, self.n, self.k, device=device, dtype=clock_dtype)
+        self.bap_time = torch.full((batch, self.n), 1e9, device=device, dtype=clock_dtype)
         self.bursts = z(self.n)
         self._last_branch_act = z(self.n, self.k)
         self._last_on = z(self.n, self.k)
@@ -165,15 +169,19 @@ class DendriticTree:
             raise ValueError("idle dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return
-        if dt > torch.finfo(self.bap_time.dtype).max:
+        # A legacy snapshot may own half clocks. Widen local candidates only;
+        # commit remains after the existing finite-state admission check.
+        prior_plateau = self._physical_clock(self.plateau)
+        prior_bap = self._physical_clock(self.bap_time)
+        if dt > torch.finfo(prior_bap.dtype).max:
             raise ValueError("idle dt_ms exceeds physical dendritic clock range")
         next_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
-        next_plateau = (self.plateau - dt).clamp_min(0.0)
-        next_bap = self.bap_time + dt
+        next_plateau = (prior_plateau - dt).clamp_min(0.0)
+        next_bap = prior_bap + dt
         # A representable increment is not necessarily a representable sum.
         # Exceptional increments have no ordinary hot-path scan. Full
         # finite-state checks are a forensic opt-in pending GPU cost evidence.
-        guard = self._strict_event_guard() or dt > torch.finfo(self.bap_time.dtype).max * 0.5
+        guard = self._strict_event_guard() or dt > torch.finfo(prior_bap.dtype).max * 0.5
         if guard and not bool(torch.stack([torch.isfinite(value).all() for value in
                                             (next_v, next_plateau, next_bap)]).all()):
             raise ValueError("nonfinite dendritic idle state candidate")
@@ -192,6 +200,10 @@ class DendriticTree:
         # пробуждения дерево сохраняло θ_Ca прошлого цикла, хотя все прочие
         # состояния уже релаксированы.
         self.theta_ca = self.theta_ca_base
+
+    @staticmethod
+    def _physical_clock(value):
+        return value.float() if value.dtype in (torch.float16, torch.bfloat16) else value
 
     def _master_input(self, value):
         """Widen reduced-precision events entering the FP32 physical owner."""
@@ -277,18 +289,30 @@ class DendriticTree:
             # discarding the current batch or its unfinished credit on failure.
             z = lambda *shape: torch.zeros(B, *shape, device=x_in.device, dtype=x_in.dtype)
             prior_v = z(self.n, self.k).fill_(-70.0)
-            prior_plateau = z(self.n, self.k)
-            prior_bap = z(self.n).fill_(1e9)
+            clock_dtype = torch.float32 if x_in.dtype in (torch.float16, torch.bfloat16) else x_in.dtype
+            prior_plateau = torch.zeros(B, self.n, self.k, device=x_in.device, dtype=clock_dtype)
+            prior_bap = torch.full((B, self.n), 1e9, device=x_in.device, dtype=clock_dtype)
         else:
-            prior_v, prior_plateau, prior_bap = self.branch_v, self.plateau, self.bap_time
+            prior_v = self.branch_v
+            prior_plateau = self._physical_clock(self.plateau)
+            prior_bap = self._physical_clock(self.bap_time)
 
         # 1. Вход на каждую из K=7 ветвей + 7-уровневый каскад Beniaguev et al. (2021)
         branch_mask = self._branch_affinity(x_in.device, x_in.dtype)
-        raw_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
-        n_branch_in = raw_branch_in
-        if self.enable_deep_7level and self.k >= 5:
-            # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
-            n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
+        # A FP32 owner has already widened reduced-precision events. Ambient
+        # AMP would otherwise narrow both matrix products again and may flip
+        # physical threshold decisions. Retain the raw projection for the
+        # existing strict transactional finite-state guard.
+        device_type = x_in.device.type
+        isolate_amp = (self.w_syn.dtype == x_in.dtype == torch.float32
+                       and device_type in ("cpu", "cuda")
+                       and torch.is_autocast_enabled(device_type))
+        with torch.autocast(device_type, enabled=False) if isolate_amp else nullcontext():
+            raw_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
+            n_branch_in = raw_branch_in
+            if self.enable_deep_7level and self.k >= 5:
+                # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
+                n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
 
         v = n_branch_in.unsqueeze(1).expand(-1, self.n, -1)  # [B, N, K]
 

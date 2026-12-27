@@ -32,6 +32,27 @@ from ..config import USSynapseCfg
 from .local_credit_hooks import before as _lsc_before, after as _lsc_after
 
 
+def _packed_scalar_readbacks(*values: torch.Tensor):
+    """Transfer already-reduced scalars, never change their reduction dtype.
+
+    Integer counts and floating diagnostics are separate groups. Mixed dtype,
+    device, or non-plain tensors retain the original independent reads.
+    """
+    first = values[0]
+    if all(type(t) is torch.Tensor and t.device == first.device
+           and t.dtype == first.dtype and t.layout == torch.strided and t.ndim == 0
+           for t in values):
+        return torch.stack(values).cpu().tolist()
+    return [t.item() for t in values]
+
+
+def _scalar_readbacks(*values: torch.Tensor):
+    # No D2H stalls on CPU; local benchmark showed packing overhead there.
+    if values[0].device.type == "cuda":
+        return _packed_scalar_readbacks(*values)
+    return [t.item() for t in values]
+
+
 def _saturating_increment_(counter: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
     """Count eligible events without wrapping at the stored integer ceiling.
 
@@ -662,21 +683,18 @@ class GenesisSynapse:
         norms_before = self.w_slow.norm(dim=1, keepdim=True)
         mutable_edges = self._mutable_weight_mask()
         active_rows = mutable_edges.any(dim=1, keepdim=True)
-        # Pack 5 int counts and 2 float maxima into 2 D2H transfers (7->2 syncs).
-        int_counts = torch.stack((
-            (~torch.isfinite(self.w_slow)).sum().to(torch.int64).reshape(()),
-            (~torch.isfinite(self.w_fast)).sum().to(torch.int64).reshape(()),
-            (active_rows & (norms_before <= weight_collapse)).sum().to(torch.int64).reshape(()),
-            (~self.mask.any(dim=1)).sum().to(torch.int64).reshape(()),
-            (self.mask.any(dim=1) & ~mutable_edges.any(dim=1)).sum().to(torch.int64).reshape(()),
-        )).cpu().tolist()
-        max_slow_t = self.w_slow.detach().abs().amax().reshape(())
-        max_fast_t = self.w_fast.detach().abs().amax().reshape(())
-        max_vals = torch.stack((max_slow_t.to(torch.float64), max_fast_t.to(torch.float64))).cpu().tolist()
-        nonfinite_slow = int(int_counts[0])
-        nonfinite_fast = int(int_counts[1])
-        max_abs_slow_raw = float(max_vals[0])
-        max_abs_fast_raw = float(max_vals[1])
+        mask_rows = self.mask.any(dim=1)
+        counts = _scalar_readbacks(
+            (~torch.isfinite(self.w_slow)).sum(),
+            (~torch.isfinite(self.w_fast)).sum(),
+            (active_rows & (norms_before <= weight_collapse)).sum(),
+            (~mask_rows).sum(),
+            (mask_rows & ~mutable_edges.any(dim=1)).sum(),
+        )
+        nonfinite_slow, nonfinite_fast, collapsed_rows, empty_rows, protected_rows = map(int, counts)
+        max_abs_slow_raw, max_abs_fast_raw = map(float, _scalar_readbacks(
+            self.w_slow.detach().abs().amax(), self.w_fast.detach().abs().amax(),
+        ))
         max_abs_slow = max_abs_slow_raw if math.isfinite(max_abs_slow_raw) else None
         max_abs_fast = max_abs_fast_raw if math.isfinite(max_abs_fast_raw) else None
         max_abs_weight = (None if max_abs_slow is None or max_abs_fast is None
@@ -684,7 +702,6 @@ class GenesisSynapse:
         nonfinite_weights = nonfinite_slow + nonfinite_fast
         weight_explosion = (nonfinite_weights > 0 or max_abs_weight is None
                             or max_abs_weight >= weight_explode)
-        collapsed_rows = int(int_counts[2])
         target = getattr(self, "target_row_norm", None)
         base: Dict[str, object] = {
             "status": "not_applied",
@@ -692,8 +709,8 @@ class GenesisSynapse:
             "rows_eligible": 0,
             "rows_scaled": 0,
             "rows_clipped": 0,
-            "rows_without_edges": int(int_counts[3]),
-            "rows_protected": int(int_counts[4]),
+            "rows_without_edges": empty_rows,
+            "rows_protected": protected_rows,
             "rows_zero_norm": 0,
             "rows_below_collapse_threshold": collapsed_rows,
             "rows_invalid_target": 0,
@@ -726,15 +743,12 @@ class GenesisSynapse:
         positive_norm = torch.isfinite(norms_before) & (norms_before > 1e-8)
         valid_target = torch.isfinite(target) & (target > 0.0)
         valid = has_edges & positive_norm & valid_target
-        # Pack 3 row eligibility counts into one D2H transfer (3->1 sync).
-        elig_counts = torch.stack((
-            (has_edges & torch.isfinite(norms_before) & (norms_before <= 1e-8)).sum().to(torch.int64).reshape(()),
-            (has_edges & ~valid_target).sum().to(torch.int64).reshape(()),
-            valid.sum().to(torch.int64).reshape(()),
-        )).cpu().tolist()
-        base["rows_zero_norm"] = int(elig_counts[0])
-        base["rows_invalid_target"] = int(elig_counts[1])
-        n_valid = int(elig_counts[2])
+        zero_rows, invalid_rows, n_valid = map(int, _scalar_readbacks(
+            (has_edges & torch.isfinite(norms_before) & (norms_before <= 1e-8)).sum(),
+            (has_edges & ~valid_target).sum(), valid.sum(),
+        ))
+        base["rows_zero_norm"] = zero_rows
+        base["rows_invalid_target"] = invalid_rows
         base["rows_eligible"] = n_valid
         if n_valid == 0:
             base["status"] = "no_valid_rows"
@@ -763,31 +777,20 @@ class GenesisSynapse:
         post = norms_after[valid]
         rel_before = (norm - target_valid).abs() / target_valid.clamp(min=1e-8)
         rel_after = (post - target_valid).abs() / target_valid.clamp(min=1e-8)
-        # Single packed D2H transfer replaces 10 separate .item() stalls.
-        norm_vals = torch.stack((
-            (applied.sub(1.0).abs() > 1e-8).sum().to(torch.float64).reshape(()),
-            (raw_ratio != clipped_ratio).sum().to(torch.float64).reshape(()),
-            norm.detach().to(torch.float64).mean().reshape(()),
-            target_valid.detach().to(torch.float64).mean().reshape(()),
-            post.detach().to(torch.float64).mean().reshape(()),
-            rel_before.detach().to(torch.float64).mean().reshape(()),
-            rel_after.detach().to(torch.float64).mean().reshape(()),
-            applied.detach().to(torch.float64).min().reshape(()),
-            applied.detach().to(torch.float64).mean().reshape(()),
-            applied.detach().to(torch.float64).max().reshape(()),
-        )).cpu().tolist()
+        scaled_rows, clipped_rows = map(int, _scalar_readbacks(
+            (applied.sub(1.0).abs() > 1e-8).sum(), (raw_ratio != clipped_ratio).sum(),
+        ))
+        numeric_receipt = _scalar_readbacks(
+            norm.mean(), target_valid.mean(), post.mean(), rel_before.mean(),
+            rel_after.mean(), applied.min(), applied.mean(), applied.max(),
+        )
         base.update({
             "status": "applied",
-            "rows_scaled": int(norm_vals[0]),
-            "rows_clipped": int(norm_vals[1]),
-            "pre_row_norm_mean": float(norm_vals[2]),
-            "target_row_norm_mean": float(norm_vals[3]),
-            "post_row_norm_mean": float(norm_vals[4]),
-            "relative_error_before": float(norm_vals[5]),
-            "relative_error_after": float(norm_vals[6]),
-            "applied_factor_min": float(norm_vals[7]),
-            "applied_factor_mean": float(norm_vals[8]),
-            "applied_factor_max": float(norm_vals[9]),
+            "rows_scaled": scaled_rows,
+            "rows_clipped": clipped_rows,
+            **dict(zip(("pre_row_norm_mean", "target_row_norm_mean", "post_row_norm_mean",
+                        "relative_error_before", "relative_error_after", "applied_factor_min",
+                        "applied_factor_mean", "applied_factor_max"), map(float, numeric_receipt))),
         })
         return base
 
@@ -929,7 +932,8 @@ class GenesisSynapse:
         n_pre_blocks = (self.n_pre + b_sz - 1) // b_sz
         total_blocks = max(1, n_post_blocks * n_pre_blocks)
         if self.collect_telemetry:
-            # One packed D2H transfer replaces 4 separate diagnostic .item() stalls.
+            # Host counts are needed only by the optional diagnostic path.
+            # Keep each reduction integer and transfer as one group on CUDA.
             pad_post = n_post_blocks * b_sz - self.n_post
             pad_pre = n_pre_blocks * b_sz - self.n_pre
             eff_mask_2d = self.mask & post_open.unsqueeze(1) & act_pre_cols.unsqueeze(0)
@@ -938,18 +942,14 @@ class GenesisSynapse:
             block_view = eff_mask_2d.view(n_post_blocks, b_sz, n_pre_blocks, b_sz)
             block_any = block_view.any(dim=3).any(dim=1)
             useful_nnz_tensor = eff_mask_2d[:self.n_post, :self.n_pre].sum()
+            open_rows, empty_blocks, closed_samples, useful_nnz = map(int, _scalar_readbacks(
+                post_open.sum(), (~block_any).sum(),
+                (~post_open_by_sample.any(dim=1)).sum(), useful_nnz_tensor,
+            ))
+            self.last_pdsr_open_rows = open_rows
+            self.last_pdsr_all_closed_samples = closed_samples
             self.last_useful_nnz.copy_(useful_nnz_tensor)
             self.cumulative_useful_nnz.add_(useful_nnz_tensor)
-            pdsr_vals = torch.stack((
-                post_open.sum().to(torch.int64).reshape(()),
-                (~block_any).sum().to(torch.int64).reshape(()),
-                (~post_open_by_sample.any(dim=1)).sum().to(torch.int64).reshape(()),
-                useful_nnz_tensor.to(torch.int64).reshape(()),
-            )).cpu().tolist()
-            self.last_pdsr_open_rows = int(pdsr_vals[0])
-            empty_blocks = int(pdsr_vals[1])
-            self.last_pdsr_all_closed_samples = int(pdsr_vals[2])
-            useful_nnz = int(pdsr_vals[3])
             self.last_block_emptiness_ratio = round(empty_blocks / float(total_blocks), 4)
             hw_crossover_density = 0.40 if self.gpu_arch_profile.lower() == "volta" else 0.50
             self.crossover_density = hw_crossover_density
@@ -1046,16 +1046,10 @@ class GenesisSynapse:
         """Materialize opt-in synapse telemetry outside the tick hot path."""
         if not self.collect_telemetry:
             return {"enabled": False, "name": self.name}
-        dev = self.mask.device
-        structural, useful, updated, cum_useful, cum_updated = (
-            int(v) for v in torch.stack((
-                self.mask.sum().to(device=dev, dtype=torch.int64).reshape(()),
-                self.last_useful_nnz.to(device=dev, dtype=torch.int64).reshape(()),
-                self.last_updated_nnz.to(device=dev, dtype=torch.int64).reshape(()),
-                self.cumulative_useful_nnz.to(device=dev, dtype=torch.int64).reshape(()),
-                self.cumulative_updated_nnz.to(device=dev, dtype=torch.int64).reshape(()),
-            )).cpu().tolist()
-        )
+        structural, useful, updated, cum_useful, cum_updated = map(int, _scalar_readbacks(
+            self.mask.sum(), self.last_useful_nnz, self.last_updated_nnz,
+            self.cumulative_useful_nnz, self.cumulative_updated_nnz,
+        ))
         return {
             "enabled": True,
             "name": self.name,
@@ -1772,7 +1766,14 @@ class GenesisSynapse:
         # exact singleton path and the existing elapsed-time owner.
         quiet_pre = x_trace if x_trace_batch.shape[0] == 1 else x_trace_batch
         quiet_error = err if err_batch.shape[0] == 1 else err_batch
-        if float(quiet_pre.abs().max()) < 1e-6 and float(quiet_error.abs().max()) < 1e-6:
+        if quiet_pre.device.type == "cuda" and quiet_error.device == quiet_pre.device:
+            q_pre_max, q_err_max = map(float, _packed_scalar_readbacks(
+                quiet_pre.abs().max(), quiet_error.abs().max(),
+            ))
+            is_quiet = (q_pre_max < 1e-6 and q_err_max < 1e-6)
+        else:
+            is_quiet = (float(quiet_pre.abs().max()) < 1e-6 and float(quiet_error.abs().max()) < 1e-6)
+        if is_quiet:
             if not external:
                 _lsc = _lsc_before(self, "decay")
                 self._decay_weight_reservoirs(dt, path="legacy_quiet")
