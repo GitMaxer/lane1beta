@@ -31,6 +31,13 @@ def _sync(device: torch.device) -> None:
         torch.cuda.synchronize(device)
 
 
+def _move_tree_to_device(obj: Any, device: torch.device) -> None:
+    """Move all tensor attributes directly owned by ``obj`` onto ``device``."""
+    for key, val in list(vars(obj).items()):
+        if isinstance(val, torch.Tensor):
+            setattr(obj, key, val.to(device=device))
+
+
 def bench_mesh_arm(
     *,
     zones: int,
@@ -55,6 +62,8 @@ def bench_mesh_arm(
         integration_mode=integration_mode,
         timescale_banks=timescale_banks,
     )
+    if device.type != "cpu":
+        _move_tree_to_device(mesh, device)
     gen = torch.Generator(device="cpu").manual_seed(seed + 100)
     spikes_seq = [(torch.rand((zones, 1, neurons), generator=gen) > 0.96).float().to(device) for _ in range(ticks)]
     # Make final ticks quiet to test memory persistence vs no_mesh_winner_event.
@@ -99,11 +108,12 @@ def bench_mesh_arm(
 
 
 def bench_sll_logit_scale(device: torch.device, seed: int) -> dict[str, Any]:
-    moe = SparselyGatedCorticalMoE(n_columns=2, neurons_per_column=128, n_in=64, seed=seed)
-    gen = torch.Generator().manual_seed(seed + 7)
-    x = torch.randn(516, generator=gen, device=device)
+    # Generate on CPU with deterministic CPU generator, then move to target device
+    # (passing a CPU generator with device='cuda' raises RuntimeError on CUDA).
+    gen = torch.Generator(device="cpu").manual_seed(seed + 7)
+    x = torch.randn(516, generator=gen).to(device)
     x = x / x.norm().clamp_min(1e-12) * (5.0 ** 0.5)
-    w = torch.randn(516, 4096, generator=gen, device=device)
+    w = torch.randn(516, 4096, generator=gen).to(device)
     w = w / w.norm(dim=0, keepdim=True).clamp_min(1e-12)
     target = 0
     results = {}
@@ -171,6 +181,63 @@ def bench_stop_gate(seed: int) -> dict[str, Any]:
     return {"before_cont_stop": p_before, "after_cont_stop": p_after}
 
 
+def bench_mesh_learn_vectorize(*, zones: int, neurons: int, device: torch.device, ticks: int, seed: int) -> dict[str, Any]:
+    from ziwago.cortex.moe_cortex import CorticalSynapticMesh
+
+    out = {}
+    gen = torch.Generator(device="cpu").manual_seed(seed + 211)
+    credit_cpu = torch.randn(ticks, neurons, generator=gen) * 0.1
+    z_cpu = [torch.rand((zones, neurons, 4), generator=gen) for _ in range(ticks)]
+    r_cpu = [torch.rand((neurons, 4), generator=gen) for _ in range(ticks)]
+    gains = [0.7 + 0.02 * (i % 15) for i in range(ticks)]
+    credit = credit_cpu.to(device)
+    z_tr = [t.to(device) for t in z_cpu]
+    r_tr = [t.to(device) for t in r_cpu]
+    for flag in (False, True):
+        mesh = CorticalSynapticMesh(n_zones=zones, n_population=neurons, seed=seed)
+        if device.type != "cpu":
+            _move_tree_to_device(mesh, device)
+        mesh.vectorize_learn_ticks = flag
+        _sync(device)
+        t0 = time.perf_counter()
+        upd = mesh.learn(
+            credit, dopamine=0.7,
+            eligibility_by_tick=z_tr,
+            recurrent_eligibility_by_tick=r_tr,
+            recurrent_plasticity_gain_by_tick=gains,
+        )
+        _sync(device)
+        out[f"vectorize_{flag}"] = {
+            "ms": round((time.perf_counter() - t0) * 1e3, 4),
+            "update_norm": round(float(upd), 6),
+        }
+    return out
+
+
+def bench_csr_vs_dense(*, neurons: int, device: torch.device, seed: int) -> dict[str, Any]:
+    from ziwago.core.synapse import GenesisSynapse, USSynapseCfg, _branch_kernel
+
+    if device.type != "cuda":
+        return {"skipped": "cpu_device"}
+    syn = GenesisSynapse(n_pre=neurons, n_post=neurons, cfg=USSynapseCfg(), seed=seed)
+    _move_tree_to_device(syn, device)
+    kernel = _branch_kernel(neurons, device)
+    gen = torch.Generator(device="cpu").manual_seed(seed + 307)
+    pos = (torch.rand((4, neurons), generator=gen) > 0.90).float().to(device)
+    out = {}
+    for use_csr in (True, False):
+        syn.use_csr_gpu = use_csr
+        # Warmup
+        _ = syn._cooperative_drive_gpu(pos, kernel)
+        _sync(device)
+        t0 = time.perf_counter()
+        for _ in range(16):
+            _ = syn._cooperative_drive_gpu(pos, kernel)
+        _sync(device)
+        out[f"use_csr_gpu_{use_csr}"] = {"ms_per_call": round((time.perf_counter() - t0) * 1e3 / 16.0, 4)}
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -197,6 +264,10 @@ def main() -> None:
                 sparse_projection=True,
             ),
         ],
+        "mesh_learn_vectorize": bench_mesh_learn_vectorize(
+            zones=args.zones, neurons=args.neurons, device=device, ticks=min(16, args.ticks), seed=args.seed
+        ),
+        "csr_vs_dense_gpu": bench_csr_vs_dense(neurons=args.neurons, device=device, seed=args.seed),
         "sll_logit_scale_sensitivity": bench_sll_logit_scale(device, args.seed),
         "physiology_deadzone": bench_physiology_deadzone(),
         "volume_no_tail": bench_volume_no_tail(),

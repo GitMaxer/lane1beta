@@ -1921,8 +1921,9 @@ def _project_zonal_events(spikes, targets, weights, k, *, allow_sparse=False):
     integrate has independently validated finite spikes and their geometry.
     """
     z, b, p = spikes.shape
-    if (allow_sparse and b >= 4 and torch.get_default_dtype() == torch.float32 and z*b*p*k >= 65536 and z*b*p <= 2**20
-            and all(type(t) is torch.Tensor and t.device.type == "cpu"
+    if (allow_sparse and torch.get_default_dtype() == torch.float32 and z*b*p*k >= 65536 and z*b*p <= 2**20
+            and ((t_dev := spikes.device.type) == "cuda" or (t_dev == "cpu" and b >= 4))
+            and all(type(t) is torch.Tensor and t.device == spikes.device
                     and t.layout == torch.strided and t.is_contiguous()
                     and not t.requires_grad and not t.is_neg()
                     for t in (spikes, targets, weights))
@@ -1933,11 +1934,17 @@ def _project_zonal_events(spikes, targets, weights, k, *, allow_sparse=False):
         # raw nonzeros includes negative events, so the subsequent exact test
         # is deliberately conservative with respect to clamp_min(0).
         probe = spikes.view(-1)[::128]
-        if (int(torch.count_nonzero(probe).item()) * 20 <= probe.numel()
-                and int(torch.count_nonzero(spikes).item()) * 50 <= spikes.numel()):
-            lo, hi = map(float, torch.aminmax(weights))
-            tlo, thi = map(int, torch.aminmax(targets))
-            if math.isfinite(lo) and math.isfinite(hi) and lo >= 0.0 and 0 <= tlo and thi < p:
+        if int(torch.count_nonzero(probe).item()) * 20 <= probe.numel():
+            w_lo, w_hi = torch.aminmax(weights)
+            t_lo, t_hi = torch.aminmax(targets)
+            nz_spikes = torch.count_nonzero(spikes)
+            # Pack 4 validation reads into 1 D2H transfer on CUDA.
+            nz_val, lo, hi = (float(v) for v in torch.stack((
+                nz_spikes.to(torch.float64), w_lo.to(torch.float64), w_hi.to(torch.float64)
+            )).cpu().tolist())
+            tlo, thi = (int(v) for v in torch.stack((t_lo, t_hi)).cpu().tolist())
+            if (int(nz_val) * 50 <= spikes.numel()
+                    and math.isfinite(lo) and math.isfinite(hi) and lo >= 0.0 and 0 <= tlo and thi < p):
                 active = torch.nonzero(spikes > 0.0, as_tuple=False)
                 zi, bi, si = active.unbind(1)
                 events = spikes[zi,bi,si].unsqueeze(1) * weights[zi,si]
@@ -2866,9 +2873,13 @@ class SparselyGatedCorticalMoE:
             theta.copy_(theta_base)
         if offsets:
             all_offsets = torch.cat(offsets)
-            mean_abs = float(all_offsets.abs().mean().item())
-            max_abs = float(all_offsets.abs().max().item())
-            released = int(torch.count_nonzero(all_offsets).item())
+            # Pack 3 D2H reads into 1 transfer (3->1 sync).
+            mean_abs, max_abs, released_f = torch.stack((
+                all_offsets.abs().mean().to(torch.float64),
+                all_offsets.abs().max().to(torch.float64),
+                torch.count_nonzero(all_offsets).to(torch.float64),
+            )).cpu().tolist()
+            mean_abs, max_abs, released = float(mean_abs), float(max_abs), int(released_f)
         else:
             mean_abs = max_abs = 0.0
             released = 0
@@ -4090,10 +4101,12 @@ class SparselyGatedCorticalMoE:
             verify_runtime_tensor_versions(versions)
 
     def routing_telemetry(self) -> Dict[str, object]:
-        total_calls = max(1, int(self.expert_activation_counts.sum().item()))
+        # Pack all N_zones counts into 1 D2H transfer (N_zones+1 -> 1 sync).
+        counts_host = self.expert_activation_counts.detach().cpu().tolist()
+        total_calls = max(1, int(sum(counts_host)))
         zone_keys = stable_zone_state_keys(col.name for col in self.columns)
         dist = {
-            zone_keys[i]: float(self.expert_activation_counts[i].item()) / total_calls
+            zone_keys[i]: float(counts_host[i]) / total_calls
             for i in range(self.n_columns)
         }
         mean_flop = sum(c.last_flop_efficiency for c in self.inter_column_32x32.values()) / max(

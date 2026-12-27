@@ -92,35 +92,42 @@ class ReadoutMath:
 
             k = min(3, int(sims.shape[0]))
             top_v, top_i = torch.topk(sims, k=k)
-            best_score = float(top_v[0].item())
+            top_v_host = top_v.detach().cpu().tolist()
+            top_i_host = top_i.detach().cpu().tolist()
+            best_score = float(top_v_host[0])
             if best_score < 0.12:
                 readout.last_top_pole_idx = -1
                 readout.last_top_pole_resonance = 0.0
                 readout.last_top_pole_salience = 1.0
                 readout.last_consolidated_boost_applied = False
-                readout.last_ca3_no_match = (
-                    not bool(raw_sdr_overlap.any().item())
-                    and not bool((cos_sim > 0.01).any().item()))
+                any_sdr, any_cos = torch.stack((
+                    raw_sdr_overlap.any().to(torch.int64).reshape(()),
+                    (cos_sim > 0.01).any().to(torch.int64).reshape(()),
+                )).cpu().tolist()
+                readout.last_ca3_no_match = (not bool(any_sdr) and not bool(any_cos))
                 return q_norm, []
 
             poles = [
-                (float(v.item()), readout.w_ca3_attractors[int(idx.item())])
-                for v, idx in zip(top_v, top_i)
+                (float(v), readout.w_ca3_attractors[int(idx)])
+                for v, idx in zip(top_v_host, top_i_host)
             ]
-            best_p_idx = int(top_i[0].item())
+            best_p_idx = int(top_i_host[0])
             readout.last_top_pole_idx = best_p_idx
             readout.last_top_pole_resonance = round(best_score, 4)
-            readout.last_top_pole_salience = (
-                round(float(readout.w_ca3_salience[best_p_idx].item()), 4)
-                if readout.w_ca3_salience.shape[0] > best_p_idx
-                else 1.0
-            )
-            # This telemetry flag mirrors the salience multiplier actually used
-            # in ``sims``; high-salience poles receive a multiplicative boost.
-            readout.last_consolidated_boost_applied = bool(
-                readout.w_ca3_salience.shape[0] > best_p_idx
-                and float(salience_gate[best_p_idx].item()) > 1.0
-            ) if readout.w_ca3_salience.shape[0] == turn_relevance.shape[0] else False
+            has_sal = readout.w_ca3_salience.shape[0] > best_p_idx
+            has_gate = readout.w_ca3_salience.shape[0] == turn_relevance.shape[0]
+            if has_sal and has_gate:
+                sal_v, gate_v = (float(x) for x in torch.stack((
+                    readout.w_ca3_salience[best_p_idx].reshape(()),
+                    salience_gate[best_p_idx].reshape(()),
+                )).cpu().tolist())
+                readout.last_top_pole_salience = round(sal_v, 4)
+                readout.last_consolidated_boost_applied = bool(gate_v > 1.0)
+            else:
+                readout.last_top_pole_salience = (
+                    round(float(readout.w_ca3_salience[best_p_idx].item()), 4) if has_sal else 1.0
+                )
+                readout.last_consolidated_boost_applied = False
             return poles[0][1], poles
 
     @staticmethod
@@ -136,11 +143,16 @@ class ReadoutMath:
         with torch.no_grad():
             p1_norm = F.normalize(first_pole_vec, p=2, dim=0)
             cos_p1 = readout.w_ca3_attractors @ p1_norm
-            p1_idx = int(torch.argmax(cos_p1).item())
+            p1_val, p1_idx_t = torch.max(cos_p1, dim=0)
+            p1_val_f, p1_idx_f = torch.stack((
+                p1_val.to(torch.float64).reshape(()),
+                p1_idx_t.to(torch.float64).reshape(()),
+            )).cpu().tolist()
+            p1_idx = int(p1_idx_f)
             # A second hop is admitted only from a pole that was actually
             # selected by CA3 cleanup. A raw query fallback is not evidence
             # for the nearest attractor and must not be silently promoted.
-            if float(cos_p1[p1_idx].item()) < 0.9999:
+            if float(p1_val_f) < 0.9999:
                 return None
             sdr_p1 = readout.w_ca3_sdr[p1_idx]
             delta_sdr_b = torch.clamp(sdr_p1 - 0.85 * stimulus_sdr2048, min=0.0)

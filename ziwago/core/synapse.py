@@ -2046,7 +2046,8 @@ class GenesisSynapse:
                               microglia_boost: float = 1.0,
                               bdnf: float = 0.35,
                               allow_pruning: bool = True,
-                              allow_sprouting: bool = True) -> tuple[int, int]:
+                              allow_sprouting: bool = True,
+                              min_fan_in: int = 0) -> tuple[int, int]:
         """Узел 4 (Структурный Морфогенез по градиенту ошибки BDNF/NO):
         1) Прунинг слабых неиспользуемых шипиков (низкий |w|, низкий тег и низкое здоровье H_ij)
            с модуляцией внеклеточным АТФ через P2X-рецепторы микроглии (SOFT и HARD защищены PNN!);
@@ -2075,10 +2076,19 @@ class GenesisSynapse:
         weak = (self.mask & (w_tot < eff_prune_th)
                 & (self.tag < 0.05) & (self.spine_age > 20.0)
                 & (self.spine_health < 0.35)) if allow_pruning else torch.zeros_like(self.mask)
+        if isinstance(min_fan_in, bool) or not isinstance(min_fan_in, int) or min_fan_in < 0:
+            raise ValueError("min_fan_in must be a nonnegative integer")
         if self.enable_scaffold:
             # PNN защищает SOFT и HARD синапсы от микроглиального удаления
             weak = weak & (self.scaffold_state == SCAFFOLD_PLASTIC)
         weak = weak & ~self._protected_weight_mask()
+        if min_fan_in > 0 and allow_pruning:
+            # Protected fan-in preservation (inspired by zano-neurodynamics):
+            # cap per-row deletions so no postsynaptic neuron loses connectivity below min_fan_in.
+            row_deg = self.mask.sum(dim=1, keepdim=True)
+            row_budget = (row_deg - min_fan_in).clamp_min(0)
+            row_rank = weak.to(torch.int64).cumsum(dim=1)
+            weak = weak & (row_rank <= row_budget)
         n_weak = int(weak.sum().item())
         # A caller-specified zero budget is a real no-topology-change request;
         # don't round it up to one edge. Keep the existing address-space

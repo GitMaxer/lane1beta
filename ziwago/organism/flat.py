@@ -2959,7 +2959,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
 
     def _present_language_window(self, x, *, concepts, cortical_learning,
                                  hippocampal_learning, dwell_value_signal,
-                                 min_dwell, extra_windows):
+                                 min_dwell, extra_windows,
+                                 fixed_recovery_windows: bool = False):
         """One onset per token, bounded physical continuation, one decoder read."""
         life = self._require_life()
         full = getattr(life.cfg, "language_full_window", False)
@@ -2986,7 +2987,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             reports.append(dict(window=attempt, actual_ticks=len(frames), final_zonal_event=event))
             if full:
                 windows.append(result)
-            if event or not observed or str(self.chemistry.phase) != "awake":
+            if (event and not fixed_recovery_windows) or not observed or str(self.chemistry.phase) != "awake":
                 break
         output = copy.copy(result)
         total = sum(row["actual_ticks"] for row in reports)
