@@ -99,7 +99,7 @@ def test_genuine_integrated_observation_ordinary_raw_state_and_output_parity():
 @pytest.mark.parametrize('bad',['foreign','full-ring','same-tick-drift','nonzero-da','duplicate','warmup','rehashed-payload'])
 def test_scope_and_current_delivery_guards_do_not_mutate_owner(bad):
     from ziwago.organism.trainer_handoff import data_sha256
-    from tools.probes.native_pretrace_chronology import rng_snapshot
+    from tools.probes.native_pretrace_chronology import rng_digest
     m,out,receipt=_first_owner()
     if bad=='foreign':
         m=copy.deepcopy(m)  # indistinguishable serialized values, different live owner
@@ -119,15 +119,15 @@ def test_scope_and_current_delivery_guards_do_not_mutate_owner(bad):
         # Mutating public values and their public local hashes is insufficient.
         receipt['exposure_z_pre'].add_(1.)
         receipt.payload['exposure_pretrace_sha']=data_sha256(receipt['exposure_z_pre'])
-    before=digest(m);rng=data_sha256(rng_snapshot())
+    before=digest(m);rng=rng_digest()
     with pytest.raises(ValueError):compare_historical(m,receipt)
-    assert digest(m)==before and data_sha256(rng_snapshot())==rng
+    assert digest(m)==before and rng_digest()==rng
 
 
 def test_native_witness_and_integrated_observer_preserve_all_process_rng():
-    from tools.probes.native_pretrace_chronology import rng_snapshot
+    from tools.probes.native_pretrace_chronology import rng_digest
     from ziwago.organism.trainer_handoff import data_sha256
-    before=data_sha256(rng_snapshot())
+    before=rng_digest()
     native_witness(True,'repeat',123)
     ordinary_observer_schedule(11,3,64,True)
-    assert data_sha256(rng_snapshot())==before
+    assert rng_digest()==before

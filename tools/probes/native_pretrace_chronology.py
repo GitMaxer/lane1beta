@@ -43,12 +43,18 @@ def source_identity():
 
 def rng_snapshot():return torch.get_rng_state().clone(),random.getstate(),np.random.get_state()
 
+def rng_digest():
+    torch_state,python_state,numpy_state=rng_snapshot()
+    name,vector,index,has_gauss,gauss=numpy_state
+    return data_sha256((torch_state,python_state,(name,vector.dtype.str,tuple(vector.shape),
+                       vector.tobytes(),index,has_gauss,gauss)))
+
 @contextmanager
 def exact_read_guard(owner):
-    before=digest(owner);rng=data_sha256(rng_snapshot())
+    before=digest(owner);rng=rng_digest()
     try:yield before
     finally:
-        if digest(owner)!=before or data_sha256(rng_snapshot())!=rng:
+        if digest(owner)!=before or rng_digest()!=rng:
             raise RuntimeError('Diagnostic changed source owner or process RNG')
 
 @contextmanager
