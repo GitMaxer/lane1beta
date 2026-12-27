@@ -133,6 +133,11 @@ def test_native_matched_train_pressure_and_short_nrem_rollback(tiny, tmp_path):
     cfg.language_full_window = True
     cfg.ticks_per_token = 2
     tiny.enable_integrated_organism(cfg)
+    # The tiny fixture hashes strings to 0..30, but its original text
+    # vocabulary only names a subset. Complete the synthetic tokenizer
+    # inventory before anchoring, without relaxing real trainer validation.
+    for token in range(32):
+        tiny._id_to_token_raw.setdefault(token, f" fixture{token}")
     # Event-rich fixture; actual spiking training determines receipts.
     for col in tiny.moe_cortex.columns:
         col.pyr.cfg.stochastic = False

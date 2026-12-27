@@ -77,12 +77,17 @@ def prepare_native_pairs(core, plan, panel_prompt_ids, panel_families):
              "Native pressure tokenizer mismatch")
     registered = core.spiking_language_loop.token_to_col
     eos = core.eos_token_id
+    vocabulary = getattr(core, "_id_to_token_raw", None)
+    _require(isinstance(vocabulary, dict) and eos in vocabulary,
+             "Native pressure requires loaded tokenizer vocabulary")
     native = []
     for p in plan.pairs:
         _require(tuple(core.encode_text(p.prompt)) == p.prompt_ids and
                  tuple(core.encode_text(p.response)) == p.answer_ids and
                  p.prompt_ids not in panel_prompt_ids and p.family_id not in panel_families,
                  "Pressure encodings or exact protected panel boundary mismatch")
+        _require(all(t in vocabulary for t in (*p.prompt_ids, *p.answer_ids)),
+                 "Pressure IDs must belong to loaded native vocabulary")
         _require(0 < len(p.answer_ids) < core.dendritic_plateau_readout.max_pos and
                  eos not in p.answer_ids and all(t in registered for t in p.answer_ids),
                  "Pressure target must be registered with EOS room")

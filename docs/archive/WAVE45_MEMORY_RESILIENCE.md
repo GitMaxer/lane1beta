@@ -102,5 +102,9 @@ Four native CI tests: flag contract, actual reduced Flat queue overflow
 with matched awake weight tensors, actual zero-capture retry under an
 explicitly injected factor-zero fixture, four-arm tiny native train/sleep
 probe and exact rollback. Tiny short sleep intentionally cannot prove
-learned retention. Full CI pending at commit. No full-size checkpoint,
+learned retention. Initial CI #209: 2916 passed, 1 failed, 8 skipped, 43 subtests. The
+tiny fixture's decoder had IDs absent from its synthetic loaded vocabulary;
+the real native trainer correctly refused them. Completed the fixture
+inventory before anchoring and added native vocabulary preflight in the
+probe (no bypass of native validation). Corrected CI pending. No full-size checkpoint,
 GPU or deployment.

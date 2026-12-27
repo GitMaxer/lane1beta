@@ -610,3 +610,9 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
 - Локально 41/41 Wave41–45 pure tests (9 новых), compileall прошёл.
   Четыре native tests в CPU CI; локально PyTorch отсутствует. Полноразмерного
   trained retention, G3/GPU замера и release нет.
+
+- Первый [CI #209](https://github.com/GitMaxer/lane1beta/actions/runs/52125503891):
+  2916 passed, 1 failed, 8 skipped, 43 subtests. Три новых native controls
+  прошли; train-pressure fixture не имел полного synthetic BPE vocabulary.
+  Дополнен fixture до anchor и добавлен fail-closed preflight vocab.
+  Нативный trainer validation не ослаблен. Повторный CI обязателен.
