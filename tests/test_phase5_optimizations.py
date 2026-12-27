@@ -28,7 +28,7 @@ from ziwago.core.receptor_adaptation import (
     multiscale_trace_step,
 )
 from ziwago.core.synapse import GenesisSynapse, USSynapseCfg
-from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE, _project_spikes
+from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE, _project_zonal_events
 from ziwago.cortex.next16_core import (
     DynamicNeuromodulatoryBCMGate,
     FusiZenkeCascadeMetaplasticityShield,
@@ -44,8 +44,8 @@ def test_project_spikes_packed_validation_parity_cpu():
     targets = torch.randint(0, p, (z, p, k), generator=g)
     weights = torch.rand((z, p, k), generator=g)
     weights = weights / weights.sum(dim=-1, keepdim=True)
-    dense = _project_spikes(spikes, targets, weights, k, allow_sparse=False)
-    sparse = _project_spikes(spikes, targets, weights, k, allow_sparse=True)
+    dense = _project_zonal_events(spikes, targets, weights, k, allow_sparse=False)
+    sparse = _project_zonal_events(spikes, targets, weights, k, allow_sparse=True)
     assert torch.allclose(dense, sparse, atol=1e-6)
 
 
