@@ -450,6 +450,13 @@ def capture(core,case,ids,cache,*,recovery,release):
             m.update(position=pos,frame_ticks=frames,physical_frame_ticks=physical,observed_windows=windows,feature_sha256=data_sha256(x))
             metrics.append(m)
             if has_event:
+                # The native Mesh readout is the raw linear score vector.
+                # Attest the detached physical feature has the same coordinates.
+                direct=(x.to(loop.w_projector)@loop.w_projector).to(logits)
+                linear_error=float((direct-logits).abs().max())
+                if not torch.allclose(direct,logits,atol=2e-6,rtol=2e-6):
+                    raise RuntimeError('captured native linear readout mismatch')
+                m['native_linear_max_abs_error']=linear_error
                 if x.ndim!=1 or not bool(torch.isfinite(x).all()) or not bool(x.norm()):
                     raise RuntimeError('invalid physical training representation')
                 features.append(x);labels.append(target)
@@ -587,7 +594,7 @@ def project_supported_to_source_norm(anchor,w,active,ids,*,block=1024):
 
 
 @torch.no_grad()
-def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024,eos_id=None,eos_weight=1.):
+def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024,eos_id=None,eos_weight=1.,joint_margin=None):
     """Bounded projected-gradient CE on each observed column's source sphere.
 
     Each step uses the full-vocabulary objective, with exact fixed competitor
@@ -599,11 +606,18 @@ def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024,
         raise ValueError('invalid CPU native anchor')
     absent=torch.ones(len(ids),dtype=torch.bool);absent[cols]=False
     fixed_lse=torch.full((len(xx),),-torch.inf,dtype=torch.float64)
+    fixed_max=torch.full_like(fixed_lse,-torch.inf)
+    if joint_margin is not None and (not math.isfinite(joint_margin) or joint_margin<=0 or eos_id not in active
+                                     or not any(y!=eos_id for y in labels) or eos_weight!=1.):
+        raise ValueError('invalid joint raw EOS margin')
+    eos_col=active.index(eos_id) if joint_margin is not None else -1
+    stop_rows=gold==eos_col
     for start in range(0,len(ids),block):
         stop=min(start+block,len(ids));mask=absent[start:stop]
         if bool(mask.any()):
             z=xx@anchor[:,start:stop][:,mask].double()
             fixed_lse=torch.logaddexp(fixed_lse,torch.logsumexp(z,dim=1))
+            if joint_margin is not None:fixed_max=torch.maximum(fixed_max,z.max(dim=1).values)
     if not math.isfinite(eos_weight) or eos_weight<=0 or (eos_weight!=1. and eos_id not in active):
         raise ValueError('invalid supervised EOS weight')
     weights=None if eos_weight==1. else torch.tensor([eos_weight if t==eos_id else 1. for t in labels],dtype=torch.float64)
@@ -614,6 +628,13 @@ def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024,
         z=xx@v
         terms=torch.logaddexp(torch.logsumexp(z,dim=1),fixed_lse)-z.gather(1,gold[:,None]).flatten()
         loss=terms.sum() if weights is None else (weights*terms).sum()
+        if joint_margin is not None:
+            # EOS is supported, so fixed competitors are all non-EOS.
+            active_non_eos=torch.cat((z[:,:eos_col],z[:,eos_col+1:]),dim=1).max(dim=1).values
+            stop_margin=z[:,eos_col]-torch.maximum(fixed_max,active_non_eos)
+            continue_margin=z.gather(1,gold[:,None]).flatten()-z[:,eos_col]
+            raw_margin=torch.where(stop_rows,stop_margin,continue_margin)
+            loss=loss+torch.relu(joint_margin-raw_margin).sum()
         return loss+.5*ridge*(v-initial).square().sum()
     w=initial.clone();loss_before=float(objective(w));current=loss_before;accepted=0;calls=1
     reason='iteration_cap'
@@ -648,11 +669,37 @@ def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024,
         if bool(mask.any()) and not torch.equal(out[:,start:stop][:,mask],anchor[:,start:stop][:,mask]):
             raise RuntimeError('sphere fit changed unsupported competitor')
     return out,active,{'objective':'full_vocab_cross_entropy_source_sphere_frozen_unsupported','ridge':ridge,
-        'train_eos_weight':eos_weight,'train_eos_id':eos_id,'max_iter':max_iter,'objective_calls':calls,'accepted_steps':accepted,'stop_reason':reason,
+        'train_eos_weight':eos_weight,'train_eos_id':eos_id,'joint_margin':joint_margin,'joint_margin_coefficient':1. if joint_margin is not None else 0.,'max_iter':max_iter,'objective_calls':calls,'accepted_steps':accepted,'stop_reason':reason,
         'loss_before':loss_before,'loss_after':current,'unsupported_columns_preserved':int(absent.sum()),
         'all_columns_present':len(ids),'max_active_norm_after':float(out[:,cols].norm(dim=0).max()),
         'max_norm_error':norm_error,'max_active_delta_norm':float((out[:,cols].double()-initial).norm(dim=0).max())}
 
+
+
+@torch.no_grad()
+def raw_train_joint_margins(w,x,labels,ids,eos_id,*,margin=.1):
+    if eos_id not in ids or len(labels)!=len(x) or len(ids)<2:
+        raise ValueError('invalid raw train margin inventory')
+    eos_col=ids.index(eos_id)
+    rows=[]
+    for i,(feature,target) in enumerate(zip(x,labels)):
+        z=feature.to(w)@w
+        if not bool(torch.isfinite(z).all()):raise ValueError('nonfinite native score')
+        if target==eos_id:
+            strongest=torch.cat((z[:eos_col],z[eos_col+1:]))
+            competitor_col=int(strongest.argmax())
+            if competitor_col>=eos_col:competitor_col+=1
+            lhs=eos_col;rhs=competitor_col;kind='STOP'
+        else:
+            lhs=ids.index(target);rhs=eos_col;kind='CONTINUE'
+        actual=float(z[lhs].double()-z[rhs].double())
+        rows.append(dict(index=i,target=target,kind=kind,competitor=ids[rhs],margin=actual,
+                         violation=max(0.,margin-actual),satisfied=actual>=margin))
+    return {'required_margin':margin,'all_satisfied':all(r['satisfied'] for r in rows),
+            'groups':{kind:{'positions':sum(r['kind']==kind for r in rows),
+                'satisfied':sum(r['kind']==kind and r['satisfied'] for r in rows),
+                'minimum_margin':min((r['margin'] for r in rows if r['kind']==kind),default=None)}
+                for kind in ('STOP','CONTINUE')},'rows':rows}
 
 def summarize(rows):
     by={}
@@ -688,6 +735,7 @@ def retention(before,after):
 
 def run(args,emit):
     begin=time.monotonic();ticks=0
+    joint_ab=getattr(args,'sphere_ab_joint_margin',False)
     source=source_identity()
     torch.set_num_threads(1);torch.manual_seed(args.seed);random.seed(args.seed);np.random.seed(args.seed)
     assets={name:hashlib.sha256((args.assets/'data/gpt2'/name).read_bytes()).hexdigest() for name in LOCAL_ASSET_SHA}
@@ -718,7 +766,7 @@ def run(args,emit):
             'initial_W_sha':data_sha256(anchor),'recovery_cap':args.recovery,'release_adaptation':not args.no_release,
             'max_physical_ticks':args.max_ticks,'max_seconds':args.max_seconds,
             'panel':args.panel,'fit_protocol':'source_sphere_only' if args.sphere_only else 'historical_controls',
-            'ab_train_eos_weight':args.sphere_ab_eos_weight,'cases':[asdict(c) for c in cases],
+            'ab_train_eos_weight':args.sphere_ab_eos_weight,'joint_ab_margin':.1 if joint_ab else None,'cases':[asdict(c) for c in cases],
             'claim':'disposable actual native lexical/role diagnostic; no G3 or biological retention'})
         def guard(extra=0):
             nonlocal ticks
@@ -762,7 +810,7 @@ def run(args,emit):
         modes={'centered_ridge':centered_ridge,'frozen_competitor_ce':frozen_competitor_fit}
         if args.sphere_only:modes={'sphere_ce':sphere_competitor_fit}
         capture_method='sphere_ce' if args.sphere_only else 'centered_ridge'
-        def propose(method,rows,*,eos_weight=1.):
+        def propose(method,rows,*,eos_weight=1.,margin=None,measure_joint=False):
             x,y=training_arrays(rows)
             guard()
             kwargs={'ridge':args.ridge}
@@ -770,10 +818,15 @@ def run(args,emit):
             if eos_weight!=1.:
                 if method!='sphere_ce':raise ValueError('EOS weighting requires sphere protocol')
                 kwargs.update(eos_id=core.eos_token_id,eos_weight=eos_weight)
+            if margin is not None:
+                if method!='sphere_ce':raise ValueError('joint margin requires sphere protocol')
+                kwargs.update(eos_id=core.eos_token_id,joint_margin=margin)
             w,support,detail=modes[method](anchor,x,y,ids,**kwargs)
             detail.update(supported_token_ids=list(support),train_events=len(y),W_sha=data_sha256(w),
                           original_anchor_W_sha=data_sha256(anchor),
                           unsupported_count=len(ids)-len(support),capture_keys=[q[2]['key'] for q in rows])
+            if measure_joint:
+                detail['raw_train_joint_margins']=raw_train_joint_margins(w,x,y,ids,core.eos_token_id)
             guard()
             emit({'stage':'fit_'+method,**detail})
             return w
@@ -804,7 +857,15 @@ def run(args,emit):
             del fits_A
             results_AB={};fits_AB={}
             comparison['B_only']={};comparison['cumulative_AB']={}
-            for method in modes:
+            if joint_ab:
+                del comparison['B_only']
+                for label,margin in (('baseline',None),('joint_margin',.1)):
+                    w=propose('sphere_ce',a+b,margin=margin,measure_joint=True)
+                    install(w);del w
+                    cum=evaluate('AB_'+label,('A','B'))
+                    comparison['cumulative_AB'][label]={'performance':summarize(cum),
+                        'retention_A':retention(results_A['sphere_ce'],cum)}
+            for method in (() if joint_ab else modes):
                 wb=propose(method,b);install(wb)
                 bo=evaluate('B_only_'+method,('A','B'));del wb
                 w=propose(method,a+b,eos_weight=args.sphere_ab_eos_weight);install(w)
@@ -831,7 +892,7 @@ def run(args,emit):
             'actual_vocabulary_count':len(ids),'full_gpt2_competition':len(ids)==VOCAB_SIZE,
             'total_physical_ticks_including_discarded_scout':ticks,'seconds':time.monotonic()-begin,
             'initial_A':summarize(initial_A),'fit_protocol':'source_sphere_only' if args.sphere_only else 'historical_controls',
-            'comparison':comparison,'ab_train_eos_weight':args.sphere_ab_eos_weight,'release_permitted':False,
+            'comparison':comparison,'ab_train_eos_weight':args.sphere_ab_eos_weight,'joint_ab_margin':.1 if joint_ab else None,'release_permitted':False,
             'claim':'W-only acquisition/retention with stock native full registered vocabulary; bounded synthetic lexical and role prompts, not G3 language or biological retention'}
         emit(result)
         return result
@@ -857,6 +918,7 @@ def main(argv=None):
     p.add_argument('--no-release',action='store_true')
     p.add_argument('--sphere-only',action='store_true',help='source-sphere CE on original anchor for A-only, B-only and cumulative AB; capture B under A candidate')
     p.add_argument('--sphere-ab-eos-weight',type=float,choices=[1.,2.],default=1.,help='fixed train-only EOS weight for AB sphere fit; A and B-only unchanged')
+    p.add_argument('--sphere-ab-joint-margin',action='store_true',help='paired AB native raw STOP/CONTINUE margin .1 coefficient 1; skip B-only rollout')
     p.add_argument('--sphere-controls',action='store_true',help='A-only postfit projection and source-sphere CE')
     p.add_argument('--max-tokens',type=int,choices=[2,3],default=3)
     p.add_argument('--fit-steps',type=int,default=40)
@@ -868,7 +930,8 @@ def main(argv=None):
             or not 1<=args.fit_steps<=100 or not math.isfinite(args.ridge) or args.ridge<=0
             or not 1<=args.max_ticks<=10000 or not math.isfinite(args.max_seconds) or args.max_seconds<=0
             or (args.sphere_controls and (args.through!='A' or args.sphere_only))
-            or (args.sphere_ab_eos_weight!=1. and (not args.sphere_only or args.through!='AB'))):
+            or (args.sphere_ab_eos_weight!=1. and (not args.sphere_only or args.through!='AB'))
+            or (args.sphere_ab_joint_margin and (not args.sphere_only or args.through!='AB' or args.sphere_ab_eos_weight!=1.))):
         p.error('invalid bounded diagnostic settings')
     with args.output.open('x') as out:
         def emit(o):
