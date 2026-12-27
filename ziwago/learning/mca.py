@@ -59,7 +59,20 @@ class MetaplasticSusceptibility:
         cols = observation.columns(top_columns)
         w_sel = w[rows_t.unsqueeze(1), cols.unsqueeze(0)]
         contrib_sq = (d_rows.unsqueeze(1) * w_sel).square()
-        target = self.activity_target(contrib_sq)
+        denom = contrib_sq + self.half_sat
+        target = contrib_sq / denom
+        # The bounded target is mathematically finite for finite inputs.
+        # Avoid inf/inf and finite/inf from low-precision products/squares,
+        # or a half-saturation constant rounded to zero. Retain the original
+        # arithmetic on ordinary contacts, including its rounding.
+        bad = (~torch.isfinite(denom) | ~torch.isfinite(target) | (denom == 0)
+               | ((contrib_sq == 0) & (d_rows.unsqueeze(1) != 0) & (w_sel != 0)))
+        if bool(bad.any()):
+            log_ratio = (2 * (torch.log(d_rows.double().abs()).unsqueeze(1)
+                              + torch.log(w_sel.double().abs()))
+                         - math.log(self.half_sat))
+            robust = torch.sigmoid(log_ratio).to(target.dtype)
+            target = torch.where(bad, robust, target)
         decay = math.exp(-float(dt) / self.tau_m)
         flat_target = target.flatten()
         keep = min(self.max_entries, flat_target.numel())
@@ -88,13 +101,24 @@ class MetaplasticSusceptibility:
         """Manual experimental impulse API; no live spike source calls this method."""
         if not math.isfinite(amount):
             raise ValueError("spike kick must be finite.")
+        # Validate the entire manual receipt before mutating any contact.
+        keys = list(keys)
+        if any(len(key) != 2 or any(type(i) is not int or i < 0 for i in key)
+               for key in keys):
+            raise ValueError("spike kick requires nonnegative integer contact keys.")
         applied = 0
         for key in keys:
-            key = (int(key[0]), int(key[1]))
+            key = tuple(key)
             old = self.m.get(key, 0.0)
             self.m[key] = max(0.0, min(1.0, old + float(amount)))
             applied += 1
         self.manual_kicks += applied
+        if len(self.m) > self.max_entries:
+            ordered = sorted(self.m.items(), key=lambda kv: kv[1])
+            evicted = len(self.m) - self.max_entries
+            for key, _ in ordered[:evicted]:
+                del self.m[key]
+            self.evicted_entries += evicted
         return applied
 
     def row_susceptibility(self, rows: Sequence[int], n_active: int) -> torch.Tensor:
@@ -133,7 +157,11 @@ class MetaplasticSusceptibility:
         loaded.evicted_entries = int(state.get("evicted_entries", 0))
         loaded.manual_kicks = int(state.get("manual_kicks", 0))
         for r, c, v in state["m"]:
-            loaded.m[(int(r), int(c))] = float(v)
+            key = (r, c)
+            if (any(type(i) is not int or i < 0 for i in key)
+                    or key in loaded.m or not math.isfinite(v) or not 0 <= v <= 1):
+                raise ValueError("Invalid MCA contact or susceptibility.")
+            loaded.m[key] = float(v)
         if len(loaded.m) > loaded.max_entries:
             raise ValueError("MCA state exceeds its declared budget.")
         self.__dict__.update(loaded.__dict__)

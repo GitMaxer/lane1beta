@@ -58,7 +58,12 @@ class SparseFisherAnchor:
         g_sel = g.flatten()[sel]
         added = 0
         selected_weights = w.detach()[row_sel, col_sel].tolist()
-        for r, c, gv, weight in zip(row_sel.tolist(), col_sel.tolist(), g_sel.tolist(), selected_weights):
+        selected_gradients = g_sel.tolist()
+        # A finite scale/drive can overflow their FP32 product. Do not write
+        # an infinite importance value into a persistent protection ledger.
+        if not all(math.isfinite(gv) for gv in selected_gradients):
+            raise ValueError("Local Fisher gradient overflow.")
+        for r, c, gv, weight in zip(row_sel.tolist(), col_sel.tolist(), selected_gradients, selected_weights):
             key = (int(r), int(c))
             value = float(gv) * float(gv)
             old = self.fisher.get(key)
@@ -82,6 +87,8 @@ class SparseFisherAnchor:
             raise ValueError("eta and lambda_reg must be finite and nonnegative.")
         applied, max_disp = 0, 0.0
         strength = float(eta) * float(lambda_reg)
+        if not math.isfinite(strength):
+            raise ValueError("Fisher proximal strength overflow.")
         if strength == 0.0:
             return {"applied": 0, "max_displacement": 0.0}
         with torch.no_grad():
@@ -93,13 +100,20 @@ class SparseFisherAnchor:
                 if not entries:
                     return {"applied": 0, "max_displacement": 0.0}
                 rows, cols, gain, anchor = zip(*entries)
+                if not all(math.isfinite(x) for x in gain):
+                    raise ValueError("Fisher proximal contact gain overflow.")
                 if min(rows) >= 0 and min(cols) >= 0:
                     index = torch.tensor((rows, cols), dtype=torch.long, device=w.device)
                     scale, base = torch.tensor((gain, anchor), dtype=torch.float64, device=w.device)
                     old = w[index[0], index[1]].double()
                     new = (old + scale * base) / (1.0 + scale)
-                    w[index[0], index[1]] = new.to(w.dtype)
-                    return {"applied": len(entries), "max_displacement": float((new-old).abs().max())}
+                    materialized = new.to(w.dtype)
+                    displacement = (new-old).abs().max()
+                    if not bool(torch.isfinite(materialized).all() & torch.isfinite(displacement)):
+                        raise ValueError("Fisher proximal result overflow.")
+                    w[index[0], index[1]] = materialized
+                    return {"applied": len(entries), "max_displacement": float(displacement)}
+            staged = []
             for (r, c), importance in self.fisher.items():
                 if importance <= 0.0:
                     continue
@@ -107,9 +121,14 @@ class SparseFisherAnchor:
                 old = float(w[r, c].item())
                 denom = 1.0 + strength * importance
                 new = (old + strength * importance * anchor) / denom
-                w[r, c] = new
+                if (not math.isfinite(new) or not math.isfinite(new-old)
+                        or (w.is_floating_point() and abs(new) > torch.finfo(w.dtype).max)):
+                    raise ValueError("Fisher proximal result overflow.")
+                staged.append((r, c, new))
                 applied += 1
                 max_disp = max(max_disp, abs(new - old))
+            for r, c, new in staged:
+                w[r, c] = new
         return {"applied": applied, "max_displacement": max_disp}
 
     def refresh_anchor(self, w: torch.Tensor) -> int:
@@ -140,9 +159,19 @@ class SparseFisherAnchor:
         loaded.observations = int(state.get("observations", 0))
         loaded.evicted_entries = int(state.get("evicted_entries", 0))
         for r, c, f in state["fisher"]:
-            loaded.fisher[(int(r), int(c))] = float(f)
+            key = (r, c)
+            if (any(type(i) is not int or i < 0 for i in key)
+                    or key in loaded.fisher or not math.isfinite(f) or f < 0):
+                raise ValueError("Invalid Fisher contact or importance.")
+            loaded.fisher[key] = float(f)
         for r, c, a in state["anchor"]:
-            loaded.anchor[(int(r), int(c))] = float(a)
+            key = (r, c)
+            if (any(type(i) is not int or i < 0 for i in key)
+                    or key in loaded.anchor or not math.isfinite(a)):
+                raise ValueError("Invalid Fisher contact or anchor.")
+            loaded.anchor[key] = float(a)
+        if loaded.fisher.keys() != loaded.anchor.keys():
+            raise ValueError("Fisher importance and anchor contacts must match.")
         if len(loaded.fisher) > loaded.max_entries:
             raise ValueError("Fisher state exceeds its declared budget.")
         self.__dict__.update(loaded.__dict__)
