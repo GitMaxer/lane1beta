@@ -1790,6 +1790,49 @@ def _sample_mesh_targets(n_rows: int, n_population: int, fanout: int,
     return targets
 
 
+def _project_zonal_events(spikes, targets, weights, k, *, allow_sparse=False):
+    """Ordered sparse CPU projection for sufficiently sparse multi-row batches.
+
+    Dense reference remains default unless explicitly opted in, also for B=1,
+    dense data and all unusual or
+    invalid states.  Removing a zero addend is exact here only with finite
+    nonnegative connection weights; every destination starts at +0. The
+    flattened destinations preserve the original source/edge order within
+    each zone and batch row, including duplicate targets. Called only after
+    integrate has independently validated finite spikes and their geometry.
+    """
+    z, b, p = spikes.shape
+    if (allow_sparse and b >= 4 and torch.get_default_dtype() == torch.float32 and z*b*p*k >= 65536 and z*b*p <= 2**20
+            and all(type(t) is torch.Tensor and t.device.type == "cpu"
+                    and t.layout == torch.strided and t.is_contiguous()
+                    and not t.requires_grad and not t.is_neg()
+                    for t in (spikes, targets, weights))
+            and spikes.dtype == weights.dtype == torch.float32 and targets.dtype == torch.long
+            and targets.shape == weights.shape == (z,p,k) and p > 0 and k > 0):
+        # A cheap strided probe can only reject the sparse shortcut, never
+        # authorize it. Dense batches avoid the full counting pass. Counting
+        # raw nonzeros includes negative events, so the subsequent exact test
+        # is deliberately conservative with respect to clamp_min(0).
+        probe = spikes.view(-1)[::128]
+        if (int(torch.count_nonzero(probe).item()) * 20 <= probe.numel()
+                and int(torch.count_nonzero(spikes).item()) * 50 <= spikes.numel()):
+            lo, hi = map(float, torch.aminmax(weights))
+            tlo, thi = map(int, torch.aminmax(targets))
+            if math.isfinite(lo) and math.isfinite(hi) and lo >= 0.0 and 0 <= tlo and thi < p:
+                active = torch.nonzero(spikes > 0.0, as_tuple=False)
+                zi, bi, si = active.unbind(1)
+                events = spikes[zi,bi,si].unsqueeze(1) * weights[zi,si]
+                dest = (zi*b + bi).unsqueeze(1)*p + targets[zi,si]
+                out = torch.zeros(z*b*p, dtype=spikes.dtype, device=spikes.device)
+                out.scatter_add_(0, dest.reshape(-1), events.reshape(-1))
+                return out.view(z,b,p)
+    source_events = spikes.clamp_min(0.0).unsqueeze(-1) * weights.unsqueeze(1)
+    expanded_targets = targets.unsqueeze(1).expand(z,b,p,k)
+    projected = torch.zeros(z,b,p, device=spikes.device)
+    projected.scatter_add_(2, expanded_targets.reshape(z,b,-1), source_events.reshape(z,b,-1))
+    return projected
+
+
 class CorticalSynapticMesh:
     """Competitive, recurrent convergence of zonal spikes and chemistry.
 
@@ -1870,6 +1913,7 @@ class CorticalSynapticMesh:
                   capture_eligibility: bool = False,
                   prediction_error_by_zone: Optional[torch.Tensor] = None,
                   enable_ne_surprise_gain: bool = True,
+                  sparse_projection: bool = False,
                   ) -> MeshPopulationPattern:
         spikes = spikes_by_zone.detach().float()
         if spikes.ndim != 3 or spikes.shape[0] != self.n_zones or spikes.shape[2] != self.n_population:
@@ -1954,16 +1998,8 @@ class CorticalSynapticMesh:
 
         retention = max(0.35, min(0.92,
                                    self.base_retention * (0.75 + 0.5 * ach)))
-        source_events = (spikes.clamp_min(0.0).unsqueeze(-1)
-                         * self.zone_connection_weights.unsqueeze(1))
-        expanded_targets = self.zone_targets.unsqueeze(1).expand(
-            self.n_zones, batch, self.n_population, self.connections_per_source)
-        projected = torch.zeros(self.n_zones, batch, self.n_population, device=device)
-        projected.scatter_add_(
-            2,
-            expanded_targets.reshape(self.n_zones, batch, -1),
-            source_events.reshape(self.n_zones, batch, -1),
-        )
+        projected = _project_zonal_events(spikes, self.zone_targets, self.zone_connection_weights,
+                                          self.connections_per_source, allow_sparse=sparse_projection)
         qualified = (projected
                      * zone_weights.to(device=device, dtype=torch.float32)
                      .clamp_min(0.0).view(self.n_zones, 1, 1)
