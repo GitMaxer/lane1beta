@@ -58,8 +58,14 @@ def test_sll_packed_frame_counts_exact_and_eventless_zeroing():
     sp1 = torch.zeros(2, 1, 64)
     sp1[0, 0, :5] = 1.0
     sp2 = torch.zeros(2, 1, 64)
+    chem2 = MeshChemicalSnapshot(
+        tick_id=2, phase="awake",
+        global_state={"ne": 0.3, "ach": 0.5, "p_release": 1.0, "da": 0.5, "da_phasic": 0.5, "f_mod": 1.0},
+        zone_state=torch.tensor([[1.0, 0.0, 0.1]] * 2, dtype=torch.float32),
+        reference_state={"ne": 0.3, "alpha2a_tonus": 0.0},
+    )
     pat1 = moe.synaptic_mesh.integrate(sp1, torch.tensor([0.5, 0.5]), chem, tick_id=1)
-    pat2 = moe.synaptic_mesh.integrate(sp2, torch.tensor([0.5, 0.5]), chem, tick_id=2)
+    pat2 = moe.synaptic_mesh.integrate(sp2, torch.tensor([0.5, 0.5]), chem2, tick_id=2)
     f1 = ZoneEventFrame(
         tick_id=1, active_zone_ids=(0, 1), zone_weights=torch.tensor([0.5, 0.5]),
         spikes_by_zone=sp1, chemistry=chem, mesh_activity=pat1.activity,
@@ -67,7 +73,7 @@ def test_sll_packed_frame_counts_exact_and_eventless_zeroing():
     )
     f2 = ZoneEventFrame(
         tick_id=2, active_zone_ids=(0, 1), zone_weights=torch.tensor([0.5, 0.5]),
-        spikes_by_zone=sp2, chemistry=chem, mesh_activity=pat2.activity,
+        spikes_by_zone=sp2, chemistry=chem2, mesh_activity=pat2.activity,
         mesh_winner_zones=pat2.winner_zone, mesh_final_source=pat2.final_source,
     )
     co = SimpleNamespace(
