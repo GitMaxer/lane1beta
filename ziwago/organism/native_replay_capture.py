@@ -27,6 +27,56 @@ class NativeReplayCase:
     acceptable_responses: tuple[str,...] | None = None
 
 
+def _zone_capture_counts_reference(zone_evidence,z):
+    exposure=torch.zeros(z,dtype=torch.long);eventful=exposure.clone()
+    for row in zone_evidence:
+        for frame in row['frames']:
+            exposure+=frame['exposed'].long()
+            eventful+=frame['spikes'].any(-1).long()
+    return exposure,eventful
+
+
+def _zone_capture_counts_packed(zone_evidence,z):
+    """Count complete physical receipts using bounded exact integer reduction.
+
+    Inputs are the independently owned CPU bool tensors from native capture.
+    Only batch those canonical records, preserving reference behavior for
+    any unusual internal caller. Do not retain, modify or sample the frames.
+    """
+    exposure=torch.zeros(z,dtype=torch.long);eventful=exposure.clone()
+    masks=[];rasters=[];cells=0
+    def flush():
+        nonlocal cells
+        if not masks:return
+        exposure.add_(torch.stack(masks).sum(0,dtype=torch.long))
+        eventful.add_(torch.stack(rasters).any(-1).sum(0,dtype=torch.long))
+        masks.clear();rasters.clear();cells=0
+    for row in zone_evidence:
+        for frame in row['frames']:
+            mask,spikes=frame['exposed'],frame['spikes']
+            if (type(mask) is not torch.Tensor or type(spikes) is not torch.Tensor
+                    or mask.shape!=(z,) or spikes.ndim!=2 or spikes.shape[0]!=z
+                    or mask.device.type!='cpu' or spikes.device.type!='cpu'
+                    or mask.layout!=torch.strided or spikes.layout!=torch.strided
+                    or mask.dtype!=torch.bool or spikes.dtype!=torch.bool
+                    or spikes.numel()>4*1024*1024):
+                return _zone_capture_counts_reference(zone_evidence,z)
+            if masks and (spikes.shape!=rasters[-1].shape or len(masks)>=64
+                          or cells+spikes.numel()>4*1024*1024):
+                flush()
+            masks.append(mask);rasters.append(spikes);cells+=spikes.numel()
+    flush()
+    return exposure,eventful
+
+
+def _zone_capture_counts(zone_evidence,z):
+    # Short receipt windows favor the existing simple loop. The packed CPU
+    # arm only amortizes its allocation overhead on longer receipts.
+    if sum(len(row['frames']) for row in zone_evidence)<32:
+        return _zone_capture_counts_reference(zone_evidence,z)
+    return _zone_capture_counts_packed(zone_evidence,z)
+
+
 def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
                                 max_positions=2048,max_physical_ticks=65536,max_seconds=300.,
                                 disposable=False,capture_zones=False,max_zone_cells=8388608,verify_destination_support=False):
@@ -151,11 +201,7 @@ def capture_native_replay_cases(core,cases,*,anchor_path,anchor_receipt,
                    'no_live_learning':True,'assimilation_claimed':False,'structural_destination_support_checked':verify_destination_support}
     if capture_zones:
         z=loop.moe_cortex.n_columns
-        exposure=torch.zeros(z,dtype=torch.long);eventful=exposure.clone()
-        for row in zone_evidence:
-            for frame in row['frames']:
-                exposure+=frame['exposed'].long()
-                eventful+=frame['spikes'].any(-1).long()
+        exposure,eventful=_zone_capture_counts(zone_evidence,z)
         receipt['zone_capture']={'evidence':zone_evidence,'sha256':data_sha256(zone_evidence),
             'zone_cells':zone_cells,'exposed_ticks_by_zone':exposure.tolist(),
             'spiking_ticks_by_zone':eventful.tolist(),'covers_all_zones':bool(exposure.all()),
