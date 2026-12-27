@@ -702,3 +702,13 @@ Temporal Laplace readout is not a chronology certificate.
   native selection/transfer is not learned memory or natural recovery.
   No runtime changes/release, exact rollback, independent trained-anchor
   evidence required.
+- Wave48: [Adaptive Memory Allocation](archive/WAVE48_MEMORY_ALLOCATION.md).
+  Optional fresh/carried queue admission using native last wake transition
+  timestamp and addressed event demand; no guessed identity or unbounded
+  buffer. On distinct-event overflow reserve both groups when capacity
+  permits; proportional fresh share, bounded by demand. Original priority
+  within cohort, maximum distinct events, stable survivor order, no new
+  weight law. Capacity one is explicitly infeasible for both groups.
+  Six matched native sequential arms plus priority-extreme and energy
+  controls; EOS diagnostic only after free generation, not target feedback.
+  Exact rollback, no release, unknown recall remains inconclusive.

@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 
 from tools.probes.causal_context_atlas import _digest, _require
-from tools.probes.memory_consolidation import HOMEOSTASIS_ARMS, RECALL_STATES
+from tools.probes.memory_consolidation import ALLOCATION_ARMS, HOMEOSTASIS_ARMS, RECALL_STATES
 from tools.probes.memory_resilience import PressurePlan, prepare_pressure
 
 
@@ -67,7 +67,7 @@ def _transition(before, after):
     }
 
 
-def stress_profile(plan, cases, baseline, train_baseline, arms):
+def stress_profile(plan, cases, baseline, train_baseline, arms, *, candidate_arm="homeostatic"):
     """Describe protected and acquired train-task recall across stage boundaries.
 
     The initial training hashes are matched before any treatment. Later
@@ -75,7 +75,9 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
     Require the same declared stage/physical tick budget; expose later
     differences without pretending to match counterfactual internal states.
     """
-    _require(type(plan) is StressPlan and set(arms) == set(HOMEOSTASIS_ARMS),
+    _require(candidate_arm in ("homeostatic", "allocated"), "Unknown stress candidate")
+    expected_arms = ALLOCATION_ARMS if candidate_arm == "allocated" else HOMEOSTASIS_ARMS
+    _require(type(plan) is StressPlan and set(arms) == set(expected_arms),
              "Incomplete staged native comparison")
     _require(all(0 < len(row["cycles"]) <= len(plan.stages) for row in arms.values()),
              "Invalid number of observed stress stages")
@@ -86,14 +88,14 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
     profiles = {}
     stage_matches = []
     for i, stage in enumerate(plan.stages):
-        rows = [arms[a]["cycles"][i] for a in HOMEOSTASIS_ARMS if len(arms[a]["cycles"]) > i]
+        rows = [arms[a]["cycles"][i] for a in expected_arms if len(arms[a]["cycles"]) > i]
         for r in rows:
             p = r["stage_training"]
             _require(p["plan_sha256"] == stage.sha256 and
                      [q["key"] for q in p["pair_receipts"]] == [t.key for t in stage.pairs] and
                      type(p["physical_ticks"]) is int and p["physical_ticks"] >= 0,
                      "Stage receipts do not match preregistered schedule")
-        complete = len(rows) == len(HOMEOSTASIS_ARMS)
+        complete = len(rows) == len(expected_arms)
         stage_matches.append({
             "stage": i+1, "observed_arms": len(rows),
             "matched_ticks": complete and len({r["stage_training"]["physical_ticks"] for r in rows}) == 1,
@@ -159,7 +161,7 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
     all_ticks = all(r["matched_ticks"] for r in stage_matches)
     missing_intermediate = any(r["protected_after_training"]["unavailable"]
                                for p in profiles.values() for r in p["stages"])
-    candidate = profiles["homeostatic"]
+    candidate = profiles[candidate_arm]
     missing_acquired = any(r["earlier_acquired_tasks_after_training"]["unavailable"]
                            or r["ever_acquired_unavailable_after_sleep"]
                            for r in candidate["stages"])
@@ -173,7 +175,7 @@ def stress_profile(plan, cases, baseline, train_baseline, arms):
     }
 
 
-def stress_status(cycle_screen, profile):
+def stress_status(cycle_screen, profile, *, candidate_arm="homeostatic"):
     """Fail closed for intermediate evidence; observed loss is not causation."""
     status = cycle_screen["status"]
     if status.startswith("INVALID_"):
@@ -188,7 +190,7 @@ def stress_status(cycle_screen, profile):
         return "INCONCLUSIVE_NO_SCORED_STAGE"
     if not any(r["any_overflow"] for r in profile["stage_matches"]):
         return "INCONCLUSIVE_NO_QUEUE_PRESSURE"
-    candidate = profile["profiles"]["homeostatic"]
+    candidate = profile["profiles"][candidate_arm]
     if candidate["first_protected_losses"] or candidate["first_acquired_losses"]:
         return "RETENTION_REGRESSION_OBSERVED"
     if profile["missing_intermediate_protected_recall"]:
@@ -219,3 +221,8 @@ def run_stress_experiment(core, corpus, stages, panel, *,
         compare_resilience=True, compare_homeostasis=True,
         _pressure_plan=plan.combined, _pressure_capacity=capacity,
         _max_training_ticks=max_training_ticks, _stress_plan=plan, **limits)
+
+
+def run_allocation_experiment(core, corpus, stages, panel, **limits):
+    """Wave48 six-arm native stress protocol; only the sixth arm enables allocation."""
+    return run_stress_experiment(core, corpus, stages, panel, compare_allocation=True, **limits)

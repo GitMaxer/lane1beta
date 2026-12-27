@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from tools.probes.causal_context_atlas import _require
-from tools.probes.memory_consolidation import HOMEOSTASIS_ARMS, retention_screen
+from tools.probes.memory_consolidation import ALLOCATION_ARMS, HOMEOSTASIS_ARMS, retention_screen
 
 
 def natural_cycle(transitions, phase_ticks, end_phase):
@@ -44,16 +44,18 @@ def _audit_clear(row):
             and 0 <= audit.get("sum_error_max", math.inf) <= 1e-5)
 
 
-def screen_cycles(cases, baseline, arms, cycles, *, min_known_families=2):
+def screen_cycles(cases, baseline, arms, cycles, *, min_known_families=2, candidate_arm="homeostatic"):
     """Require matched natural cycles and assess *every* protected recall.
 
     A later recovered response cannot conceal earlier observed forgetting.
     Positive local transfer and actual controller intervention are required
     for a no-observed-forgetting screen, never sufficient for deployment.
     """
-    _require(type(cycles) is int and 1 <= cycles <= 4 and set(arms) == set(HOMEOSTASIS_ARMS),
+    _require(candidate_arm in ("homeostatic", "allocated"), "Unknown cycle candidate")
+    expected_arms = ALLOCATION_ARMS if candidate_arm == "allocated" else HOMEOSTASIS_ARMS
+    _require(type(cycles) is int and 1 <= cycles <= 4 and set(arms) == set(expected_arms),
              "Incomplete multi-cycle comparison")
-    by_arm = {a: arms[a]["cycles"] for a in HOMEOSTASIS_ARMS}
+    by_arm = {a: arms[a]["cycles"] for a in expected_arms}
     _require(all(0 < len(rows) <= cycles and
                  all(r["cycle"] == i+1 and type(r["natural_cycle"]) is bool and
                      type(r["physical_ticks"]) is int and r["physical_ticks"] > 0 and
@@ -65,16 +67,16 @@ def screen_cycles(cases, baseline, arms, cycles, *, min_known_families=2):
     matched = all(len(rows) == cycles and all(r["natural_cycle"] for r in rows)
                   for rows in by_arm.values())
     control_clear = all(r["replay_attempts"] == 0 for r in by_arm["no_replay"])
-    audit_clear = all(_audit_clear(r) for a in HOMEOSTASIS_ARMS for r in by_arm[a])
+    audit_clear = all(_audit_clear(r) for a in expected_arms for r in by_arm[a])
     statuses = lambda rows: {k: v["status"] for k, v in rows.items()}
     retention = []
     for i in range(min(map(len, by_arm.values()))):
         if not all(rows[i]["natural_cycle"] for rows in by_arm.values()):
             break
         retention.append(retention_screen(
-            cases, statuses(baseline), {a: statuses(by_arm[a][i]["recall"]) for a in HOMEOSTASIS_ARMS},
-            candidate_arm="homeostatic", min_known_families=min_known_families))
-    candidate = by_arm["homeostatic"]
+            cases, statuses(baseline), {a: statuses(by_arm[a][i]["recall"]) for a in expected_arms},
+            candidate_arm=candidate_arm, min_known_families=min_known_families))
+    candidate = by_arm[candidate_arm]
     controlled = all(
         r["homeostasis"].get("reasons", {}).get("scan", 0) == r["qualification"].get("scans", 0)
         and r["homeostasis"].get("checks", 0) == sum(r["homeostasis"].get("reasons", {}).values())
@@ -87,7 +89,7 @@ def screen_cycles(cases, baseline, arms, cycles, *, min_known_families=2):
     energy_or_cadence_holds = sum(r["homeostasis"].get("reasons", {}).get(k, 0)
                                  for r in candidate for k in ("energy_hold", "cadence_hold"))
     positive = all(sum(r["balance"].get("positive_captures", 0) for r in by_arm[a]) > 0
-                   for a in ("resilient", "homeostatic"))
+                   for a in ("resilient", candidate_arm))
     observed = [r["status"] for r in retention]
     if not control_clear:
         status = "INVALID_REPLAY_CONTROL"
@@ -105,8 +107,11 @@ def screen_cycles(cases, baseline, arms, cycles, *, min_known_families=2):
         status = "INCONCLUSIVE_NO_MATCHED_POSITIVE_TRANSFER"
     elif not energy_or_cadence_holds:
         status = "INCONCLUSIVE_NO_HOMEOSTATIC_INTERVENTION"
+    elif candidate_arm == "allocated" and not any(
+            r.get("stage_training", {}).get("allocation_reservations", 0) > 0 for r in candidate):
+        status = "INCONCLUSIVE_NO_ALLOCATION_INTERVENTION"
     else:
-        status = "NO_OBSERVED_HOMEOSTATIC_FORGETTING"
+        status = "NO_OBSERVED_" + candidate_arm.upper() + "_FORGETTING"
     return {"status": status, "retention": retention, "control_clear": control_clear,
             "matched_natural_cycles": matched, "transfer_audit_clear": audit_clear,
             "homeostasis_accounting_clear": controlled,

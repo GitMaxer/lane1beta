@@ -79,6 +79,7 @@ class IntegrationConfig:
     replay_balanced_enabled: bool = False  # Wave44; qualified event scheduling
     replay_resilience_enabled: bool = False  # Wave45; diversity admission + retry cooldown
     replay_homeostasis_enabled: bool = False  # Wave46; energy/pressure scan cadence
+    replay_allocation_enabled: bool = False  # Wave48; fresh/carried receipt allocation
 
     def __post_init__(self):
         self.validate_controls()
@@ -93,6 +94,8 @@ class IntegrationConfig:
             self.__dict__.pop("replay_resilience_enabled", None)
         if not self.replay_homeostasis_enabled:
             self.__dict__.pop("replay_homeostasis_enabled", None)
+        if not self.replay_allocation_enabled:
+            self.__dict__.pop("replay_allocation_enabled", None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
@@ -114,6 +117,10 @@ class IntegrationConfig:
             raise ValueError("replay_homeostasis_enabled must be a bool")
         if self.replay_homeostasis_enabled and not self.replay_resilience_enabled:
             raise ValueError("replay homeostasis requires resilient qualified replay")
+        if type(self.replay_allocation_enabled) is not bool:
+            raise ValueError("replay_allocation_enabled must be a bool")
+        if self.replay_allocation_enabled and not self.replay_homeostasis_enabled:
+            raise ValueError("replay allocation requires homeostatic qualified replay")
         if not isinstance(self.replay_audit_enabled, bool):
             raise ValueError("replay_audit_enabled must be a boolean")
         if not isinstance(self.meta_replay_priority_enabled, bool):
@@ -2600,7 +2607,10 @@ class IntegratedOrganism:
         homeostatic_admission = getattr(self.cfg, "replay_homeostasis_enabled", False)
         if type(homeostatic_admission) is not bool:
             raise ValueError("replay_homeostasis_enabled must be a bool")
-        if resilient_admission or homeostatic_admission:
+        allocation_admission = getattr(self.cfg, "replay_allocation_enabled", False)
+        if type(allocation_admission) is not bool:
+            raise ValueError("replay_allocation_enabled must be a bool")
+        if resilient_admission or homeostatic_admission or allocation_admission:
             self.cfg.validate_controls()
         has_current_loss = loss is not None
         loss_value = None if loss is None else float(loss)
@@ -2790,8 +2800,14 @@ class IntegratedOrganism:
             if resilient_admission:
                 # Prepare purely before any episodic storage. A failed
                 # native presentation or store must not rewrite the queue.
-                from ..scco.replay_resilience import plan_admission
-                resilience_plan = plan_admission(self.replay, replay_entry, capacity)
+                if allocation_admission:
+                    from ..scco.replay_allocation import awake_epoch, plan_allocation
+                    epoch = awake_epoch(core.chemistry.phase_events)
+                    replay_entry["allocation_awake_epoch"] = epoch
+                    resilience_plan = plan_allocation(self.replay, replay_entry, capacity, epoch)
+                else:
+                    from ..scco.replay_resilience import plan_admission
+                    resilience_plan = plan_admission(self.replay, replay_entry, capacity)
         stored = False
         if stores_episode:
             h = self._last_hippo.hippo
@@ -2887,6 +2903,11 @@ class IntegratedOrganism:
                 totals["rejected"] += int(not admitted)
                 for name in ("evicted_existing", "evicted_legacy", "lost_preexisting_events"):
                     totals[name] += admission[name]
+                if allocation_admission:
+                    a = admission["allocation"]
+                    for counter, flag in (("allocation_reservations", "reservation_applied"),
+                                          ("allocation_infeasible", "both_cohorts_infeasible")):
+                        totals[counter] = totals.get(counter, 0) + int(a[flag])
                 totals["last"] = admission
             else:
                 excess = max(0, len(self.replay) - capacity + 1)
@@ -2949,9 +2970,13 @@ class IntegratedOrganism:
             }
         if self.cfg.replay_homeostasis_enabled:
             resilience["replay_homeostasis"] = deepcopy(getattr(self, "_replay_homeostasis", {}))
+        if self.cfg.replay_allocation_enabled:
+            from ..scco.replay_allocation import awake_epoch, allocation_coverage
+            resilience["replay_allocation"] = allocation_coverage(
+                self.replay, awake_epoch(core.chemistry.phase_events))
         return {"config": {k: v for k, v in asdict(self.cfg).items()
                            if k not in ("volume_h2s_nmda_enabled", "replay_resilience_enabled",
-                                        "replay_homeostasis_enabled") or v},
+                                        "replay_homeostasis_enabled", "replay_allocation_enabled") or v},
                 **resilience,
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),

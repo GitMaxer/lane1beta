@@ -16,6 +16,7 @@ from tools.probes.causal_context_atlas import _anchor_api, _digest, _require, _s
 ARMS = ("no_replay", "qualified_priority", "balanced")
 RESILIENCE_ARMS = (*ARMS, "resilient")
 HOMEOSTASIS_ARMS = (*RESILIENCE_ARMS, "homeostatic")
+ALLOCATION_ARMS = (*HOMEOSTASIS_ARMS, "allocated")
 RECALL_STATES = ("correct", "incorrect", "unavailable")
 
 
@@ -75,9 +76,9 @@ def retention_screen(cases, baseline, arms, *, min_known_families=2, candidate_a
     """
     _require(type(min_known_families) is int and min_known_families > 0,
              "Invalid known-family floor")
-    _require(candidate_arm in ("balanced", "resilient", "homeostatic"), "Unknown candidate arm")
+    _require(candidate_arm in ("balanced", "resilient", "homeostatic", "allocated"), "Unknown candidate arm")
     expected_arms = {"balanced": ARMS, "resilient": RESILIENCE_ARMS,
-                     "homeostatic": HOMEOSTASIS_ARMS}[candidate_arm]
+                     "homeostatic": HOMEOSTASIS_ARMS, "allocated": ALLOCATION_ARMS}[candidate_arm]
     keys = {c.case_id for c in cases}
     _require(len(keys) == len(cases) and bool(keys) and set(arms) == set(expected_arms),
              "Incomplete retention comparison")
@@ -118,7 +119,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                    disposable=False, sleep_ticks=128, max_cases=8, max_tokens=16,
                    max_prompt_tokens=64, min_known_families=2, max_seconds=300.,
                    compare_resilience=False, _pressure_plan=None, _pressure_capacity=None,
-                   _max_training_ticks=4096, compare_homeostasis=False, cycles=1, _stress_plan=None):
+                   _max_training_ticks=4096, compare_homeostasis=False, cycles=1, _stress_plan=None, compare_allocation=False):
     """Matched fixed-tick trajectories; naturally wake or abstain.
 
     Wave44 defaults to three arms. Wave45 adds a fourth opt-in arm and,
@@ -145,12 +146,14 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
              and math.isfinite(max_seconds) and max_seconds > 0,
              "Invalid bounded experiment")
     _require(type(compare_resilience) is bool and type(compare_homeostasis) is bool and
+             type(compare_allocation) is bool and
+             (not compare_allocation or (compare_homeostasis and _stress_plan is not None)) and
              type(cycles) is int and 1 <= cycles <= 4 and cycles * sleep_ticks <= 16384 and
              (_pressure_plan is None or compare_resilience) and
              (not compare_homeostasis or (compare_resilience and _pressure_plan is not None)) and
              (compare_homeostasis or cycles == 1), "Invalid comparison mode")
-    experiment_arms = HOMEOSTASIS_ARMS if compare_homeostasis else RESILIENCE_ARMS if compare_resilience else ARMS
-    candidate_arm = "homeostatic" if compare_homeostasis else "resilient" if compare_resilience else "balanced"
+    experiment_arms = ALLOCATION_ARMS if compare_allocation else HOMEOSTASIS_ARMS if compare_homeostasis else RESILIENCE_ARMS if compare_resilience else ARMS
+    candidate_arm = "allocated" if compare_allocation else "homeostatic" if compare_homeostasis else "resilient" if compare_resilience else "balanced"
     if _stress_plan is not None:
         from tools.probes.memory_stress import StressPlan
         _require(compare_homeostasis and type(_stress_plan) is StressPlan
@@ -218,6 +221,9 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                 "surface_ids": out.get("selected_surface_token_ids"),
                 "decoder_ids": out.get("selected_decoder_decision_token_ids"),
             }
+            if compare_allocation:
+                from tools.probes.eos_diagnostics import diagnose_eos
+                row["eos_diagnostic"] = diagnose_eos(out, accepted_ids, eos, ticks)
         check_time()
         return row
 
@@ -249,14 +255,18 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
             with _checkpoint_restore_transaction(core):
                 life, chem = core.life, core.chemistry
                 life.cfg.replay_qualification_enabled = True
-                life.cfg.replay_balanced_enabled = arm in ("balanced", "resilient", "homeostatic")
+                life.cfg.replay_balanced_enabled = arm in ("balanced", "resilient", "homeostatic", "allocated")
                 # Wave44 remains an exact three-arm comparison even if the
                 # source anchor was created with Wave45 enabled.
-                life.cfg.replay_resilience_enabled = arm in ("resilient", "homeostatic")
-                if arm == "homeostatic":
+                life.cfg.replay_resilience_enabled = arm in ("resilient", "homeostatic", "allocated")
+                if arm in ("homeostatic", "allocated"):
                     life.cfg.replay_homeostasis_enabled = True
                 else:
                     life.cfg.__dict__.pop("replay_homeostasis_enabled", None)
+                if arm == "allocated":
+                    life.cfg.replay_allocation_enabled = True
+                else:
+                    life.cfg.__dict__.pop("replay_allocation_enabled", None)
                 life.cfg.replay_audit_enabled = True
                 pressure = None
                 if native_pressure is not None and _stress_plan is None:
@@ -368,7 +378,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
     if compare_homeostasis:
         from tools.probes.memory_homeostasis import screen_cycles, summarize_acquisition
         screen = screen_cycles(cases, baseline, reports, cycles,
-                               min_known_families=min_known_families)
+                               min_known_families=min_known_families, candidate_arm=candidate_arm)
         retention, status = screen["retention"], screen["status"]
         control_clear = screen["control_clear"]
         matched_wake = screen["matched_natural_cycles"]
@@ -376,7 +386,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
         acquisition = summarize_acquisition(train_baseline, reports) if _stress_plan is None else None
         if _stress_plan is not None:
             from tools.probes.memory_stress import stress_profile
-            stress = stress_profile(_stress_plan, cases, baseline, train_baseline, reports)
+            stress = stress_profile(_stress_plan, cases, baseline, train_baseline, reports, candidate_arm=candidate_arm)
     else:
         statuses = lambda rows: {k: v["status"] for k, v in rows.items()}
         retention = retention_screen(cases, statuses(baseline),
@@ -415,8 +425,8 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                                any(r["any_overflow"] for r in stress["stage_matches"])}
     if _stress_plan is not None:
         from tools.probes.memory_stress import stress_status
-        status = stress_status(screen, stress)
-    return {"schema": ("ziwago.memory_stress.v1" if _stress_plan is not None
+        status = stress_status(screen, stress, candidate_arm=candidate_arm)
+    return {"schema": ("ziwago.memory_allocation.v1" if compare_allocation else "ziwago.memory_stress.v1" if _stress_plan is not None
                        else "ziwago.memory_homeostasis.v1" if compare_homeostasis
                        else "ziwago.memory_resilience.v1" if compare_resilience
                        else "ziwago.memory_consolidation.v1"), "status": status,

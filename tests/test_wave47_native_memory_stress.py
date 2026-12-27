@@ -15,7 +15,7 @@ from test_trace_first_trainer import tiny
 from test_wave45_native_memory_resilience import isolate_fixture_rng, _enable, _credit, _seed_ready
 from test_wave46_native_memory_homeostasis import _tiny_anchor
 from tools.prepare_trace_corpus import synthetic_rows
-from tools.probes.memory_consolidation import RetentionCase, panel_sha256, HOMEOSTASIS_ARMS
+from tools.probes.memory_consolidation import RetentionCase, panel_sha256, HOMEOSTASIS_ARMS, ALLOCATION_ARMS
 from tools.probes.memory_stress import run_stress_experiment
 from ziwago.cognition.language import trace_corpus as tc
 from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -31,7 +31,7 @@ def _write_report(tmp_path, name, report, summary):
     print("WAVE47_" + name.upper() + " " + json.dumps(summary, ensure_ascii=False, allow_nan=False))
 
 
-def test_native_sequential_training_sleep_measured(tiny, tmp_path):
+def sequential_fixture(tiny, tmp_path, *, compare_allocation=False):
     # Explicit fixture with shortened natural sleep dwell, tiny synthetic
     # vocabulary/VSA, no production weights. No seeding of replay tags here.
     _, _, _, path, anchor = _tiny_anchor(tiny, tmp_path, short_phases=True)
@@ -52,12 +52,13 @@ def test_native_sequential_training_sleep_measured(tiny, tmp_path):
         expected_corpus_sha256=corpus.manifest["records_sha256"],
         expected_panel_sha256=panel_sha256(panel), anchor_path=path,
         anchor_receipt=anchor, disposable=True, capacity=2, sleep_ticks=8,
-        max_tokens=3, max_training_ticks=256, max_seconds=180.)
+        max_tokens=3, max_training_ticks=256, max_seconds=180.,
+        compare_allocation=compare_allocation)
     assert report["source_restored"] and not report["release_permitted"]
     assert report["stress"]["matched_initial_training"]
     assert report["cycle_screen"]["matched_natural_cycles"]
     assert report["control_clear"]
-    assert set(report["arms"]) == set(HOMEOSTASIS_ARMS)
+    assert set(report["arms"]) == set(ALLOCATION_ARMS if compare_allocation else HOMEOSTASIS_ARMS)
     for a, arm in report["arms"].items():
         assert len(arm["cycles"]) == 2
         for i, cycle in enumerate(arm["cycles"]):
@@ -98,6 +99,11 @@ def test_native_sequential_training_sleep_measured(tiny, tmp_path):
                 "protected_losses": report["stress"]["profiles"][a]["first_protected_losses"]}
             for a, arm in report["arms"].items()},
     }
+    return report, summary
+
+
+def test_native_sequential_training_sleep_measured(tiny, tmp_path):
+    report, summary = sequential_fixture(tiny, tmp_path)
     _write_report(tmp_path, "sequential", report, summary)
 
 

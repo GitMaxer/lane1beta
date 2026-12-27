@@ -144,7 +144,14 @@ def run_native_pressure(core, plan, pairs, capacity, max_ticks, check_time, *, w
     owners, _, _, _, _ = _inventory(core)
     weights_sha = data_sha256(owners)
     check_time()
-    return {"native_trainable_weights_sha256": weights_sha, "plan_sha256": plan.sha256, "physical_ticks": int(chem.tick)-start,
+    allocation = {}
+    if life.cfg.replay_allocation_enabled:
+        from ziwago.scco.replay_allocation import awake_epoch, allocation_coverage
+        allocation = {"allocation": allocation_coverage(life.replay, awake_epoch(chem.phase_events)),
+                      "last_allocation_admission": deepcopy(after_admission.get("last", {}).get("allocation", {})),
+                      "allocation_reservations": (after_admission.get("allocation_reservations", 0)
+                                                  - before_admission.get("allocation_reservations", 0))}
+    return {**allocation, "native_trainable_weights_sha256": weights_sha, "plan_sha256": plan.sha256, "physical_ticks": int(chem.tick)-start,
             "receipt_sha256": _digest(receipts), "pair_receipts": receipts,
             "loss_status_counts": dict(reasons), "scored_records": len(scored),
             "scored_events": len(scored_ids), "retained_pressure_events": len(scored_ids & queued_ids),

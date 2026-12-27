@@ -649,3 +649,20 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   plus 3-seed paired native energy challenge with controlled ATP reset
   and synthetic tags. Full JSON artifact and compact printed evidence;
   actual outcome pending CI. No full-size trained checkpoint accessible.
+
+## Wave48 — Adaptive Memory Allocation (исследовательская ветка)
+
+- Итог Wave47: [CI #244](https://github.com/GitMaxer/lane1beta/actions/runs/52156957546)
+  зелёный, 2940 CPU contract + 1006 Night Lab native + 2 native
+  measurements, 8 skipped, 43 subtests. Low ATP Wave46: все 12 addressed
+  receipts остались, 0 попыток; после контролируемого reset ATP L1 182.967.
+  Cap-two sequential: 2/2 и 1/2 новых событий в Wave46, 2/2 и 2/2 в Wave45.
+  Baseline known recall отсутствовал; forgetting не установлен.
+- [Wave48](archive/WAVE48_MEMORY_ALLOCATION.md): opt-in awake allocation
+  between fresh & carried event receipts using actual wake timestamp,
+  proportional demand, hard capacity, minimum representation when feasible,
+  original priority within each group. No changes to NREM energy or weight law.
+- Six-arm matched stress and post-decode EOS diagnostics, paired native
+  priority extremes and low ATP queue-hash control. Локально 69/69 pure
+  Wave41–48 tests (9 новых), compileall OK. Native CI measurements pending;
+  полного trained checkpoint и release нет.
