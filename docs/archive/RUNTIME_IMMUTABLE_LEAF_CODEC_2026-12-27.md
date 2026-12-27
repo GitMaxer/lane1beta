@@ -54,3 +54,16 @@ and getter, alias/overlap, versioned/volatile storage, RNG, malformed reference,
 selective path tests and existing checkpoint-memory, tick admission, runtime
 paths, generation, snapshot budget, rollback and strict-content suites. No
 GPU, full-scale memory, private checkpoint or natural-language claim.
+
+## Corrected guard and admission decision
+
+The non-callback identity guard `dc56f49` replaces class hash/equality with
+identity integers. A custom metaclass that raises on both operations now
+passes adversarial exact-value handling; 86 focused tests passed. The
+corrected guard was separately checked on seed17: 8/8 paired actual native
+outputs and post-restore anchors matched; one untimed complete in-evaluation
+state matched. Median paired total ratio 1.046×, but pooled total medians
+157.953→165.096 ms; enter 4.095→3.444 ms, exit 16.045→14.148 ms and decode
+138.680→140.556 ms. The earlier 24-pair benchmark does **not** establish
+corrected-guard performance. This candidate stays on a research branch
+until repeating a multi-seed measured speed gate and combined compatibility.
