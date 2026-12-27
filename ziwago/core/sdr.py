@@ -429,9 +429,19 @@ class CompositionalVSABPEEncoder:
         self.n_base = int(n_base)
         self.n_sdr = int(n_sdr)
         self.n_modules = int(n_modules)
+        if (not 1 <= self.n_modules <= 8 or self.n_sdr <= 0
+                or self.n_sdr % self.n_modules):
+            raise ValueError("VSA geometry requires 1–8 modules and divisible positive SDR width")
         self.bins_per_module = self.n_sdr // self.n_modules  # 256
         self.active_per_module = int(active_per_module)      # 5 (итого 40 активных нейронов из 2048)
         self.d_out = int(d_out)
+        # Base addresses are persisted as uint8: a wider module silently
+        # truncates high bins and changes their anatomical identity. The
+        # hashed winner window is at most 16 candidate positions.
+        if not 1 <= self.bins_per_module <= 256:
+            raise ValueError("VSA base bin addresses require 1–256 bins per module")
+        if not 1 <= self.active_per_module <= min(16, self.bins_per_module):
+            raise ValueError("VSA active bins exceed the hashed winner window")
 
         v_file = Path(vocab_path)
         m_file = Path(merges_path)
@@ -588,28 +598,54 @@ class CompositionalVSABPEEncoder:
         out_bins[2] = (last_b[2] + 17) % self.bins_per_module
 
         # Модули 3..4: VSA модульное связывание всех компонентов дерева BPE по круговому сдвигу
-        acc3 = first_b[3].clone()
-        acc4 = first_b[4].clone()
-        for pos, b_item in enumerate(bins_list[1:], start=1):
-            b_long = b_item.long()
-            acc3 = (acc3 + torch.roll(b_long[3], shifts=pos % self.active_per_module, dims=0) + pos * 13) % self.bins_per_module
-            acc4 = (acc4 + torch.roll(b_long[4], shifts=(pos * 2) % self.active_per_module, dims=0) + pos * 29) % self.bins_per_module
+        # Canonical base leaves are tiny CPU uint8 bin tables (8x5). Reading
+        # each table once avoids a sequence of tiny tensor roll/mod/reduce
+        # launches per leaf. Python integers reproduce the same ordered
+        # modular recurrence and hash exactly: all uint8 inputs, bounded
+        # leaf length and 256-bin geometry fit the historical int64 operations.
+        packed = None
+        if (2 <= len(bins_list) <= 512 and self.n_modules == 8
+                and self.active_per_module == 5 and self.bins_per_module == 256
+                and all(type(b) is torch.Tensor and b.device.type == "cpu"
+                        and b.dtype == torch.uint8 and b.layout == torch.strided
+                        and b.shape == (8, 5) and b.is_contiguous()
+                        and not b.is_neg() for b in bins_list)):
+            packed = [b.tolist() for b in bins_list]
+            acc3, acc4 = packed[0][3][:], packed[0][4][:]
+            for pos, b in enumerate(packed[1:], start=1):
+                acc3 = [(v + b[3][(j-pos) % 5] + pos*13) % 256 for j, v in enumerate(acc3)]
+                acc4 = [(v + b[4][(j-2*pos) % 5] + pos*29) % 256 for j, v in enumerate(acc4)]
+        else:
+            acc3 = first_b[3].clone()
+            acc4 = first_b[4].clone()
+            for pos, b_item in enumerate(bins_list[1:], start=1):
+                b_long = b_item.long()
+                acc3 = (acc3 + torch.roll(b_long[3], shifts=pos % self.active_per_module, dims=0) + pos * 13) % self.bins_per_module
+                acc4 = (acc4 + torch.roll(b_long[4], shifts=(pos * 2) % self.active_per_module, dims=0) + pos * 29) % self.bins_per_module
 
         # Гарантируем ровно 5 уникальных активных бинов в каждом модуле
         for m_idx, acc in ((3, acc3), (4, acc4)):
             uniq: List[int] = []
-            for v in acc.tolist():
+            for v in (acc if packed is not None else acc.tolist()):
                 cand = int(v) % self.bins_per_module
+                origin = cand
                 while cand in uniq:
                     cand = (cand + 37) % self.bins_per_module
+                    if cand == origin:
+                        # A custom modulus sharing a divisor with 37 can
+                        # exhaust this probe orbit. Never silently remap an
+                        # established address or hang on an invalid geometry.
+                        raise ValueError("VSA collision probe exhausted its modular orbit")
                 uniq.append(cand)
             out_bins[m_idx] = torch.tensor(
                 uniq[: self.active_per_module], dtype=torch.long, device=device)
 
         # Вычисляем композитный VSA-ключ и подаём его на вход HashedCorticalSDREncoder для модулей 5..7
         vsa_hash_key = 0
-        for pos, b_item in enumerate(bins_list):
-            vsa_hash_key = (vsa_hash_key * 1315423911 + int(b_item.long().sum().item()) + (pos + 1) * 2654435761) & 0x7FFFFFFF
+        sums = ((sum(map(sum, b)) for b in packed) if packed is not None
+                else (int(b.long().sum().item()) for b in bins_list))
+        for pos, total in enumerate(sums):
+            vsa_hash_key = (vsa_hash_key * 1315423911 + total + (pos + 1) * 2654435761) & 0x7FFFFFFF
         hashed_sdr = self.hashed_sdr.encode_tokens(
             torch.tensor([vsa_hash_key % self.vocab_size], device=device), learn=False)[0]
         for m in range(5, self.n_modules):
@@ -723,8 +759,11 @@ class CompositionalVSABPEEncoder:
             u6: List[int] = []
             for v in comp_bins[6].tolist():
                 c = int(v) % self.bins_per_module
+                origin = c
                 while c in u6:
                     c = (c + 37) % self.bins_per_module
+                    if c == origin:
+                        raise ValueError("VSA collision probe exhausted its modular orbit")
                 u6.append(c)
             comp_bins[6] = torch.tensor(u6[: self.active_per_module], dtype=torch.long)
             oov_sdr = self._bins_to_sdr(comp_bins)
