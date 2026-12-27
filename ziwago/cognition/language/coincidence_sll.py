@@ -273,8 +273,7 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
             if (not torch.is_tensor(role_trace) or role_trace.is_complex()
                     or role_trace.layout != torch.strided or role_trace.is_quantized
                     or tuple(role_trace.shape) not in ((8,256),(2048,))
-                    or not bool(torch.isfinite(role_trace).all())
-                    or bool((role_trace < 0).any())):
+                    or not bool((torch.isfinite(role_trace) & (role_trace >= 0)).all())):
                 raise ValueError("active role trace must be finite nonnegative [8,256] VSA bins")
             # Native parent projections are FP32. Transfer first, as in the
             # original role gate, so valid receiver arithmetic is unchanged.
