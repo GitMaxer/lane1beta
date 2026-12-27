@@ -1952,10 +1952,21 @@ class CorticalSynapticMesh:
     def __init__(self, n_zones: int, n_population: int,
                  seed: int = 0, connections_per_source: int = 4,
                  learning_rate: float = 0.005, base_retention: float = 0.70,
-                 collect_telemetry: bool = False):
+                 collect_telemetry: bool = False,
+                 nonstructural_update_mode: str = "row_reject",
+                 min_active_edge_weight: float = 1e-4):
+        if nonstructural_update_mode not in ("row_reject", "exponentiated", "simplex_floor"):
+            raise ValueError(f"Unknown nonstructural_update_mode: {nonstructural_update_mode!r}")
+        if (isinstance(min_active_edge_weight, bool)
+                or not isinstance(min_active_edge_weight, (int, float))
+                or not math.isfinite(float(min_active_edge_weight))
+                or not 0.0 < float(min_active_edge_weight) < 0.5):
+            raise ValueError("min_active_edge_weight must be finite and in (0, 0.5)")
         self.n_zones = int(n_zones)
         self.n_population = int(n_population)
         self.collect_telemetry = bool(collect_telemetry)
+        self.nonstructural_update_mode = nonstructural_update_mode
+        self.min_active_edge_weight = float(min_active_edge_weight)
         self.connections_per_source = max(1, min(int(connections_per_source), self.n_population))
         self.learning_rate = float(learning_rate)
         self.base_retention = float(base_retention)
@@ -2328,12 +2339,8 @@ class CorticalSynapticMesh:
                     raise ValueError("Per-tick zonal eligibility shape changed")
                 if recurrent_trace.shape != self.recurrent_connection_weights.shape:
                     raise ValueError("Per-tick recurrent eligibility shape changed")
-                connection_credit = tick_credit.view(1, 1, self.n_population).expand(
-                    self.n_zones, self.n_population, self.n_population).gather(
-                        2, self.zone_targets)
-                recurrent_credit = tick_credit.view(1, self.n_population).expand(
-                    self.n_population, self.n_population).gather(
-                        1, self.recurrent_targets)
+                connection_credit = tick_credit[self.zone_targets]
+                recurrent_credit = tick_credit[self.recurrent_targets]
                 if plasticity_by_tick is not None:
                     sample = plasticity_by_tick[tick_index]
                     da_gain = max(0.25, min(2.0, 0.5 + sample.da_phasic))
@@ -2352,13 +2359,10 @@ class CorticalSynapticMesh:
                     * recurrent_trace * recurrent_credit,
                     alpha=1.0 / denominator)
         else:
-            connection_credit = credit.view(1, 1, self.n_population).expand(
-                self.n_zones, self.n_population, self.n_population).gather(
-                    2, self.zone_targets)
+            connection_credit = credit[self.zone_targets]
             delta.copy_(self.learning_rate * task_modulation * da_gain
                         * self.eligibility * connection_credit)
-            recurrent_credit = credit.view(1, self.n_population).expand(
-                self.n_population, self.n_population).gather(1, self.recurrent_targets)
+            recurrent_credit = credit[self.recurrent_targets]
             recurrent_delta.copy_(self.learning_rate * task_modulation * da_gain
                                   * self.recurrent_eligibility * recurrent_credit)
         # Validate the actual proposed deltas before masking or clamping;
@@ -2379,16 +2383,61 @@ class CorticalSynapticMesh:
         delta.mul_(self.zone_connection_weights.gt(0.0))
         recurrent_delta.mul_(self.recurrent_connection_weights.gt(0.0))
 
+        update_mode = str(getattr(self, "nonstructural_update_mode", "row_reject"))
+        edge_floor = float(getattr(self, "min_active_edge_weight", 1e-4))
+        if update_mode not in ("row_reject", "exponentiated", "simplex_floor"):
+            raise ValueError(f"Unknown nonstructural_update_mode: {update_mode!r}")
+
         def apply_nonstructural_update(weights: torch.Tensor,
                                        update: torch.Tensor,
                                        before: torch.Tensor) -> None:
-            proposed = (weights + update).clamp(0.0, 1.0)
-            would_prune = ((before > 0.0) & (proposed <= 0.0)).any(
-                dim=-1, keepdim=True)
-            proposed = torch.where(would_prune, before, proposed)
-            row_sum = proposed.sum(dim=-1, keepdim=True)
-            normalized = proposed / row_sum.clamp_min(1e-8)
-            weights.copy_(torch.where(row_sum > 1e-8, normalized, proposed))
+            if update_mode == "row_reject":
+                proposed = (weights + update).clamp(0.0, 1.0)
+                would_prune = ((before > 0.0) & (proposed <= 0.0)).any(
+                    dim=-1, keepdim=True)
+                proposed = torch.where(would_prune, before, proposed)
+                row_sum = proposed.sum(dim=-1, keepdim=True)
+                normalized = proposed / row_sum.clamp_min(1e-8)
+                weights.copy_(torch.where(row_sum > 1e-8, normalized, proposed))
+                return
+            active = before > 0.0
+            has_active = active.any(dim=-1, keepdim=True)
+            if update_mode == "exponentiated":
+                # KL mirror descent (Hedge) over active simplex edges: vacant
+                # zero slots stay exactly zero, active edges stay strictly
+                # positive, and a single negative update never freezes the row.
+                masked_update = torch.where(active, update, torch.full_like(update, -torch.inf))
+                row_max = masked_update.amax(dim=-1, keepdim=True)
+                safe_max = torch.where(has_active, row_max, torch.zeros_like(row_max))
+                exponent = (update - safe_max).clamp(-60.0, 60.0)
+                proposed = torch.where(active, before * exponent.exp(), torch.zeros_like(before))
+                # Guard underflow on extremely skewed rows without reviving zeros.
+                tiny = float(torch.finfo(weights.dtype).tiny)
+                proposed = torch.where(active, proposed.clamp_min(tiny), torch.zeros_like(proposed))
+                row_sum = proposed.sum(dim=-1, keepdim=True)
+                normalized = proposed / row_sum.clamp_min(tiny)
+                weights.copy_(torch.where(has_active, normalized, before))
+                return
+            # simplex_floor: slack-preserving projection keeping active edges
+            # strictly >= row_floor AFTER renormalization (sum == 1), preserving
+            # vacant zero slots and avoiding full-row deadlock.
+            active_count = active.sum(dim=-1, keepdim=True).to(before.dtype).clamp_min(1.0)
+            row_floor = (0.5 / active_count).clamp_max(edge_floor)
+            raw = torch.where(active, (weights + update).clamp(0.0, 1.0), torch.zeros_like(before))
+            excess = (raw - row_floor).clamp_min(0.0) * active
+            slack = (1.0 - active_count * row_floor).clamp_min(0.0)
+            excess_sum = excess.sum(dim=-1, keepdim=True)
+            uniform_share = slack / active_count
+            scaled = torch.where(
+                excess_sum > 1e-12,
+                row_floor + excess * (slack / excess_sum.clamp_min(1e-12)),
+                row_floor + uniform_share,
+            )
+            weights.copy_(torch.where(
+                has_active,
+                torch.where(active, scaled, torch.zeros_like(before)),
+                before,
+            ))
 
         apply_nonstructural_update(
             self.zone_connection_weights, delta, weights_before)
@@ -2568,8 +2617,12 @@ class SparselyGatedCorticalMoE:
         top_k_active: int = 2,
         seed: int = 42,
         collect_telemetry: bool = False,
+        sparse_mesh_projection: bool = False,
     ):
+        if not isinstance(sparse_mesh_projection, bool):
+            raise TypeError("sparse_mesh_projection must be a bool")
         self.collect_telemetry = bool(collect_telemetry)
+        self.sparse_mesh_projection = sparse_mesh_projection
         self.n_columns = int(n_columns)
         self.neurons_per_column = int(neurons_per_column)
         self.total_neurons = self.n_columns * self.neurons_per_column  # 4096
@@ -3546,6 +3599,7 @@ class SparselyGatedCorticalMoE:
                 bool(organism_context.get("mesh_ne_surprise_gain_enabled", True))
                 if external else True
             ),
+            sparse_projection=bool(getattr(self, "sparse_mesh_projection", False)),
         )
         # `combined_spikes` now means the mesh's recurrent population pattern,
         # not a sum of independent cortical-zone outputs.

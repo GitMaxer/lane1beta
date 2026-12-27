@@ -27,11 +27,22 @@ class VolumeTransmission:
 
     def __init__(self, n: int, no_tau: float = 1000.0,
                  no_d: float = 0.33, radius: int = 16,
-                 h2s_tau: float = 60000.0):
+                 h2s_tau: float = 60000.0,
+                 ltp_field_mode: str = "peak_normalized",
+                 no_hill_k: float = 0.05,
+                 no_hill_n: float = 1.0):
         if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
             raise ValueError("n must be a positive integer")
         if not isinstance(radius, int) or isinstance(radius, bool) or radius < 0:
             raise ValueError("radius must be a nonnegative integer")
+        if ltp_field_mode not in ("peak_normalized", "hill"):
+            raise ValueError(f"Unknown ltp_field_mode: {ltp_field_mode!r}")
+        if (isinstance(no_hill_k, bool) or not isinstance(no_hill_k, (int, float))
+                or not math.isfinite(float(no_hill_k)) or float(no_hill_k) <= 0.0):
+            raise ValueError("no_hill_k must be finite and positive")
+        if (isinstance(no_hill_n, bool) or not isinstance(no_hill_n, (int, float))
+                or not math.isfinite(float(no_hill_n)) or float(no_hill_n) <= 0.0):
+            raise ValueError("no_hill_n must be finite and positive")
         no_tau = float(no_tau)
         no_d = float(no_d)
         h2s_tau = float(h2s_tau)
@@ -42,6 +53,9 @@ class VolumeTransmission:
         if not math.isfinite(h2s_tau) or h2s_tau <= 0.0:
             raise ValueError("h2s_tau must be finite and positive")
         self.n = n
+        self.ltp_field_mode = ltp_field_mode
+        self.no_hill_k = float(no_hill_k)
+        self.no_hill_n = float(no_hill_n)
         self.no = torch.zeros(n)          # NO-поле по позициям
         self.h2s = torch.zeros(n)         # H2S-поле
         self.ecb_field = torch.zeros(n)   # локальный 2-AG
@@ -435,7 +449,20 @@ class VolumeTransmission:
         return self.no
 
     def ltp_field(self) -> torch.Tensor:
-        """Поле гетеросинаптической LTP: G-нормированное NO."""
+        """Поле гетеросинаптической LTP: peak-нормированный (legacy) или абсолютный Hill NO."""
+        mode = str(getattr(self, "ltp_field_mode", "peak_normalized"))
+        if mode == "hill":
+            k = float(getattr(self, "no_hill_k", 0.05))
+            n = float(getattr(self, "no_hill_n", 1.0))
+            no_pos = self.no.clamp_min(0.0)
+            if n == 1.0:
+                return (no_pos / (no_pos + k)).clamp(0.0, 1.0)
+            ratio = (no_pos / k).pow(n)
+            return torch.where(
+                torch.isfinite(ratio), ratio / (1.0 + ratio), torch.ones_like(ratio)
+            ).clamp(0.0, 1.0)
+        if mode != "peak_normalized":
+            raise ValueError(f"Unknown ltp_field_mode: {mode!r}")
         if self.no.ndim == 1:
             return (self.no / self.no.max().clamp(min=1e-6)).clamp(0.0, 1.0)
         maxima = self.no.amax(dim=-1, keepdim=True).clamp_min(1e-6)

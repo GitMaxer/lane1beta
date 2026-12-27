@@ -179,6 +179,57 @@ def runtime_source_sha256():
         result[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     return data_sha256(result)
 
+
+_HARNESS_PREFIXES = (
+    "v1_spec/",
+    "v2_spec/",
+    "evaluation/",
+    "research/",
+)
+_HARNESS_EXACT = frozenset((
+    "organism/performance_observatory.py",
+    "organism/state_diagnostics.py",
+    "core/plasticity_diagnostics.py",
+    "core/reverberation_diagnostics.py",
+    "cognition/language/representation_analyzer.py",
+    "cognition/language/representation_ceiling.py",
+))
+
+
+def source_partition_manifest() -> dict[str, Any]:
+    """Partition ``ziwago/*.py`` into physics/runtime core vs diagnostics/legacy harness.
+
+    Read-only advisory identity: does NOT replace ``runtime_source_sha256()`` for
+    strict anchor/release gates, so callers can tell whether a commit changed
+    physical/learning/decoder code or only telemetry, diagnostics, or legacy specs.
+    """
+    root = Path(__file__).resolve().parents[1]
+    core_map: dict[str, str] = {}
+    harness_map: dict[str, str] = {}
+    for path in sorted(root.rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if rel in _HARNESS_EXACT or rel.startswith(_HARNESS_PREFIXES):
+            harness_map[rel] = digest
+        else:
+            core_map[rel] = digest
+    full_map = {**core_map, **harness_map}
+    return {
+        "schema": "ziwago.source-partition.v1",
+        "core_file_count": len(core_map),
+        "harness_file_count": len(harness_map),
+        "core_sha256": data_sha256(core_map),
+        "harness_sha256": data_sha256(harness_map),
+        "full_runtime_sha256": data_sha256(full_map),
+        "core_files": tuple(core_map.keys()),
+        "harness_files": tuple(harness_map.keys()),
+    }
+
+
+def physics_core_sha256() -> str:
+    """Return the digest covering only non-diagnostic, non-legacy runtime modules."""
+    return str(source_partition_manifest()["core_sha256"])
+
 def _lookup(root, path):
     for key in path:
         root = root[key] if isinstance(root, (dict, tuple, list)) else getattr(root, key)

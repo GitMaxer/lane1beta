@@ -166,6 +166,13 @@ def _credit_stamp(loop, out, scores):
         _owner_credit_stamp(loop, output_ids, None),
         _receipt_version(getattr(out, "mesh_activity", None)),
     ))
+    base_scale = float(getattr(loop, "logit_scale", 1.0))
+    adaptive_scale = bool(getattr(loop, "adaptive_logit_scale_enabled", False))
+    scale_stamp = (() if (base_scale == 1.0 and not adaptive_scale) else (
+        base_scale,
+        adaptive_scale,
+        (None if not adaptive_scale or not frames else _adaptive_scale_chem_stamp(frames[-1])),
+    ))
     return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
@@ -176,7 +183,20 @@ def _credit_stamp(loop, out, scores):
             code, basis, getattr(loop, "trace_control", None),
             getattr(out, "language_onset", None),
             output_ids, _receipt_version(getattr(out, "gating_weights", None)),
-            tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
+            tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy, scale_stamp)
+
+
+def _adaptive_scale_chem_stamp(frame):
+    chemistry = getattr(frame, "chemistry", None)
+    if chemistry is None:
+        return None
+    state = getattr(chemistry, "global_state", {}) or {}
+    ref = getattr(chemistry, "reference_state", {}) or {}
+    return (
+        _receipt_version(state.get("ne")),
+        _receipt_version(ref.get("ne")),
+        _receipt_version(state.get("ach")),
+    )
 
 
 @dataclass(frozen=True)
@@ -204,17 +224,38 @@ class SpikingLanguageLoop:
                  projector_weight_decay: float = 0.0,
                  projector_rms_decay: float = 0.99,
                  projector_rms_eps: float = 1e-4,
-                 collect_telemetry: bool = False):
+                 collect_telemetry: bool = False,
+                 logit_scale: float = 1.0,
+                 adaptive_logit_scale_enabled: bool = False,
+                 router_credit_mode: str = "mean",
+                 encoder_optimizer: str = "sgd"):
         if not isinstance(pool_before_projection, bool):
             raise TypeError("pool_before_projection must be a bool")
         if projector_optimizer not in ("sgd", "rmsprop"):
             raise ValueError(f"Unknown projector_optimizer: {projector_optimizer!r}")
+        if encoder_optimizer not in ("sgd", "rmsprop"):
+            raise ValueError(f"Unknown encoder_optimizer: {encoder_optimizer!r}")
+        if router_credit_mode not in ("mean", "zone_addressed"):
+            raise ValueError(f"Unknown router_credit_mode: {router_credit_mode!r}")
+        if isinstance(logit_scale, bool) or not isinstance(logit_scale, (int, float)):
+            raise TypeError("logit_scale must be a finite positive float")
+        logit_scale = float(logit_scale)
+        if not math.isfinite(logit_scale) or logit_scale <= 0.0:
+            raise ValueError("logit_scale must be finite and positive")
+        if not isinstance(adaptive_logit_scale_enabled, bool):
+            raise TypeError("adaptive_logit_scale_enabled must be a bool")
         self.projector_optimizer = projector_optimizer
+        self.encoder_optimizer = encoder_optimizer
+        self.router_credit_mode = router_credit_mode
+        self.logit_scale = logit_scale
+        self.adaptive_logit_scale_enabled = adaptive_logit_scale_enabled
         self.collect_telemetry = bool(collect_telemetry)
         self.projector_weight_decay = float(projector_weight_decay)
         self.projector_rms_decay = float(projector_rms_decay)
         self.projector_rms_eps = float(projector_rms_eps)
         self._projector_rms_state: Optional[torch.Tensor] = None
+        self._mesh_vector_rms_state: Optional[torch.Tensor] = None
+        self._temporal_rms_state: Optional[torch.Tensor] = None
         # Router closes its own learning loop from tick-aligned credit. The
         # rates stay separate from the readout so router ablation can be run
         # without touching decoder plasticity.
@@ -293,6 +334,61 @@ class SpikingLanguageLoop:
         self.nonzero_feature_tokens = 0
         self.neural_spike_tokens = 0
         self.eventless_tokens = 0
+
+    def effective_logit_scale(self, cortical_out=None,
+                              modulators: Optional[Dict[str, float]] = None) -> float:
+        """Return effective readout temperature scale, neutrally centered at nominal NE/ACh.
+
+        With default ``logit_scale=1.0`` and ``adaptive_logit_scale_enabled=False``,
+        returns exactly ``1.0``. When adaptive scaling is enabled, NE occupancy
+        and ACh modulate logit sharpness causally around nominal (ne=ne_ref, ach=0.5)
+        without altering the unit-sphere weights W.
+        """
+        base = float(getattr(self, "logit_scale", 1.0))
+        if not math.isfinite(base) or base <= 0.0:
+            raise ValueError("logit_scale must be finite and positive")
+        if not bool(getattr(self, "adaptive_logit_scale_enabled", False)):
+            return base
+        ne_val = None
+        ne_ref = 0.3
+        ach_val = None
+        if isinstance(modulators, dict):
+            if "ne" in modulators and modulators["ne"] is not None:
+                ne_val = float(modulators["ne"])
+            if "ne_baseline" in modulators and modulators["ne_baseline"] is not None:
+                ne_ref = float(modulators["ne_baseline"])
+            if "ach" in modulators and modulators["ach"] is not None:
+                ach_val = float(modulators["ach"])
+        if cortical_out is not None and (ne_val is None or ach_val is None):
+            frames = tuple(getattr(cortical_out, "zone_event_frames", ()) or ())
+            chemistry = getattr(frames[-1], "chemistry", None) if frames else None
+            if chemistry is not None:
+                g_state = getattr(chemistry, "global_state", {}) or {}
+                r_state = getattr(chemistry, "reference_state", {}) or {}
+                if ne_val is None and "ne" in g_state:
+                    ne_val = float(g_state["ne"])
+                if "ne" in r_state and float(r_state["ne"]) > 0.0:
+                    ne_ref = float(r_state["ne"])
+                if ach_val is None and "ach" in g_state:
+                    ach_val = float(g_state["ach"])
+        if not math.isfinite(ne_ref) or ne_ref <= 0.0:
+            raise ValueError("ne_baseline must be finite and positive")
+        if ne_val is None:
+            ne_occ = 0.5
+        else:
+            if not math.isfinite(ne_val) or ne_val < 0.0:
+                raise ValueError("NE level must be finite and nonnegative")
+            ne_sum = ne_val + ne_ref
+            ne_occ = (ne_val / ne_sum if math.isfinite(ne_sum)
+                      else 1.0 / (1.0 + ne_ref / ne_val))
+        if ach_val is None:
+            ach_clamped = 0.5
+        else:
+            if not math.isfinite(ach_val):
+                raise ValueError("ACh level must be finite")
+            ach_clamped = max(0.0, min(1.0, ach_val))
+        gain = max(0.5, min(2.0, 1.0 + 0.6 * (ne_occ - 0.5) + 0.4 * (ach_clamped - 0.5)))
+        return base * gain
 
     def set_mode(self, mode: str) -> None:
         if mode not in self.MODES:
@@ -499,12 +595,7 @@ class SpikingLanguageLoop:
                 and len(tick_ids) > self.temporal_bins):
             mesh_vector_bins = mesh_population_bins @ self.mesh_vector_encoder
         else:
-            mesh_vector_frames = tuple(
-                MeshVectorFrame(tick_id=tick_id, vector=mesh_population_ticks[index]
-                                @ self.mesh_vector_encoder)
-                for index, tick_id in enumerate(tick_ids)
-            )
-            mesh_vectors = torch.stack([frame.vector for frame in mesh_vector_frames], dim=0)
+            mesh_vectors = mesh_population_ticks @ self.mesh_vector_encoder
             mesh_vector_bins = F.adaptive_avg_pool1d(
                 mesh_vectors.transpose(0, 1).unsqueeze(0), self.temporal_bins
             ).squeeze(0).transpose(0, 1).contiguous()
@@ -538,7 +629,8 @@ class SpikingLanguageLoop:
             self.last_feature_norm = 0.0
         return features
 
-    def predict(self, cortical_out, token_ids: Sequence[int], mode: Optional[str] = None) -> torch.Tensor:
+    def predict(self, cortical_out, token_ids: Sequence[int], mode: Optional[str] = None,
+                *, modulators: Optional[Dict[str, float]] = None) -> torch.Tensor:
         full_ordered = self.token_ids and (token_ids is self.token_ids or
                         (isinstance(token_ids, (list, tuple)) and list(token_ids) == self.token_ids))
         issue_credit = (full_ordered and self.learning_enabled and (mode or self.mode) == "normal"
@@ -575,21 +667,25 @@ class SpikingLanguageLoop:
             self.eventless_tokens = int(getattr(self, "eventless_tokens", 0)) + int(
                 not self.last_spike_nonzero)
         read = self.decoder_input(features)
+        scale = self.effective_logit_scale(cortical_out, modulators=modulators)
         # A gather over the complete ordered vocabulary copies the entire
         # projector for each token. Keep the sparse/reordered contract below.
         if full_ordered:
             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
+            if scale != 1.0:
+                scores = scores * scale
             if issue_credit:
                 stamp = _credit_stamp(self, cortical_out, scores)
                 cortical_out._scored_for_credit = True
-                _PREDICTIONS[self] = (cortical_out, prior, scores, stamp)
+                _PREDICTIONS[self] = (cortical_out, prior, scores, stamp, scale)
             return scores
         scores = torch.zeros(len(token_ids), device=features.device)
         known = [(i, self.token_to_col[int(t)]) for i, t in enumerate(token_ids) if int(t) in self.token_to_col]
         if known:
             positions, cols = zip(*known)
-            scores[list(positions)] = (read.to(self.w_projector)
-                                       @ self.w_projector[:, list(cols)]).to(features)
+            raw_scores = (read.to(self.w_projector)
+                          @ self.w_projector[:, list(cols)]).to(features)
+            scores[list(positions)] = raw_scores * scale if scale != 1.0 else raw_scores
         return scores
 
     @staticmethod
@@ -651,7 +747,8 @@ class SpikingLanguageLoop:
         if getattr(cortical_out, "_credit_used", False):
             raise ValueError("Forward already consumed")
         if receipt is not None and receipt[0] is cortical_out:
-            _, previous, scores, stamp = receipt
+            _, previous, scores, stamp = receipt[:4]
+            predicted_scale = receipt[4] if len(receipt) > 4 else None
             if (target_token not in self.token_to_col or
                     (token_ids is not None and token_ids is not self.token_ids and
                      list(token_ids) != self.token_ids) or
@@ -665,8 +762,9 @@ class SpikingLanguageLoop:
                     raise ValueError("Invalid coincidence history or event clock")
             _PREDICTIONS.pop(self)
             cortical_out._credit_used = True
-            kwargs = ({"coincidence": (previous, scores.detach())} if previous is not None
-                      else {"predicted": scores.detach()})
+            kwargs = ({"coincidence": (previous, scores.detach()), "predicted_scale": predicted_scale}
+                      if previous is not None
+                      else {"predicted": scores.detach(), "predicted_scale": predicted_scale})
             return self._learn_token(cortical_out, target_token, self.token_ids,
                                      task_modulation, modulators, **kwargs)
         if self.requires_prediction_credit:
@@ -684,7 +782,7 @@ class SpikingLanguageLoop:
         return self._learn_token(cortical_out, target_token, token_ids, task_modulation, modulators)
 
     def _learn_token(self, cortical_out, target_token, token_ids, task_modulation,
-                     modulators, *, coincidence=None, predicted=None):
+                     modulators, *, coincidence=None, predicted=None, predicted_scale=None):
         if not self.learning_enabled or self.mode != "normal" or task_modulation <= 0.0:
             return {"loss": None, "loss_status": "not_updated",
                     "apical_error_norm": 0.0,
@@ -753,14 +851,18 @@ class SpikingLanguageLoop:
             # token logits into its local learning signal.
             weights = self.w_projector
             read = self.decoder_input(features)
+            scale = (float(predicted_scale) if predicted_scale is not None
+                     else self.effective_logit_scale(cortical_out, modulators=modulators))
             logits = (coincidence[1] if coincidence is not None else
                       predicted if predicted is not None else (read.to(weights) @ weights).to(features))
+            if coincidence is None and predicted is None and scale != 1.0:
+                logits = logits * scale
             target_position = self.token_to_col[int(target_token)]
             error = -torch.softmax(logits, dim=0)
             error[target_position] += 1.0
             self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
             # Local transpose credit assignment at the token synapse; no global BPTT.
-            device_error = error.to(weights)
+            device_error = error.to(weights) * scale if scale != 1.0 else error.to(weights)
             credit = self.decoder_input((weights @ device_error).to(features))
             if coincidence is None:
                 pattern_credit = credit[:self.pattern_feature_dim]
@@ -911,13 +1013,24 @@ class SpikingLanguageLoop:
             }
             freeze_representation = not bool(
                 getattr(self, "representation_updates_enabled", True))
+            enc_opt = getattr(self, "encoder_optimizer", "sgd")
+            enc_rms_decay = float(getattr(self, "projector_rms_decay", 0.99))
+            enc_rms_eps = float(getattr(self, "projector_rms_eps", 1e-4))
             encoder_update = (torch.zeros_like(self.temporal_encoder)
                               if freeze_representation
                               else vector_bins.transpose(0, 1) @ latent_credit)
             encoder_update = encoder_update / float(self.temporal_bins)
             temporal_encoder_before = self.temporal_encoder.clone()
             if not freeze_representation:
-                self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
+                temp_step = encoder_update.to(self.temporal_encoder)
+                if enc_opt == "rmsprop":
+                    temp_rms = getattr(self, "_temporal_rms_state", None)
+                    if temp_rms is None or temp_rms.shape != self.temporal_encoder.shape or temp_rms.device != self.temporal_encoder.device:
+                        temp_rms = torch.zeros_like(self.temporal_encoder, dtype=torch.float32)
+                        self._temporal_rms_state = temp_rms
+                    temp_rms.mul_(enc_rms_decay).add_(temp_step.float().square(), alpha=1.0 - enc_rms_decay)
+                    temp_step = temp_step / (temp_rms.to(temp_step).sqrt() + enc_rms_eps)
+                self.temporal_encoder.add_(temp_step,
                                           alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
             temporal_encoder_applied_delta_norm = float(
                 (self.temporal_encoder - temporal_encoder_before).norm())
@@ -930,8 +1043,16 @@ class SpikingLanguageLoop:
             mesh_vector_encoder_update = mesh_vector_encoder_update / float(self.temporal_bins)
             mesh_vector_encoder_before = self.mesh_vector_encoder.clone()
             if not freeze_representation:
+                mesh_step = mesh_vector_encoder_update.to(self.mesh_vector_encoder)
+                if enc_opt == "rmsprop":
+                    mesh_rms = getattr(self, "_mesh_vector_rms_state", None)
+                    if mesh_rms is None or mesh_rms.shape != self.mesh_vector_encoder.shape or mesh_rms.device != self.mesh_vector_encoder.device:
+                        mesh_rms = torch.zeros_like(self.mesh_vector_encoder, dtype=torch.float32)
+                        self._mesh_vector_rms_state = mesh_rms
+                    mesh_rms.mul_(enc_rms_decay).add_(mesh_step.float().square(), alpha=1.0 - enc_rms_decay)
+                    mesh_step = mesh_step / (mesh_rms.to(mesh_step).sqrt() + enc_rms_eps)
                 self.mesh_vector_encoder.add_(
-                    mesh_vector_encoder_update.to(self.mesh_vector_encoder),
+                    mesh_step,
                     alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
             mesh_vector_encoder_applied_delta_norm = float(
                 (self.mesh_vector_encoder - mesh_vector_encoder_before).norm())
@@ -1036,6 +1157,10 @@ class SpikingLanguageLoop:
             self.last_router_credit = receipt
             return receipt
         lr = float(getattr(self, "router_credit_lr", 0.01))
+        mode = str(getattr(self, "router_credit_mode", "mean"))
+        project_credit = getattr(
+            getattr(self.moe_cortex, "synaptic_mesh", None),
+            "project_population_credit_to_zone", None)
         for frame_index, frame in enumerate(frames):
             if frame_index >= credit_by_tick.shape[0]:
                 receipt["skipped"].append(f"credit_window_short:{getattr(frame, 'tick_id', frame_index)}")
@@ -1051,6 +1176,41 @@ class SpikingLanguageLoop:
                 receipt["skipped"].append(f"no_router_input:{getattr(frame, 'tick_id', frame_index)}")
                 continue
             tick_credit = credit_by_tick[frame_index].detach().float()
+            if mode == "zone_addressed" and callable(project_credit):
+                spikes = getattr(frame, "spikes_by_zone", None)
+                zone_weights = getattr(frame, "zone_weights", None)
+                tick_applied = False
+                for cid in ids:
+                    if not isinstance(spikes, torch.Tensor) or cid >= spikes.shape[0]:
+                        receipt["skipped"].append(f"no_zone_spikes:{getattr(frame, 'tick_id', frame_index)}:{cid}")
+                        continue
+                    zone_spike = spikes[cid].detach().float().reshape(-1)
+                    spike_mass = float(zone_spike.abs().sum())
+                    if spike_mass <= 0.0:
+                        receipt["skipped"].append(f"silent_zone:{getattr(frame, 'tick_id', frame_index)}:{cid}")
+                        continue
+                    local_credit = project_credit(tick_credit, cid).detach().float().reshape(-1)
+                    if local_credit.shape != zone_spike.shape:
+                        receipt["skipped"].append(f"zone_shape_mismatch:{getattr(frame, 'tick_id', frame_index)}:{cid}")
+                        continue
+                    gate = (float(zone_weights[cid])
+                            if isinstance(zone_weights, torch.Tensor) and cid < zone_weights.numel()
+                            else 1.0)
+                    zone_delta = float((local_credit @ zone_spike) / spike_mass) * gate
+                    if not math.isfinite(zone_delta):
+                        receipt["skipped"].append(f"nonfinite_credit:{getattr(frame, 'tick_id', frame_index)}:{cid}")
+                        continue
+                    if abs(zone_delta) < 1e-9:
+                        receipt["skipped"].append(f"zero_credit:{getattr(frame, 'tick_id', frame_index)}:{cid}")
+                        continue
+                    outcome = updater(router_input, [cid], zone_delta, lr=lr,
+                                      f_mod=float(task_modulation))
+                    receipt["rows_updated"] += int(outcome.get("updated_rows", 0))
+                    receipt["credit_abs_total"] += abs(zone_delta)
+                    tick_applied = True
+                if tick_applied:
+                    receipt["ticks_applied"] += 1
+                continue
             delta = float(tick_credit.mean())
             if not math.isfinite(delta):
                 receipt["skipped"].append(f"nonfinite_credit:{getattr(frame, 'tick_id', frame_index)}")
@@ -1356,6 +1516,20 @@ class SpikingLanguageLoop:
         if ("pool_before_projection" in state
                 and not isinstance(state["pool_before_projection"], bool)):
             raise ValueError("pool_before_projection checkpoint setting must be bool")
+        if "logit_scale" in state:
+            ls = state["logit_scale"]
+            if (isinstance(ls, bool) or not isinstance(ls, (int, float))
+                    or not math.isfinite(float(ls)) or float(ls) <= 0.0):
+                raise ValueError("logit_scale checkpoint setting must be finite and positive")
+        if ("adaptive_logit_scale_enabled" in state
+                and not isinstance(state["adaptive_logit_scale_enabled"], bool)):
+            raise ValueError("adaptive_logit_scale_enabled checkpoint setting must be bool")
+        if ("router_credit_mode" in state
+                and state["router_credit_mode"] not in ("mean", "zone_addressed")):
+            raise ValueError("router_credit_mode checkpoint setting is invalid")
+        if ("encoder_optimizer" in state
+                and state["encoder_optimizer"] not in ("sgd", "rmsprop")):
+            raise ValueError("encoder_optimizer checkpoint setting is invalid")
         projector = state.get("w_projector")
         if "decoder_axis" in state:
             self._validate_axis(state["decoder_axis"])
@@ -1421,6 +1595,10 @@ class SpikingLanguageLoop:
         # Old checkpoints do not contain this newly introduced option. Keep the
         # constructor/config value in that case, even in strict restore mode.
         pool_before_projection = bool(getattr(self, "pool_before_projection", False))
+        logit_scale = float(getattr(self, "logit_scale", 1.0))
+        adaptive_logit_scale_enabled = bool(getattr(self, "adaptive_logit_scale_enabled", False))
+        router_credit_mode = str(getattr(self, "router_credit_mode", "mean"))
+        encoder_optimizer = str(getattr(self, "encoder_optimizer", "sgd"))
         restored = load_runtime_tree(
             {k: v for k, v in vars(self).items() if k != "moe_cortex"},
             state,
@@ -1438,6 +1616,14 @@ class SpikingLanguageLoop:
             setattr(self, key, val)
         if "pool_before_projection" not in state:
             self.pool_before_projection = pool_before_projection
+        if "logit_scale" not in state:
+            self.logit_scale = logit_scale
+        if "adaptive_logit_scale_enabled" not in state:
+            self.adaptive_logit_scale_enabled = adaptive_logit_scale_enabled
+        if "router_credit_mode" not in state:
+            self.router_credit_mode = router_credit_mode
+        if "encoder_optimizer" not in state:
+            self.encoder_optimizer = encoder_optimizer
         # A restore over a calibrated owner must never contaminate an old
         # checkpoint. The default non-strict loader retains missing fields.
         if "decoder_axis" not in state:
