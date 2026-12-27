@@ -7,7 +7,7 @@ Never inject reference tokens, roles, EOS masks or repair decoded answers.
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import wraps
 import math
 import time
@@ -112,13 +112,14 @@ def _same_receipt(a, b):
 
 
 @contextmanager
-def _observe_raw_eos(core, *, strict=False):
+def _observe_raw_eos(core, *, strict=False, detailed=False):
     """Observe actual distributions; strict receipts are outside the live tree.
 
     The native ledger is still annotated as before. Strict mode independently
     binds its copied rows to the actual arguments, physical frame IDs, native
     mesh event flag, vocabulary order and raw EOS computation.
     """
+    if detailed and not strict:raise ValueError('Detailed delivery requires strict observation')
     name='_language_token_distribution'
     original=getattr(core,name)
     had=name in vars(core);prior=vars(core).get(name)
@@ -140,6 +141,7 @@ def _observe_raw_eos(core, *, strict=False):
                 raise ValueError('Invalid actual native decoder position/prefix')
             prefix = list(prefix)
             before = _native_clock(core)
+            if detailed:query_sha=data_sha256(args[0] if args else kwargs['q_vec'])
         tokens,logits,out,l5=original(*args,**kwargs)
         trace=core.last_token_evidence_trace
         if not trace:raise RuntimeError('No native distribution ledger')
@@ -181,6 +183,13 @@ def _observe_raw_eos(core, *, strict=False):
                          frame_ticks=frame_ticks,eventful=native_event,status=status,
                          vocabulary=len(registered),vocabulary_sha256=vocabulary_sha,
                          argmax=winner,raw_eos=dict(raw))
+            if detailed:
+                from ziwago.research.cam_delivery import capture_distribution_delivery
+                receipt['delivery'] = capture_distribution_delivery(core, frames, out, native_event)
+                # Target-blind, detached CPU copy outside the runtime tree.
+                receipt['raw_logits'] = logits.detach().cpu().clone()
+                receipt['decoder_tokens'] = list(tokens)
+                receipt['query_sha256'] = query_sha
             receipts.append(receipt)
             row['raw_eos']=raw
         else:
@@ -194,7 +203,7 @@ def _observe_raw_eos(core, *, strict=False):
 
 
 def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_tick,
-                               max_tokens):
+                               max_tokens, release_adaptation=False, recovery_windows=0, detailed=False):
     """Verify returned trajectory against independently observed raw calls.
 
     Standalone score_raw_generation remains a legacy unbound report scorer;
@@ -211,12 +220,17 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
             or not _same_receipt(result.get('episode_chain_segments_generated'),1)
             or not _same_receipt(result.get('episode_chain_sentences_generated'),1)
             or result.get('legacy_ngram_request',{}).get('requested') is not False
-            or result.get('mesh_recovery',{}).get('enabled') is not False
-            or result.get('mesh_recovery',{}).get('executed') is not False
-            or any(not _same_receipt(result.get('mesh_recovery',{}).get(k),0)
-                   for k in ('extra_windows_per_silent_token_cap','extra_windows_used','extra_ticks_used'))
-            or result.get('cortical_fast_adaptation_release',{}).get('applied') is not False):
+            or result.get('mesh_recovery',{}).get('enabled') is not bool(recovery_windows)
+            or not _same_receipt(result.get('mesh_recovery',{}).get('extra_windows_per_silent_token_cap'),recovery_windows)
+            or result.get('cortical_fast_adaptation_release',{}).get('applied') is not release_adaptation):
         raise ValueError('Returned rollout does not match the observed single-path policy')
+    if detailed:
+        from ziwago.research.cam_delivery import validate_rollout_recovery
+        validate_rollout_recovery(result, receipts, recovery_windows)
+    elif (recovery_windows or result.get('mesh_recovery',{}).get('executed') is not False
+          or any(not _same_receipt(result.get('mesh_recovery',{}).get(k),0)
+                 for k in ('extra_windows_used','extra_ticks_used'))):
+        raise ValueError('Recovery requires detailed physical verification')
     selected=[];surface=[];previous_tick=start_tick;distribution_ticks=0
     terminal=None
     for i,(row,rec) in enumerate(zip(trace,receipts)):
@@ -283,9 +297,16 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
                     (receipts[0]['tick_before']-start_tick)-(end_tick-receipts[-1]['tick_after']),
                 native_surface_verified=True)
 
-def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.):
+def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,
+                                release_adaptation=False,recovery_windows=0,detailed_delivery=False):
     """Measure production path with fresh rollback for each case. No targets enter it."""
     cases=_validate_cases(cases)
+    if (type(release_adaptation) is not bool or type(detailed_delivery) is not bool
+        or type(recovery_windows) is not int or not 0<=recovery_windows<=16
+        or (recovery_windows and not detailed_delivery)):
+        raise ValueError('Invalid explicit native policy; recovery requires detailed delivery')
+    if detailed_delivery and not getattr(core.life.cfg,'language_full_window',False):
+        raise ValueError('Detailed delivery requires full native physical windows')
     if (type(max_tokens) is not int or not 1<=max_tokens<=128
         or type(max_physical_ticks) is not int or max_physical_ticks<1
         or type(max_seconds) not in (int,float) or not math.isfinite(max_seconds) or max_seconds<=0):
@@ -299,21 +320,41 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
     for case in cases:
         if time.monotonic()-start>=max_seconds:raise TimeoutError('No partial native generation report')
         tick=_native_clock(core)
-        with core.evaluation_context():
-            with _observe_raw_eos(core,strict=True) as receipts:
+        if detailed_delivery:
+            from ziwago.research.cam_stepwise import _identity
+            exact_before=_identity(core)
+            from ziwago.research.cam_delivery import observe_fast_release, validate_fast_release
+            release_observer=observe_fast_release(core)
+        else:
+            release_observer=nullcontext([])
+        with core.evaluation_context(strict_content=True) if detailed_delivery else core.evaluation_context():
+            with release_observer as observed_release, _observe_raw_eos(core,strict=True,detailed=detailed_delivery) as receipts:
                 generated=core.pure_neural_generate_response(case.prompt,max_tokens=max_tokens,use_ngrams=False,
-                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False)
+                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=recovery_windows,release_adaptation=release_adaptation)
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,
-                                               end_tick=end_tick,max_tokens=max_tokens)
+                                               end_tick=end_tick,max_tokens=max_tokens,release_adaptation=release_adaptation,
+                                               recovery_windows=recovery_windows,detailed=detailed_delivery)
             row=score_raw_generation(case,generated,eos_token_id=core.eos_token_id,
                                      physical_ticks=advanced,max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             row.update(verified)
             for record,rec in zip(row['raw_decisions'],receipts):
                 record['physical_observation']={key:rec[key] for key in
                     ('tick_before','tick_after','frame_ticks')}
+                if detailed_delivery:
+                    record['delivery']=rec['delivery']
+                    record['query_sha256']=rec['query_sha256']
+                    record['raw_logits_sha256']=data_sha256(rec['raw_logits'])
+            if detailed_delivery:
+                from ziwago.research.cam_delivery import score_reference_on_free_prefix
+                validate_fast_release(generated,observed_release,release_adaptation)
+                row['canonical_reference']=score_reference_on_free_prefix(core,case.accepted[0],receipts)
+                row['observed_fast_release']=observed_release
+                row['adaptation_release']=dict(generated['cortical_fast_adaptation_release'])
+                row['recovery']=dict(generated['mesh_recovery'])
         if _native_clock(core)!=tick:raise RuntimeError('Native generation clock rollback failed')
+        if detailed_delivery and _identity(core)!=exact_before:raise RuntimeError('Native generation exact runtime rollback failed')
         used+=advanced
         if used>max_physical_ticks or time.monotonic()-start>=max_seconds:
             raise TimeoutError('No partial native generation report')
@@ -323,7 +364,10 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
             'cases_sha256':data_sha256([asdict(c) for c in cases]),'rows':outputs,
             'physical_ticks':used,'seconds':time.monotonic()-start,
             **{name:sum(int(r[name]) for r in outputs) for name in ('empty','immediate_eos','learned_eos','content_exact','completed_correct')},
-            'native_rollout_policy':'raw_argmax_one_beam_no_recovery_no_release',
+            'native_rollout_policy':('raw_argmax_one_beam_no_recovery_no_release' if not release_adaptation and not recovery_windows
+                                     else 'raw_argmax_one_beam_explicit_onset_and_dwell'),
+            **({'explicit_policy':{'release_adaptation':release_adaptation,'recovery_windows':recovery_windows},
+                'detailed_delivery':True} if detailed_delivery else {}),
             'observed_rollout_receipts_verified':True,
             'registered_vocab_count':len(core.spiking_language_loop.token_ids),
             'assimilation_claimed':False,'release_permitted':False}

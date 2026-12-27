@@ -41,6 +41,12 @@ def main(argv=None):
     fit=sub.add_parser('calibrate',help='Fit detached train-only source reliability; held-out dev admission')
     fit.add_argument('--pairs',required=True,type=Path);fit.add_argument('--split',required=True,type=Path,help='JSON train, dev, reserve semantic families')
     fit.add_argument('--l2',type=float,default=.1);fit.add_argument('--out',required=True,type=Path)
+    delivery=sub.add_parser('delivery',help='Exact anchor onset/dwell frontier with raw free and historical teacher diagnostics')
+    delivery.add_argument('--factory',required=True);delivery.add_argument('--anchor',required=True,type=Path);delivery.add_argument('--anchor-receipt',required=True,type=Path)
+    delivery.add_argument('--cases',required=True,type=Path,help='JSON array of declared GenerationCase rows; first accepted answer is canonical')
+    delivery.add_argument('--disposable',action='store_true',required=True);delivery.add_argument('--out',required=True,type=Path)
+    delivery.add_argument('--caps',nargs='+',type=int,default=[0,1,2,4]);delivery.add_argument('--tokens',type=int,default=16)
+    delivery.add_argument('--physical-ticks',type=int,default=16384);delivery.add_argument('--seconds',type=float,default=300.)
     a=p.parse_args(argv)
     if a.out is not None and (a.out.exists() or a.out.is_symlink()):p.error('Refusing to overwrite an existing report')
     if a.command=='references':
@@ -53,6 +59,13 @@ def main(argv=None):
         core=_factory(a.factory)()
         report=capture_cam_source_pairs(core,capture,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),
             disposable=a.disposable,max_positions=a.positions,max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
+    elif a.command=='delivery':
+        from .cam_delivery_frontier import run_delivery_frontier
+        from ziwago.evaluation.native_generation_probe import GenerationCase
+        cases=[GenerationCase(**{**x,'accepted':tuple(x['accepted'])}) for x in _json(a.cases)]
+        core=_factory(a.factory)()
+        report=run_delivery_frontier(core,cases,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),
+              disposable=a.disposable,dwell_caps=a.caps,max_tokens=a.tokens,max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
     elif a.command=='calibrate':
         from .cam_calibration import fit_source_reliability
         captured,split=_json(a.pairs),_json(a.split)
