@@ -158,6 +158,8 @@ class DendriticTree:
             raise ValueError("idle dt_ms must be finite and nonnegative")
         if dt == 0.0:
             return
+        if dt > torch.finfo(self.bap_time.dtype).max:
+            raise ValueError("idle dt_ms exceeds physical dendritic clock range")
         self.branch_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
         self.plateau = (self.plateau - dt).clamp_min(0.0)
         self.bap_time = self.bap_time + dt
@@ -176,6 +178,21 @@ class DendriticTree:
         # состояния уже релаксированы.
         self.theta_ca = self.theta_ca_base
 
+    def _master_input(self, value):
+        """Widen reduced-precision events entering the FP32 physical owner."""
+        return (value.float() if self.w_syn.dtype == torch.float32
+                and isinstance(value, torch.Tensor)
+                and value.dtype in (torch.float16, torch.bfloat16) else value)
+
+    def _learning_rate(self, eta, f_mod):
+        eta = float(eta)
+        if not math.isfinite(eta) or eta < 0.0:
+            raise ValueError("eta must be finite and nonnegative")
+        lr = eta * max(0.1, min(2.5, f_mod))
+        if not math.isfinite(lr * 1.6) or lr * 1.6 > torch.finfo(self.w_syn.dtype).max:
+            raise ValueError("eta exceeds physical dendritic update range")
+        return lr
+
     def step(self, x_in: torch.Tensor, soma_spikes: torch.Tensor,
              apical_potential: Optional[torch.Tensor] = None,
              dt: float = 1.0, *,
@@ -186,6 +203,15 @@ class DendriticTree:
         dt = float(dt)
         if not math.isfinite(dt) or dt <= 0.0:
             raise ValueError("dendritic dt must be finite and positive")
+        x_in = self._master_input(x_in)
+        soma_spikes = self._master_input(soma_spikes)
+        apical_potential = self._master_input(apical_potential)
+        if not x_in.is_floating_point():
+            raise ValueError("x_in must be floating point")
+        if soma_spikes.device != x_in.device:
+            raise ValueError("dendritic event devices must match")
+        if apical_potential is not None and apical_potential.device != x_in.device:
+            raise ValueError("apical_potential device must match dendritic input")
         if x_in.dim() == 1:
             x_in = x_in.unsqueeze(0)
         if x_in.ndim != 2 or x_in.shape[0] == 0 or x_in.shape[1] != self.d:
@@ -201,6 +227,19 @@ class DendriticTree:
             if (apical_potential.ndim != 2 or apical_potential.shape[1] != self.n
                     or apical_potential.shape[0] not in (1, B)):
                 raise ValueError(f"apical_potential must have shape [N] or [B, {self.n}].")
+        working_dtype = x_in.dtype if self.branch_v.shape[0] != B else self.branch_v.dtype
+        limit = torch.finfo(working_dtype).max
+        if dt > limit:
+            raise ValueError("dendritic dt exceeds physical clock range")
+        for name, value in (("theta_ca", self.theta_ca), ("theta_drop", self.theta_drop),
+                            ("plateau_ms", self.plateau_ms), ("bac_window", self.bac_window),
+                            ("shifted_theta_ca", self.theta_ca - self.theta_drop)):
+            if not math.isfinite(float(value)) or abs(float(value)) > limit:
+                raise ValueError(f"{name} must be finite in physical dendritic range")
+        if self.plateau_ms < 0.0 or self.bac_window < 0.0:
+            raise ValueError("dendritic plateau and BAC intervals must be nonnegative")
+        if self.branch_v.shape[0] == B and self.branch_v.device != x_in.device:
+            raise ValueError("dendritic state device must match input; reset_state on input device")
         if self.branch_v.shape[0] != B:
             self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
 
@@ -315,9 +354,13 @@ class DendriticTree:
         """Set the current Ca²⁺ threshold relative to its unmodulated baseline."""
         if not math.isfinite(shift):
             raise ValueError("theta_ca shift must be finite.")
+        base = float(getattr(self, "theta_ca_base", self.theta_ca))
+        candidate = base + float(shift)
+        if not math.isfinite(candidate) or abs(candidate) > torch.finfo(self.branch_v.dtype).max:
+            raise ValueError("theta_ca shift exceeds physical dendritic range")
         if not hasattr(self, "theta_ca_base"):
-            self.theta_ca_base = float(self.theta_ca)
-        self.theta_ca = self.theta_ca_base + float(shift)
+            self.theta_ca_base = base
+        self.theta_ca = candidate
         return self.theta_ca
 
     def _validate_branch_credit(self, value: torch.Tensor, reference: torch.Tensor,
@@ -350,6 +393,17 @@ class DendriticTree:
         # пластический гейт — это отсутствие обучения, а не отсутствие
         # измерения. Раньше `learn()` с f_mod=0 стирал соматическую и
         # апикальную ошибку, и потребитель (MoE) всегда видел 0.
+        device_type = self.w_syn.device.type
+        if (self.w_syn.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                and torch.is_autocast_enabled(device_type)):
+            with torch.autocast(device_type=device_type, enabled=False):
+                return DendriticTree.learn(
+                    self, error, x_in, apical_error, f_mod, eta,
+                    branch_evidence=branch_evidence)
+        f_mod = float(f_mod)
+        if not math.isfinite(f_mod):
+            raise ValueError("f_mod must be finite")
+        x_in, error, apical_error = map(self._master_input, (x_in, error, apical_error))
         if x_in is None:
             raise ValueError("x_in is required and must have shape [D] or [B,D].")
         if x_in.dim() == 1:
@@ -365,6 +419,9 @@ class DendriticTree:
         # f_mod=0 and calls before a successful step are valid no-op paths.
         if f_mod <= 0.0:
             return 0.0
+        lr = self._learning_rate(eta, f_mod)
+        if x.device != self.w_syn.device or x.dtype != self.w_syn.dtype:
+            raise ValueError("dendritic teaching input must match physical owner dtype/device")
         if branch_evidence is None:
             if (not hasattr(self, "_last_branch_act")
                     or getattr(self, "_last_somatic_target", None) is None):
@@ -375,9 +432,13 @@ class DendriticTree:
                 raise ValueError("Delayed branch evidence requires explicit teaching error")
             if not isinstance(branch_evidence, tuple) or len(branch_evidence) != 2:
                 raise ValueError("Invalid delayed branch evidence")
-            b_act, branch_on = branch_evidence
+            b_act, branch_on = map(self._master_input, branch_evidence)
             self._validate_branch_credit(b_act, x, "branch activity")
             self._validate_branch_credit(branch_on, x, "plateau activity")
+        b_act, branch_on = map(self._master_input, (b_act, branch_on))
+        if self.w_syn.dtype == torch.float32 and (
+                b_act.dtype != torch.float32 or branch_on.dtype != torch.float32):
+            raise ValueError("branch evidence must match FP32 physical owner dtype")
         batch_size = int(b_act.shape[0])
         if x.shape[0] != batch_size:
             raise ValueError(
@@ -399,6 +460,8 @@ class DendriticTree:
             raise ValueError(
                 f"error batch {err_soma.shape[0]} must match the preceding dendrite step batch {batch_size}."
             )
+        if err_soma.device != x.device or err_soma.dtype != self.w_syn.dtype:
+            raise ValueError("somatic error must match physical owner dtype/device")
         if apical_error is not None:
             if apical_error.dim() == 1:
                 if apical_error.shape[0] != self.n:
@@ -414,15 +477,12 @@ class DendriticTree:
                 raise ValueError(
                     f"apical_error batch {err_ap.shape[0]} must match the preceding dendrite step batch {batch_size}."
                 )
+            if err_ap.device != x.device or err_ap.dtype != self.w_syn.dtype:
+                raise ValueError("apical error must match physical owner dtype/device")
             combined_err = 0.65 * err_soma + 0.35 * err_ap
-            self.last_apical_fep_error = float(err_ap.abs().mean().item())
-            self.last_apical_fep_error_available = True
         else:
             combined_err = err_soma
 
-        self.last_somatic_fep_error = float(err_soma.abs().mean().item())
-        self.last_somatic_fep_error_available = True
-        lr = eta * max(0.1, min(2.5, float(f_mod)))
 
         # 1. Обновление α_{i,k} [N, K] по совместной сомато-апикальной ошибке FEP.
         # Молчащая ветвь (нет ни драйва, ни Ca²⁺-плато) не должна
@@ -432,7 +492,7 @@ class DendriticTree:
         branch_participation = ((b_act > 0.0) | (branch_on > 0.0)).to(b_act.dtype)
         branch_participation = branch_participation.amax(dim=0)          # [N, K]
         d_alpha = lr * (combined_err.unsqueeze(-1) * b_act).mean(0) * branch_participation
-        self.alpha = (self.alpha + d_alpha).clamp(0.1, 2.5)
+        next_alpha = (self.alpha + d_alpha).clamp(0.1, 2.5)
 
         # 2. Внутриветочная кластеризация w_syn [K, D] с модуляцией от локальных Ca²⁺/NMDA-плато
         branch_err = (
@@ -443,14 +503,36 @@ class DendriticTree:
             == self.mask.to(x.device).unsqueeze(0)
         ).float()  # [K, D]
         dw_syn = lr * 1.6 * torch.einsum("bk,bd->kd", branch_err, x) / batch_size * branch_mask
-        self.w_syn = (self.w_syn + dw_syn).clamp(-3.0, 3.0)
+        next_syn = (self.w_syn + dw_syn).clamp(-3.0, 3.0)
 
         # 3. Адаптация ADCG апикального гейта ветвей
+        next_gate = None
         if apical_error is not None:
             dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * branch_on).mean(0)
-            self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
+            next_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
 
-        return float(d_alpha.abs().mean().item() + dw_syn.abs().mean().item())
+        # Stage all weight and telemetry changes until the three updates are
+        # materialized. Keep the existing reduction arithmetic; stack
+        # scalar telemetry and validity bits for one host read (important on GPU).
+        scalars = [err_soma.abs().mean(), d_alpha.abs().mean(), dw_syn.abs().mean(),
+                   torch.isfinite(next_alpha).all(), torch.isfinite(next_syn).all()]
+        if next_gate is not None:
+            scalars += [err_ap.abs().mean(), torch.isfinite(next_gate).all()]
+        soma_mean, alpha_mean, syn_mean, alpha_ok, syn_ok, *apical = torch.stack(
+            [value.detach() for value in scalars]).cpu().tolist()
+        if (not all(math.isfinite(v) for v in (soma_mean, alpha_mean, syn_mean))
+                or not alpha_ok or not syn_ok
+                or (apical and (not math.isfinite(apical[0]) or not apical[1]))):
+            raise ValueError("nonfinite dendritic teaching update")
+        self.alpha = next_alpha
+        self.w_syn = next_syn
+        self.last_somatic_fep_error = soma_mean
+        self.last_somatic_fep_error_available = True
+        if next_gate is not None:
+            self.w_apical_gate = next_gate
+            self.last_apical_fep_error = apical[0]
+            self.last_apical_fep_error_available = True
+        return float(alpha_mean + syn_mean)
 
     @torch.no_grad()
     def learn_apical_gate(self, apical_error: torch.Tensor,
@@ -464,6 +546,9 @@ class DendriticTree:
             raise ValueError("f_mod must be finite and nonnegative")
         if f_mod == 0.0:
             return 0.0
+        lr = self._learning_rate(eta, f_mod)
+        apical_error = self._master_input(apical_error)
+        on_evidence = self._master_input(on_evidence)
         if apical_error.dim() == 1:
             if apical_error.shape[0] != self.n:
                 raise ValueError(f"apical_error must have last dimension {self.n}.")
@@ -474,12 +559,18 @@ class DendriticTree:
             err_ap = apical_error
         else:
             raise ValueError("apical_error must have shape [N] or [B,N].")
-        branch_on = self._last_on if on_evidence is None else on_evidence
+        branch_on = self._master_input(self._last_on if on_evidence is None else on_evidence)
         if on_evidence is not None:
             self._validate_branch_credit(branch_on, err_ap, "plateau activity")
         if err_ap.shape[0] != branch_on.shape[0]:
             raise ValueError("apical_error batch must match the preceding dendrite step batch.")
-        lr = float(eta) * max(0.1, min(2.5, f_mod))
+        if err_ap.device != self.w_apical_gate.device or err_ap.dtype != self.w_apical_gate.dtype:
+            raise ValueError("apical error must match physical owner dtype/device")
         dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * branch_on).mean(0)
-        self.w_apical_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
-        return float(dw_ap.abs().mean().item())
+        next_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
+        mean, gate_ok = torch.stack((dw_ap.abs().mean(),
+                                    torch.isfinite(next_gate).all())).cpu().tolist()
+        if not math.isfinite(mean) or not gate_ok:
+            raise ValueError("nonfinite apical gate update")
+        self.w_apical_gate = next_gate
+        return float(mean)
