@@ -20,7 +20,7 @@ def test_feedback_zone_address_is_integral_scalar_before_cast(bad):
     assert torch.equal(m.project_population_credit_to_zone(torch.arange(8.),torch.tensor(1)),expected)
 
 
-@pytest.mark.parametrize('bad',['fractional_targets','integer_valued_float_targets','complex_weights','complex_credit'])
+@pytest.mark.parametrize('bad',['fractional_targets','integer_valued_float_targets','int32_targets','complex_weights','complex_credit','quantized_weights','quantized_credit'])
 def test_credit_projection_rejects_malformed_receipt_before_lossy_cast(bad):
     m=CorticalSynapticMesh(2,8,seed=19)
     credit=torch.arange(8.)
@@ -28,8 +28,11 @@ def test_credit_projection_rejects_malformed_receipt_before_lossy_cast(bad):
         m.zone_targets=m.zone_targets.float()
         m.zone_targets[0,0,0]=1.75
     elif bad=='integer_valued_float_targets': m.zone_targets=m.zone_targets.float()
+    elif bad=='int32_targets': m.zone_targets=m.zone_targets.int()
     elif bad=='complex_weights': m.zone_connection_weights=m.zone_connection_weights.to(torch.complex64)+.5j
     elif bad=='complex_credit': credit=credit.to(torch.complex64)+.5j
+    elif bad=='quantized_weights': m.zone_connection_weights=torch.quantize_per_tensor(m.zone_connection_weights,.1,0,torch.qint8)
+    elif bad=='quantized_credit': credit=torch.quantize_per_tensor(credit,.1,0,torch.qint8)
     # The projector is read-only even for malformed evidence. Tensor clones
     # also cover invalid complex maps without depending on export dtype support.
     a,b=m.zone_targets.clone(),m.zone_connection_weights.clone()

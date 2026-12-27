@@ -1942,7 +1942,7 @@ class CorticalSynapticMesh:
         if not 0 <= zone < self.n_zones:
             raise ValueError(f"zone_id must be in [0, {self.n_zones}), got {zone}")
         raw_credit = torch.as_tensor(population_credit)
-        if raw_credit.is_complex() or raw_credit.layout != torch.strided:
+        if raw_credit.is_complex() or raw_credit.is_quantized or raw_credit.layout != torch.strided:
             raise ValueError("Population credit must be dense real numeric data")
         credit = raw_credit.detach().float()
         if credit.ndim < 1 or credit.shape[-1] != self.n_population:
@@ -1960,9 +1960,9 @@ class CorticalSynapticMesh:
                 or target_map.shape != expected or weight_map.shape != expected):
             raise ValueError("Mesh zone projection has an invalid sparse-map shape")
         if (target_map.layout != torch.strided or weight_map.layout != torch.strided
-                or target_map.dtype not in (torch.int32, torch.int64)
-                or weight_map.is_complex()):
-            raise ValueError("Mesh zone projection requires integer targets and real weights")
+                or target_map.dtype != torch.long
+                or weight_map.is_complex() or weight_map.is_quantized):
+            raise ValueError("Mesh zone projection requires native int64 integer targets and dense real weights")
         targets = target_map[zone].to(device=credit.device, dtype=torch.long)
         weights = weight_map[zone].to(device=credit.device, dtype=credit.dtype)
         if (not bool(torch.isfinite(weights).all())
