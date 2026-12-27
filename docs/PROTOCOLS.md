@@ -613,3 +613,16 @@ prefix at identical restored anchor; compare shared-prefix native rows,
 include full vocabulary and EOS, and validate actual free generation.
 No offline boundary, chronological replay, checkpoint planning or response
 secant policy enabled. Re-run G3 A–G before claiming transfer.
+
+[Wave37](archive/WAVE37_SWARM_AUDIT.md): current replay credit owns a
+deep independent receipt; explicitly scored target/loss and source locator
+must agree with current evidence. Invalid selected sleep input retains
+queue record and fail-stop; atomic tick can restore the prior state.
+Validate mutable phase and orchestration controls before their physical
+owners advance. CPU external NumPy checkpoint writes must bump the owner
+PyTorch version, and deferred PDSR metadata is part of protected rollback.
+Native captured spike counts must be binary at each observed physical
+cell and Mesh activity/source sentinel must agree. Legal sequence
+marginal weights use stable trie posterior rather than rounded full-path
+log scores; EOS margins are difference-first. Hindsight dwell frontier
+must not be deployed as a causal policy or called content evidence.

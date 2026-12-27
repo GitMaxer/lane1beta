@@ -473,3 +473,31 @@ Wave35 hosted CI missing-SciPy reference now replaced with NumPy quadrature.
 One nested evaluation regression detected at integration, fixed and retested
 before final gate. No G3 or GPU execution in Wave36; prior Wave27 pilot
 unchanged. Exact new-source G3 preflight still required.
+
+### Wave37 — physical clock, provenance and external probability (2026-12-27 EET)
+
+[Consolidated audit, evidence and primary research](archive/WAVE37_SWARM_AUDIT.md).
+Native source SHA `8403a086bc6aa2ffa57131683ff1ae6b5a03268959b879bb03d59e3c829af2d8`.
+Exact 12/12 whole raw native state/receipt hashes versus Wave36, no projection.
+Two actual full-runtime rollback faults fixed: version-bypassing NumPy
+checkpoint writes and omitted telemetry-disabled deferred PDSR metadata.
+BF16 checkpoint same-owner copy and real Mesh source/activity validation.
+Mutable integration/chemistry controls admission; durable nested replay
+receipt ownership, invalid selected replay preserved for diagnostic/atomic
+rollback. Legacy standalone synaptic elapsed aging/resources independent
+of teaching gate while externally clocked owner unchanged. Extreme-rate
+sleep-pressure propagation corrected, 240 ordinary transitions exact.
+DHT live-owner address consistency and signed CA3 evidence; PhaseVSA
+zero-population reachability investigated without activating dynamics.
+Exact VSA modular collision guards and CPU projection 1.16× (long binding
+4.16× microfixture), sampled address 1.87×; owner validation cost 0.62×
+honestly reported. Stable external legal-answer trie responsibilities and
+EOS score margin; no training or inference-filter change in living path.
+Offline dwell oracle: 96 isolated native source-coverage observations
+all eventful even at one tick; not evidence of content or a deployable
+one-tick policy. No new phase integrator or halting rule active.
+
+Final selected CPU gate with SciPy import blocked: **2411 passed,
+3 skipped, 15 subtests passed** in 246.75s (189 entries, PyTorch 2.16.0+cpu).
+5370 collected. All 147 new selected tests pass. No G3 or GPU execution;
+earlier Wave27 pilot unchanged and RUNNING at 02:16 EET.
