@@ -203,13 +203,13 @@ class HashedCorticalSDREncoder:
         # 4. Локальный k-WTA внутри каждого окна размера W = 16: [B, M, k]
         top_vals, top_local_idx = local_scores.topk(self.active_per_module, dim=-1)
         winner_bins = torch.gather(win_bins, dim=-1, index=top_local_idx)  # [B, M, k]
-        winner_channels = (phase_key + top_local_idx * 5) % self.d_micro
         global_indices = (winner_bins + self.module_base.unsqueeze(-1)).reshape(bsz, -1)  # [B, M*k]
 
         sdr = torch.zeros(bsz, self.n_sdr, dtype=torch.float32, device=token_ids.device)
         sdr.scatter_(1, global_indices.to(token_ids.device), 1.0)
 
         if learn:
+            winner_channels = (phase_key + top_local_idx * 5) % self.d_micro
             # Локальное Хеббовское укрепление выигравших синаптических ядер
             with torch.no_grad():
                 # Обновляем ровно те фазовые каналы, которые участвовали в local_scores.
@@ -517,8 +517,32 @@ class CompositionalVSABPEEncoder:
                 leaves.append(cur if cur >= 0 else 0)
             else:
                 left_id, right_id = self.bpe_children[cur]
+                if left_id >= cur or right_id >= cur:
+                    # Standard BPE merges descend in token ID, proving this
+                    # fast path cannot cycle. Custom vocabularies need not be
+                    # topologically numbered; use the full path-aware walk.
+                    return self._decompose_general_tree(tid)
                 stack.append(right_id)
                 stack.append(left_id)
+        return leaves
+
+    def _decompose_general_tree(self, tid: int) -> List[int]:
+        """Iterative DFS, rejecting cycles without deduplicating repeated leaves."""
+        stack = [(tid, False)]
+        active = set()
+        leaves = []
+        while stack:
+            cur, exiting = stack.pop()
+            if exiting:
+                active.remove(cur)
+            elif cur < self.n_base or cur not in self.bpe_children:
+                leaves.append(cur if cur >= 0 else 0)
+            else:
+                if cur in active:
+                    raise ValueError(f"Cyclic BPE decomposition at token {cur}")
+                active.add(cur)
+                left_id, right_id = self.bpe_children[cur]
+                stack.extend(((cur, True), (right_id, False), (left_id, False)))
         return leaves
 
     def _fallback_tag_bins(self) -> tuple[int, ...]:
@@ -675,7 +699,7 @@ class CompositionalVSABPEEncoder:
         return self._bins_to_sdr(self._token_bins(token_id))
 
     @torch.no_grad()
-    def compile_cortical_table(self, token_ids) -> torch.Tensor:
+    def compile_cortical_table(self, token_ids, *, batched_projection: bool = False) -> torch.Tensor:
         """Read-only compact 64D table without allocating dense token SDRs.
 
         The fallback tag is derived once from the current base table, never
@@ -686,10 +710,45 @@ class CompositionalVSABPEEncoder:
         """
         tag = self._fallback_tag_bins()
         rows=[]
+        # Experimental read-only CPU batch path. Do not silently change the
+        # native projection or the default table compiler: FP32 reduction
+        # implementation can depend on shapes/backend, so it requires
+        # independent byte-level qualification before promotion.
+        batch_ok = (batched_projection and type(self.w_proj) is torch.Tensor
+                    and self.w_proj.device.type == "cpu" and self.w_proj.dtype == torch.float32
+                    and self.w_proj.layout == torch.strided and self.w_proj.is_contiguous()
+                    and self.w_proj.shape == (self.d_out,self.n_sdr)
+                    and 1 <= self.d_out <= 1024 and 1 <= self.active_per_module*self.n_modules <= 128
+                    and bool(torch.isfinite(self.w_proj).all()))
+        if not batch_ok:
+            for token_id in token_ids:
+                bins=self._token_bins(token_id,fallback_tag=tag)
+                idx=torch.unique((bins.long()+self.module_offsets).reshape(-1),sorted=True)
+                rows.append(self.w_proj[:,idx].sum(dim=-1))
+            if not rows:
+                return self.w_proj.new_empty((0,self.d_out))
+            return torch.stack(rows)
+        pending = []
+
+        def flush():
+            if pending:
+                # Bound temporary projection matrix to at most 64×1024×128
+                # floats; homogeneous sorted addresses preserve row order.
+                indices = torch.stack(pending)
+                rows.extend(self.w_proj[:,indices].sum(dim=-1).transpose(0,1).unbind(0))
+                pending.clear()
+
         for token_id in token_ids:
             bins=self._token_bins(token_id,fallback_tag=tag)
             idx=torch.unique((bins.long()+self.module_offsets).reshape(-1),sorted=True)
-            rows.append(self.w_proj[:,idx].sum(dim=-1))
+            if (idx.device.type == "cpu" and idx.numel() == self.active_per_module*self.n_modules):
+                pending.append(idx)
+                if len(pending) >= 64:
+                    flush()
+            else:
+                flush()
+                rows.append(self.w_proj[:,idx].sum(dim=-1))
+        flush()
         if not rows:
             return self.w_proj.new_empty((0,self.d_out))
         return torch.stack(rows)
