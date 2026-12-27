@@ -16,6 +16,7 @@ H₂S → D-серин → NMDA: астроглиальный путь; H₂S п
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import math
 from .modulators import _finite_real
 
@@ -318,9 +319,16 @@ class VolumeTransmission:
             if emit_mask is None:
                 emit_mask = src > 0.5
             emit = emit_mask.to(src.dtype) * src
-            conv = torch.nn.functional.conv1d(
-                emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
-                padding=self.radius).squeeze(1)
+            # A caller's AMP policy must not round FP32 diffusion before
+            # integrating the physical NO concentration. Explicit lower-
+            # precision inputs still follow their existing dtype policy.
+            device_type = emit.device.type
+            isolate_amp = (emit.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                           and torch.is_autocast_enabled(device_type))
+            with torch.autocast(device_type, enabled=False) if isolate_amp else nullcontext():
+                conv = torch.nn.functional.conv1d(
+                    emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
+                    padding=self.radius).squeeze(1)
             no = no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay, h2s_source_fraction = self._decay_source(dt, self.tau_h2s)

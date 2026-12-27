@@ -21,6 +21,7 @@ r"""Дендритные ветви Poirazi (Neuron 2003) + Beniaguev-inspired �
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 import math
 from typing import Optional
@@ -284,11 +285,20 @@ class DendriticTree:
 
         # 1. Вход на каждую из K=7 ветвей + 7-уровневый каскад Beniaguev et al. (2021)
         branch_mask = self._branch_affinity(x_in.device, x_in.dtype)
-        raw_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
-        n_branch_in = raw_branch_in
-        if self.enable_deep_7level and self.k >= 5:
-            # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
-            n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
+        # A FP32 owner has already widened reduced-precision events. Ambient
+        # AMP would otherwise narrow both matrix products again and may flip
+        # physical threshold decisions. Retain the raw projection for the
+        # existing strict transactional finite-state guard.
+        device_type = x_in.device.type
+        isolate_amp = (self.w_syn.dtype == x_in.dtype == torch.float32
+                       and device_type in ("cpu", "cuda")
+                       and torch.is_autocast_enabled(device_type))
+        with torch.autocast(device_type, enabled=False) if isolate_amp else nullcontext():
+            raw_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
+            n_branch_in = raw_branch_in
+            if self.enable_deep_7level and self.k >= 5:
+                # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
+                n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
 
         v = n_branch_in.unsqueeze(1).expand(-1, self.n, -1)  # [B, N, K]
 
