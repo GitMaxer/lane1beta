@@ -82,8 +82,11 @@ class ReadoutRegulators:
         """Readiness от DCC для HARD-консолидации ACL."""
         from ziwago.cortex.dcc import DevelopmentalReadinessController
 
-        if self.dcc is None:
-            self.dcc = DevelopmentalReadinessController(
+        # Do not publish a lazy developmental owner before its first valid
+        # observation has been admitted and the physical clock has advanced.
+        dcc = self.dcc
+        if dcc is None:
+            dcc = DevelopmentalReadinessController(
                 n_zones=n_tiles,
                 tau_mature=self.dcc_tau_mature,
                 theta_r=self.dcc_theta_r,
@@ -99,7 +102,9 @@ class ReadoutRegulators:
         pred = torch.full_like(exc, float(target_prob))
         obs = {"itpc": itpc, "pred_accuracy": pred, "exc": exc,
                "inh": inh, "n_events": n_events}
-        return self.dcc.tick(obs, dt=self.acl_dt)
+        receipt = dcc.tick(obs, dt=self.acl_dt)
+        self.dcc = dcc
+        return receipt
 
     def validate_acl_configuration(self, readout, *, explicit=False):
         """Admit ACL row ownership before any episode/regulator write.
@@ -110,7 +115,11 @@ class ReadoutRegulators:
         """
         if type(self.acl_enabled) is not bool:
             raise ValueError("acl_enabled must be bool")
-        if not self.acl_enabled and not explicit:
+        # DCC uses the same row partition and elapsed-time input even when
+        # ACL's consumer is explicitly switched off. Admitting only ACL
+        # would let a DCC-only teaching request write CA3/vocab before error.
+        acl_active = self.acl_enabled or explicit
+        if not acl_active and not self.dcc_enabled:
             return None
         ts = self.acl_tile_size
         if isinstance(ts, bool) or not isinstance(ts, Integral) or ts <= 0:
@@ -120,6 +129,10 @@ class ReadoutRegulators:
         dt = self.acl_dt
         if isinstance(dt, bool) or not isinstance(dt, Real) or not math.isfinite(dt) or dt <= 0:
             raise ValueError("acl_dt must be finite and positive")
+        if self.dcc_enabled and self.dcc is not None and self.dcc.n_zones != n_tiles:
+            raise ValueError("DCC tile layout differs from existing physical developmental state")
+        if not acl_active:
+            return None
         if self.acl is not None:
             if self.acl.tile_size != ts or self.acl.n_tiles != n_tiles:
                 raise ValueError("ACL tile layout differs from existing physical glial state")
@@ -233,7 +246,7 @@ class ReadoutRegulators:
             set_module_presence()
             return stats
         acl_layout = self.validate_acl_configuration(r)
-        if acl_layout is not None:
+        if acl_layout is not None or self.dcc_enabled:
             self._validate_acl_drive(r, d_nmda)
         n_active = len(r.col_to_tok)
         components = r._readout_components(d_nmda, q_norm, n_active)
