@@ -298,9 +298,11 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
                 native_surface_verified=True)
 
 def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,
-                                release_adaptation=False,recovery_windows=0,detailed_delivery=False):
+                                release_adaptation=False,recovery_windows=0,detailed_delivery=False,query_preparation_mode='native'):
     """Measure production path with fresh rollback for each case. No targets enter it."""
     cases=_validate_cases(cases)
+    if query_preparation_mode not in ('native','consistent','angle_control') or (query_preparation_mode!='native' and not detailed_delivery):
+        raise ValueError('Explicit ordered query probe requires detailed native evidence')
     if (type(release_adaptation) is not bool or type(detailed_delivery) is not bool
         or type(recovery_windows) is not int or not 0<=recovery_windows<=16
         or (recovery_windows and not detailed_delivery)):
@@ -330,7 +332,10 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
         with core.evaluation_context(strict_content=True) if detailed_delivery else core.evaluation_context():
             with release_observer as observed_release, _observe_raw_eos(core,strict=True,detailed=detailed_delivery) as receipts:
                 generated=core.pure_neural_generate_response(case.prompt,max_tokens=max_tokens,use_ngrams=False,
-                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=recovery_windows,release_adaptation=release_adaptation)
+                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=recovery_windows,release_adaptation=release_adaptation,
+                    **({'query_preparation_mode':query_preparation_mode} if query_preparation_mode!='native' else {}))
+            if query_preparation_mode!='native' and generated.get('query_preparation_mode')!=query_preparation_mode:
+                raise ValueError('Returned generation query mode differs from declared ordered probe')
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,
@@ -339,6 +344,7 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
             row=score_raw_generation(case,generated,eos_token_id=core.eos_token_id,
                                      physical_ticks=advanced,max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             row.update(verified)
+            if query_preparation_mode!='native':row['query_preparation_mode']=query_preparation_mode
             for record,rec in zip(row['raw_decisions'],receipts):
                 record['physical_observation']={key:rec[key] for key in
                     ('tick_before','tick_after','frame_ticks')}
@@ -371,6 +377,7 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
             **({'explicit_policy':{'release_adaptation':release_adaptation,'recovery_windows':recovery_windows},
                 'detailed_delivery':True} if detailed_delivery else {}),
             'observed_rollout_receipts_verified':True,
+            **({'query_preparation_mode':query_preparation_mode} if query_preparation_mode!='native' else {}),
             'registered_vocab_count':len(core.spiking_language_loop.token_ids),
             'assimilation_claimed':False,'release_permitted':False}
 

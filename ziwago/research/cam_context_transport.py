@@ -113,6 +113,17 @@ def transport_poles(core,q_raw,poles,mode,use_ngrams):
     return result
 
 
+def capture_preparation(core,prep,chosen):
+    """Observe the actual input of the preparation call, not just its answer pole."""
+    s=_active(core)
+    if s is None:return
+    r=s['current']
+    if r is None or 'actual_prep_input' in r or s['capture_phase']!='query':
+        raise RuntimeError('Missing actual context preparation')
+    r.update(actual_prep_input=_detach(prep),chosen_answer_query=_detach(chosen),
+             prep_tick_before=int(core.chemistry.tick))
+
+
 def finish_query(core,q,poles):
     s=_active(core)
     if s is None:return

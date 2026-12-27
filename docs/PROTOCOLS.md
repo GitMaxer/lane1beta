@@ -728,3 +728,36 @@ free outcomes are separate from physical reference-prefix localization.
 Fresh marker combinations/prompt families are never trained or used to
 select arms. Neither this guarded experiment nor its synthetic receipts
 admit a real private checkpoint; no production activation or G3 claim.
+
+### CAM Phase X — signed directional coherence and ordered preparation
+
+`python -m tools.probes.cam_native_phase10 --seeds 17 31 53 --out phase10.json`
+compares native, existing `consistent` ordered query preparation and existing
+`angle_control` ordered **prep-only** rotation during matched native contrastive
+training. The latter preserves the same ordered chosen answer query as the
+consistent route for an identical starting state; it rotates only the
+physical preparation at equal angle. This is different from the Phase VII
+rotated sensory-tangent/decoder-query control. No default query mode changed.
+The exact-owner training observer records actual preparation input and chosen
+answer query and requires the actual supervised decoder query to match.
+Ordered modes cannot be combined with the separate training tangent treatment.
+The read-only native probe admits explicit ordered modes only with detailed
+physical receipts and validates the returned query mode; default calls and
+default receipt shape remain unchanged.
+
+On complete conditional reference-prefix fork observations use actual
+`d_i = x_stop - x_go` at each native stage. Average nonzero unit differences
+within each training family, then average the family vectors equally.
+Resultant length is directional consistency, not mutual information or
+correctness. Fit a detached axis only on training, using leave-family-out for
+every training form; fresh families never contribute. SVD of the family mean
+matrix estimates the leading common subspace; orient its principal axis on
+the training mean only when unique and sign identifiable. Sign-flip
+enumeration across training family means is a descriptive directional control,
+not a significance claim. Zero/missing differences have no invented cosine.
+Store original pair differences, family-cosine matrix, coverage and heldout
+projections for independent checking. Separately measure actual pairwise
+`d_i·(w_EOS-w_cont)`, alignment with the real projection, both actual raw
+full-vocabulary margins and free completion. No offline axis or classifier
+is used by the native organism and no target enters query preparation.
+Fresh prompt combinations are independent of prior phases; no G3 admission.

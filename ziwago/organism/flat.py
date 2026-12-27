@@ -43,13 +43,13 @@ from ziwago.research.cam_fork_credit import (
 )
 from ziwago.research.cam_train_transport import (
     admit_transport_wave, begin_training_query, transport_training_poles,
-    finish_training_query,
+    finish_training_query, record_training_preparation,
 )
 from ziwago.research.cam_context_transport import (
     begin_query as cam_begin_query, transport_poles as cam_transport_poles,
     finish_query as cam_finish_query, capture_mesh_input as cam_capture_mesh_input,
     transport_mesh as cam_transport_mesh,
-    finish_distribution as cam_finish_distribution,
+    finish_distribution as cam_finish_distribution, capture_preparation as cam_capture_preparation,
 )
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
@@ -2488,6 +2488,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # Preserve the original call order and pole routing by default, and
             # retain the native multi-pole route for clause/multi-hop requests.
             prompt_concepts = self._language_concept_labels(self.encode_text(prompt))
+            record_training_preparation(self, q_vec, q_vec)
+            cam_capture_preparation(self, q_vec, q_vec)
             first = self._prepare_language_sequence(
                 q_vec, poles, fast=fast, concepts=prompt_concepts,
                 hippocampal_learning_override=hippocampal_learning_override)
@@ -2539,6 +2541,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 prepared = {}
 
                 def prepare_selected_sequence(prep, prep_poles, **options):
+                    record_training_preparation(self, prep, chosen)
+                    cam_capture_preparation(self, prep, chosen)
                     prepared["first"] = self._prepare_language_sequence(
                         prep, prep_poles, **options)
                     return prepared["first"]

@@ -662,3 +662,20 @@ scores but every initially correct old free output is lost in every arm;
 no established retention. Default parity and exact own-anchor restores pass,
 3,137 CPU tests / 8 skipped / 15 subtests and 1,007 NightLab/native seam.
 No G3, deployment, external decoder install or main update.
+
+### CAM Phase X — ordered context and signed direction (2026-12-27 EET)
+
+[Mathematical protocol and native results](archive/CAM_PHASE10_DIRECTION_COHERENCE_2026-12-27.md).
+Three seeds × three matched native training arms with ordered
+consistent and prep-only angle control. 504 actual free rollouts,
+1,368 native conditional distributions with exact raw-logit reproduction,
+6,532 physical evaluation ticks. Native/native six of twelve fresh exact
+CA3/decoder aliases; ordered training removes all twelve fresh aliases,
+12/12 positive training-only mean-axis decoder projections. On originally
+scoreable intersection native and consistent both six of six positive,
+so gain is coverage, not universal stronger alignment. Actual native
+EOS/continuation alignment remains weak, consistent/consistent 5/12
+positive dot and zero both-correct conditional/free fresh pairs.
+No learned axis used at inference. Selected CPU 3,147 passed, 8 skipped,
+15 subtests and 1,007 NightLab/native seam. Default projected parity and
+exact own-anchor restoration checked; no G3, deployment or main change.
