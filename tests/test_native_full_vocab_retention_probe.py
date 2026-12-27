@@ -156,3 +156,39 @@ def test_frozen_competitor_unsupported_signed_zero_bytes_are_untouched():
     before=anchor[:,2:].contiguous().view(torch.uint8)
     for candidate in (ce,norm,sphere):
         assert torch.equal(candidate[:,2:].contiguous().view(torch.uint8),before)
+
+
+def test_checkout_identity_is_observed_not_historical_constant(monkeypatch,tmp_path):
+    import subprocess
+    from tools.probes import native_full_vocab_retention as probe
+    actual='1'*40
+    state={'head':actual,'root':str(tmp_path),'runtime':'2'*64}
+    def fake_run(args,**kwargs):
+        assert args[:3]==['git','-C',str(tmp_path)]
+        if args[3:]==['rev-parse','--show-toplevel']:stdout=state['root']
+        elif args[3:]==['rev-parse','--verify','HEAD']:stdout=state['head']
+        elif args[3:]==['status','--porcelain','--untracked-files=no']:stdout=' M tools/probe.py'
+        else:raise AssertionError(args)
+        return SimpleNamespace(stdout=stdout+'\n')
+    monkeypatch.setattr(probe.subprocess,'run',fake_run)
+    monkeypatch.setattr(probe,'runtime_source_sha256',lambda:state['runtime'])
+    before=probe.source_identity(tmp_path)
+    assert before['source_checkout_sha']==actual and before['reference_main']==probe.BASE
+    assert before['source_checkout_sha']!=before['reference_main']
+    assert before['source_checkout_tracked_dirty'] is True
+    assert probe.verify_source_identity(before,probe.source_identity(tmp_path))
+    state['runtime']='3'*64
+    with pytest.raises(RuntimeError,match='runtime_source_sha256'):
+        probe.verify_source_identity(before,probe.source_identity(tmp_path))
+    state['runtime']='2'*64;state['head']='4'*40
+    with pytest.raises(RuntimeError,match='source_checkout_sha'):
+        probe.verify_source_identity(before,probe.source_identity(tmp_path))
+    state['root']=str(tmp_path.parent)
+    unrelated=probe.source_identity(tmp_path)
+    assert unrelated['source_checkout_sha'] is None
+    def unavailable(*a,**k):raise FileNotFoundError('git')
+    monkeypatch.setattr(probe.subprocess,'run',unavailable)
+    archived=probe.source_identity(tmp_path)
+    assert archived['source_checkout_sha'] is None and archived['source_checkout_tracked_dirty'] is None
+    assert archived['reference_main']==probe.BASE and archived['runtime_source_sha256']=='2'*64
+    assert probe.verify_source_identity(archived,probe.source_identity(tmp_path))

@@ -20,6 +20,8 @@ import json
 import math
 from pathlib import Path
 import random
+import re
+import subprocess
 import sys
 import time
 
@@ -42,6 +44,42 @@ COLORS={'A':('green','yellow'),'B':('orange','purple')}
 LOCAL_ASSET_SHA={
     'vocab.json':'196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783',
     'merges.txt':'1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5'}
+
+
+def source_identity(root=ROOT):
+    """Report the actual checkout separately from the historical reference.
+
+    A source archive has no Git commit to attest. Never substitute BASE for
+    an unavailable or unrelated Git checkout; runtime and diagnostic bytes
+    are independently hashed even in that case.
+    """
+    root=Path(root).resolve()
+    checkout=None;tracked_dirty=None
+    def git(*args):
+        return subprocess.run(['git','-C',str(root),*args],capture_output=True,
+                              text=True,check=True,timeout=5).stdout.strip()
+    try:
+        if Path(git('rev-parse','--show-toplevel')).resolve()==root:
+            candidate=git('rev-parse','--verify','HEAD')
+            if re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})',candidate):
+                checkout=candidate
+                try:tracked_dirty=bool(git('status','--porcelain','--untracked-files=no'))
+                except (OSError,subprocess.SubprocessError):pass
+    except (OSError,subprocess.SubprocessError):
+        pass
+    return {'source_schema':'lane1.native_checkout_identity.v2',
+            'reference_main':BASE,'source_checkout_sha':checkout,
+            'source_checkout_tracked_dirty':tracked_dirty,
+            'runtime_source_sha256':runtime_source_sha256(),
+            'diagnostic_source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+
+
+def verify_source_identity(before,after):
+    """Pin commit (if observed), native source and diagnostic source at terminal."""
+    for key in ('reference_main','source_checkout_sha','runtime_source_sha256','diagnostic_source_sha256'):
+        if before[key]!=after[key]:
+            raise RuntimeError('source identity changed during diagnostic: '+key)
+    return True
 
 @dataclass(frozen=True)
 class Case:
@@ -646,6 +684,7 @@ def retention(before,after):
 
 def run(args,emit):
     begin=time.monotonic();ticks=0
+    source=source_identity()
     torch.set_num_threads(1);torch.manual_seed(args.seed);random.seed(args.seed);np.random.seed(args.seed)
     assets={name:hashlib.sha256((args.assets/'data/gpt2'/name).read_bytes()).hexdigest() for name in LOCAL_ASSET_SHA}
     if assets!=LOCAL_ASSET_SHA:raise ValueError('public tokenizer asset pin mismatch')
@@ -666,8 +705,8 @@ def run(args,emit):
         core.online_learning_enabled=False;core.dialogue_writes_enabled=False;core.external_online_learning_allowed=False
         nonW=digest(core,omit_W=True);init=digest(core)
         anchor=loop.w_projector.detach().clone()
-        emit({'stage':'start','source_main':BASE,'baseline_ledger':BASELINE_LEDGER,
-            'runtime_source_sha256':runtime_source_sha256(),'assets_sha256':assets,
+        emit({'stage':'start',**source,'baseline_ledger':BASELINE_LEDGER,
+            'assets_sha256':assets,
             'device':'cpu','threads':torch.get_num_threads(),'seed':args.seed,'shape':[args.zones,args.width],
             'actual_vocabulary_count':len(ids),'vocab_order_sha256':data_sha256(list(ids)),
             'full_gpt2_competition':len(ids)==VOCAB_SIZE,
@@ -772,7 +811,10 @@ def run(args,emit):
         install(anchor)
         restored=digest(core)
         if init!=restored:raise RuntimeError('initial native owner not restored')
-        result={'stage':'summary','source_main':BASE,'source_restored':True,'all_nonW_unchanged':True,
+        terminal_source=source_identity()
+        verify_source_identity(source,terminal_source)
+        result={'stage':'summary',**terminal_source,'source_identity_unchanged':True,
+            'source_restored':True,'all_nonW_unchanged':True,
             'initial_state_sha':init,'restored_state_sha':restored,
             'actual_vocabulary_count':len(ids),'full_gpt2_competition':len(ids)==VOCAB_SIZE,
             'total_physical_ticks_including_discarded_scout':ticks,'seconds':time.monotonic()-begin,
