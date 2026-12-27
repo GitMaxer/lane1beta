@@ -102,34 +102,47 @@ def eval_mesh(s, labels, seed):
     groups = {"A":(0,TASKS[0]),"B":(1,TASKS[1]),
               "A_shared":(0,(3,4,5)),"A_unique":(0,(0,1,2)),
               "B_shared":(1,(3,4,5)),"B_unique":(1,(6,7,8))}
+    # Evaluate each distinct cue/jitter once; both task labels score the same
+    # actual population pattern on conflicting cues. Subsets reuse these
+    # exact probes rather than drawing a second set of evaluation examples.
+    probes = {}
+    for cue in sorted(set(TASKS[0]) | set(TASKS[1])):
+        probes[cue] = []
+        for _ in range(3):
+            o.population_state.zero_()
+            o.eligibility.zero_()
+            o.recurrent_eligibility.zero_()
+            sp = torch.zeros(Z,1,N)
+            sp[0,0,cue] = float(rng.uniform(.65,1.35))
+            sp[1,0,int(rng.integers(9,16))] = float(rng.uniform(0.,.12))
+            vals = []
+            for t in range(4):
+                tick = o.last_tick_id+1
+                frame = o.integrate(sp,torch.ones(Z),
+                    chemical(tick,"short_neutral",False,0,.5,1.),tick)
+                if t in (0,3):
+                    vals.append(frame.activity[0,list(CLASSES)].numpy().copy())
+                sp.zero_()
+            probes[cue].append(vals)
     for group,(task,cues) in groups.items():
         scores = []
         for cue in cues:
-            for _ in range(3):
-                o.population_state.zero_()
-                o.eligibility.zero_()
-                o.recurrent_eligibility.zero_()
-                sp = torch.zeros(Z,1,N)
-                sp[0,0,cue] = float(rng.uniform(.65,1.35))
-                # Independent held-out input jitter, weaker unrelated source.
-                sp[1,0,int(rng.integers(9,16))] = float(rng.uniform(0.,.12))
-                target = labels[task][cue]
-                vals = []
-                for t in range(4):
-                    tick = o.last_tick_id+1
-                    frame = o.integrate(sp,torch.ones(Z),
-                        chemical(tick,"short_neutral",False,0,.5,1.),tick)
-                    if t in (0,3):
-                        x = frame.activity[0,list(CLASSES)].numpy()
-                        margin = float(x[target]-np.max(np.delete(x,target)))
-                        # Fractional accuracy for exact ties, no class-order bias.
-                        acc = float(x[target]==x.max())/int(np.count_nonzero(x==x.max()))
-                        vals.extend((margin,acc))
-                    sp.zero_()
-                scores.append(vals)
+            target = labels[task][cue]
+            for vals in probes[cue]:
+                sample = []
+                for x in vals:
+                    margin = float(x[target]-np.max(np.delete(x,target)))
+                    # Fractional accuracy for exact ties, no class-order bias.
+                    acc = float(x[target]==x.max())/int(np.count_nonzero(x==x.max()))
+                    sample.extend((margin,acc))
+                scores.append(sample)
         x = np.asarray(scores)
         out[group] = dict(zip(("cue_margin","cue_accuracy","recurrent_margin",
                                "recurrent_accuracy"),map(float,x.mean(0))))
+    for measure in out["A"]:
+        for task in ("A","B"):
+            assert abs(out[task][measure] -
+                       .5*(out[task+"_shared"][measure]+out[task+"_unique"][measure])) < 1e-12
     return out
 
 

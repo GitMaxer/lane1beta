@@ -1352,3 +1352,7 @@ No external executable, mutable cache, callback, or live owner mutation.
   training convergence, clinical neuroscience or real energy savings.
 * 7 pure NumPy tests and 4 native tests; native audit and all previous
   regression stages remain in GitHub CI.
+  Evaluation computes each cue/jitter population pattern once per checkpoint;
+  A/B conflicting labels score the identical pattern, and unique/shared
+  groups exactly partition the corresponding aggregate. This also reduces
+  redundant native evaluation ticks.
