@@ -1738,13 +1738,15 @@ class Hippocampus:
             prev_ca3_rep = ca3
             prev_chronology = current_chronology
         if transition_report is not None:
-            transition_report.update(
-                eligible=eligible,
-                accepted=accepted,
-                skipped=eligible - accepted,
-                transition_provenance=("observed_swr_chronology" if transition_policy == "provenance_only" else "legacy_adjacency"),
-            )
+            transition_report.update(eligible=eligible, accepted=accepted, skipped=eligible - accepted)
         return idx
+
+    def swr_transition_provenance(self, transition_policy: Optional[str] = None) -> str:
+        """Explicit provenance label for SWR transitions without altering legacy 4-key reports."""
+        policy = (str(getattr(self, "default_transition_policy", "legacy"))
+                  if transition_policy is None else transition_policy)
+        _check_swr_policy(policy, None)
+        return "observed_swr_chronology" if policy == "provenance_only" else "legacy_adjacency"
 
     # ------------------------------------------------------------------
     def sleep_cycle(self, cortical_write=None, *, adenosine: float = 0.0,

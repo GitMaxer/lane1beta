@@ -71,7 +71,7 @@ def test_neuron_packed_refractory_dwell_summary():
     assert isinstance(summary, dict)
     assert summary["valid"] is True
     assert summary["batch_size"] == 1
-    assert summary["candidate_count"] <= summary["expiring_count"] <= summary["refractory_blocked_count"]
+    assert summary["qualifying_count"] <= summary["refractory_expiring_supra_count"] <= summary["refractory_blocked_supra_count"]
     for key in (
         "ca_before_mean", "ca_after_mean", "ca_delta_mean",
         "ca_after_min", "ca_after_max", "atp_before_mean",
@@ -196,13 +196,16 @@ def test_hippocampus_provenance_and_default_transition_policy():
         hip.step(torch.randn(16, generator=g), ach=0.8, adenosine=0.1, learn=True)
     rep_legacy: dict[str, object] = {}
     hip.swr_replay(learn=False, transition_report=rep_legacy)
-    assert rep_legacy["transition_provenance"] == "legacy_adjacency"
+    assert set(rep_legacy.keys()) == {"policy", "eligible", "accepted", "skipped"}
+    assert rep_legacy["policy"] == "legacy"
+    assert hip.swr_transition_provenance("legacy") == "legacy_adjacency"
 
     hip.default_transition_policy = "provenance_only"
     rep_prov: dict[str, object] = {}
     hip.swr_replay(learn=False, transition_report=rep_prov)
+    assert set(rep_prov.keys()) == {"policy", "eligible", "accepted", "skipped"}
     assert rep_prov["policy"] == "provenance_only"
-    assert rep_prov["transition_provenance"] == "observed_swr_chronology"
+    assert hip.swr_transition_provenance() == "observed_swr_chronology"
 
     rem_out = hip._rem_recombine_validated()
     assert rem_out["transition_provenance"] == "inferred_rem_bridge"
