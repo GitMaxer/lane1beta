@@ -35,7 +35,11 @@ def run():
                 records.append(dict(implementation=name,export_accepted=export_accepted,
                     entered=entered,receipt=receipt,error=error,shared_version_delta=a.w_slow._version-start,
                     original_sha=before,restored_sha=after))
-            if mode != "overlap": assert records[0]["receipt"]==records[1]["receipt"] and all(r['entered'] for r in records)
+            if mode != "overlap":
+                # R16 separately adds provenance pins to successful receipts;
+                # the original exact physical/staged receipt fields must match.
+                assert all(records[1]["receipt"][k]==v for k,v in records[0]["receipt"].items())
+                assert all(r["entered"] for r in records)
             else:
                 assert records[0]["export_accepted"] and not records[0]["entered"]
                 assert records[0]["shared_version_delta"]==2
