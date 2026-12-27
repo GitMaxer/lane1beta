@@ -1,0 +1,609 @@
+{
+  "baseline_source_sha256": "5768b7e5a861882c1212b136cbe7859e43efd254b2e3c061f33b5f0effa46b6a",
+  "device": "cpu",
+  "torch": "2.6.0+cpu",
+  "matched_native_runs": [
+    {
+      "mode": "silence",
+      "seed": 19,
+      "anchor_sha": "d2525ce700e4072d19437c32c451edd13efd7d4fae4df396d68f86f814626551",
+      "legacy_after_sha": "d2525ce700e4072d19437c32c451edd13efd7d4fae4df396d68f86f814626551",
+      "candidate_after_sha": "d2525ce700e4072d19437c32c451edd13efd7d4fae4df396d68f86f814626551",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [],
+        "finish_reason": "no_mesh_event",
+        "eventless_decisions": 1,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": false,
+            "argmax": 0,
+            "selected": null,
+            "status": "no_mesh_event",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": false,
+              "eos_token_id": 31,
+              "winner_token_id": null,
+              "eos_rank": null,
+              "eos_probability": null,
+              "eos_margin": null
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 4,
+              "frame_ticks": [
+                3,
+                4
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "39233928fa92331def982650698cb02a19925c09c897c3e2b20d0254129f17ad",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 2,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "silence",
+      "seed": 83,
+      "anchor_sha": "ee48fd38481a4c5817e3854ec32b765830d04c3d7e5d57116214e59095f41f1b",
+      "legacy_after_sha": "ee48fd38481a4c5817e3854ec32b765830d04c3d7e5d57116214e59095f41f1b",
+      "candidate_after_sha": "ee48fd38481a4c5817e3854ec32b765830d04c3d7e5d57116214e59095f41f1b",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [],
+        "finish_reason": "no_mesh_event",
+        "eventless_decisions": 1,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": false,
+            "argmax": 0,
+            "selected": null,
+            "status": "no_mesh_event",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": false,
+              "eos_token_id": 31,
+              "winner_token_id": null,
+              "eos_rank": null,
+              "eos_probability": null,
+              "eos_margin": null
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 4,
+              "frame_ticks": [
+                3,
+                4
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "39233928fa92331def982650698cb02a19925c09c897c3e2b20d0254129f17ad",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 2,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "eventful",
+      "seed": 19,
+      "anchor_sha": "c38f95ba77ce6d03c2d7357e61992ecbe025ff170d7fd40b2524b6b769d95169",
+      "legacy_after_sha": "c38f95ba77ce6d03c2d7357e61992ecbe025ff170d7fd40b2524b6b769d95169",
+      "candidate_after_sha": "c38f95ba77ce6d03c2d7357e61992ecbe025ff170d7fd40b2524b6b769d95169",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "not not not",
+        "surface_ids": [
+          10,
+          10,
+          10
+        ],
+        "decision_ids": [
+          10,
+          10,
+          10
+        ],
+        "finish_reason": "token_budget",
+        "eventless_decisions": 0,
+        "decision_count": 3,
+        "physical_ticks": 11,
+        "empty": false,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": 0.5,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 5,
+              "eos_probability": 0.033466897904872894,
+              "eos_margin": -0.15167301893234253
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 8,
+              "eos_probability": 0.032915789633989334,
+              "eos_margin": -0.1712077558040619
+            },
+            "physical_observation": {
+              "tick_before": 5,
+              "tick_after": 8,
+              "frame_ticks": [
+                6,
+                7,
+                8
+              ]
+            }
+          },
+          {
+            "position": 2,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 12,
+              "eos_probability": 0.03210657462477684,
+              "eos_margin": -0.16770654916763306
+            },
+            "physical_observation": {
+              "tick_before": 8,
+              "tick_after": 11,
+              "frame_ticks": [
+                9,
+                10,
+                11
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "792ecddaa128fa8106cb2a446838cabe22423f3085cd77d2432f0a748bfec8ec",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 9,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "eventful",
+      "seed": 83,
+      "anchor_sha": "272777ce119876b29e144170efc0c131a03cf8e7d78407f497401d8644df4a0d",
+      "legacy_after_sha": "272777ce119876b29e144170efc0c131a03cf8e7d78407f497401d8644df4a0d",
+      "candidate_after_sha": "272777ce119876b29e144170efc0c131a03cf8e7d78407f497401d8644df4a0d",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "not not not",
+        "surface_ids": [
+          10,
+          10,
+          10
+        ],
+        "decision_ids": [
+          10,
+          10,
+          10
+        ],
+        "finish_reason": "token_budget",
+        "eventless_decisions": 0,
+        "decision_count": 3,
+        "physical_ticks": 11,
+        "empty": false,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": 0.5,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 5,
+              "eos_probability": 0.033466897904872894,
+              "eos_margin": -0.15167301893234253
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 8,
+              "eos_probability": 0.032915789633989334,
+              "eos_margin": -0.1712077558040619
+            },
+            "physical_observation": {
+              "tick_before": 5,
+              "tick_after": 8,
+              "frame_ticks": [
+                6,
+                7,
+                8
+              ]
+            }
+          },
+          {
+            "position": 2,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 12,
+              "eos_probability": 0.03210657462477684,
+              "eos_margin": -0.16770654916763306
+            },
+            "physical_observation": {
+              "tick_before": 8,
+              "tick_after": 11,
+              "frame_ticks": [
+                9,
+                10,
+                11
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "792ecddaa128fa8106cb2a446838cabe22423f3085cd77d2432f0a748bfec8ec",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 9,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "position_limit",
+      "seed": 19,
+      "anchor_sha": "90c8ef0ad9d39df0b5f34e8d82c7506d21bf82053fd8262186ad340d182b8ed2",
+      "legacy_after_sha": "90c8ef0ad9d39df0b5f34e8d82c7506d21bf82053fd8262186ad340d182b8ed2",
+      "candidate_after_sha": "90c8ef0ad9d39df0b5f34e8d82c7506d21bf82053fd8262186ad340d182b8ed2",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "not",
+        "surface_ids": [
+          10
+        ],
+        "decision_ids": [
+          10
+        ],
+        "finish_reason": "token_budget",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 5,
+        "empty": false,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 5,
+              "eos_probability": 0.033466897904872894,
+              "eos_margin": -0.15167301893234253
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "1bf9ea61c793b2106caa6da6343dd66557923076c3df8d33196addf6c86436c5",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 3,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "position_limit",
+      "seed": 83,
+      "anchor_sha": "012fe9830455416a3b00c6a754e6dcf97dc646e9a2ebaba82cf227f62b857705",
+      "legacy_after_sha": "012fe9830455416a3b00c6a754e6dcf97dc646e9a2ebaba82cf227f62b857705",
+      "candidate_after_sha": "012fe9830455416a3b00c6a754e6dcf97dc646e9a2ebaba82cf227f62b857705",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "not",
+        "surface_ids": [
+          10
+        ],
+        "decision_ids": [
+          10
+        ],
+        "finish_reason": "token_budget",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 5,
+        "empty": false,
+        "immediate_eos": false,
+        "learned_eos": false,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 10,
+            "selected": 10,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 10,
+              "eos_rank": 5,
+              "eos_probability": 0.033466897904872894,
+              "eos_margin": -0.15167301893234253
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "1bf9ea61c793b2106caa6da6343dd66557923076c3df8d33196addf6c86436c5",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 3,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "eos",
+      "seed": 19,
+      "anchor_sha": "acad7b2403fb83ca27474cca778b4afa354b2c66e485d540a87797e4053abafe",
+      "legacy_after_sha": "acad7b2403fb83ca27474cca778b4afa354b2c66e485d540a87797e4053abafe",
+      "candidate_after_sha": "acad7b2403fb83ca27474cca778b4afa354b2c66e485d540a87797e4053abafe",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          31
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 5,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 31,
+            "selected": 31,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 31,
+              "eos_rank": 1,
+              "eos_probability": 0.6392154097557068,
+              "eos_margin": 4.005947589874268
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "6c0936dc56df21a3979abc08cef94c622dcccb188ef0ffce38454a855451e9b4",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 3,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    },
+    {
+      "mode": "eos",
+      "seed": 83,
+      "anchor_sha": "e4704d939e0ebade59e4084e78d27b5191a7f70d972b69d34f74e787a278a110",
+      "legacy_after_sha": "e4704d939e0ebade59e4084e78d27b5191a7f70d972b69d34f74e787a278a110",
+      "candidate_after_sha": "e4704d939e0ebade59e4084e78d27b5191a7f70d972b69d34f74e787a278a110",
+      "legacy_report_fields_equal": true,
+      "row": {
+        "case_id": "c",
+        "family_id": "f",
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          31
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 5,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "distinct_2": null,
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 31,
+            "selected": 31,
+            "status": "selected_by_search",
+            "vocabulary": 32,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 31,
+              "winner_token_id": 31,
+              "eos_rank": 1,
+              "eos_probability": 0.6392154097557068,
+              "eos_margin": 4.005947589874268
+            },
+            "physical_observation": {
+              "tick_before": 2,
+              "tick_after": 5,
+              "frame_ticks": [
+                3,
+                4,
+                5
+              ]
+            }
+          }
+        ],
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "6c0936dc56df21a3979abc08cef94c622dcccb188ef0ffce38454a855451e9b4",
+        "observed_vocab_order_sha256": "1c0e8c4868386bba551510427fc6c48a9fb40101fcac957b2c2d2caca168cb95",
+        "observed_distribution_ticks": 3,
+        "observed_prefill_ticks": 2,
+        "observed_post_distribution_ticks": 0,
+        "observed_between_distribution_ticks": 0
+      }
+    }
+  ],
+  "limitations": [
+    "tiny controlled readout and thresholds",
+    "no actual G3 or language quality claim"
+  ]
+}
