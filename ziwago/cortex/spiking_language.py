@@ -925,8 +925,15 @@ class SpikingLanguageLoop:
             encoder_update = encoder_update / float(self.temporal_bins)
             temporal_encoder_before = self.temporal_encoder.clone()
             if not freeze_representation:
-                self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
-                                          alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+                from ziwago.research.cam_temporal_eligibility import temporal_update_if_scoped
+                temporal_candidate = temporal_update_if_scoped(
+                    self,cortical_out,logits,vector_bins,population_ticks,latent_credit,event_frames,
+                    forward_event_mask,encoder_update,self.learning_rate * 0.1 * mod)
+                if temporal_candidate is None:
+                    self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
+                                              alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+                else:
+                    self.temporal_encoder.copy_(temporal_candidate)
             temporal_encoder_applied_delta_norm = float(
                 (self.temporal_encoder - temporal_encoder_before).norm())
             mesh_vector_encoder_update = (

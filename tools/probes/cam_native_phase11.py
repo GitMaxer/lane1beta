@@ -40,7 +40,7 @@ def fresh_inventory():
     return tuple(_pair(f'xi-fresh-{i}',f'xi-fresh-{i}',marker,prefix,tail,('halt','next') if i%2==0 else ('done','more'),bool(i%2))
                  for i,(marker,prefix,tail) in enumerate(specs))
 
-def _full_old_side(core,case,charge,remaining):
+def _full_old_side(core,case,charge,remaining,*,temporal_rows=None):
     with core.evaluation_context(strict_content=True),context_transport_trial(core,ContextTransport()) as trace:
         before=int(core.chemistry.tick);core.moe_cortex.release_fast_spike_adaptation()
         raw=core.compute_stimulus_vec64(core.encode_text(case.prompt));bindings=core.role_filler_binder.extract_slot_bindings(case.prompt)
@@ -54,11 +54,13 @@ def _full_old_side(core,case,charge,remaining):
             x,rawrow=_read_row(core,r,trace);scores=trace['rows'][-1]['vectors']['logits'];col=core.spiking_language_loop.token_to_col[target]
             other=scores.clone();other[col]=-torch.inf
             rows.append(dict(**rawrow,position=pos,target=target,margin=float(scores[col]-other.max()) if x is not None else None))
-            if x is not None:vectors.append(x.astype(np.float64))
+            if x is not None:
+                vectors.append(x.astype(np.float64))
+                if temporal_rows is not None:temporal_rows.extend(core.spiking_language_loop.last_mesh_vector_bins.detach().cpu().double().numpy().copy())
         return rows,vectors
 
 def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration=None,training_sha256=None,
-             max_seconds=300.,max_ticks=8192,collect_train_geometry=False):
+             max_seconds=300.,max_ticks=8192,collect_train_geometry=False,collect_temporal_geometry=False):
     if calibrate and (fresh or calibration is not None or not training_sha256):raise ValueError('Calibration strictly train/old only')
     if not calibrate and calibration is None:raise ValueError('Require frozen prospective calibration')
     pinned=_identity(core);source=runtime_source_sha256();clock=int(core.chemistry.tick);used=0;started=time.monotonic()
@@ -80,7 +82,7 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
         exact();by={d['pair_id']:d for d in decl};W=core.spiking_language_loop.w_projector.detach().cpu().double().numpy().copy();cols=core.spiking_language_loop.token_to_col;eos=cols[core.eos_token_id]
         with core.evaluation_context(strict_content=True):
             settle=settle_quiet(core,QuietPolicy(8,.10));charge(settle['physical_ticks']);prepared=_identity(core);witness=protected_witness(core)
-            all_rows=[];conditionals=[];fit_rows=[];old_vectors=[]
+            all_rows=[];conditionals=[];fit_rows=[];old_vectors=[];temporal_rows=[]
             for p in pairs:
                 d=by[p.pair_id];s,rs=_capture_side(core,p.stop,d,MODE,charge,remaining)
                 if _identity(core)!=prepared:raise RuntimeError('STOP capture failed restoration')
@@ -113,7 +115,7 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                 for p,d in zip(ps,ds,strict=True):
                     rr={}
                     for side,c in (('stop',p.stop),('go',p.go)):
-                        row,vec=_full_old_side(core,c,charge,remaining);rr[side]=row
+                        row,vec=_full_old_side(core,c,charge,remaining,temporal_rows=temporal_rows if collect_temporal_geometry and calibrate and group=='old' else None);rr[side]=row
                         if _identity(core)!=prepared:raise RuntimeError('Old conditional capture failed rollback')
                         if calibrate and group=='old':old_vectors.extend(vec)
                     cond.append(dict(pair_id=p.pair_id,family_id=p.family_id,**rr))
@@ -126,11 +128,14 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                     dx=r.pop('dx');r['scale']=max(.1,abs(float(dx@axis.numpy()))/2) if dx is not None else .1
                 calibration=dict(anchor_sha256=pinned,prepared_sha256=prepared,source_sha256=source,training_sha256=training_sha256,
                                axis=axis,basis=basis,pairs=fit_rows)
+                if collect_temporal_geometry:
+                    calibration['temporal_basis']=torch.from_numpy(protection_basis(temporal_rows,core.spiking_language_loop.temporal_encoder.shape[0]))
                 u,v=protected_axes(axis,basis)
                 cal_report=dict(axis=axis.tolist(),basis=basis.tolist(),old_feature_rows=[v.tolist() for v in old_vectors],
                     protected_axis_norm=float(u.norm()),rotated_axis_norm=float(v.norm()),calibration_sha256=data_sha256(calibration),
                     train_pairs=[{k:v.tolist() if isinstance(v,torch.Tensor) else v for k,v in r.items()} for r in fit_rows],
                     source_sha256=source,anchor_sha256=pinned,prepared_sha256=prepared,training_sha256=training_sha256)
+                if collect_temporal_geometry:cal_report.update(temporal_basis=calibration['temporal_basis'].tolist(),old_temporal_vector_rows=[r.tolist() for r in temporal_rows])
             else:cal_report=None
             fixed=calibration['axis'].numpy();Q=calibration['basis'];u,_=protected_axes(calibration['axis'],Q);u=u.numpy()
             for row,rec in zip(all_rows,conditionals,strict=True):
