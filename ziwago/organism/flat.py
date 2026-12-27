@@ -37,6 +37,7 @@ from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, export_runtime_paths, export_runtime_tree,
     load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
     validate_runtime_tree_data, compact_generation_snapshots, _runtime_tensor_bytes_equal,
+    _RUNTIME_GENERATOR_MEMO,
 )
 from ziwago.cortex.spiking_language import (
     SpikingLanguageLoop, _PREDICTIONS, require_quiescent_prediction_credit,
@@ -1321,7 +1322,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     and key not in excluded
                     and not key.startswith("external_") and not callable(value)):
                 delattr(self, key)
-        memo = {}
+        generator_memo = {}
+        memo = {_RUNTIME_GENERATOR_MEMO: generator_memo}
         # Prepare the entire core tree before restoring individual roots.
         _prepare_overlap_safe_sources(
             {key: getattr(self, key, None) for key in core_state}, core_state, memo)
@@ -1343,10 +1345,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self.moe_cortex.load_state_dict(
             state["moe_cortex"], remove_missing_attributes=remove_missing_attributes,
             adopt_checkpoint_tensors=mmap_backed,
-            copy_checkpoint_tensors=checkpoint_mmap)
+            copy_checkpoint_tensors=checkpoint_mmap, generator_memo=generator_memo)
         self.spiking_language_loop.load_state_dict(
             state["spiking_language_loop"], remove_missing_attributes=remove_missing_attributes,
-            copy_checkpoint_tensors=checkpoint_mmap)
+            copy_checkpoint_tensors=checkpoint_mmap, generator_memo=generator_memo)
         self.spiking_language_loop.moe_cortex = self.moe_cortex
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
@@ -1593,13 +1595,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # external causal observers before any such state transition.
         if hasattr(self, "external_scco_epoch"):
             self.external_scco_epoch += 1
-        load_runtime_paths(self, state["core"], reuse_current_tensors=True)
-        self.moe_cortex.load_dynamic_state_dict(state["moe_cortex"])
-        self.spiking_language_loop.load_dynamic_state_dict(state["spiking_language_loop"])
-        load_runtime_paths(self.son_column, state["son_column"], reuse_current_tensors=True)
+        generator_memo = {}
+        load_runtime_paths(self, state["core"], reuse_current_tensors=True, generator_memo=generator_memo)
+        self.moe_cortex.load_dynamic_state_dict(state["moe_cortex"], generator_memo=generator_memo)
+        self.spiking_language_loop.load_dynamic_state_dict(state["spiking_language_loop"], generator_memo=generator_memo)
+        load_runtime_paths(self.son_column, state["son_column"], reuse_current_tensors=True, generator_memo=generator_memo)
         if state.get("organism") is not None:
-            load_runtime_paths(self, state["organism"], reuse_current_tensors=True)
-        load_runtime_paths(self.temporal_codec, state["temporal_codec"], reuse_current_tensors=True)
+            load_runtime_paths(self, state["organism"], reuse_current_tensors=True, generator_memo=generator_memo)
+        load_runtime_paths(self.temporal_codec, state["temporal_codec"], reuse_current_tensors=True, generator_memo=generator_memo)
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
         torch.set_rng_state(rng["torch"])

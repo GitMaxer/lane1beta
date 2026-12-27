@@ -11,7 +11,8 @@ from typing import Dict, Optional, Sequence, Tuple
 import torch
 import torch.nn.functional as F
 
-from .moe_cortex import export_runtime_paths, export_runtime_tree, load_runtime_paths, load_runtime_tree
+from .moe_cortex import (export_runtime_paths, export_runtime_tree, load_runtime_paths,
+                         load_runtime_tree, _RUNTIME_GENERATOR_MEMO)
 
 
 # Transient, single-use forward ownership. Not part of runtime exports or
@@ -1296,9 +1297,9 @@ class SpikingLanguageLoop:
             setattr(self, name, defaults[name])
         return bool(missing)
 
-    def load_dynamic_state_dict(self, state: Dict[str, object]) -> None:
+    def load_dynamic_state_dict(self, state: Dict[str, object], *, generator_memo=None) -> None:
         require_quiescent_prediction_credit(self, "SLL dynamic state restore")
-        load_runtime_paths(self, state, reuse_current_tensors=True)
+        load_runtime_paths(self, state, reuse_current_tensors=True, generator_memo=generator_memo)
 
     def export_state_dict(self, reuse_tensors: bool = False,
                           versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None
@@ -1379,7 +1380,7 @@ class SpikingLanguageLoop:
 
     def load_state_dict(self, state: Dict[str, object],
                         remove_missing_attributes: bool = False,
-                        copy_checkpoint_tensors: bool = False) -> None:
+                        copy_checkpoint_tensors: bool = False, *, generator_memo=None) -> None:
         require_quiescent_prediction_credit(self, "SLL state restore")
         self.validate_state_dict(state)
         # Old checkpoints do not contain this newly introduced option. Keep the
@@ -1388,6 +1389,8 @@ class SpikingLanguageLoop:
         restored = load_runtime_tree(
             {k: v for k, v in vars(self).items() if k != "moe_cortex"},
             state,
+            _tensor_memo=({} if generator_memo is None else
+                          {_RUNTIME_GENERATOR_MEMO: generator_memo}),
             # Как и в moe_cortex: восстановление идёт в живые тензоры, иначе
             # лёгкий снимок клонировался бы целиком при откате.
             _reuse_current_tensors=True,

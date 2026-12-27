@@ -178,7 +178,13 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
     if isinstance(value, slice):
         return {"__slice__": [value.start, value.stop, value.step]}
     if isinstance(value, torch.Generator):
-        return {"__generator__": value.get_state().clone(), "device": str(value.device)}
+        # Like tensors, a shared generator is one mutable stream. Preserve its
+        # receipt identity inside this exported tree without changing the
+        # serialized fields or ordinary independent-stream bytes.
+        if id(value) not in _tensor_memo:
+            _tensor_memo[id(value)] = {"__generator__": value.get_state().clone(),
+                                       "device": str(value.device)}
+        return _tensor_memo[id(value)]
     if isinstance(value, (torch.dtype, torch.device)):
         return {"__torch_type__": str(value)}
     if isinstance(value, dict):
@@ -239,6 +245,7 @@ _LEGACY_TAG_MODULE = {
 }
 _MAIN_RUNTIME_CLASSES = {"ThetaGammaRoleFillerBinder", "ConversationalDialogueState",
                          "DendriticPlateauMatrixReadout", "BA44AttractorSyntaxBridge"}
+_RUNTIME_GENERATOR_MEMO = "__runtime_generator_memo__"
 _RUNTIME_TENSOR_TARGETS = "__runtime_tensor_targets__"
 _RUNTIME_OVERLAP_TARGETS = "__runtime_overlap_targets__"
 _RUNTIME_OBJECT_IDS = "__runtime_object_ids__"
@@ -555,8 +562,24 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if "__slice__" in state:
         return slice(*state["__slice__"])
     if "__generator__" in state:
-        gen = current if isinstance(current, torch.Generator) else torch.Generator(device=state["device"])
+        generator_memo = _tensor_memo.setdefault(_RUNTIME_GENERATOR_MEMO, {})
+        by_source = generator_memo.setdefault("sources", {})
+        claimed = generator_memo.setdefault("targets", set())
+        source_id = id(state)
+        if source_id in by_source:
+            return by_source[source_id]
+        device = torch.device(state["device"])
+        if (isinstance(current, torch.Generator) and current.device == device
+                and id(current) not in claimed):
+            gen = current
+        else:
+            # A corrupted receiver can alias otherwise independent streams.
+            # Reuse an existing generator no more than once per restore, even
+            # across separate core/Cortex/language snapshot sections.
+            gen = torch.Generator(device=device)
         gen.set_state(state["__generator__"])
+        by_source[source_id] = gen
+        claimed.add(id(gen))
         return gen
     if "__torch_type__" in state:
         name = state["__torch_type__"]
@@ -728,14 +751,16 @@ def export_runtime_paths(root, paths, *, pack_synapses=False) -> Dict[str, objec
 
 
 def load_runtime_paths(root, state: Dict[str, object], *,
-                       reuse_current_tensors: bool = False) -> None:
+                       reuse_current_tensors: bool = False,
+                       generator_memo=None) -> None:
     if state.get("runtime_version") != 1 or "paths" not in state or "values" not in state:
         raise ValueError("Invalid selective runtime snapshot")
     paths = [tuple(path) for path in state["paths"]]
     values = state["values"]
     if len(paths) != len(values):
         raise ValueError("Selective runtime paths and values are misaligned")
-    tensor_memo = {}
+    tensor_memo = ({} if generator_memo is None else
+                   {_RUNTIME_GENERATOR_MEMO: generator_memo})
     current_values = []
     for path in paths:
         try:
@@ -3707,8 +3732,8 @@ class SparselyGatedCorticalMoE:
                     paths.extend(("columns", cid, synapse_name, name) for name in fields)
         return paths
 
-    def load_dynamic_state_dict(self, state: Dict[str, object]) -> None:
-        load_runtime_paths(self, state, reuse_current_tensors=True)
+    def load_dynamic_state_dict(self, state: Dict[str, object], *, generator_memo=None) -> None:
+        load_runtime_paths(self, state, reuse_current_tensors=True, generator_memo=generator_memo)
 
     def export_state_dict(self, reuse_tensors: bool = False,
                          versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None
@@ -3727,7 +3752,7 @@ class SparselyGatedCorticalMoE:
                         remove_missing_attributes: bool = False,
                         versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None,
                         adopt_checkpoint_tensors: bool = False,
-                        copy_checkpoint_tensors: bool = False) -> None:
+                        copy_checkpoint_tensors: bool = False, *, generator_memo=None) -> None:
         if "state" not in state:
             raise ValueError("MoE snapshot is missing its complete runtime tree")
         # `_reuse_current_tensors=True` — восстановление идёт В ЖИВЫЕ тензоры
@@ -3736,6 +3761,8 @@ class SparselyGatedCorticalMoE:
         # клонировался бы целиком — 1.76 ГБ вместо нуля.
         runtime_version = int(state.get("runtime_version", 1))
         load_runtime_tree(self, state["state"],
+                          _tensor_memo=({} if generator_memo is None else
+                                        {_RUNTIME_GENERATOR_MEMO: generator_memo}),
                           _reuse_current_tensors=True,
                           _remove_missing_attributes=remove_missing_attributes,
                           _adopt_checkpoint_tensors=adopt_checkpoint_tensors,
