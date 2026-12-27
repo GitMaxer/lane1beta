@@ -27,6 +27,19 @@ for f in a.receipts:
     raw=gzip.decompress(f.read_bytes()) if f.suffix=='.gz' else f.read_bytes();data={r['stage']:r for r in map(json.loads,raw.splitlines())}; d={'start':data['start'],'complete':'summary' in data,'summary':data.get('summary')}
     for phase in ('teacher_before','teacher_after'):
         if phase in data:d[phase]={kind:compare(data[phase]['rows'],kind) for kind in ('assignment_swap','question_swap')}
+    if 'teacher_before' in data:
+        d['exact_first_feature_collisions']={}
+        for split in ('train','wrapper','novel'):
+            v=[r for r in data['teacher_before']['rows'] if r['split']==split]
+            groups=collections.defaultdict(list)
+            for r in v:
+                if r['steps'][0]['event']:groups[r['steps'][0]['feature_sha']].append(r)
+            conflicts=[];ceiling=0
+            for sha,rs in groups.items():
+                assert all(x['steps'][0]['feature']==rs[0]['steps'][0]['feature'] for x in rs)
+                counts=collections.Counter(x['target'] for x in rs);ceiling+=max(counts.values())
+                if len(counts)>1:conflicts.append({'feature_sha':sha,'cases':[x['key'] for x in rs],'targets':[x['target'] for x in rs]})
+            d['exact_first_feature_collisions'][split]={'attempts':len(v),'eventful':sum(r['steps'][0]['event'] for r in v),'unique_features':len(groups),'conflicting_feature_groups':conflicts,'deterministic_feature_only_ceiling_correct':ceiling}
     if 'teacher_before' in data and 'teacher_after' in data:
         b,aft=data['teacher_before']['rows'],data['teacher_after']['rows'];assert [r['key'] for r in b]==[r['key'] for r in aft]
         d['first_feature_sha_matches_after_W_only_fit']=sum(r['steps'][0]['feature_sha']==s['steps'][0]['feature_sha'] for r,s in zip(b,aft));d['first_feature_count']=len(b)
