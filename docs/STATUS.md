@@ -571,3 +571,18 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   и controlled receipt → actual detached trainer); локально PyTorch отсутствует.
 - Нет native release, reserve, полноразмерного checkpoint/G3/GPU замера,
   свободной генерации или retention. Runtime и мастер не изменены.
+
+## Wave44 — Memory Consolidation (исследовательская ветка)
+
+- Итог Wave43: [CI #204](https://github.com/GitMaxer/lane1beta/actions/runs/52120295428)
+  зелёный, 2 891 CPU contract + 1 006 Night Lab native тестов, 8 skipped,
+  43 subtests passed; 6 839 collected.
+- [Wave44](archive/WAVE44_MEMORY_CONSOLIDATION.md): opt-in event-balanced
+  qualified NREM, per-bout quota actual positive transfer, deferral and
+  zero-transfer requeue; старый default path сохранён.
+  Matched three-arm disposable sleep probe with separate pinned free recall
+  panel, natural wake, committed EOS, no-compensation forgetting check,
+  exact rollback. Никакой автоматической установки весов.
+- Локально 31/31 контрактных тестов Wave41–44 (8 новых), compileall прошёл.
+  Четыре новых native CPU tests включены в CI; локально PyTorch отсутствует.
+  Полноразмерного trained memory/G3/GPU замера и release нет.

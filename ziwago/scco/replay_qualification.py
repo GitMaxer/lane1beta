@@ -62,9 +62,23 @@ def select_capture(columns, queue, factor):
     Profiles are never cached across physical ticks. Predicted L1 uses a grouped
     float reduction; selection depends only on positive (nonnegative) mass.
     """
+    order = sorted(range(len(queue)), key=lambda i: queue[i]['priority'], reverse=True)
+    return _select_capture_ordered(columns, queue, factor, order)
+
+
+def select_balanced_capture(columns, queue, factor, event_counts):
+    """Opt-in event-fair order with the same native readiness preview."""
+    from .replay_balance import balanced_order
+    order, balance = balanced_order(queue, event_counts)
+    index, stats = _select_capture_ordered(columns, queue, factor, order)
+    return index, {**stats, **balance}
+
+
+@torch.no_grad()
+def _select_capture_ordered(columns, queue, factor, order):
     checked = visits = cells = cue_checks = 0
     profiles = {}
-    for index in sorted(range(len(queue)), key=lambda i: queue[i]['priority'], reverse=True):
+    for index in order:
         checked += 1
         total = 0.0
         for item in queue[index]['columns']:

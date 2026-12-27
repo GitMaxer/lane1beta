@@ -76,6 +76,7 @@ class IntegrationConfig:
     language_full_window: bool = False
     # Experimental local co-agonist wiring. Preserve legacy behavior by default.
     volume_h2s_nmda_enabled: bool = False
+    replay_balanced_enabled: bool = False  # Wave44; qualified event scheduling
 
     def __post_init__(self):
         self.validate_controls()
@@ -84,6 +85,8 @@ class IntegrationConfig:
         # explicitly enabled experiments own a snapshot-bound attribute.
         if not self.volume_h2s_nmda_enabled:
             self.__dict__.pop("volume_h2s_nmda_enabled", None)
+        if not self.replay_balanced_enabled:
+            self.__dict__.pop("replay_balanced_enabled", None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
@@ -93,6 +96,10 @@ class IntegrationConfig:
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
             raise ValueError("replay_qualification_enabled must be a boolean")
+        if type(self.replay_balanced_enabled) is not bool:
+            raise ValueError("replay_balanced_enabled must be a bool")
+        if self.replay_balanced_enabled and not self.replay_qualification_enabled:
+            raise ValueError("balanced replay requires qualified capture")
         if not isinstance(self.replay_audit_enabled, bool):
             raise ValueError("replay_audit_enabled must be a boolean")
         if not isinstance(self.meta_replay_priority_enabled, bool):
@@ -1366,6 +1373,7 @@ class IntegratedOrganism:
                        and bundle["f_mod"] > 0)
         replay_item = None
         qualified_replay = getattr(self.cfg, "replay_qualification_enabled", False)
+        balanced_replay = self.cfg.replay_balanced_enabled
         replay_permitted = True
         if metabolic_mode in ("phase", "calcium", "calcium_costly") and chem.phase == "nrem":
             from ..scco.metabolic import replay_allowed
@@ -1386,7 +1394,19 @@ class IntegratedOrganism:
                 if qualified_replay:
                     if chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms:
                         from ..scco.replay_qualification import select_capture
-                        index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
+                        if balanced_replay:
+                            from ..scco.replay_balance import nrem_bout_marker
+                            from ..scco.replay_qualification import select_balanced_capture
+                            marker = nrem_bout_marker(chem.phase_events)
+                            if (not hasattr(self, "_balanced_replay_event_counts")
+                                    or getattr(self, "_balanced_replay_bout", None) != marker):
+                                self._balanced_replay_bout = marker
+                                self._balanced_replay_event_counts = {}
+                            index, scan = select_balanced_capture(
+                                core.moe_cortex.columns, self.replay, self.cfg.replay_transfer,
+                                self._balanced_replay_event_counts)
+                        else:
+                            index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
                         self.last_replay_scan_ms = chem.time_ms
                         sleep_report = getattr(self, "sleep_report", None)
                         if isinstance(sleep_report, dict):
@@ -1573,6 +1593,31 @@ class IntegratedOrganism:
                         return_stats=True)
                 for key in tagged_stats:
                     tagged_stats[key] += result[key]
+            if balanced_replay:
+                from ..scco.replay_balance import event_identity
+                event = event_identity(replay_item)
+                if event is None:
+                    raise RuntimeError("balanced replay lost its admitted event")
+                positive = tagged_stats["applied_transfer_l1"] > 0
+                if positive:
+                    counts = self._balanced_replay_event_counts
+                    counts[event] = counts.get(event, 0) + 1
+                else:
+                    # Activity during the tick can invalidate the preview.
+                    # Retain this record and its original priority/position.
+                    self.replay.insert(index, replay_item)
+                balance_report = getattr(self, "sleep_report", None)
+                if isinstance(balance_report, dict):
+                    balance_report = balance_report.setdefault("cortical_replay_balance", {
+                        "positive_captures": 0, "zero_transfer_requeued": 0,
+                        "event_counts": {},
+                    })
+                    if positive:
+                        balance_report["positive_captures"] += 1
+                        totals = balance_report["event_counts"]
+                        totals[event] = totals.get(event, 0) + 1
+                    else:
+                        balance_report["zero_transfer_requeued"] += 1
             self.replay_events += 1
             self.replay_synapses += int(tagged_stats["matching_synapses"])
             sleep_report = getattr(self, "sleep_report", None)

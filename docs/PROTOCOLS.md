@@ -661,3 +661,13 @@ F1 calibration uses observed post-axis read; strict legal prefix assembly
 requires individually captured full native alternatives, eventful rows
 and exact shared-prefix evidence. Sparse Mesh remains opt-in research.
 Temporal Laplace readout is not a chronology certificate.
+- Wave44: [Memory Consolidation](archive/WAVE44_MEMORY_CONSOLIDATION.md).
+  Optional event-balanced qualified cortical NREM replay: scored whole-event
+  receipt, fewer positive captures first, existing priority tie-break, cap
+  two actual positive captures per event/bout. Reuse SCCO I-15 readiness and
+  weight transfer; defer legacy/quota records and requeue zero actual transfer.
+  Compare matched fixed physical ticks (no cortical tagged replay / qualified
+  priority / balanced) from exact disposable anchor; independent pinned
+  free-generation panel, committed EOS, natural wake, per-case retention,
+  local audit and exact rollback. No release; absence of evidence is
+  inconclusive, and event locator does not prove synaptic tag provenance.
