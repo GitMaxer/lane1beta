@@ -1,0 +1,210 @@
+"""T4 paired ablation harness for Phase 1 / 1b / 2 opt-in innovations.
+
+Runs strictly isolated, synthetic-or-supplied micro-benchmarks and causal checks
+on the exact organism components without modifying any production checkpoint or
+deploying weights. Designed to be executed directly on a Colab/Kaggle T4 GPU:
+
+    python -m tools.probes.t4_phase12_ablation --device cuda --neurons 1024 --zones 16
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from typing import Any
+
+import torch
+
+from ziwago.chemistry.volume import VolumeTransmission
+from ziwago.cognition.language.stop_gate import StopDecisionGate
+from ziwago.cortex.moe_cortex import (
+    MeshChemicalSnapshot,
+    SparselyGatedCorticalMoE,
+)
+from ziwago.cortex.spiking_language import SpikingLanguageLoop
+from ziwago.organism.physiology import OrganismPhysiology, PhysiologyConfig
+from ziwago.organism.trainer_handoff import physics_core_sha256, runtime_source_sha256
+
+
+def _sync(device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+
+
+def bench_mesh_arm(
+    *,
+    zones: int,
+    neurons: int,
+    device: torch.device,
+    ticks: int,
+    seed: int,
+    competition_mode: str = "wta",
+    integration_mode: str = "max",
+    timescale_banks=None,
+    nonstructural_update_mode: str = "row_reject",
+    sparse_projection: bool = False,
+) -> dict[str, Any]:
+    from ziwago.cortex.moe_cortex import CorticalSynapticMesh
+
+    mesh = CorticalSynapticMesh(
+        n_zones=zones,
+        n_population=neurons,
+        seed=seed,
+        nonstructural_update_mode=nonstructural_update_mode,
+        competition_mode=competition_mode,
+        integration_mode=integration_mode,
+        timescale_banks=timescale_banks,
+    )
+    gen = torch.Generator(device="cpu").manual_seed(seed + 100)
+    spikes_seq = [(torch.rand((zones, 1, neurons), generator=gen) > 0.96).float().to(device) for _ in range(ticks)]
+    # Make final ticks quiet to test memory persistence vs no_mesh_winner_event.
+    for i in range(max(1, ticks // 4)):
+        spikes_seq[-(i + 1)].zero_()
+    weights = torch.full((zones,), 1.0 / zones, device=device)
+    zone_state = torch.tensor([[1.0, 0.0, 0.1]] * zones, dtype=torch.float32, device=device)
+    eventful = 0
+    active_fracs = []
+    _sync(device)
+    t0 = time.perf_counter()
+    for t, sp in enumerate(spikes_seq, start=1):
+        chem = MeshChemicalSnapshot(
+            tick_id=t,
+            phase="awake",
+            global_state={"ne": 0.3, "ach": 0.6, "p_release": 1.0, "da": 0.5, "da_phasic": 0.5, "f_mod": 1.0},
+            zone_state=zone_state,
+            reference_state={"ne": 0.3, "alpha2a_tonus": 0.0},
+        )
+        pat = mesh.integrate(
+            spikes_by_zone=sp,
+            zone_weights=weights,
+            chemistry=chem,
+            tick_id=t,
+            sparse_projection=sparse_projection,
+        )
+        eventful += int((pat.final_source >= 0).any().item())
+        active_fracs.append(float((pat.activity > 0).float().mean().item()))
+    _sync(device)
+    elapsed_ms = (time.perf_counter() - t0) * 1e3 / max(1, ticks)
+    return {
+        "competition_mode": competition_mode,
+        "integration_mode": integration_mode,
+        "timescale_banks": list(timescale_banks) if timescale_banks else None,
+        "nonstructural_update_mode": nonstructural_update_mode,
+        "sparse_projection": sparse_projection,
+        "ms_per_tick": round(elapsed_ms, 4),
+        "eventful_fraction": round(eventful / max(1, ticks), 4),
+        "mean_active_fraction": round(sum(active_fracs) / max(1, len(active_fracs)), 4),
+        "quiet_tail_active_fraction": round(active_fracs[-1], 4),
+    }
+
+
+def bench_sll_logit_scale(device: torch.device, seed: int) -> dict[str, Any]:
+    moe = SparselyGatedCorticalMoE(n_columns=2, neurons_per_column=128, n_in=64, seed=seed)
+    gen = torch.Generator().manual_seed(seed + 7)
+    x = torch.randn(516, generator=gen, device=device)
+    x = x / x.norm().clamp_min(1e-12) * (5.0 ** 0.5)
+    w = torch.randn(516, 4096, generator=gen, device=device)
+    w = w / w.norm(dim=0, keepdim=True).clamp_min(1e-12)
+    target = 0
+    results = {}
+    for beta in (1.0, 4.0, 8.0, 16.0):
+        logits = beta * (x @ w)
+        nll = float(-torch.log_softmax(logits, dim=0)[target].item())
+        prob = float(torch.softmax(logits, dim=0)[target].item())
+        results[f"beta_{beta:g}"] = {"target_nll": round(nll, 4), "target_prob": round(prob, 6)}
+    return results
+
+
+def bench_physiology_deadzone() -> dict[str, Any]:
+    out = {}
+    for mode in ("hard_threshold", "smooth_pressure"):
+        phys = OrganismPhysiology(
+            n_zones=4,
+            cfg=PhysiologyConfig(plasticity_deadzone_mode=mode, plasticity_pressure_taper=0.10),
+        )
+        load = torch.full((4,), 0.70, dtype=torch.float64)
+        zero_gate_awake = 0
+        awake_ticks = 0
+        for _ in range(300):
+            bundle = phys.advance(load, dt_ms=100.0)
+            if phys.phase == "awake":
+                awake_ticks += 1
+                if bundle["f_mod"] == 0.0:
+                    zero_gate_awake += 1
+        out[mode] = {
+            "awake_samples": awake_ticks,
+            "awake_zero_fmod_samples": zero_gate_awake,
+            "final_phase": phys.phase,
+            "final_process_s": round(phys.process_s, 4),
+        }
+    return out
+
+
+def bench_volume_no_tail() -> dict[str, Any]:
+    res = {}
+    for mode in ("peak_normalized", "hill"):
+        vol = VolumeTransmission(n=64, no_tau=1000.0, ltp_field_mode=mode, no_hill_k=0.05)
+        ca = torch.zeros(64)
+        sp = torch.zeros(64)
+        ca[32] = 10.0
+        sp[32] = 1.0
+        vol.step(ca, sp, dt_ms=1.0)
+        p0 = float(vol.ltp_field().max().item())
+        vol.step(torch.zeros(64), torch.zeros(64), dt_ms=10000.0)
+        p10 = float(vol.ltp_field().max().item())
+        res[mode] = {"after_1ms": round(p0, 6), "after_10s_source_free": round(p10, 6)}
+    return res
+
+
+def bench_stop_gate(seed: int) -> dict[str, Any]:
+    gate = StopDecisionGate(d_features=516, learning_rate=0.2, temperature=4.0, seed=seed)
+    gen = torch.Generator().manual_seed(seed + 19)
+    d_cont = torch.randn(516, generator=gen)
+    d_cont /= d_cont.norm()
+    d_stop = torch.randn(516, generator=gen)
+    d_stop /= d_stop.norm()
+    p_before = (gate.stop_probability(d_cont), gate.stop_probability(d_stop))
+    for _ in range(10):
+        gate.learn(d_cont, is_stop=False)
+        gate.learn(d_stop, is_stop=True)
+    p_after = (gate.stop_probability(d_cont), gate.stop_probability(d_stop))
+    return {"before_cont_stop": p_before, "after_cont_stop": p_after}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--zones", type=int, default=16)
+    parser.add_argument("--neurons", type=int, default=1024)
+    parser.add_argument("--ticks", type=int, default=32)
+    parser.add_argument("--seed", type=int, default=2026)
+    args = parser.parse_args()
+
+    device = torch.device(args.device)
+    report = {
+        "device": str(device),
+        "runtime_source_sha256": runtime_source_sha256(),
+        "physics_core_sha256": physics_core_sha256(),
+        "mesh_arms": [
+            bench_mesh_arm(zones=args.zones, neurons=args.neurons, device=device, ticks=args.ticks, seed=args.seed),
+            bench_mesh_arm(
+                zones=args.zones, neurons=args.neurons, device=device, ticks=args.ticks, seed=args.seed,
+                competition_mode="coincidence_top2", integration_mode="gated_blend",
+                timescale_banks=(0.35, 0.65, 0.85, 0.96), nonstructural_update_mode="exponentiated",
+            ),
+            bench_mesh_arm(
+                zones=args.zones, neurons=args.neurons, device=device, ticks=args.ticks, seed=args.seed,
+                sparse_projection=True,
+            ),
+        ],
+        "sll_logit_scale_sensitivity": bench_sll_logit_scale(device, args.seed),
+        "physiology_deadzone": bench_physiology_deadzone(),
+        "volume_no_tail": bench_volume_no_tail(),
+        "stop_gate_separability": bench_stop_gate(args.seed),
+        "note": "Isolated component probe; does not claim live G3 generation or assimilation.",
+    }
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

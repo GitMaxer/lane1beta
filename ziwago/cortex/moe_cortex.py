@@ -1954,7 +1954,11 @@ class CorticalSynapticMesh:
                  learning_rate: float = 0.005, base_retention: float = 0.70,
                  collect_telemetry: bool = False,
                  nonstructural_update_mode: str = "row_reject",
-                 min_active_edge_weight: float = 1e-4):
+                 min_active_edge_weight: float = 1e-4,
+                 competition_mode: str = "wta",
+                 coincidence_gain: float = 0.25,
+                 integration_mode: str = "max",
+                 timescale_banks: Optional[Tuple[float, ...]] = None):
         if nonstructural_update_mode not in ("row_reject", "exponentiated", "simplex_floor"):
             raise ValueError(f"Unknown nonstructural_update_mode: {nonstructural_update_mode!r}")
         if (isinstance(min_active_edge_weight, bool)
@@ -1962,11 +1966,34 @@ class CorticalSynapticMesh:
                 or not math.isfinite(float(min_active_edge_weight))
                 or not 0.0 < float(min_active_edge_weight) < 0.5):
             raise ValueError("min_active_edge_weight must be finite and in (0, 0.5)")
+        if competition_mode not in ("wta", "coincidence_top2"):
+            raise ValueError(f"Unknown competition_mode: {competition_mode!r}")
+        if (isinstance(coincidence_gain, bool)
+                or not isinstance(coincidence_gain, (int, float))
+                or not math.isfinite(float(coincidence_gain))
+                or float(coincidence_gain) < 0.0):
+            raise ValueError("coincidence_gain must be finite and nonnegative")
+        if integration_mode not in ("max", "gated_blend"):
+            raise ValueError(f"Unknown integration_mode: {integration_mode!r}")
+        if timescale_banks is not None:
+            banks = tuple(float(v) for v in timescale_banks)
+            if not banks or any(not math.isfinite(v) or not 0.0 < v < 1.0 for v in banks):
+                raise ValueError("timescale_banks must be a nonempty tuple of values in (0, 1)")
+        else:
+            banks = None
         self.n_zones = int(n_zones)
         self.n_population = int(n_population)
         self.collect_telemetry = bool(collect_telemetry)
         self.nonstructural_update_mode = nonstructural_update_mode
         self.min_active_edge_weight = float(min_active_edge_weight)
+        # Keep default runtime snapshots byte-identical by storing Phase 2 modes only when opted in.
+        if competition_mode != "wta":
+            self.competition_mode = competition_mode
+            self.coincidence_gain = float(coincidence_gain)
+        if integration_mode != "max":
+            self.integration_mode = integration_mode
+        if banks is not None:
+            self.timescale_banks = banks
         self.connections_per_source = max(1, min(int(connections_per_source), self.n_population))
         self.learning_rate = float(learning_rate)
         self.base_retention = float(base_retention)
@@ -2174,7 +2201,18 @@ class CorticalSynapticMesh:
                      * local_gain.view(self.n_zones, 1, 1)
                      * ne_surprise_gain.view(self.n_zones, 1, 1)
                      * global_release_gain)
-        winner_activity, winner_zone = qualified.max(dim=0)
+        comp_mode = str(getattr(self, "competition_mode", "wta"))
+        if comp_mode == "coincidence_top2" and self.n_zones >= 2:
+            top2_vals, top2_idx = qualified.topk(2, dim=0)
+            best1, best2 = top2_vals[0], top2_vals[1]
+            c_gain = float(getattr(self, "coincidence_gain", 0.25))
+            # NMDA-like geometric coincidence bonus: strictly 0 when only one zone fires.
+            winner_activity = best1 + c_gain * torch.sqrt((best1 * best2).clamp_min(0.0))
+            winner_zone = top2_idx[0]
+        elif comp_mode in ("wta", "coincidence_top2"):
+            winner_activity, winner_zone = qualified.max(dim=0)
+        else:
+            raise ValueError(f"Unknown competition_mode: {comp_mode!r}")
         fired = winner_activity > 0.0
         winner_zone = torch.where(fired, winner_zone, torch.full_like(winner_zone, -1))
         recurrent_sources = (self.population_state.unsqueeze(-1)
@@ -2188,16 +2226,46 @@ class CorticalSynapticMesh:
         )
         recurrent_identity = 0.85 * self.population_state
         recurrent_graph = 0.15 * recurrent_field
-        recurrent = retention * (recurrent_identity + recurrent_graph)
-        recurrent_selected = recurrent > winner_activity
-        recurrent_overridden = winner_activity > recurrent
-        activity = torch.maximum(winner_activity, recurrent).clamp(0.0, 2.0)
-        final_source = torch.where(
-            activity > 0.0,
-            torch.where(recurrent_selected,
-                        torch.full_like(winner_zone, -2), winner_zone),
-            torch.full_like(winner_zone, -1),
-        )
+        banks = getattr(self, "timescale_banks", None)
+        if banks is not None:
+            ach_scale = 0.75 + 0.5 * ach
+            bank_tensor = torch.tensor(banks, device=device, dtype=torch.float32)
+            idx_bank = torch.arange(self.n_population, device=device) % bank_tensor.numel()
+            ret_vec = (bank_tensor[idx_bank] * ach_scale).clamp(0.15, 0.98).unsqueeze(0)
+            recurrent = ret_vec * (recurrent_identity + recurrent_graph)
+        else:
+            recurrent = retention * (recurrent_identity + recurrent_graph)
+        integ_mode = str(getattr(self, "integration_mode", "max"))
+        if integ_mode == "gated_blend":
+            ach_norm = max(0.0, min(1.0, ach))
+            pe_mean = prediction_error.mean() if prediction_error_by_zone is not None else 0.0
+            alpha_t = (0.35 + 0.40 * ach_norm + 0.25 * pe_mean)
+            if torch.is_tensor(alpha_t):
+                alpha_t = alpha_t.clamp(0.15, 0.95)
+            else:
+                alpha_t = max(0.15, min(0.95, float(alpha_t)))
+            blended = ((1.0 - alpha_t) * recurrent + alpha_t * winner_activity).clamp(0.0, 2.0)
+            activity = torch.where(fired, blended, recurrent.clamp(0.0, 2.0))
+            recurrent_selected = (recurrent > 0.0) & ~fired
+            recurrent_overridden = fired
+            final_source = torch.where(
+                fired,
+                winner_zone,
+                torch.where(activity > 0.0, torch.full_like(winner_zone, -2),
+                            torch.full_like(winner_zone, -1)),
+            )
+        elif integ_mode == "max":
+            recurrent_selected = recurrent > winner_activity
+            recurrent_overridden = winner_activity > recurrent
+            activity = torch.maximum(winner_activity, recurrent).clamp(0.0, 2.0)
+            final_source = torch.where(
+                activity > 0.0,
+                torch.where(recurrent_selected,
+                            torch.full_like(winner_zone, -2), winner_zone),
+                torch.full_like(winner_zone, -1),
+            )
+        else:
+            raise ValueError(f"Unknown integration_mode: {integ_mode!r}")
 
         selected_pre_post = _zonal_winner_eligibility(
             spikes, final_source, self.zone_targets, self.zone_connection_weights)
@@ -2618,11 +2686,26 @@ class SparselyGatedCorticalMoE:
         seed: int = 42,
         collect_telemetry: bool = False,
         sparse_mesh_projection: bool = False,
+        inter_column_delay_mode: str = "one_tick",
+        max_inter_column_delay: int = 16,
     ):
         if not isinstance(sparse_mesh_projection, bool):
             raise TypeError("sparse_mesh_projection must be a bool")
+        if inter_column_delay_mode not in ("one_tick", "heterogeneous"):
+            raise ValueError(f"Unknown inter_column_delay_mode: {inter_column_delay_mode!r}")
+        if (isinstance(max_inter_column_delay, bool)
+                or not isinstance(max_inter_column_delay, int)
+                or max_inter_column_delay < 1):
+            raise ValueError("max_inter_column_delay must be a positive integer")
         self.collect_telemetry = bool(collect_telemetry)
         self.sparse_mesh_projection = sparse_mesh_projection
+        if inter_column_delay_mode != "one_tick":
+            from .delay_ring import BitPackedDelayRing
+            self.inter_column_delay_mode = inter_column_delay_mode
+            self.max_inter_column_delay = max_inter_column_delay
+            self._delay_ring = BitPackedDelayRing(
+                int(n_columns), int(neurons_per_column), max_delay=max_inter_column_delay
+            )
         self.n_columns = int(n_columns)
         self.neurons_per_column = int(neurons_per_column)
         self.total_neurons = self.n_columns * self.neurons_per_column  # 4096
@@ -3410,11 +3493,30 @@ class SparselyGatedCorticalMoE:
             incoming_connectors = []
             x_fb_32 = torch.zeros(
                 x_in.shape[0], self.neurons_per_column, device=x_in.device)
+            delay_ring = getattr(self, "_delay_ring", None)
+            use_hetero_delay = (
+                delay_ring is not None
+                and getattr(self, "inter_column_delay_mode", "one_tick") == "heterogeneous"
+            )
+            if use_hetero_delay:
+                from .delay_ring import deterministic_edge_delay
             for pred_src in pred_sources:
                 conn_32 = self.inter_column_32x32.get((pred_src, cid))
                 if conn_32 is None:
                     continue
-                source_event = previous_col_spikes[pred_src].to(x_in.device)
+                if use_hetero_delay:
+                    edge_delay = deterministic_edge_delay(
+                        pred_src, cid, int(getattr(self, "max_inter_column_delay", 16))
+                    )
+                    delayed_event, observed = delay_ring.read_delayed(
+                        int(self.global_clock_tick), pred_src, edge_delay,
+                        dtype=x_in.dtype, device=x_in.device,
+                    )
+                    if not observed or delayed_event is None:
+                        continue
+                    source_event = delayed_event
+                else:
+                    source_event = previous_col_spikes[pred_src].to(x_in.device)
                 x_fb_32 = x_fb_32 + conn_32.forward(source_event)
                 incoming_connectors.append((pred_src, conn_32, source_event))
                 recurrent_edge_keys.append((pred_src, cid))
@@ -3462,6 +3564,11 @@ class SparselyGatedCorticalMoE:
                 col_out.s.detach().float() - predicted_rate
             ).abs().mean().clamp(0.0, 1.0)
             self._last_col_spikes[cid] = col_out.s.detach()
+            if getattr(self, "_delay_ring", None) is not None and cid == active_ids[-1]:
+                self._delay_ring.push_tick(
+                    int(self.global_clock_tick),
+                    {int(z): zone_spikes[int(z)] for z in active_ids},
+                )
 
             for pred_src, conn_32, source_event in incoming_connectors:
                 edge_learning_allowed = learn

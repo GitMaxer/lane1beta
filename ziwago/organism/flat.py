@@ -2211,21 +2211,58 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         p_strip = " .,!?;:'()[]{}" + chr(34)
         weighted_sum = None
         total_w = 0.0
+        order_alpha = float(getattr(self, "order_trace_alpha", 0.0))
+        weighting_mode = str(getattr(self, "stimulus_weighting_mode", "legacy"))
+        if weighting_mode not in ("legacy", "online_idf"):
+            raise ValueError(f"Unknown stimulus_weighting_mode: {weighting_mode!r}")
+        if not math.isfinite(order_alpha) or not 0.0 <= order_alpha <= 0.5:
+            raise ValueError("order_trace_alpha must be finite in [0, 0.5]")
+        token_vecs = [] if order_alpha > 0.0 else None
+        idf_freq = None
+        idf_docs = 0
+        if weighting_mode == "online_idf":
+            idf_freq = getattr(self, "_stimulus_token_df", None)
+            if idf_freq is None:
+                idf_freq = {}
+                self._stimulus_token_df = idf_freq
+            idf_docs = int(getattr(self, "_stimulus_doc_count", 0))
+            if not int(getattr(self, "_evaluation_depth", 0)):
+                for uniq_tid in set(token_ids):
+                    idf_freq[uniq_tid] = idf_freq.get(uniq_tid, 0) + 1
+                if len(idf_freq) > 50257:
+                    # Drop oldest entries only if unbounded growth occurs.
+                    excess = len(idf_freq) - 50257
+                    for drop_k in list(idf_freq.keys())[:excess]:
+                        idf_freq.pop(drop_k, None)
+                idf_docs += 1
+                self._stimulus_doc_count = idf_docs
 
         for pos, tid in enumerate(token_ids):
             v = self.get_vec64(tid)
+            if token_vecs is not None:
+                token_vecs.append(v)
             if weighted_sum is None:
                 weighted_sum = torch.zeros_like(v)
-            w_str = self.decode_token(tid).strip(p_strip).lower()
-            # Редкие и именные слова получают высокий холинергический вес ACh (3.5x), служебные — низкий (0.25x)
-            if len(w_str) >= 4 and w_str not in stop_words:
-                ach_w = 3.5 * (1.0 + 0.15 * (pos / float(max(1, len(token_ids)))))
+            pos_slope = 1.0 + 0.15 * (pos / float(max(1, len(token_ids))))
+            if weighting_mode == "online_idf":
+                df = idf_freq.get(tid, 0) if idf_freq is not None else 0
+                ach_w = (1.0 + math.log((1.0 + max(1, idf_docs)) / (1.0 + df))) * pos_slope
             else:
-                ach_w = 0.25
+                w_str = self.decode_token(tid).strip(p_strip).lower()
+                # Редкие и именные слова получают высокий холинергический вес ACh (3.5x), служебные — низкий (0.25x)
+                if len(w_str) >= 4 and w_str not in stop_words:
+                    ach_w = 3.5 * pos_slope
+                else:
+                    ach_w = 0.25
             weighted_sum = weighted_sum + ach_w * v
             total_w += ach_w
 
         analog = F.normalize(weighted_sum / max(1e-5, total_w), p=2, dim=-1)
+        if token_vecs is not None and token_vecs:
+            from ziwago.cognition.language.order_trace import ordered_prompt_geometry
+            analog = ordered_prompt_geometry(
+                analog, torch.stack(token_vecs, dim=0), alpha=order_alpha
+            )
         return self._transmit_temporal_vector(analog)
 
     def enable_integrated_organism(self, config=None, physiology_config=None):
@@ -3144,18 +3181,37 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 tdr_context_scores, active=bool(tdr_context_scores)),
             "ca3": ca3_score_diagnostics,
         }
-        mesh_base_inputs.extend(vector for vector in
-                           (readout_context, episodic_context, tdr_context)
-                           if float(vector.norm()) > 0.0)
-        mesh_inputs = list(mesh_base_inputs)
+        reliability_gating = bool(getattr(self, "source_reliability_gating", False))
+        cue_weights: Dict[str, float] = {}
+        aux_sources = (
+            ("readout", readout_context),
+            ("episodic", episodic_context),
+            ("tdr", tdr_context),
+        )
+        weighted_parts = [F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs]
+        for source_name, vector in aux_sources:
+            if float(vector.norm()) <= 0.0:
+                continue
+            weight = 1.0
+            if reliability_gating:
+                diag = source_score_diagnostics.get(source_name, {})
+                norm_ent = float(diag.get("normalized_entropy", 1.0))
+                if not math.isfinite(norm_ent):
+                    norm_ent = 1.0
+                # High entropy (flat noise) gets attenuated; sharp evidence keeps weight ~1.
+                weight = max(0.05, min(1.0, 1.0 - norm_ent))
+            cue_weights[source_name] = weight
+            weighted_parts.append(F.normalize(vector.to(q_vec), p=2, dim=0) * weight)
+        mesh_inputs = list(mesh_base_inputs) + [
+            vector for _, vector in aux_sources if float(vector.norm()) > 0.0
+        ]
         if float(apical_context.norm()) > 0.0:
             mesh_inputs.append(apical_context)
-        # Keep the existing equal-strength cue mix for the base context sources,
-        # but preserve CA3's explicit resonance gain. Normalizing apical_context
-        # independently here would turn every nonzero resonance into unit gain.
-        mesh_base_state = torch.stack([
-            F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
-        ], dim=0).sum(dim=0)
+            cue_weights["ca3"] = float(apical_resonance)
+        # Keep the existing equal-strength cue mix by default, or apply
+        # entropy-based source reliability gating when opted in. Preserve CA3's
+        # explicit resonance gain in both modes.
+        mesh_base_state = torch.stack(weighted_parts, dim=0).sum(dim=0)
         mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
         token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
@@ -3180,8 +3236,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "source_score_diagnostics": source_score_diagnostics,
             "source_reliability_contract": {
                 "schema": "ziwago.mesh_source_reliability.v1",
-                "status": "uncalibrated_unit_cue_passthrough",
-                "gate_applied": False,
+                "status": ("entropy_reliability_gated" if reliability_gating
+                           else "uncalibrated_unit_cue_passthrough"),
+                "gate_applied": reliability_gating,
+                "cue_weights": cue_weights if reliability_gating else {},
                 "decoder_logit_path": False,
             },
             "input_sources": len(mesh_inputs),

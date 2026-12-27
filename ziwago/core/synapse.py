@@ -1483,7 +1483,13 @@ class GenesisSynapse:
         return result
 
     def _cooperative_drive_gpu(self, positive, kernel):
-        """Multiply by a cached CSR representation of the transposed kernel."""
+        """Multiply by a cached CSR representation of the transposed kernel.
+
+        Opt-out via ``self.use_csr_gpu = False`` lets T4/GPU benchmarks compare
+        dense GEMM directly against PyTorch beta CSR without mutating weights.
+        """
+        if not bool(getattr(self, "use_csr_gpu", True)):
+            return positive @ kernel
         if positive.dtype not in (torch.float32, torch.float64):
             return positive @ kernel
         cached = _BRANCH_CSR_GPU.get(self)

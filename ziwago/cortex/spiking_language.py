@@ -19,6 +19,7 @@ from .moe_cortex import (export_runtime_paths, export_runtime_tree, load_runtime
 # checkpoints. At most one outstanding teacher step per live decoder.
 _PREDICTIONS = weakref.WeakKeyDictionary()
 _NO_PREDICTION_CREDIT = ContextVar("ziwago_no_prediction_credit", default=())
+_ACTIVE_PREDICTED_SCALE: ContextVar[Optional[float]] = ContextVar("ziwago_active_predicted_scale", default=None)
 
 
 def require_quiescent_prediction_credit(loop, operation):
@@ -762,11 +763,16 @@ class SpikingLanguageLoop:
                     raise ValueError("Invalid coincidence history or event clock")
             _PREDICTIONS.pop(self)
             cortical_out._credit_used = True
-            kwargs = ({"coincidence": (previous, scores.detach()), "predicted_scale": predicted_scale}
-                      if previous is not None
-                      else {"predicted": scores.detach(), "predicted_scale": predicted_scale})
-            return self._learn_token(cortical_out, target_token, self.token_ids,
-                                     task_modulation, modulators, **kwargs)
+            # Keep the exact historical _learn_token kwargs so wrappers/mocks
+            # that inspect or intercept _learn_token remain compatible.
+            kwargs = ({"coincidence": (previous, scores.detach())} if previous is not None
+                      else {"predicted": scores.detach()})
+            scale_token = _ACTIVE_PREDICTED_SCALE.set(predicted_scale)
+            try:
+                return self._learn_token(cortical_out, target_token, self.token_ids,
+                                         task_modulation, modulators, **kwargs)
+            finally:
+                _ACTIVE_PREDICTED_SCALE.reset(scale_token)
         if self.requires_prediction_credit:
             raise RuntimeError("Need this loop's latest full prediction or a frozen LocalProjector")
         if receipt is not None:
@@ -782,7 +788,7 @@ class SpikingLanguageLoop:
         return self._learn_token(cortical_out, target_token, token_ids, task_modulation, modulators)
 
     def _learn_token(self, cortical_out, target_token, token_ids, task_modulation,
-                     modulators, *, coincidence=None, predicted=None, predicted_scale=None):
+                     modulators, *, coincidence=None, predicted=None):
         if not self.learning_enabled or self.mode != "normal" or task_modulation <= 0.0:
             return {"loss": None, "loss_status": "not_updated",
                     "apical_error_norm": 0.0,
@@ -851,7 +857,8 @@ class SpikingLanguageLoop:
             # token logits into its local learning signal.
             weights = self.w_projector
             read = self.decoder_input(features)
-            scale = (float(predicted_scale) if predicted_scale is not None
+            active_scale = _ACTIVE_PREDICTED_SCALE.get()
+            scale = (float(active_scale) if active_scale is not None
                      else self.effective_logit_scale(cortical_out, modulators=modulators))
             logits = (coincidence[1] if coincidence is not None else
                       predicted if predicted is not None else (read.to(weights) @ weights).to(features))

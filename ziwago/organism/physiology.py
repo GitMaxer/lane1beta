@@ -135,16 +135,32 @@ class PhysiologyConfig:
     ecb_target_max: float = 1.2
     no_target_max: float = 1.0
     ach_ado_half_saturation: float = 0.6  # Hypothesized normalized pressure scale, not a measured constant.
+    # Opt-in Phase 2 sleep-switch and dead-zone modes; popped when default so legacy snapshots stay byte-identical.
+    plasticity_deadzone_mode: str = "hard_threshold"
+    plasticity_pressure_taper: float = 0.10
+    bistable_feedback_gain: float = 0.0
 
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
+            if name == "plasticity_deadzone_mode":
+                if value not in ("hard_threshold", "smooth_pressure"):
+                    raise ValueError(f"Unknown plasticity_deadzone_mode: {value!r}")
+                continue
             setattr(self, name, _scalar(name, value))
         self._validate_ranges()
+        if self.plasticity_deadzone_mode == "hard_threshold":
+            self.__dict__.pop("plasticity_deadzone_mode", None)
+        if self.plasticity_pressure_taper == 0.10:
+            self.__dict__.pop("plasticity_pressure_taper", None)
+        if self.bistable_feedback_gain == 0.0:
+            self.__dict__.pop("bistable_feedback_gain", None)
 
     def _validate_runtime(self) -> None:
         # A mutable config may have been restored/edited without invoking
         # __post_init__. Do not normalize/replace values during a tick.
         for name in self.__dataclass_fields__:
+            if name == "plasticity_deadzone_mode":
+                continue
             _runtime_config_scalar(name, getattr(self, name))
         self._validate_ranges()
 
@@ -185,6 +201,12 @@ class PhysiologyConfig:
             raise ValueError("maximum cortisol target must not exceed the chemistry state bound 2")
         if self.ecb_target_max > 1.2:
             raise ValueError("ecb_target_max must not exceed the chemistry state bound 1.2")
+        if self.plasticity_deadzone_mode not in ("hard_threshold", "smooth_pressure"):
+            raise ValueError(f"Unknown plasticity_deadzone_mode: {self.plasticity_deadzone_mode!r}")
+        if self.plasticity_pressure_taper <= 0.0:
+            raise ValueError("plasticity_pressure_taper must be positive")
+        if self.bistable_feedback_gain < 0.0:
+            raise ValueError("bistable_feedback_gain must be nonnegative")
 
 
 @dataclass
@@ -426,8 +448,10 @@ class OrganismPhysiology(NeuroChemistry):
     def _switch_targets(self, pressure: float, vlpo: float, ox: float,
                         drive: float) -> tuple[float, float]:
         p = self.physiology_cfg
+        bistable_gain = float(getattr(p, "bistable_feedback_gain", 0.0))
         x = (p.vlpo_pressure_gain * (pressure - self.cfg.sleep_threshold)
-             - p.vlpo_ox_inhibition * ox)
+             - p.vlpo_ox_inhibition * ox
+             + (bistable_gain * (vlpo - 0.5) if bistable_gain > 0.0 else 0.0))
         # Stable sigmoid even for large configured gains.
         v_target = 1.0 / (1.0 + math.exp(-x)) if x >= 0.0 else math.exp(x) / (1.0 + math.exp(x))
         ox_source = min(1.0, p.ox_baseline + p.ox_drive_gain * min(1.0, drive))
@@ -865,16 +889,24 @@ class OrganismPhysiology(NeuroChemistry):
             raise ValueError(f"plasticity energy and pressure: {exc}") from exc
         if not 0.0 <= energy <= 1.0 or not 0.0 <= self.process_s <= 1.0:
             raise ValueError("plasticity energy and pressure must be finite and in [0,1]")
-        if (self.phase != "awake" or not self.is_awake
-                or energy <= self.cfg.theta_energy
-                or self.process_s >= self.cfg.sleep_threshold):
+        if self.phase != "awake" or not self.is_awake or energy <= self.cfg.theta_energy:
+            return 0.0
+        deadzone_mode = str(getattr(self.physiology_cfg, "plasticity_deadzone_mode", "hard_threshold"))
+        pressure_gate = 1.0
+        if deadzone_mode == "smooth_pressure":
+            if self.process_s >= self.cfg.sleep_threshold:
+                taper = float(getattr(self.physiology_cfg, "plasticity_pressure_taper", 0.10))
+                pressure_gate = max(0.0, 1.0 - (self.process_s - self.cfg.sleep_threshold) / taper)
+                if pressure_gate == 0.0:
+                    return 0.0
+        elif self.process_s >= self.cfg.sleep_threshold:
             return 0.0
         raw = self.cfg.alpha_da * self.s.da + self.cfg.beta_ne * self.s.ne
         if math.isnan(raw):
             raise ValueError("plasticity chemical drive must be finite or representably attenuated")
         chemical = max(0.0, raw)
         ecb_gate = max(0.0, 1.0 - self.cfg.kappa_ecb * self.s.ecb)
-        modulation = min(1.0, energy_ok)
+        modulation = min(1.0, energy_ok) * pressure_gate
         # A closed gate is exactly zero even when a large finite DA/NE
         # coefficient overflows the unattenuated sum; Inf*0 is not a
         # physiological observation.
