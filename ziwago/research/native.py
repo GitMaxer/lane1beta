@@ -44,7 +44,8 @@ def observed_ancestry(context):
     if not isinstance(context,Mapping): raise ValueError('context must be mapping')
     raw=context.get('episodic_mesh_provenance',{})
     ids=raw.get('mesh_source_episode_ids',()) if isinstance(raw,Mapping) else ()
-    accepted=tuple(sorted({str(x) for x in ids if type(x) in (str,int) and str(x)}))
+    accepted=tuple(sorted({x for x in ids if type(x) in (str,int) and str(x)},
+                          key=lambda x:(type(x).__name__,str(x))))
     sources={name:{'status':'unobserved','episode_ids':()} for name in ('readout','tdr','ca3','episodic')}
     if accepted:
         sources['episodic']={'status':'observed_direct_episode_ids','episode_ids':accepted}
@@ -81,3 +82,36 @@ def shadow_sll_frontier(loop,token_ids,scored_logits,*,snapshot_id,bits=8):
             'source_token_order_sha256':hashlib.sha256(repr(ids).encode()).hexdigest(),
             'native_winner_index':native,'no_runtime_shortcut':True,'release_permitted':False,
             'execution_permitted':False}
+
+
+def validate_cue_control(control):
+    """Fixed label-free experimental arms; arbitrary answer vectors forbidden."""
+    if (not isinstance(control,tuple) or len(control)!=2
+            or any(not isinstance(value,str) for value in control)
+            or control[0] not in ('readout','episodic','tdr','ca3')
+            or control[1] not in ('sham','duplicate','rotate')):
+        raise ValueError('invalid fixed research cue control')
+    return control
+
+
+def controlled_cue(cue, arm):
+    """Return original contribution(s), or equal-norm coordinate rotation.
+
+    No gold target, source substitution, role label or output token is read.
+    An invariant rotation or zero cue is explicitly marked noninformative.
+    """
+    if arm not in ('sham','duplicate','rotate'):
+        raise ValueError('unknown control arm')
+    if not isinstance(cue,torch.Tensor) or cue.ndim!=1 or not cue.is_floating_point() or not bool(torch.isfinite(cue).all()):
+        raise ValueError('invalid cue')
+    norm=float(cue.norm())
+    if not norm:
+        return (cue,),{'status':'source_unavailable','applied':False,'original_norm':norm,'controlled_norm':norm}
+    if arm=='rotate':
+        shifted=torch.roll(cue,1)
+        if torch.equal(shifted,cue):
+            return (cue,),{'status':'rotation_invariant','applied':False,'original_norm':norm,'controlled_norm':norm}
+        return (shifted,),{'status':'controlled','applied':True,'original_norm':norm,'controlled_norm':float(shifted.norm())}
+    return ((cue,cue) if arm=='duplicate' else (cue,)),{
+        'status':'controlled','applied':True,'original_norm':norm,
+        'controlled_norm':norm,'duplicate_count':2 if arm=='duplicate' else 1}

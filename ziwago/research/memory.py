@@ -205,14 +205,18 @@ class RetractableRidge:
     Rebuilds small sufficient statistics from immutable active receipts to
     avoid downdate drift. Rank-one factor update is a later optimization.
     """
-    def __init__(self,width,*,ridge=.1,max_receipts=512):
-        if type(width) is not int or width<2 or type(max_receipts) is not int or max_receipts<1: raise ValueError('invalid capacity')
+    def __init__(self,width,*,ridge=.1,max_receipts=512,max_receipt_ids=4096):
+        if (type(width) is not int or width<2 or type(max_receipts) is not int or max_receipts<1
+                or type(max_receipt_ids) is not int or max_receipt_ids<max_receipts):
+            raise ValueError('invalid capacity')
         self.width=width; self.ridge=scalar(ridge,'ridge',np.finfo(float).eps)
-        self.max_receipts=max_receipts; self._active={}; self._used=set()
+        self.max_receipts=max_receipts; self.max_receipt_ids=max_receipt_ids
+        self._active={}; self._used=set()
         self._c=self.ridge*np.eye(width); self._m=np.zeros((width,width))
 
     def transact(self,receipt_id,*,remove=None,key=None,value=None,weight=1.):
         if not isinstance(receipt_id,str) or not receipt_id or receipt_id in self._used: raise ValueError('invalid or consumed receipt')
+        if len(self._used)>=self.max_receipt_ids: raise ValueError('receipt history capacity exceeded')
         active=dict(self._active)
         if remove is not None:
             if remove not in active: raise ValueError('unknown or retracted receipt')
@@ -231,6 +235,34 @@ class RetractableRidge:
         before=self.snapshot_digest()
         self._active,self._c,self._m=active,c,m; self._used.add(receipt_id)
         return {'before_sha256':before,'after_sha256':self.snapshot_digest(),'active_count':len(active),'execution_permitted':False}
+
+    def state_dict(self):
+        return {'schema':'ziwago.research.retractable_ridge.v1','width':self.width,'ridge':self.ridge,
+                'max_receipts':self.max_receipts,'max_receipt_ids':self.max_receipt_ids,
+                'used':sorted(self._used),'active':[
+                    {'id':ident,'key':k.tolist(),'value':v.tolist(),'weight':a}
+                    for ident,(k,v,a) in sorted(self._active.items())],
+                'statistics_sha256':self.snapshot_digest()}
+
+    @classmethod
+    def from_state_dict(cls,state):
+        if not isinstance(state,dict) or state.get('schema')!='ziwago.research.retractable_ridge.v1':
+            raise ValueError('invalid ridge snapshot')
+        out=cls(state['width'],ridge=state['ridge'],max_receipts=state['max_receipts'],
+                max_receipt_ids=state['max_receipt_ids'])
+        used=state.get('used'); active=state.get('active')
+        if (not isinstance(used,list) or not isinstance(active,list)
+                or len(used)>out.max_receipt_ids or len(active)>out.max_receipts
+                or any(not isinstance(i,str) or not i for i in used)
+                or len(set(used))!=len(used)):
+            raise ValueError('invalid receipt snapshot')
+        for r in active:
+            if not isinstance(r,dict) or r.get('id') not in used: raise ValueError('unbound active receipt')
+            out.transact(r['id'],key=r['key'],value=r['value'],weight=r['weight'])
+        if out.snapshot_digest()!=state.get('statistics_sha256'):
+            raise ValueError('statistics digest mismatch')
+        out._used=set(used)
+        return out
 
     def statistics(self): return self._c.copy(),self._m.copy()
     def snapshot_digest(self): return digest(np.stack((self._c,self._m)))

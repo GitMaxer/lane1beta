@@ -587,3 +587,37 @@ one unrelated installed anyio/pytest deprecation warning. Python 3.12.16,
 torch 2.6.0+cpu, NumPy 2.3.5; this differs from the owner's Windows/GPU
 environment. The CA3 and SLL checks use small native owner fixtures, not a
 full G3, private corpus, current master checkpoint or GPU benchmark.
+
+### Deep Research V controlled arms / independent replication
+
+- Focused: **52 passed** (24 new reference/adapter cases plus 28 existing)
+  in 2.18 s. Additional current Night/Wave Mesh admission, memory, physics,
+  VTE, projection, delivery and generation receipt suite: **186 passed**
+  in 11.31 s. No overlapping selected files; 238 passing targeted cases.
+- Expanded legacy comparison before the final receipt-reload test: branch
+  120 passed, 15 failed, 9 errors, 14 subtests passed; clean base 97 passed,
+  15 failed, 9 errors, 14 subtests passed. The same 24 test node IDs failed
+  or errored on both. Missing data/gpt2/vocab.json accounts for 9 errors;
+  other failures include old fixtures missing neuromodulatory reference
+  and legacy Mesh credit expectations. Do not claim a green full suite.
+- Default tiny fixture cross-checkout byte-identical receipts: 15/15 across
+  seeds 42–46 and three token positions, after normalizing exactly 12
+  process-local pointer/identity slots in the apical cache per snapshot.
+  Without normalization raw full snapshot digests differ; score/context/
+  events/L5/token order were identical even before normalization.
+- Native controls: matched-state sham exact native score parity; duplicate
+  increments cue contribution count; rotation preserves norm; outside
+  evaluation fails before advancing; weights and RNG restored. This is a
+  fixture, not a held-out speech evaluation.
+- Reference replication: five PCG64 seeds, 680 rows. A, four correlated
+  copies under shifted noise: equal 72.192%, independent precision 75.056%,
+  provenance GLS 86.764% (25,000 examples for that condition).
+  B, p=.15: ordinary delta spill RMSE 1.67248; unbounded projection near
+  zero, clipped projection .04009, bounded least squares .01032 with
+  edit RMSE .03190; only 2/5 strict projection admissions. At p=.05 and
+  p=.01, 0/5 admitted, explicitly rejecting impossible or out-of-box edits.
+  I, 160 queries per precision: exact reference 160/160 for each 8/6/4-bit;
+  mean candidate counts 1.6125 / 7.2375 / 438.4 out of 2048. No runtime
+  speedup or hardware FP certificate claim.
+
+Full native G3/checkpoint/corpus/GPU acceptance remains unperformed.

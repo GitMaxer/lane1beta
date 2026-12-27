@@ -687,3 +687,42 @@ separation, actual physical events and post-role features, native free
 generation, retention/continued learning, no-op/rollback, matched budget,
 and true wall/VRAM profiling. Never interpret a synthetic result as a
 native G3 improvement.
+
+### Deep Research V — native controlled arms and reproducibility
+
+The stepwise probe can also accept --research-cue-controls, restoring exactly
+the same pretarget snapshot for three extra conditions per source: sham
+(identity), duplicate (two copies of the same contribution), and rotate
+(a one-coordinate roll with unchanged mathematical L2 norm). These are
+label-free controls only, not authentic independent/correct/wrong-role/
+stale-version episode interventions. Zero and rotation-invariant sources
+are reported as noninformative. Controls are rejected outside an existing
+evaluation_context and never modify the post-Mesh scores directly. All-source
+and ablation pair construction stays unchanged. CA3 retains its resonance
+scaling; duplicate is intentionally a pre-Mesh dose perturbation.
+
+The retractable ridge oracle now has an explicit data-only isolated state
+format and bounded active/consumed receipt counts. Restoring rebuilds C/M,
+validates the statistics digest and rejects duplicate/unknown receipts.
+This is not a native checkpoint format or a security signature.
+
+Independent reference run (different deterministic NumPy RNG from research
+report; no model weights or corpus required):
+
+    python tools/probes/deep_research_v_reference.py --output /tmp/reference-v.json --samples 5000 --queries 32
+
+For cross-checkout default behavior, use the same probe script, passing the
+baseline and branch checkouts separately, then compare output bytes:
+
+    python tools/probes/deep_research_v_default_parity.py --checkout BASE --output /tmp/base.json
+    python tools/probes/deep_research_v_default_parity.py --checkout BRANCH --output /tmp/branch.json
+
+Five seeds, three positions each, tiny native test fixture. Cache pointer
+and object-ID slots are normalized because they are process-local. Every
+other serialized state leaf, native score, event total, L5, context and
+token order goes into the receipt. This is not G3 parity or evidence of
+new correct native speech.
+
+Promotion remains blocked until real source/role/version intervention pairs,
+independent family sets with genuine native free rollouts, exact checkpoint
+binding, retention, continued learning and device profiling are collected.

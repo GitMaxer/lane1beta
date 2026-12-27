@@ -163,7 +163,7 @@ def test_frontier_exact_on_random_and_ties(bits):
 def test_native_ancestry_abstains_instead_of_inventing():
     from ziwago.research.native import observed_ancestry
     r=observed_ancestry({'episodic_mesh_provenance':{'mesh_source_episode_ids':[1,1,'2']},'ca3_pole_idx':1})
-    assert r['sources']['episodic']['episode_ids']==('1','2')
+    assert r['sources']['episodic']['episode_ids']==(1,'2')
     assert r['sources']['ca3']['status']=='unobserved'
     assert not r['complete'] and not r['gate_applied']
 
@@ -202,3 +202,71 @@ def test_native_sll_shadow_preserves_genuine_fixture_scores():
     assert shadow_sll_frontier(loop,ids,logits+1,snapshot_id='fixture')['status']=='native_score_contract_mismatch'
     loop.last_spike_nonzero=False
     assert shadow_sll_frontier(loop,ids,logits,snapshot_id='fixture')['status']=='no_mesh_event'
+
+
+def test_fixed_cue_controls_have_no_answer_path():
+    import torch
+    from ziwago.research.native import controlled_cue,validate_cue_control
+    cue=torch.tensor([1.,2.,3.,4.]); original=cue.clone()
+    sham,report=controlled_cue(cue,'sham')
+    assert sham[0] is cue and report['duplicate_count']==1
+    dupe,report=controlled_cue(cue,'duplicate')
+    assert len(dupe)==2 and dupe[0] is dupe[1] and report['duplicate_count']==2
+    rot,report=controlled_cue(cue,'rotate')
+    assert torch.equal(rot[0],torch.roll(cue,1))
+    assert np.isclose(report['original_norm'],report['controlled_norm'])
+    assert torch.equal(cue,original)
+    assert controlled_cue(torch.zeros(4),'duplicate')[1]['status']=='source_unavailable'
+    assert controlled_cue(torch.ones(4),'rotate')[1]['status']=='rotation_invariant'
+    with pytest.raises(ValueError): validate_cue_control(('readout',cue))
+    with pytest.raises(ValueError): validate_cue_control(('readout','answer'))
+
+
+def test_native_cue_control_sham_parity_and_evaluation_only():
+    import torch
+    from test_v19_spiking_language import tiny_core
+    c=tiny_core()
+    c.dendritic_plateau_readout._ensure_token_col(1)
+    c.spiking_language_loop.ensure_tokens([1])
+    q=torch.ones(64)/8
+    before=c.spiking_language_loop.w_projector.clone()
+    rng=torch.get_rng_state().clone()
+    with pytest.raises(ValueError,match='read-only'):
+        c._language_token_distribution(q,[],0,use_tdr=False,research_cue_control=('readout','duplicate'))
+    assert torch.equal(rng,torch.get_rng_state())
+    with c.evaluation_context():
+        snapshot=c.export_runtime_state(reuse_tensors=True)
+        branches={}
+        for arm in (None,'sham','duplicate','rotate'):
+            c.load_runtime_state(snapshot,remove_missing_attributes=True)
+            ids,scores,_,_=c._language_token_distribution(q,[],0,use_tdr=False,
+                **({'research_cue_control':('readout',arm)} if arm else {}))
+            branches[arm]=(ids,scores.clone(),dict(c._last_mesh_context))
+        assert branches[None][0]==branches['sham'][0]==branches['duplicate'][0]==branches['rotate'][0]
+        assert torch.equal(branches[None][1],branches['sham'][1])
+        assert 'research_cue_control' not in branches[None][2]
+        duplicated=branches['duplicate'][2]
+        assert duplicated['research_cue_control']['status']=='controlled'
+        assert duplicated['input_sources']==branches[None][2]['input_sources']+1
+        rotated=branches['rotate'][2]['research_cue_control']
+        assert np.isclose(rotated['original_norm'],rotated['controlled_norm'])
+    assert torch.equal(before,c.spiking_language_loop.w_projector)
+    assert torch.equal(rng,torch.get_rng_state())
+
+
+def test_receipt_reload_bounds_and_tamper():
+    import copy
+    ridge=RetractableRidge(4,max_receipts=2,max_receipt_ids=3)
+    k=[1.,-1.,1.,-1.]
+    ridge.transact('a',key=k,value=k)
+    ridge.transact('b',remove='a',key=k,value=[-x for x in k])
+    restored=RetractableRidge.from_state_dict(ridge.state_dict())
+    assert restored.snapshot_digest()==ridge.snapshot_digest()
+    assert restored.state_dict()==ridge.state_dict()
+    with pytest.raises(ValueError): restored.transact('a',remove='b')
+    bad=copy.deepcopy(ridge.state_dict());bad['active'][0]['value'][0]+=1
+    with pytest.raises(ValueError,match='digest'): RetractableRidge.from_state_dict(bad)
+    restored.transact('c',remove='b')
+    before=restored.state_dict()
+    with pytest.raises(ValueError,match='history capacity'): restored.transact('d',key=k,value=k)
+    assert restored.state_dict()==before

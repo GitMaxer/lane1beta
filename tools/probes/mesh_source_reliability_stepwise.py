@@ -46,7 +46,8 @@ OFF_BRANCHES = {
 
 def _score_branch(core, item, q_vec, position: int, state_snapshot,
                   state_id: str, *, use_tdr: bool,
-                  ablation: dict[str, bool], research_shadow: bool = False) -> dict[str, Any]:
+                  ablation: dict[str, bool], research_shadow: bool = False,
+                  research_cue_control=None) -> dict[str, Any]:
     import torch
 
     core.load_runtime_state(state_snapshot, remove_missing_attributes=True)
@@ -57,7 +58,8 @@ def _score_branch(core, item, q_vec, position: int, state_snapshot,
     target = int(item["response_ids"][position])
     token_ids, logits, out, _ = core._language_token_distribution(
         q_vec, prefix, position, use_tdr=use_tdr, ablation=ablation,
-        capture_channel_norms=True)
+        capture_channel_norms=True,
+        **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}))
     row: dict[str, Any] = {
         "position": int(position),
         "gold_token_id": target,
@@ -107,6 +109,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--research-shadow", action="store_true",
                         help="Measure ancestry and exact-frontier diagnostics; no runtime changes")
+    parser.add_argument("--research-cue-controls", action="store_true",
+                        help="Add separate matched-state sham, duplicate, rotated cue arms (costly)")
     args = parser.parse_args()
 
     group_map = _parse_group_map(args.group_map)
@@ -182,6 +186,15 @@ def main() -> int:
                         ablation=condition["ablation"], research_shadow=args.research_shadow)
                     branch_restore_count += 1
                     branch_rows[source]["off"].append(off)
+                control_rows = {}
+                if args.research_cue_controls:
+                    for source in OFF_BRANCHES:
+                        for arm in ("sham", "duplicate", "rotate"):
+                            control_rows[f"{source}:{arm}"] = _score_branch(
+                                core, item, q_vec, position, target_snapshot, state_id,
+                                use_tdr=True, ablation={}, research_shadow=args.research_shadow,
+                                research_cue_control=(source, arm))
+                            branch_restore_count += 1
                 pairs = build_target_step_source_pairs(
                     branch_rows, prompt_group_id=family,
                     group_identity="semantic_family")
@@ -198,6 +211,7 @@ def main() -> int:
                         "ablations": {source: branch["off"][0].get("research_shadow")
                                       for source, branch in branch_rows.items()}}}
                        if args.research_shadow else {}),
+                    **({"research_cue_controls": control_rows} if args.research_cue_controls else {}),
                     "source_effects": {
                         row["source"]: {
                             "delta_nll_off_minus_on": row["outcome"]["delta_nll_off_minus_on"],
@@ -247,6 +261,8 @@ def main() -> int:
         "branch_restore_count": branch_restore_count,
         "behavior_changed_by_reliability_gate": False,
         "decoder_logits_changed": False,
+        **({"research_cue_controls": "evaluation-only native input interventions; no gate or post-Mesh logits",
+            "control_count_per_target": len(OFF_BRANCHES)*3} if args.research_cue_controls else {}),
         "training_summary": {key: value for key, value in training.items()
                              if key != "organism"},
         "elapsed_seconds": round(time.perf_counter() - started, 3),

@@ -2994,12 +2994,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    use_tdr_context: bool = True,
                                    include_auxiliary_heads: bool = True,
                                    output_token_ids: Optional[List[int]] = None,
-                                   mesh_recovery_extra_windows: int = 0):
+                                   mesh_recovery_extra_windows: int = 0,
+                                   research_cue_control=None):
         """Run one zone/mesh step with separate context and output vocabularies.
 
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
+        if research_cue_control is not None:
+            from ziwago.research.native import validate_cue_control
+            validate_cue_control(research_cue_control)
+            if (not int(getattr(self, "_evaluation_depth", 0))
+                    or cortical_learning is not False or include_auxiliary_heads):
+                raise ValueError("Research cue controls require read-only evaluation")
         read_only_scoring = not include_auxiliary_heads or cortical_learning is False
         if read_only_scoring:
             require_quiescent_prediction_credit(self.spiking_language_loop, "read-only language scoring")
@@ -3144,19 +3151,35 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 tdr_context_scores, active=bool(tdr_context_scores)),
             "ca3": ca3_score_diagnostics,
         }
-        mesh_base_inputs.extend(vector for vector in
-                           (readout_context, episodic_context, tdr_context)
-                           if float(vector.norm()) > 0.0)
+        research_control_report = None
+        if research_cue_control is None:
+            mesh_base_inputs.extend(vector for vector in
+                               (readout_context, episodic_context, tdr_context)
+                               if float(vector.norm()) > 0.0)
+            apical_contributions = (apical_context,)
+        else:
+            from ziwago.research.native import controlled_cue
+            source, arm = research_cue_control
+            contributions = {"readout": (readout_context,), "episodic": (episodic_context,),
+                             "tdr": (tdr_context,), "ca3": (apical_context,)}
+            contributions[source], research_control_report = controlled_cue(contributions[source][0], arm)
+            research_control_report.update({"source": source, "arm": arm, "decoder_logit_path": False})
+            mesh_base_inputs.extend(vector for name in ("readout", "episodic", "tdr")
+                                    for vector in contributions[name] if float(vector.norm()) > 0.0)
+            apical_contributions = contributions["ca3"]
         mesh_inputs = list(mesh_base_inputs)
-        if float(apical_context.norm()) > 0.0:
-            mesh_inputs.append(apical_context)
+        mesh_inputs.extend(vector for vector in apical_contributions if float(vector.norm()) > 0.0)
         # Keep the existing equal-strength cue mix for the base context sources,
         # but preserve CA3's explicit resonance gain. Normalizing apical_context
         # independently here would turn every nonzero resonance into unit gain.
         mesh_base_state = torch.stack([
             F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
         ], dim=0).sum(dim=0)
-        mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
+        # Keep the original addition order for default and sham arms.
+        apical_drive = apical_contributions[0].to(q_vec)
+        for extra in apical_contributions[1:]:
+            apical_drive = apical_drive + extra.to(q_vec)
+        mesh_state = F.normalize(mesh_base_state + apical_drive, p=2, dim=0)
         token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
@@ -3186,6 +3209,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             },
             "input_sources": len(mesh_inputs),
         }
+        if research_control_report is not None:
+            self._last_mesh_context["research_cue_control"] = research_control_report
         token_concepts = self._language_concept_labels(prefix)
         if basal_logits.numel() > 1:
             token_probs = torch.softmax(basal_logits.detach().float(), dim=0)
@@ -3539,13 +3564,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      use_tdr: bool = True, credit_observer=None,
                                      ablation: Optional[Dict[str, bool]] = None,
                                      capture_channel_norms: bool = False,
-                                     mesh_recovery_extra_windows: int = 0):
+                                     mesh_recovery_extra_windows: int = 0,
+                                     research_cue_control=None):
         """Decode one token from the temporal mesh over its full learned vocabulary.
 
         TDR, readout, syntax and episodic retrieval provide input context. The
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        if research_cue_control is not None:
+            from ziwago.research.native import validate_cue_control
+            validate_cue_control(research_cue_control)
+            if not int(getattr(self, "_evaluation_depth", 0)):
+                raise ValueError("Research cue controls require read-only evaluation")
         require_quiescent_prediction_credit(self.spiking_language_loop, "language token distribution")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
@@ -3593,7 +3624,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             episodic_votes=memory, tdr_context_scores=tdr_context_scores,
             use_tdr_context=False,
             include_auxiliary_heads=False, output_token_ids=decoder_tokens,
-            mesh_recovery_extra_windows=mesh_recovery_extra_windows)
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+            **({"research_cue_control": research_cue_control} if research_cue_control is not None else {}))
         logits = components["mesh_decoder"]
         logits_are_tensor = isinstance(logits, torch.Tensor)
         logits_width_ok = (logits_are_tensor and logits.ndim == 1
