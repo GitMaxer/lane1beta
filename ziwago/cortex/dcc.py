@@ -22,6 +22,8 @@ from typing import Dict, List, Sequence
 
 import torch
 
+from ._development_clock import advance_elapsed
+
 
 class DevelopmentalReadinessController:
     def __init__(self, n_zones: int, tau_mature=1000.0, eta_max: float = 1.0,
@@ -35,8 +37,12 @@ class DevelopmentalReadinessController:
                 or n_zones <= 0 or not math.isfinite(eta_max) or eta_max < 0
                 or not math.isfinite(g_inh_max) or g_inh_max < 0 or not math.isfinite(beta) or beta < 0
                 or not math.isfinite(sigma_0) or sigma_0 < 0 or not math.isfinite(k_sigma)
-                or not 0 <= theta_r <= 1 or int(window_w) <= 0
-                or not 0 <= itpc_threshold <= 1 or int(itpc_min_events) <= 0
+                or not 0 <= theta_r <= 1
+                or isinstance(window_w, bool) or not isinstance(window_w, Integral)
+                or not 0 < window_w <= torch.iinfo(torch.long).max
+                or not 0 <= itpc_threshold <= 1
+                or isinstance(itpc_min_events, bool) or not isinstance(itpc_min_events, Integral)
+                or itpc_min_events <= 0
                 or not math.isfinite(ei_eps) or ei_eps <= 0
                 or not math.isfinite(ei_activity_floor) or ei_activity_floor <= 0
                 or not 0 <= min_plastic_fraction <= 1):
@@ -46,6 +52,8 @@ class DevelopmentalReadinessController:
             raise ValueError("readiness weights must be nonnegative and sum to 1")
         self.n_zones = int(n_zones)
         if torch.is_tensor(tau_mature):
+            if tau_mature.is_complex() or tau_mature.dtype == torch.bool or tau_mature.layout != torch.strided:
+                raise ValueError("tau_mature must be dense real data")
             tau = tau_mature.clone().float().reshape(-1)
         elif isinstance(tau_mature, (list, tuple)):
             tau = torch.tensor(tau_mature, dtype=torch.float32)
@@ -61,19 +69,19 @@ class DevelopmentalReadinessController:
         self.ei_eps, self.ei_activity_floor = float(ei_eps), float(ei_activity_floor)
         self.min_plastic_fraction = float(min_plastic_fraction)
         self.w_c, self.w_p, self.w_e = w_c, w_p, w_e
-        self.age = torch.zeros(self.n_zones)
-        self.maturity = torch.zeros(self.n_zones)
-        self.eta = torch.zeros(self.n_zones)
-        self.g_inh = torch.zeros(self.n_zones)
-        self.sigma_noise = torch.full((self.n_zones,), self.sigma_0)
-        self.readiness = torch.zeros(self.n_zones)
-        self.consecutive_ready = torch.zeros(self.n_zones, dtype=torch.long)
-        self.closed = torch.zeros(self.n_zones, dtype=torch.bool)
-        self.closure_age = torch.zeros(self.n_zones)
+        self.age = torch.zeros(self.n_zones, device=tau.device)
+        self.maturity = torch.zeros(self.n_zones, device=tau.device)
+        self.eta = torch.zeros(self.n_zones, device=tau.device)
+        self.g_inh = torch.zeros(self.n_zones, device=tau.device)
+        self.sigma_noise = torch.full((self.n_zones,), self.sigma_0, device=tau.device)
+        self.readiness = torch.zeros(self.n_zones, device=tau.device)
+        self.consecutive_ready = torch.zeros(self.n_zones, dtype=torch.long, device=tau.device)
+        self.closed = torch.zeros(self.n_zones, dtype=torch.bool, device=tau.device)
+        self.closure_age = torch.zeros(self.n_zones, device=tau.device)
         self.closure_reason: List[str] = [""] * self.n_zones
 
     def maturity_prior(self, age: torch.Tensor) -> torch.Tensor:
-        return 1.0 - torch.exp(-age / self.tau_mature)
+        return 1.0 - torch.exp(-age / self.tau_mature.to(age.device))
 
     def eta_window(self, m: torch.Tensor) -> torch.Tensor:
         return self.eta_max * 4.0 * m * (1.0 - m)
@@ -93,6 +101,27 @@ class DevelopmentalReadinessController:
         return (self.w_c * itpc_gated + self.w_p * pred_accuracy.clamp(0.0, 1.0)
                 + self.w_e * ei).clamp(0.0, 1.0)
 
+    @staticmethod
+    def _validate_observations(out: Dict[str, torch.Tensor], *, packed: bool) -> None:
+        """Use a single host receipt for CUDA observation predicates."""
+        flags = []
+        def require(value: torch.Tensor, message: str) -> None:
+            if packed:
+                flags.append((value, message))
+            elif not bool(value):
+                raise ValueError(message)
+        for name, value in out.items():
+            require(torch.isfinite(value).all(), f"observation {name} must contain only finite values")
+        for name in ("itpc", "pred_accuracy"):
+            require(((out[name] >= 0.0) & (out[name] <= 1.0)).all(),
+                    f"observation {name} must lie in [0, 1]")
+        for name in ("exc", "inh", "n_events"):
+            require((out[name] >= 0.0).all(), f"observation {name} must be nonnegative")
+        if packed:
+            for passed, (_, message) in zip(torch.stack([f for f, _ in flags]).cpu().tolist(), flags):
+                if not passed:
+                    raise ValueError(message)
+
     def _observe(self, obs: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
         out = {}
         for name in ("itpc", "pred_accuracy", "exc", "inh", "n_events"):
@@ -102,27 +131,12 @@ class DevelopmentalReadinessController:
             t = raw.to(dtype=torch.float32).reshape(-1)
             if t.numel() != self.n_zones:
                 raise ValueError(f"observation {name} must have n_zones entries")
-            if not bool(torch.isfinite(t).all()):
-                raise ValueError(f"observation {name} must contain only finite values")
             out[name] = t
         devices = {value.device for value in out.values()}
         if len(devices) != 1:
             raise ValueError("DCC observations must share a device")
-        for name in ("itpc", "pred_accuracy"):
-            if bool((out[name] < 0.0).any()) or bool((out[name] > 1.0).any()):
-                raise ValueError(f"observation {name} must lie in [0, 1]")
-        for name in ("exc", "inh", "n_events"):
-            if bool((out[name] < 0.0).any()):
-                raise ValueError(f"observation {name} must be nonnegative")
+        self._validate_observations(out, packed=out["itpc"].device.type == "cuda")
         return out
-
-    def _move_state_to(self, device: torch.device) -> None:
-        for name in ("tau_mature", "age", "maturity", "eta", "g_inh",
-                     "sigma_noise", "readiness", "consecutive_ready", "closed",
-                     "closure_age"):
-            value = getattr(self, name)
-            if value.device != device:
-                setattr(self, name, value.to(device=device))
 
     def tick(self, obs: Dict[str, torch.Tensor], dt: float,
              retention_ok: bool = True) -> torch.Tensor:
@@ -132,35 +146,54 @@ class DevelopmentalReadinessController:
         if not isinstance(retention_ok, bool):
             raise TypeError("retention_ok must be bool")
         o = self._observe(obs)
-        self._move_state_to(o["itpc"].device)
-        self.age = self.age + float(dt)
-        self.maturity = self.maturity_prior(self.age)
-        self.eta = self.eta_window(self.maturity)
-        self.g_inh = self.g_inh_max * self.maturity.pow(self.beta)
-        self.sigma_noise = self.sigma_0 * torch.exp(-self.k_sigma * self.maturity)
+        device = o["itpc"].device
+        # Stage a full transition. A bad elapsed-time/candidate value must not
+        # modify age, gates, histories, or the device ownership of the state.
+        tau = self.tau_mature.to(device=device)
+        old_age = self.age.to(device=device)
+        age = advance_elapsed(old_age, float(dt))
+        # Only the clock is promoted on precision exhaustion. Keep the
+        # existing gate/weight arithmetic dtype at the declared boundary.
+        maturity = self.maturity_prior(age).to(dtype=self.maturity.dtype)
+        eta = self.eta_window(maturity)
+        g_inh = self.g_inh_max * maturity.pow(self.beta)
+        sigma_noise = self.sigma_0 * torch.exp(-self.k_sigma * maturity)
         itpc_gated = self.itpc_gate(o["itpc"], o["n_events"])
         ei = self.ei_score(o["exc"], o["inh"])
-        self.readiness = self.readiness_score(itpc_gated, o["pred_accuracy"], ei)
-        ready_now = (self.readiness >= self.theta_r) & (itpc_gated >= self.itpc_threshold)
-        self.consecutive_ready = torch.where(
-            ready_now, self.consecutive_ready + 1,
-            torch.clamp(self.consecutive_ready - 1, min=0))
+        readiness = self.readiness_score(itpc_gated, o["pred_accuracy"], ei)
+        if not bool(torch.stack([torch.isfinite(t).all() for t in
+                               (maturity, eta, g_inh, sigma_noise, readiness)]).all()):
+            raise ValueError("DCC transition must be finite")
+        ready_now = (readiness >= self.theta_r) & (itpc_gated >= self.itpc_threshold)
+        previous = self.consecutive_ready.to(device=device)
+        # The count is monotonic up to readiness-window saturation and cannot
+        # wrap after a very long life or a restored high count.
+        cap = torch.iinfo(previous.dtype).max
+        consecutive = torch.where(
+            ready_now, previous.clamp_max(cap - 1) + 1,
+            torch.clamp(previous - 1, min=0))
+        closed = self.closed.to(device=device)
+        closure_age = self.closure_age.to(device=device, dtype=torch.promote_types(age.dtype, self.closure_age.dtype))
+        closure_reason = self.closure_reason
         if retention_ok:
-            self._close_ready_zones()
+            candidates = (consecutive >= self.window_w) & ~closed
+            n_closed_max = math.floor((1.0 - self.min_plastic_fraction) * self.n_zones)
+            room = n_closed_max - int(closed.sum())
+            if room > 0 and bool(candidates.any()):
+                idx = candidates.nonzero().flatten()
+                order = idx[torch.argsort(readiness[idx], descending=True, stable=True)]
+                closed = closed.clone()
+                closure_age = closure_age.clone()
+                closure_reason = list(closure_reason)
+                for z in order[:room].tolist():
+                    closed[z] = True
+                    closure_age[z] = age[z]
+                    closure_reason[z] = "readiness_window"
+        self.tau_mature, self.age, self.maturity = tau, age, maturity
+        self.eta, self.g_inh, self.sigma_noise = eta, g_inh, sigma_noise
+        self.readiness, self.consecutive_ready = readiness, consecutive
+        self.closed, self.closure_age, self.closure_reason = closed, closure_age, closure_reason
         return self.readiness
-
-    def _close_ready_zones(self) -> None:
-        candidates = (self.consecutive_ready >= self.window_w) & ~self.closed
-        n_closed_max = math.floor((1.0 - self.min_plastic_fraction) * self.n_zones)
-        room = n_closed_max - int(self.closed.sum())
-        if room <= 0 or not bool(candidates.any()):
-            return
-        idx = candidates.nonzero().flatten()
-        order = idx[torch.argsort(self.readiness[idx], descending=True, stable=True)]
-        for z in order[:room].tolist():
-            self.closed[z] = True
-            self.closure_age[z] = self.age[z]
-            self.closure_reason[z] = "readiness_window"
 
     def effective_plasticity(self) -> torch.Tensor:
         return self.eta * (~self.closed).float()
@@ -172,10 +205,9 @@ class DevelopmentalReadinessController:
         if any(isinstance(index, bool) or not isinstance(index, Integral)
                for index in values):
             raise TypeError("zone indices must be integers")
-        idx = torch.unique(torch.tensor(values, dtype=torch.long, device=self.closed.device),
-                           sorted=True)
-        if idx.numel() and (int(idx.min()) < 0 or int(idx.max()) >= self.n_zones):
+        if any(index < 0 or index >= self.n_zones for index in values):
             raise ValueError("zone index out of range")
+        idx = torch.tensor(sorted(set(values)), dtype=torch.long, device=self.closed.device)
         self.closed[idx] = False
         self.consecutive_ready[idx] = 0
         for z in idx.tolist():
@@ -212,18 +244,32 @@ class DevelopmentalReadinessController:
 
     def load_state_dict(self, state: Dict[str, object]) -> None:
         loaded = type(self)(
-            int(state["n_zones"]), state["tau_mature"], float(state["eta_max"]),
+            state["n_zones"], state["tau_mature"], float(state["eta_max"]),
             float(state["g_inh_max"]), float(state["beta"]), float(state["sigma_0"]),
-            float(state["k_sigma"]), float(state["theta_r"]), int(state["window_w"]),
-            float(state["itpc_threshold"]), int(state["itpc_min_events"]),
+            float(state["k_sigma"]), float(state["theta_r"]), state["window_w"],
+            float(state["itpc_threshold"]), state["itpc_min_events"],
             float(state["ei_eps"]), float(state["ei_activity_floor"]),
             float(state["min_plastic_fraction"]), tuple(state["weights"]))
         for name in ("age", "maturity", "eta", "g_inh", "sigma_noise", "readiness",
                      "consecutive_ready", "closed", "closure_age"):
             tensor = torch.as_tensor(state[name]).clone()
-            if tensor.shape != (loaded.n_zones,):
-                raise ValueError(f"DCC {name} shape mismatch")
+            if tensor.shape != (loaded.n_zones,) or tensor.layout != torch.strided:
+                raise ValueError(f"DCC {name} shape/layout mismatch")
+            if name == "closed":
+                if tensor.dtype != torch.bool:
+                    raise ValueError("DCC closed must be boolean")
+            elif name == "consecutive_ready":
+                if tensor.dtype != torch.long or not bool((tensor >= 0).all()):
+                    raise ValueError("DCC consecutive_ready must be a nonnegative integer count")
+            elif not tensor.is_floating_point() or not bool((torch.isfinite(tensor) & (tensor >= 0)).all()):
+                raise ValueError(f"DCC {name} must be finite nonnegative floating data")
+            elif name in ("maturity", "readiness") and not bool((tensor <= 1.0).all()):
+                raise ValueError(f"DCC {name} must be in [0, 1]")
             setattr(loaded, name, tensor)
+        if len({getattr(loaded, name).device for name in (
+                "tau_mature", "age", "maturity", "eta", "g_inh", "sigma_noise",
+                "readiness", "consecutive_ready", "closed", "closure_age")}) != 1:
+            raise ValueError("DCC state tensors must share a device")
         reasons = state["closure_reason"]
         if (not isinstance(reasons, (list, tuple)) or len(reasons) != loaded.n_zones
                 or any(not isinstance(reason, str) for reason in reasons)):
