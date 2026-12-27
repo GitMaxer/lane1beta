@@ -2468,8 +2468,11 @@ class IntegratedOrganism:
         # silently attach a previous token's loss to a newer physical tick.
         # Legacy fixture outputs without frames retain the compatibility path.
         frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
-        if frames and (has_current_loss or (store_hippocampus and self.hippo is not None
-                                           and self._last_hippo is not None)):
+        captured_afferents, captured_spikes = {}, {}
+        stores_episode = (store_hippocampus and self.hippo is not None
+                          and self._last_hippo is not None)
+        stores_language_trace = stores_episode and language_episode is not None
+        if frames and (has_current_loss or stores_episode):
             tick_ids = tuple(getattr(frame, "tick_id", None) for frame in frames)
             if (any(type(t) is not int or t < 0 for t in tick_ids)
                     or any(right != left + 1 for left, right in zip(tick_ids, tick_ids[1:]))
@@ -2482,15 +2485,88 @@ class IntegratedOrganism:
                         for cid in ids) or len(set(ids)) != len(ids)):
                     raise ValueError("invalid replay physical zone identities")
                 captured_ids.update(ids)
-            if captured_ids != set(cortical_out.active_expert_ids):
+                if has_current_loss:
+                    captured = getattr(frame, "zone_afferents", None)
+                    if captured is not None and (
+                            not isinstance(captured, torch.Tensor)
+                            or captured.layout != torch.strided
+                            or not captured.is_floating_point()
+                            or captured.ndim != 3
+                            or captured.shape[0] != len(core.moe_cortex.columns)):
+                        raise ValueError("invalid captured physical afferent geometry")
+                    # An earlier-only zone belongs to its own last exposure.
+                    # Never fall back to an older captured row if its final
+                    # active frame explicitly lacked optional capture.
+                    for cid in ids:
+                        captured_afferents[cid] = (
+                            None if captured is None else captured[cid])
+                if stores_language_trace:
+                    spikes = getattr(frame, "spikes_by_zone", None)
+                    if (not isinstance(spikes, torch.Tensor)
+                            or spikes.layout != torch.strided
+                            or not spikes.is_floating_point()
+                            or spikes.ndim != 3
+                            or spikes.shape[0] != len(core.moe_cortex.columns)):
+                        raise ValueError("invalid captured physical spike geometry")
+                    for cid in ids:
+                        captured_spikes[cid] = spikes[cid]
+            reported_ids = tuple(cortical_out.active_expert_ids)
+            if (any(type(cid) is not int or not 0 <= cid < len(core.moe_cortex.columns)
+                    for cid in reported_ids) or len(set(reported_ids)) != len(reported_ids)
+                    or captured_ids != set(reported_ids)):
                 raise ValueError("replay exposure does not match the physical presentation")
         replay_entry = None
         meta_priority = 0.0
+        evidence, comparisons = [], []
+
+        def same_bytes(a, b):
+            return (a.detach().contiguous().view(torch.uint8)
+                    == b.detach().contiguous().view(torch.uint8)).all()
+
+        def compare_capture(current, observed, message, *, capture_cast=False):
+            if (not isinstance(current, torch.Tensor)
+                    or current.layout != torch.strided
+                    or not current.is_floating_point()
+                    or not isinstance(observed, torch.Tensor)
+                    or observed.layout != torch.strided
+                    or not observed.is_floating_point()
+                    or observed.shape != current.shape
+                    or observed.device != current.device
+                    or (not capture_cast and observed.dtype != current.dtype)):
+                raise ValueError(message)
+            if observed is current:
+                return
+            # Frame copy_ may have changed dtype under AMP. Do not compare
+            # a narrowed version of the live value: two different live
+            # vectors can have the same low-precision representation.
+            # Require a lossless observed round trip, and exact live bytes.
+            converted = observed.detach().to(current.dtype)
+            if observed.dtype != current.dtype:
+                comparisons.append((same_bytes(converted.to(observed.dtype), observed), message))
+            comparisons.append((same_bytes(current, converted), message))
+
+        def validate_credit_evidence():
+            pending = {}
+            checks = [(torch.isfinite(tensor).all(), message) for tensor, message in evidence]
+            checks.extend(comparisons)
+            for valid, message in checks:
+                if valid.device.type == "cpu":
+                    if not bool(valid):
+                        raise ValueError(message)
+                else:
+                    pending.setdefault(valid.device, []).append((valid, message))
+            for group in pending.values():
+                flags = torch.stack([f for f, _ in group]).detach().cpu().tolist()
+                for ok, (_, message) in zip(flags, group):
+                    if not ok:
+                        raise ValueError(message)
+
         if has_current_loss:
             capacity = self.cfg.replay_capacity
             if type(capacity) is not int or capacity < 1:
                 raise ValueError("replay_capacity must be positive")
             if (not isinstance(cue, torch.Tensor) or not cue.is_floating_point()
+                    or cue.layout != torch.strided
                     or cue.ndim != 1 or cue.numel() != getattr(self, "n_input", cue.numel())):
                 raise ValueError("replay cue must be a finite vector of the input width")
             confidence = float(self.confidence)
@@ -2508,7 +2584,10 @@ class IntegratedOrganism:
                     or len(set(ids)) != len(ids)):
                 raise ValueError("invalid replay cortical zone identities")
             pre_rows = []
-            evidence = [(cue, "replay cue must be finite")]
+            evidence.append((cue, "replay cue must be finite"))
+            presented = getattr(cortical_out, "presented_input", None)
+            if presented is not None or receipt.get("cue_source") == "mesh_presented_input":
+                compare_capture(cue, presented, "replay cue disagrees with the presented input")
             for cid in ids:
                 column = columns[cid]
                 pre = column._last_x_ff
@@ -2517,21 +2596,13 @@ class IntegratedOrganism:
                         or not pre.is_floating_point() or not pre.numel()
                         or (width is not None and pre.numel() != width)):
                     raise ValueError("replay cortical afferent must be finite and match its synaptic width")
+                captured = captured_afferents.get(cid)
+                if captured is not None:
+                    compare_capture(pre, captured,
+                                    "replay credit disagrees with captured physical afferent",
+                                    capture_cast=True)
                 evidence.append((pre, "replay cortical afferent must be finite"))
                 pre_rows.append((cid, pre))
-            pending = {}
-            for tensor, message in evidence:
-                valid = torch.isfinite(tensor).all()
-                if tensor.device.type == "cpu":
-                    if not bool(valid):
-                        raise ValueError(message)
-                else:
-                    pending.setdefault(tensor.device, []).append((valid, message))
-            for group in pending.values():
-                flags = torch.stack([f for f, _ in group]).detach().cpu().tolist()
-                for ok, (_, message) in zip(flags, group):
-                    if not ok:
-                        raise ValueError(message)
             pre_rows = [{"id": cid, "pre": pre.detach().clone().flatten()}
                         for cid, pre in pre_rows]
             replay_entry = {
@@ -2540,8 +2611,7 @@ class IntegratedOrganism:
                 "learning_receipt": receipt, "columns": pre_rows,
             }
         stored = False
-        if (store_hippocampus and self.hippo is not None
-                and self._last_hippo is not None):
+        if stores_episode:
             h = self._last_hippo.hippo
             stored_language_episode = None
             episode_ec, episode_dg, episode_ca3 = h.ec, h.dg, h.ca3
@@ -2560,6 +2630,11 @@ class IntegratedOrganism:
                     if not 0 <= int(cid) < len(core.moe_cortex.columns):
                         continue
                     spikes = getattr(core.moe_cortex.columns[int(cid)], "_last_s", None)
+                    captured = captured_spikes.get(cid)
+                    if captured is not None:
+                        compare_capture(spikes, captured,
+                                        "episode credit disagrees with captured physical spikes",
+                                        capture_cast=True)
                     if not isinstance(spikes, torch.Tensor):
                         continue
                     post = spikes.detach().float()
@@ -2597,6 +2672,7 @@ class IntegratedOrganism:
                         episode_context = raw_context.detach().float().clone()
                     episode_da_tag = float(stored_language_episode.get(
                         "query_da_tag", episode_da_tag))
+            validate_credit_evidence()
             stored = bool(self.hippo.store_episode(
                 episode_ec, episode_dg, episode_ca3,
                 error=float(loss_value) if loss_value is not None else 0.0,
@@ -2604,6 +2680,8 @@ class IntegratedOrganism:
                 da_tag=episode_da_tag,
                 concepts=concepts, language_payload=stored_language_episode,
                 context=episode_context))
+        else:
+            validate_credit_evidence()
         # Invalid cues, addresses or downstream episodic admission exceptions
         # must not evict an existing replay entry or publish a local receipt.
         # A normal store rejection still admits the ordinary cortical credit.
