@@ -594,3 +594,19 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   event counter/spike counts и негерметичный RNG новых fixtures (возможная
   причина Monte Carlo Fisher failure, assertion не изменён). Повторный CI
   на исправленном исходнике обязателен.
+
+## Wave45 — Memory Resilience (исследовательская ветка)
+
+- Итог Wave44: [CI #207](https://github.com/GitMaxer/lane1beta/actions/runs/52123238007)
+  полностью зелёный, 2904 CPU contract + 1006 Night Lab native,
+  8 skipped, 43 subtests; 6852 collected.
+- [Wave45](archive/WAVE45_MEMORY_RESILIENCE.md): opt-in event-diverse queue
+  admission в awake (без изобретения event IDs/priority), per-event rank и
+  явные rejection/eviction receipts; один eligible-scan cooldown после
+  нулевой реальной консолидации. Default path без изменений.
+- Four-arm exact-anchor native train-pressure + sleep probe, pinned train
+  keys, matched receipts/ticks/trainable owner hashes, независимая protected
+  retention panel, exact rollback; нет допуска к release.
+- Локально 41/41 Wave41–45 pure tests (9 новых), compileall прошёл.
+  Четыре native tests в CPU CI; локально PyTorch отсутствует. Полноразмерного
+  trained retention, G3/GPU замера и release нет.

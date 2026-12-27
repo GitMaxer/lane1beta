@@ -671,3 +671,13 @@ Temporal Laplace readout is not a chronology certificate.
   free-generation panel, committed EOS, natural wake, per-case retention,
   local audit and exact rollback. No release; absence of evidence is
   inconclusive, and event locator does not prove synaptic tag provenance.
+- Wave45: [Memory Resilience](archive/WAVE45_MEMORY_RESILIENCE.md).
+  Optional overflow survivor selection: at most capacity, one addressed
+  event per rank before duplicates, original priority/newest tie-break,
+  preserve relative order; record incoming rejection and real old-record
+  evictions separately. Legacy fills remainder. One eligible-scan cooldown
+  after zero actual capture, no tag/quota consumption, preserve requeued
+  record. Four-arm matched train-only native pressure (pinned corpus/order,
+  same capacity, exact credit receipts/ticks/trainable owner hashes) then
+  Wave44 sleep/independent recall; unmatched or absent evidence is
+  inconclusive, rollback mandatory, no release.

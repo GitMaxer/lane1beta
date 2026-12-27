@@ -74,6 +74,14 @@ def select_balanced_capture(columns, queue, factor, event_counts):
     return index, {**stats, **balance}
 
 
+def select_resilient_capture(columns, queue, factor, event_counts, defer_event=None):
+    """The same physical readiness preview, with one scan of retry cooldown."""
+    from .replay_resilience import resilient_order
+    order, resilience = resilient_order(queue, event_counts, defer_event)
+    index, stats = _select_capture_ordered(columns, queue, factor, order)
+    return index, {**stats, **resilience}
+
+
 @torch.no_grad()
 def _select_capture_ordered(columns, queue, factor, order):
     checked = visits = cells = cue_checks = 0
