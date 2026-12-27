@@ -34,6 +34,12 @@ jobs:
       - run: python experiments/zano/audit_dual_time.py > zano-dual-time.json
       - run: python experiments/zano/audit_metabolic_scheduler.py > zano-metabolic-scheduler.json
       - run: python experiments/zano/audit_neuroenergetic_arbitration.py > zano-neuroenergetic-arbitration.json
+      - run: python experiments/zano/audit_neuroenergetic_meta_memory.py > zano-neuroenergetic-meta-memory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-neuroenergetic-meta-memory-cpu
+          path: zano-neuroenergetic-meta-memory.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-neuroenergetic-arbitration-cpu

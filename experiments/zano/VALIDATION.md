@@ -623,3 +623,75 @@ wins, report it directly and keep research-only. Run
 `python experiments/zano/audit_neuroenergetic_arbitration.py`
 (or `--reference-only`). Main, trainer, generator, master checkpoint
 untouched.
+
+
+## Wave 39 — Neuroenergetic Meta-Memory (guarded selected-cost persistence)
+
+Wave38 audit bdeedaa: 7680 frame parity ticks, 6 timed endpoint
+parity reps; adaptive 1.135/1.133x vs Full at widths32/128 but slower
+than best static always by 4.19/5.62% in elapsed time. All CI passed.
+This wave stores timing evidence only, not owner/checkpoint/weights,
+events or synaptic traces, and never authorizes reuse. All native exact
+witness, event boundary and FP32 trace-update checks unchanged.
+
+Bounded canonical JSON schema with SHA256 payload checksum (integrity,
+NOT cryptographic authenticity; trust source). Strict type, size,
+duplicate-key, finite range, context/sample order, config, cumulative
+exploration/drift ledger and schema checks. Import atomically fail-cold
+with explicit reason. Exact measured-cost domain: source file hashes
+(including native Mesh and all cost/replay modules), Python/Torch/dtype/
+determinism/platform, CPU model/capability and thread/affinity settings,
+same endpoint timing protocol. Fingerprint is conservative compatibility
+not proof of identical performance. Graph digest is provenance only:
+transfer across unseen wiring with same context geometry is experimental.
+Source producer and parent digest preserved. Logical observation age
+and explicit idle gap, wall TTL (default 1h), reject future clock;
+inherited original timestamp preserved across exports (cannot renew
+prior TTL by reserialization). Compatible memory preserves accumulated
+exploration counters; rejected bank creates explicitly new cold
+controller. No automatic replenishment within compatible lineage.
+
+Two measured target Full anchors (default) compare against source
+baseline, symmetric ratio 1.5. Candidate incumbent alternate must
+pass one real target measurement, normalized by target/source Full
+ratio, and 3% benefit vs target Full. Full incumbent has no alternate
+promotion. One target lease bounded by 32 context visits and max
+observation age, existing drift detector invalidates; mismatch, budget
+or expiry retires inherited samples and resumes Wave38 with fresh
+target samples and unchanged counters. A new alternative never executes
+on imported cost alone except the explicit budgeted validation probe.
+Target economic decision, not a confidence guarantee. Full-only priors
+from incomplete exploration are cold unless previously validated.
+Endpoints measured; replay recorded choices with capture separately.
+Default Wave38 API unchanged; optional exact type controller only
+in isolated replay, reports per-run exploration delta.
+
+Local 14/14 new tests (checksum/schema, duplicate keys, incompatible
+runtime/config, future/TTL/age, anchor/candidate mismatch, lease/drift,
+no lifetime budget reset, fresh unknown context, no export pending,
+parent and origin retention, repeated transfer with two anchors).
+Reference-only injected costs: two 36-decision target stages after
+45-decision source; cold/warm 1681238/1374881 and 1926638/1734488;
+second stage detects anchor mismatch after injected cost shift. NOT
+native timing or actual energy.
+
+Full CPU audit: widths32/128, distinct calibration seeds391/397,
+45 held epochs x64 ticks; two unseen target wiring seeds per width
+419/431 and 439/449, 36 x64 ticks each (blockwise and shuffled).
+Three rotating timed repetitions of full, always, cold Wave38 and
+warm; warm time includes actual runtime signature, disk read,
+checksum/validation, construction and entire replay. Export actual
+first warm run for next target, never fastest or future selected.
+Store source/target banks and parent/file digests in artifact (synthetic
+cost metadata only); record graph provenance, lease/rejection events,
+native/trace counts, exploration deltas/lifetime and actual timing.
+Include source calibration time separately and charge export time in
+two-target total; report cost if source was dedicated calibration vs
+already-required earlier execution. Recorded first warm and cold
+decisions independently capture all 9,216 target ticks against full
+and compare both trace states/frame fields bitwise; 12 timed endpoint
+parity repetitions and original owners unchanged. Signature mismatch
+control rejects. Run `python experiments/zano/audit_neuroenergetic_meta_memory.py`
+(or `--reference-only`). Keep negative timings, no live production
+activation, CUDA, learning, speech or actual energy/ATP inference.
+Main, trainer, generator, master checkpoint untouched.

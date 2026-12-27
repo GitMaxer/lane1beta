@@ -10,6 +10,7 @@ import torch
 from native_dual_time import HeldInput,replay,_seal
 from metabolic_scheduler import ComputePolicy
 from neuroenergetic_arbitration import Arbiter,Config,MODES,context_of
+from neuroenergetic_meta_memory import MetaArbiter
 
 PERIODIC=ComputePolicy(mode="periodic")
 RESERVED=ComputePolicy(mode="metabolic_reserved")
@@ -27,6 +28,7 @@ class ArbitrationReplay:
     selector_ns: int
     exploration: int
     drift_resets: int
+    controller: object=None
 
 
 def current_context(owner,held):
@@ -42,12 +44,15 @@ def current_context(owner,held):
 
 
 @torch.no_grad()
-def run_schedule(owner,inputs,*,mode="adaptive",capture=False,config=Config(),recorded=None):
+def run_schedule(owner,inputs,*,mode="adaptive",capture=False,config=Config(),recorded=None,controller=None):
     if (mode not in MODES+("adaptive","recorded") or type(capture) is not bool
             or type(config) is not Config):
         raise ValueError("arbitration replay mode")
     if mode=="adaptive" and capture:
         raise ValueError("cost learning is endpoint-only; audit recorded choices separately")
+    if controller is not None and (mode!="adaptive" or type(controller) not in (Arbiter,MetaArbiter)
+                                   or controller.config!=config or controller.pending is not None):
+        raise ValueError("isolated measured controller contract")
     start=perf_counter_ns()
     state,inputs=_seal(owner,inputs)
     if mode=="recorded":
@@ -56,9 +61,11 @@ def run_schedule(owner,inputs,*,mode="adaptive",capture=False,config=Config(),re
             raise ValueError("recorded decision stream")
     elif recorded is not None:
         raise ValueError("unexpected recorded decisions")
-    if mode=="adaptive" and len(inputs)>config.max_decisions:
+    if mode=="adaptive" and len(inputs)+(controller.serial if controller is not None else 0)>config.max_decisions:
         raise ValueError("decision budget before replay")
-    arb=Arbiter(config) if mode=="adaptive" else None
+    arb=(controller if controller is not None else Arbiter(config)) if mode=="adaptive" else None
+    initial_exploration=arb.exploration if arb else 0
+    initial_drifts=arb.drift_resets if arb else 0
     frames=[];receipts=[]
     native=trace=checks=selector=0
     for i,held in enumerate(inputs):
@@ -95,4 +102,5 @@ def run_schedule(owner,inputs,*,mode="adaptive",capture=False,config=Config(),re
     assert state.total_steps==owner.total_steps+native+trace
     assert state.total_updates==owner.total_updates
     return ArbitrationReplay(state,frames,receipts,native,trace,checks,total,selector,
-                             arb.exploration if arb else 0,arb.drift_resets if arb else 0)
+                             arb.exploration-initial_exploration if arb else 0,
+                             arb.drift_resets-initial_drifts if arb else 0,arb)
