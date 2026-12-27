@@ -39,6 +39,12 @@ jobs:
       - run: python experiments/zano/audit_wave40_transport.py > zano-wave40-transport.json
       - run: python experiments/zano/audit_wave40_intervention.py > zano-wave40-intervention.json
       - run: python experiments/zano/audit_neuroenergetic_consolidation.py > zano-neuroenergetic-consolidation.json
+      - run: python experiments/zano/audit_predictive_metabolic.py > zano-predictive-metabolic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-predictive-metabolic-cpu
+          path: zano-predictive-metabolic.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-neuroenergetic-consolidation-cpu

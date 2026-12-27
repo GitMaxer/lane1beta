@@ -8,7 +8,8 @@ runs native integrate first. No chemistry/physiology clock is skipped:
 this fixture receives already recorded constant chemical snapshots.
 """
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+from time import perf_counter_ns
 import math
 import torch
 from ziwago.cortex import moe_cortex as _native
@@ -17,6 +18,7 @@ from ziwago.cortex.moe_cortex import (
 )
 from dual_time import Epoch, TraceSegment, validate_schedule
 from metabolic_scheduler import ComputePolicy, Observation, ProbeScheduler
+from predictive_metabolic import PredictivePolicy, Predictor, zone_profile
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,7 @@ class Replay:
     analytic_max_error: float
     analytic_max_bound_fraction: float
     witness_checks: int
+    prediction: object = None
 
 
 # Closed schema of this exact native owner. Unknown instance state, methods
@@ -163,9 +166,23 @@ def _drives(owner,held,out):
     return zone,recurrent
 
 
+def _predictive_profile(owner, held):
+    # Current sealed epoch only. Preserve zone identity instead of averaging
+    # chemistry across competing zones. Unsupported geometry is Always.
+    if owner.n_zones > 64:
+        return None
+    local_gain = (held.zone_state[:, 0].clamp(0, 1)
+                  / (1 + (held.zone_state[:, 1].clamp_min(0)/.35).square()))
+    retention = max(.35, min(.92, owner.base_retention*(.75+.5*held.ach)))
+    counts = tuple(torch.count_nonzero(held.spikes, dim=(1, 2)).tolist())
+    return zone_profile(owner.n_population, owner.connections_per_source, held.epoch.ticks,
+                        retention, held.p_release, counts, tuple(local_gain.tolist()),
+                        tuple(held.zone_weights.tolist()))
+
+
 @torch.no_grad()
 def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,policy=None,
-           capture_ticks=None):
+           capture_ticks=None,predictive=None,recorded_probes=None):
     """Clone once, run complete synthetic schedule, return disposable owner.
     Exact trace path; capture=True reconstructs every frame, not just endpoint.
     Optional capture_ticks selects eligibility snapshots, not activity frames.
@@ -177,7 +194,21 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
         raise ValueError("replay flags")
     if policy is not None and (type(policy) is not ComputePolicy or not enabled):
         raise ValueError("scheduler requires explicit enabled isolated replay")
+    if predictive is not None and (type(predictive) is not PredictivePolicy or not enabled
+                                   or policy is not None or capture or check_analytic
+                                   or recorded_probes is not None):
+        raise ValueError("predictive learning is isolated endpoint-only")
+    if recorded_probes is not None and (not enabled or policy is not None or predictive is not None):
+        raise ValueError("recorded probe stream contract")
     state,inputs=_seal(owner,inputs)
+    if predictive is not None and len(inputs) > predictive.max_epochs:
+        raise ValueError("predictive epoch budget before replay")
+    if recorded_probes is not None and (type(recorded_probes) is not tuple
+            or len(recorded_probes) != len(inputs)
+            or any(v is not None and (type(v) is not int or not 0 <= v <= max(0, h.epoch.ticks-2))
+                   for v,h in zip(recorded_probes,inputs))):
+        raise ValueError("invalid recorded probe stream")
+    predictor = Predictor(predictive) if predictive is not None else None
     if capture_ticks is not None:
         if (not capture or type(capture_ticks) is not frozenset
                 or any(type(t) is not int or not inputs[0].epoch.start<=t<inputs[-1].epoch.end
@@ -189,10 +220,21 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
     calls=compressed=checks=0
     frames=[]; receipts=[]
     max_error=max_fraction=0.
-    for held in inputs:
+    for epoch_index, held in enumerate(inputs):
         begin_count=calls
         epoch=held.epoch
         admitted_at=None
+        first_probe=0
+        plan=None
+        profile_ns=0
+        if predictor is not None:
+            epoch_start=perf_counter_ns()
+            profile=_predictive_profile(state,held) if predictor.needs_profile() else None
+            plan=predictor.choose(profile,epoch.ticks)
+            first_probe=plan.first_probe
+            profile_ns=perf_counter_ns()-epoch_start
+        elif recorded_probes is not None:
+            first_probe=recorded_probes[epoch_index]
         clock=ProbeScheduler(policy,epoch) if policy is not None else None
         probe_ticks=[]
         features=None
@@ -206,7 +248,8 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
             if capture: frames.append(replace(out, telemetry=dict(out.telemetry)))
             # Exact witness; not a tolerance or a cached earlier winner.
             remaining=epoch.end-t-1
-            probe=clock.should_probe(t) if clock is not None else enabled and remaining>=2
+            probe=(clock.should_probe(t) if clock is not None else
+                   enabled and remaining>=2 and first_probe is not None and t-epoch.start>=first_probe)
             if not probe:
                 continue
             probe_ticks.append(t)
@@ -250,14 +293,26 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
             state.total_steps+=remaining
             compressed+=remaining
             break
-        receipts.append({"start":epoch.start,"end":epoch.end,"ach":held.ach,
-                         "admitted_at":admitted_at,"native_calls":calls-begin_count,
-                         "trace_only_ticks":epoch.ticks-(calls-begin_count),
-                         "witness_checks":len(probe_ticks),"probe_ticks":probe_ticks,
-                         "probe_gaps":clock.gaps if clock is not None else [],
-                         "refusals":clock.refusals if clock is not None else {},
-                         "chemistry_features":features})
+        receipt={"start":epoch.start,"end":epoch.end,"ach":held.ach,
+                 "admitted_at":admitted_at,"native_calls":calls-begin_count,
+                 "trace_only_ticks":epoch.ticks-(calls-begin_count),
+                 "witness_checks":len(probe_ticks),"probe_ticks":probe_ticks,
+                 "probe_gaps":clock.gaps if clock is not None else [],
+                 "refusals":clock.refusals if clock is not None else {},
+                 "chemistry_features":features}
+        if predictor is not None:
+            epoch_cost=max(1,perf_counter_ns()-epoch_start)
+            observe_start=perf_counter_ns()
+            predictor.observe(plan,None if admitted_at is None else admitted_at-epoch.start,
+                              len(probe_ticks),epoch_cost)
+            observe_ns=perf_counter_ns()-observe_start
+            receipt.update(prediction_reason=plan.reason,first_probe=first_probe,
+                           profile=asdict(plan.profile) if plan.profile is not None else None,
+                           selected_epoch_ns=epoch_cost,profile_ns=profile_ns,observe_ns=observe_ns)
+        elif recorded_probes is not None:
+            receipt.update(first_probe=first_probe)
+        receipts.append(receipt)
     assert state.total_steps==initial_steps+calls+compressed
     assert state.last_tick_id==inputs[-1].epoch.end-1
     assert state.total_updates==owner.total_updates
-    return Replay(state,frames,calls,compressed,receipts,max_error,max_fraction,checks)
+    return Replay(state,frames,calls,compressed,receipts,max_error,max_fraction,checks,predictor)

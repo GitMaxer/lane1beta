@@ -903,3 +903,88 @@ or production promotion inferred from this experiment. Run
 `python experiments/zano/audit_neuroenergetic_consolidation.py` (or
 `--reference-only`). Keep experimental unless measured benefit survives
 cost, topology, integrated native consumer and hardware gates.
+
+## Wave 41 — Predictive Metabolic Intelligence
+
+Wave40c native result (0eebb7d; run 52170586444, artifact 18000563092,
+SHA256 11afe5ef374d17ffb2884bffb52b1264d38bc688564e0ac75b933bd722dcab1a):
+13,824/13,824 frame ticks, 18/18 endpoint repetitions, 270 PASS/1 SKIP.
+Aggregate cold Wave38 5.148812 s, consolidated 4.932520 s, static Always
+4.775637 s. Discovery 62 vs 108; no alternate admitted. Negative memory
+transferred, but positive hierarchy remained injected-only; no promotion.
+
+Wave41 changes the *search for a native exact witness*, not the native
+physical recurrence. Predict only whether/when it is worth checking.
+A delayed check runs every native step before its first eligible check;
+a sleeping witness search runs **all** native logical ticks and reports
+zero checks, not zero computation. Independent bitwise equality on a
+current native tick remains the sole admission to exact trace-only
+reuse. Both native FP32 trace recurrences, held boundaries, frame
+capture, closed owner schema and clone/seal remain unchanged.
+
+Causal current zone profile preserves each zone's density bin, actual
+native ATP/Ado gain bin and routing weight bin, plus exact held tick
+count, geometry, ACh-dependent retention and global release bins. No
+future features or averaging of asymmetric zone chemistry. >64 zones
+fall back to Always; bins are economic predictors, not a local recurrence
+or zone-independent state shortcut. All timing learned from selected
+real required epochs, on a single disposable sealed graph; no
+persistent cross-graph Wave41 prior, no extra calibration or probes
+executing an alternative counterfactual on the same live epoch.
+
+Three recent every-tick sentinels per profile are the only onset
+samples. A sentinel's first eligible bitwise witness is observed
+exactly; absent witness is **right-censored** at the final eligible tick.
+All three censored nominate no-check sleep; consistent late onset
+(range <=4) nominates delay at minimum observed onset minus two ticks,
+only if >=8 checks can be avoided. Delay checks every eligible tick
+after first probe. Two selected candidate epochs must each be >2%
+cheaper in wall time than the minimum of the three measured sentinel
+costs. This is a conservative empirical gate, not a confidence interval
+or a counterfactual benefit guarantee. Candidate measurements include
+current profile, choice and execution/receipt construction; observe
+and all other overhead are included in complete schedule wall time.
+A delayed witness at the first delayed check is left-censored: veto
+regardless of apparent speed. Never use delayed/sleep receipts as onset
+samples. Immediate cost veto for a slow candidate or lease; inhibit the
+profile for this session. At most two actual trial epochs per planned
+lease by default, 3 lease epochs and 5 consecutive un-sentinelled visits
+per profile, bounded observation age, 18/4 global/per-profile trial
+epochs and 32 profiles. Budget not replenished. When a complete trial
+cannot be funded and no active trial/lease remains, permanently revert
+to unprofiled Always within the session. After six unpromising
+sentinels/capacity observations, four unprofiled Always epochs suspend
+the controller and resume sentinel collection; this is **not** sleep of
+the native owner. Even while dormant every native safety check applies.
+No metadata persisted to trainer or checkpoint.
+
+17 local new controller tests, 63/63 including Wave38–40c controller
+regressions; 3 native contract tests included in CI (recorded sleep
+executes all ticks, exact trace capture, asymmetric chemistry profiles,
+invalid contract and no-profile budget bypass). Injected cost control:
+selected 1,316,980 vs Always 1,338,660 cost units; 664 vs 1043 checks.
+Deliberate earlier-onset phase costs 73,340 vs 51,940; left-censor veto.
+These are constructed costs, not measured native timing.
+
+Native audit: predeclared random-wired Mesh 32/128 seeds 601/607/613/617,
+36 x64 held epochs each, repeated quiet/dense transitions and asymmetric
+zone chemistry. Three rotating repetitions of each one-seal Full,
+Always, periodic, reserved, predictive; compare old split/seal-per-epoch
+Always separately to avoid attributing engineering savings to prediction.
+All endpoint fields exact against Full and unchanged original owners;
+record first actual predictive plans, then capture full independent
+physical sequence and both eligibility recurrences (9,216 unique
+logical ticks, 12 endpoint comparisons per mode). Report selected
+wall time, all checks/native/trace-only ticks, trial/lease/idle counts,
+profile and observe timings and all negative economics. Native
+manufactured identity-contact controls independently verify delayed
+prediction when settlement really is late, earlier fixed point under
+same current profile vetoes the left-censored receipt, and an
+all-censored profile attempts sleep but runs every tick. Both controls
+record full-frame exact parity; cost gate may reject, never demand a
+native speedup. They test mechanism, not prevalence on trained graphs.
+Run `python experiments/zano/audit_predictive_metabolic.py` (or
+`--reference-only`). Keep experimental unless measured native benefit
+beats fair static baselines and integrated consumer/hardware gates.
+No CUDA, actual ATP, peak RSS, full organism learning/speech or main
+change inferred. No changes to master checkpoint, trainer or generator.
