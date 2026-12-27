@@ -1,0 +1,47 @@
+{
+  "same_colab_CUDA_build_CPU_vs_T4": {
+    "windows": 16,
+    "physical_ticks": 64,
+    "matching_event_flags": 16,
+    "both_eventful": 16,
+    "matching_selected_token_ids": 16,
+    "matching_frame_summaries": 32,
+    "matching_active_zones": 64,
+    "matching_active_spike_counts": 40,
+    "matching_final_mesh_winner_counts": 37,
+    "first_frame_summary_divergence": 6,
+    "mean_abs_active_spike_count_delta": 3.65625,
+    "zero_mesh_winner_ticks": [
+      31,
+      31
+    ],
+    "single_zone_gt50_ticks": [
+      18,
+      18
+    ]
+  },
+  "local_CPU_vs_Colab_CPU": {
+    "windows": 16,
+    "physical_ticks": 64,
+    "matching_event_flags": 16,
+    "both_eventful": 16,
+    "matching_selected_token_ids": 16,
+    "matching_frame_summaries": 64,
+    "matching_active_zones": 64,
+    "matching_active_spike_counts": 64,
+    "matching_final_mesh_winner_counts": 64,
+    "first_frame_summary_divergence": null,
+    "mean_abs_active_spike_count_delta": 0,
+    "zero_mesh_winner_ticks": [
+      31,
+      31
+    ],
+    "single_zone_gt50_ticks": [
+      18,
+      18
+    ]
+  },
+  "resource": "same disposable Colab Free T4 host, Tesla T4, torch 2.14.1+cu130 Python 3.13.18, both arms independently initialized with the same seed then moved to device; no shared exact anchor or full-state parity test.",
+  "cleanup": "disposable runtime deleted; active runtime count 0",
+  "first_attempt": "actual CPU completed and printed both repeat rows but wrapper treated summary integer windows as list, aborting CUDA arm. Corrected wrapper; second runtime both arms completed. Both disposable runtimes deleted; no quota bypass or charge."
+}

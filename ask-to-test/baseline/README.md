@@ -20,3 +20,22 @@ python -m pytest tests -q --collect-only
 Every measured score vector finite; all eight or sixteen zones visited at corresponding sizes. At 16×1024, although all 16 token windows contain a native event, 31/64 individual physical ticks had no final zonal Mesh winner, and 18/64 had >50% spike fraction in at least one active column. In 10/64 physical ticks >50% of all active cells fired. This sharply illustrates why full-cortex average rates, single-zone burst rates and token-event coverage should never be conflated. Timing includes present+SLL predict and synchronization, excludes stimulus construction/reporting; not training or complete free-generation throughput. 44 BPE candidates, no trained weights or full G3; no semantic correctness claim.
 
 Files `main-*.jsonl` store every physical frame's active ids, actual spike counts, denominators, final Mesh winner count, window event and timing. `main-*.stderr` record resource guard outcomes. To reproduce from pinned source checkout, set PYTHONPATH to that checkout and use the explicit probe, seed 71, 2 repeats ×8 windows (4×256 pilot 1×4).
+
+## Matched-host CPU vs Tesla T4 (Colab Free)
+
+Source and probe identical to local run (16×1024, 16 measured windows, 64 physical ticks per device, same seed 71, independently constructed CPU objects followed by transfer to device). Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, two CPU threads. GPU set to ≤60% process memory fraction, monitored RAM/wall guard. Both devices completed in one disposable free runtime, then runtime deletion and zero active runtime count verified. A first wrapper bug occurred *after* CPU prints (summary `windows` is an integer rather than list); corrected the result serializer and reran both devices once in a new free runtime after cleanup. No resource quota bypass. Both CPU/GPU receipts are now complete.
+
+| On same Colab host | CPU | T4 |
+|---|---:|---:|
+| Finite/eventful windows | 16/16 | 16/16 |
+| Median ms per native physical tick | 106.29 | 104.05 |
+| Peak process RSS MiB | 2530.6 | 2833.2 |
+| GPU peak allocated MiB (measured after warmup reset) | — | 1857.3 |
+| Active-cell spike fraction | 20.780% | 20.843% |
+| Whole-cortex fraction | 2.598% | 2.605% |
+| Physical ticks with no zonal Mesh winner | 31/64 | 31/64 |
+| Physical ticks with >50% spike fraction in any active zone | 18/64 | 18/64 |
+
+**All 16 event flags and all 16 selected (untrained) candidate IDs match. All 64 active-zone sequences match.** Actual aggregate frame summaries match 32/64; active spike counts match 40/64, final Mesh winner counts 37/64; first differing measured frame tick 6, mean absolute active-spike-count difference 3.65625 per physical tick. Local CPU and Colab CPU matched 64/64 frame summaries and 16/16 selected IDs despite different Python/device build. The T4 is ~1.02× faster than CPU in this short B=1 native window workload, effectively comparable (no confidence interval, no throughput generalization). The measured tick is not a full native generation, and 44 candidate IDs are not full-vocabulary inference. This compare is same-seed fresh initialization, not same byte-exact anchor, and frame-summary agreement is not a raster or state-equivalence certificate. It motivates full matched transfer/free-generation tests rather than claiming hardware-dependent language based solely on microscopic divergence.
+
+Receipts: `colab-cpu-16x1024.jsonl`, `colab-cuda-16x1024.jsonl` (complete numeric observations, expanded frame key arrays), `colab-comparison.json`. Reproduce on a free runtime by checking out exact SHA, verifying both public GPT-2 assets, copying the probe, installing project dependencies, running CPU then CUDA via a bounded isolated process, and closing the runtime. No credentials or runtime IDs are part of these records.
