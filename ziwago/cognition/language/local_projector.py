@@ -29,6 +29,37 @@ def preserve_contrasts(previous, expanded):
     return result
 
 
+_COMPACT_STATE_KEYS = frozenset(("schema", "ids", "ridge", "gram", "active_columns",
+                                 "cross_support", "counts_support"))
+
+
+def _compact_ids(ids):
+    if (type(ids) is not list and type(ids) is not tuple) or len(ids) < 2 or any(
+            type(t) is not int or not -(1 << 63) <= t < (1 << 63) for t in ids
+    ) or len(set(ids)) != len(ids):
+        raise ValueError("Invalid compact projector vocabulary")
+    return tuple(ids)
+
+
+def _compact_ridge(ridge):
+    if (type(ridge) is not int and type(ridge) is not float) or ridge <= 0:
+        raise ValueError("Invalid compact projector ridge")
+    try:
+        finite = math.isfinite(ridge)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError("Invalid compact projector ridge")
+    return ridge
+
+
+def _compact_tensor(value, shape, dtype, name, *, cpu=False):
+    if (type(value) is not torch.Tensor or value.layout != torch.strided
+            or value.shape != shape or value.dtype != dtype or value.is_meta
+            or value.requires_grad or (cpu and value.device.type != "cpu")):
+        raise ValueError(f"Invalid compact projector tensor {name}")
+
+
 class LocalProjector:
     """Feature covariance and feature/token coincidences, no replay of responses.
 
@@ -59,6 +90,96 @@ class LocalProjector:
             state["conditional"] = {"anchor": self.anchor.clone(),
                                     "mask": self.trainable_rows.clone()}
         return state
+
+    @torch.no_grad()
+    def export_compact_state(self):
+        """Explicit, lossless CPU checkpoint of unconstrained statistics.
+
+        Only positive-support columns are recorded. Absent columns must be
+        *bytewise positive zero*: dropping a residual or negative zero is not
+        a lossless checkpoint. Ordinary state_dict()/resume() stay unchanged.
+        This is a storage codec, not a sparse training or decoder policy.
+        """
+        if hasattr(self, "retention") or hasattr(self, "trainable_rows"):
+            raise ValueError("Only unconstrained sufficient statistics can be compacted")
+        ids = _compact_ids(self.ids)
+        ridge = _compact_ridge(self.ridge)
+        width = len(self.gram)
+        _compact_tensor(self.gram, (width, width), torch.float64, "gram")
+        _compact_tensor(self.cross, (width, len(ids)), torch.float64, "cross")
+        _compact_tensor(self.counts, (len(ids),), torch.int64, "counts")
+        if (width < 1 or self.gram.device != self.cross.device
+                or self.cross.device != self.counts.device
+                or not torch.isfinite(self.gram).all()
+                or not torch.equal(self.gram, self.gram.T)
+                or (self.counts < 0).any()):
+            raise ValueError("Invalid projector geometry or support")
+        # Bounded scratch independent of total vocabulary. Avoid a giant
+        # dense advanced-index copy and preserve signed-zero bit patterns.
+        for start in range(0, len(ids), 1024):
+            sl = slice(start, start + 1024)
+            block = self.cross[:, sl]
+            absent = self.counts[sl] == 0
+            if not torch.isfinite(block).all():
+                raise ValueError("Non-finite cross statistic")
+            if block[:, absent].contiguous().view(torch.int64).ne(0).any():
+                raise ValueError("Unsupported column contains nonzero or negative-zero bytes")
+        active = torch.nonzero(self.counts > 0, as_tuple=False).flatten()
+        return {
+            "schema": "ziwago.local-projector-compact.v1",
+            "ids": list(ids), "ridge": ridge,
+            "gram": self.gram.detach().to(device="cpu", copy=True),
+            "active_columns": active.detach().cpu(),
+            "cross_support": self.cross.index_select(1, active).detach().cpu(),
+            "counts_support": self.counts.index_select(0, active).detach().cpu(),
+        }
+
+    @classmethod
+    @torch.no_grad()
+    def from_compact_state(cls, loop, state, *, device="cpu", pending=False):
+        """Validate the canonical sparse receipt, then restore dense native state.
+
+        Prefix extension and pending support follow resume(). No float-to-int
+        coercion, omitted protection state, implicit activation or changes to
+        the receiving loop. The omitted +0 columns are recreated by cls().
+        """
+        if (type(state) is not dict or set(state) != _COMPACT_STATE_KEYS
+                or type(state["schema"]) is not str
+                or state["schema"] != "ziwago.local-projector-compact.v1"
+                or type(pending) is not bool):
+            raise ValueError("Invalid compact projector schema or pending policy")
+        ids = _compact_ids(state["ids"])
+        new_ids = _compact_ids(loop.token_ids)
+        ridge = _compact_ridge(state["ridge"])
+        width = loop.d_features
+        if type(width) is not int or width < 1 or new_ids[:len(ids)] != ids:
+            raise ValueError("Incompatible historical vocabulary or projector width")
+        gram = state["gram"]
+        active = state["active_columns"]
+        cross = state["cross_support"]
+        counts = state["counts_support"]
+        _compact_tensor(gram, (width, width), torch.float64, "gram", cpu=True)
+        if type(active) is not torch.Tensor or active.ndim != 1:
+            raise ValueError("Invalid compact active_columns")
+        n = len(active)
+        _compact_tensor(active, (n,), torch.int64, "active_columns", cpu=True)
+        _compact_tensor(cross, (width, n), torch.float64, "cross_support", cpu=True)
+        _compact_tensor(counts, (n,), torch.int64, "counts_support", cpu=True)
+        if (n > len(ids) or (n and (int(active[0]) < 0 or int(active[-1]) >= len(ids)))
+                or (active[1:] <= active[:-1]).any()):
+            raise ValueError("Invalid or noncanonical compact active_columns")
+        if ((counts <= 0).any() or (not pending and n != len(ids))
+                or not torch.isfinite(gram).all() or not torch.equal(gram, gram.T)
+                or not torch.isfinite(cross).all()):
+            raise ValueError("Invalid compact support or Gram statistics")
+        # All input validation completed. Allocate only the eventual dense
+        # owner; do not reconstruct an additional full-vocabulary temporary.
+        acc = cls(width, new_ids, ridge, device=device)
+        acc.gram.copy_(gram)
+        indices = active.to(device=acc.cross.device)
+        acc.cross.index_copy_(1, indices, cross.to(device=acc.cross.device))
+        acc.counts.index_copy_(0, indices, counts.to(device=acc.counts.device))
+        return acc
 
     def restrict_rows(self, anchor, trainable):
         """Fit only the eligible input synapses. All output tokens still compete.
