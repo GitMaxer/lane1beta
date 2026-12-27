@@ -346,6 +346,17 @@ jobs:
           name: cam-native-phase8-receipt
           path: cam-native-phase8.json
           if-no-files-found: error
+      - name: Run bounded CAM Phase IX matched native context training
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m tools.probes.cam_native_phase9 --seeds 17 --arms residual_contrast residual_rehearsal --out cam-native-phase9.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cam-native-phase9-receipt
+          path: cam-native-phase9.json
+          if-no-files-found: error
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU

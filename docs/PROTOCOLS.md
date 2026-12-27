@@ -697,3 +697,34 @@ dev/fresh fork rows without refitting. No weights are returned or installed;
 no candidate affects the native generation used in this experiment. Dense
 budget is at most 1,024 constraints and one million projector entries, not
 a G3 large-vocabulary implementation.
+
+### CAM Phase IX — matched native context training and rehearsal
+
+The experimental `cam_train_transport.training_transport_trial` binds one
+disposable training owner, exact source/state, ordered prompt inventory and
+supervised wave manifest. It is inactive by default. It records the actual
+raw stimulus, selected one-pole query, transmitted query, actual decoder
+query and preparation clock. Native training and inference can use the same
+bounded prompt-only tangent transform (Phase VII), without a target entering
+the context hook. The training scope rejects evaluation, undeclared prompts,
+unsupported multi-pole/ngram preparation and incomplete receipts. It does
+not change native clocks, raw output logits or the native local learner;
+the existing separate fork credit scope remains supervised-training-only.
+
+`python -m tools.probes.cam_native_phase9 --seeds 17 31 53 --out phase9.json`
+trains one common old anchor, then restores it for each arm. The new
+curriculum counterbalances two cue word forms and positions within each
+family. Native CE, native contrast, residual contrast and equal-angle
+contrast use the identical new pair inventory and fixed physical schedule
+from a native training pilot. A fifth residual rehearsal arm replaces four
+second-form new fork pairs with four same-response-length old pairs at the
+same positions/windows; this trades new-data exposure for rehearsal rather
+than claiming free extra updates. Rebind the *same* schedule to its explicitly
+different training manifest, and require identical actual physical prep and
+token-frame tick IDs. Compare same-policy old free and conditional target
+positions at baseline and after each treatment, including lost/gained
+availability and correct margins at jointly eventful positions. Native
+free outcomes are separate from physical reference-prefix localization.
+Fresh marker combinations/prompt families are never trained or used to
+select arms. Neither this guarded experiment nor its synthetic receipts
+admit a real private checkpoint; no production activation or G3 claim.

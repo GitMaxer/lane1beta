@@ -41,6 +41,10 @@ from ziwago.research.cam_yoked_training import (
 from ziwago.research.cam_fork_credit import (
     admit_fork_wave, begin_fork_credit, finish_fork_credit,
 )
+from ziwago.research.cam_train_transport import (
+    admit_transport_wave, begin_training_query, transport_training_poles,
+    finish_training_query,
+)
 from ziwago.research.cam_context_transport import (
     begin_query as cam_begin_query, transport_poles as cam_transport_poles,
     finish_query as cam_finish_query, capture_mesh_input as cam_capture_mesh_input,
@@ -2478,6 +2482,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     self.last_selected_ca3_pole_indices[0], prompt, poles[0])
                 poles = [transmitted]
         poles = cam_transport_poles(self, q_raw, poles, query_preparation_mode, use_ngrams)
+        poles = transport_training_poles(self, q_raw, poles, query_preparation_mode, use_ngrams)
         q_vec = poles[0]
         if query_preparation_mode == "native" or len(poles) != 1:
             # Preserve the original call order and pole routing by default, and
@@ -4091,6 +4096,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise ValueError("Unknown training query preparation mode")
         cam_admit_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
         admit_fork_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
+        admit_transport_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
@@ -4378,11 +4384,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     "observed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 })
             prompt = self.decode_tokens(s_ids).strip()
+            begin_training_query(self, pair_index, s_ids, q_vec)
             q_vec, poles, _ = self._prepare_language_query(
                 prompt, q_vec, use_ngrams=self.use_ngrams, fast=True,
                 hippocampal_learning_override=learn_hippocampus,
                 query_preparation_mode=query_preparation_mode)
             q_vec = self._decoder_query(q_vec, poles)
+            finish_training_query(self, q_vec)
             # Store the same query pole that inference passes to episodic
             # retrieval after _prepare_language_query has resolved clauses.
             memory_query = q_vec.detach().clone()

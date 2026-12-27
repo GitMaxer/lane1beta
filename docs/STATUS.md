@@ -646,3 +646,19 @@ protection six of nine training fits verified and 0/24 fresh pairs passed.
 Nine joint numerical infeasibility certificates across the declared small
 budget/protection settings. No candidate installed, no G3 or retention claim.
 Runtime source SHA unchanged from Phase VII; exact anchor rollback verified.
+
+### CAM Phase IX — matched native context training (2026-12-27 EET)
+
+[Mathematical protocol, results and compressed raw receipts](archive/CAM_PHASE9_MATCHED_CONTEXT_2026-12-27.md).
+New exact-owner training-only counterpart of the Phase VII tangent query
+transport, disabled by default. Three seeds × five arms, identical actual
+physical preparation/token clocks; old-length substitution rehearsal trades
+new coverage for old examples. 996 free native rollouts, 2,856 exact
+native-logit reproductions (2,762 eventful conditional distributions),
+12,981 physical evaluation ticks. Fresh 0/132 both-complete free forks,
+0/132 opposite conditional EOS signs despite all conditional fresh forks
+jointly eventful. Rehearsal sometimes improves partial case/position
+scores but every initially correct old free output is lost in every arm;
+no established retention. Default parity and exact own-anchor restores pass,
+3,137 CPU tests / 8 skipped / 15 subtests and 1,007 NightLab/native seam.
+No G3, deployment, external decoder install or main update.
