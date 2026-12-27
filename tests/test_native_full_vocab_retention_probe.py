@@ -1,0 +1,127 @@
+"""Contract checks for an offline full-vocabulary native diagnostic, no G3."""
+from types import SimpleNamespace
+import pytest
+import torch
+
+from ziwago.cognition.language.local_projector import LocalProjector
+from ziwago.organism.trainer_handoff import data_sha256
+from tools.probes.native_full_vocab_retention import (
+    centered_ridge,frozen_competitor_fit,observe_windows,verify_window_receipt,
+    generation,training_arrays,rank_metrics,summarize,
+)
+
+
+def test_centered_folded_matches_native_full_registered_projection():
+    g=torch.Generator().manual_seed(7)
+    anchor=torch.randn(6,19,generator=g)
+    x=torch.randn(12,6,generator=g)
+    ids=tuple(range(100,119));labels=tuple(ids[i%3] for i in range(len(x)))
+    owner=SimpleNamespace(token_ids=list(ids),w_projector=anchor.clone())
+    fit=LocalProjector(x.shape[1],ids,ridge=.1)
+    fit.observe_batch(x,torch.tensor(labels),torch.ones(len(labels),dtype=torch.bool))
+    fit.commit(owner,require_full_support=False)
+    folded,active,detail=centered_ridge(anchor,x,labels,ids)
+    torch.testing.assert_close(folded,owner.w_projector,atol=1e-7,rtol=1e-6)
+    assert detail['unsupported_collapsed']
+    assert torch.equal(folded[:,3],folded[:,18])
+    assert len(active)==3 and torch.equal(anchor,anchor.clone())
+
+
+def test_ce_matches_full_competition_and_preserves_every_unseen_column():
+    g=torch.Generator().manual_seed(17)
+    x=torch.randn(12,8,generator=g)
+    ids=tuple(range(97));anchor=torch.nn.functional.normalize(torch.randn(8,len(ids),generator=g),dim=0)
+    labels=tuple((1,5,55)[i%3] for i in range(len(x)))
+    before=anchor.clone()
+    w,active,report=frozen_competitor_fit(anchor,x,labels,ids,max_iter=30,block=7)
+    assert active==(1,5,55) and report['unsupported_columns_preserved']==94
+    absent=[i for i in ids if i not in active]
+    assert torch.equal(w[:,absent],anchor[:,absent])
+    assert torch.equal(anchor,before)
+    indices=torch.tensor(labels)
+    pre=torch.nn.functional.cross_entropy(x.double()@anchor.double(),indices,reduction='sum')
+    post=torch.nn.functional.cross_entropy(x.double()@w.double(),indices,reduction='sum')
+    direct_after=post+.05*(w[:,list(active)].double()-anchor[:,list(active)].double()).square().sum()
+    assert abs(float(pre)-report['loss_before'])<1e-9
+    assert abs(float(direct_after)-report['loss_after'])<1e-5
+    assert report['loss_after']<report['loss_before']
+
+
+def test_actual_competitor_rank_and_eventless_are_not_fabricated():
+    scores=torch.tensor([.1,.3,.3,.2]);ids=[10,20,30,40]
+    r=rank_metrics(scores,ids,30,eventful=True,eos=40)
+    assert r['rank']==1 and r['worst_rank']==2 and r['margin']==0 and r['winner']==20
+    assert r['winner_is_eos'] is False
+    assert rank_metrics(scores,ids,30,eventful=False,eos=40)['rank'] is None
+    assert rank_metrics(scores,ids,None,eventful=True,eos=40)['nll'] is None
+
+
+def fake_window(t0,t1,event=False):
+    return {'tick_before':t0,'tick_after':t1,'frame_ticks':list(range(t0+1,t1+1)),
+            'final_zonal_event':event,'actual_ticks':t1-t0}
+
+
+def fake_out(ticks,windows):
+    return SimpleNamespace(zone_event_frames=[SimpleNamespace(tick_id=t) for t in ticks],
+        dwell_telemetry={'recovery_windows':[dict(window=i,actual_ticks=w['actual_ticks'],
+                final_zonal_event=w['final_zonal_event']) for i,w in enumerate(windows)],
+            'recovery_extra_windows_used':len(windows)-1,
+            'recovery_total_ticks':sum(w['actual_ticks'] for w in windows)})
+
+
+def test_decoder_suffix_and_actual_recovery_frames_separate_under_stock():
+    core=SimpleNamespace(life=SimpleNamespace(cfg=SimpleNamespace(language_full_window=False)))
+    windows=[fake_window(10,12),fake_window(12,14,True)]
+    out=fake_out([13,14],windows)
+    assert verify_window_receipt(core,out,windows,10,14,1)==([13,14],[11,12,13,14])
+    for broken in ([12,13,14],[13,13],[14,13],[14],[]):
+        with pytest.raises(RuntimeError):verify_window_receipt(core,fake_out(broken,windows),windows,10,14,1)
+    broken=[fake_window(10,12),fake_window(13,14,True)]
+    with pytest.raises(RuntimeError):verify_window_receipt(core,fake_out([14],broken),broken,10,14,1)
+    broken=[fake_window(10,12),dict(fake_window(12,14),frame_ticks=[13,13])]
+    with pytest.raises(RuntimeError):verify_window_receipt(core,fake_out([13,13],broken),broken,10,14,1)
+    with pytest.raises(RuntimeError):verify_window_receipt(core,out,windows,10,14,0)
+    core.life.cfg.language_full_window=True
+    assert verify_window_receipt(core,fake_out([11,12,13,14],windows),windows,10,14,1)==([11,12,13,14],[11,12,13,14])
+    with pytest.raises(RuntimeError):verify_window_receipt(core,out,windows,10,14,1)
+
+
+def test_window_observer_preserves_return_and_instance_method_on_exception():
+    class Owner:
+        def __init__(self):self.chemistry=SimpleNamespace(tick=0);self.life=Life(self)
+        def _require_life(self):return self.life
+        spiking_language_loop=SimpleNamespace(_final_zonal_source_mask=lambda f:torch.tensor([False]))
+    class Life:
+        def __init__(self,c):self.c=c
+        def present(self,unused):
+            self.c.chemistry.tick+=1
+            return SimpleNamespace(zone_event_frames=[SimpleNamespace(tick_id=self.c.chemistry.tick,mesh_activity=torch.ones(1))])
+    c=Owner()
+    assert 'present' not in vars(c.life)
+    with pytest.raises(RuntimeError,match='forced'):
+        with observe_windows(c) as rows:
+            out=c.life.present(None)
+            assert out.zone_event_frames[0].tick_id==1
+            assert rows[0]['frame_ticks']==[1]
+            raise RuntimeError('forced')
+    assert 'present' not in vars(c.life)
+    assert c.life.present(None).zone_event_frames[0].tick_id==2
+
+
+def test_training_receipt_rejects_holdout_reuse_or_changed_feature():
+    x=torch.tensor([1.,2.,3.]); y=17
+    row={'key':'a','split':'train','positions':[dict(eventful=True,target=y,feature_sha256=data_sha256(x))]}
+    assert training_arrays([([x],[y],row)])[1]==(17,)
+    with pytest.raises(ValueError):training_arrays([([x],[y],dict(row,split='heldout'))])
+    with pytest.raises(ValueError):training_arrays([([x],[y],row),([x],[y],row)])
+    with pytest.raises(ValueError):training_arrays([([x*2],[y],row)])
+    with pytest.raises(ValueError):training_arrays([([x],[18],row)])
+
+
+def test_native_free_call_receives_only_prompt_and_declared_policy():
+    class Core:
+        def pure_neural_generate_response(self,prompt,**kwargs):return prompt,kwargs
+    prompt,kw=generation(Core(),'literal prompt',recovery=1,release=True,max_tokens=3)
+    assert prompt=='literal prompt'
+    assert kw==dict(max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,
+                    mesh_recovery_extra_windows=1,release_adaptation=True)
