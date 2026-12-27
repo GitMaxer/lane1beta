@@ -1654,3 +1654,72 @@ anyio/pytest deprecation warning. Default tiny cross-checkout receipts
 15/15 remain identical after documented process-local identity
 normalization. Selection and graph tooling is offline research only;
 no default native runtime changes.
+
+## Deep Research V.14 — exact production-forward reuse
+
+**Research-only positive acquisition result**, based on V.13 `a2bf0c5`.
+New opt-in `ziwago/research/reuse_prefill.py` observes the first native
+post-distribution state *before* any beam choice. It restores that
+state and labels the actual first feature instead of restoring the
+before-distribution snapshot and physically recomputing it. Subsequent
+teacher positions use their real target prefixes as before. No targets
+enter production preparation or scoring; no modification to the
+production runtime, master checkpoint, SLL architecture or release gate.
+
+Fresh seeds 137, 139, 149; full 88-input familiar scope panel per stage,
+three stages per seed, paired against unchanged V.13 capture path. Each
+of **792/792 captures, 2,376/2,376 observed positions** matched exactly
+in feature bytes, vocabulary, logits, query/prefix, actual zonal and
+Mesh frame tensors and chemical inputs, raw L5, physical tick IDs,
+serialized runtime/RNG state and full owner rollback. First exploratory
+forward also matched first recomputation on all paired examples.
+Zero eventless positions in this panel. Separate intentionally eventless
+real receiver censors all three feature rows without hiding their cost;
+stochastic cortical neurons, changed target continuations with identical
+first observations and injected exception rollback exercised separately.
+
+| Physical acquisition debit | V.13 legacy | V.14 reuse |
+|---|---:|---:|
+| Two prefill + three first forward + remaining teacher ticks | 14 (includes repeated 3) | 11 |
+| Per seed/stage, 88 captures | 1,232 | 968 |
+| Whole 792-capture panel | 11,088 | 8,712 |
+| Actual paired validation work, both arms | 19,800 | 19,800 (combined, not savings) |
+
+**2,376 physical ticks eliminated** at equal observed teaching data and
+projector, a 21.43% reduction in candidate acquisition debit. The
+TrainingCapture still accounts for 9 true observed forward ticks per
+3-position sequence; 3 are reused from the production 5, plus 6 new
+teacher ticks. The actual validation runs BOTH paths, charged 19,800
+acquisition ticks. No wall-time, VRAM or energy reduction is claimed;
+full state/receipt hashing and restoration incur real overhead.
+
+All 9 cumulative stages have identical clean legacy/reuse W and compact
+rebuild (bit-exact). Run both native projectors independently on old A
+crossed at stages 1 and 3 and both novel reserve cells at stage 3.
+**1,056/1,056 paired free reports exact**, 2,112 physical free rollouts,
+23,232 physical ticks, 2,112 learned EOS, zero eventless. Retain all
+264/264 initially exact old A cases. Novel exact per arm familiar and
+crossed both 192/264 (62, 68, 62 of 88 by seed), versus identical
+legacy, not a quality improvement or complete novel compositional success.
+Example success seed137 `137:reserve:before:1:0:note:copy:orient0`: expected
+6 23 31, both native outputs `out8 out4` (6 23 31). Failure same seed
+`137:reserve:before:1:0:scope:copy:orient0`: expected 6 17 31, both
+produce `out9 out4` (17 23 31), learned EOS. Identical failure is parity,
+not correctness. Raw `reports/research/reuse_prefill_v14/acquisitions.jsonl`
+and `rollouts.csv` (one verified equal row per pair) plus `summary.json`.
+
+Next V.15: use the measured 5-tick first-observation + 3-tick continuation
+acquisition granularity to compare broad first-position coverage and
+selected real teacher continuations at *equal physical budget*. Preserve
+per-position provenance including any skipped/eventless target, explicitly
+charge each continuation and any repeated prefill. Compare with full-
+sequence controls on a fresh panel. No fictional feature rows, future
+label inputs, activation or promotion on the observed synthetic parity.
+Private G3, CUDA, real BPE corpus and persistent online plasticity not
+validated. `release_permitted=False` throughout.
+
+Targeted regression sweep **140 passed** (122 research and acceleration,
+18 native generation seam, rollback and causal eligibility), installed
+pytest/anyio deprecation warning only. Default tiny receipt replay
+15/15 identical to V.13 using the same documented process-local identity
+normalization. No default-path source changes.

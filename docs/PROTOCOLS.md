@@ -1494,3 +1494,58 @@ scope deletion/fallback and retention. Keep all failed free responses.
 No tuning on exposed reserves and no activation on incomplete
 composition. This is a fixed synthetic block design, not discovered
 natural-language semantics or G3 validation.
+
+## Deep Research V.14 — reuse the actual first native distribution
+
+The existing V.4–V.13 acquisition observes the production first empty-
+role-prefix distribution, restores its *before* snapshot, and computes
+the identical first teacher distribution again. The exploratory first
+step is physical work and was correctly charged in V.12–V.13. V.14 is
+an opt-in acquisition experiment, not a change to beam generation or
+native learning. On a fresh disposable CPU receiver, record the exact
+post-distribution snapshot **inside** the first distribution observer,
+before beam token choice, SON assessment or any branch-side update. No
+label enters production prompt preparation or the distribution observer.
+Restore that snapshot, not the post-generation snapshot; continue at
+position 1 on explicit training-only target prefixes. The first target
+labels the already observed feature, never a reconstructed feature. If
+first/continuation positions lack a native Mesh event, omit their rows
+and charge the real physical ticks regardless.
+
+For each candidate, enforce the complete ordered vocabulary, finite raw
+scores, position and prefix, contiguous physical tick IDs, actual source-
+tagged frame tensor/chemistry hash, native ledger frame hash, L5, decoder-
+coordinate feature digest or eventless flag, projector/coordinate binding,
+full logical runtime state SHA (including all serialized RNG streams),
+exact post-snapshot restore and full owner rollback. Reject on any
+mismatch; never silently repair a row. The comparator runs the unchanged
+legacy acquisition separately from the same owner, compares exploratory
+and recomputed first distribution, then all actual teacher positions,
+and demands identical TrainingCapture digest. This is proof on tested
+trajectories, not an unconditional equivalence theorem for arbitrary
+future runtime generation options or mutable snapshots.
+
+Debit acquisition by observed physical clock, not feature count. Let P
+be production prefill before first forward, F the first native forward,
+T the measured after-distribution production tail, and C the real teacher
+continuation. Legacy costs P+2F+T+C; candidate costs P+F+T+C. Their exact
+measured difference must equal F. TrainingCapture.physical_ticks still
+counts F+C (the actual observations consumed by the fit); reused F is
+part of production work and **not** debited twice. A paired verification
+run physically incurs the sum of both arms; report independently from
+the candidate-only acquisition budget. No inference speed, joule or
+GPU claim is implied by fewer executed ticks; snapshot hashing/copying
+and restoration have their own wall and memory costs.
+
+`tools/probes/deep_research_v_reuse_prefill.py`: fixed fresh seeds 137,
+139, 149; V.11 full 88 familiar NOTE/SCOPE COPY/SWAP cases per stage over
+three stages, no acquisition selection and no reserve tuning. Capture
+both paths for every identical input at the same owner, check detached
+clean W and compact cumulative rebuild bit-exact each stage. Independently
+run the strict native free generator under both projectors on prior known
+A crossed after A and C, and both novel reserve cells after C; require
+identical complete reports including errors, EOS and physical debit.
+Preserve raw paired receipt hashes and free outputs. Include separate
+actual eventless, stochastic-neuron and exceptional rollback tests. This
+is parity and acquisition accounting on the tiny synthetic fixture,
+not generalization improvement, G3, live plasticity or release approval.
