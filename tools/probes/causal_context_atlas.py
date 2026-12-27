@@ -75,7 +75,7 @@ def intervention_arguments(disabled):
             "use_tdr": "tdr" not in disabled}
 
 
-def _validate_record(record):
+def _validate_record(record, *, protocol=PROTOCOL):
     for key in ("case_id", "family_id"):
         _require(_name(record[key]), "Missing case/family identity")
     _require(record["split"] in ("train", "development"), "Reserve is forbidden")
@@ -84,7 +84,7 @@ def _validate_record(record):
         _require(_sha(record[key]), "Invalid digest: " + key)
     _require(record["anchor_sha256"] == record["restored_sha256"],
              "Source restoration mismatch")
-    _require(record["protocol"] == PROTOCOL, "Incompatible measurement protocol")
+    _require(record["protocol"] == protocol, "Incompatible measurement protocol")
     start, ticks, rows = record["start_tick"], record["physical_ticks"], record["rows"]
     _require(_int(start) and _int(ticks) and ticks > 0 and len(rows) >= 2,
              "Incomplete physical/content/EOS receipt")

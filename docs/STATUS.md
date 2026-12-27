@@ -542,3 +542,16 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   actual tiny Flat CPU test, ещё не проверенный в локальной среде без PyTorch.
 - Нативные эффекты, качество свободной генерации, G3, GPU, retention и
   калибровка весов не измерялись. Runtime, мастер и правила допуска не менялись.
+
+## Wave42 — NeuroTrust (исследовательская ветка)
+
+- Wave41: GitHub Actions [CPU/native tests #202](https://github.com/GitMaxer/lane1beta/actions/runs/52117293519)
+  и Python syntax #202 завершились успешно, включая actual tiny Flat test.
+- Реализован [NeuroTrust](archive/WAVE42_NEUROTRUST.md): явный bounded
+  pre-Mesh cue gain, train-only подбор одно-маршрутного профиля и единичный
+  development gate; исходный default path не изменяет коэффициенты.
+- Локально 16/16 контрактных тестов Wave41+42 и compileall изменённых файлов
+  прошли; нативные Wave42 тесты отправлены в CI, не запускались локально
+  (нет PyTorch/полного checkout).
+- Полноценный checkpoint, G3/GPU, held-out reserve, свободная речь,
+  retention и live release не измерялись; ни один gain не установлен.

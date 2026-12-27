@@ -61,6 +61,9 @@ from ziwago.app.tokenizer import (
 )
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
+from ziwago.cognition.language.source_reliability import (
+    mix_weighted_source_cues, validate_source_gains,
+)
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
 
@@ -2994,13 +2997,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    use_tdr_context: bool = True,
                                    include_auxiliary_heads: bool = True,
                                    output_token_ids: Optional[List[int]] = None,
-                                   mesh_recovery_extra_windows: int = 0):
+                                   mesh_recovery_extra_windows: int = 0,
+                                   source_gains: Optional[Dict[str, float]] = None):
         """Run one zone/mesh step with separate context and output vocabularies.
 
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
         read_only_scoring = not include_auxiliary_heads or cortical_learning is False
+        if source_gains is not None:
+            if include_auxiliary_heads or cortical_learning is not False or ablation:
+                raise ValueError("Source gains are restricted to unablated read-only scoring")
+            source_gains = validate_source_gains(source_gains)
         if read_only_scoring:
             require_quiescent_prediction_credit(self.spiking_language_loop, "read-only language scoring")
         ro = self.dendritic_plateau_readout
@@ -3144,19 +3152,30 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 tdr_context_scores, active=bool(tdr_context_scores)),
             "ca3": ca3_score_diagnostics,
         }
+        # Retain the original arithmetic exactly in ordinary runtime calls.
+        # The explicit experiment scales cues, not upstream candidate addressing.
+        source_reliability = {
+            "schema": "ziwago.mesh_source_reliability.v1",
+            "status": "uncalibrated_unit_cue_passthrough",
+            "gate_applied": False,
+            "decoder_logit_path": False,
+        }
+        if source_gains is not None:
+            mesh_state, source_reliability = mix_weighted_source_cues(
+                q_vec, mesh_base_inputs, readout_context, episodic_context,
+                tdr_context, apical_context, source_gains)
         mesh_base_inputs.extend(vector for vector in
                            (readout_context, episodic_context, tdr_context)
                            if float(vector.norm()) > 0.0)
         mesh_inputs = list(mesh_base_inputs)
         if float(apical_context.norm()) > 0.0:
             mesh_inputs.append(apical_context)
-        # Keep the existing equal-strength cue mix for the base context sources,
-        # but preserve CA3's explicit resonance gain. Normalizing apical_context
-        # independently here would turn every nonzero resonance into unit gain.
-        mesh_base_state = torch.stack([
-            F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
-        ], dim=0).sum(dim=0)
-        mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
+        if source_gains is None:
+            # Preserve CA3's explicit resonance instead of normalizing it to unity.
+            mesh_base_state = torch.stack([
+                F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
+            ], dim=0).sum(dim=0)
+            mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
         token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
@@ -3178,12 +3197,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "ca3_swr_status": apical_swr_status,
             "ca3_swr_score_span": apical_swr_score_span,
             "source_score_diagnostics": source_score_diagnostics,
-            "source_reliability_contract": {
-                "schema": "ziwago.mesh_source_reliability.v1",
-                "status": "uncalibrated_unit_cue_passthrough",
-                "gate_applied": False,
-                "decoder_logit_path": False,
-            },
+            "source_reliability_contract": source_reliability,
             "input_sources": len(mesh_inputs),
         }
         token_concepts = self._language_concept_labels(prefix)
@@ -3539,13 +3553,16 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      use_tdr: bool = True, credit_observer=None,
                                      ablation: Optional[Dict[str, bool]] = None,
                                      capture_channel_norms: bool = False,
-                                     mesh_recovery_extra_windows: int = 0):
+                                     mesh_recovery_extra_windows: int = 0,
+                                     source_gains: Optional[Dict[str, float]] = None):
         """Decode one token from the temporal mesh over its full learned vocabulary.
 
         TDR, readout, syntax and episodic retrieval provide input context. The
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        if source_gains is not None and (ablation or not use_tdr):
+            raise ValueError("Cue-gain experiment cannot combine route ablations")
         require_quiescent_prediction_credit(self.spiking_language_loop, "language token distribution")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
@@ -3593,7 +3610,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             episodic_votes=memory, tdr_context_scores=tdr_context_scores,
             use_tdr_context=False,
             include_auxiliary_heads=False, output_token_ids=decoder_tokens,
-            mesh_recovery_extra_windows=mesh_recovery_extra_windows)
+            mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+            **({"source_gains": source_gains} if source_gains is not None else {}))
         logits = components["mesh_decoder"]
         logits_are_tensor = isinstance(logits, torch.Tensor)
         logits_width_ok = (logits_are_tensor and logits.ndim == 1
@@ -3738,7 +3756,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def teacher_forced_likelihood(self, prompt: str, reference: str, *,
                                   ablation: Optional[Dict[str, bool]] = None,
                                   top_k: int = 5, use_tdr: bool = True,
-                                  native_trace_diagnostics: bool = False) -> dict:
+                                  native_trace_diagnostics: bool = False,
+                                  source_gains: Optional[Dict[str, float]] = None) -> dict:
+        # Explicit probe only; never auto-load calibrated gains into runtime.
+        gain_kwargs = {}
+        if source_gains is not None:
+            if not native_trace_diagnostics or ablation or not use_tdr:
+                raise ValueError("Cue-gain experiment requires native trace and unablated routes")
+            source_gains = validate_source_gains(source_gains)
+            gain_kwargs = {"source_gains": source_gains}
         with self.evaluation_context():
             start_tick = int(self.chemistry.tick) if native_trace_diagnostics else None
             ro = self.dendritic_plateau_readout
@@ -3834,7 +3860,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             for pos, target in enumerate(targets):
                 candidate_tokens, logits, out, l5 = self._language_token_distribution(
                     q_vec, targets[:pos], pos, use_tdr=use_tdr, ablation=ablation,
-                    capture_channel_norms=True)
+                    capture_channel_norms=True, **gain_kwargs)
                 record_pool_c_measurement()
                 record_tdr_target_address(target)
                 record_channel_measurement()
@@ -3913,6 +3939,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         is_eos_target=int(target)==self.eos_token_id,
                         raw_eos=native_eos_row(candidate_tokens,logits,self.eos_token_id,eventful=event_available),
                         physical_tick_ids=[int(f.tick_id) for f in out.zone_event_frames])
+                    if source_gains is not None:
+                        token_rank_trace[-1]["source_reliability"] = copy.deepcopy(
+                            self._last_mesh_context["source_reliability_contract"])
                 spike_norm_sum += float(out.combined_spikes.detach().float().norm().item())
                 l5_norm_sum += float(l5.detach().float().norm().item())
                 projector_norm_sum += float(getattr(
@@ -3922,7 +3951,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     and len(targets) < ro.max_pos):
                 candidate_tokens, logits, termination_out, _ = self._language_token_distribution(
                     q_vec, targets, len(targets), use_tdr=use_tdr, ablation=ablation,
-                    capture_channel_norms=True)
+                    capture_channel_norms=True, **gain_kwargs)
                 record_pool_c_measurement()
                 record_tdr_target_address(self.eos_token_id)
                 record_channel_measurement()
@@ -3951,9 +3980,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     termination.update(raw_eos=native_eos_row(candidate_tokens,logits,self.eos_token_id,
                                                                eventful=event_available),
                                        physical_tick_ids=[int(f.tick_id) for f in termination_out.zone_event_frames])
+                    if source_gains is not None:
+                        termination["source_reliability"] = copy.deepcopy(
+                            self._last_mesh_context["source_reliability_contract"])
             extra = ({"measured_physical_ticks": int(self.chemistry.tick)-start_tick,
                       "start_physical_tick": start_tick} if native_trace_diagnostics else {})
-            return {**extra,"available": True, "nll_sum": nll,
+            return {**extra, **gain_kwargs, "available": True, "nll_sum": nll,
                     "mean_nll": nll / scored_token_count if scored_token_count else None,
                     "token_count": len(targets), "target_token_count": len(targets),
                     "scored_token_count": scored_token_count,
