@@ -229,7 +229,8 @@ class ReadoutRegulators:
                     self.mca_max_entries, self.mca_tau_m, self.mca_beta_m,
                     self.mca_theta0, self.mca_half_sat)
             mca_stats = self.mca.observe_local(observation, self.mca_dt, self.mca_top_columns)
-            row_gain = self.mca.row_susceptibility(rows.tolist(), n_active)
+            row_gain = self.mca.row_susceptibility(
+                rows.tolist(), n_active, device=d_nmda.device, dtype=d_nmda.dtype)
             mca_stats["min_row_susceptibility"] = (
                 float(row_gain.min()) if row_gain.numel() else 1.0)
 

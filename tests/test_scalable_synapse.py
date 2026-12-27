@@ -47,6 +47,30 @@ def test_external_clock_advance_time_decays_traces_and_recovers_resource():
     assert torch.allclose(syn.spine_health, torch.full((1, 2), 0.5 * math.exp(dt * math.log(0.998))))
 
 
+def test_legacy_silent_learning_tick_decays_credit_and_activity_traces():
+    syn = GenesisSynapse(2, 1, USSynapseCfg(), seed=3)
+    syn.eligibility.fill_(0.8)
+    syn.r_err.fill_(0.6)
+    syn.r_pre.fill_(0.4)
+    syn.z_pre.fill_(1e-7)
+    syn.z_post.fill_(0.7)
+    zeros_pre = torch.zeros(1, 2)
+    zeros_post = torch.zeros(1, 1)
+
+    syn.learn(zeros_post, zeros_pre, zeros_post, f_mod=1.0, dt=1000.0)
+
+    torch.testing.assert_close(
+        syn.eligibility, torch.full_like(syn.eligibility, 0.8 * math.exp(-1.0)))
+    torch.testing.assert_close(
+        syn.r_err, torch.full_like(syn.r_err, 0.6 * math.exp(-2.0)))
+    torch.testing.assert_close(
+        syn.r_pre, torch.full_like(syn.r_pre, 0.4 * math.exp(-2.0)))
+    torch.testing.assert_close(
+        syn.z_pre, torch.full_like(syn.z_pre, 1e-7 * math.exp(-1000.0 / syn.cfg.tau_x)))
+    torch.testing.assert_close(
+        syn.z_post, torch.full_like(syn.z_post, 0.7 * math.exp(-1000.0 / syn.cfg.tau_x)))
+
+
 def test_drive_zero_input_stays_zero_with_nonzero_synaptic_state():
     syn = GenesisSynapse(3, 2, USSynapseCfg(), seed=7)
     syn.u_syn.fill_(0.7)

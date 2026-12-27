@@ -6,12 +6,14 @@ drive normalized by tile size, a conservative normalized diffusion laplacian wit
 a stability-limited step, and a bounded sigmoid gate applied at one declared point.
 The cumulative integral G is *exposure*, not learnedness. PNN closure (HARD)
 requires an external readiness signal (DCC, pending) and retention, and a plastic
-tile quota forbids global freezing; tiles can be reopened addressably (ChABC).
+tile quota forbids global freezing; HARD tiles close the returned learning
+gate until reopened addressably (ChABC).
 Modes: off (gate bypassed), phantom (state computed, gate neutral), on (active).
 """
 from __future__ import annotations
 
 import math
+from numbers import Integral, Real
 from typing import Dict, Optional, Sequence
 
 import torch
@@ -26,11 +28,17 @@ class TiledGlialControl:
                  theta1: float = 50.0, theta2: float = 250.0,
                  readiness_threshold: float = 0.5, min_plastic_fraction: float = 0.25,
                  mode: str = "on"):
-        if (int(n_tiles) <= 0 or int(tile_size) <= 0 or not math.isfinite(tau_c) or tau_c <= 0
-                or not math.isfinite(rho) or rho < 0 or not math.isfinite(diffusion) or diffusion < 0
-                or not math.isfinite(sigma_c) or sigma_c <= 0
-                or not math.isfinite(theta1) or theta1 < 0 or not math.isfinite(theta2) or theta2 <= theta1
-                or not 0 <= readiness_threshold <= 1 or not 0 <= min_plastic_fraction <= 1
+        dimensions = (n_tiles, tile_size)
+        scalars = (tau_c, rho, diffusion, mu_c, sigma_c, k_g, beta_g,
+                   theta1, theta2, readiness_threshold, min_plastic_fraction)
+        if (any(isinstance(value, bool) or not isinstance(value, Integral)
+                or value <= 0 for value in dimensions)
+                or any(isinstance(value, bool) or not isinstance(value, Real)
+                       or not math.isfinite(float(value)) for value in scalars)
+                or tau_c <= 0 or rho < 0 or diffusion < 0 or sigma_c <= 0
+                or theta1 < 0 or theta2 <= theta1
+                or not 0 <= readiness_threshold <= 1
+                or not 0 <= min_plastic_fraction <= 1
                 or mode not in ("off", "phantom", "on")):
             raise ValueError("invalid tiled glial configuration")
         self.n_tiles = int(n_tiles)
@@ -58,7 +66,9 @@ class TiledGlialControl:
         a = max(0.0, min(0.5, float(alpha)))
         if self.n_tiles <= 2 or a == 0.0:
             return C.clone()
-        lap = 0.5 * (torch.roll(C, 1, 0) + torch.roll(C, -1, 0)) - C
+        left = torch.cat((C[..., :1], C[..., :-1]), dim=-1)
+        right = torch.cat((C[..., 1:], C[..., -1:]), dim=-1)
+        lap = 0.5 * (left + right) - C
         return C + a * lap
 
     def gate_from_calcium(self, C: torch.Tensor) -> torch.Tensor:
@@ -66,6 +76,9 @@ class TiledGlialControl:
         return torch.sigmoid(x)
 
     def _tile_mean(self, spikes: torch.Tensor) -> torch.Tensor:
+        if (not isinstance(spikes, torch.Tensor) or spikes.layout != torch.strided
+                or not spikes.is_floating_point()):
+            raise ValueError("spikes must be a dense floating tensor")
         if spikes.shape == (self.n_tiles, self.tile_size):
             return spikes.mean(dim=1)
         if spikes.numel() == self.n_tiles * self.tile_size:
@@ -75,28 +88,67 @@ class TiledGlialControl:
     def step(self, spikes: torch.Tensor, dt: float, awake: bool = True,
              iota: float = 0.0, readiness: Optional[torch.Tensor] = None,
              retention_ok: bool = True) -> torch.Tensor:
-        if not math.isfinite(dt) or dt <= 0:
+        if isinstance(dt, bool) or not isinstance(dt, Real) \
+                or not math.isfinite(float(dt)) or dt <= 0:
             raise ValueError("dt must be finite and positive")
-        if self.mode == "off":
-            return torch.ones(self.n_tiles, dtype=torch.float32)
+        if not isinstance(awake, bool) or not isinstance(retention_ok, bool):
+            raise TypeError("awake and retention_ok must be bool")
+        if isinstance(iota, bool) or not isinstance(iota, Real) \
+                or not math.isfinite(float(iota)):
+            raise ValueError("iota must be finite")
+        dt, iota = float(dt), float(iota)
         mean_spikes = self._tile_mean(spikes)
+        if (not bool(torch.isfinite(mean_spikes).all())
+                or bool((mean_spikes < 0.0).any())
+                or bool((mean_spikes > 1.0).any())):
+            raise ValueError("spikes must be finite and lie in [0, 1]")
+        mean_spikes = mean_spikes.to(dtype=torch.float32)
+        if not bool(torch.isfinite(mean_spikes).all()):
+            raise ValueError("spikes must remain finite in the ACL state dtype")
+        readiness_values = None
+        if readiness is not None:
+            try:
+                readiness_values = torch.as_tensor(
+                    readiness, device=spikes.device, dtype=torch.float32).reshape(-1)
+            except (TypeError, ValueError, RuntimeError) as exc:
+                raise ValueError("readiness must be a finite vector with n_tiles entries") from exc
+            if readiness_values.numel() != self.n_tiles:
+                raise ValueError("readiness must have n_tiles entries")
+            if (not bool(torch.isfinite(readiness_values).all())
+                    or bool((readiness_values < 0.0).any())
+                    or bool((readiness_values > 1.0).any())):
+                raise ValueError("readiness must be finite and lie in [0, 1]")
+        if self.mode == "off":
+            return torch.ones(self.n_tiles, dtype=torch.float32, device=spikes.device)
+        if mean_spikes.device != self.C.device:
+            self.C = self.C.to(device=mean_spikes.device)
+            self.G = self.G.to(device=mean_spikes.device)
+            self.age = self.age.to(device=mean_spikes.device)
+            self.state = self.state.to(device=mean_spikes.device)
+        mean_spikes = mean_spikes.to(dtype=self.C.dtype)
         target = self.reaction_target(mean_spikes, iota)
         self.C = self.reaction(self.C, target, dt)
         self.C = self.diffuse(self.C, self.diffusion).clamp_min(0.0)
         gate = self.gate_from_calcium(self.C)
         if awake:
-            self.G = self.G + self.C * float(dt)
-            self.age = self.age + float(dt)
-            self.update_states(readiness, retention_ok)
+            self.G = self.G + self.C * dt
+            self.age = self.age + dt
+            self.update_states(readiness_values, retention_ok)
         if self.mode == "phantom":
-            return torch.ones(self.n_tiles, dtype=torch.float32)
+            return torch.ones(self.n_tiles, dtype=torch.float32, device=spikes.device)
+        gate = gate * (self.state != self.HARD).to(dtype=gate.dtype)
         return gate
 
     def update_states(self, readiness: Optional[torch.Tensor], retention_ok: bool) -> None:
-        r = torch.zeros(self.n_tiles) if readiness is None else torch.as_tensor(readiness, dtype=torch.float32)
+        r = (torch.zeros(self.n_tiles, device=self.G.device) if readiness is None
+             else torch.as_tensor(readiness, device=self.G.device, dtype=torch.float32).reshape(-1))
+        if r.numel() != self.n_tiles or not bool(torch.isfinite(r).all()) \
+                or bool((r < 0.0).any()) or bool((r > 1.0).any()):
+            raise ValueError("readiness must be finite, in [0, 1], and align with n_tiles")
         hard = (self.G >= self.theta2) & (r >= self.readiness_threshold) & bool(retention_ok)
-        soft = (self.G >= self.theta1) & ~hard
         new_state = self.state.clone()
+        already_hard = self.state == self.HARD
+        soft = (self.G >= self.theta1) & ~hard & ~already_hard
         new_state[soft] = self.SOFT
         new_state[hard] = self.HARD
         n_min_plastic = math.ceil(self.min_plastic_fraction * self.n_tiles)
@@ -109,9 +161,14 @@ class TiledGlialControl:
         self.state = new_state
 
     def reopen(self, indices: Sequence[int]) -> int:
-        idx = torch.as_tensor(list(indices), dtype=torch.long)
+        values = list(indices)
+        if any(isinstance(index, bool) or not isinstance(index, Integral)
+               for index in values):
+            raise TypeError("tile indices must be integers")
+        idx = torch.tensor(values, dtype=torch.long, device=self.state.device)
         if idx.numel() and (int(idx.min()) < 0 or int(idx.max()) >= self.n_tiles):
             raise ValueError("tile index out of range")
+        idx = torch.unique(idx, sorted=True)
         self.G[idx] = 0.0
         self.state[idx] = self.PLASTIC
         return int(idx.numel())
@@ -150,5 +207,16 @@ class TiledGlialControl:
             tensor = torch.as_tensor(state[name]).clone()
             if tensor.shape != (loaded.n_tiles,):
                 raise ValueError(f"glial {name} shape mismatch")
+            if name == "state":
+                if (not bool(torch.isfinite(tensor.float()).all())
+                        or bool((tensor < self.PLASTIC).any())
+                        or bool((tensor > self.HARD).any())
+                        or bool((tensor != tensor.round()).any())):
+                    raise ValueError("glial state must contain valid integer states")
+                tensor = tensor.to(dtype=torch.long)
+            elif (not tensor.is_floating_point()
+                  or not bool(torch.isfinite(tensor).all())
+                  or bool((tensor < 0.0).any())):
+                raise ValueError(f"glial {name} must be finite and nonnegative")
             setattr(loaded, name, tensor)
         self.__dict__.update(loaded.__dict__)

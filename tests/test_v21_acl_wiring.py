@@ -110,6 +110,33 @@ class ACLWiringTests(unittest.TestCase):
         self.assertLessEqual(g_tile0, 1.0)
         self.assertGreaterEqual(g_tile1, 0.0)
 
+    def test_hard_tile_blocks_weight_updates_until_addressable_reopen(self):
+        ro = self._readout(d_dend=32)
+        ro.acl_enabled = True
+        ro.acl_tile_size = 8
+        ro.dcc_enabled = False
+        d_nmda = torch.zeros(32)
+        d_nmda[[1, 9]] = 1.0
+        rows = torch.nonzero(d_nmda, as_tuple=False).flatten()
+        ro._acl_row_gain(d_nmda, rows, target_prob=0.5)
+        ro._acl.diffusion = 0.0
+        ro._acl.state[0] = ro._acl.HARD
+        hard_gain = ro._acl_row_gain(d_nmda, rows, target_prob=0.5)
+        self.assertEqual(float(hard_gain[0]), 0.0)
+        self.assertGreater(float(hard_gain[1]), 0.0)
+
+        before = ro.w_dend_out.clone()
+        error = torch.ones(len(ro.col_to_tok))
+        error[0] = -1.0
+        ro._apply_local_update(
+            ro.w_dend_out, d_nmda, error, scale=0.1, row_gain=hard_gain)
+        torch.testing.assert_close(ro.w_dend_out[1], before[1], rtol=0, atol=0)
+        self.assertFalse(torch.equal(ro.w_dend_out[9], before[9]))
+
+        ro._acl.reopen([0])
+        reopened_gain = ro._acl_row_gain(d_nmda, rows, target_prob=0.5)
+        self.assertGreater(float(reopened_gain[0]), 0.0)
+
     def test_dcc_readiness_wired_only_when_enabled(self):
         ro = self._readout()
         ro.acl_enabled = True

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -167,6 +168,68 @@ def test_atomic_tick_rolls_back_midtick_failure_exactly():
     life.tick(core, x)
     assert int(core.chemistry.tick) == 2
     assert int(core.moe_cortex.global_clock_tick) == 2
+
+
+def test_atomic_tick_restores_sleep_callback_owned_state():
+    core = _organism()
+    life = core.life
+    readout = core.dendritic_plateau_readout
+    core.isomorphism_dreamer = SimpleNamespace(graphs={})
+    core.chemistry.phase = "nrem"
+    original_advance = core.chemistry.advance
+
+    def advance_to_rem(*args, **kwargs):
+        result = original_advance(*args, **kwargs)
+        core.chemistry.phase = "rem"
+        return result
+
+    core.chemistry.advance = advance_to_rem
+    callback_events = []
+
+    def sleep_callback(old_phase, new_phase):
+        callback_events.append((old_phase, new_phase))
+        if old_phase == "nrem" and new_phase == "rem":
+            readout.w_dend_out[:, :1].add_(1.0)
+            core.isomorphism_dreamer.graphs["new"] = {"edges": [("a", "b")]}
+
+    core.external_sleep_phase_fn = sleep_callback
+    before_weights = readout.w_dend_out.clone()
+    _fail_limbic(life)
+
+    with pytest.raises(RuntimeError, match="injected failure"):
+        life.atomic_tick(core, torch.full((64,), 0.2))
+
+    assert ("nrem", "rem") in callback_events
+    assert torch.equal(readout.w_dend_out, before_weights)
+    assert core.isomorphism_dreamer.graphs == {}
+    assert core.external_sleep_phase_fn is sleep_callback
+    assert life.torn_tick_report is None
+
+
+def test_atomic_tick_restores_nrem_self_callback_owned_state():
+    core = _organism()
+    life = core.life
+    readout = core.dendritic_plateau_readout
+    core.isomorphism_dreamer = SimpleNamespace(graphs={})
+    core.chemistry.phase = "nrem"
+    callback_events = []
+
+    def sleep_callback(old_phase, new_phase):
+        callback_events.append((old_phase, new_phase))
+        readout.w_dend_out[:, :1].add_(1.0)
+        core.isomorphism_dreamer.graphs["nrem"] = {"edges": [("n", "r")]}
+
+    core.external_sleep_phase_fn = sleep_callback
+    before_weights = readout.w_dend_out.clone()
+    _fail_limbic(life)
+
+    with pytest.raises(RuntimeError, match="injected failure"):
+        life.atomic_tick(core, torch.full((64,), 0.2))
+
+    assert ("nrem", "nrem") in callback_events
+    assert torch.equal(readout.w_dend_out, before_weights)
+    assert core.isomorphism_dreamer.graphs == {}
+    assert life.torn_tick_report is None
 
 
 def test_atomic_tick_success_commits_one_tick():

@@ -225,7 +225,10 @@ class CriticalityMonitor:
             raise ValueError(f"{name} must contain only finite values")
         if bool((activity < 0).any()):
             raise ValueError(f"{name} must contain non-negative spike counts")
-        return float(activity.detach().sum().item())
+        total = activity.detach().sum()
+        if not bool(torch.isfinite(total)):
+            raise ValueError(f"{name} total must be finite")
+        return float(total.item())
 
     # ------------------------------------------------------------------
     # Явная ЦЕЛЬ σ̂ (отделена от измерения)

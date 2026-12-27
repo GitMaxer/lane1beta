@@ -51,6 +51,20 @@ def test_reward_updates_only_committed_action_even_for_square_weights():
     assert not torch.equal(bg.w_nogo[0], before_nogo[0])
     assert bg._last_action is None
 
+def test_pending_rewards_use_fifo_for_multiple_committed_actions():
+    bg = _selector()
+    bg.acc[1] = 10.0
+    ctx = torch.tensor([1.0, 0.0, 0.0])
+    first = bg.step(ctx, ox=0.0, ado=0.0, ht=0.0)
+    assert first.decided
+    bg.acc[2] = 10.0
+    second = bg.step(ctx, ox=0.0, ado=0.0, ht=0.0)
+    assert second.decided
+    assert bg._pending_actions == [int(first.action.item()), int(second.action.item())]
+    bg.reward(r=1.0, ctx_mean=ctx, da=1.0, ado=0.0)
+    assert bg._pending_actions == [int(second.action.item())]
+    assert bg._last_action == int(second.action.item())
+
 
 def test_context_width_is_fixed_after_first_use_instead_of_silent_reinit():
     bg = _selector()
@@ -81,6 +95,51 @@ def test_batched_context_is_rejected_for_single_agent_state():
     bg = _selector()
     with pytest.raises(ValueError, match="stateful per agent"):
         bg.step(torch.ones(2, 3), ox=0.0, ado=0.0, ht=0.0)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["dt_ms", "ox", "ado", "ht", "da_d2_shift", "meta_threshold_boost"],
+)
+def test_nonfinite_step_controls_are_rejected_before_state_mutation(name):
+    bg = _selector()
+    weights = (bg.w_go.clone(), bg.w_nogo.clone())
+    kwargs = {"ox": 0.0, "ado": 0.0, "ht": 0.0}
+    kwargs[name] = float("nan")
+
+    with pytest.raises(ValueError, match=name):
+        bg.step(torch.ones(3), **kwargs)
+
+    torch.testing.assert_close(bg.w_go, weights[0])
+    torch.testing.assert_close(bg.w_nogo, weights[1])
+    assert bg._context_dim is None
+    assert bg._pending_ms == 0.0
+    assert bg._last_action is None
+    assert torch.count_nonzero(bg.acc) == 0
+
+
+@pytest.mark.parametrize("field", ["r", "da", "ado"])
+def test_nonfinite_reward_controls_do_not_corrupt_committed_learning_state(field):
+    bg = _selector()
+    context = torch.tensor([1.0, 0.0, 0.0])
+    out = bg.step(context, ox=0.0, ado=0.0, ht=0.0)
+    assert out.decided
+    before = (
+        bg.w_go.clone(), bg.w_nogo.clone(), bg.w_v.clone(),
+        bg.e_pre.clone(), bg.v_prev, bg._last_action,
+    )
+    kwargs = {"r": 1.0, "da": 1.0, "ado": 0.0}
+    kwargs[field] = float("nan")
+
+    with pytest.raises(ValueError, match=field):
+        bg.reward(ctx_mean=context, **kwargs)
+
+    torch.testing.assert_close(bg.w_go, before[0])
+    torch.testing.assert_close(bg.w_nogo, before[1])
+    torch.testing.assert_close(bg.w_v, before[2])
+    torch.testing.assert_close(bg.e_pre, before[3])
+    assert bg.v_prev == before[4]
+    assert bg._last_action == before[5]
 
 
 def test_reward_requires_a_committed_action_and_reset_retains_weights():

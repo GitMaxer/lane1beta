@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from numbers import Integral
 from typing import Dict, Optional
 
 import torch
@@ -60,6 +61,13 @@ class AttentionSchema:
 
     def __init__(self, cfg: AttentionSchemaCfg, seed: int = 0,
                  competition_margin: float = 3.0):
+        if (isinstance(cfg.n_modules, bool) or not isinstance(cfg.n_modules, int)
+                or cfg.n_modules != len(self.MODULES)):
+            raise ValueError(
+                f"n_modules must match the fixed module inventory ({len(self.MODULES)})")
+        if isinstance(cfg.d_schema, bool) or not isinstance(cfg.d_schema, int) \
+                or cfg.d_schema < 4:
+            raise ValueError("d_schema must be an integer of at least 4")
         self.cfg = cfg
         g = torch.Generator().manual_seed(seed)
         self.w_pred = torch.randn(cfg.n_modules, cfg.d_schema,
@@ -73,6 +81,8 @@ class AttentionSchema:
         # Резкость конкуренции: во сколько раз «логарифмический разрыв»
         # между лидером и аутсайдерами нормируется до softmax-профиля.
         self.competition_margin = float(competition_margin)
+        if not math.isfinite(self.competition_margin) or self.competition_margin <= 0.0:
+            raise ValueError("competition_margin must be finite and positive")
 
     # ------------------------------------------------------------------
     def _competitive_priority(self, logits: torch.Tensor) -> torch.Tensor:
@@ -106,6 +116,8 @@ class AttentionSchema:
         # same target. Older runtimes stored actual_focus in state[4], which
         # leaked the label into the prediction. Clear that legacy coordinate.
         if actual_focus is not None:
+            if isinstance(actual_focus, bool) or not isinstance(actual_focus, Integral):
+                raise TypeError("actual_focus must be an integer module index")
             actual_focus = int(actual_focus)
             if actual_focus < 0 or actual_focus >= c.n_modules:
                 raise ValueError("actual_focus is outside the configured modules.")

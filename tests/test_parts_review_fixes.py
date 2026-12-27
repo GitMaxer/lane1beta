@@ -152,3 +152,12 @@ def test_ca3_salience_boost_telemetry_tracks_the_selected_multiplier():
     _, poles = readout.clean_up_stimulus_in_ca3_attractor(q)
     assert poles
     assert readout.last_consolidated_boost_applied is False
+    assert readout.last_top_pole_salience == 1.0
+
+    readout.w_ca3_attractors = torch.empty(0, readout.d_vec)
+    _, poles = readout.clean_up_stimulus_in_ca3_attractor(q)
+    assert not poles
+    assert readout.last_ca3_no_match is True
+    assert readout.last_top_pole_idx == -1
+    assert readout.last_top_pole_resonance == 0.0
+    assert readout.last_top_pole_salience == 1.0

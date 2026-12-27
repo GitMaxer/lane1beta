@@ -101,17 +101,39 @@ def test_crh_e2_context_reaches_column_bcm_threshold_and_off_resets_it():
         column = core.moe_cortex.columns[cid]
         shift = float(column._mod_ctx["theta_ltp_shift"])
         assert shift == pytest.approx(life.xchem.theta_ltp_shift())
+        vol_h2s = getattr(column, "_vol_h2s", None)
         for synapse in (column.w_ff, column.w_fb, column.w_rec):
-            assert synapse.theta_m == pytest.approx(
-                synapse.cfg.theta_m0 + column._bcm_post_activity + shift)
+            expected = (synapse.cfg.theta_m0 + column._bcm_post_activity
+                        + shift - 0.2 * 0.0)
+            if torch.is_tensor(vol_h2s):
+                expected = torch.full(
+                    (synapse.n_post,), synapse.cfg.theta_m0
+                    + column._bcm_post_activity + shift,
+                    device=synapse.w_slow.device,
+                    dtype=torch.float32) - 0.2 * vol_h2s.detach().float().to(
+                        synapse.w_slow.device)
+            torch.testing.assert_close(
+                synapse.theta_m if torch.is_tensor(synapse.theta_m)
+                else torch.tensor(synapse.theta_m),
+                expected if torch.is_tensor(expected)
+                else torch.tensor(expected),
+            )
 
     core.chemistry_actuation_enabled = False
     life.tick(core, torch.full((64,), 0.1))
     for cid in core.moe_cortex._last_active_ids:
         column = core.moe_cortex.columns[cid]
         for synapse in (column.w_ff, column.w_fb, column.w_rec):
-            assert synapse.theta_m == pytest.approx(
-                synapse.cfg.theta_m0 + column._bcm_post_activity)
+            if torch.is_tensor(synapse.theta_m):
+                expected = torch.full(
+                    (synapse.n_post,),
+                    synapse.cfg.theta_m0 + column._bcm_post_activity,
+                    dtype=synapse.theta_m.dtype,
+                    device=synapse.theta_m.device)
+                torch.testing.assert_close(synapse.theta_m, expected)
+            else:
+                assert synapse.theta_m == pytest.approx(
+                    synapse.cfg.theta_m0 + column._bcm_post_activity)
 
 
 def test_sws_moecortex_forwards_measured_microglia_gain_to_column_pruning():

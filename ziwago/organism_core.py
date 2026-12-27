@@ -1353,6 +1353,9 @@ class ZiwagoOrganism:
 
     def select_action(self, context, evidence):
         core, life = self.core_organism, self.core_organism.life
+        budget = life.cfg.decision_budget_ms
+        if not isinstance(budget, int) or isinstance(budget, bool) or budget < 1:
+            raise ValueError("decision_budget_ms must be a positive integer")
         context = torch.as_tensor(context).detach().float().flatten()
         evidence = torch.as_tensor(evidence).detach().float().flatten()
         if (context.numel() != life.n_input or evidence.numel() != 7
@@ -1372,14 +1375,13 @@ class ZiwagoOrganism:
                 "pending_existing": True,
                 "selection_status": "pending_existing",
                 "elapsed_ms": 0.0,
-                "budget_ms": int(life.cfg.decision_budget_ms),
+                "budget_ms": budget,
                 "budget_exhausted": False,
                 "sleep_interrupted": False,
             }
         life.action_context = context.clone()
         life.action_evidence = evidence.clone()
         start = core.chemistry.time_ms
-        budget = int(life.cfg.decision_budget_ms)
         ticks_used = 0
         try:
             for _ in range(budget):

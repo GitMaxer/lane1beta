@@ -90,8 +90,15 @@ class ExtendedChemistry:
                social: float, threat: float, damage: float,
                dt_ms: float = 1.0) -> AgentLevels:
         """Медленный дрейв концентраций к контекстным сетпоинтам."""
-        dt_ms = float(dt_ms)
-        if not math.isfinite(dt_ms) or dt_ms < 0.0:
+        try:
+            inputs = tuple(float(value) for value in (
+                spikes, stress, arousal, social, threat, damage, dt_ms))
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("chemistry inputs must be finite scalars") from exc
+        if not all(math.isfinite(value) for value in inputs):
+            raise ValueError("chemistry inputs must be finite scalars")
+        spikes, stress, arousal, social, threat, damage, dt_ms = inputs
+        if dt_ms < 0.0:
             raise ValueError("dt_ms must be finite and nonnegative")
         l, d = self.l, dt_ms / 1000.0
         def track(x, target, tau_s):

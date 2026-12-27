@@ -79,6 +79,26 @@ def test_slow_weight_scaling_period_tracks_elapsed_time_across_controller_cadenc
     assert fine_controller._wnorm_elapsed_ms == pytest.approx(0.0)
 
 
+def test_slow_weight_scaling_applies_every_elapsed_period():
+    cfg = HomeostasisCfg(wnorm_every=2, regulation_reference_dt_ms=32.0)
+    coarse, fine = _column("SENS"), _column("SENS")
+    coarse_controller = HomeostaticController(cfg)
+    fine_controller = HomeostaticController(cfg)
+
+    coarse_report = coarse_controller.regulate([coarse], sigma=1.5, dt_ms=144.0)
+    fine_reports = [
+        fine_controller.regulate([fine], sigma=1.5, dt_ms=dt)
+        for dt in (64.0, 64.0, 16.0)
+    ]
+
+    assert coarse_report["synaptic_scaling"]["status"] == "applied"
+    assert sum(report["synaptic_scaling"]["status"] == "applied"
+               for report in fine_reports) == 2
+    torch.testing.assert_close(coarse.w_ff.w_slow, fine.w_ff.w_slow)
+    assert coarse_controller._wnorm_elapsed_ms == pytest.approx(16.0)
+    assert fine_controller._wnorm_elapsed_ms == pytest.approx(16.0)
+
+
 def test_integrated_inference_passes_read_only_gate_to_homeostatic_controller():
     from unittest.mock import patch
 

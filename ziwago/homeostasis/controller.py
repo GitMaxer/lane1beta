@@ -177,11 +177,12 @@ class HomeostaticController:
                     previous_tick % int(c.wnorm_every)
                 ) * float(c.regulation_reference_dt_ms)
             candidate_elapsed_ms = float(initial_elapsed_ms) + dt_ms
-            do_wnorm = candidate_elapsed_ms + 1e-9 >= wnorm_period_ms
+            wnorm_events_due = int(
+                (candidate_elapsed_ms + 1e-9) / wnorm_period_ms)
+            do_wnorm = wnorm_events_due > 0
             if allow_weight_updates:
-                self._wnorm_elapsed_ms = (
-                    candidate_elapsed_ms % wnorm_period_ms if do_wnorm
-                    else candidate_elapsed_ms)
+                self._wnorm_elapsed_ms = max(
+                    0.0, candidate_elapsed_ms - wnorm_events_due * wnorm_period_ms)
             else:
                 # Read-only regulation may update transient resources, but it
                 # must not consume the next durable scaling opportunity.
@@ -292,12 +293,14 @@ class HomeostaticController:
                 weight_pathology_by_column[zone_key] = {}
                 pathology_cfg = getattr(col, "pathology_cfg", None)
                 for synapse_name, w in (("ff", col.w_ff), ("fb", col.w_fb), ("rec", col.w_rec)):
-                    scale_stats = w.homeostatic_scale(
-                        sigma_factor=sigma_factor,
-                        rate=1.0,
-                        weight_explode=float(getattr(pathology_cfg, "w_explode", 1e3)),
-                        weight_collapse=float(getattr(pathology_cfg, "w_collapse", 1e-6)),
-                    )
+                    scale_stats = {}
+                    for _ in range(wnorm_events_due):
+                        scale_stats = w.homeostatic_scale(
+                            sigma_factor=sigma_factor,
+                            rate=1.0,
+                            weight_explode=float(getattr(pathology_cfg, "w_explode", 1e3)),
+                            weight_collapse=float(getattr(pathology_cfg, "w_collapse", 1e-6)),
+                        )
                     scaling_by_column[zone_key][synapse_name] = scale_stats
                     weight_pathology_by_column[zone_key][synapse_name] = {
                         "weight_explosion": bool(scale_stats.get("weight_explosion", False)),

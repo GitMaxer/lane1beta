@@ -82,6 +82,7 @@ _LANGUAGE_SON_DYNAMIC_PATHS_BASE = (
     ("r_son",), ("epistemic_drive",), ("prev_free_energy",),
     ("total_son_steps",), ("total_motor_stops_triggered",),
     ("total_vte_simulations",), ("total_dissonance_interventions",),
+    ("last_vte_best_idx",), ("last_vte_logs",), ("last_vte_d1_go_gate",),
     ("elig_son",),
     ("gw", "x"), ("gw", "gate"), ("gw", "ignition"),
     ("gw", "last_coherence"), ("gw", "energy_hist"), ("gw", "telemetry"),

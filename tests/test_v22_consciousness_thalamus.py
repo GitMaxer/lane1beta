@@ -156,6 +156,19 @@ def _meta_after_steps(n_steps: int = 14, err: float = 0.4, seed: int = 3):
     return meta, out
 
 
+@pytest.mark.parametrize(
+    "cfg,d_gw",
+    [
+        (MetaHeadCfg(d_hidden=0), 8),
+        (MetaHeadCfg(d_hidden=16), 0),
+        (MetaHeadCfg(d_hidden=16, n_ensemble=0), 8),
+    ],
+)
+def test_meta_head_rejects_invalid_runtime_dimensions(cfg, d_gw):
+    with pytest.raises(ValueError):
+        MetaHead(cfg, d_gw=d_gw)
+
+
 def test_meta_head_exposes_consumable_gate_contract():
     meta, out = _meta_after_steps()
     app = meta.apply_gates(out, trn_gain=torch.ones(4), beta_gw=8.0, replay_priority=0.5)
@@ -281,6 +294,8 @@ def test_workspace_rejects_invalid_candidates_without_mutating_state():
     old_x, old_gate = gw.x.clone(), gw.gate.clone()
     with pytest.raises(ValueError, match="nonempty and finite"):
         gw.compete([torch.full((32,), float("nan"))], ne=0.5)
+    with pytest.raises(ValueError, match="real-valued"):
+        gw.compete([torch.ones(32, dtype=torch.complex64)], ne=0.5)
     torch.testing.assert_close(gw.x, old_x)
     torch.testing.assert_close(gw.gate, old_gate)
 
@@ -433,6 +448,11 @@ def test_workspace_rejects_malformed_phases_before_state_mutation():
     torch.testing.assert_close(gw.x, old_x, rtol=0.0, atol=0.0)
     torch.testing.assert_close(gw.gate, old_gate, rtol=0.0, atol=0.0)
     assert gw.energy_hist == old_energy
+    gw.cfg.retrieval_steps = 1
+    wrapped = gw.compete(
+        _gw_candidates(dim=16, n=2), ne=0.5, lfp_phases=[1e300, -1e300])
+    assert all(math.isfinite(value) for value in wrapped.coherence_weights)
+    assert bool(torch.isfinite(gw.x).all())
 
 
 def test_workspace_pads_ragged_candidate_widths_after_validating_all_values():
@@ -520,6 +540,20 @@ def test_son_reports_real_selected_vte_trajectory_index():
     assert best_idx == 2
     verdict = _son_step(son)
     assert int(verdict.selected_vte_trajectory_idx) == 2
+
+
+def test_son_vte_selection_uses_unrounded_free_energy():
+    son = _son_column()
+    q = _random_unit(64, 52)
+    trajectories = [
+        ("first", [1, 2, 3], q.clone(), 0.0, 1e-5),
+        ("second", [4, 5, 6], q.clone(), 0.0, 0.0),
+    ]
+
+    best_idx, logs = son.evaluate_vte_inner_speech_trajectories(q, trajectories)
+
+    assert logs[0]["son_free_energy_F"] == logs[1]["son_free_energy_F"]
+    assert best_idx == 1
 
 
 def test_flat_generation_notifies_son_after_overriding_vte_selection():

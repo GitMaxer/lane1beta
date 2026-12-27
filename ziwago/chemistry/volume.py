@@ -90,6 +90,8 @@ class VolumeTransmission:
                 raise ValueError(f"invalid {name} state: values must be nonnegative")
             if name == "ecb_field" and bool((value > 2.0).any()):
                 raise ValueError("invalid ecb_field state: values must be in [0, 2]")
+            if name == "h2s" and bool((value > 1.0).any()):
+                raise ValueError("invalid h2s state: values must be in [0, 1]")
             if name == "last_eject" and bool((value > 1.0).any()):
                 raise ValueError("invalid last_eject state: values must be in [0, 1]")
             if batch == 1 and value.ndim == 2:
@@ -137,33 +139,50 @@ class VolumeTransmission:
         no_decay = math.exp(-dt / self.tau_no)
         no_drive_integral = self.tau_no * (1.0 - no_decay)
         no_state = self._batched(self.no)
-        self.no = no_state * no_decay
+        no_candidate = no_state * no_decay
         if emit.any():
             conv = torch.nn.functional.conv1d(
                 emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
                 padding=self.radius).squeeze(1)
-            self.no = self.no + conv * no_drive_integral
+            no_candidate = no_candidate + conv * no_drive_integral
+        if not bool(torch.isfinite(no_candidate).all()):
+            raise FloatingPointError("NO field update would produce non-finite values")
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay = math.exp(-dt / self.tau_h2s)
-        self.h2s = (self._batched(self.h2s) * h2s_decay
+        h2s_candidate = (self._batched(self.h2s) * h2s_decay
                     + spike_rate * 0.001 * self.tau_h2s * (1.0 - h2s_decay))
+        h2s_candidate = h2s_candidate.clamp(0.0, 1.0)
+        if not bool(torch.isfinite(h2s_candidate).all()):
+            raise FloatingPointError("H2S field update would produce non-finite values")
         # 2-AG: ретроградная супрессия — высокий Ca2+ → синтез
         ecb_tau = 10000.0
         ecb_decay = math.exp(-dt / ecb_tau)
         baseline = torch.sigmoid(torch.full_like(src, -4.0))
         ecb_rate = (torch.sigmoid((src - 0.5) * 8.0) - baseline).clamp_min(0.0) * 0.02
-        self.ecb_field = (self._batched(self.ecb_field) * ecb_decay
+        ecb_candidate = (self._batched(self.ecb_field) * ecb_decay
                           + ecb_rate * ecb_tau * (1.0 - ecb_decay))
-        self.ecb_field.clamp_(0.0, 2.0)
+        ecb_candidate = ecb_candidate.clamp(0.0, 2.0)
+        if not bool(torch.isfinite(ecb_candidate).all()):
+            raise FloatingPointError("2-AG field update would produce non-finite values")
         # Fatigue threshold is elapsed active time in milliseconds, not calls.
         attract_dur = self._batched(self.attract_dur)
-        self.attract_dur = torch.where(spike_rate > 0.5,
-                                       attract_dur + dt,
-                                       torch.zeros_like(attract_dur))
-        eject = (self.attract_dur > 200.0).to(self.ecb_field.dtype) * self.ecb_field
-        self.last_eject = eject.clamp(0.0, 1.0)
-        if eject.any():
-            self.attract_dur *= (1.0 - self.last_eject)
+        attract_candidate = torch.where(spike_rate > 0.5,
+                                        attract_dur + dt,
+                                        torch.zeros_like(attract_dur)).clamp_max(1e6)
+        if not bool(torch.isfinite(attract_candidate).all()):
+            raise FloatingPointError("attractor duration update would produce non-finite values")
+        eject = (attract_candidate > 200.0).to(ecb_candidate.dtype) * ecb_candidate
+        eject_candidate = eject.clamp(0.0, 1.0)
+        if not bool(torch.isfinite(eject_candidate).all()):
+            raise FloatingPointError("ejection field update would produce non-finite values")
+        attract_candidate = torch.where(eject_candidate > 0.0,
+                                        torch.zeros_like(attract_candidate),
+                                        attract_candidate)
+        self.no = no_candidate
+        self.h2s = h2s_candidate
+        self.ecb_field = ecb_candidate
+        self.attract_dur = attract_candidate
+        self.last_eject = eject_candidate
         if ca.shape[0] == 1:
             self.no = self.no[0]
             self.h2s = self.h2s[0]

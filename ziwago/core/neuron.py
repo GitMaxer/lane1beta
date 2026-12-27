@@ -282,10 +282,52 @@ class USNeuronPool:
             raise ValueError("invalid calcium clearance scale")
         if not math.isfinite(c.tau_ca) or c.tau_ca <= 0:
             raise ValueError("tau_ca must be finite and positive")
+        rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
+        if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:
+            raise ValueError(
+                "target_spike_rate must be a finite fraction in (0, 1], "
+                f"got {rho_tgt!r}"
+            )
+        rho_tgt *= target_rate_scale
+        homeostasis_tau_cfg = float(getattr(c, "theta_homeostasis_tau_ms", 1.0))
+        if not math.isfinite(homeostasis_tau_cfg) or homeostasis_tau_cfg <= 0.0:
+            raise ValueError(
+                "theta_homeostasis_tau_ms must be finite and positive, "
+                f"got {homeostasis_tau_cfg!r}"
+            )
         if c.stochastic and (not math.isfinite(c.tau_ou) or c.tau_ou <= 0):
             raise ValueError("tau_ou must be finite and positive when stochastic noise is enabled")
+        if not isinstance(g_ampa, torch.Tensor):
+            raise ValueError("g_ampa must be a tensor")
         if g_ampa.ndim != 2 or g_ampa.shape[1] != self.n:
             raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
+        if not g_ampa.is_floating_point() or not bool(torch.isfinite(g_ampa).all()):
+            raise ValueError("g_ampa must be finite and floating point")
+        expected_input_shape = tuple(g_ampa.shape)
+        for name, value in (("g_nmda", g_nmda), ("g_gaba", g_gaba)):
+            if not isinstance(value, torch.Tensor) or tuple(value.shape) != expected_input_shape:
+                shape = tuple(value.shape) if isinstance(value, torch.Tensor) else type(value).__name__
+                raise ValueError(f"{name} must have shape {expected_input_shape}, got {shape}")
+            if value.device != g_ampa.device:
+                raise ValueError(f"{name} must be on input device {g_ampa.device}")
+            if not value.is_floating_point() or not bool(torch.isfinite(value).all()):
+                raise ValueError(f"{name} must be finite and floating point")
+        for name, value in (("g_gaba_d", g_gaba_d), ("i_ext", i_ext),
+                            ("ephaptic_mv", ephaptic_mv)):
+            if value is None:
+                continue
+            if not isinstance(value, torch.Tensor):
+                if (name != "g_gaba_d" and isinstance(value, (int, float))
+                        and math.isfinite(float(value))):
+                    continue
+                raise ValueError(f"{name} must be a finite scalar or tensor with shape "
+                                 f"{expected_input_shape}")
+            if tuple(value.shape) != expected_input_shape:
+                raise ValueError(f"{name} must have shape {expected_input_shape}, got {tuple(value.shape)}")
+            if value.device != g_ampa.device:
+                raise ValueError(f"{name} must be on input device {g_ampa.device}")
+            if not value.is_floating_point() or not bool(torch.isfinite(value).all()):
+                raise ValueError(f"{name} must be finite and floating point")
         if not isinstance(getattr(self, "v_s", None), torch.Tensor):
             raise RuntimeError(f"{self.name} has no dynamic state; call reset_state(batch) before step")
         expected_state_shape = tuple(g_ampa.shape)
@@ -479,13 +521,6 @@ class USNeuronPool:
         # Максимизирует взаимную информацию при фиксированном бюджете АТФ (экспоненциальное
         # распределение частот со средним μ = rho_tgt), пробуждая молчащие клетки, укрощая
         # гиперактивные и сохраняя редкие высокоселективные концептуальные нейроны!
-        rho_tgt = float(getattr(c, "target_spike_rate", DEFAULT_TARGET_SPIKE_RATE))
-        if not math.isfinite(rho_tgt) or not 0.0 < rho_tgt <= 1.0:
-            raise ValueError(
-                "target_spike_rate must be a finite fraction in (0, 1], "
-                f"got {rho_tgt!r}"
-            )
-        rho_tgt *= target_rate_scale
         if not hasattr(self, "r_ip"):
             self.r_ip = torch.full_like(s, 0.05)
             self.ip_gain = torch.ones_like(s)
@@ -499,12 +534,6 @@ class USNeuronPool:
         ).clamp(-0.2, 0.2)
         theta_limit = float(getattr(c, "theta_homeostasis_limit", 32.0))
         theta_gain = float(getattr(c, "theta_homeostasis_gain", 0.15))
-        homeostasis_tau_cfg = float(getattr(c, "theta_homeostasis_tau_ms", 1.0))
-        if not math.isfinite(homeostasis_tau_cfg) or homeostasis_tau_cfg <= 0.0:
-            raise ValueError(
-                "theta_homeostasis_tau_ms must be finite and positive, "
-                f"got {homeostasis_tau_cfg!r}"
-            )
         homeostasis_tau = max(dt, homeostasis_tau_cfg)
         # Exact first-order relaxation. The previous Euler step became a full
         # reset whenever dt >= tau and erased the distinct ALIF time constant.

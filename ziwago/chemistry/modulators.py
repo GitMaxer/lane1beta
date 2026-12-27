@@ -121,6 +121,14 @@ class NeuroChemistry:
                attention: float, drive: float, stress: float,
                spikes: float, dt_ms: float = 1.0) -> ChemState:
         """Один такт облака: все оси, wake/sleep бистабильность."""
+        try:
+            inputs = tuple(float(value) for value in (
+                activity, rpe, novelty, attention, drive, stress, spikes))
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("chemistry inputs must be finite scalars") from exc
+        if not all(math.isfinite(value) for value in inputs):
+            raise ValueError("chemistry inputs must be finite scalars")
+        activity, rpe, novelty, attention, drive, stress, spikes = inputs
         c, s = self.cfg, self.s
         dt = float(dt_ms)
         if not math.isfinite(dt) or dt < 0.0:
@@ -181,10 +189,18 @@ class NeuroChemistry:
         dt = float(dt_ms)
         if not math.isfinite(dt) or dt < 0.0:
             raise ValueError("dt_ms must be finite and nonnegative")
+        try:
+            calcium = float(ca_mean)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("ca_mean must be a finite nonnegative scalar") from exc
+        if not math.isfinite(calcium) or calcium < 0.0:
+            raise ValueError("ca_mean must be a finite nonnegative scalar")
         if dt == 0.0:
             return self.s.ecb
         base = 1.0 / (1.0 + math.exp(0.5 * 8.0))
-        raw_sig = 1.0 / (1.0 + math.exp(-(ca_mean - 0.5) * 8.0))
+        logit = (calcium - 0.5) * 8.0
+        raw_sig = (1.0 / (1.0 + math.exp(-logit)) if logit >= 0.0
+                   else math.exp(logit) / (1.0 + math.exp(logit)))
         drive_rate = c.ecb_synth * max(0.0, raw_sig - base) / 20.0
         tau = min(c.ecb_tau, 250.0)
         decay = math.exp(-dt / tau)

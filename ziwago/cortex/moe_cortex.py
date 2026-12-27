@@ -36,6 +36,7 @@ from __future__ import annotations
 from collections import deque
 from contextlib import contextmanager
 from contextvars import ContextVar
+import numbers
 import zlib
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -1795,10 +1796,70 @@ class CorticalSynapticMesh:
             raise ValueError("Mesh expects spikes_by_zone with shape [zones, batch, population]")
         if zone_weights.shape != (self.n_zones,):
             raise ValueError("Mesh zone_weights must have shape [zones]")
-        if int(tick_id) <= self.last_tick_id:
+        if isinstance(tick_id, bool) or not isinstance(tick_id, numbers.Integral):
+            raise TypeError("Mesh tick_id must be an integer")
+        tick_id = int(tick_id)
+        if tick_id <= self.last_tick_id:
             raise ValueError(f"Mesh tick must advance: {tick_id} <= {self.last_tick_id}")
+        if (not bool(torch.isfinite(spikes).all())
+                or not bool(torch.isfinite(zone_weights).all())):
+            raise ValueError("Mesh spikes and zone weights must be finite")
+        if prediction_error_by_zone is not None:
+            if prediction_error_by_zone.shape != (self.n_zones,):
+                raise ValueError(
+                    "Mesh prediction_error_by_zone must have shape (n_zones,)"
+                )
+            if not bool(torch.isfinite(prediction_error_by_zone).all()):
+                raise ValueError("Mesh prediction error must be finite")
 
         device = spikes.device
+        prediction_error = torch.zeros(self.n_zones, device=device)
+        local_gain = torch.ones(self.n_zones, device=device)
+        ne_surprise_gain = torch.ones(self.n_zones, device=device)
+        global_release_gain = 1.0
+        ach = 0.5
+        if prediction_error_by_zone is not None:
+            prediction_error = prediction_error_by_zone.detach().to(
+                device=device, dtype=torch.float32
+            ).clamp(0.0, 1.0)
+        if chemistry is not None:
+            if (isinstance(chemistry.tick_id, bool)
+                    or not isinstance(chemistry.tick_id, numbers.Integral)
+                    or int(chemistry.tick_id) != tick_id):
+                raise ValueError("Mesh chemistry and zonal spikes must share an integer tick")
+            zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
+            if tuple(zone_state.shape) != (self.n_zones, 3):
+                raise ValueError("Mesh zone chemistry must have shape [zones, 3]")
+            if not bool(torch.isfinite(zone_state).all()):
+                raise ValueError("Mesh zone chemistry must be finite")
+            global_state = chemistry.global_state
+            p_release = float(global_state.get("p_release", 1.0))
+            ach_value = float(global_state.get("ach", ach))
+            if not math.isfinite(p_release) or not math.isfinite(ach_value):
+                raise ValueError("Mesh global chemistry must be finite")
+            global_release_gain = max(0.0, min(2.0, p_release))
+            ach = max(0.0, min(2.0, ach_value))
+            atp = zone_state[:, 0].clamp(0.0, 1.0)
+            ado = zone_state[:, 1].clamp_min(0.0)
+            # ATP controls available transmission; A1 activation gates local
+            # release. Load remains observable but is not used until its scale
+            # has a defined contract in OrganismPhysiology.
+            local_gain = atp / (1.0 + (ado / 0.35).square())
+            if prediction_error_by_zone is not None and enable_ne_surprise_gain:
+                # Centre NE occupancy at the configured tonic reference so
+                # the nominal state is neutral and only local surprise changes
+                # a zone's gain.
+                ne_reference = float(chemistry.reference_state.get("ne", 0.3))
+                ne_level = float(global_state.get("ne", ne_reference))
+                if not math.isfinite(ne_reference) or ne_reference <= 0.0:
+                    raise ValueError("Mesh NE reference must be finite and positive")
+                if not math.isfinite(ne_level) or ne_level < 0.0:
+                    raise ValueError("Mesh NE level must be finite and nonnegative")
+                ne_occupancy = ne_level / (ne_level + ne_reference)
+                ne_surprise_gain = (
+                    1.0 + (ne_occupancy - 0.5) * prediction_error
+                ).clamp(0.5, 1.5)
+
         self.zone_targets = self.zone_targets.to(device=device)
         self.zone_connection_weights = self.zone_connection_weights.to(device=device, dtype=torch.float32)
         self.eligibility = self.eligibility.to(device=device, dtype=torch.float32)
@@ -1811,52 +1872,6 @@ class CorticalSynapticMesh:
         if (self.population_state.device != device or
                 tuple(self.population_state.shape) != (batch, self.n_population)):
             self.population_state = torch.zeros(batch, self.n_population, device=device)
-
-        local_gain = torch.ones(self.n_zones, device=device)
-        prediction_error = torch.zeros(self.n_zones, device=device)
-        ne_surprise_gain = torch.ones(self.n_zones, device=device)
-        global_release_gain = 1.0
-        ach = 0.5
-        if prediction_error_by_zone is not None:
-            if prediction_error_by_zone.shape != (self.n_zones,):
-                raise ValueError(
-                    "Mesh prediction_error_by_zone must have shape (n_zones,)"
-                )
-            prediction_error = prediction_error_by_zone.detach().to(
-                device=device, dtype=torch.float32
-            ).clamp(0.0, 1.0)
-        if chemistry is not None:
-            if int(chemistry.tick_id) != int(tick_id):
-                raise ValueError("Mesh chemistry and zonal spikes must share a tick")
-            zone_state = chemistry.zone_state.to(device=device, dtype=torch.float32)
-            if tuple(zone_state.shape) != (self.n_zones, 3):
-                raise ValueError("Mesh zone chemistry must have shape [zones, 3]")
-            atp = zone_state[:, 0].clamp(0.0, 1.0)
-            ado = zone_state[:, 1].clamp_min(0.0)
-            # ATP controls available transmission; A1 activation gates local
-            # release. Load remains observable but is not used until its scale
-            # has a defined contract in OrganismPhysiology.
-            local_gain = atp / (1.0 + (ado / 0.35).square())
-            global_state = chemistry.global_state
-            p_release = float(global_state.get("p_release", 1.0))
-            global_release_gain = max(0.0, min(2.0, p_release))
-            ach = max(0.0, min(2.0, float(global_state.get("ach", ach))))
-            if prediction_error_by_zone is not None and enable_ne_surprise_gain:
-                # The cortical sender supplies a bounded mean absolute prediction
-                # error in [0, 1]. NE occupancy is centred at the configured tonic
-                # reference, so the nominal state is exactly neutral. The response
-                # changes gain only in proportion to local surprise and cannot mute
-                # a sender below half of its ungated value.
-                ne_reference = float(chemistry.reference_state.get("ne", 0.3))
-                ne_level = float(global_state.get("ne", ne_reference))
-                if not math.isfinite(ne_reference) or ne_reference <= 0.0:
-                    raise ValueError("Mesh NE reference must be finite and positive")
-                if not math.isfinite(ne_level) or ne_level < 0.0:
-                    raise ValueError("Mesh NE level must be finite and nonnegative")
-                ne_occupancy = ne_level / (ne_level + ne_reference)
-                ne_surprise_gain = (
-                    1.0 + (ne_occupancy - 0.5) * prediction_error
-                ).clamp(0.5, 1.5)
 
         retention = max(0.35, min(0.92,
                                    self.base_retention * (0.75 + 0.5 * ach)))
@@ -2597,17 +2612,40 @@ class SparselyGatedCorticalMoE:
         k_use = self.top_k_active if k is None else max(2, min(3, int(k)))
         forced_ids = None
         if forced_expert_ids is not None:
-            forced_ids = [int(cid) for cid in forced_expert_ids]
+            if not isinstance(forced_expert_ids, (list, tuple)):
+                raise TypeError("forced_expert_ids must be a list or tuple")
+            try:
+                forced_ids = [int(cid) for cid in forced_expert_ids]
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    "forced_expert_ids must contain integer expert indices") from exc
             if (not 2 <= len(forced_ids) <= 3
+                    or any(isinstance(cid, bool) or int(cid) != cid
+                           for cid in forced_expert_ids)
                     or len(set(forced_ids)) != len(forced_ids)
                     or any(cid < 0 or cid >= self.n_columns for cid in forced_ids)):
                 raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
             k_use = len(forced_ids)
-        x_vec = x_in[0] if x_in.dim() == 2 else x_in
+        if x_in.ndim == 1:
+            x_vec = x_in
+        elif x_in.ndim == 2 and x_in.shape[0] > 0:
+            # Routing is shared across a batch, so aggregate all samples.
+            # Using row zero made expert selection depend on batch order.
+            x_vec = x_in[0] if x_in.shape[0] == 1 else x_in.mean(dim=0)
+        else:
+            raise ValueError("router input must be a vector or a non-empty batch")
+        if x_vec.ndim != 1 or x_vec.shape[0] != self.n_in:
+            raise ValueError(f"router input must have width {self.n_in}")
+        if not x_vec.is_floating_point() or not bool(torch.isfinite(x_vec).all()):
+            raise ValueError("router input must contain only finite floating-point values")
+        if routing_bias is not None:
+            if (not isinstance(routing_bias, torch.Tensor)
+                    or tuple(routing_bias.shape) != (self.n_columns,)):
+                raise ValueError("routing_bias must be a per-column vector")
+            if not bool(torch.isfinite(routing_bias).all()):
+                raise ValueError("routing_bias must contain only finite values")
         raw_logits = (self.w_router.to(x_vec.device) @ x_vec) - self.homeostatic_expert_theta.to(x_vec.device)
         if routing_bias is not None:
-            if tuple(routing_bias.shape) != (self.n_columns,):
-                raise ValueError("routing_bias must be a per-column vector")
             raw_logits = raw_logits + routing_bias.to(raw_logits)
 
         # Добавляем вклад Lag-Based dwPLI каузальной матрицы от активных на прошлом такте колонок
@@ -2735,6 +2773,25 @@ class SparselyGatedCorticalMoE:
                     or any(cid < 0 or cid >= self.n_columns for cid in route_lock_ids)):
                 raise ValueError(
                     "forced_expert_ids must contain 2 or 3 unique valid columns")
+        if (not isinstance(x_in, torch.Tensor)
+                or x_in.ndim not in (1, 2)
+                or (x_in.ndim == 2 and x_in.shape[0] == 0)
+                or x_in.shape[-1] != self.n_in):
+            shape = tuple(x_in.shape) if isinstance(x_in, torch.Tensor) else type(x_in).__name__
+            raise ValueError(
+                f"router input must be a vector or non-empty batch with width {self.n_in}, got {shape}")
+        if not x_in.is_floating_point() or not bool(torch.isfinite(x_in).all()):
+            raise ValueError("router input must contain only finite floating-point values")
+        if routing_bias is not None:
+            if (not isinstance(routing_bias, torch.Tensor)
+                    or tuple(routing_bias.shape) != (self.n_columns,)):
+                raise ValueError("routing_bias must be a per-column vector")
+            if not bool(torch.isfinite(routing_bias).all()):
+                raise ValueError("routing_bias must contain only finite values")
+        if broadcast is not None and (
+                not isinstance(broadcast, torch.Tensor)
+                or tuple(broadcast.shape) != (self.neurons_per_column,)):
+            raise ValueError("broadcast must be a per-neuron vector")
         external = organism_context is not None
         previous_clock_tick = int(self.global_clock_tick)
         if external:
@@ -2756,9 +2813,13 @@ class SparselyGatedCorticalMoE:
                 raise ValueError("the shared clock requires every column dt == 1.0 ms")
             zone_atp_ctx = organism_context["zone_atp"]
             zone_ado_ctx = organism_context["zone_ado"]
-            if tuple(zone_atp_ctx.shape) != (self.n_columns,):
+            if (not isinstance(zone_atp_ctx, torch.Tensor)
+                    or tuple(zone_atp_ctx.shape) != (self.n_columns,)
+                    or not bool(torch.isfinite(zone_atp_ctx).all())):
                 raise ValueError("organism_context zone_atp must be a per-zone vector")
-            if tuple(zone_ado_ctx.shape) != (self.n_columns,):
+            if (not isinstance(zone_ado_ctx, torch.Tensor)
+                    or tuple(zone_ado_ctx.shape) != (self.n_columns,)
+                    or not bool(torch.isfinite(zone_ado_ctx).all())):
                 raise ValueError("organism_context zone_ado must be a per-zone vector")
             zone_f_mod = organism_context.get("zone_f_mod")
             if zone_f_mod is not None:
@@ -2780,6 +2841,11 @@ class SparselyGatedCorticalMoE:
             ne_phasic = float(organism_context.get("ne_phasic", 0.0))
             is_sleep_tick = bool(organism_context["is_sleep_tick"])
             learning_enabled = bool(organism_context["learning_enabled"])
+            glutamine_rate = float(
+                organism_context.get("glutamine_replenish_rate", 1.0))
+            if not math.isfinite(glutamine_rate) or glutamine_rate < 0.0:
+                raise ValueError(
+                    "glutamine_replenish_rate must be finite and nonnegative")
             # Integrated physiology owns the continuous plasticity gate.
             # Keep the argument as compatibility fallback for older contexts.
             if "f_mod" in organism_context:
@@ -2787,14 +2853,6 @@ class SparselyGatedCorticalMoE:
                 if not math.isfinite(context_f_mod) or context_f_mod < 0.0:
                     raise ValueError("organism_context f_mod must be finite and nonnegative")
                 f_mod = context_f_mod
-        if broadcast is not None:
-            if tuple(broadcast.shape) != (self.neurons_per_column,):
-                raise ValueError("broadcast must be a per-neuron vector")
-        if routing_bias is not None:
-            if tuple(routing_bias.shape) != (self.n_columns,):
-                raise ValueError("routing_bias must be a per-column vector")
-        if x_in.dim() == 1:
-            x_in = x_in.unsqueeze(0)
         if external:
             self.global_clock_tick = int(organism_context["tick"])
         else:
@@ -2842,6 +2900,7 @@ class SparselyGatedCorticalMoE:
                 col.pyr.external_energy = True
                 for syn in (col.w_ff, col.w_rec, col.w_fb):
                     syn.externally_clocked = True
+                    syn.glutamine_rate = glutamine_rate
         else:
             zone_learning_values = zone_f_mod_values = None
             # Returning to the old API releases v20 ownership, without touching
@@ -2853,14 +2912,17 @@ class SparselyGatedCorticalMoE:
                     col.pyr.external_energy = False
                     for syn in (col.w_ff, col.w_rec, col.w_fb):
                         syn.externally_clocked = False
+                        syn.glutamine_rate = 1.0
 
+        if x_in.dim() == 1:
+            x_in = x_in.unsqueeze(0)
         route_options = {}
         if routing_bias is not None:
             route_options["routing_bias"] = routing_bias
         if route_lock_ids is not None:
             route_options["forced_expert_ids"] = route_lock_ids
-        # Keep the no-argument hook compatible with diagnostic/test providers;
-        # the caller input owns the device for this forward pass.
+        # Preserve routing's established use of the just-advanced shared clock.
+        # All caller-controlled input checks above precede clock/state mutation.
         previous_col_spikes = {
             cid: spikes.to(device=x_in.device)
             for cid, spikes in self._previous_tick_col_spikes().items()
@@ -2868,6 +2930,7 @@ class SparselyGatedCorticalMoE:
         active_ids, gate_weights = self.route_top_k_columns(
             x_in, domain_tag=domain_tag, k=k_active,
             previous_col_spikes=previous_col_spikes, **route_options)
+
         gate_values = gate_weights.detach().cpu().tolist()
 
         if external:
@@ -2875,10 +2938,14 @@ class SparselyGatedCorticalMoE:
             zero_post = torch.zeros_like(self.columns[0].pyr.v_s)
             for cid, col in enumerate(self.columns):
                 if cid not in active_ids:
+                    local_learning = (
+                        learn and zone_learning_values[cid]
+                        if zone_learning_values is not None else learn
+                    )
                     col._advance_synaptic_clock(zero_x, zero_post,
                                                 zero_post, zero_post,
-                                                decay_weights=learn,
-                                                plasticity_enabled=learn,
+                                                decay_weights=local_learning,
+                                                plasticity_enabled=local_learning,
                                                 dt_ms=float(col.pyr.cfg.dt))
                     col.tick_ladder.tick = self.global_clock_tick - 1
                     col.tick_ladder.step(is_sleep_tick=is_sleep_tick,

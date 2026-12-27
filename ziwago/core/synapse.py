@@ -450,8 +450,32 @@ class GenesisSynapse:
                         zn: float, mg: float, crh: float = 0.0,
                         theta_shift_ext: float = 0.0) -> None:
         """θ_m = θ_0 + γ_GC[GC] + γ_CRH[CRH] + γ_E2[E2] + γ_H2S[H2S] + γ_Zn[Zn] + γ_Mg[Mg]."""
-        self.theta_m = (self.cfg.theta_m0 + 0.5 * gc + 0.35 * crh - 0.3 * e2
-                        - 0.2 * h2s + 0.2 * zn - 0.1 * mg + theta_shift_ext)
+        try:
+            scalar_values = tuple(float(value) for value in (
+                gc, e2, zn, mg, crh, theta_shift_ext))
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("metaplastic scalar inputs must be finite") from exc
+        if not all(math.isfinite(value) for value in scalar_values):
+            raise ValueError("metaplastic scalar inputs must be finite")
+        gc, e2, zn, mg, crh, theta_shift_ext = scalar_values
+        base = (self.cfg.theta_m0 + 0.5 * gc + 0.35 * crh - 0.3 * e2
+                + 0.2 * zn - 0.1 * mg + theta_shift_ext)
+        if torch.is_tensor(h2s):
+            h2s_tensor = h2s.detach().to(
+                device=self.w_slow.device, dtype=self.w_slow.dtype).flatten()
+            if h2s_tensor.numel() != self.n_post:
+                raise ValueError(
+                    f"h2s metaplastic field must have {self.n_post} post values")
+            if not bool(torch.isfinite(h2s_tensor).all()):
+                raise ValueError("h2s metaplastic field must be finite")
+            if bool((h2s_tensor < 0.0).any()) or bool((h2s_tensor > 1.0).any()):
+                raise ValueError("h2s metaplastic field must lie in [0, 1]")
+            self.theta_m = base - 0.2 * h2s_tensor
+        else:
+            h2s_value = float(h2s)
+            if not math.isfinite(h2s_value) or h2s_value < 0.0 or h2s_value > 1.0:
+                raise ValueError("h2s metaplastic value must be finite and lie in [0, 1]")
+            self.theta_m = base - 0.2 * h2s_value
 
     @torch.no_grad()
     def homeostatic_scale(self, *, sigma_factor: float = 1.0,
@@ -1335,6 +1359,13 @@ class GenesisSynapse:
                     self.w_fast.mul_(0.9995 ** dt)
                     self.w_slow.mul_(c.decay ** dt)
                 _lsc_after(_lsc, self)
+                self.r_err.mul_(_exp_decay(dt, 500.0, name="rate_trace_tau"))
+                self.r_pre.mul_(_exp_decay(dt, 500.0, name="rate_trace_tau"))
+                self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
+                self.z_pre.mul_(trace_decay)
+                self.z_post.mul_(trace_decay)
+                if self.enable_het_syn:
+                    self.step_het_syn_traces(x, dt=dt, adapt_tau=True)
                 recovery = 1.0 - _exp_decay(
                     dt * float(getattr(self, "glutamine_rate", 1.0)),
                     500.0,

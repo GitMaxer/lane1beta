@@ -1,4 +1,5 @@
 import torch
+import pytest
 
 from ziwago.cortex.moe_cortex import CorticalSynapticMesh, MeshChemicalSnapshot
 
@@ -80,4 +81,41 @@ def test_local_surprise_changes_mesh_competition_without_removing_evidence():
     assert torch.all(result.ne_surprise_gain_by_zone > 0.0)
     assert torch.all(result.winner_zone == 0)
     assert torch.all(result.activity > 0.0)
+
+
+def test_invalid_mesh_inputs_are_rejected_before_state_changes():
+    mesh = _mesh()
+    spikes = torch.ones(2, 1, 2)
+    weights = torch.ones(2)
+    bad_chemistry = _chemistry(0, ne=0.3)
+    bad_chemistry.zone_state[0, 0] = float("nan")
+    invalid_cases = [
+        ({"tick_id": 0.5}, TypeError),
+        ({"spikes_by_zone": torch.tensor([[[float("nan"), 1.0]], [[1.0, 1.0]]])},
+         ValueError),
+        ({"zone_weights": torch.tensor([1.0, float("inf")])}, ValueError),
+        ({"prediction_error_by_zone": torch.tensor([0.0, float("nan")])}, ValueError),
+        ({"chemistry": bad_chemistry}, ValueError),
+    ]
+    tracked = (
+        "zone_targets", "zone_connection_weights", "eligibility",
+        "recurrent_targets", "recurrent_connection_weights",
+        "recurrent_eligibility", "population_state",
+    )
+    before = {name: getattr(mesh, name).clone() for name in tracked}
+
+    for overrides, error_type in invalid_cases:
+        kwargs = {
+            "spikes_by_zone": spikes,
+            "zone_weights": weights,
+            "chemistry": _chemistry(0, ne=0.3),
+            "tick_id": 0,
+        }
+        kwargs.update(overrides)
+        with pytest.raises(error_type):
+            mesh.integrate(**kwargs)
+        assert mesh.last_tick_id == -1
+        assert mesh.total_steps == 0
+        for name, value in before.items():
+            assert torch.equal(getattr(mesh, name), value), name
 

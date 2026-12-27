@@ -395,13 +395,13 @@ class SONReflectiveColumn:
             loop_penalty = max(0.0, 0.70 - unique_ratio) * 2.5
 
             # Вычисляем свободную энергию мысленного черновика F_SON(tau): чем НИЖЕ F_SON, тем качественнее и точнее мысль!
-            f_tau = round(
+            f_tau_raw = (
                 0.55 * (1.0 - cos_qa)
                 + 0.45 * float(conflict_e)
                 + loop_penalty
-                - 0.35 * min(2.0, float(syn_coh)),
-                4,
+                - 0.35 * min(2.0, float(syn_coh))
             )
+            f_tau = round(f_tau_raw, 4)
             # Сырой D1 Go-драйв прямого пути стриатума (до латерального торможения).
             go_arg = w_align_go * cos_qa + w_coh_go * min(2.0, float(syn_coh)) - w_conf_go * float(conflict_e)
             d1_go_raw = 1.0 / (1.0 + math.exp(-max(-12.0, min(12.0, go_arg))))
@@ -419,8 +419,8 @@ class SONReflectiveColumn:
                     "d1_go_gate": 0.0,
                 }
             )
-            if f_tau < best_f_son:
-                best_f_son = f_tau
+            if f_tau_raw < best_f_son:
+                best_f_son = f_tau_raw
                 best_idx = idx
 
         # D1 Go открывается ровно одному плану — победителю argmin F_SON; остальные заторможены.

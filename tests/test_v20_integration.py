@@ -381,12 +381,18 @@ class V20IntegrationTests(unittest.TestCase):
         core.son_column.meta_head.w_in.fill_(0.125)
         core.son_column.meta_head.w_rec.fill_(-0.0625)
         core.step(torch.ones(64) * 0.2, 4)
+        core.son_column.last_vte_best_idx = 3
+        core.son_column.last_vte_logs = [{"trajectory_idx": 3, "d1_go_gate": 0.75}]
+        core.son_column.last_vte_d1_go_gate = 0.75
         snapshot = core.export_language_dynamic_state()
         expected_w_in = core.son_column.meta_head.w_in.clone()
         expected_w_rec = core.son_column.meta_head.w_rec.clone()
         core.step(torch.ones(64) * 0.3, 6)
         core.son_column.meta_head.w_in.zero_()
         core.son_column.meta_head.w_rec.zero_()
+        core.son_column.last_vte_best_idx = 9
+        core.son_column.last_vte_logs = [{"trajectory_idx": 9, "d1_go_gate": 0.0}]
+        core.son_column.last_vte_d1_go_gate = 0.0
         core.load_language_dynamic_state(snapshot)
         assert_tree_equal(self, snapshot, core.export_language_dynamic_state())
         self.assertTrue(torch.equal(core.son_column.meta_head.w_in, expected_w_in))

@@ -18,12 +18,22 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from numbers import Real
 from typing import Optional
 
 import torch
 
 from ..config import BasalGangliaCfg
 from ..core.local_rng import randn_like
+
+
+def _finite_scalar(name: str, value: Real) -> float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real scalar")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{name} must be finite")
+    return result
 
 
 @dataclass
@@ -61,6 +71,7 @@ class BasalGanglia:
         self._context_dim: Optional[int] = None
         self._pending_ms = 0.0
         self._last_action: Optional[int] = None
+        self._pending_actions: list[int] = []
 
     def _prepare_context(self, ctx: torch.Tensor) -> torch.Tensor:
         """Validate one context and align state/weights to its device and dtype."""
@@ -133,9 +144,15 @@ class BasalGanglia:
         ``decision_ms`` reports elapsed time for this choice process, including
         the current tick. A non-decision reports time spent accumulating so far.
         """
-        dt = float(dt_ms)
-        if not math.isfinite(dt) or dt <= 0.0:
+        dt = _finite_scalar("dt_ms", dt_ms)
+        if dt <= 0.0:
             raise ValueError("dt_ms must be finite and positive")
+        ox = _finite_scalar("ox", ox)
+        ado = _finite_scalar("ado", ado)
+        ht = _finite_scalar("ht", ht)
+        da_d2_shift = _finite_scalar("da_d2_shift", da_d2_shift)
+        meta_threshold_boost = _finite_scalar(
+            "meta_threshold_boost", meta_threshold_boost)
         ctx = self._prepare_context(ctx)
         c = self.cfg
 
@@ -159,6 +176,7 @@ class BasalGanglia:
         if decided:
             action[0] = win
             self._last_action = win
+            self._pending_actions.append(win)
             self.acc.zero_()
             self._pending_ms = 0.0
 
@@ -174,8 +192,13 @@ class BasalGanglia:
         The selected action is captured at commitment, before the DDM accumulator
         resets. Calling reward without a committed action is a contract error.
         """
-        if self._last_action is None:
+        if not self._pending_actions:
             raise RuntimeError("reward requires a committed action from step()")
+        action = int(self._pending_actions.pop(0))
+        self._last_action = int(self._pending_actions[0]) if self._pending_actions else None
+        r = _finite_scalar("r", r)
+        da = _finite_scalar("da", da)
+        ado = _finite_scalar("ado", ado)
         ctx = self._prepare_context(ctx_mean).squeeze(0).detach()
         c = self.cfg
         v_now = float(ctx @ self.w_v) if ctx.numel() else 0.0
@@ -186,14 +209,13 @@ class BasalGanglia:
         self.e_pre = self.e_pre * decay + ctx
         d2 = 1.0 - c.k_het * float(ado)
         act_vec = torch.zeros(c.n_actions, device=ctx.device, dtype=ctx.dtype)
-        act_vec[self._last_action] = 1.0
+        act_vec[action] = 1.0
         outer = torch.outer(act_vec, self.e_pre)
         self.w_go.add_(c.alpha_rl * delta * outer * float(da)).clamp_(
             min=c.weight_min, max=c.weight_max)
         self.w_nogo.add_(c.alpha_rl * (-delta) * outer * d2).clamp_(
             min=c.weight_min, max=c.weight_max)
         self.w_v.add_(c.alpha_rl * delta * ctx)
-        self._last_action = None
         return float(delta)
 
     def reset_state(self) -> None:
@@ -203,3 +225,4 @@ class BasalGanglia:
         self.v_prev = 0.0
         self._pending_ms = 0.0
         self._last_action = None
+        self._pending_actions = []

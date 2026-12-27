@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,28 @@ from ziwago.organism_core import ZiwagoOrganism
 def _facade(core):
     # Exercise the public method without constructing the large default model.
     return SimpleNamespace(core_organism=core)
+
+
+@pytest.mark.parametrize("budget", [0, 1.5, True, float("nan")])
+def test_invalid_action_budget_is_rejected_before_request_state_mutates(budget):
+    core = tiny_core()
+    core.enable_integrated_organism()
+    life = core.life
+    life.action_context.fill_(0.125)
+    life.action_evidence.fill_(0.25)
+    life.actions.acc.fill_(0.5)
+    before_context = life.action_context.clone()
+    before_evidence = life.action_evidence.clone()
+    before_acc = life.actions.acc.clone()
+    life.cfg.decision_budget_ms = budget
+
+    with pytest.raises(ValueError, match="decision_budget_ms"):
+        ZiwagoOrganism.select_action(
+            _facade(core), torch.ones(life.n_input), [0, 0, 0, 0, 0, 0, 1])
+
+    assert torch.equal(life.action_context, before_context)
+    assert torch.equal(life.action_evidence, before_evidence)
+    assert torch.equal(life.actions.acc, before_acc)
 
 
 def test_uncommitted_selection_clears_request_evidence_and_accumulator():

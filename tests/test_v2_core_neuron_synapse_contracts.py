@@ -158,6 +158,69 @@ def test_ou_noise_decay_is_stable_when_dt_exceeds_tau():
         neuron.noise, torch.full_like(neuron.noise, math.exp(-2.0)))
 
 
+@pytest.mark.parametrize("input_name", [
+    "g_nmda", "g_gaba", "g_gaba_d", "i_ext", "ephaptic_mv",
+])
+def test_neuron_rejects_broadcastable_wrong_input_shapes_before_state_mutation(input_name):
+    neuron = USNeuronPool(2, USNeuronCfg(stochastic=False))
+    neuron.reset_state(1)
+    zero = torch.zeros(1, 2)
+    kwargs = {"g_nmda": zero, "g_gaba": zero, input_name: torch.ones(1, 1)}
+    before = {
+        name: value.clone()
+        for name, value in vars(neuron).items()
+        if isinstance(value, torch.Tensor)
+    }
+
+    with pytest.raises(ValueError, match=input_name):
+        neuron.step(zero, **kwargs)
+
+    for name, value in before.items():
+        assert torch.equal(getattr(neuron, name), value), name
+
+
+def test_invalid_target_spike_rate_rejects_before_neuron_state_mutation():
+    cfg = USNeuronCfg(stochastic=False, target_spike_rate=0.0)
+    neuron = USNeuronPool(2, cfg)
+    neuron.reset_state(1)
+    zero = torch.zeros(1, 2)
+    before = {
+        name: value.clone()
+        for name, value in vars(neuron).items()
+        if isinstance(value, torch.Tensor)
+    }
+
+    with pytest.raises(ValueError, match="target_spike_rate"):
+        neuron.step(zero, zero, zero)
+
+    for name, value in before.items():
+        assert torch.equal(getattr(neuron, name), value), name
+
+
+@pytest.mark.parametrize("input_name", ["g_ampa", "g_nmda", "g_gaba", "g_gaba_d", "i_ext", "ephaptic_mv"])
+def test_neuron_rejects_nonfinite_inputs_before_state_mutation(input_name):
+    neuron = USNeuronPool(2, USNeuronCfg(stochastic=False))
+    neuron.reset_state(1)
+    zero = torch.zeros(1, 2)
+    kwargs = {"g_nmda": zero, "g_gaba": zero}
+    kwargs[input_name] = torch.full((1, 2), float("nan"))
+    if input_name == "g_ampa":
+        args = (kwargs[input_name], zero, zero)
+    else:
+        args = (zero, kwargs.pop("g_nmda"), kwargs.pop("g_gaba"))
+        kwargs["g_nmda"] = zero
+        kwargs["g_gaba"] = zero
+    before = {
+        name: value.clone()
+        for name, value in vars(neuron).items()
+        if isinstance(value, torch.Tensor)
+    }
+    with pytest.raises(ValueError, match=input_name):
+        neuron.step(*args, **kwargs)
+    for name, value in before.items():
+        assert torch.equal(getattr(neuron, name), value), name
+
+
 def test_local_prediction_uses_threshold_and_gain_from_spike_tick():
     cfg = USNeuronCfg(stochastic=False)
     neuron = USNeuronPool(2, cfg)

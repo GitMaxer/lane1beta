@@ -9,6 +9,7 @@ readiness/retention и квотой пластичных тайлов (без г
 import math
 import unittest
 
+import pytest
 import torch
 
 from ziwago.cortex.tiled_glia import TiledGlialControl
@@ -52,6 +53,55 @@ class ACLPhysicsTests(unittest.TestCase):
         out = glia.diffuse(c, 5.0)
         self.assertLessEqual(float(out.max()), float(c.max()) + 1e-6)
         self.assertGreaterEqual(float(out.min()), float(c.min()) - 1e-6)
+
+    def test_diffusion_uses_reflecting_boundaries_without_wraparound(self):
+        glia = TiledGlialControl(n_tiles=4, diffusion=0.4)
+        c = torch.tensor([10.0, 0.0, 0.0, 0.0])
+        out = glia.diffuse(c, 0.5)
+        assert float(out[0]) > 0.0
+        assert float(out[-1]) == 0.0
+
+    @pytest.mark.parametrize("kwargs", [
+        {"mu_c": float("nan")},
+        {"k_g": float("inf")},
+        {"beta_g": float("nan")},
+        {"n_tiles": 4.5},
+    ])
+    def test_invalid_configuration_is_rejected(self, kwargs):
+        with pytest.raises(ValueError, match="invalid tiled glial configuration"):
+            TiledGlialControl(**kwargs)
+
+    @pytest.mark.parametrize(
+        "spikes,kwargs",
+        [
+            (torch.full((4, 16), float("nan")), {}),
+            (torch.full((4, 16), float("inf")), {}),
+            (torch.full((4, 16), 1.1), {}),
+            (torch.ones((4, 16)), {"iota": float("nan")}),
+            (torch.ones((4, 16)), {"readiness": torch.ones(3)}),
+            (torch.ones((4, 16)), {"readiness": torch.full((4,), float("nan"))}),
+            (torch.ones((4, 16)), {"readiness": torch.full((4,), 1.5)}),
+        ],
+    )
+    def test_invalid_step_inputs_fail_before_state_mutation(self, spikes, kwargs):
+        glia = TiledGlialControl(n_tiles=4)
+        before = glia.export_state_dict()
+        with pytest.raises(ValueError):
+            glia.step(spikes, dt=10.0, **kwargs)
+        after = glia.export_state_dict()
+        for name in ("C", "G", "age", "state"):
+            torch.testing.assert_close(after[name], before[name], rtol=0, atol=0)
+
+    @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
+    def test_acl_state_and_outputs_follow_cuda_input_device(self):
+        glia = TiledGlialControl(n_tiles=4, tile_size=16)
+        gate = glia.step(
+            torch.full((4, 16), 0.5, device="cuda"), dt=10.0,
+            readiness=torch.ones(4, device="cuda"))
+        assert gate.device.type == "cuda"
+        assert glia.C.device.type == "cuda"
+        assert glia.G.device.type == "cuda"
+        assert glia.state.device.type == "cuda"
 
     def test_calcium_gate_and_exposure_are_bounded(self):
         glia = TiledGlialControl(n_tiles=4, mode="on")
@@ -105,6 +155,19 @@ class ACLConsolidationTests(unittest.TestCase):
         allowed = self._glia(min_plastic_fraction=0.0)
         allowed.update_states(torch.ones(4), retention_ok=True)
         self.assertEqual(int((allowed.state == TiledGlialControl.HARD).sum()), 4)
+        closed_gate = allowed.step(
+            torch.zeros((4, 16)), dt=1.0, readiness=torch.ones(4))
+        self.assertTrue(torch.all(closed_gate == 0.0))
+        still_closed = allowed.step(
+            torch.zeros((4, 16)), dt=1.0, readiness=torch.zeros(4),
+            retention_ok=False)
+        self.assertEqual(int((allowed.state == TiledGlialControl.HARD).sum()), 4)
+        self.assertTrue(torch.all(still_closed == 0.0))
+        self.assertEqual(allowed.reopen([0, 1, 2, 3]), 4)
+        reopened_gate = allowed.step(
+            torch.zeros((4, 16)), dt=1.0, readiness=torch.zeros(4),
+            retention_ok=False)
+        self.assertTrue(torch.all(reopened_gate > 0.0))
 
     def test_plastic_quota_forbids_global_freezing(self):
         glia = self._glia(min_plastic_fraction=0.25)
@@ -113,6 +176,25 @@ class ACLConsolidationTests(unittest.TestCase):
         half = self._glia(min_plastic_fraction=0.5)
         half.update_states(torch.ones(4), retention_ok=True)
         self.assertGreaterEqual(int((half.state == TiledGlialControl.PLASTIC).sum()), 2)
+
+    def test_hard_quota_survives_readiness_changes_and_reopen(self):
+        glia = self._glia(min_plastic_fraction=0.5)
+        glia.update_states(torch.ones(4), retention_ok=True)
+        self.assertEqual(int((glia.state == TiledGlialControl.PLASTIC).sum()), 2)
+        self.assertLessEqual(int((glia.state == TiledGlialControl.HARD).sum()), 2)
+
+        glia.update_states(torch.zeros(4), retention_ok=False)
+        self.assertGreaterEqual(int((glia.state == TiledGlialControl.PLASTIC).sum()), 2)
+        hard_indices = (glia.state == TiledGlialControl.HARD).nonzero().flatten()
+        self.assertGreater(hard_indices.numel(), 0)
+        reopened = int(hard_indices[0])
+        self.assertEqual(glia.reopen([reopened]), 1)
+        self.assertGreaterEqual(int((glia.state == TiledGlialControl.PLASTIC).sum()), 2)
+
+        glia.G[reopened] = glia.theta2
+        glia.update_states(torch.ones(4), retention_ok=True)
+        self.assertGreaterEqual(int((glia.state == TiledGlialControl.PLASTIC).sum()), 2)
+        self.assertLessEqual(int((glia.state == TiledGlialControl.HARD).sum()), 2)
 
     def test_addressable_reopening_resets_exposure(self):
         glia = self._glia(min_plastic_fraction=0.0)
@@ -126,6 +208,9 @@ class ACLConsolidationTests(unittest.TestCase):
         self.assertEqual(int(glia.state[2]), TiledGlialControl.HARD)
         with self.assertRaises(ValueError):
             glia.reopen([4])
+        with self.assertRaises(TypeError):
+            glia.reopen([1.8])
+        self.assertEqual(glia.reopen([0, 0]), 1)
 
     def test_sleep_does_not_accumulate_exposure(self):
         glia = TiledGlialControl(n_tiles=4, mode="on")

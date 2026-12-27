@@ -716,9 +716,25 @@ class CorticalColumn:
             # forward, including a zero shift during chemistry ablation, so a
             # previous active concentration cannot linger in theta_m.
             theta_ltp_shift = float(mod_ctx.get("theta_ltp_shift", 0.0))
+            vol_h2s = getattr(self, "_vol_h2s", None)
+            h2s_value = 0.0
+            if vol_h2s is not None:
+                if not torch.is_tensor(vol_h2s):
+                    raise ValueError("column H2S field must be a tensor")
+                if tuple(vol_h2s.shape) != (self.zcfg.n_neurons,) \
+                        and tuple(vol_h2s.shape) != (1, self.zcfg.n_neurons):
+                    raise ValueError(
+                        "column H2S field must have one value per neuron")
+                if not bool(torch.isfinite(vol_h2s).all()):
+                    raise ValueError("column H2S field must be finite")
+                h2s_value = vol_h2s.detach().to(
+                    device=self.w_ff.w_slow.device,
+                    dtype=self.w_ff.w_slow.dtype).flatten()
+                if bool((h2s_value < 0.0).any()) or bool((h2s_value > 1.0).any()):
+                    raise ValueError("column H2S field must lie in [0, 1]")
             for synapse in (self.w_ff, self.w_fb, self.w_rec):
                 synapse.set_metaplastic(
-                    gc=0.0, e2=0.0, h2s=0.0, zn=0.0, mg=0.0,
+                    gc=0.0, e2=0.0, h2s=h2s_value, zn=0.0, mg=0.0,
                     theta_shift_ext=(self._bcm_post_activity + theta_ltp_shift))
 
         # --- Уровень 2 (Hasselmo 2006) + Инновация 6: ACh, Окситоцин, Опиоиды и D1/D2 ---

@@ -61,12 +61,26 @@ def test_invalid_spike_activity_is_rejected_before_history_or_avalanche_mutation
                         list(monitor.aval_sizes), list(monitor.aval_durs))
 
     for bad in (torch.tensor([float("nan")]), torch.tensor([float("inf")]),
-                torch.tensor([-1.0])):
+                torch.tensor([-1.0]),
+                torch.tensor([2e38, 2e38], dtype=torch.float32)):
         with pytest.raises(ValueError):
             monitor.push(bad, torch.tensor([0.0]))
         assert list(monitor.activity) == before_activity
         assert (monitor._cur_size, monitor._cur_dur, monitor._in_avalanche,
                 list(monitor.aval_sizes), list(monitor.aval_durs)) == before_avalanche
+
+
+def test_overflowing_zonal_activity_does_not_partially_advance_histories():
+    monitor = CriticalityMonitor(k_max=4, window_size=32)
+
+    with pytest.raises(ValueError, match="total"):
+        monitor.push_zones({
+            "SENS": torch.tensor([1.0]),
+            "PFC": torch.tensor([2e38, 2e38], dtype=torch.float32),
+        })
+
+    assert monitor.zone_activity == {}
+    assert monitor.zone_sigma_ready == {}
 
 
 def test_invalid_zonal_batch_does_not_partially_advance_histories():

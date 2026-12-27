@@ -44,6 +44,23 @@ def test_extended_chemistry_enforces_documented_bounds_and_nonnegative_glutamine
     assert levels.glutamine >= 0.0
 
 
+@pytest.mark.parametrize("input_name", [
+    "spikes", "stress", "arousal", "social", "threat", "damage",
+])
+@pytest.mark.parametrize("invalid_value", [float("nan"), float("inf")])
+def test_extended_chemistry_rejects_nonfinite_inputs_without_state_mutation(
+        input_name, invalid_value):
+    chemistry = ExtendedChemistry()
+    before = vars(chemistry.l).copy()
+    inputs = _agent_input()
+    inputs[input_name] = invalid_value
+
+    with pytest.raises(ValueError, match="finite"):
+        chemistry.update(**inputs)
+
+    assert vars(chemistry.l) == before
+
+
 def test_extended_chemistry_disinhibition_has_baseline_zero_and_correct_direction():
     chemistry = ExtendedChemistry()
     assert chemistry.disinhibition() == pytest.approx(0.0)
@@ -90,6 +107,44 @@ def test_ecb_exact_relaxation_is_stable_and_timestep_partition_invariant():
     assert 0.0 <= joined.s.ecb <= 1.2
 
 
+@pytest.mark.parametrize("input_name", [
+    "activity", "rpe", "novelty", "attention", "drive", "stress", "spikes",
+])
+def test_neurochemistry_rejects_nonfinite_inputs_before_mutation(input_name):
+    chemistry = NeuroChemistry(ChemistryCfg())
+    before = vars(chemistry.s).copy()
+    ticks = (chemistry.ticks_awake, chemistry.ticks_asleep)
+    inputs = dict(activity=0.2, rpe=-0.1, novelty=0.3, attention=0.4,
+                  drive=0.5, stress=0.2, spikes=0.6)
+    inputs[input_name] = float("nan")
+
+    with pytest.raises(ValueError, match="finite scalars"):
+        chemistry.update(**inputs)
+
+    assert vars(chemistry.s) == before
+    assert (chemistry.ticks_awake, chemistry.ticks_asleep) == ticks
+
+
+@pytest.mark.parametrize("ca_mean", [-1.0, float("nan"), float("inf"), -float("inf")])
+def test_ecb_update_rejects_invalid_calcium_without_mutating_state(ca_mean):
+    chemistry = NeuroChemistry(ChemistryCfg())
+    chemistry.s.ecb = 0.4
+
+    with pytest.raises(ValueError, match="ca_mean"):
+        chemistry.ecb_update(ca_mean=ca_mean)
+
+    assert chemistry.s.ecb == 0.4
+
+
+def test_ecb_update_handles_large_finite_calcium_without_sigmoid_overflow():
+    chemistry = NeuroChemistry(ChemistryCfg())
+
+    value = chemistry.ecb_update(ca_mean=1e308, dt_ms=1.0)
+
+    assert math.isfinite(value)
+    assert 0.0 <= value <= 1.2
+
+
 def test_volume_fields_use_elapsed_time_and_remain_nonnegative_for_large_steps():
     import torch
 
@@ -109,6 +164,24 @@ def test_volume_fields_use_elapsed_time_and_remain_nonnegative_for_large_steps()
     assert torch.isfinite(joined.no).all() and torch.all(joined.no >= 0.0)
     assert torch.isfinite(joined.h2s).all() and torch.all(joined.h2s >= 0.0)
     assert torch.isfinite(joined.ecb_field).all()
+
+
+def test_volume_h2s_field_is_bounded_and_mutual_state_validation_is_visible():
+    import torch
+
+    volume = VolumeTransmission(n=4, radius=1)
+    ca = torch.ones((1, 4))
+    spikes = torch.ones((1, 4))
+    volume.step(ca, spikes, dt_ms=10_000.0)
+    assert bool(torch.all(volume.h2s >= 0.0))
+    assert bool(torch.all(volume.h2s <= 1.0))
+
+    before = volume.h2s.clone()
+    volume.h2s = torch.full((4,), 1.5)
+    with pytest.raises(ValueError, match="h2s state"):
+        volume._match_batch_state(1, device=torch.device("cpu"),
+                                  dtype=torch.float32)
+    assert bool(torch.equal(volume.h2s, torch.full((4,), 1.5)))
 
 
 def test_volume_zero_duration_does_not_apply_an_instantaneous_source():

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, replace
 import math
 import random
+import numpy as np
 from typing import Dict, List, Optional
 
 import torch
@@ -842,20 +843,29 @@ class IntegratedOrganism:
     def export_tick_snapshot(self, core) -> dict:
         """Capture the full dynamic state one tick can mutate.
 
-        The four roots are exactly the tick-mutating owners: the integrated
+        The four roots cover the ordinary tick-mutating owners: the integrated
         driver, physiology (clocks, phase, zones, extended chemistry), the SON
         column and the cortical columns (including eligibility and u_syn,
         which a plastic tick mutates). One shared export memo keeps tensors
         shared across roots shared in the snapshot; RNG states make a
-        rollback replay deterministic.
+        rollback replay deterministic. Readout and dreamer state are captured
+        lazily only when a transactional tick crosses NREM to REM, avoiding
+        cloning their potentially large banks on ordinary ticks.
         """
         from ..cortex.moe_cortex import export_runtime_tree
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
+        for name in ("dendritic_plateau_readout", "isomorphism_dreamer"):
+            owner = getattr(core, name, None)
+            if owner is not None:
+                roots[name] = owner
         return {
             "runtime_version": self._TICK_SNAPSHOT_RUNTIME_VERSION,
             "roots": export_runtime_tree(roots),
             "torch_rng": torch.get_rng_state(),
+            "cuda_rng": (torch.cuda.get_rng_state_all()
+                        if torch.cuda.is_available() else None),
+            "numpy_rng": np.random.get_state(),
             "python_rng": random.getstate(),
         }
 
@@ -867,10 +877,17 @@ class IntegratedOrganism:
             raise ValueError("Unsupported organism tick snapshot")
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
+        for name in ("dendritic_plateau_readout", "isomorphism_dreamer"):
+            owner = getattr(core, name, None)
+            if owner is not None:
+                roots[name] = owner
         memo = {}
         for name, current in roots.items():
             load_runtime_tree(current, state["roots"][name], memo)
         torch.set_rng_state(state["torch_rng"])
+        if state.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
+        np.random.set_state(load_runtime_tree(None, state["numpy_rng"], memo))
         random.setstate(load_runtime_tree(None, state["python_rng"], memo))
         # Both entries are derived from object topology/configuration. Do not
         # let a branch-local cache survive restoration of another branch.
@@ -890,6 +907,23 @@ class IntegratedOrganism:
         """
         self._assert_tick_consistent("atomic_tick")
         snapshot = self.export_tick_snapshot(core)
+        phase_callback = getattr(core, "external_sleep_phase_fn", None)
+        callback_snapshot = None
+        callback_owners = None
+        if phase_callback is not None:
+            def snapshot_phase_callback(old_phase, new_phase):
+                nonlocal callback_snapshot, callback_owners
+                if callback_snapshot is None:
+                    from ..cortex.moe_cortex import export_runtime_tree
+                    callback_owners = {
+                        name: getattr(core, name)
+                        for name in ("dendritic_plateau_readout", "isomorphism_dreamer")
+                        if getattr(core, name, None) is not None
+                    }
+                    callback_snapshot = export_runtime_tree(callback_owners)
+                return phase_callback(old_phase, new_phase)
+
+            core.external_sleep_phase_fn = snapshot_phase_callback
         try:
             return self.tick(core, x, **tick_kwargs)
         except BaseException as tick_error:
@@ -898,6 +932,13 @@ class IntegratedOrganism:
                 raise
             try:
                 self.restore_tick_snapshot(core, snapshot)
+                if callback_snapshot is not None:
+                    from ..cortex.moe_cortex import load_runtime_tree
+                    memo = {}
+                    for name, state in callback_snapshot.items():
+                        owner = callback_owners[name]
+                        load_runtime_tree(owner, state, memo)
+                        setattr(core, name, owner)
                 self.clear_torn_state()
             except BaseException as rollback_error:
                 self._torn_tick = {
@@ -910,6 +951,9 @@ class IntegratedOrganism:
                     f"{type(rollback_error).__name__}: {rollback_error}"
                 ) from rollback_error
             raise
+        finally:
+            if phase_callback is not None:
+                core.external_sleep_phase_fn = phase_callback
 
     @torch.no_grad()
     def tick(self, core, x: torch.Tensor,
@@ -1510,6 +1554,7 @@ class IntegratedOrganism:
                 "ahp_block": self.xchem.ahp_block(),
                 "rate_ceiling": self.xchem.rate_ceiling(),
                 "bdnf": self.xchem.l.bdnf,
+                "glutamine_replenish_rate": self.xchem.glutamine_replenish_rate(),
                 "theta_ltp_shift": self.xchem.theta_ltp_shift(),
                 "p_release": float(bundle["p_release"]) * self.xchem.p_release_scale()}
 
@@ -1527,6 +1572,8 @@ class IntegratedOrganism:
                     column._no_ltp_field = None
                 if hasattr(column, "_vol_eject"):
                     column._vol_eject = None
+                if hasattr(column, "_vol_h2s"):
+                    column._vol_h2s = None
             return
         n_pc = self.n_neurons
         first_column = core.moe_cortex.columns[0]
@@ -1546,6 +1593,7 @@ class IntegratedOrganism:
             zf = self.volume.zone_fields(cid * n_pc, n_pc)
             col._no_ltp_field = zf["no_ltp"]
             col._vol_eject = zf["eject"]
+            col._vol_h2s = zf["h2s"]
 
     def _volume_telemetry(self):
         if not bool(getattr(self.cfg, "volume_chemistry_enabled", True)):
@@ -1581,8 +1629,10 @@ class IntegratedOrganism:
                         "limitation": "does not directly scale presynaptic release",
                     },
                     "volume_h2s": {
-                        "connected": False,
-                        "reason": "VolumeTransmission.h2s has no live cortical consumer",
+                        "connected": True,
+                        "path": "VolumeTransmission.zone_fields.h2s -> column._vol_h2s "
+                                "-> GenesisSynapse.set_metaplastic(h2s)",
+                        "range": "[0, 1]",
                     },
                 }}
 

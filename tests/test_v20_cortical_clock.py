@@ -496,6 +496,103 @@ def test_external_clock_gap_advances_silent_synaptic_time_once():
     assert out.zone_spikes.shape == (2, 1, 32)
 
 
+def test_inactive_zone_respects_local_learning_freeze():
+    cortex = SparselyGatedCorticalMoE(
+        n_columns=3, neurons_per_column=32, n_in=32, seed=20,
+        collect_telemetry=True,
+    )
+    for column in cortex.columns:
+        column.pyr.cfg.stochastic = False
+    calls = []
+    inactive = cortex.columns[2]
+    inactive._advance_synaptic_clock = lambda *args, **kwargs: calls.append(kwargs)
+    context = _context(
+        1,
+        zone_atp=torch.tensor([0.9, 0.9, 0.1]),
+        zone_ado=torch.zeros(3),
+        zone_learning_enabled=torch.tensor([True, True, False]),
+    )
+
+    cortex.step(
+        torch.zeros(32),
+        organism_context=context,
+        routing_bias=torch.tensor([100.0, 0.0, -100.0]),
+    )
+
+    assert len(calls) == 1
+    assert calls[0]["decay_weights"] is False
+    assert calls[0]["plasticity_enabled"] is False
+
+
+def test_batched_router_is_invariant_to_batch_row_order():
+    def route(batch):
+        cortex = SparselyGatedCorticalMoE(
+            n_columns=4, neurons_per_column=32, n_in=32, seed=20,
+        )
+        cortex.w_router.zero_()
+        cortex.w_router[0, 0] = 1.0
+        cortex.w_router[1, 1] = 1.0
+        cortex.w_router[2, 2] = 1.0
+        cortex.w_router[3, 3] = 1.0
+        cortex.lag_plv_router.step_phases_and_compute_causal_matrix = (
+            lambda _rates: torch.zeros(4, 4)
+        )
+        prior = {
+            cid: torch.zeros(1, cortex.neurons_per_column)
+            for cid in range(cortex.n_columns)
+        }
+        return cortex.route_top_k_columns(batch, previous_col_spikes=prior)
+
+    rows = torch.zeros(3, 32)
+    rows[0, 0] = 1.0
+    rows[1, 1] = 0.2
+    rows[2, 3] = 0.8
+    forward_ids, forward_weights = route(rows)
+    reverse_ids, reverse_weights = route(rows.flip(0))
+
+    assert forward_ids == reverse_ids == [0, 3]
+    torch.testing.assert_close(forward_weights, reverse_weights)
+
+
+@pytest.mark.parametrize("invalid_input", [
+    lambda n_in: torch.zeros(n_in + 1),
+    lambda n_in: torch.full((n_in,), float("nan")),
+])
+def test_invalid_router_input_is_rejected_before_advancing_cortical_tick(invalid_input):
+    cortex = _moe()
+    before_tick = cortex.global_clock_tick
+    before_routes = cortex.total_routing_steps
+
+    with pytest.raises(ValueError, match="router input"):
+        cortex.step(invalid_input(cortex.n_in), learn=False)
+
+    assert cortex.global_clock_tick == before_tick
+    assert cortex.total_routing_steps == before_routes
+
+
+def test_invalid_glutamine_context_is_rejected_before_router_state_changes():
+    cortex = _moe()
+    context = _context(1)
+    context["glutamine_replenish_rate"] = float("nan")
+    before = cortex.export_state_dict()
+
+    with pytest.raises(ValueError, match="glutamine_replenish_rate"):
+        cortex.step(torch.ones(cortex.n_in), learn=False, organism_context=context)
+
+    _assert_tree_equal(before, cortex.export_state_dict())
+
+
+def test_router_rejects_fractional_forced_ids_and_nonfinite_bias():
+    cortex = _moe()
+    zero = torch.zeros(cortex.n_in)
+
+    with pytest.raises(ValueError, match="forced_expert_ids"):
+        cortex.route_top_k_columns(zero, forced_expert_ids=[0.9, 1.9])
+    with pytest.raises(ValueError, match="routing_bias"):
+        cortex.route_top_k_columns(
+            zero, routing_bias=torch.full((cortex.n_columns,), float("nan")))
+
+
 def test_cold_state_relaxes_local_activity_and_breaks_old_lag_pair():
     col = _moe().columns[0]
     col._loc_act_mean = 0.5
