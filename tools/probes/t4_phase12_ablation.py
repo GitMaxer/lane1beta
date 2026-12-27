@@ -115,6 +115,8 @@ def bench_sll_logit_scale(device: torch.device, seed: int) -> dict[str, Any]:
     x = x / x.norm().clamp_min(1e-12) * (5.0 ** 0.5)
     w = torch.randn(516, 4096, generator=gen).to(device)
     w = w / w.norm(dim=0, keepdim=True).clamp_min(1e-12)
+    # Align target column 0 with x to measure the true S^515 hypersphere probability ceiling.
+    w[:, 0] = x / x.norm().clamp_min(1e-12)
     target = 0
     results = {}
     for beta in (1.0, 4.0, 8.0, 16.0):

@@ -140,7 +140,7 @@ def test_next16_core_packed_syncs():
     assert math.isfinite(res["urbanczik_senn_error_norm"])
 
     shield = FusiZenkeCascadeMetaplasticityShield()
-    shield._ensure(torch.ones(8, 4))
+    shield._ensure(torch.ones(8, 4), None)
     shield.u_slow.fill_(0.5)
     st = shield.stats()
     assert st["rows"] == 8
