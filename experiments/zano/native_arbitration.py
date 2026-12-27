@@ -11,6 +11,7 @@ from native_dual_time import HeldInput,replay,_seal
 from metabolic_scheduler import ComputePolicy
 from neuroenergetic_arbitration import Arbiter,Config,MODES,context_of
 from neuroenergetic_meta_memory import MetaArbiter
+from neuroenergetic_consolidation import Consolidator
 
 PERIODIC=ComputePolicy(mode="periodic")
 RESERVED=ComputePolicy(mode="metabolic_reserved")
@@ -50,7 +51,7 @@ def run_schedule(owner,inputs,*,mode="adaptive",capture=False,config=Config(),re
         raise ValueError("arbitration replay mode")
     if mode=="adaptive" and capture:
         raise ValueError("cost learning is endpoint-only; audit recorded choices separately")
-    if controller is not None and (mode!="adaptive" or type(controller) not in (Arbiter,MetaArbiter)
+    if controller is not None and (mode!="adaptive" or type(controller) not in (Arbiter,MetaArbiter,Consolidator)
                                    or controller.config!=config or controller.pending is not None):
         raise ValueError("isolated measured controller contract")
     start=perf_counter_ns()

@@ -38,6 +38,12 @@ jobs:
       - run: python experiments/zano/audit_wave40_settlement.py > zano-wave40-settlement.json
       - run: python experiments/zano/audit_wave40_transport.py > zano-wave40-transport.json
       - run: python experiments/zano/audit_wave40_intervention.py > zano-wave40-intervention.json
+      - run: python experiments/zano/audit_neuroenergetic_consolidation.py > zano-neuroenergetic-consolidation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-neuroenergetic-consolidation-cpu
+          path: zano-neuroenergetic-consolidation.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-wave40-native-evidence-cpu

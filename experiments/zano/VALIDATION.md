@@ -825,3 +825,81 @@ prior lag=1 is a synthetic nomination, not a live router discovery.
 - Intervention tests do not establish benefit from phase/delay changes.
 - Scheduler/metamemory not default while best-static and amortized economics
   are unfavorable or unverified. Report measured null and negative results.
+
+## Wave 40c — Neuroenergetic Memory Consolidation
+
+Independent continuation **after** Wave40 native admission (preserved).
+The explicit isolated CPU experiment now starts on the empirically strong
+exact Always witness mode instead of repeatedly paying for Full discovery.
+Full remains the independent reference for every correctness comparison.
+The baseline choice is an economic hypothesis, NOT a new reuse certificate.
+No default activation, trainer hooks, owner/checkpoint/state changes, new
+plasticity or physical energy accounting.
+
+One graph-level verdict per (full context, exact mode, graph digest). An
+exact receipt can nominate, never admit, an alternate. Broader geometry
+(width/zones/fanout/horizon bin) can nominate across chemical/density bins
+only with unanimous positive prior votes from >=2 distinct other graph IDs
+and >=2 distinct contexts. Negative exact votes inhibit both another
+discovery and transfer while retained; any conflicting broad vote vetoes
+hierarchical admission. Graph hashes are provenance, not authenticated
+independence or a correctness certificate. No repeated samples from one
+graph treated as a multi-graph consensus.
+
+Selected-only required epochs: at least four context visits and two real
+recent Always anchors, then two real, separately budgeted candidate
+measurements (periodic, reserved, full). Worst candidate rate must exceed
+best baseline rate in performance by >5% in elapsed time, and conservative
+projected savings (shortest horizon in bin, finite 12-visit lease) must exceed
+observed excess cost plus an **assumed** 20us/epoch selection reserve. This
+is a heuristic cost gate, not a proof of net amortization, statistical
+confidence or counterfactual cost; exact replay still independently guards
+all native state. Slowdown during a lease immediately invalidates it,
+records an inhibitory vote and returns to Always; bounded age/lease expiry,
+no unchecked renewal. Short horizons do not probe. No separate calibration
+run or access to future contexts; all selected cost samples advance actual
+required held epochs. Controller lifetime discovery and revalidation
+budgets are separate, finite, per-context and global, no automatic reset on
+drift, expiry, negative evidence, or eviction. Incomplete probes spend
+actual tokens but cannot publish evidence.
+
+Separate canonical JSON schema: bounded record and context ledger count,
+complete policy/config/runtime domain binding, checksum, graph digest,
+lineage parent, strict fields/types, per-record source timestamp/session
+age, deterministic oldest eviction and atomic fail-cold on corruption.
+TTL/logical expiry drops votes, preserving both ledgers for compatible
+lineage. No automatic migration of Wave39 v3 timing banks. Checksum is
+integrity, NOT authentication, anti-fork accounting or a portable runtime
+performance guarantee. Session-clock expiry checked at load/start; lease
+also bounded by logical age. All timing metadata only.
+
+18/18 new local unit tests (46/46 including Wave38/Wave39 regressions):
+two-probe exact and hierarchical admission, independent graph/context
+support, vetoes, drift and bounded lease, assumed overhead gate, distinct
+limits and partial probes, TTL and age without budget reset, schema,
+identity, provenance and capacity. Reference injected-cost control:
+four required 18-epoch sessions; total selected 5,665,271 versus Always
+8,987,671 cost units (36.97% less), hierarchical nomination in third
+unseen context. Fourth deliberately shifted context: 1,686,572 vs
+1,379,722 (22.24% more); negative probe correctly rejects lease. These
+are artificial costs, NOT measured native timing.
+
+Native audit uses distinct graph seeds 557/563/569 and 571/577/587
+(widths 32/128), 36 held 64-tick epochs per session, including new
+chemistry/density bins in later stages. Three rotating repetitions of
+all four static exact modes, cold Wave38 and continuing consolidation,
+with wall time including actual bank read/checksum/runtime fingerprint,
+graph hash, selection, observation, serialization and file write.
+Promote only rep0 bank to next session, not fastest or oracle-selected.
+No dedicated calibration: **charge every session from empty memory**
+and compare to best static over the entire lineage, Always, and cold
+Wave38. Record positive AND negative results, all probe/lease receipts,
+bank bytes and SHA. Every repetition compares endpoints against native
+Full, initial source unchanged. Capture recorded choices independently
+against Full per session, both FP32 trace recurrences and all frame
+fields (13,824 unique logical ticks, 18 timed endpoint repetitions).
+No CUDA, peak RSS, full organism dwell/learning/speech, physical energy,
+or production promotion inferred from this experiment. Run
+`python experiments/zano/audit_neuroenergetic_consolidation.py` (or
+`--reference-only`). Keep experimental unless measured benefit survives
+cost, topology, integrated native consumer and hardware gates.
