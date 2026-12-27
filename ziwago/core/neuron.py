@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from numbers import Real
 from typing import Optional
 
 import torch
@@ -330,6 +331,11 @@ class USNeuronPool:
                              f"got {homeostasis_tau_cfg!r}")
         if not math.isfinite(theta_limit) or theta_limit < 0.0 or not math.isfinite(theta_gain):
             raise ValueError("theta homeostasis limit/gain must be finite and limit nonnegative")
+        # Conductance tensors can be produced by direct external callers, not
+        # only validated synaptic drives. Reject an invalid payload before a
+        # compartment, its noise stream, or any homeostatic trace is advanced.
+        if not isinstance(g_ampa, torch.Tensor):
+            raise TypeError("g_ampa must be a tensor")
         if g_ampa.ndim != 2 or g_ampa.shape[0] == 0 or g_ampa.shape[1] != self.n:
             raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
         if not isinstance(getattr(self, "v_s", None), torch.Tensor):
@@ -352,6 +358,7 @@ class USNeuronPool:
         # Reject malformed inputs before the first dendritic write. Some
         # callers use broadcast currents, but broadcasting must not introduce
         # a new neuron or batch axis into the physical state.
+        event_tensors = [("g_ampa", g_ampa)]
         for name, value in (("g_nmda", g_nmda), ("g_gaba", g_gaba),
                             ("g_gaba_d", g_gaba_d), ("i_ext", i_ext),
                             ("ephaptic_mv", ephaptic_mv)):
@@ -360,11 +367,13 @@ class USNeuronPool:
                     raise ValueError(f"{name} must be a tensor")
                 continue
             if not isinstance(value, torch.Tensor):
-                if name in ("i_ext", "ephaptic_mv") and math.isfinite(float(value)):
+                if (name in ("i_ext", "ephaptic_mv") and isinstance(value, Real)
+                        and math.isfinite(float(value))):
                     continue
                 raise ValueError(f"{name} must be a tensor or valid scalar current")
             if value.device != g_ampa.device:
                 raise ValueError(f"{name} device must match g_ampa")
+            event_tensors.append((name, value))
             if tuple(value.shape) == expected_state_shape:
                 continue
             try:
@@ -373,6 +382,15 @@ class USNeuronPool:
                 raise ValueError(f"{name} shape cannot broadcast to {expected_state_shape}") from exc
             if tuple(shape) != expected_state_shape:
                 raise ValueError(f"{name} shape would change physical state shape")
+        for name, value in event_tensors:
+            if value.layout != torch.strided or value.is_complex():
+                raise ValueError(f"{name} must be a dense real tensor")
+        # One grouped host read on CUDA; do not synchronize once per input.
+        finite_flags = torch.stack([torch.isfinite(value).all()
+                                    for _, value in event_tensors]).cpu().tolist()
+        for (name, _), finite in zip(event_tensors, finite_flags):
+            if not finite:
+                raise ValueError(f"{name} must contain only finite values")
         # These scalars appear in denominators, conductance multipliers and
         # threshold shifts. Reject singular or nonfinite parameters rather
         # than allowing a failed step to leave partially advanced voltage.
@@ -382,6 +400,16 @@ class USNeuronPool:
                             ("rate_ceiling", rate_ceiling), ("ahp_block", ahp_block)):
             if value is not None and not math.isfinite(float(value)):
                 raise ValueError(f"{name} must be finite")
+        for name in ("e_l", "e_cl", "e_k", "e_exc", "theta", "beta_adapt",
+                     "k_atp", "k_girk", "allo_gain", "hist_theta_gain", "ado_theta_gain"):
+            if not math.isfinite(float(getattr(c, name))):
+                raise ValueError(f"{name} must be finite")
+        if c.stochastic and (not math.isfinite(float(c.sigma)) or float(c.sigma) < 0.0):
+            raise ValueError("sigma must be finite and nonnegative")
+        if not math.isfinite(float(self.met_gain)):
+            raise ValueError("met_gain must be finite")
+        if integration_factors is not None and not isinstance(integration_factors, dict):
+            raise TypeError("integration_factors must be a dictionary")
         if float(ach) == -0.5:
             raise ValueError("ach gives a singular M-current gain")
         if ahp_block is None and float(histamine) == -0.4:
@@ -420,7 +448,7 @@ class USNeuronPool:
                                torch.full_like(self.v_d, float(c.tau_d)))
         tau_d_eff = (c.c_m * tau_base) / g_d_tot.clamp(min=1e-6)
         qd = torch.exp(-dt / tau_d_eff)
-        self.v_d = (v_d_inf + (self.v_d - v_d_inf) * qd).clamp(-100.0, 40.0)
+        next_v_d = (v_d_inf + (self.v_d - v_d_inf) * qd).clamp(-100.0, 40.0)
 
         # --- 2. Апикальный дендрит: EXACT-STEP (20% AMPA + 80% NMDA Jahr-Stevens + SST шунт) ---
         b_v = mg_block(self.v_a, c.mg)
@@ -432,7 +460,16 @@ class USNeuronPool:
                    + g_sst * c.e_cl) / g_a_tot.clamp(min=1e-6)
         tau_a_eff = (c.c_m * c.tau_d_apical) / g_a_tot.clamp(min=1e-6)
         qa = torch.exp(-dt / tau_a_eff)
-        self.v_a = (v_a_inf + (self.v_a - v_a_inf) * qa).clamp(-100.0, 40.0)
+        next_v_a = (v_a_inf + (self.v_a - v_a_inf) * qa).clamp(-100.0, 40.0)
+        # An optional linear-attribution receipt is undefined at clipping.
+        # Its admission must precede all state writes, including the OU draw.
+        # The ordinary path commits the exact same clamped values as before.
+        if integration_factors is not None and bool((
+                ~torch.isfinite(next_v_d) | ~torch.isfinite(next_v_a)
+                | (next_v_d <= -100) | (next_v_d >= 40)
+                | (next_v_a <= -100) | (next_v_a >= 40)).any()):
+            raise ValueError("Clipped or nonfinite dendritic voltage cannot be linearly attributed")
+        self.v_d, self.v_a = next_v_d, next_v_a
 
         # Сохраняем токи для расчёта внеклеточного диполя LFP (Уровень 6)
         self.last_i_ff = g_ff_eff * (c.e_exc - self.v_d)
@@ -556,9 +593,6 @@ class USNeuronPool:
         if integration_factors is not None:
             # Passive attribution at the measured conductances. Read the
             # comparator and its reset before homeostasis changes theta.
-            if ((self.v_d <= -100) | (self.v_d >= 40)
-                    | (self.v_a <= -100) | (self.v_a >= 40)).any():
-                raise ValueError("Clipped dendritic voltage cannot be linearly attributed")
             ds = (1 - qs) / g_tot.clamp(min=1e-6)
             dd = (1 - qd) / g_d_tot.clamp(min=1e-6)
             integration_factors.update(

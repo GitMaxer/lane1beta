@@ -278,13 +278,23 @@ def test_mixed_dtype_scalar_gates_clamp_finite_tensor_without_overflow():
     assert data_sha256(export_runtime_tree(a))==before
 
 
-def test_actual_resource_nan_signed_zero_and_forced_gate_bit_parity():
+def test_actual_resource_invalid_event_rejected_and_finite_signed_zero_keeps_bit_parity():
     s=_syn(n=64,enable=False,full=False);ref=copy.deepcopy(s)
     x=torch.zeros(2,64);x[:,0]=float('nan');x[:,1]=float('inf');x[:,2]=-.1;x[:,3]=.7
     x.view(torch.int32)[:,4]=-2147483648
     post=torch.ones(2,64)
     opts=dict(dt=1.,s_pre=x,s_post=post,decay_weights=False,plasticity_enabled=False,
               spend_resource=True,pre_active=True)
+    # The Wave33 raw reference did propagate invalid bytes; demonstrate this
+    # explicitly. Wave40 changes invalid admission, not valid arithmetic.
+    before=data_sha256(export_runtime_tree(s))
+    advance_time_reference(ref,**opts)
+    assert not bool(torch.isfinite(ref.z_pre).all())
+    with pytest.raises(ValueError,match="s_pre.*finite"):
+        s.advance_time(**opts)
+    assert data_sha256(export_runtime_tree(s))==before
+    x[:,0]=0.;x[:,1]=2.
+    ref=copy.deepcopy(s)
     advance_time_reference(ref,**opts);s.advance_time(**opts)
     assert torch.equal(_bits(s.u_syn),_bits(ref.u_syn))
     assert data_sha256(export_runtime_tree(s))==data_sha256(export_runtime_tree(ref))

@@ -108,6 +108,27 @@ def _batch_rows(values: torch.Tensor, width: int, *, name: str) -> torch.Tensor:
     )
 
 
+
+def _require_real_payload(value: torch.Tensor, *, name: str) -> None:
+    if (not isinstance(value, torch.Tensor) or value.is_complex()
+            or value.layout != torch.strided):
+        raise ValueError(f"{name} must be a dense real tensor")
+
+
+def _require_finite_payloads(named_values) -> None:
+    """Check related physical event receipts in one host read per device."""
+    groups = {}
+    for name, value in named_values:
+        _require_real_payload(value, name=name)
+        groups.setdefault(value.device, []).append((name, value))
+    for group in groups.values():
+        finite = torch.stack([torch.isfinite(value).all()
+                              for _, value in group]).cpu().tolist()
+        for (name, _), good in zip(group, finite):
+            if not good:
+                raise ValueError(f"{name} must contain only finite values")
+
+
 # ── Ограниченный квантиль ──────────────────────────────────────────────────────
 # torch.quantile сортирует ВСЕ переданные значения. На матрице 8192×11377 это
 # ~93 млн элементов: сортировка плюс её временный массив давали «bad allocation»
@@ -1020,6 +1041,16 @@ class GenesisSynapse:
         и при adapt_tau=True локально адаптирует распределение τ_ij под фактическую статистику
         межспайковых интервалов входного потока (F#55), предотвращая схлопывание шкал времени."""
         dt = _elapsed_time(dt)
+        plan = self._prepare_het_syn_traces(s_pre, dt)
+        return self._commit_het_syn_traces(plan, dt=dt, adapt_tau=adapt_tau)
+
+    def _prepare_het_syn_traces(self, s_pre: torch.Tensor, dt: float):
+        """Form the exact elapsed-time receipt before the owning clock writes.
+
+        The optional per-contact state depends on x/tau/age/ISI and the mask,
+        not on homeostatic resource or weight updates. Validate it early, then
+        apply at its existing commit seam without a second device reduction.
+        """
         # A trace event must be admitted before lazy allocation or elapsed
         # state writes. A 2-D singleton retains the historical mean.
         if not isinstance(s_pre, torch.Tensor) or not s_pre.is_floating_point():
@@ -1064,6 +1095,10 @@ class GenesisSynapse:
             if not tau_ok[0]:
                 raise ValueError("HetSyn tau must be finite and positive")
             self._mark_het_tau_validated(tau_old)
+        return x, fired, next_age, any_fired
+
+    def _commit_het_syn_traces(self, plan, *, dt: float, adapt_tau: bool) -> torch.Tensor:
+        x, fired, next_age, any_fired = plan
         self._ensure_het_syn_state()
         self.pre_silence_ticks = next_age
         if any_fired:
@@ -1268,6 +1303,11 @@ class GenesisSynapse:
                                     or spend_resource is not True):
             raise ValueError("legacy resource schedule requires standalone presynaptic expenditure")
         c = self.cfg
+        for name, event in (("s_pre", s_pre), ("s_post", s_post)):
+            if event is not None:
+                _require_real_payload(event, name=name)
+                if event.device != self.w_slow.device:
+                    raise ValueError(f"{name} event device must match synapse")
         x = torch.zeros_like(self.z_pre) if s_pre is None else s_pre.detach()
         post = torch.zeros_like(self.z_post) if s_post is None else s_post.detach()
         # The historical batched rule is a mean even for B=1: reducing -0.0
@@ -1283,6 +1323,15 @@ class GenesisSynapse:
             x = x.clone()
         if s_post is not None and s_post.ndim == 1:
             post = post.clone()
+        # A nonfinite event remains nonfinite after the physical batch mean;
+        # also test its materialization in the receiving trace dtype. A fused
+        # batch receipt catches both before changing tag, u_syn or z_pre/post.
+        event_receipts = []
+        if s_pre is not None:
+            event_receipts.append(("s_pre", x.to(dtype=self.z_pre.dtype)))
+        if s_post is not None:
+            event_receipts.append(("s_post", post.to(dtype=self.z_post.dtype)))
+        _require_finite_payloads(event_receipts)
         trace_decay = _exp_decay(dt, c.tau_x, name="tau_x")
         should_decay_weights = bool(getattr(self, "learning_enabled", True))
         if decay_weights is not None:
@@ -1307,6 +1356,8 @@ class GenesisSynapse:
             should_age_traces = should_age_traces and bool(plasticity_enabled)
         if should_age_traces and dt > torch.finfo(self.spine_age.dtype).max:
             raise ValueError("elapsed time exceeds spine age tensor range")
+        het_plan = (self._prepare_het_syn_traces(x, dt)
+                    if self.enable_het_syn and should_age_traces else None)
         if should_age_traces:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.eligibility.mul_(_exp_decay(dt, 1000.0, name="eligibility_tau"))
@@ -1326,10 +1377,10 @@ class GenesisSynapse:
         if _legacy_spend_first:
             self._legacy_resource_tick(dt, gln_rate, x)
         else:
-            recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
-            self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
-        if self.enable_het_syn and should_age_traces:
-            self.step_het_syn_traces(x, dt=dt, adapt_tau=bool(getattr(self, "learning_enabled", True)))
+            self._recover_resource(dt, gln_rate)
+        if het_plan is not None:
+            self._commit_het_syn_traces(het_plan, dt=dt,
+                                        adapt_tau=bool(getattr(self, "learning_enabled", True)))
         should_spend_resource = (
             bool(getattr(self, "externally_clocked", False))
             if spend_resource is None else bool(spend_resource))
@@ -1553,6 +1604,7 @@ class GenesisSynapse:
             s_post = s_post.clone()
         if isinstance(error, torch.Tensor) and error.ndim == 1:
             error = error.clone()
+        _require_real_payload(s_pre, name="s_pre")
         x = _batch_mean(s_pre, self.n_pre, name="s_pre")
         no_field = None
         if ltp_field is not None:
@@ -1566,13 +1618,19 @@ class GenesisSynapse:
                     f"{ltp_field_axis}-indexed ltp_field must have width {expected_width}, "
                     f"got {ltp_field.numel()}"
                 )
-            if not bool(torch.isfinite(ltp_field).all()):
-                raise ValueError("ltp_field must be finite")
+            _require_real_payload(ltp_field, name="ltp_field")
             no_field = ltp_field.detach()
         if not bool(getattr(self, "learning_enabled", True)):
+            # Preserve the read-only policy: unused error/post events are not
+            # consumed, but the supplied pre event and explicit NO field must
+            # still be valid before even telemetry is written.
+            _require_finite_payloads([("s_pre", x)] +
+                                     ([("ltp_field", no_field)] if no_field is not None else []))
             self.last_ca_gain = ca_gain
             self.last_shunt_gain = shunt_gain
             return SynOut(float(self.w_slow.abs().mean()), 0.0, torch.zeros_like(x))
+        _require_real_payload(error, name="error")
+        _require_real_payload(s_post, name="s_post")
         err_batch = _batch_rows(error, self.n_post, name="error")
         x_batch = _batch_rows(s_pre, self.n_pre, name="s_pre")
         post_batch = _batch_rows(s_post, self.n_post, name="s_post")
@@ -1612,14 +1670,33 @@ class GenesisSynapse:
                 decay = float(c.decay)
                 if not math.isfinite(decay) or not 0.0 <= decay <= 1.0:
                     raise ValueError("synaptic decay must be finite in [0, 1]")
+        # Validate unreduced credit events as well as their actual reductions;
+        # a finite row payload can still overflow a physical dtype conversion.
+        event_receipts = [("error", err_batch), ("s_pre", x_batch), ("s_post", post_batch),
+                          ("error mean", err), ("s_pre mean", x), ("s_post mean", post_rate)]
+        if no_field is not None:
+            no_field = no_field.to(device=err.device, dtype=err.dtype)
+            event_receipts.append(("ltp_field", no_field))
         if transmission_gate is not None and host_values["f_mod"] > 0.0:
             pre_gate, post_gate = transmission_gate
+            _require_real_payload(pre_gate, name="transmission pre gate")
+            _require_real_payload(post_gate, name="transmission post gate")
             pre_gate = _batch_rows(pre_gate, self.n_pre, name="transmission pre gate")
             post_gate = _batch_rows(post_gate, self.n_post, name="transmission post gate")
             if pre_gate.shape[0] not in (1, err_batch.shape[0]) or post_gate.shape[0] not in (1, err_batch.shape[0]):
                 raise ValueError("transmission gate batch must be 1 or match learning batch")
-        self.last_ca_gain = ca_gain
-        self.last_shunt_gain = shunt_gain
+            pre_gate = pre_gate.to(device=x_batch.device,
+                                   dtype=torch.promote_types(x_batch.dtype, self.z_pre.dtype))
+            post_gate = post_gate.to(err_batch)
+            event_receipts += [("transmission pre gate", pre_gate),
+                               ("transmission post gate", post_gate)]
+        _require_finite_payloads(event_receipts)
+        # The standalone open gate ages HetSyn at the existing end-of-call
+        # seam. Admit its independent state before any earlier weight/credit
+        # mutation. A closed gate delegates admission to advance_time below.
+        het_plan = (self._prepare_het_syn_traces(x, dt)
+                    if not external and self.enable_het_syn and host_values["f_mod"] > 0.0
+                    else None)
         # In v20 advance_time owns elapsed time, including non-teaching ticks.
         # Legacy closed teaching has no caller-owned clock; give the entire
         # elapsed interval to advance_time once. This ages eligibility and
@@ -1629,8 +1706,13 @@ class GenesisSynapse:
                 self.advance_time(dt=dt, s_pre=s_pre, s_post=s_post,
                                   decay_weights=False, plasticity_enabled=True,
                                   spend_resource=True, _legacy_spend_first=True)
+            # Rejected elapsed-time admission must not change these receipts.
+            self.last_ca_gain = ca_gain
+            self.last_shunt_gain = shunt_gain
             return SynOut(float(self.w_slow.abs().mean()), 0.0,
                           torch.zeros_like(x))
+        self.last_ca_gain = ca_gain
+        self.last_shunt_gain = shunt_gain
         if not external:
             self.tag.mul_(_exp_decay(dt, 2000.0, name="tag_tau"))
             self.spine_age.add_(self._mask_float(), alpha=dt)
@@ -1650,8 +1732,8 @@ class GenesisSynapse:
                 ref_decay = _exp_decay(dt, 500.0, name="rate_trace_tau")
                 self.r_err.mul_(ref_decay)
                 self.r_pre.mul_(ref_decay)
-                if self.enable_het_syn:
-                    self.step_het_syn_traces(x, dt=dt, adapt_tau=True)
+                if het_plan is not None:
+                    self._commit_het_syn_traces(het_plan, dt=dt, adapt_tau=True)
                 if self.enable_scaffold and self.chabc_window_ticks > 0:
                     self.chabc_window_ticks = max(0, self.chabc_window_ticks - dt)
                 return SynOut(float(self.w_slow.abs().mean()), 0.0, x)
@@ -1879,8 +1961,8 @@ class GenesisSynapse:
         # teaching activity. The external clock remains the physical owner.
         if not external:
             self._legacy_resource_tick(dt, gln_rate, x)
-            if self.enable_het_syn:
-                self.step_het_syn_traces(x, dt=dt, adapt_tau=True)
+            if het_plan is not None:
+                self._commit_het_syn_traces(het_plan, dt=dt, adapt_tau=True)
             self.z_pre.mul_(trace_decay).add_(x)
             self.z_post.mul_(trace_decay).add_(post_rate)
         return SynOut(float(self.w_slow.abs().mean()), float(dw.abs().mean()),
@@ -1892,8 +1974,19 @@ class GenesisSynapse:
         if float(pre.max()) > 0.0:
             spent = (pre.unsqueeze(0) * self.mask).clamp_(0.0, 1.0)
             self.u_syn.sub_(spent, alpha=0.15).clamp_(min=0.05)
-        recovery = 1.0 - math.exp(-dt * max(0.0, gln_rate) / 500.0)
-        self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
+        self._recover_resource(dt, gln_rate)
+
+    def _recover_resource(self, dt: float, gln_rate: float) -> None:
+        ratio = dt * max(0.0, gln_rate) / 500.0
+        if 0.0 < ratio < 1e-8:
+            # Resolving e^{-r} near one is ill-conditioned for tiny r. The
+            # increment u += (-expm1(-r))*(1-u) also avoids rounding 1-r to
+            # one separately from the source. Keep all ordinary-step rounding
+            # and the distinct legacy/external spend order unchanged.
+            self.u_syn.add_((1.0 - self.u_syn) * (-math.expm1(-ratio))).clamp_(0.05, 1.0)
+        else:
+            recovery = 1.0 - math.exp(-ratio)
+            self.u_syn.mul_(1.0 - recovery).add_(recovery).clamp_(0.05, 1.0)
 
     def structural_plasticity(self, prune_thresh: float = 0.015,
                               max_frac: float = 0.05,
