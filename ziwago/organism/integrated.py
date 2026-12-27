@@ -1389,6 +1389,14 @@ class IntegratedOrganism:
             effective = torch.as_tensor(
                 chem.last_inputs["effective_load"], dtype=chem.zone_load.dtype)
             replay_permitted = replay_allowed(metabolic_mode, chem.phase, float(release.min()), float(effective.max()))
+        # Opt-in sleep ATP throttle: prevents sleep replay load (L_sleep >= 0.625)
+        # from trapping the organism below the 0.80 ATP wake threshold (Wave30).
+        sleep_atp_floor = float(getattr(self.cfg, "sleep_replay_atp_floor", 0.0))
+        if chem.phase == "nrem" and sleep_atp_floor > 0.0:
+            if not math.isfinite(sleep_atp_floor) or not 0.0 < sleep_atp_floor <= 1.0:
+                raise ValueError("sleep_replay_atp_floor must lie in (0, 1]")
+            if float(chem.zone_atp.min()) < sleep_atp_floor:
+                replay_permitted = False
         if chem.phase != "awake":
             x = torch.zeros_like(x)
             if (chem.phase == "nrem" and replay_permitted and self.replay and self.learning_enabled and core.learning_enabled

@@ -1301,10 +1301,15 @@ class AstroNMDALinearRecurrence:
         # ------------------------------------------------------------------
         # 1. ГРАДУИРОВАННЫЙ СБРОС (Graded Flush) vs РЕЗКИЙ СБРОС по производной d(cos)/dt
         # ------------------------------------------------------------------
-        ctx_norm_sq = float(torch.dot(self.current_macro_context, self.current_macro_context).item())
-        x_norm_sq = float(torch.dot(x, x).item())
+        # Pack 3 dot-product D2H reads into 1 transfer (3->1 sync).
+        dot_vals = torch.stack((
+            torch.dot(self.current_macro_context, self.current_macro_context).reshape(()),
+            torch.dot(x, x).reshape(()),
+            torch.dot(x, self.current_macro_context).reshape(()),
+        )).detach().cpu().tolist()
+        ctx_norm_sq, x_norm_sq, dot_cx = float(dot_vals[0]), float(dot_vals[1]), float(dot_vals[2])
         if self.total_steps > 1 and ctx_norm_sq > 1e-10 and x_norm_sq > 1e-10:
-            cos_sim = float(torch.dot(x, self.current_macro_context).item()) / math.sqrt(ctx_norm_sq * x_norm_sq)
+            cos_sim = dot_cx / math.sqrt(ctx_norm_sq * x_norm_sq)
         else:
             cos_sim = 1.0
 
@@ -1374,8 +1379,12 @@ class AstroNMDALinearRecurrence:
             wkv_sharp, r_t, self.attractor_fatigue_trace)
         self.current_macro_context.copy_(bio_rwkv_out)
 
-        self.last_denominator_mean = round(float(self.den_state.mean().item()), 4)
-        self.last_sharpness_ratio = round(float(sharp_peak_weight.mean().item() / 0.42), 4)
+        den_val, sharp_val = torch.stack((
+            self.den_state.detach().mean().reshape(()),
+            sharp_peak_weight.detach().mean().reshape(()),
+        )).cpu().tolist()
+        self.last_denominator_mean = round(float(den_val), 4)
+        self.last_sharpness_ratio = round(float(sharp_val / 0.42), 4)
 
         # ------------------------------------------------------------------
         # 3. ГИСТЕРЕЗИС ШМИТТА ДЛЯ ACh-АРБИТРАЖА (Вход > 0.70, Выход < 0.55 — 0% мерцания в [0.55..0.70]!)
@@ -1499,8 +1508,12 @@ class AstroNMDALinearRecurrence:
             self.attractor_fatigue_trace.copy_(fatigue)
             self.current_macro_context.copy_(out_waves[-1])
             self.total_steps += T
-            self.last_denominator_mean = round(float(den.mean().item()), 4)
-            self.last_sharpness_ratio = round(float(sharp_peak_weight.mean().item() / 0.42), 4)
+            den_val, sharp_val = torch.stack((
+                den.detach().mean().reshape(()),
+                sharp_peak_weight.detach().mean().reshape(()),
+            )).cpu().tolist()
+            self.last_denominator_mean = round(float(den_val), 4)
+            self.last_sharpness_ratio = round(float(sharp_val / 0.42), 4)
             return out_waves
 
     def telemetry(self) -> Dict[str, object]:
@@ -2399,33 +2412,54 @@ class CorticalSynapticMesh:
                         or temporal_credit_denominator <= 0):
                     raise ValueError("Temporal credit denominator must be a positive integer")
                 denominator = temporal_credit_denominator
-            for tick_index, tick_credit in enumerate(credit):
-                zonal_trace = eligibility_by_tick[tick_index].to(self.zone_connection_weights)
-                recurrent_trace = recurrent_eligibility_by_tick[tick_index].to(
-                    self.recurrent_connection_weights)
-                if zonal_trace.shape != self.zone_connection_weights.shape:
+            z_traces = [t.to(self.zone_connection_weights) for t in eligibility_by_tick]
+            r_traces = [t.to(self.recurrent_connection_weights) for t in recurrent_eligibility_by_tick]
+            for zt_item, rt_item in zip(z_traces, r_traces):
+                if zt_item.shape != self.zone_connection_weights.shape:
                     raise ValueError("Per-tick zonal eligibility shape changed")
-                if recurrent_trace.shape != self.recurrent_connection_weights.shape:
+                if rt_item.shape != self.recurrent_connection_weights.shape:
                     raise ValueError("Per-tick recurrent eligibility shape changed")
-                connection_credit = tick_credit[self.zone_targets]
-                recurrent_credit = tick_credit[self.recurrent_targets]
-                if plasticity_by_tick is not None:
-                    sample = plasticity_by_tick[tick_index]
-                    da_gain = max(0.25, min(2.0, 0.5 + sample.da_phasic))
-                    recurrent_gain = sample.nmda_gain
-                else:
-                    recurrent_gain = (1.0 if recurrent_plasticity_gain_by_tick is None else
-                                      float(recurrent_plasticity_gain_by_tick[tick_index]))
-                if (not math.isfinite(recurrent_gain)
-                        or not 0.1 <= recurrent_gain <= 2.0):
+            if plasticity_by_tick is not None:
+                da_gains = [max(0.25, min(2.0, 0.5 + s.da_phasic)) for s in plasticity_by_tick]
+                rec_gains = [s.nmda_gain for s in plasticity_by_tick]
+            else:
+                da_gains = [da_gain] * int(credit.shape[0])
+                rec_gains = (
+                    [1.0] * int(credit.shape[0])
+                    if recurrent_plasticity_gain_by_tick is None
+                    else [float(g) for g in recurrent_plasticity_gain_by_tick]
+                )
+            for rg in rec_gains:
+                if not math.isfinite(rg) or not 0.1 <= rg <= 2.0:
                     raise ValueError("Recurrent NMDA plasticity gain must lie in [0.1, 2.0]")
-                delta.add_(self.learning_rate * task_modulation * da_gain
-                           * zonal_trace * connection_credit,
-                           alpha=1.0 / denominator)
-                recurrent_delta.add_(
-                    self.learning_rate * task_modulation * da_gain * recurrent_gain
-                    * recurrent_trace * recurrent_credit,
-                    alpha=1.0 / denominator)
+            scale_base = (self.learning_rate * task_modulation) / denominator
+            if bool(getattr(self, "vectorize_learn_ticks", False)):
+                # Vectorized batched accumulation over ticks (no Python tick loop).
+                da_vec = credit.new_tensor(da_gains)
+                rec_vec = credit.new_tensor(rec_gains)
+                z_stack = torch.stack(z_traces, dim=0)
+                r_stack = torch.stack(r_traces, dim=0)
+                conn_credit = credit[:, self.zone_targets]
+                rec_credit = credit[:, self.recurrent_targets]
+                delta.copy_(
+                    (da_vec.view(-1, 1, 1, 1) * z_stack * conn_credit).sum(dim=0) * scale_base
+                )
+                recurrent_delta.copy_(
+                    ((da_vec * rec_vec).view(-1, 1, 1) * r_stack * rec_credit).sum(dim=0) * scale_base
+                )
+            else:
+                for tick_index, tick_credit in enumerate(credit):
+                    connection_credit = tick_credit[self.zone_targets]
+                    recurrent_credit = tick_credit[self.recurrent_targets]
+                    tick_da = da_gains[tick_index]
+                    tick_rg = rec_gains[tick_index]
+                    delta.add_(self.learning_rate * task_modulation * tick_da
+                               * z_traces[tick_index] * connection_credit,
+                               alpha=1.0 / denominator)
+                    recurrent_delta.add_(
+                        self.learning_rate * task_modulation * tick_da * tick_rg
+                        * r_traces[tick_index] * recurrent_credit,
+                        alpha=1.0 / denominator)
         else:
             connection_credit = credit[self.zone_targets]
             delta.copy_(self.learning_rate * task_modulation * da_gain
@@ -3202,6 +3236,7 @@ class SparselyGatedCorticalMoE:
         route_lock_ids: Optional[List[int]] = None,
         capture_mesh_eligibility: bool = False,
         capture_refractory_dwell: bool = False,
+        per_zone_x_ff: Optional[torch.Tensor] = None,
     ) -> MoECortexOut:
         """One sparse cortical tick; without context the legacy clock is unchanged.
 
@@ -3532,8 +3567,23 @@ class SparselyGatedCorticalMoE:
                     workspace_broadcast_norms.append(workspace_drive.detach().float().norm())
                 x_fb_32 = x_fb_32 + workspace_drive
 
+            if per_zone_x_ff is not None:
+                if (not torch.is_tensor(per_zone_x_ff) or not per_zone_x_ff.is_floating_point()
+                        or per_zone_x_ff.ndim not in (2, 3)
+                        or per_zone_x_ff.shape[0] != self.n_columns
+                        or per_zone_x_ff.shape[-1] != self.n_in
+                        or not bool(torch.isfinite(per_zone_x_ff).all())):
+                    raise ValueError("per_zone_x_ff must be finite [Z, n_in] or [Z, B, n_in]")
+                zone_x_ff = per_zone_x_ff[cid].to(device=x_in.device, dtype=x_in.dtype)
+                if zone_x_ff.ndim == 1:
+                    zone_x_ff = zone_x_ff.unsqueeze(0)
+                if zone_x_ff.shape[0] != x_in.shape[0]:
+                    zone_x_ff = zone_x_ff.expand(x_in.shape[0], -1)
+            else:
+                zone_x_ff = x_in
+
             col_out: ColumnOut = col.step(
-                x_ff=x_in,
+                x_ff=zone_x_ff,
                 x_fb=x_fb_32,
                 f_mod=(zone_f_mod_values[cid] if zone_f_mod_values is not None else f_mod) * w_g,
                 vip_mod=0.35 * w_g,

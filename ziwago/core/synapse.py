@@ -662,10 +662,21 @@ class GenesisSynapse:
         norms_before = self.w_slow.norm(dim=1, keepdim=True)
         mutable_edges = self._mutable_weight_mask()
         active_rows = mutable_edges.any(dim=1, keepdim=True)
-        nonfinite_slow = int((~torch.isfinite(self.w_slow)).sum().item())
-        nonfinite_fast = int((~torch.isfinite(self.w_fast)).sum().item())
-        max_abs_slow_raw = float(self.w_slow.detach().abs().amax().item())
-        max_abs_fast_raw = float(self.w_fast.detach().abs().amax().item())
+        # Pack 5 int counts and 2 float maxima into 2 D2H transfers (7->2 syncs).
+        int_counts = torch.stack((
+            (~torch.isfinite(self.w_slow)).sum().to(torch.int64).reshape(()),
+            (~torch.isfinite(self.w_fast)).sum().to(torch.int64).reshape(()),
+            (active_rows & (norms_before <= weight_collapse)).sum().to(torch.int64).reshape(()),
+            (~self.mask.any(dim=1)).sum().to(torch.int64).reshape(()),
+            (self.mask.any(dim=1) & ~mutable_edges.any(dim=1)).sum().to(torch.int64).reshape(()),
+        )).cpu().tolist()
+        max_slow_t = self.w_slow.detach().abs().amax().reshape(())
+        max_fast_t = self.w_fast.detach().abs().amax().reshape(())
+        max_vals = torch.stack((max_slow_t.to(torch.float64), max_fast_t.to(torch.float64))).cpu().tolist()
+        nonfinite_slow = int(int_counts[0])
+        nonfinite_fast = int(int_counts[1])
+        max_abs_slow_raw = float(max_vals[0])
+        max_abs_fast_raw = float(max_vals[1])
         max_abs_slow = max_abs_slow_raw if math.isfinite(max_abs_slow_raw) else None
         max_abs_fast = max_abs_fast_raw if math.isfinite(max_abs_fast_raw) else None
         max_abs_weight = (None if max_abs_slow is None or max_abs_fast is None
@@ -673,7 +684,7 @@ class GenesisSynapse:
         nonfinite_weights = nonfinite_slow + nonfinite_fast
         weight_explosion = (nonfinite_weights > 0 or max_abs_weight is None
                             or max_abs_weight >= weight_explode)
-        collapsed_rows = int((active_rows & (norms_before <= weight_collapse)).sum().item())
+        collapsed_rows = int(int_counts[2])
         target = getattr(self, "target_row_norm", None)
         base: Dict[str, object] = {
             "status": "not_applied",
@@ -681,8 +692,8 @@ class GenesisSynapse:
             "rows_eligible": 0,
             "rows_scaled": 0,
             "rows_clipped": 0,
-            "rows_without_edges": int((~self.mask.any(dim=1)).sum().item()),
-            "rows_protected": int((self.mask.any(dim=1) & ~mutable_edges.any(dim=1)).sum().item()),
+            "rows_without_edges": int(int_counts[3]),
+            "rows_protected": int(int_counts[4]),
             "rows_zero_norm": 0,
             "rows_below_collapse_threshold": collapsed_rows,
             "rows_invalid_target": 0,
@@ -715,10 +726,15 @@ class GenesisSynapse:
         positive_norm = torch.isfinite(norms_before) & (norms_before > 1e-8)
         valid_target = torch.isfinite(target) & (target > 0.0)
         valid = has_edges & positive_norm & valid_target
-        base["rows_zero_norm"] = int((has_edges & torch.isfinite(norms_before)
-                                      & (norms_before <= 1e-8)).sum().item())
-        base["rows_invalid_target"] = int((has_edges & ~valid_target).sum().item())
-        n_valid = int(valid.sum().item())
+        # Pack 3 row eligibility counts into one D2H transfer (3->1 sync).
+        elig_counts = torch.stack((
+            (has_edges & torch.isfinite(norms_before) & (norms_before <= 1e-8)).sum().to(torch.int64).reshape(()),
+            (has_edges & ~valid_target).sum().to(torch.int64).reshape(()),
+            valid.sum().to(torch.int64).reshape(()),
+        )).cpu().tolist()
+        base["rows_zero_norm"] = int(elig_counts[0])
+        base["rows_invalid_target"] = int(elig_counts[1])
+        n_valid = int(elig_counts[2])
         base["rows_eligible"] = n_valid
         if n_valid == 0:
             base["status"] = "no_valid_rows"
@@ -2465,12 +2481,24 @@ class GenesisSynapse:
 
     def scaffold_stats(self) -> Dict[str, float]:
         """Возвращает статистику распределения синапсов по уровням PLASTIC / SOFT / HARD и времени полужизни."""
-        total = max(1, int(self.mask.sum().item()))
-        n_pl = int(((self.scaffold_state == SCAFFOLD_PLASTIC) & self.mask).sum().item())
-        n_sf = int(((self.scaffold_state == SCAFFOLD_SOFT) & self.mask).sum().item())
-        n_hd = int(((self.scaffold_state == SCAFFOLD_HARD) & self.mask).sum().item())
-        mean_cycles = float(self.sleep_cycles_survived[self.mask].float().mean().item()) if bool(self.mask.any()) else 0.0
-        mean_si = float(self.si_importance[self.mask].mean().item()) if bool(self.mask.any()) else 0.0
+        # Pack 4 mask/scaffold counts into 1 sync (and 2 means if non-empty: 8->2 syncs).
+        scaf_counts = torch.stack((
+            self.mask.sum().to(torch.int64).reshape(()),
+            ((self.scaffold_state == SCAFFOLD_PLASTIC) & self.mask).sum().to(torch.int64).reshape(()),
+            ((self.scaffold_state == SCAFFOLD_SOFT) & self.mask).sum().to(torch.int64).reshape(()),
+            ((self.scaffold_state == SCAFFOLD_HARD) & self.mask).sum().to(torch.int64).reshape(()),
+        )).cpu().tolist()
+        n_mask = int(scaf_counts[0])
+        total = max(1, n_mask)
+        n_pl, n_sf, n_hd = int(scaf_counts[1]), int(scaf_counts[2]), int(scaf_counts[3])
+        if n_mask > 0:
+            mean_cycles, mean_si = torch.stack((
+                self.sleep_cycles_survived[self.mask].float().mean().reshape(()),
+                self.si_importance[self.mask].float().mean().reshape(()),
+            )).cpu().tolist()
+            mean_cycles, mean_si = float(mean_cycles), float(mean_si)
+        else:
+            mean_cycles, mean_si = 0.0, 0.0
         # Эффективный период полураспада памяти (half-life) растёт квадратично с числом циклов сна и долей SOFT/HARD
         protected_frac = (n_sf + 2.0 * n_hd) / max(1.0, float(total))
         est_half_life_ticks = 200.0 * (1.0 + 1.8 * mean_cycles) * (1.0 + 4.5 * protected_frac)

@@ -1073,6 +1073,7 @@ class Hippocampus:
         }
         if unresolved_pairs:
             result["interleaved_pairs_unresolved"] = unresolved_pairs
+        result["transition_provenance"] = "inferred_rem_bridge"
         return result
 
     def dg_to_ca3_sparse(self, dg: torch.Tensor) -> torch.Tensor:
@@ -1652,24 +1653,26 @@ class Hippocampus:
 
     def swr_replay(self, cortical_write=None, learn: bool = True,
                    direction: str = "auto", language_replay_write=None, *,
-                   transition_policy: str = "legacy", transition_report=None) -> List[int]:
+                   transition_policy: Optional[str] = None, transition_report=None) -> List[int]:
         """P4: Траекторный приоритетный SWR-реплей с Интерливингом старых и новых воспоминаний
         (Foster & Wilson 2006; Buzsáki 2015; McClelland, McNaughton & O'Reilly 1995).
 
         Чередует проигрывание новых эпизодов бодрствования (epoch == 0) и старых
         консолидированных эпизодов (epoch >= 1), предотвращая катастрофическое забывание."""
-        _check_swr_policy(transition_policy, transition_report)
+        policy = (str(getattr(self, "default_transition_policy", "legacy"))
+                  if transition_policy is None else transition_policy)
+        _check_swr_policy(policy, transition_report)
         if direction not in ("auto", "forward", "reverse"):
             raise ValueError("Invalid SWR replay direction")
         if not isinstance(learn, bool):
             raise TypeError("SWR learn flag must be bool")
         if not self.episodes:
             if transition_report is not None:
-                transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
+                transition_report.update(policy=policy, eligible=0, accepted=0, skipped=0)
             return []
         return self._execute_prepared_swr(
             self._prepare_swr_replay(learn), cortical_write, learn, direction,
-            language_replay_write, transition_policy, transition_report)
+            language_replay_write, policy, transition_report)
 
     def _execute_prepared_swr(self, prepared, cortical_write, learn, direction,
                               language_replay_write, transition_policy, transition_report) -> List[int]:
@@ -1735,7 +1738,12 @@ class Hippocampus:
             prev_ca3_rep = ca3
             prev_chronology = current_chronology
         if transition_report is not None:
-            transition_report.update(eligible=eligible, accepted=accepted, skipped=eligible-accepted)
+            transition_report.update(
+                eligible=eligible,
+                accepted=accepted,
+                skipped=eligible - accepted,
+                transition_provenance=("observed_swr_chronology" if transition_policy == "provenance_only" else "legacy_adjacency"),
+            )
         return idx
 
     # ------------------------------------------------------------------

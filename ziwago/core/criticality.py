@@ -327,6 +327,83 @@ class CriticalityMonitor:
         slope = 0.65 * slope_ols + 0.35 * slope_med
         return float(np.clip(np.exp(slope), 0.0, 3.0))
 
+    def ensemble_mr_estimate(self, trials: List[List[float]], *, max_lag: Optional[int] = None) -> Dict[str, object]:
+        """Phase-detrended fixed-origin MR estimate across independent trials (Wave30).
+
+        Removes periodic deterministic drive ``h_t`` that fools single-trace
+        ``_mr_estimate`` (e.g. true m=0.70 appearing as m_hat=0.959). Does NOT
+        alter default ``sigma_hat`` or live regulation.
+        """
+        import numpy as np
+        if not isinstance(trials, (list, tuple)) or len(trials) < 2:
+            return {"ready": False, "reason": "need_at_least_two_trials", "m_hat": None, "r2": None}
+        arr = np.asarray(trials, dtype=np.float64)
+        if arr.ndim != 2 or arr.shape[1] < 6 or not bool(np.isfinite(arr).all()):
+            return {"ready": False, "reason": "invalid_trial_matrix", "m_hat": None, "r2": None}
+        # Reject identical traces (pseudo-replication guard).
+        if all(np.array_equal(arr[0], arr[i]) for i in range(1, arr.shape[0])):
+            return {"ready": False, "reason": "identical_traces_pseudoreplication", "m_hat": None, "r2": None}
+        k_max = min(self.k_max if max_lag is None else int(max_lag), arr.shape[1] // 2)
+        if k_max < 2:
+            return {"ready": False, "reason": "insufficient_lags", "m_hat": None, "r2": None}
+        centered = arr - arr.mean(axis=0, keepdims=True)
+        n_origins = arr.shape[1] - k_max
+        base = centered[:, :n_origins]
+        var_sum = float((base * base).sum())
+        if var_sum <= 1e-12:
+            return {"ready": False, "reason": "zero_residual_variance", "m_hat": None, "r2": None}
+        r = np.array([
+            float((base * centered[:, lag:lag + n_origins]).sum()) / var_sum
+            for lag in range(1, k_max + 1)
+        ], dtype=np.float64)
+        ks = np.arange(1, k_max + 1, dtype=np.float64)
+        # Grid fit over m in (0, 1.5] with free amplitude b (robust to signed lags / subsampling).
+        grid = np.linspace(0.01, 1.5, 150)
+        best_m, best_b, best_sse = 0.0, 0.0, float("inf")
+        for m in grid:
+            basis = m ** ks
+            denom = float(np.dot(basis, basis))
+            if denom <= 1e-18:
+                continue
+            b = max(0.0, float(np.dot(basis, r)) / denom)
+            sse = float(np.sum((r - b * basis) ** 2))
+            if sse < best_sse:
+                best_sse = sse
+                best_m = float(m)
+                best_b = b
+        ss_tot = float(np.sum((r - r.mean()) ** 2))
+        r2 = 1.0 - (best_sse / ss_tot) if ss_tot > 1e-12 else 0.0
+        return {
+            "ready": True,
+            "reason": "phase_detrended_ok",
+            "m_hat": best_m,
+            "amplitude": best_b,
+            "r2": float(r2),
+            "lags": int(k_max),
+            "trials": int(arr.shape[0]),
+        }
+
+    @staticmethod
+    def delayed_loop_stability_margin(*, retain: float, rate: float,
+                                      gain_eq: float, sensitivity_beta: float) -> Dict[str, object]:
+        """Wave30 uniform sufficient stability bound for delayed scalar homeostasis.
+
+        Condition: ``rho + (1 - rho) * |k * g* * beta| < 1``.
+        """
+        for name, v in (("retain", retain), ("rate", rate), ("gain_eq", gain_eq), ("sensitivity_beta", sensitivity_beta)):
+            if not math.isfinite(float(v)):
+                raise ValueError(f"{name} must be finite")
+        rho, k, g_eq, beta = float(retain), float(rate), float(gain_eq), float(sensitivity_beta)
+        bound = abs(rho) + abs(1.0 - rho) * abs(k * g_eq * beta)
+        # Safe max rate that guarantees bound < 1 with 10% headroom.
+        denom = max(1e-12, abs(1.0 - rho) * abs(g_eq * beta))
+        safe_max_rate = max(0.0, (0.9 - abs(rho)) / denom) if abs(rho) < 0.9 else 0.0
+        return {
+            "sufficient_bound": bound,
+            "uniformly_stable": bool(bound < 1.0),
+            "safe_max_rate": safe_max_rate,
+        }
+
     def novel_avalanche(self) -> bool:
         if len(self.aval_sizes) < 8:
             return False

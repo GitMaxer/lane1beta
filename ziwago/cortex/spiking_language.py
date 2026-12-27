@@ -1635,3 +1635,29 @@ class SpikingLanguageLoop:
         # checkpoint. The default non-strict loader retains missing fields.
         if "decoder_axis" not in state:
             vars(self).pop("decoder_axis", None)
+
+    def attach_stop_gate(self, stop_gate) -> None:
+        """Attach an opt-in independent post-Mesh StopDecisionGate (does not alter predict())."""
+        if not callable(getattr(stop_gate, "stop_probability", None)):
+            raise TypeError("stop_gate must expose stop_probability(features)")
+        self._attached_stop_gate = stop_gate
+
+    def attach_factorized_readout(self, readout) -> None:
+        """Attach an opt-in FactorizedSpikeReadout (does not alter predict())."""
+        if not callable(getattr(readout, "full_log_probs", None)):
+            raise TypeError("readout must expose full_log_probs(features)")
+        self._attached_factorized_readout = readout
+
+    def optional_head_diagnostics(self, features: Optional[torch.Tensor] = None) -> Dict[str, object]:
+        """Read-only diagnostics from opt-in StopDecisionGate / FactorizedSpikeReadout."""
+        feat = self.last_features if features is None else features
+        out: Dict[str, object] = {}
+        gate = getattr(self, "_attached_stop_gate", None)
+        if gate is not None:
+            out["stop_prob"] = float(gate.stop_probability(feat))
+        fact = getattr(self, "_attached_factorized_readout", None)
+        if fact is not None:
+            lp = fact.full_log_probs(feat)
+            out["factorized_top1_token"] = int(lp.argmax().item())
+            out["factorized_top1_logp"] = float(lp.max().item())
+        return out
