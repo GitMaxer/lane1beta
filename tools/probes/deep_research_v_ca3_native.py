@@ -87,7 +87,7 @@ def run(seeds=(42,43,44,45,46),width=32,count=8):
     return {'schema':'ziwago.research_v.native_ca3_component.v1','fixture_width':width,'pairs':count,
             'rows':rows,'release_permitted':False,'native_write_performed':False,
             'claim':'small native recurrent recall with cloned association-only intervention; no speech'}
-    
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
