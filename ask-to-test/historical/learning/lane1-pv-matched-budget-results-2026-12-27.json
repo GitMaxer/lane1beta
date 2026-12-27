@@ -1,0 +1,3356 @@
+{
+  "experiment": "Matched observation-count and effective-regularization controls for paired LocalProjector",
+  "revision": "22816b81c119e959197e725738e33077202fbba5",
+  "aggregate": {
+    "single_legacy": {
+      "joint": 335,
+      "worst_policy_correct_joint": 211,
+      "all_three_correct": 198,
+      "all_three_winner_equal": 294,
+      "rotate_correct_joint": 217,
+      "pair_flips": 82,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 221,
+      "stable_correct_joint": 221
+    },
+    "duplicate_legacy": {
+      "joint": 335,
+      "worst_policy_correct_joint": 223,
+      "all_three_correct": 214,
+      "all_three_winner_equal": 298,
+      "rotate_correct_joint": 234,
+      "pair_flips": 74,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 235,
+      "stable_correct_joint": 231
+    },
+    "duplicate_stable": {
+      "joint": 335,
+      "worst_policy_correct_joint": 222,
+      "all_three_correct": 208,
+      "all_three_winner_equal": 291,
+      "rotate_correct_joint": 227,
+      "pair_flips": 89,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 235,
+      "stable_correct_joint": 228
+    },
+    "paired_views": {
+      "joint": 335,
+      "worst_policy_correct_joint": 229,
+      "all_three_correct": 224,
+      "all_three_winner_equal": 314,
+      "rotate_correct_joint": 235,
+      "pair_flips": 42,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 233,
+      "stable_correct_joint": 234
+    },
+    "independent_stimuli": {
+      "joint": 335,
+      "worst_policy_correct_joint": 225,
+      "all_three_correct": 217,
+      "all_three_winner_equal": 303,
+      "rotate_correct_joint": 231,
+      "pair_flips": 65,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 233,
+      "stable_correct_joint": 230
+    },
+    "paired_views_equal_effective_ridge": {
+      "joint": 335,
+      "worst_policy_correct_joint": 218,
+      "all_three_correct": 209,
+      "all_three_winner_equal": 306,
+      "rotate_correct_joint": 223,
+      "pair_flips": 58,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 223,
+      "stable_correct_joint": 223
+    }
+  },
+  "cases": [
+    {
+      "log": "lane1-pv-budget-2x128-s19-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 119,
+            "train_label_support": [
+              6,
+              7,
+              8,
+              7,
+              7,
+              8,
+              7,
+              8,
+              7,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 119,
+            "ridge": 0.1,
+            "correct": 116,
+            "n": 119,
+            "weight_sha": "222c9713834957b9a24e80cba5f37995b4191e3606787ab1b3340e6ae089f8a2"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 238,
+            "ridge": 0.1,
+            "correct": 238,
+            "n": 238,
+            "weight_sha": "2d9b2dcf3eb35300ac65d24803b76bcdcf3a859f0b81ce9fcef98ae748774693"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 238,
+            "ridge": 0.1,
+            "correct": 238,
+            "n": 238,
+            "weight_sha": "91fea51d3aa878bb8a322da6faf5c263f8e638b24684195e6cd36b6353339a1b"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 238,
+            "ridge": 0.1,
+            "correct": 238,
+            "n": 238,
+            "weight_sha": "0ca07969c907b5b9241ab39c2ae933f1570fc5516fbb9c1fb6861094988b945e"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 238,
+            "ridge": 0.1,
+            "correct": 236,
+            "n": 238,
+            "weight_sha": "a414af7f4825e62cecb21b5e390e4854d73eff0a4c71fcf52f54c7cbe0f943d9"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 238,
+            "ridge": 0.2,
+            "correct": 230,
+            "n": 238,
+            "weight_sha": "18913a354e74e9a02a42c2a39e8ce62b91c7a4870a8b84cd64e0f56ebc990679"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 61,
+          "per_policy_coverage": {
+            "legacy": 61,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 34,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 34,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 6,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 30
+              }
+            ],
+            "worst_policy_correct_joint": 32,
+            "joint": 61,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 29
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 37,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 35,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 36,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 2,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 35
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 5,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 34
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 33
+              }
+            ],
+            "worst_policy_correct_joint": 35,
+            "joint": 61,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 33
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 38,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 38,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 38,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 38,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 38,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 36
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 5,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 35
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 35
+              }
+            ],
+            "worst_policy_correct_joint": 37,
+            "joint": 61,
+            "all_three_winner_equal": 54,
+            "all_three_correct": 34
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 37,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 35,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 36,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 34
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 1,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 36
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 34
+              }
+            ],
+            "worst_policy_correct_joint": 35,
+            "joint": 61,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 34
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 36,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 34,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 35,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 3,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 33
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 5,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 33
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 32
+              }
+            ],
+            "worst_policy_correct_joint": 33,
+            "joint": 61,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 32
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 35,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 32
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 2,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 33
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 32
+              }
+            ],
+            "worst_policy_correct_joint": 33,
+            "joint": 61,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 32
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-budget-2x128-s19-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 121,
+            "train_label_support": [
+              6,
+              7,
+              8,
+              8,
+              7,
+              8,
+              7,
+              8,
+              7,
+              8,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 121,
+            "ridge": 0.1,
+            "correct": 121,
+            "n": 121,
+            "weight_sha": "5ba89dc16c8965b2d40a8439f30f4e28b6bee5b2e6c4d941b640367fcf2e10f6"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 242,
+            "ridge": 0.1,
+            "correct": 242,
+            "n": 242,
+            "weight_sha": "1ba20a9dd694ebba2ae21a8ef0beb13c7b1ca3ea6b750a8ec3cf1b1fa0543517"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 242,
+            "ridge": 0.1,
+            "correct": 242,
+            "n": 242,
+            "weight_sha": "4df3fea2a87693a0ba4e9af1bd2e1c15311db1802a27c3862c02ef67ee0f0b9a"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 242,
+            "ridge": 0.1,
+            "correct": 242,
+            "n": 242,
+            "weight_sha": "38dfacd9332645ae1b659aa40836e3c7f22eed269a2a411b0cc8fd918373d8db"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 242,
+            "ridge": 0.1,
+            "correct": 242,
+            "n": 242,
+            "weight_sha": "c7eb3eb297abeebd766d6f6d12ad2993500bad66c50ff62ee659f46c2e97b36c"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 242,
+            "ridge": 0.2,
+            "correct": 242,
+            "n": 242,
+            "weight_sha": "49fa8342c04bd4bc3f8fd2386f4274ec9746d823d18f8c4c901ac5bbca19c272"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 51,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 51,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 54,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 54,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 10,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 48
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 51
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 51
+              }
+            ],
+            "worst_policy_correct_joint": 51,
+            "joint": 62,
+            "all_three_winner_equal": 52,
+            "all_three_correct": 48
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 59,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 59,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 54,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 54,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 59,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 59,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 57
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 54
+              }
+            ],
+            "worst_policy_correct_joint": 54,
+            "joint": 62,
+            "all_three_winner_equal": 54,
+            "all_three_correct": 53
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 58,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 58,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 53
+              }
+            ],
+            "worst_policy_correct_joint": 55,
+            "joint": 62,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 52
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 57,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 57,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 57,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 57,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 59,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 59,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 57
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 56
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 56
+              }
+            ],
+            "worst_policy_correct_joint": 57,
+            "joint": 62,
+            "all_three_winner_equal": 58,
+            "all_three_correct": 56
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 58,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 58,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 54
+              }
+            ],
+            "worst_policy_correct_joint": 55,
+            "joint": 62,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 53
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 52,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 52,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 50
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 51
+              }
+            ],
+            "worst_policy_correct_joint": 52,
+            "joint": 62,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 50
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-budget-2x128-s43-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 123,
+            "train_label_support": [
+              8,
+              7,
+              7,
+              8,
+              7,
+              8,
+              8,
+              7,
+              7,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 123,
+            "ridge": 0.1,
+            "correct": 122,
+            "n": 123,
+            "weight_sha": "36dd9cc6740859f3a25001e40d313454a475474d43fd03feb869c313cd396f07"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 246,
+            "ridge": 0.1,
+            "correct": 246,
+            "n": 246,
+            "weight_sha": "c5d05222b90bdebc2c072d1fa518b15b2af482b5da950fc66ce3ddc49cf324af"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 246,
+            "ridge": 0.1,
+            "correct": 246,
+            "n": 246,
+            "weight_sha": "86b43e1bca5377a7ee0518aca43131267be605c4f27d94759b51870e8363d652"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 246,
+            "ridge": 0.1,
+            "correct": 246,
+            "n": 246,
+            "weight_sha": "7b141f4429a8f26ae6dc0266b02262e1edc76dc537ef8df4d9b306096a0424af"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 246,
+            "ridge": 0.1,
+            "correct": 244,
+            "n": 246,
+            "weight_sha": "0d6d407429324ef16648d78452690dc7da77bf9cc5e3d6df796e0b43b7ebe2cc"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 246,
+            "ridge": 0.2,
+            "correct": 243,
+            "n": 246,
+            "weight_sha": "3f8b61a0cc08a297dfa0acb37d20018d9d9d4a876af14b62269c29af23e6773c"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 28,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 27
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 27
+              }
+            ],
+            "worst_policy_correct_joint": 28,
+            "joint": 62,
+            "all_three_winner_equal": 54,
+            "all_three_correct": 26
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 30,
+            "joint": 62,
+            "all_three_winner_equal": 54,
+            "all_three_correct": 27
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 27,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 27,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 27,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 27,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 24
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 25
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 25
+              }
+            ],
+            "worst_policy_correct_joint": 27,
+            "joint": 62,
+            "all_three_winner_equal": 51,
+            "all_three_correct": 23
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 29,
+            "joint": 62,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 28
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 29
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 62,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 28
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 30,
+            "joint": 62,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 28
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-budget-2x128-s43-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 122,
+            "train_label_support": [
+              8,
+              7,
+              7,
+              8,
+              7,
+              7,
+              8,
+              7,
+              7,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 122,
+            "ridge": 0.1,
+            "correct": 122,
+            "n": 122,
+            "weight_sha": "2bc01bd47c84d9a383e16d693a51e8bb2a80ec0dcc8845e1135b26bf127115ac"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 244,
+            "ridge": 0.1,
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "e3dc884598a4387f6da47d7ddb2093b6a1551d9343486930b6cb54365e8c1c9a"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 244,
+            "ridge": 0.1,
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "4977bbd33161d992acda35cbd95523a4fa17a208c21995a9fd19f69fef9a6d59"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 244,
+            "ridge": 0.1,
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "9dd9a3d96fa0ceb6dad3dc932a0f43f314c0e541410be5bdd3180f964e6a5135"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 244,
+            "ridge": 0.1,
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "a51be7589d7fa2f641c105ea9c82089263fdfadfa1b9600264b3030f3f2ef81f"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 244,
+            "ridge": 0.2,
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "f4957f1caec8a435352faf0767383f0b6f0c0dd45c8296c2566581b38e9dbb4d"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 52,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 52,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 53,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 53,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 53,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 53,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 51
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 50
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 51
+              }
+            ],
+            "worst_policy_correct_joint": 52,
+            "joint": 62,
+            "all_three_winner_equal": 56,
+            "all_three_correct": 49
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 53,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 53,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 52
+              }
+            ],
+            "worst_policy_correct_joint": 53,
+            "joint": 62,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 52
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 57,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 57,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 54,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 54,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 52,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 52,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 52
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 51
+              }
+            ],
+            "worst_policy_correct_joint": 52,
+            "joint": 62,
+            "all_three_winner_equal": 56,
+            "all_three_correct": 51
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 56
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 54
+              }
+            ],
+            "worst_policy_correct_joint": 55,
+            "joint": 62,
+            "all_three_winner_equal": 59,
+            "all_three_correct": 54
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 54
+              }
+            ],
+            "worst_policy_correct_joint": 55,
+            "joint": 62,
+            "all_three_winner_equal": 58,
+            "all_three_correct": 53
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 54,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 54,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 54,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 54,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 53
+              }
+            ],
+            "worst_policy_correct_joint": 54,
+            "joint": 62,
+            "all_three_winner_equal": 58,
+            "all_three_correct": 52
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-budget-8x512-s19-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 8,
+            "width": 512,
+            "neurons": 4096,
+            "seed": 19,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 88,
+            "train_label_support": [
+              6,
+              7,
+              7,
+              5,
+              5,
+              4,
+              4,
+              7,
+              6,
+              5,
+              4,
+              4,
+              5,
+              5,
+              7,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 88,
+            "ridge": 0.1,
+            "correct": 86,
+            "n": 88,
+            "weight_sha": "5db0583e4cfcb51b083aa8e2cea88f40d45910f5a12667bd9165b16dd2f67224"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 174,
+            "n": 176,
+            "weight_sha": "d0023f30993d8cb90eeaf761000b475dedfe3cd51f44b6af4902d298d33fd4a7"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "f863c5f6554a0ee005c4460b4e0496eab108df1324d3d3e365312845d60d92a3"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 174,
+            "n": 176,
+            "weight_sha": "8032c01ef0a6fdc466298b709e8f292b06e8f73bbe6849c2f9199a439e2efe62"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 173,
+            "n": 176,
+            "weight_sha": "f325bbedce79c4b4f131ef3782f28f76a0bed4ae9635e7dd6f654c65e2ba77b9"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 176,
+            "ridge": 0.2,
+            "correct": 168,
+            "n": 176,
+            "weight_sha": "683bb311ce66f6c89013de55fd36410d52c47fe82d95fe76e37a804471a96d55"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 44,
+          "per_policy_coverage": {
+            "legacy": 44,
+            "stable": 44,
+            "rotate": 44
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 23,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 23,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 20
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 20
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 24,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 24,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 22
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 40,
+            "all_three_correct": 20
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 23,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 23,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 21,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 21,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 21
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 20
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 20
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 22
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 22
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 22
+              }
+            ],
+            "worst_policy_correct_joint": 22,
+            "joint": 44,
+            "all_three_winner_equal": 44,
+            "all_three_correct": 22
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 23,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 23,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 21
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 40,
+            "all_three_correct": 20
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 21,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 21,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 21
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 21
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 22
+              }
+            ],
+            "worst_policy_correct_joint": 21,
+            "joint": 44,
+            "all_three_winner_equal": 43,
+            "all_three_correct": 21
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-budget-8x512-s19-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 8,
+            "width": 512,
+            "neurons": 4096,
+            "seed": 19,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 88,
+            "train_label_support": [
+              6,
+              7,
+              7,
+              5,
+              5,
+              4,
+              4,
+              7,
+              6,
+              5,
+              4,
+              4,
+              5,
+              5,
+              7,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "candidate_count": 16,
+            "no_train_extra_holdout_overlap": true,
+            "fit_protocols": "single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty"
+          }
+        },
+        {
+          "fit": {
+            "name": "single_legacy",
+            "observations": 88,
+            "ridge": 0.1,
+            "correct": 88,
+            "n": 88,
+            "weight_sha": "03490ac4d6fd3c5bcee229cefa27d5bc293035e49f92c286579ddcc397b5cc93"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "4e11b59d7bc356a22b59d0b4179aa2b784cfd2e481fe8eefa648e12028a6b460"
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_stable",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "3c82df227a95bf9284cfb20941dcc754b610b759e648b90d15d3bfd1e2ae29fc"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "b095599819b40ac7a51fa13d8b093dda598e8954cb275641f6aead898abbef9c"
+          }
+        },
+        {
+          "fit": {
+            "name": "independent_stimuli",
+            "observations": 176,
+            "ridge": 0.1,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "a73afe824209847eda4b68713f804cc68acec1c3525099294e37044f2f2a7795"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views_equal_effective_ridge",
+            "observations": 176,
+            "ridge": 0.2,
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "a9b55bab1ddd4118f32734e9f2a86388fb03e2d1a41909b3bf62d38b78c044da"
+          }
+        },
+        {
+          "duplicate_equivalence": {
+            "duplicate_lambda": 0.1,
+            "single_lambda": 0.05,
+            "max_abs_weight_difference": 0.0
+          }
+        },
+        {
+          "heldout_joint_eventful": 44,
+          "per_policy_coverage": {
+            "legacy": 44,
+            "stable": 44,
+            "rotate": 44
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "single_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 30,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 26
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 26
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 28,
+            "joint": 44,
+            "all_three_winner_equal": 38,
+            "all_three_correct": 26
+          }
+        },
+        {
+          "native_recipient_verified": "single_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 32,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 30
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 44,
+            "all_three_winner_equal": 38,
+            "all_three_correct": 29
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "duplicate_stable",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 34,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 29
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 44,
+            "all_three_winner_equal": 36,
+            "all_three_correct": 28
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_stable",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 32
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 31
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 30
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "independent_stimuli",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 33,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 31
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 44,
+            "all_three_winner_equal": 40,
+            "all_three_correct": 31
+          }
+        },
+        {
+          "native_recipient_verified": "independent_stimuli",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views_equal_effective_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 26
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 26
+              }
+            ],
+            "worst_policy_correct_joint": 28,
+            "joint": 44,
+            "all_three_winner_equal": 40,
+            "all_three_correct": 26
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views_equal_effective_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    }
+  ],
+  "source": "\"\"\"One disposable real Flat/Coincidence SLL supervised synthetic decoder pilot.\"\"\"\nimport copy,inspect,json,math,os,random,sys,textwrap,time\nimport numpy as np,torch\nsys.path.insert(0,\"tests\")\nfrom test_v19_spiking_language import tiny_core\nfrom ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE\nfrom ziwago.cortex.son_reflection import SONReflectiveColumn\nfrom ziwago.organism.physiology import OrganismPhysiology\nfrom ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop\nfrom ziwago.cognition.language.local_projector import LocalProjector\nfrom ziwago.organism.trainer_handoff import data_sha256\nimport ziwago.cortex.column as cm\nz,w,seed=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])\ncpu_only=True\ndistinct=float(sys.argv[4])\ntorch.set_num_threads(min(2,len(os.sched_getaffinity(0))))\nrandom.seed(seed);np.random.seed(seed);torch.manual_seed(seed)\nif not cpu_only:\n    torch.cuda.manual_seed_all(seed);torch.cuda.set_per_process_memory_fraction(.60)\ntorch.backends.cuda.matmul.allow_tf32=False\ntorch.backends.cudnn.allow_tf32=False\nc=tiny_core();cfg=copy.deepcopy(c.life.cfg);cfg.ticks_per_token=1\ndel c.life\nc.seed=seed;c.collect_telemetry=False\nc.moe_cortex=SparselyGatedCorticalMoE(z,w,64,seed=seed,collect_telemetry=False)\nc.son_column=SONReflectiveColumn(w,z,64,seed=seed)\nc.chemistry=OrganismPhysiology(z)\nc.spiking_language_loop=CoincidenceLanguageLoop(c.moe_cortex,seed=seed+1,collect_telemetry=False)\nloop=c.spiking_language_loop\nids=list(range(16));loop.ensure_tokens(ids)\nc.enable_integrated_organism(cfg)\nfor col in c.moe_cortex.columns:\n    col.pyr.cfg.stochastic=False;col.pyr.cfg.c_m=.1;col.pyr.cfg.refractory=0\n    col.w_ff.w_slow.fill_(2.);col.w_ff.mask.fill_(True);col.w_ff.enable_block_sparse=False\nc.learning_enabled=False;c.life.learning_enabled=False;loop.learning_enabled=False\nif not cpu_only:c.to(\"cuda\").to(\"cpu\")\nelse:c.to(\"cpu\")\n# 8 overlapping class pairs. A shared 4-input signal plus a distinct 2-input\n# subpattern; labels defined *before* capturing any native event.\nprototypes=[]\nfor label in ids:\n    x=torch.full((64,),.25)\n    pair=label//2\n    x[pair*4:(pair+1)*4]=3.0\n    start=32+label*2;x[start:start+2]=distinct\n    prototypes.append(x)\ndef episodes(split,number):\n    # Independent random generator for stimulus perturbations and order.\n    # Shared prototypes intentional; test instances are unseen.\n    rng=torch.Generator().manual_seed(seed+ (10000 if split==\"train\" else 20000))\n    result=[]\n    for ep in range(number):\n        order=torch.randperm(32,generator=rng)%16\n        seq=[]\n        for i,k in enumerate(order.tolist()):\n            scale=float(.80+.4*torch.rand((),generator=rng))\n            noise=torch.rand(64,generator=rng)*.20\n            inp=(prototypes[k]*scale+noise).contiguous()\n            seq.append((inp,k,i%8==0))\n        result.append(seq)\n    return result\ntrain=episodes(\"train\",4);heldout=episodes(\"heldout\",2)\n# Prove no exact stimulus instance crosses split.\ntrain_sha={data_sha256(a) for ep in train for a,_,_ in ep}\nheldout_sha={data_sha256(a) for ep in heldout for a,_,_ in ep}\nassert len(train_sha)==128 and len(heldout_sha)==64 and not (train_sha&heldout_sha)\ndef step(x,onset,dev):\n    out=c.life.present(c,x.to(dev),plastic_override=False,hippocampal_learning_override=False,route_lock_ids=[0,1])\n    out.language_onset=onset\n    scores=loop.predict(out,loop.token_ids)\n    assert len(out.zone_event_frames)==1 and torch.isfinite(scores).all()\n    return out.zone_event_frames[0],scores,bool(loop.last_spike_nonzero)\nfor t in range(4):step(torch.full((64,),3.),t==0,\"cpu\")\nbase=c.export_runtime_state();base_sha=data_sha256(base)\ninitial_w=loop.w_projector.detach().clone();initial_w_sha=data_sha256(initial_w)\n\n# Predeclare policies and split before looking at any heldout feature.\noriginal=cm.CorticalColumn.step\nsrc=textwrap.dedent(inspect.getsource(original));needle=\"topk_indices = pyr_s.topk(k, dim=1).indices\"\nassert src.count(needle)==1\nsrc=src.replace(needle,\"topk_indices = _select_pv(self,pyr_s,k)\")\nmode=\"legacy\"\n# Unseen deterministic rotation over a precommitted cell ordering, no\n# data/label influence and no hardware-specific branches.\nperms={id(col):torch.randperm(w,generator=torch.Generator().manual_seed(seed+50000+i))\n       for i,col in enumerate(c.moe_cortex.columns)}\n# Object identities may be refreshed by restore; semantic column names stable.\nperm_names={col.pyr.name:perms[id(col)] for col in c.moe_cortex.columns}\nassert len(perm_names)==z\ndef select(col,spikes,k):\n    if mode==\"legacy\":return spikes.topk(k,dim=1).indices\n    if mode==\"stable\":return torch.argsort(spikes,dim=1,descending=True,stable=True)[:,:k]\n    if mode==\"rotate\":\n        order=torch.roll(perm_names[col.pyr.name].to(spikes.device),int(c.moe_cortex.global_clock_tick)%w)\n        chosen=torch.argsort(spikes.index_select(1,order),dim=1,descending=True,stable=True)[:,:k]\n        return order[chosen]\n    raise ValueError(mode)\nglobs=dict(vars(cm));globs[\"_select_pv\"]=select\nexec(compile(src,\"<disposable-pv-domain-training>\",\"exec\"),globs)\ncm.CorticalColumn.step=globs[\"step\"]\ndef capture(split,policy):\n    global mode\n    mode=policy\n    records=[]\n    for ep_i,ep in enumerate(split):\n        for i,(x,target,onset) in enumerate(ep):\n            f,scores,event=step(x,onset,\"cpu\")\n            records.append({\"episode\":ep_i,\"position\":i,\"label\":target,\"event\":event,\n                \"feature\":loop.last_features.detach().clone(),\"raster\":f.spikes_by_zone.detach().cpu().clone()!=0})\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n    return records\ntry:\n    train_a=capture(train,\"legacy\");train_b=capture(train,\"stable\")\n    assert len(train_a)==len(train_b)==128\n    # Additional independent stimulus variants with the same class and\n    # position schedule, captured once through the original physiology.\n    rng=torch.Generator().manual_seed(seed+30000)\n    extra=[]\n    for ep in train:\n        seq=[]\n        for _,k,onset in ep:\n            scale=float(.80+.4*torch.rand((),generator=rng))\n            noise=torch.rand(64,generator=rng)*.20\n            seq.append(((prototypes[k]*scale+noise).contiguous(),k,onset))\n        extra.append(seq)\n    extra_sha={data_sha256(a) for ep in extra for a,_,_ in ep}\n    assert len(extra_sha)==128 and not(extra_sha&train_sha) and not(extra_sha&heldout_sha)\n    train_c=capture(extra,\"legacy\")\n    # Match exact valid input positions and class counts across ALL fits.\n    matched=[i for i,(a,b,c0) in enumerate(zip(train_a,train_b,train_c)) if a[\"event\"] and b[\"event\"] and c0[\"event\"]]\n    ys=torch.tensor([train_a[i][\"label\"] for i in matched])\n    assert all(train_a[i][\"label\"]==train_b[i][\"label\"]==train_c[i][\"label\"] for i in matched)\n    counts=torch.bincount(ys,minlength=16)\n    A=torch.stack([train_a[i][\"feature\"] for i in matched])\n    B=torch.stack([train_b[i][\"feature\"] for i in matched])\n    C=torch.stack([train_c[i][\"feature\"] for i in matched])\n    Y=torch.cat((ys,ys))\n    print(json.dumps({\"protocol\":{\"zones\":z,\"width\":w,\"neurons\":z*w,\"seed\":seed,\"difficulty\":distinct,\n      \"train_attempts\":128,\"train_matched_events\":len(matched),\"train_label_support\":counts.tolist(),\n      \"heldout_attempts_per_policy\":64,\"candidate_count\":16,\"no_train_extra_holdout_overlap\":True,\n      \"fit_protocols\":\"single legacy; duplicate legacy; duplicate stable; paired physical views; paired same-physiology independent stimulus; paired physical views ridge=.2 to equalize effective penalty\"}}),flush=True)\n    candidates={}\n    for fitname,X,y,lam in (\n        (\"single_legacy\",A,ys,.1),\n        (\"duplicate_legacy\",torch.cat((A,A)),Y,.1),\n        (\"duplicate_stable\",torch.cat((B,B)),Y,.1),\n        (\"paired_views\",torch.cat((A,B)),Y,.1),\n        (\"independent_stimuli\",torch.cat((A,C)),Y,.1),\n        (\"paired_views_equal_effective_ridge\",torch.cat((A,B)),Y,.2)):\n        acc=LocalProjector(loop.d_features,ids,ridge=lam,device=\"cpu\")\n        acc.observe_batch(X,y,torch.ones(len(y),dtype=torch.bool))\n        expected=counts if len(y)==len(ys) else 2*counts\n        assert torch.equal(acc.counts,expected)\n        acc.commit(loop)\n        W=loop.w_projector.detach().clone()\n        scores=loop.decoder_input(X)@W\n        candidates[fitname]=W\n        print(json.dumps({\"fit\":{\"name\":fitname,\"observations\":len(y),\"ridge\":lam,\n              \"correct\":int((scores.argmax(1)==y).sum()),\"n\":len(y),\"weight_sha\":data_sha256(W)}}),flush=True)\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n    # Algebraic control: duplicating exactly the same row changes only the\n    # effective regularization, so W should equal the single-view lambda/2 fit.\n    half=LocalProjector(loop.d_features,ids,ridge=.05,device=\"cpu\")\n    half.observe_batch(A,ys,torch.ones(len(ys),dtype=torch.bool));half.commit(loop)\n    dmax=float((loop.w_projector-candidates[\"duplicate_legacy\"]).abs().max())\n    torch.testing.assert_close(loop.w_projector,candidates[\"duplicate_legacy\"],rtol=1e-5,atol=2e-6)\n    print(json.dumps({\"duplicate_equivalence\":{\"duplicate_lambda\":.1,\"single_lambda\":.05,\"max_abs_weight_difference\":dmax}}),flush=True)\n    c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n    assert data_sha256(c.export_runtime_state())==base_sha\n    # All holdout features captured once per policy, no training or selection.\n    evals={policy:capture(heldout,policy) for policy in (\"legacy\",\"stable\",\"rotate\")}\n    joint=[i for i in range(64) if all(rows[i][\"event\"] for rows in evals.values())]\n    print(json.dumps({\"heldout_joint_eventful\":len(joint),\"per_policy_coverage\":{k:sum(r[\"event\"] for r in v) for k,v in evals.items()},\"attempted\":64}),flush=True)\n    for fitname,W in candidates.items():\n        scores={};metrics={}\n        for policy,rows in evals.items():\n            features=torch.stack([r[\"feature\"] for r in rows])\n            S=loop.decoder_input(features)@W\n            y=torch.tensor([r[\"label\"] for r in rows])\n            events=torch.tensor([r[\"event\"] for r in rows],dtype=torch.bool)\n            pred=S.argmax(1);actual=pred==y\n            scores[policy]=S\n            metrics[policy]={\"correct_eventful\":int((actual&events).sum()),\"eventful\":int(events.sum()),\"attempted\":len(rows),\n                             \"correct_joint\":int(actual[joint].sum()),\"joint\":len(joint)}\n        pairs=[]\n        for a,b in ((\"legacy\",\"stable\"),(\"legacy\",\"rotate\"),(\"stable\",\"rotate\")):\n            xa,xb=scores[a],scores[b]\n            shared=[i for i in range(64) if evals[a][i][\"event\"] and evals[b][i][\"event\"]]\n            flips=int((xa.argmax(1)[shared]!=xb.argmax(1)[shared]).sum())\n            both_correct=int(sum(int(xa[i].argmax())==evals[a][i][\"label\"] and int(xb[i].argmax())==evals[b][i][\"label\"] for i in shared))\n            pairs.append({\"pair\":[a,b],\"joint_eventful\":len(shared),\"winner_flips\":flips,\n                          \"event_gate_flips\":sum(evals[a][i][\"event\"]!=evals[b][i][\"event\"] for i in range(64)),\n                          \"spike_differences\":int(sum((evals[a][i][\"raster\"]!=evals[b][i][\"raster\"]).sum() for i in range(64))),\n                          \"both_correct\":both_correct})\n        worst_joint=min(m[\"correct_joint\"] for m in metrics.values())\n        all_same=int(sum(len({int(scores[k][i].argmax()) for k in scores})==1 for i in joint))\n        all_correct=int(sum(all(int(scores[k][i].argmax())==evals[k][i][\"label\"] for k in scores) for i in joint))\n        print(json.dumps({\"result\":{\"fit\":fitname,\"metrics\":metrics,\"pairwise\":pairs,\"worst_policy_correct_joint\":worst_joint,\n                         \"joint\":len(joint),\"all_three_winner_equal\":all_same,\"all_three_correct\":all_correct}}),flush=True)\n        # Native recipient check, actual W installed, heldout replay of first\n        # episode on unseen policy. Compare actual predict with saved features.\n        loop.w_projector.copy_(W)\n        mode=\"rotate\"\n        for i,(x,target,onset) in enumerate(heldout[0]):\n            f,logits,event=step(x,onset,\"cpu\")\n            torch.testing.assert_close(logits,scores[\"rotate\"][i],rtol=1e-5,atol=2e-6)\n            assert event==evals[\"rotate\"][i][\"event\"]\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n        print(json.dumps({\"native_recipient_verified\":fitname,\"replayed_positions\":32,\"exact_restore\":True}),flush=True)\nfinally:cm.CorticalColumn.step=original\n",
+  "notes": [
+    "CPU policy stress test on real native Flat event observations in a synthetic 16-class task. Same event-support intersection across legacy, stable and an independently jittered stimulus on legacy; all candidate fits except single baseline receive identical row count and class support, heldout identical with unseen rotating PV.",
+    "Exact duplicate legacy rows mathematically equivalent to a single-view ridge with half lambda, confirmed zero or roundoff-level weight difference. This separates mere duplicate counts/effective regularization from physiological event diversity. Added independent stimulus variation as an alternative useful extra observation at identical count.",
+    "Paired views with lambda=.2 controls effective regularization versus single legacy lambda=.1. Compare paired views .1 to duplicate or independent stimulus .1 at same evidence count. No heldout selection/tuning. All native recipient replays verified and exact restoration; no production modification. Serial data are correlated; descriptive effect only."
+  ]
+}

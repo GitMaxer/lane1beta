@@ -1,0 +1,2461 @@
+{
+  "experiment": "Native context-dependent choice with equal current query; matched PV training and causal cue ablation",
+  "revision": "22816b81c119e959197e725738e33077202fbba5",
+  "aggregate": {
+    "baseline_duplicate_legacy": {
+      "joint": 144,
+      "all_three_correct": 144,
+      "all_three_equal": 144,
+      "no_history_correct": 31,
+      "no_history_eventful": 144,
+      "neutral_correct": 54,
+      "neutral_eventful": 432,
+      "pair_flips": 0,
+      "pair_joint": 432,
+      "physical_raster_differences": 0,
+      "query_raster_differences": 0
+    },
+    "baseline_paired_views": {
+      "joint": 144,
+      "all_three_correct": 144,
+      "all_three_equal": 144,
+      "no_history_correct": 31,
+      "no_history_eventful": 144,
+      "neutral_correct": 54,
+      "neutral_eventful": 432,
+      "pair_flips": 0,
+      "pair_joint": 432,
+      "physical_raster_differences": 0,
+      "query_raster_differences": 0
+    },
+    "stress_duplicate_legacy": {
+      "joint": 96,
+      "all_three_correct": 96,
+      "all_three_equal": 96,
+      "no_history_correct": 12,
+      "no_history_eventful": 96,
+      "neutral_correct": 36,
+      "neutral_eventful": 288,
+      "pair_flips": 0,
+      "pair_joint": 288,
+      "physical_raster_differences": 69922,
+      "query_raster_differences": 35694
+    },
+    "stress_paired_views": {
+      "joint": 96,
+      "all_three_correct": 96,
+      "all_three_equal": 96,
+      "no_history_correct": 12,
+      "no_history_eventful": 96,
+      "neutral_correct": 36,
+      "neutral_eventful": 288,
+      "pair_flips": 0,
+      "pair_joint": 288,
+      "physical_raster_differences": 69922,
+      "query_raster_differences": 35694
+    }
+  },
+  "cases": [
+    {
+      "log": "lane1-pv-context-2x128-s19-g0.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "gap": 0,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "19017f8713315b5f4f6122eec09197c92e2cef291ecb828c0a5e1e6abda7de28"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "19017f8713315b5f4f6122eec09197c92e2cef291ecb828c0a5e1e6abda7de28"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 8,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 8,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 8,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 8,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-2x128-s19-g1.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "gap": 1,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "f0fd5387d84509dd138e1ace1526cff7e6d710e52f8b30d82e7fed76c6aec8c4"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "f0fd5387d84509dd138e1ace1526cff7e6d710e52f8b30d82e7fed76c6aec8c4"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 4,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 4,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 4,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 4,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-2x128-s43-g0.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "gap": 0,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "8783228c6ec1116a8096c89924e275e2d758a0ce49cb2fc65f1b80d7ad6f14a4"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "8783228c6ec1116a8096c89924e275e2d758a0ce49cb2fc65f1b80d7ad6f14a4"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 7,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 7,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 7,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 7,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-2x128-s43-g1.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "gap": 1,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "3fabf1afbd93896cdd417e265afcc953897f7a4f45824294b658096c28f8b44f"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "3fabf1afbd93896cdd417e265afcc953897f7a4f45824294b658096c28f8b44f"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-4x256-s19-g0.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 4,
+            "width": 256,
+            "neurons": 1024,
+            "seed": 19,
+            "gap": 0,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "94edcf64d56477b48437969f76947ce046e24ef4b9bf98ccc0b9ceb02cbe4dd4"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "94edcf64d56477b48437969f76947ce046e24ef4b9bf98ccc0b9ceb02cbe4dd4"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 6,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 6,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 6,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 6,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-4x256-s19-g1.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 4,
+            "width": 256,
+            "neurons": 1024,
+            "seed": 19,
+            "gap": 1,
+            "classes": 8,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "8cd2976b2b56ca9e3019d61a641b1fc26d3c3285a2febebe590a7c622a665df2"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "8cd2976b2b56ca9e3019d61a641b1fc26d3c3285a2febebe590a7c622a665df2"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-stress-2x128-s19-g0.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "gap": 0,
+            "classes": 8,
+            "warm_ticks": 10,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "0f78d2ef9814b3b59238315aa1b879c3ab89535b50289499f921127570637cd2"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "9030e0d7b7d59053666e3735574c50cb597876752b4ad679620c8046adac1740"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3940,
+                "query_spike_differences": 2116
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 2788,
+                "query_spike_differences": 1492
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3840,
+                "query_spike_differences": 1968
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3940,
+                "query_spike_differences": 2116
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 2788,
+                "query_spike_differences": 1492
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3840,
+                "query_spike_differences": 1968
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-stress-2x128-s19-g1.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "gap": 1,
+            "classes": 8,
+            "warm_ticks": 10,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "13066aac65938d5d7832d59b424425d0ee941df97583afc0ef4d3f67788e3ca0"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "0a516b3b8e5626a00579d9dc176eb936820be0a432d5496c19169768e5121559"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 6685,
+                "query_spike_differences": 2771
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 4884,
+                "query_spike_differences": 2122
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5881,
+                "query_spike_differences": 2041
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 6685,
+                "query_spike_differences": 2771
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 4884,
+                "query_spike_differences": 2122
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5881,
+                "query_spike_differences": 2041
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-stress-4x256-s19-g0.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 4,
+            "width": 256,
+            "neurons": 1024,
+            "seed": 19,
+            "gap": 0,
+            "classes": 8,
+            "warm_ticks": 9,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "d02643b480b11a8e9aadb2d115af1f0089eefc18479aa8b273304e90d2ef8269"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "80e1866451c31ba62ecae14f5a5d5c79b6177a0f5800394c0cc0d84a474a5e1a"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5161,
+                "query_spike_differences": 3913
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3865,
+                "query_spike_differences": 2785
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5808,
+                "query_spike_differences": 4200
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5161,
+                "query_spike_differences": 3913
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 3865,
+                "query_spike_differences": 2785
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 5808,
+                "query_spike_differences": 4200
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-context-stress-4x256-s19-g1.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 4,
+            "width": 256,
+            "neurons": 1024,
+            "seed": 19,
+            "gap": 1,
+            "classes": 8,
+            "warm_ticks": 9,
+            "train_attempts": 32,
+            "train_joint_eventful": 32,
+            "train_label_support": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "heldout_attempts": 24,
+            "same_query_within_block": true,
+            "fresh_anchor_per_trial": true,
+            "chance": 0.125,
+            "ridge": 0.1
+          }
+        },
+        {
+          "fit": {
+            "name": "duplicate_legacy",
+            "correct": 64,
+            "n": 64,
+            "digest": "f42801f9a8f70cc0cf12fcd6ad6a05f5f9116cbda066660f3031d1c80fa54ff6"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_views",
+            "correct": 64,
+            "n": 64,
+            "digest": "c603e4d89b798a0aec1dbc22aae36af8a22e0514da363225e63f9455ef51c51e"
+          }
+        },
+        {
+          "result": {
+            "fit": "duplicate_legacy",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 9743,
+                "query_spike_differences": 4607
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 7367,
+                "query_spike_differences": 3527
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 9960,
+                "query_spike_differences": 4152
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "duplicate_legacy",
+          "positions": 8,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_views",
+            "metrics": {
+              "legacy": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "stable": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "rotate": {
+                "correct": 24,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 24,
+                "joint": 24
+              },
+              "no_history": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_legacy": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_stable": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              },
+              "neutral_rotate": {
+                "correct": 3,
+                "eventful": 24,
+                "attempted": 24,
+                "correct_joint": 3,
+                "joint": 24
+              }
+            },
+            "pairs": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 9743,
+                "query_spike_differences": 4607
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 7367,
+                "query_spike_differences": 3527
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint": 24,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "all_trial_spike_differences": 9960,
+                "query_spike_differences": 4152
+              }
+            ],
+            "joint": 24,
+            "all_three_correct": 24,
+            "all_three_equal": 24
+          }
+        },
+        {
+          "native_recipient_verified": "paired_views",
+          "positions": 8,
+          "exact_restore": true
+        }
+      ]
+    }
+  ],
+  "source": {
+    "pv_context_probe.py": "\"\"\"CPU native contextual delayed-token diagnostic, no production data.\"\"\"\nimport copy,inspect,json,os,random,sys,textwrap\nimport numpy as np,torch\nsys.path.insert(0,\"tests\")\nfrom test_v19_spiking_language import tiny_core\nfrom ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE\nfrom ziwago.cortex.son_reflection import SONReflectiveColumn\nfrom ziwago.organism.physiology import OrganismPhysiology\nfrom ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop\nfrom ziwago.cognition.language.local_projector import LocalProjector\nfrom ziwago.organism.trainer_handoff import data_sha256\nimport ziwago.cortex.column as cm\nz,w,seed,gap=map(int,sys.argv[1:5])\ntorch.set_num_threads(min(2,len(os.sched_getaffinity(0))))\nrandom.seed(seed);np.random.seed(seed);torch.manual_seed(seed)\nc=tiny_core();cfg=copy.deepcopy(c.life.cfg);cfg.ticks_per_token=1\ndel c.life\nc.seed=seed;c.collect_telemetry=False\nc.moe_cortex=SparselyGatedCorticalMoE(z,w,64,seed=seed,collect_telemetry=False)\nc.son_column=SONReflectiveColumn(w,z,64,seed=seed)\nc.chemistry=OrganismPhysiology(z)\nc.spiking_language_loop=CoincidenceLanguageLoop(c.moe_cortex,seed=seed+1,collect_telemetry=False)\nloop=c.spiking_language_loop;ids=list(range(8));loop.ensure_tokens(ids)\nc.enable_integrated_organism(cfg)\nfor col in c.moe_cortex.columns:\n    col.pyr.cfg.stochastic=False;col.pyr.cfg.c_m=.1;col.pyr.cfg.refractory=0\n    col.w_ff.w_slow.fill_(2.);col.w_ff.mask.fill_(True);col.w_ff.enable_block_sparse=False\nc.learning_enabled=False;c.life.learning_enabled=False;loop.learning_enabled=False\nc.to(\"cpu\")\ndef step(x,onset):\n    out=c.life.present(c,x,plastic_override=False,hippocampal_learning_override=False,route_lock_ids=[0,1])\n    out.language_onset=onset\n    scores=loop.predict(out,loop.token_ids)\n    assert len(out.zone_event_frames)==1 and torch.isfinite(scores).all()\n    return out.zone_event_frames[0],scores,bool(loop.last_spike_nonzero)\nfor t in range(4):step(torch.full((64,),3.),t==0)\nbase=c.export_runtime_state();base_sha=data_sha256(base);orig_w=loop.w_projector.detach().clone()\ndef blocks(split,n):\n    rng=torch.Generator().manual_seed(seed+(10000 if split==\"train\" else 20000))\n    result=[]\n    for b in range(n):\n        # Query, spacer, and neutral cue depend only on block, not target.\n        query=torch.full((64,),2.5)+torch.rand(64,generator=rng)*.4\n        spacer=torch.full((64,),1.5)+torch.rand(64,generator=rng)*.4\n        neutral=torch.full((64,),1.0)+torch.rand(64,generator=rng)*.2\n        order=torch.randperm(8,generator=rng).tolist()\n        samples=[]\n        for k in order:\n            # Distinct earlier cue only. Exact same current query and\n            # optional spacer for every class in the block.\n            cue=torch.full((64,),.25)\n            cue[k*8:(k+1)*8]=3.\n            cue=cue*float(.85+.3*torch.rand((),generator=rng))+torch.rand(64,generator=rng)*.2\n            samples.append({\"label\":k,\"cue\":cue,\"query\":query,\"spacer\":spacer,\"neutral\":neutral,\"block\":b})\n        result.extend(samples)\n    return result\ntrain=blocks(\"train\",4);heldout=blocks(\"heldout\",3)\nassert not ({data_sha256(s[\"query\"]) for s in train}&{data_sha256(s[\"query\"]) for s in heldout})\nassert all(len({data_sha256(s[\"query\"]) for s in train if s[\"block\"]==b})==1 for b in range(4))\nassert all(len({data_sha256(s[\"query\"]) for s in heldout if s[\"block\"]==b})==1 for b in range(3))\noriginal=cm.CorticalColumn.step\nsrc=textwrap.dedent(inspect.getsource(original));needle=\"topk_indices = pyr_s.topk(k, dim=1).indices\"\nassert src.count(needle)==1\nsrc=src.replace(needle,\"topk_indices = _select_pv(self,pyr_s,k)\")\nmode=\"legacy\"\nperm_names={col.pyr.name:torch.randperm(w,generator=torch.Generator().manual_seed(seed+50000+i))\n            for i,col in enumerate(c.moe_cortex.columns)}\ndef select(col,spikes,k):\n    if mode==\"legacy\":return spikes.topk(k,dim=1).indices\n    if mode==\"stable\":return torch.argsort(spikes,dim=1,descending=True,stable=True)[:,:k]\n    if mode==\"rotate\":\n        order=torch.roll(perm_names[col.pyr.name],int(c.moe_cortex.global_clock_tick)%w)\n        return order[torch.argsort(spikes.index_select(1,order),dim=1,descending=True,stable=True)[:,:k]]\n    raise ValueError(mode)\nglobs=dict(vars(cm));globs[\"_select_pv\"]=select\nexec(compile(src,\"<context-probe>\",\"exec\"),globs)\ncm.CorticalColumn.step=globs[\"step\"]\ndef restore():\n    c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n    assert data_sha256(c.export_runtime_state())==base_sha\ndef trial(s,policy,ablation=None):\n    global mode\n    mode=policy\n    _,_,cue_event=step(s[\"neutral\"] if ablation==\"neutral\" else s[\"cue\"],True)\n    if gap:\n        for i in range(gap):step(s[\"spacer\"],False)\n    if ablation==\"no_history\":loop.trace_control=\"no-history\"\n    f,score,event=step(s[\"query\"],False)\n    row={\"label\":s[\"label\"],\"block\":s[\"block\"],\"event\":event,\"cue_event\":cue_event,\"feature\":loop.last_features.detach().clone(),\n         \"raster\":f.spikes_by_zone.detach().cpu().clone()!=0,\"logits\":score.detach().clone()}\n    return row\ndef capture(samples,policy,ablation=None):\n    obs=[]\n    for s in samples:\n        obs.append(trial(s,policy,ablation))\n        restore()\n    return obs\ntry:\n    aa=capture(train,\"legacy\");bb=capture(train,\"stable\")\n    matched=[i for i,(a,b) in enumerate(zip(aa,bb)) if a[\"event\"] and b[\"event\"]]\n    ys=torch.tensor([aa[i][\"label\"] for i in matched]);counts=torch.bincount(ys,minlength=8)\n    print(json.dumps({\"protocol\":{\"zones\":z,\"width\":w,\"neurons\":z*w,\"seed\":seed,\"gap\":gap,\"classes\":8,\n      \"train_attempts\":len(train),\"train_joint_eventful\":len(matched),\"train_label_support\":counts.tolist(),\n      \"heldout_attempts\":len(heldout),\"same_query_within_block\":True,\"fresh_anchor_per_trial\":True,\n      \"chance\":.125,\"ridge\":.1}}),flush=True)\n    if bool((counts==0).any()):\n        print(json.dumps({\"result_status\":\"insufficient_native_support\"}),flush=True);sys.exit(0)\n    A=torch.stack([aa[i][\"feature\"] for i in matched]);B=torch.stack([bb[i][\"feature\"] for i in matched])\n    weights={}\n    for name,X in ((\"duplicate_legacy\",torch.cat((A,A))),(\"paired_views\",torch.cat((A,B)))):\n        y=torch.cat((ys,ys));acc=LocalProjector(loop.d_features,ids,ridge=.1)\n        acc.observe_batch(X,y,torch.ones(len(y),dtype=torch.bool));acc.commit(loop)\n        W=loop.w_projector.detach().clone();weights[name]=W\n        train_score=loop.decoder_input(X)@W\n        print(json.dumps({\"fit\":{\"name\":name,\"correct\":int((train_score.argmax(1)==y).sum()),\"n\":len(y),\"digest\":data_sha256(W)}}),flush=True)\n        restore()\n    evals={policy:capture(heldout,policy) for policy in (\"legacy\",\"stable\",\"rotate\")}\n    evals[\"no_history\"]=capture(heldout,\"legacy\",\"no_history\")\n    # Same neutral cue and starting state for all labels: one real trial per\n    # block is repeated in evaluation for all 8 labels, an exact no-cue control.\n    neutral={}\n    for policy in (\"legacy\",\"stable\",\"rotate\"):\n        byblock={b:heldout[next(i for i,s in enumerate(heldout) if s[\"block\"]==b)] for b in range(3)}\n        control={}\n        for b,s in byblock.items():\n            control[b]=trial(s,policy,\"neutral\");restore()\n        neutral[policy]=[{**control[s[\"block\"]],\"label\":s[\"label\"]} for s in heldout]\n    joint=[i for i in range(len(heldout)) if all(evals[k][i][\"event\"] for k in (\"legacy\",\"stable\",\"rotate\"))]\n    for name,W in weights.items():\n        scores={};metrics={}\n        for policy,rows in {**evals,**{\"neutral_\"+k:v for k,v in neutral.items()}}.items():\n            X=torch.stack([r[\"feature\"] for r in rows]);y=torch.tensor([r[\"label\"] for r in rows])\n            S=loop.decoder_input(X)@W;pred=S.argmax(1);ev=torch.tensor([r[\"event\"] for r in rows])\n            scores[policy]=S\n            metrics[policy]={\"correct\":int(((pred==y)&ev).sum()),\"eventful\":int(ev.sum()),\"attempted\":len(rows),\n                        \"correct_joint\":int(((pred==y)&ev)[joint].sum()),\"joint\":len(joint)}\n        pairs=[]\n        for a,b in ((\"legacy\",\"stable\"),(\"legacy\",\"rotate\"),(\"stable\",\"rotate\")):\n            pa,pb=scores[a].argmax(1),scores[b].argmax(1)\n            both=[i for i in range(len(heldout)) if evals[a][i][\"event\"] and evals[b][i][\"event\"]]\n            pairs.append({\"pair\":[a,b],\"joint\":len(both),\"winner_flips\":int((pa[both]!=pb[both]).sum()),\n              \"event_gate_flips\":sum(evals[a][i][\"event\"]!=evals[b][i][\"event\"] for i in range(len(heldout)))})\n        all_correct=int(sum(all(int(scores[k][i].argmax())==heldout[i][\"label\"] for k in (\"legacy\",\"stable\",\"rotate\")) for i in joint))\n        print(json.dumps({\"result\":{\"fit\":name,\"metrics\":metrics,\"pairs\":pairs,\"joint\":len(joint),\n           \"all_three_correct\":all_correct,\"all_three_equal\":int(sum(len({int(scores[k][i].argmax()) for k in (\"legacy\",\"stable\",\"rotate\")})==1 for i in joint))}}),flush=True)\n        # Native recipient verification from exact common base with installed W.\n        # The weight influences prediction but never enters fixed input stimulus.\n        loop.w_projector.copy_(W)\n        shadow=c.export_runtime_state();shadow_sha=data_sha256(shadow)\n        ncheck=0\n        for i in range(min(8,len(heldout))):\n            row=trial(heldout[i],\"rotate\")\n            torch.testing.assert_close(row[\"logits\"],scores[\"rotate\"][i],rtol=1e-5,atol=2e-6)\n            assert row[\"event\"]==evals[\"rotate\"][i][\"event\"]\n            c.load_runtime_state(shadow,remove_missing_attributes=True,_transactional=False)\n            assert data_sha256(c.export_runtime_state())==shadow_sha\n            ncheck+=1\n        restore()\n        print(json.dumps({\"native_recipient_verified\":name,\"positions\":ncheck,\"exact_restore\":True}),flush=True)\nfinally:cm.CorticalColumn.step=original\n",
+    "pv_context_stress.py": "\"\"\"CPU native contextual delayed-token diagnostic, no production data.\"\"\"\nimport copy,inspect,json,os,random,sys,textwrap\nimport numpy as np,torch\nsys.path.insert(0,\"tests\")\nfrom test_v19_spiking_language import tiny_core\nfrom ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE\nfrom ziwago.cortex.son_reflection import SONReflectiveColumn\nfrom ziwago.organism.physiology import OrganismPhysiology\nfrom ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop\nfrom ziwago.cognition.language.local_projector import LocalProjector\nfrom ziwago.organism.trainer_handoff import data_sha256\nimport ziwago.cortex.column as cm\nz,w,seed,gap=map(int,sys.argv[1:5])\ntorch.set_num_threads(min(2,len(os.sched_getaffinity(0))))\nrandom.seed(seed);np.random.seed(seed);torch.manual_seed(seed)\nc=tiny_core();cfg=copy.deepcopy(c.life.cfg);cfg.ticks_per_token=1\ndel c.life\nc.seed=seed;c.collect_telemetry=False\nc.moe_cortex=SparselyGatedCorticalMoE(z,w,64,seed=seed,collect_telemetry=False)\nc.son_column=SONReflectiveColumn(w,z,64,seed=seed)\nc.chemistry=OrganismPhysiology(z)\nc.spiking_language_loop=CoincidenceLanguageLoop(c.moe_cortex,seed=seed+1,collect_telemetry=False)\nloop=c.spiking_language_loop;ids=list(range(8));loop.ensure_tokens(ids)\nc.enable_integrated_organism(cfg)\nfor col in c.moe_cortex.columns:\n    col.pyr.cfg.stochastic=False;col.pyr.cfg.c_m=.1;col.pyr.cfg.refractory=0\n    col.w_ff.w_slow.fill_(2.);col.w_ff.mask.fill_(True);col.w_ff.enable_block_sparse=False\nc.learning_enabled=False;c.life.learning_enabled=False;loop.learning_enabled=False\nc.to(\"cpu\")\ndef step(x,onset):\n    out=c.life.present(c,x,plastic_override=False,hippocampal_learning_override=False,route_lock_ids=[0,1])\n    out.language_onset=onset\n    scores=loop.predict(out,loop.token_ids)\n    assert len(out.zone_event_frames)==1 and torch.isfinite(scores).all()\n    return out.zone_event_frames[0],scores,bool(loop.last_spike_nonzero)\nwarm_ticks=10 if w==128 else 9\nfor t in range(warm_ticks):step(torch.full((64,),3.),t%8==0)\nbase=c.export_runtime_state();base_sha=data_sha256(base);orig_w=loop.w_projector.detach().clone()\ndef blocks(split,n):\n    rng=torch.Generator().manual_seed(seed+(10000 if split==\"train\" else 20000))\n    result=[]\n    for b in range(n):\n        # Query, spacer, and neutral cue depend only on block, not target.\n        query=torch.full((64,),2.5)+torch.rand(64,generator=rng)*.4\n        spacer=torch.full((64,),1.5)+torch.rand(64,generator=rng)*.4\n        neutral=torch.full((64,),1.0)+torch.rand(64,generator=rng)*.2\n        order=torch.randperm(8,generator=rng).tolist()\n        samples=[]\n        for k in order:\n            # Distinct earlier cue only. Exact same current query and\n            # optional spacer for every class in the block.\n            cue=torch.full((64,),.25)\n            cue[k*8:(k+1)*8]=3.\n            cue=cue*float(.85+.3*torch.rand((),generator=rng))+torch.rand(64,generator=rng)*.2\n            samples.append({\"label\":k,\"cue\":cue,\"query\":query,\"spacer\":spacer,\"neutral\":neutral,\"block\":b})\n        result.extend(samples)\n    return result\ntrain=blocks(\"train\",4);heldout=blocks(\"heldout\",3)\nassert not ({data_sha256(s[\"query\"]) for s in train}&{data_sha256(s[\"query\"]) for s in heldout})\nassert all(len({data_sha256(s[\"query\"]) for s in train if s[\"block\"]==b})==1 for b in range(4))\nassert all(len({data_sha256(s[\"query\"]) for s in heldout if s[\"block\"]==b})==1 for b in range(3))\noriginal=cm.CorticalColumn.step\nsrc=textwrap.dedent(inspect.getsource(original));needle=\"topk_indices = pyr_s.topk(k, dim=1).indices\"\nassert src.count(needle)==1\nsrc=src.replace(needle,\"topk_indices = _select_pv(self,pyr_s,k)\")\nmode=\"legacy\"\nperm_names={col.pyr.name:torch.randperm(w,generator=torch.Generator().manual_seed(seed+50000+i))\n            for i,col in enumerate(c.moe_cortex.columns)}\ndef select(col,spikes,k):\n    if mode==\"legacy\":return spikes.topk(k,dim=1).indices\n    if mode==\"stable\":return torch.argsort(spikes,dim=1,descending=True,stable=True)[:,:k]\n    if mode==\"rotate\":\n        order=torch.roll(perm_names[col.pyr.name],int(c.moe_cortex.global_clock_tick)%w)\n        return order[torch.argsort(spikes.index_select(1,order),dim=1,descending=True,stable=True)[:,:k]]\n    raise ValueError(mode)\nglobs=dict(vars(cm));globs[\"_select_pv\"]=select\nexec(compile(src,\"<context-probe>\",\"exec\"),globs)\ncm.CorticalColumn.step=globs[\"step\"]\ndef restore():\n    c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n    assert data_sha256(c.export_runtime_state())==base_sha\ndef trial(s,policy,ablation=None):\n    global mode\n    mode=policy\n    fc,_,cue_event=step(s[\"neutral\"] if ablation==\"neutral\" else s[\"cue\"],True)\n    raster_history=[fc.spikes_by_zone.detach().cpu().clone()!=0]\n    if gap:\n        for i in range(gap):\n            fg,_,_=step(s[\"spacer\"],False)\n            raster_history.append(fg.spikes_by_zone.detach().cpu().clone()!=0)\n    if ablation==\"no_history\":loop.trace_control=\"no-history\"\n    f,score,event=step(s[\"query\"],False)\n    row={\"label\":s[\"label\"],\"block\":s[\"block\"],\"event\":event,\"cue_event\":cue_event,\"feature\":loop.last_features.detach().clone(),\n         \"raster\":f.spikes_by_zone.detach().cpu().clone()!=0,\"raster_history\":torch.stack(raster_history+[f.spikes_by_zone.detach().cpu().clone()!=0]),\"logits\":score.detach().clone()}\n    return row\ndef capture(samples,policy,ablation=None):\n    obs=[]\n    for s in samples:\n        obs.append(trial(s,policy,ablation))\n        restore()\n    return obs\ntry:\n    aa=capture(train,\"legacy\");bb=capture(train,\"stable\")\n    matched=[i for i,(a,b) in enumerate(zip(aa,bb)) if a[\"event\"] and b[\"event\"]]\n    ys=torch.tensor([aa[i][\"label\"] for i in matched]);counts=torch.bincount(ys,minlength=8)\n    print(json.dumps({\"protocol\":{\"zones\":z,\"width\":w,\"neurons\":z*w,\"seed\":seed,\"gap\":gap,\"classes\":8,\"warm_ticks\":warm_ticks,\n      \"train_attempts\":len(train),\"train_joint_eventful\":len(matched),\"train_label_support\":counts.tolist(),\n      \"heldout_attempts\":len(heldout),\"same_query_within_block\":True,\"fresh_anchor_per_trial\":True,\n      \"chance\":.125,\"ridge\":.1}}),flush=True)\n    if bool((counts==0).any()):\n        print(json.dumps({\"result_status\":\"insufficient_native_support\"}),flush=True);sys.exit(0)\n    A=torch.stack([aa[i][\"feature\"] for i in matched]);B=torch.stack([bb[i][\"feature\"] for i in matched])\n    weights={}\n    for name,X in ((\"duplicate_legacy\",torch.cat((A,A))),(\"paired_views\",torch.cat((A,B)))):\n        y=torch.cat((ys,ys));acc=LocalProjector(loop.d_features,ids,ridge=.1)\n        acc.observe_batch(X,y,torch.ones(len(y),dtype=torch.bool));acc.commit(loop)\n        W=loop.w_projector.detach().clone();weights[name]=W\n        train_score=loop.decoder_input(X)@W\n        print(json.dumps({\"fit\":{\"name\":name,\"correct\":int((train_score.argmax(1)==y).sum()),\"n\":len(y),\"digest\":data_sha256(W)}}),flush=True)\n        restore()\n    evals={policy:capture(heldout,policy) for policy in (\"legacy\",\"stable\",\"rotate\")}\n    evals[\"no_history\"]=capture(heldout,\"legacy\",\"no_history\")\n    # Same neutral cue and starting state for all labels: one real trial per\n    # block is repeated in evaluation for all 8 labels, an exact no-cue control.\n    neutral={}\n    for policy in (\"legacy\",\"stable\",\"rotate\"):\n        byblock={b:heldout[next(i for i,s in enumerate(heldout) if s[\"block\"]==b)] for b in range(3)}\n        control={}\n        for b,s in byblock.items():\n            control[b]=trial(s,policy,\"neutral\");restore()\n        neutral[policy]=[{**control[s[\"block\"]],\"label\":s[\"label\"]} for s in heldout]\n    joint=[i for i in range(len(heldout)) if all(evals[k][i][\"event\"] for k in (\"legacy\",\"stable\",\"rotate\"))]\n    for name,W in weights.items():\n        scores={};metrics={}\n        for policy,rows in {**evals,**{\"neutral_\"+k:v for k,v in neutral.items()}}.items():\n            X=torch.stack([r[\"feature\"] for r in rows]);y=torch.tensor([r[\"label\"] for r in rows])\n            S=loop.decoder_input(X)@W;pred=S.argmax(1);ev=torch.tensor([r[\"event\"] for r in rows])\n            scores[policy]=S\n            metrics[policy]={\"correct\":int(((pred==y)&ev).sum()),\"eventful\":int(ev.sum()),\"attempted\":len(rows),\n                        \"correct_joint\":int(((pred==y)&ev)[joint].sum()),\"joint\":len(joint)}\n        pairs=[]\n        for a,b in ((\"legacy\",\"stable\"),(\"legacy\",\"rotate\"),(\"stable\",\"rotate\")):\n            pa,pb=scores[a].argmax(1),scores[b].argmax(1)\n            both=[i for i in range(len(heldout)) if evals[a][i][\"event\"] and evals[b][i][\"event\"]]\n            pairs.append({\"pair\":[a,b],\"joint\":len(both),\"winner_flips\":int((pa[both]!=pb[both]).sum()),\n              \"event_gate_flips\":sum(evals[a][i][\"event\"]!=evals[b][i][\"event\"] for i in range(len(heldout))),\n              \"all_trial_spike_differences\":int(sum((evals[a][i][\"raster_history\"]!=evals[b][i][\"raster_history\"]).sum() for i in range(len(heldout)))),\n              \"query_spike_differences\":int(sum((evals[a][i][\"raster\"]!=evals[b][i][\"raster\"]).sum() for i in range(len(heldout))))})\n        all_correct=int(sum(all(int(scores[k][i].argmax())==heldout[i][\"label\"] for k in (\"legacy\",\"stable\",\"rotate\")) for i in joint))\n        print(json.dumps({\"result\":{\"fit\":name,\"metrics\":metrics,\"pairs\":pairs,\"joint\":len(joint),\n           \"all_three_correct\":all_correct,\"all_three_equal\":int(sum(len({int(scores[k][i].argmax()) for k in (\"legacy\",\"stable\",\"rotate\")})==1 for i in joint))}}),flush=True)\n        # Native recipient verification from exact common base with installed W.\n        # The weight influences prediction but never enters fixed input stimulus.\n        loop.w_projector.copy_(W)\n        shadow=c.export_runtime_state();shadow_sha=data_sha256(shadow)\n        ncheck=0\n        for i in range(min(8,len(heldout))):\n            row=trial(heldout[i],\"rotate\")\n            torch.testing.assert_close(row[\"logits\"],scores[\"rotate\"][i],rtol=1e-5,atol=2e-6)\n            assert row[\"event\"]==evals[\"rotate\"][i][\"event\"]\n            c.load_runtime_state(shadow,remove_missing_attributes=True,_transactional=False)\n            assert data_sha256(c.export_runtime_state())==shadow_sha\n            ncheck+=1\n        restore()\n        print(json.dumps({\"native_recipient_verified\":name,\"positions\":ncheck,\"exact_restore\":True}),flush=True)\nfinally:cm.CorticalColumn.step=original\n"
+  },
+  "notes": [
+    "A synthetic eight-class delayed-cue readout, not natural language generation; identical query across all eight candidate labels within each block, independent heldout query blocks, per-trial exact physical anchor. Training uses native Coincidence SLL feature events, LocalProjector, no learned physiology. Neutral cue removes target information; one identical real neutral trial per block scored for all eight labels, chance exactly 1/8 when eventful.",
+    "No-history ablates only the Coincidence query-time history input, not all cortical recurrence; neutral cue control removes target signal at the input. All candidate native recipient replay checks and SHA-256 restoration passed.",
+    "Early anchor (4 ticks) baseline has no raster capture comparison; stress anchors (10 ticks at width128, 9 ticks at width256) chosen based on prior documented PV divergence timing, and capture all physical ticks. Paired-vs-duplicate score ceiling means no demonstrated training advantage here. CPU policy intervention, not direct hardware comparison."
+  ]
+}

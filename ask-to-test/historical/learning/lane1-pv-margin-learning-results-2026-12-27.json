@@ -1,0 +1,2475 @@
+{
+  "experiment": "Paired native SLL event optimization: robust margin and consistency vs matched CE control",
+  "revision": "22816b81c119e959197e725738e33077202fbba5",
+  "aggregate": {
+    "legacy_ridge": {
+      "joint": 335,
+      "worst_policy_correct_joint": 213,
+      "all_three_correct": 200,
+      "all_three_winner_equal": 296,
+      "all_three_margin_ge_0_1": 180,
+      "rotate_correct_joint": 220,
+      "pair_flips": 78,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 220,
+      "stable_correct_joint": 223
+    },
+    "paired_ridge": {
+      "joint": 335,
+      "worst_policy_correct_joint": 230,
+      "all_three_correct": 225,
+      "all_three_winner_equal": 316,
+      "all_three_margin_ge_0_1": 198,
+      "rotate_correct_joint": 236,
+      "pair_flips": 38,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 234,
+      "stable_correct_joint": 233
+    },
+    "paired_ce": {
+      "joint": 335,
+      "worst_policy_correct_joint": 164,
+      "all_three_correct": 146,
+      "all_three_winner_equal": 276,
+      "all_three_margin_ge_0_1": 79,
+      "rotate_correct_joint": 187,
+      "pair_flips": 119,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 171,
+      "stable_correct_joint": 164
+    },
+    "paired_robust": {
+      "joint": 335,
+      "worst_policy_correct_joint": 163,
+      "all_three_correct": 151,
+      "all_three_winner_equal": 295,
+      "all_three_margin_ge_0_1": 117,
+      "rotate_correct_joint": 176,
+      "pair_flips": 80,
+      "pair_joint": 1006,
+      "legacy_correct_joint": 171,
+      "stable_correct_joint": 165
+    }
+  },
+  "cases": [
+    {
+      "log": "lane1-pv-margin-2x128-s19-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 119,
+            "train_label_support": [
+              6,
+              7,
+              8,
+              7,
+              7,
+              8,
+              7,
+              8,
+              7,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 119,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 116,
+            "n": 119,
+            "weight_sha": "222c9713834957b9a24e80cba5f37995b4191e3606787ab1b3340e6ae089f8a2",
+            "max_col_norm": 2.724451780319214
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 238,
+            "n": 238,
+            "weight_sha": "0ca07969c907b5b9241ab39c2ae933f1570fc5516fbb9c1fb6861094988b945e",
+            "max_col_norm": 3.713757276535034
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 96,
+            "correct_b": 97,
+            "both_correct": 90,
+            "paired_n": 119,
+            "worst_view_mean_margin": 0.10984193533658981,
+            "worst_view_margin_ge_target": 0,
+            "max_col_norm": 1.5000003576278687,
+            "weight_sha": "f550e745990383e1b6d68d21f244dc0764832f6f6408f5c82dca3cd766964e25"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 102,
+            "correct_b": 101,
+            "both_correct": 101,
+            "paired_n": 119,
+            "worst_view_mean_margin": 0.2430175393819809,
+            "worst_view_margin_ge_target": 5,
+            "max_col_norm": 1.500001311302185,
+            "weight_sha": "97b73445820fa5a07d343a2c4a3f282a87ce38f91a72aa815fc6af033fd5d67e"
+          }
+        },
+        {
+          "heldout_joint_eventful": 61,
+          "per_policy_coverage": {
+            "legacy": 61,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 34,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 34,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 6,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 30
+              }
+            ],
+            "worst_policy_correct_joint": 32,
+            "joint": 61,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 29,
+            "all_three_margin_ge_0_1": 24,
+            "worst_view_mean_margin": 0.027850573882460594
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 37,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 35,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 36,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 4,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 34
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 1,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 36
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 34
+              }
+            ],
+            "worst_policy_correct_joint": 35,
+            "joint": 61,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 34,
+            "all_three_margin_ge_0_1": 29,
+            "worst_view_mean_margin": 0.08130913972854614
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 36,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 37,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 10,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 10,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 13,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 32,
+            "joint": 61,
+            "all_three_winner_equal": 45,
+            "all_three_correct": 26,
+            "all_three_margin_ge_0_1": 13,
+            "worst_view_mean_margin": -0.04369739443063736
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 35,
+                "eventful": 61,
+                "attempted": 64,
+                "correct_joint": 35,
+                "joint": 61
+              },
+              "stable": {
+                "correct_eventful": 31,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 61
+              },
+              "rotate": {
+                "correct_eventful": 35,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 34,
+                "joint": 61
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 5,
+                "event_gate_flips": 1,
+                "spike_differences": 4004,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 61,
+                "winner_flips": 5,
+                "event_gate_flips": 1,
+                "spike_differences": 2633,
+                "both_correct": 32
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 2877,
+                "both_correct": 29
+              }
+            ],
+            "worst_policy_correct_joint": 30,
+            "joint": 61,
+            "all_three_winner_equal": 52,
+            "all_three_correct": 28,
+            "all_three_margin_ge_0_1": 24,
+            "worst_view_mean_margin": -0.002768829232081771
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-margin-2x128-s19-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 19,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 122,
+            "train_label_support": [
+              6,
+              7,
+              8,
+              8,
+              7,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 122,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 122,
+            "n": 122,
+            "weight_sha": "c1c4247efac29a1bbc920ad06ee04fd885316a515f64b74f44ee09667e69c781",
+            "max_col_norm": 2.770460367202759
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 244,
+            "n": 244,
+            "weight_sha": "0653be8ad52730991c94865fc3c77ef5d9102a85cc8a2bc2fb4376f5bebe8615",
+            "max_col_norm": 3.465458631515503
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 99,
+            "correct_b": 106,
+            "both_correct": 94,
+            "paired_n": 122,
+            "worst_view_mean_margin": 0.1331098973751068,
+            "worst_view_margin_ge_target": 1,
+            "max_col_norm": 1.5000009536743164,
+            "weight_sha": "4adcfda439cefa049cec95550477242aaa66c1d142c2a415b9e358674ae8d4f0"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 109,
+            "correct_b": 109,
+            "both_correct": 109,
+            "paired_n": 122,
+            "worst_view_mean_margin": 0.2764006555080414,
+            "worst_view_margin_ge_target": 13,
+            "max_col_norm": 1.5000009536743164,
+            "weight_sha": "8a9f8cc8f7425cda27f7b5ac8096c9c51274c18bcac61b2509ef7b9d4078931c"
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 53,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 53,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 50
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 53
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 53
+              }
+            ],
+            "worst_policy_correct_joint": 53,
+            "joint": 62,
+            "all_three_winner_equal": 54,
+            "all_three_correct": 50,
+            "all_three_margin_ge_0_1": 45,
+            "worst_view_mean_margin": 0.28499317169189453
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 57,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 57,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 57,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 57,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 59,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 59,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 57
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 56
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 56
+              }
+            ],
+            "worst_policy_correct_joint": 57,
+            "joint": 62,
+            "all_three_winner_equal": 58,
+            "all_three_correct": 56,
+            "all_three_margin_ge_0_1": 50,
+            "worst_view_mean_margin": 0.3920615613460541
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 39,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 39,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 37,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 40,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 40,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 16,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 37
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 15,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 31
+              }
+            ],
+            "worst_policy_correct_joint": 37,
+            "joint": 62,
+            "all_three_winner_equal": 44,
+            "all_three_correct": 30,
+            "all_three_margin_ge_0_1": 17,
+            "worst_view_mean_margin": -0.016082732006907463
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 39,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 39,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 39,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 39,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 37,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 3863,
+                "both_correct": 36
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 2536,
+                "both_correct": 35
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 2841,
+                "both_correct": 34
+              }
+            ],
+            "worst_policy_correct_joint": 37,
+            "joint": 62,
+            "all_three_winner_equal": 52,
+            "all_three_correct": 33,
+            "all_three_margin_ge_0_1": 24,
+            "worst_view_mean_margin": 0.03408918157219887
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-margin-2x128-s43-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 124,
+            "train_label_support": [
+              8,
+              7,
+              7,
+              8,
+              7,
+              8,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 124,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 123,
+            "n": 124,
+            "weight_sha": "e52e5ff0f97310d582920f181474f0b7aba72ccf166875a8c15157102c1ab003",
+            "max_col_norm": 2.7974226474761963
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 248,
+            "n": 248,
+            "weight_sha": "ee9cdb972fc871a5d67847fc40a55cc19860fef61666e9b93fb0471a08d6872e",
+            "max_col_norm": 3.923635721206665
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 102,
+            "correct_b": 101,
+            "both_correct": 100,
+            "paired_n": 124,
+            "worst_view_mean_margin": 0.13801582157611847,
+            "worst_view_margin_ge_target": 3,
+            "max_col_norm": 1.5000008344650269,
+            "weight_sha": "008267ebad06b13e3f6d84232bb7011c63deb33249a266576cf323ccad64e955"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 106,
+            "correct_b": 106,
+            "both_correct": 106,
+            "paired_n": 124,
+            "worst_view_mean_margin": 0.24773536622524261,
+            "worst_view_margin_ge_target": 13,
+            "max_col_norm": 1.5000005960464478,
+            "weight_sha": "98399a0e77c875e95fe2b361a7aabf921b0779e9d469ef7d64828bc655ac2bda"
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 27
+              }
+            ],
+            "worst_policy_correct_joint": 29,
+            "joint": 62,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 26,
+            "all_three_margin_ge_0_1": 25,
+            "worst_view_mean_margin": -0.07279937714338303
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 29
+              }
+            ],
+            "worst_policy_correct_joint": 30,
+            "joint": 62,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 29,
+            "all_three_margin_ge_0_1": 24,
+            "worst_view_mean_margin": -0.04188566654920578
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 37,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 37,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 27
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 10,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 12,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 27
+              }
+            ],
+            "worst_policy_correct_joint": 29,
+            "joint": 62,
+            "all_three_winner_equal": 49,
+            "all_three_correct": 26,
+            "all_three_margin_ge_0_1": 10,
+            "worst_view_mean_margin": -0.04099943861365318
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 32,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 4265,
+                "both_correct": 27
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 3269,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 9,
+                "event_gate_flips": 0,
+                "spike_differences": 2820,
+                "both_correct": 26
+              }
+            ],
+            "worst_policy_correct_joint": 29,
+            "joint": 62,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 26,
+            "all_three_margin_ge_0_1": 16,
+            "worst_view_mean_margin": -0.05187596008181572
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-margin-2x128-s43-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 2,
+            "width": 128,
+            "neurons": 256,
+            "seed": 43,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 123,
+            "train_label_support": [
+              8,
+              7,
+              7,
+              8,
+              7,
+              7,
+              8,
+              7,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 123,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 123,
+            "n": 123,
+            "weight_sha": "0301bda869e59ff9ee97d948a64cd6a4038925d959c1ec30ce128f999894d691",
+            "max_col_norm": 2.850101947784424
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 246,
+            "n": 246,
+            "weight_sha": "c2353759fc9a6e4c1be50bd24a01ff40b3c3a5e0716f2e006498f23af1a617aa",
+            "max_col_norm": 3.556828737258911
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 105,
+            "correct_b": 113,
+            "both_correct": 105,
+            "paired_n": 123,
+            "worst_view_mean_margin": 0.1637420356273651,
+            "worst_view_margin_ge_target": 2,
+            "max_col_norm": 1.5000005960464478,
+            "weight_sha": "2165c798c67ba38634b4f123a02c993bca22c513a29389cce676d08ea8ec4c65"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 107,
+            "correct_b": 110,
+            "both_correct": 107,
+            "paired_n": 123,
+            "worst_view_mean_margin": 0.289797306060791,
+            "worst_view_margin_ge_target": 18,
+            "max_col_norm": 1.5000005960464478,
+            "weight_sha": "32b20c3d6199122b1bdf5d0bad713c0d1ce72671f6895cd0293a0d7064a6179b"
+          }
+        },
+        {
+          "heldout_joint_eventful": 62,
+          "per_policy_coverage": {
+            "legacy": 62,
+            "stable": 62,
+            "rotate": 62
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 51,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 51,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 52,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 52,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 53,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 53,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 50
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 50
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 51
+              }
+            ],
+            "worst_policy_correct_joint": 51,
+            "joint": 62,
+            "all_three_winner_equal": 57,
+            "all_three_correct": 49,
+            "all_three_margin_ge_0_1": 45,
+            "worst_view_mean_margin": 0.24975188076496124
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 56,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 56,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 55,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 55,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 56
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 54
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 54
+              }
+            ],
+            "worst_policy_correct_joint": 55,
+            "joint": 62,
+            "all_three_winner_equal": 59,
+            "all_three_correct": 54,
+            "all_three_margin_ge_0_1": 49,
+            "worst_view_mean_margin": 0.34563907980918884
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 30,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 29,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 29,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 36,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 28
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 8,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 29
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 29
+              }
+            ],
+            "worst_policy_correct_joint": 29,
+            "joint": 62,
+            "all_three_winner_equal": 53,
+            "all_three_correct": 28,
+            "all_three_margin_ge_0_1": 15,
+            "worst_view_mean_margin": -0.019679130986332893
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 62
+              },
+              "rotate": {
+                "correct_eventful": 36,
+                "eventful": 62,
+                "attempted": 64,
+                "correct_joint": 36,
+                "joint": 62
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 4297,
+                "both_correct": 32
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 7,
+                "event_gate_flips": 0,
+                "spike_differences": 3306,
+                "both_correct": 31
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 62,
+                "winner_flips": 5,
+                "event_gate_flips": 0,
+                "spike_differences": 2835,
+                "both_correct": 32
+              }
+            ],
+            "worst_policy_correct_joint": 33,
+            "joint": 62,
+            "all_three_winner_equal": 55,
+            "all_three_correct": 31,
+            "all_three_margin_ge_0_1": 23,
+            "worst_view_mean_margin": -0.0059842620976269245
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-margin-8x512-s19-a0.38.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 8,
+            "width": 512,
+            "neurons": 4096,
+            "seed": 19,
+            "difficulty": 0.38,
+            "train_attempts": 128,
+            "train_matched_events": 88,
+            "train_label_support": [
+              6,
+              7,
+              7,
+              5,
+              5,
+              4,
+              4,
+              7,
+              6,
+              5,
+              4,
+              4,
+              5,
+              5,
+              7,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 88,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 86,
+            "n": 88,
+            "weight_sha": "5db0583e4cfcb51b083aa8e2cea88f40d45910f5a12667bd9165b16dd2f67224",
+            "max_col_norm": 2.5268311500549316
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 174,
+            "n": 176,
+            "weight_sha": "8032c01ef0a6fdc466298b709e8f292b06e8f73bbe6849c2f9199a439e2efe62",
+            "max_col_norm": 3.380491018295288
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 70,
+            "correct_b": 69,
+            "both_correct": 69,
+            "paired_n": 88,
+            "worst_view_mean_margin": 0.21028397977352142,
+            "worst_view_margin_ge_target": 15,
+            "max_col_norm": 1.5000005960464478,
+            "weight_sha": "c113a16fabe80387fd4216cc2053f36dafd0ce415639b192328820c4fcfdad72"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 74,
+            "correct_b": 74,
+            "both_correct": 74,
+            "paired_n": 88,
+            "worst_view_mean_margin": 0.31662070751190186,
+            "worst_view_margin_ge_target": 23,
+            "max_col_norm": 1.5000008344650269,
+            "weight_sha": "dc5644830eb475e148e3daa7cab3ab83ad978bbe21b1684853a749250fc5d8c7"
+          }
+        },
+        {
+          "heldout_joint_eventful": 44,
+          "per_policy_coverage": {
+            "legacy": 44,
+            "stable": 44,
+            "rotate": 44
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 23,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 23,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 20
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 20,
+            "all_three_margin_ge_0_1": 18,
+            "worst_view_mean_margin": -0.12878495454788208
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 22,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 22,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 22
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 22
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 22
+              }
+            ],
+            "worst_policy_correct_joint": 22,
+            "joint": 44,
+            "all_three_winner_equal": 44,
+            "all_three_correct": 22,
+            "all_three_margin_ge_0_1": 19,
+            "worst_view_mean_margin": -0.08732517808675766
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 17,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 17,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 17,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 17,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 17,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 17,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 17
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 16
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 16
+              }
+            ],
+            "worst_policy_correct_joint": 17,
+            "joint": 44,
+            "all_three_winner_equal": 42,
+            "all_three_correct": 16,
+            "all_three_margin_ge_0_1": 11,
+            "worst_view_mean_margin": -0.11543124169111252
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 16,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 16,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 16,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 16,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 18,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 18,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 16
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 16
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 16
+              }
+            ],
+            "worst_policy_correct_joint": 16,
+            "joint": 44,
+            "all_three_winner_equal": 42,
+            "all_three_correct": 16,
+            "all_three_margin_ge_0_1": 15,
+            "worst_view_mean_margin": -0.10847745090723038
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    },
+    {
+      "log": "lane1-pv-margin-8x512-s19-a0.65.log",
+      "rows": [
+        {
+          "protocol": {
+            "zones": 8,
+            "width": 512,
+            "neurons": 4096,
+            "seed": 19,
+            "difficulty": 0.65,
+            "train_attempts": 128,
+            "train_matched_events": 88,
+            "train_label_support": [
+              6,
+              7,
+              7,
+              5,
+              5,
+              4,
+              4,
+              7,
+              6,
+              5,
+              4,
+              4,
+              5,
+              5,
+              7,
+              7
+            ],
+            "heldout_attempts_per_policy": 64,
+            "ridge": 0.1,
+            "candidate_count": 16,
+            "train_exposures": "legacy only, stable only, balanced alternating by episode; one event per identical matched input position",
+            "unseen_test_policy": "seeded rotating priority"
+          }
+        },
+        {
+          "objective_protocol": {
+            "steps": 200,
+            "lr": 0.015,
+            "column_norm_cap": 1.5,
+            "target_margin": 0.5,
+            "lambda_margin": 1.0,
+            "lambda_consistency": 0.5,
+            "lambda_l2": 0.02,
+            "same_pairs": 88,
+            "baseline": "paired CE",
+            "margin_objective": "CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2"
+          }
+        },
+        {
+          "fit": {
+            "name": "legacy_ridge",
+            "correct": 88,
+            "n": 88,
+            "weight_sha": "03490ac4d6fd3c5bcee229cefa27d5bc293035e49f92c286579ddcc397b5cc93",
+            "max_col_norm": 2.5361719131469727
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ridge",
+            "correct": 176,
+            "n": 176,
+            "weight_sha": "b095599819b40ac7a51fa13d8b093dda598e8954cb275641f6aead898abbef9c",
+            "max_col_norm": 3.1698832511901855
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_ce",
+            "correct_a": 72,
+            "correct_b": 71,
+            "both_correct": 71,
+            "paired_n": 88,
+            "worst_view_mean_margin": 0.2348470836877823,
+            "worst_view_margin_ge_target": 17,
+            "max_col_norm": 1.5000005960464478,
+            "weight_sha": "c56d771b1c023dc1912d30d391590f2788de5165f56e69c25f445b7cc4b09e94"
+          }
+        },
+        {
+          "fit": {
+            "name": "paired_robust",
+            "correct_a": 77,
+            "correct_b": 77,
+            "both_correct": 77,
+            "paired_n": 88,
+            "worst_view_mean_margin": 0.34316638112068176,
+            "worst_view_margin_ge_target": 28,
+            "max_col_norm": 1.500001072883606,
+            "weight_sha": "76fb3d4ebb0359a5bc12a0b232ad89ac6397d4245a683f547e2797da44eb2568"
+          }
+        },
+        {
+          "heldout_joint_eventful": 44,
+          "per_policy_coverage": {
+            "legacy": 44,
+            "stable": 44,
+            "rotate": 44
+          },
+          "attempted": 64
+        },
+        {
+          "result": {
+            "fit": "legacy_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 30,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 30,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 28,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 28,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 6,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 26
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 4,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 26
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 28
+              }
+            ],
+            "worst_policy_correct_joint": 28,
+            "joint": 44,
+            "all_three_winner_equal": 38,
+            "all_three_correct": 26,
+            "all_three_margin_ge_0_1": 23,
+            "worst_view_mean_margin": 0.13463763892650604
+          }
+        },
+        {
+          "native_recipient_verified": "legacy_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ridge",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 32,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 32,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 33,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 33,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 31,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 31,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 32
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 30
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 2,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 31
+              }
+            ],
+            "worst_policy_correct_joint": 31,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 30,
+            "all_three_margin_ge_0_1": 27,
+            "worst_view_mean_margin": 0.2455814778804779
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ridge",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_ce",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 20,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 20,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 21,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 21,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 20
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 1,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 20
+              }
+            ],
+            "worst_policy_correct_joint": 20,
+            "joint": 44,
+            "all_three_winner_equal": 43,
+            "all_three_correct": 20,
+            "all_three_margin_ge_0_1": 13,
+            "worst_view_mean_margin": -0.08613009005784988
+          }
+        },
+        {
+          "native_recipient_verified": "paired_ce",
+          "replayed_positions": 32,
+          "exact_restore": true
+        },
+        {
+          "result": {
+            "fit": "paired_robust",
+            "metrics": {
+              "legacy": {
+                "correct_eventful": 18,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 18,
+                "joint": 44
+              },
+              "stable": {
+                "correct_eventful": 18,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 18,
+                "joint": 44
+              },
+              "rotate": {
+                "correct_eventful": 19,
+                "eventful": 44,
+                "attempted": 64,
+                "correct_joint": 19,
+                "joint": 44
+              }
+            },
+            "pairwise": [
+              {
+                "pair": [
+                  "legacy",
+                  "stable"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 0,
+                "event_gate_flips": 0,
+                "spike_differences": 14912,
+                "both_correct": 18
+              },
+              {
+                "pair": [
+                  "legacy",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10212,
+                "both_correct": 17
+              },
+              {
+                "pair": [
+                  "stable",
+                  "rotate"
+                ],
+                "joint_eventful": 44,
+                "winner_flips": 3,
+                "event_gate_flips": 0,
+                "spike_differences": 10328,
+                "both_correct": 17
+              }
+            ],
+            "worst_policy_correct_joint": 18,
+            "joint": 44,
+            "all_three_winner_equal": 41,
+            "all_three_correct": 17,
+            "all_three_margin_ge_0_1": 15,
+            "worst_view_mean_margin": -0.05121278762817383
+          }
+        },
+        {
+          "native_recipient_verified": "paired_robust",
+          "replayed_positions": 32,
+          "exact_restore": true
+        }
+      ]
+    }
+  ],
+  "source": "\"\"\"One disposable real Flat/Coincidence SLL supervised synthetic decoder pilot.\"\"\"\nimport copy,inspect,json,math,os,random,sys,textwrap,time\nimport numpy as np,torch\nsys.path.insert(0,\"tests\")\nfrom test_v19_spiking_language import tiny_core\nfrom ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE\nfrom ziwago.cortex.son_reflection import SONReflectiveColumn\nfrom ziwago.organism.physiology import OrganismPhysiology\nfrom ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop\nfrom ziwago.cognition.language.local_projector import LocalProjector\nfrom ziwago.organism.trainer_handoff import data_sha256\nimport ziwago.cortex.column as cm\nz,w,seed=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])\ncpu_only=True\ndistinct=float(sys.argv[4])\ntorch.set_num_threads(min(2,len(os.sched_getaffinity(0))))\nrandom.seed(seed);np.random.seed(seed);torch.manual_seed(seed)\nif not cpu_only:\n    torch.cuda.manual_seed_all(seed);torch.cuda.set_per_process_memory_fraction(.60)\ntorch.backends.cuda.matmul.allow_tf32=False\ntorch.backends.cudnn.allow_tf32=False\nc=tiny_core();cfg=copy.deepcopy(c.life.cfg);cfg.ticks_per_token=1\ndel c.life\nc.seed=seed;c.collect_telemetry=False\nc.moe_cortex=SparselyGatedCorticalMoE(z,w,64,seed=seed,collect_telemetry=False)\nc.son_column=SONReflectiveColumn(w,z,64,seed=seed)\nc.chemistry=OrganismPhysiology(z)\nc.spiking_language_loop=CoincidenceLanguageLoop(c.moe_cortex,seed=seed+1,collect_telemetry=False)\nloop=c.spiking_language_loop\nids=list(range(16));loop.ensure_tokens(ids)\nc.enable_integrated_organism(cfg)\nfor col in c.moe_cortex.columns:\n    col.pyr.cfg.stochastic=False;col.pyr.cfg.c_m=.1;col.pyr.cfg.refractory=0\n    col.w_ff.w_slow.fill_(2.);col.w_ff.mask.fill_(True);col.w_ff.enable_block_sparse=False\nc.learning_enabled=False;c.life.learning_enabled=False;loop.learning_enabled=False\nif not cpu_only:c.to(\"cuda\").to(\"cpu\")\nelse:c.to(\"cpu\")\n# 8 overlapping class pairs. A shared 4-input signal plus a distinct 2-input\n# subpattern; labels defined *before* capturing any native event.\nprototypes=[]\nfor label in ids:\n    x=torch.full((64,),.25)\n    pair=label//2\n    x[pair*4:(pair+1)*4]=3.0\n    start=32+label*2;x[start:start+2]=distinct\n    prototypes.append(x)\ndef episodes(split,number):\n    # Independent random generator for stimulus perturbations and order.\n    # Shared prototypes intentional; test instances are unseen.\n    rng=torch.Generator().manual_seed(seed+ (10000 if split==\"train\" else 20000))\n    result=[]\n    for ep in range(number):\n        order=torch.randperm(32,generator=rng)%16\n        seq=[]\n        for i,k in enumerate(order.tolist()):\n            scale=float(.80+.4*torch.rand((),generator=rng))\n            noise=torch.rand(64,generator=rng)*.20\n            inp=(prototypes[k]*scale+noise).contiguous()\n            seq.append((inp,k,i%8==0))\n        result.append(seq)\n    return result\ntrain=episodes(\"train\",4);heldout=episodes(\"heldout\",2)\n# Prove no exact stimulus instance crosses split.\ntrain_sha={data_sha256(a) for ep in train for a,_,_ in ep}\nheldout_sha={data_sha256(a) for ep in heldout for a,_,_ in ep}\nassert len(train_sha)==128 and len(heldout_sha)==64 and not (train_sha&heldout_sha)\ndef step(x,onset,dev):\n    out=c.life.present(c,x.to(dev),plastic_override=False,hippocampal_learning_override=False,route_lock_ids=[0,1])\n    out.language_onset=onset\n    scores=loop.predict(out,loop.token_ids)\n    assert len(out.zone_event_frames)==1 and torch.isfinite(scores).all()\n    return out.zone_event_frames[0],scores,bool(loop.last_spike_nonzero)\nfor t in range(4):step(torch.full((64,),3.),t==0,\"cpu\")\nbase=c.export_runtime_state();base_sha=data_sha256(base)\ninitial_w=loop.w_projector.detach().clone();initial_w_sha=data_sha256(initial_w)\n\n# Predeclare policies and split before looking at any heldout feature.\noriginal=cm.CorticalColumn.step\nsrc=textwrap.dedent(inspect.getsource(original));needle=\"topk_indices = pyr_s.topk(k, dim=1).indices\"\nassert src.count(needle)==1\nsrc=src.replace(needle,\"topk_indices = _select_pv(self,pyr_s,k)\")\nmode=\"legacy\"\n# Unseen deterministic rotation over a precommitted cell ordering, no\n# data/label influence and no hardware-specific branches.\nperms={id(col):torch.randperm(w,generator=torch.Generator().manual_seed(seed+50000+i))\n       for i,col in enumerate(c.moe_cortex.columns)}\n# Object identities may be refreshed by restore; semantic column names stable.\nperm_names={col.pyr.name:perms[id(col)] for col in c.moe_cortex.columns}\nassert len(perm_names)==z\ndef select(col,spikes,k):\n    if mode==\"legacy\":return spikes.topk(k,dim=1).indices\n    if mode==\"stable\":return torch.argsort(spikes,dim=1,descending=True,stable=True)[:,:k]\n    if mode==\"rotate\":\n        order=torch.roll(perm_names[col.pyr.name].to(spikes.device),int(c.moe_cortex.global_clock_tick)%w)\n        chosen=torch.argsort(spikes.index_select(1,order),dim=1,descending=True,stable=True)[:,:k]\n        return order[chosen]\n    raise ValueError(mode)\nglobs=dict(vars(cm));globs[\"_select_pv\"]=select\nexec(compile(src,\"<disposable-pv-domain-training>\",\"exec\"),globs)\ncm.CorticalColumn.step=globs[\"step\"]\ndef capture(split,policy):\n    global mode\n    mode=policy\n    records=[]\n    for ep_i,ep in enumerate(split):\n        for i,(x,target,onset) in enumerate(ep):\n            f,scores,event=step(x,onset,\"cpu\")\n            records.append({\"episode\":ep_i,\"position\":i,\"label\":target,\"event\":event,\n                \"feature\":loop.last_features.detach().clone(),\"raster\":f.spikes_by_zone.detach().cpu().clone()!=0})\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n    return records\ntry:\n    train_a=capture(train,\"legacy\");train_b=capture(train,\"stable\")\n    assert len(train_a)==len(train_b)==128\n    # Matched support: both policy runs must have an actual event at the same\n    # input position. Identical label counts and sample identities across fits.\n    matched=[i for i,(a,b) in enumerate(zip(train_a,train_b)) if a[\"event\"] and b[\"event\"]]\n    ys=torch.tensor([train_a[i][\"label\"] for i in matched])\n    assert all(train_a[i][\"label\"]==train_b[i][\"label\"] for i in matched)\n    counts=torch.bincount(ys,minlength=16)\n    print(json.dumps({\"protocol\":{\"zones\":z,\"width\":w,\"neurons\":z*w,\"seed\":seed,\"difficulty\":distinct,\n      \"train_attempts\":128,\"train_matched_events\":len(matched),\"train_label_support\":counts.tolist(),\n      \"heldout_attempts_per_policy\":64,\"ridge\":.1,\"candidate_count\":16,\"train_exposures\":\"legacy only, stable only, balanced alternating by episode; one event per identical matched input position\",\"unseen_test_policy\":\"seeded rotating priority\"}}),flush=True)\n    A=torch.stack([train_a[i][\"feature\"] for i in matched])\n    B=torch.stack([train_b[i][\"feature\"] for i in matched])\n    candidates={}\n    # Match the two optimization arms exactly: same pairs, same initializer,\n    # same step budget and cap. The extra robust penalty is the sole change.\n    cap=1.5;steps=200;lr=.015;target_margin=.5;lambda_margin=1.;lambda_consistency=.5;lambda_l2=.02\n    print(json.dumps({\"objective_protocol\":{\"steps\":steps,\"lr\":lr,\"column_norm_cap\":cap,\"target_margin\":target_margin,\n      \"lambda_margin\":lambda_margin,\"lambda_consistency\":lambda_consistency,\"lambda_l2\":lambda_l2,\n      \"same_pairs\":len(matched),\"baseline\":\"paired CE\",\"margin_objective\":\"CE + mean hinge(0.5 - worst-view true-vs-best-other margin) + centered-logit consistency + L2\"}}),flush=True)\n    for fitname,X,y in ((\"legacy_ridge\",A,ys),(\"paired_ridge\",torch.cat((A,B)),torch.cat((ys,ys)))):\n        acc=LocalProjector(loop.d_features,ids,ridge=.1,device=\"cpu\")\n        acc.observe_batch(X,y,torch.ones(len(y),dtype=torch.bool));acc.commit(loop)\n        W=loop.w_projector.detach().clone()\n        candidates[fitname]=W\n        train_score=loop.decoder_input(X)@W\n        print(json.dumps({\"fit\":{\"name\":fitname,\"correct\":int((train_score.argmax(1)==y).sum()),\"n\":len(y),\n                         \"weight_sha\":data_sha256(W),\"max_col_norm\":float(W.norm(dim=0).max())}}),flush=True)\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n    # Fit only the external decoder matrix on detached, actual native events.\n    # No gradients enter, update, replace, or bypass the physical network.\n    A=loop.decoder_input(A).detach();B=loop.decoder_input(B).detach()\n    def clip(W):\n        W.mul_((cap/W.norm(dim=0,keepdim=True).clamp_min(1e-12)).clamp(max=1.))\n    initial=candidates[\"paired_ridge\"].clone();clip(initial)\n    mask=torch.nn.functional.one_hot(ys,num_classes=len(ids)).bool()\n    def margin(X):\n        return X.gather(1,ys[:,None]).squeeze(1)-X.masked_fill(mask,-torch.inf).amax(1)\n    for fitname in (\"paired_ce\",\"paired_robust\"):\n        W=torch.nn.Parameter(initial.clone());opt=torch.optim.Adam([W],lr=lr)\n        for i in range(steps):\n            opt.zero_grad(set_to_none=True)\n            la=A@W;lb=B@W\n            ce=(torch.nn.functional.cross_entropy(la,ys)+torch.nn.functional.cross_entropy(lb,ys))/2\n            reg=lambda_l2*W.square().sum()/len(ids)\n            worst=torch.minimum(margin(la),margin(lb))\n            hinge=(target_margin-worst).relu().mean()\n            ca=la-la.mean(1,keepdim=True);cb=lb-lb.mean(1,keepdim=True)\n            discrepancy=(ca-cb).square().mean()\n            loss=ce+reg\n            if fitname==\"paired_robust\":loss=loss+lambda_margin*hinge+lambda_consistency*discrepancy\n            loss.backward();opt.step()\n            with torch.no_grad():clip(W)\n        with torch.no_grad():\n            Q=W.detach().clone();assert torch.isfinite(Q).all()\n            assert float(Q.norm(dim=0).max())<=cap+1e-5\n            la=A@Q;lb=B@Q\n            ma=margin(la);mb=margin(lb)\n            print(json.dumps({\"fit\":{\"name\":fitname,\"correct_a\":int((la.argmax(1)==ys).sum()),\"correct_b\":int((lb.argmax(1)==ys).sum()),\n              \"both_correct\":int(((la.argmax(1)==ys)&(lb.argmax(1)==ys)).sum()),\"paired_n\":len(ys),\n              \"worst_view_mean_margin\":float(torch.minimum(ma,mb).mean()),\"worst_view_margin_ge_target\":int((torch.minimum(ma,mb)>=target_margin).sum()),\n              \"max_col_norm\":float(Q.norm(dim=0).max()),\"weight_sha\":data_sha256(Q)}}),flush=True)\n            candidates[fitname]=Q\n    # All holdout features captured once per policy, no training or selection.\n    evals={policy:capture(heldout,policy) for policy in (\"legacy\",\"stable\",\"rotate\")}\n    joint=[i for i in range(64) if all(rows[i][\"event\"] for rows in evals.values())]\n    print(json.dumps({\"heldout_joint_eventful\":len(joint),\"per_policy_coverage\":{k:sum(r[\"event\"] for r in v) for k,v in evals.items()},\"attempted\":64}),flush=True)\n    for fitname,W in candidates.items():\n        scores={};metrics={}\n        for policy,rows in evals.items():\n            features=torch.stack([r[\"feature\"] for r in rows])\n            S=loop.decoder_input(features)@W\n            y=torch.tensor([r[\"label\"] for r in rows])\n            events=torch.tensor([r[\"event\"] for r in rows],dtype=torch.bool)\n            pred=S.argmax(1);actual=pred==y\n            scores[policy]=S\n            metrics[policy]={\"correct_eventful\":int((actual&events).sum()),\"eventful\":int(events.sum()),\"attempted\":len(rows),\n                             \"correct_joint\":int(actual[joint].sum()),\"joint\":len(joint)}\n        pairs=[]\n        for a,b in ((\"legacy\",\"stable\"),(\"legacy\",\"rotate\"),(\"stable\",\"rotate\")):\n            xa,xb=scores[a],scores[b]\n            shared=[i for i in range(64) if evals[a][i][\"event\"] and evals[b][i][\"event\"]]\n            flips=int((xa.argmax(1)[shared]!=xb.argmax(1)[shared]).sum())\n            both_correct=int(sum(int(xa[i].argmax())==evals[a][i][\"label\"] and int(xb[i].argmax())==evals[b][i][\"label\"] for i in shared))\n            pairs.append({\"pair\":[a,b],\"joint_eventful\":len(shared),\"winner_flips\":flips,\n                          \"event_gate_flips\":sum(evals[a][i][\"event\"]!=evals[b][i][\"event\"] for i in range(64)),\n                          \"spike_differences\":int(sum((evals[a][i][\"raster\"]!=evals[b][i][\"raster\"]).sum() for i in range(64))),\n                          \"both_correct\":both_correct})\n        worst_joint=min(m[\"correct_joint\"] for m in metrics.values())\n        all_same=int(sum(len({int(scores[k][i].argmax()) for k in scores})==1 for i in joint))\n        y=torch.tensor([r[\"label\"] for r in evals[\"legacy\"]])\n        mask=torch.nn.functional.one_hot(y,num_classes=len(ids)).bool()\n        margins=torch.stack([S.gather(1,y[:,None]).squeeze(1)-S.masked_fill(mask,-torch.inf).amax(1) for S in scores.values()])\n        minmargin=margins.amin(0)[joint]\n        all_correct=int((minmargin>0).sum())\n        print(json.dumps({\"result\":{\"fit\":fitname,\"metrics\":metrics,\"pairwise\":pairs,\"worst_policy_correct_joint\":worst_joint,\n                         \"joint\":len(joint),\"all_three_winner_equal\":all_same,\"all_three_correct\":all_correct,\n                         \"all_three_margin_ge_0_1\":int((minmargin>=.1).sum()),\"worst_view_mean_margin\":float(minmargin.mean())}}),flush=True)\n        # Native recipient check, actual W installed, heldout replay of first\n        # episode on unseen policy. Compare actual predict with saved features.\n        loop.w_projector.copy_(W)\n        mode=\"rotate\"\n        for i,(x,target,onset) in enumerate(heldout[0]):\n            f,logits,event=step(x,onset,\"cpu\")\n            torch.testing.assert_close(logits,scores[\"rotate\"][i],rtol=1e-5,atol=2e-6)\n            assert event==evals[\"rotate\"][i][\"event\"]\n        c.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)\n        assert data_sha256(c.export_runtime_state())==base_sha\n        print(json.dumps({\"native_recipient_verified\":fitname,\"replayed_positions\":32,\"exact_restore\":True}),flush=True)\nfinally:cm.CorticalColumn.step=original\n",
+  "notes": [
+    "CPU-only causal policy stress; no direct GPU comparison. Actual native Flat spike receipts and Coincidence SLL observations, synthetic 16 class stimulus task, not trained conversation. No master or repo writes.",
+    "Paired ridge receives both matched physical views (twice rows vs legacy ridge); CE and robust receive exact same pair rows, initializer, 200 step budget and per-column norm cap 1.5. Margin objective encourages but does not guarantee positive margins.",
+    "Third rotating PV policy held out of training. All candidate W installations verified by native predict on real heldout replay, followed by exact SHA-256 restore; no physiology gradients, no changes to physical rule.",
+    "Pairwise flip rates and joint accuracy descriptive across serially correlated samples. Correct across all three controls is stronger than agreement alone. Paired ridge comparison to legacy baseline is confounded by having two views per label; paired CE vs robust is same-budget causal optimization comparison."
+  ]
+}

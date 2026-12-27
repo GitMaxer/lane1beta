@@ -1,0 +1,50 @@
+{
+  "experiment": "Lane1 native CUDA pilot",
+  "first_run": {
+    "revision": "22816b81c119e959197e725738e33077202fbba5",
+    "steps": {
+      "setup": {
+        "stdout": "{\"gpu\": \"Tesla T4\", \"torch\": \"2.14.1+cu130\", \"python\": \"3.13.18\"}\n{\"exit_code\": 0, \"stdout\": \"\", \"stderr\": \"Cloning into '/tmp/lane1-pilot'...\\n\"}\n{\"exit_code\": 0, \"stdout\": \"\", \"stderr\": \"HEAD is now at 22816b8 Promote verified ZANO budget and receptor kinetics references\\n\"}\n{\"exit_code\": 0, \"stdout\": \"22816b81c119e959197e725738e33077202fbba5\\n\", \"stderr\": \"\"}\nSETUP_OK\n",
+        "stderr": null,
+        "executionError": null,
+        "outputTruncated": null
+      },
+      "pytest": {
+        "stdout": "{\"exit_code\": 0, \"stdout\": \"........................................................................ [ 56%]\\n.......................................................                  [100%]\\n============================= slowest 8 durations ==============================\\n4.85s call     tests/test_wave39_native_eos_lens.py::test_native_eos_lens_actual_capture_uses_event_coverage_and_restores\\n4.10s call     tests/test_scalable_wave1.py::test_sector_gain_resampling_preserves_input_device_and_values\\n3.02s call     tests/test_wave40_router_telemetry.py::test_cuda_fixed_histogram_deterministic_candidate\\n1.05s call     tests/test_scalable_wave1.py::test_small_flat_device_transfer_runs_real_cortical_tick\\n1.01s call     tests/test_volume_tick_acceleration.py::test_volume_physics_exact_trajectory_against_previous_expressions[cuda]\\n0.41s call     tests/test_zano_promoted_references.py::test_random_exact_cost_conservation_and_determinism\\n0.17s call     tests/test_zano_promoted_references.py::test_explicit_shadow_plan_from_native_chemistry_is_state_neutral\\n0.16s call     tests/test_wave40_router_telemetry.py::test_mesh_telemetry_and_state_exact_across_event_patterns\\n127 passed in 19.15s\\n\", \"stderr\": \"\"}\n",
+        "stderr": null,
+        "executionError": null,
+        "outputTruncated": null
+      },
+      "native_probe": {
+        "stdout": "{\"exit_code\": 1, \"stdout\": \"{\\\"device\\\": \\\"cpu\\\", \\\"actual_native_ticks\\\": 8, \\\"tick_ids\\\": [1, 2, 3, 4, 5, 6, 7, 8], \\\"spike_counts\\\": [64, 18, 18, 18, 18, 18, 18, 18], \\\"eventful_ticks\\\": 8, \\\"feature_norms\\\": [1.05901885, 1.02995586, 1.01716757, 1.01214516, 1.01022005, 1.00948954, 1.00912571, 1.00895607], \\\"wall_seconds\\\": 0.21774640200001727, \\\"peak_allocated_mib\\\": null}\\n{\\\"device\\\": \\\"cpu\\\", \\\"exact_restore\\\": false}\\n\", \"stderr\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 36, in <module>\\n    assert equal,\\\"rollback digest mismatch\\\"\\n           ^^^^^\\nAssertionError: rollback digest mismatch\\n\"}\n{\"exit_code\": 1, \"stdout\": \"{\\\"device\\\": \\\"cuda\\\", \\\"actual_native_ticks\\\": 8, \\\"tick_ids\\\": [1, 2, 3, 4, 5, 6, 7, 8], \\\"spike_counts\\\": [64, 18, 18, 18, 18, 18, 18, 18], \\\"eventful_ticks\\\": 8, \\\"feature_norms\\\": [1.05901885, 1.03108644, 1.01804137, 1.01264441, 1.01040149, 1.00967336, 1.0092442, 1.00895834], \\\"wall_seconds\\\": 1.5161051059999977, \\\"peak_allocated_mib\\\": 10.50439453125}\\n{\\\"device\\\": \\\"cuda\\\", \\\"exact_restore\\\": false}\\n\", \"stderr\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 36, in <module>\\n    assert equal,\\\"rollback digest mismatch\\\"\\n           ^^^^^\\nAssertionError: rollback digest mismatch\\n\"}\n",
+        "stderr": null,
+        "executionError": null,
+        "outputTruncated": null
+      }
+    },
+    "cleanup": "deleted"
+  },
+  "strict_rollback_followup": {
+    "revision": "22816b81c119e959197e725738e33077202fbba5",
+    "steps": {
+      "setup": {
+        "stdout": "{\"gpu\": \"Tesla T4\", \"torch\": \"2.14.1+cu130\", \"python\": \"3.13.18\"}\n{\"exit_code\": 0, \"stdout\": \"\", \"stderr\": \"Cloning into '/tmp/lane1-pilot'...\\n\"}\n{\"exit_code\": 0, \"stdout\": \"\", \"stderr\": \"HEAD is now at 22816b8 Promote verified ZANO budget and receptor kinetics references\\n\"}\n{\"exit_code\": 0, \"stdout\": \"22816b81c119e959197e725738e33077202fbba5\\n\", \"stderr\": \"\"}\nSETUP_OK\n",
+        "stderr": null,
+        "executionError": null,
+        "outputTruncated": null
+      },
+      "native_probe": {
+        "stdout": "{\"exit_code\": 0, \"stdout\": \"{\\\"device\\\": \\\"cpu\\\", \\\"actual_native_ticks\\\": 8, \\\"tick_ids\\\": [1, 2, 3, 4, 5, 6, 7, 8], \\\"spike_counts\\\": [64, 18, 18, 18, 18, 18, 18, 18], \\\"eventful_ticks\\\": 8, \\\"feature_norms\\\": [1.05901885, 1.02995586, 1.01716757, 1.01214516, 1.01022005, 1.00948954, 1.00912571, 1.00895607], \\\"wall_seconds\\\": 0.3065078689999723, \\\"peak_allocated_mib\\\": null}\\n{\\\"device\\\": \\\"cpu\\\", \\\"exact_restore\\\": true}\\n\", \"stderr\": \"\"}\n{\"exit_code\": 0, \"stdout\": \"{\\\"device\\\": \\\"cuda\\\", \\\"actual_native_ticks\\\": 8, \\\"tick_ids\\\": [1, 2, 3, 4, 5, 6, 7, 8], \\\"spike_counts\\\": [64, 18, 18, 18, 18, 18, 18, 18], \\\"eventful_ticks\\\": 8, \\\"feature_norms\\\": [1.05901885, 1.03108644, 1.01804137, 1.01264441, 1.01040149, 1.00967336, 1.0092442, 1.00895834], \\\"wall_seconds\\\": 2.223001373000045, \\\"peak_allocated_mib\\\": 10.50439453125}\\n{\\\"device\\\": \\\"cuda\\\", \\\"exact_restore\\\": true}\\n\", \"stderr\": \"\"}\n",
+        "stderr": null,
+        "executionError": null,
+        "outputTruncated": null
+      }
+    },
+    "cleanup": "deleted"
+  },
+  "notes": [
+    "Public main pinned commit; small deterministic synthetic fixture with 2x32 cortical neurons, no checkpoint or full-corpus training.",
+    "Default restore preserves missing constructor/derived attributes; exact in-process rollback requires remove_missing_attributes=True as used by trace_anchor.py. Strict restore matched digest on CPU and CUDA.",
+    "Identical per-tick spike counts and tick IDs do not establish full raster or cross-device bitwise parity. Feature norm maximum absolute difference ~0.001131; short cold single trials are not throughput benchmarks."
+  ]
+}
