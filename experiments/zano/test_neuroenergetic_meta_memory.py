@@ -16,10 +16,10 @@ def step(a,c=C,cost=COST):
     a.observe(d,int(cost[d.mode]*64))
     return d
 
-def calibrated(config=Config(),context=C,cost=COST):
+def calibrated(config=Config(),context=C,cost=COST,policy=MemoryPolicy(anchor_samples=1)):
     a=Arbiter(config)
     for _ in range(24):step(a,context,cost)
-    return a,export_memory(a,D,"test-calibration",now_ns=T)
+    return a,export_memory(a,D,"test-calibration",now_ns=T,memory_policy=policy)
 
 def load(b,config=Config(),policy=MemoryPolicy(anchor_samples=1),**kw):
     return load_memory(b,D,config,policy,now_ns=kw.pop("now_ns",T+1),**kw)
@@ -67,7 +67,12 @@ class MetaMemoryTests(unittest.TestCase):
     def test_memory_ttl_and_age(self):
         _,b=calibrated()
         self.assertEqual(load(b,now_ns=T-1).reason,"future_timestamp")
-        self.assertEqual(load(b,policy=MemoryPolicy(ttl_seconds=1),now_ns=T+2*10**9).reason,"ttl_expired")
+        p=MemoryPolicy(ttl_seconds=1,anchor_samples=1)
+        old,b_short=calibrated(policy=p)
+        expired=load(b_short,policy=p,now_ns=T+2*10**9)
+        self.assertEqual(expired.reason,"ttl_expired")
+        self.assertEqual(expired.samples,0)
+        self.assertEqual(expired.controller.exploration,old.exploration)
         r=load(b,gap=64);self.assertEqual(r.reason,"no_fresh_context")
         self.assertEqual(step(r.controller).reason,"baseline_missing")
 
@@ -119,14 +124,15 @@ class MetaMemoryTests(unittest.TestCase):
         self.assertTrue(any(e["reason"]=="memory_validation_budget_exhausted" for e in c.events))
         self.assertEqual(c.validations,1)
         self.assertEqual(load(second,cfg,policy=replace(policy,max_validations=2),now_ns=T+501).reason,
-                         "validation_policy_mismatch")
+                         "memory_policy_mismatch")
 
     def test_lease_expiry_and_drift(self):
-        _,b=calibrated();a=load(b,policy=MemoryPolicy(lease_visits=1,anchor_samples=1)).controller
+        p=MemoryPolicy(lease_visits=1,anchor_samples=1)
+        _,b=calibrated(policy=p);a=load(b,policy=p).controller
         step(a);step(a);step(a)
         d=step(a);self.assertNotEqual(d.reason,"memory_lease")
         self.assertTrue(any(e["reason"]=="lease_expired" for e in a.events))
-        a=load(b).controller;step(a);step(a)
+        _,b=calibrated();a=load(b).controller;step(a);step(a)
         for _ in range(2):step(a,cost=dict.fromkeys(MODES,3000))
         self.assertNotIn(C,a.warm)
         self.assertTrue(any(e["reason"]=="target_drift" for e in a.events))
@@ -137,16 +143,17 @@ class MetaMemoryTests(unittest.TestCase):
         self.assertIn(C,a.warm)
 
     def test_provenance_parent_and_no_ttl_refresh(self):
-        _,b=calibrated();a=load(b).controller
+        p=MemoryPolicy(ttl_seconds=1,anchor_samples=1)
+        _,b=calibrated(policy=p);a=load(b,policy=p).controller
         step(a);step(a)
         second=export_memory(a,D,"target",now_ns=T+500)
         e=json.loads(second)
         self.assertEqual(e["payload"]["parent_digest"],json.loads(b)["sha256"])
         self.assertEqual(e["payload"]["origin_ns"],T)
-        self.assertEqual(load(second,policy=MemoryPolicy(ttl_seconds=1),now_ns=T+10**9+1).reason,"ttl_expired")
+        self.assertEqual(load(second,policy=p,now_ns=T+10**9+1).reason,"ttl_expired")
 
     def test_two_anchors_and_successive_transfer(self):
-        _,b=calibrated()
+        _,b=calibrated(policy=MemoryPolicy())
         a=load(b,policy=MemoryPolicy()).controller
         self.assertEqual(step(a).reason,"memory_anchor")
         self.assertEqual(step(a).reason,"memory_anchor")
@@ -158,6 +165,34 @@ class MetaMemoryTests(unittest.TestCase):
         self.assertEqual(step(c).reason,"memory_anchor")
         self.assertEqual(step(c).reason,"memory_candidate")
         self.assertEqual(step(c).reason,"memory_lease")
+
+    def test_all_policy_fields_are_pinned(self):
+        p=MemoryPolicy(ttl_seconds=1,lease_visits=1,anchor_ratio=1.1,anchor_samples=2,
+                       max_validations=1,per_context_validations=1)
+        _,b=calibrated(policy=p)
+        for relaxed in (replace(p,ttl_seconds=86400),replace(p,lease_visits=128),
+                        replace(p,anchor_ratio=3),replace(p,anchor_samples=1),
+                        replace(p,max_validations=2),replace(p,per_context_validations=2)):
+            r=load(b,policy=relaxed,now_ns=T+2*10**9)
+            self.assertEqual(r.reason,"memory_policy_mismatch")
+            self.assertEqual(r.contexts,0)
+        x=json.loads(b);x["schema"]=2
+        self.assertEqual(load(resign(x),policy=p).reason,"schema_version")
+
+    def test_expired_lineage_keeps_both_ledgers(self):
+        cfg=Config(global_exploration=6,per_context_exploration=6)
+        p=MemoryPolicy(ttl_seconds=1,anchor_samples=1,max_validations=1,per_context_validations=1)
+        _,b=calibrated(cfg,policy=p)
+        a=load(b,cfg,policy=p).controller
+        step(a);step(a);step(a)
+        b=export_memory(a,D,"expiring",now_ns=T+500)
+        expired=load(b,cfg,policy=p,now_ns=T+10**9+1)
+        self.assertEqual(expired.reason,"ttl_expired")
+        self.assertEqual((expired.controller.exploration,expired.controller.validations),(6,1))
+        self.assertEqual(expired.controller.validation_by_context[C],1)
+        self.assertFalse(expired.controller.warm)
+        self.assertEqual(expired.samples,0)
+        self.assertFalse(step(expired.controller).exploratory)
 
     def test_export_pending_and_empty(self):
         a=Arbiter()

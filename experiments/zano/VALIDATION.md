@@ -731,3 +731,97 @@ discovery remains 6, checked terminal parity. Independent confirmation
 source seeds463/467 and target479/491,499/503, same predeclared metrics
 and three rotated reps, records both cumulative validation and discovery.
 No claimed speed superiority before measuring. Same isolated scope.
+
+## Wave 40: Native admission and causal evidence
+
+Research-only correction wave. No active hooks, trainer, runtime state schema,
+GPU job or default behavior changed. The previous Wave33–35 offline promotion
+is independent; Wave40 does not promote or activate these experiments.
+
+### Wave36 — owner seal and independent captured frames
+Prior counterexamples: an instance-bound native integrate override was silently
+skipped, and reconstructed frames shared mutable activity/source/chemistry
+tensors/telemetry. The closed owner schema rejects unknown instance state,
+overridden methods/helpers, noncanonical tensors and shared owner storage
+before cloning. Capture now owns each frame's tensor/dict buffers independently.
+Selective eligibility capture is explicitly a frozen set of recorded tick IDs;
+nonplastic observations still advance both native FP32 trace recurrences.
+Every held input boundary still runs native integrate at least once.
+Endpoint replay does not allocate captured snapshots.
+
+New `audit_wave40_settlement.py` contrasts endpoint-only versus endpoint and
+actual SLL settlement, using the native Mesh, native SLL predictor/local credit
+and native Mesh.learn (NOT a mocked learner). Three seeds (17/29/53) × three
+widths (8/32/128), four held 32-tick epochs (dense, silent, different dense,
+mixed). Three interleaved repetitions of full versus accelerated capture and
+settlement, with selective plastic samples, nonconstant phasic DA and NMDA,
+eventless controls, signed nonconstant native SLL credit, actual normalized
+accepted weight L1, all Mesh fields and SLL tensor/counter/RNG state exact.
+Wrong chemistry tick and reused credit fail before changing either state;
+no-capture control updates readout but not Mesh. Report frame payload bytes
+and capture-only vs capture-plus-settlement harness wall time separately; frame
+payload does not equal process peak RSS. The cloned source remains unchanged.
+No apical/router histories fabricated: receiver IDs deliberately empty. This
+is a genuine isolated Mesh→SLL→Mesh boundary, not a full native living dwell
+or a transaction/rollback guarantee for a whole organism.
+
+### Wave39 — strict memory schema v3
+The historical v2 bound only two validation limits; relaxed TTL, anchors or
+lease policy could revive an expired prior. v3 persists the entire six-field
+MemoryPolicy, rejects v1/v2 and all policy changes (including relaxation),
+and validates both cumulative ledgers even on TTL expiry. A valid expired
+same-policy lineage has no transferable samples/leases but retains discovery
+and validation expenditure. Different policy/domain/schema is not a continuing
+lineage; checksums are corruption detection, not authentication or a durable
+anti-fork global budget. Exact target witness remains independent. No reuse
+of old cost evidence without full revalidation.
+
+### Wave31 — native-slot accounting, real graph incidence
+Optional individual contact receipts preserve (source, slot, target), including
+parallel edges: offered = accepted + returned. Per-source/target incoming and
+outgoing arithmetic reconciles post-decay numerical activity. Actual native
+zonal-only and native recurrent+zonal controls distinguish accepted transport
+before competition from flux reaching a recurrent-selected destination.
+Native eligibility or ATP settlement is NOT changed. `audit_wave40_transport.py`
+includes ordinary native graph controls and a private read-only anchor mode
+that requires an independently saved trusted receipt and verifies full runtime source and file
+hash before and after. On the existing G3 anchor's 1024-population, 4-contact
+fanout graph (4096 live contacts; zero dead rows; max weighted incidence 2.75),
+the anchor's actual recurrent state is silent. Artificial uniform saturation
+at retention .92 has native recurrent mass 1871.476 versus candidate 1884.16
+(the exact expected post-decay mass); 133.185 offered mass is returned to
+source. Random and competing-zone controls found small rejected offers even
+without native clamp loss. No source changes in those 12 one-step profiles;
+some accepted precompetition flux is overridden by zonal input. This is
+geometry/stress evidence, NOT evidence of prevalence in real training, actual
+ATP expenditure, or generation gain. Checkpoint bytes must remain private.
+
+### Wave32 — paired intervention gate and first arrival vs peak
+`interventional_lag.py` tests a previously nominated lag on independent,
+balanced randomized source perturbations. Each trial has matched intact and
+cut-path owners plus each owner's sham. Signed max-stat randomization controls
+the registered family. Reject absent, competing, leaky or nonsignificant
+effects. The first detectable arrival is a distinct diagnostic from an
+unambiguous peak: neither permits retiming a live event. All arrays require
+verified experiment provenance; the API does not authenticate causal receipts.
+
+The actual disposable Transport queues pass 32/32 planted controls; the passive
+association accepts all 32/32 hidden-common-driver controls but intervention
+rejects them all. Wrong lag, alias and cut-path leakage controls each reject
+32/32. A native Mesh direct-source perturbation at extant recurrent slots
+(3 seeds, 64 randomized paired trials × 4 arms × 8 physical Mesh ticks each)
+detects direct arrival on tick 1 in 3/3 while the larger integration peak
+prevents an unambiguous lag admission in 3/3. First detectable arrival must
+not be mistaken for the largest response. Native owners are unchanged; the
+prior lag=1 is a synthetic nomination, not a live router discovery.
+
+### Remaining gates
+- Do not use any accelerated replay on a live owner before G3 paired
+  integrated-clock consumer/chemistry/learning boundaries, actual rollback,
+  whole-runtime signatures, wall time and peak RAM, and CPU/GPU equivalence.
+- Capacity transport needs actual training incidence/winner and accepted
+  contact semantics, causal benefit, and owner-native energy settlement
+  if energy is claimed. No second payer or duplicate state.
+- Intervention tests do not establish benefit from phase/delay changes.
+- Scheduler/metamemory not default while best-static and amortized economics
+  are unfavorable or unverified. Report measured null and negative results.

@@ -14,7 +14,7 @@ import statistics
 import time
 from neuroenergetic_arbitration import Arbiter,Config,Context,Decision,MODES,_Cell,_stats
 
-SCHEMA=2
+SCHEMA=3
 MAX_BYTES=1_048_576
 
 
@@ -221,7 +221,6 @@ def export_memory(arb,domain,producer,*,now_ns=None,memory_policy=None):
                                       (p is not None and p!=memory_policy)):
         raise ValueError("memory policy export")
     p=p or memory_policy or MemoryPolicy()
-    limits={"global":p.max_validations,"per_context":p.per_context_validations}
     now=_int(time.time_ns() if now_ns is None else now_ns,1,2**63-1)
     if arb.serial<=0:raise ValueError("no completed measurements")
     cells=[]
@@ -242,7 +241,7 @@ def export_memory(arb,domain,producer,*,now_ns=None,memory_policy=None):
                  created_ns=now,origin_ns=getattr(arb,"origin_ns",None) if inherited else now,
                  parent_digest=getattr(arb,"loaded_digest",None),
                  exploration=arb.exploration,drift_resets=arb.drift_resets,
-                 validation_limits=limits,validations=getattr(arb,"validations",0),cells=cells)
+                 memory_policy=asdict(p),validations=getattr(arb,"validations",0),cells=cells)
     envelope=dict(schema=SCHEMA,payload=payload,sha256=_digest(payload))
     data=_canonical(envelope)
     if len(data)>MAX_BYTES:raise ValueError("memory size limit")
@@ -264,7 +263,7 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
         if type(env["schema"]) is not int or env["schema"]!=SCHEMA:return cold("schema_version")
         p=env["payload"]
         if env["sha256"]!=_digest(p):return cold("checksum_mismatch")
-        _keys(p,("domain","config","producer","created_ns","origin_ns","parent_digest","exploration","drift_resets","validation_limits","validations","cells"))
+        _keys(p,("domain","config","producer","created_ns","origin_ns","parent_digest","exploration","drift_resets","memory_policy","validations","cells"))
         _keys(p["domain"],asdict(domain));saved_domain=Domain(**p["domain"])
         if saved_domain!=domain:return cold("domain_mismatch")
         _keys(p["config"],asdict(config));saved_config=Config(**p["config"])
@@ -273,18 +272,22 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
         created=_int(p["created_ns"],1,2**63-1)
         origin=_int(p["origin_ns"],1,created)
         if now<created:return cold("future_timestamp")
-        if now-origin>policy.ttl_seconds*10**9:return cold("ttl_expired")
+        expired=now-origin>policy.ttl_seconds*10**9
         parent=p["parent_digest"]
         if parent is not None and (type(parent) is not str or len(parent)!=64
                                    or any(c not in "0123456789abcdef" for c in parent)):
             raise ValueError("parent digest")
         ex=_int(p["exploration"],0,config.global_exploration)
         resets=_int(p["drift_resets"],0,10**9)
-        _keys(p["validation_limits"],("global","per_context"))
-        vlim=_int(p["validation_limits"]["global"],0,4096)
-        clim=_int(p["validation_limits"]["per_context"],0,128)
-        if (vlim,clim)!=(policy.max_validations,policy.per_context_validations):
-            return cold("validation_policy_mismatch")
+        # Schema 3 binds every policy field, not just validation counters.
+        # Neither relaxed TTL/lease nor weaker anchor admission may revive
+        # an inherited prior. A policy change starts a different lineage.
+        _keys(p["memory_policy"],asdict(policy))
+        saved_policy=MemoryPolicy(**p["memory_policy"])
+        if saved_policy!=policy:
+            return cold("memory_policy_mismatch")
+        vlim=policy.max_validations
+        clim=policy.per_context_validations
         validations=_int(p["validations"],0,vlim)
         rows=p["cells"]
         if type(rows) is not list or len(rows)>config.max_contexts:raise ValueError("context count")
@@ -313,7 +316,7 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
                             or not math.isfinite(v) or not 0<v<=10**15):
                         raise ValueError("sample data")
                     last=age;ages.add(age)
-                    if age+gap<=config.max_age:
+                    if not expired and age+gap<=config.max_age:
                         cell.samples[m].append((-(age+gap),v));num+=1
             base=_stats(cell.samples["full"],config.min_samples)
             candidate=row["incumbent"]
@@ -333,6 +336,9 @@ def load_memory(data,domain,config=Config(),policy=MemoryPolicy(),*,now_ns=None,
         arb.loaded_digest=env["sha256"]
         arb.origin_ns=origin
         usable=sum(len(s) for c in arb.cells.values() for s in c.samples.values())
-        return LoadResult(arb,"loaded" if arb.warm else "no_fresh_context",len(arb.warm),usable,arb.loaded_digest)
+        # Expiry drops cost data, but cannot mint either exploration
+        # or validation tokens in the same trusted lineage.
+        reason="ttl_expired" if expired else "loaded" if arb.warm else "no_fresh_context"
+        return LoadResult(arb,reason,len(arb.warm),usable,arb.loaded_digest)
     except (ValueError,TypeError,KeyError,OverflowError,UnicodeError,RecursionError):
         return cold("invalid_memory")

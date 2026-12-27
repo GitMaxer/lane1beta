@@ -87,6 +87,25 @@ class TransportTests(unittest.TestCase):
                 for q,v in zip(y.activity,z.activity):
                     self.assertAlmostEqual(q,v,places=13)
 
+    def test_contact_slot_receipts_balance_sources_and_targets(self):
+        x=(2.,2.,2.,2.,2.,2.,2.,2.)
+        t=((0,0),)*8
+        w=((.25,.75),)*8
+        r=capacity_transport(x,t,w,.92,capture_contacts=True)
+        self.assertEqual(len(r.contacts),14)
+        self.assertEqual(len({(q.source,q.slot) for q in r.contacts}),14)
+        self.assertGreater(r.returned,0.)
+        for q in r.contacts:
+            self.assertEqual(q.target,t[q.source][q.slot])
+            self.assertAlmostEqual(q.offered,q.delivered+q.returned)
+            self.assertGreaterEqual(q.delivered,0.)
+        self.assertAlmostEqual(math.fsum(q.delivered for q in r.contacts),r.delivered)
+        for i,v in enumerate(x):
+            sent=math.fsum(q.delivered for q in r.contacts if q.source==i)
+            got=math.fsum(q.delivered for q in r.contacts if q.target==i)
+            self.assertAlmostEqual(.92*v-sent+got,r.activity[i])
+        self.assertFalse(capacity_transport(x,t,w,.92).contacts)
+
     def test_invalid_is_read_only(self):
         t,w=chain(2); x=[1.,0.]
         cases=[([float('nan'),0.],t,w,.7,.15),(x,((2,),(0,)),w,.7,.15),

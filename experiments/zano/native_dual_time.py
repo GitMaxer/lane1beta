@@ -11,6 +11,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 import math
 import torch
+from ziwago.cortex import moe_cortex as _native
 from ziwago.cortex.moe_cortex import (
     CorticalSynapticMesh, MeshChemicalSnapshot, _zonal_winner_eligibility,
 )
@@ -44,41 +45,101 @@ class Replay:
     witness_checks: int
 
 
-def _fp32(t,shape,limit):
+# Closed schema of this exact native owner. Unknown instance state, methods
+# or shared storage can make a fixed activity witness invalid.
+_OWNER_FIELDS = frozenset({
+    "n_zones", "n_population", "collect_telemetry", "connections_per_source",
+    "learning_rate", "base_retention", "zone_targets", "zone_connection_weights",
+    "eligibility", "recurrent_targets", "recurrent_connection_weights",
+    "recurrent_eligibility", "population_state", "last_tick_id", "total_steps",
+    "total_updates", "last_update_norm", "last_telemetry",
+})
+_NATIVE_INTEGRATE = CorticalSynapticMesh.integrate
+_NATIVE_PROJECTION = _native._project_zonal_events
+_NATIVE_ELIGIBILITY = _native._zonal_winner_eligibility
+_FRAME_TENSORS = ("activity", "winner_zone", "final_source", "local_chemical_gain",
+                  "ne_surprise_gain_by_zone")
+
+
+def _storage(t):
+    if (type(t) is not torch.Tensor or t.layout != torch.strided
+            or t.device.type != "cpu" or not t.is_contiguous()
+            or t.storage_offset() != 0 or t.requires_grad
+            or t.untyped_storage().nbytes() != t.numel()*t.element_size()
+            or vars(t)):
+        raise ValueError("unsupported tensor storage or metadata")
+    return t.untyped_storage().data_ptr()
+
+
+def _fp32(t,shape,limit,*,clone=True):
+    _storage(t)
     if (type(t) is not torch.Tensor or t.device.type!="cpu" or t.dtype!=torch.float32
             or tuple(t.shape)!=shape or t.requires_grad or not bool(torch.isfinite(t).all())
             or bool((t<0).any()) or bool((t>limit).any())):
         raise ValueError("isolated CPU FP32 input contract")
-    return t.detach().clone()
+    return t.detach().clone() if clone else t
+
+
+def _execution_context_supported():
+    # Torch dispatch/function modes can execute arbitrary callbacks per op.
+    # This research witness is deliberately limited to ordinary CPU eager
+    # FP32, not autocast or custom execution modes. Fail closed if a future
+    # runtime cannot expose the mode stack.
+    from torch.utils import _python_dispatch
+    dispatch=getattr(_python_dispatch,"_get_current_dispatch_mode",None)
+    function=getattr(torch.overrides,"_get_current_function_mode",None)
+    return (callable(dispatch) and callable(function) and dispatch() is None
+            and function() is None and not torch.is_autocast_enabled("cpu")
+            and not torch.is_inference_mode_enabled())
 
 
 def _seal(owner,inputs):
     # No subclasses, alternate dtypes, live callbacks, telemetry, batches,
     # learning, topology changes or unrecorded chemistry during replay.
-    if (type(owner) is not CorticalSynapticMesh or owner.collect_telemetry
+    if (not _execution_context_supported() or type(owner) is not CorticalSynapticMesh
+            or set(vars(owner)) != _OWNER_FIELDS
+            or CorticalSynapticMesh.integrate is not _NATIVE_INTEGRATE
+            or _native._project_zonal_events is not _NATIVE_PROJECTION
+            or _native._zonal_winner_eligibility is not _NATIVE_ELIGIBILITY
+            or type(owner.collect_telemetry) is not bool or owner.collect_telemetry
             or torch.get_default_dtype()!=torch.float32
-            or type(owner.last_tick_id) is not int or type(owner.total_steps) is not int
-            or not math.isfinite(owner.base_retention) or not .0<=owner.base_retention<=2.):
+            or type(owner.last_tick_id) is not int or owner.last_tick_id < -1
+            or any(type(v) is not int or v < 0 for v in (owner.total_steps, owner.total_updates))
+            or any(type(v) is not int or v <= 0 for v in
+                   (owner.n_zones, owner.n_population, owner.connections_per_source))
+            or not 1 <= owner.connections_per_source <= owner.n_population
+            or any(type(v) is not float or not math.isfinite(v) or v < 0 for v in
+                   (owner.base_retention, owner.learning_rate, owner.last_update_norm))
+            or owner.base_retention > 2. or type(owner.last_telemetry) is not dict
+            or any(type(k) is not str or type(v) is not float or not math.isfinite(v)
+                   for k,v in owner.last_telemetry.items())):
         raise ValueError("unsupported owner")
     z,n,k=owner.n_zones,owner.n_population,owner.connections_per_source
+    storages=[]
     for name,shape,cap in (("population_state",(1,n),2.),("eligibility",(z,n,k),8.),
                           ("recurrent_eligibility",(n,k),8.),
                           ("zone_connection_weights",(z,n,k),1.),
                           ("recurrent_connection_weights",(n,k),1.)):
-        _fp32(getattr(owner,name),shape,cap)
+        tensor=getattr(owner,name)
+        _fp32(tensor,shape,cap,clone=False)
+        storages.append(_storage(tensor))
     for name,shape in (("zone_targets",(z,n,k)),("recurrent_targets",(n,k))):
         t=getattr(owner,name)
+        _storage(t)
         if (type(t) is not torch.Tensor or t.device.type!="cpu" or t.dtype!=torch.long
                 or tuple(t.shape)!=shape or bool((t<0).any()) or bool((t>=n).any())):
             raise ValueError("invalid graph")
+        storages.append(_storage(t))
+    if len(set(storages)) != len(storages):
+        raise ValueError("aliased native owner storage")
     inputs=tuple(inputs)
-    if any(type(x) is not HeldInput for x in inputs):
+    if any(type(x) is not HeldInput or type(x.epoch) is not Epoch for x in inputs):
         raise ValueError("held input type")
     validate_schedule([x.epoch for x in inputs],owner.last_tick_id+1)
     sealed=[]
     for x in inputs:
-        if (not math.isfinite(x.ach) or not 0<=x.ach<=2
-                or not math.isfinite(x.p_release) or not 0<=x.p_release<=2):
+        if (type(x.ach) not in (int,float) or not math.isfinite(x.ach) or not 0<=x.ach<=2
+                or type(x.p_release) not in (int,float) or not math.isfinite(x.p_release) or not 0<=x.p_release<=2):
             raise ValueError("held chemistry")
         sealed.append(HeldInput(x.epoch,_fp32(x.spikes,(z,1,n),2.),
                                 _fp32(x.zone_weights,(z,),2.),
@@ -103,9 +164,13 @@ def _drives(owner,held,out):
 
 
 @torch.no_grad()
-def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,policy=None):
+def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,policy=None,
+           capture_ticks=None):
     """Clone once, run complete synthetic schedule, return disposable owner.
     Exact trace path; capture=True reconstructs every frame, not just endpoint.
+    Optional capture_ticks selects eligibility snapshots, not activity frames.
+    The caller must provide a held schedule split at physical changes; these
+    observation flags never turn learning on or off inside the owner.
     Analytic observations tested only, never installed in owner or learner.
     """
     if any(type(v) is not bool for v in (enabled,capture,check_analytic)):
@@ -113,6 +178,13 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
     if policy is not None and (type(policy) is not ComputePolicy or not enabled):
         raise ValueError("scheduler requires explicit enabled isolated replay")
     state,inputs=_seal(owner,inputs)
+    if capture_ticks is not None:
+        if (not capture or type(capture_ticks) is not frozenset
+                or any(type(t) is not int or not inputs[0].epoch.start<=t<inputs[-1].epoch.end
+                       for t in capture_ticks)):
+            raise ValueError("eligibility capture clock")
+    def plastic(t):
+        return capture and (capture_ticks is None or t in capture_ticks)
     initial_steps=state.total_steps
     calls=compressed=checks=0
     frames=[]; receipts=[]
@@ -127,9 +199,11 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
         for t in range(epoch.start,epoch.end):
             old=state.population_state
             out=state.integrate(held.spikes,held.zone_weights,held.snapshot(t),t,
-                                capture_eligibility=capture)
+                                capture_eligibility=plastic(t))
             calls+=1
-            if capture: frames.append(out)
+            # Native activity and eligibility are already detached snapshots;
+            # telemetry is a mutable dict also attached to the live owner.
+            if capture: frames.append(replace(out, telemetry=dict(out.telemetry)))
             # Exact witness; not a tolerance or a cached earlier winner.
             remaining=epoch.end-t-1
             probe=clock.should_probe(t) if clock is not None else enabled and remaining>=2
@@ -168,8 +242,10 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,polic
                         max_fraction=max(max_fraction,float((error/bound).max()))
                 if capture:
                     frames.append(replace(out,tick_id=t+offset,
-                                          zonal_eligibility=state.eligibility.clone(),
-                                          recurrent_eligibility=state.recurrent_eligibility.clone()))
+                                          **{name:getattr(out,name).clone() for name in _FRAME_TENSORS},
+                                          telemetry=dict(out.telemetry),
+                                          zonal_eligibility=state.eligibility.clone() if plastic(t+offset) else None,
+                                          recurrent_eligibility=state.recurrent_eligibility.clone() if plastic(t+offset) else None))
             state.last_tick_id=epoch.end-1
             state.total_steps+=remaining
             compressed+=remaining

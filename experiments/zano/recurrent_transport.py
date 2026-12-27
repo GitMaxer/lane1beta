@@ -14,6 +14,17 @@ CAP = 2.0
 
 
 @dataclass(frozen=True)
+class ContactFlux:
+    # Physical sparse slot, not deduplicated source/destination pair.
+    source: int
+    slot: int
+    target: int
+    offered: float
+    delivered: float
+    returned: float
+
+
+@dataclass(frozen=True)
 class TransportReceipt:
     activity: tuple
     offered: float
@@ -22,6 +33,7 @@ class TransportReceipt:
     held_dead_row: float
     expected_mass: float
     mass_error: float
+    contacts: tuple[ContactFlux,...] = ()
 
 
 def _validate(activity, targets, weights, retention, mobility):
@@ -63,7 +75,7 @@ def native_control(activity, targets, weights, retention=.70, mobility=.15):
     return tuple(min(CAP, v) for v in raw)
 
 
-def capacity_transport(activity, targets, weights, retention=.70, mobility=.15):
+def capacity_transport(activity, targets, weights, retention=.70, mobility=.15,*,capture_contacts=False):
     """Bounded directed flow; accepted flux debited at source exactly once.
 
     Start with r*x. Offer at most mobility*r*x per normalized source row.
@@ -73,7 +85,12 @@ def capacity_transport(activity, targets, weights, retention=.70, mobility=.15):
     Self contacts simply hold their share. Empty rows deliberately retain
     their stranded share; this differs from native silent decay on dead rows.
     No order-dependent winner, topology replacement, or new chemical pool.
+    Optional contact receipts record non-self offers separately by native slot;
+    inactive/self contacts provide no transport, and are not credited. This
+    ledger is pre-competition numerical mass, not energy or plasticity.
     """
+    if type(capture_contacts) is not bool:
+        raise ValueError("contact capture flag")
     x, t, w = _validate(activity, targets, weights, retention, mobility)
     held = tuple(retention*v for v in x)
     offers = []
@@ -84,10 +101,10 @@ def capacity_transport(activity, targets, weights, retention=.70, mobility=.15):
         if not total:
             dead.append(mobility*v)
             continue
-        for j, a in zip(tr, wr):
+        for slot,(j,a) in enumerate(zip(tr,wr)):
             if j != i and a:
                 f = mobility*v*(a/total)
-                offers.append((i,j,f))
+                offers.append((i,slot,j,f))
                 inbox[j].append(f)
     demand = tuple(math.fsum(f) for f in inbox)
     scale = tuple(min(1., (CAP-v)/d) if d else 1.
@@ -95,11 +112,14 @@ def capacity_transport(activity, targets, weights, retention=.70, mobility=.15):
     sent = [[] for _ in x]
     received = [[] for _ in x]
     delivered = []
-    for i,j,f in offers:
+    contacts=[]
+    for i,slot,j,f in offers:
         accepted = f*scale[j]
         sent[i].append(accepted)
         received[j].append(accepted)
         delivered.append(accepted)
+        if capture_contacts:
+            contacts.append(ContactFlux(i,slot,j,f,accepted,f-accepted))
     result = tuple(math.fsum((v,-math.fsum(s),math.fsum(a)))
                    for v,s,a in zip(held,sent,received))
     # Permit roundoff only, not a physical clamp or unexplained mass repair.
@@ -110,10 +130,10 @@ def capacity_transport(activity, targets, weights, retention=.70, mobility=.15):
     error = math.fsum(result)-mass
     if abs(error) > 1e-12*max(1.,mass):
         raise ArithmeticError("mass invariant")
-    offered = math.fsum(f for _,_,f in offers)
+    offered = math.fsum(f for _,_,_,f in offers)
     accepted = math.fsum(delivered)
     return TransportReceipt(result,offered,accepted,offered-accepted,
-                            math.fsum(dead),mass,error)
+                            math.fsum(dead),mass,error,tuple(contacts))
 
 
 def chemical_mobility(ach, ne, *, enabled=False, ne_reference=.3):

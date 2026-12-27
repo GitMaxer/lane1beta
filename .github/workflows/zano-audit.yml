@@ -35,6 +35,17 @@ jobs:
       - run: python experiments/zano/audit_metabolic_scheduler.py > zano-metabolic-scheduler.json
       - run: python experiments/zano/audit_neuroenergetic_arbitration.py > zano-neuroenergetic-arbitration.json
       - run: python experiments/zano/audit_neuroenergetic_meta_memory.py > zano-neuroenergetic-meta-memory.json
+      - run: python experiments/zano/audit_wave40_settlement.py > zano-wave40-settlement.json
+      - run: python experiments/zano/audit_wave40_transport.py > zano-wave40-transport.json
+      - run: python experiments/zano/audit_wave40_intervention.py > zano-wave40-intervention.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-wave40-native-evidence-cpu
+          path: |
+            zano-wave40-settlement.json
+            zano-wave40-transport.json
+            zano-wave40-intervention.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-neuroenergetic-meta-memory-cpu
