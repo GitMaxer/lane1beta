@@ -15,17 +15,24 @@ jobs:
     env:
       OMP_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
       - run: python -m unittest discover -s experiments/zano -v
       - run: python experiments/zano/audit_factorial.py
       - run: python experiments/zano/audit_admission.py > zano-admission.json
-      - run: python -m pip install -e .
       - run: python experiments/zano/audit_recurrent_transport.py > zano-recurrent-transport.json
+      - run: python experiments/zano/audit_resonant_wiring.py > zano-resonant-wiring.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-resonant-wiring-cpu
+          path: zano-resonant-wiring.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-recurrent-transport-cpu

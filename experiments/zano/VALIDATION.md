@@ -170,3 +170,65 @@ ticks, plus one forced hub; retains original weights, compares native
 FP32 output to shadow baseline FP64, and reports saturation incidence.
 CI uploads JSON; no native/GPU speed, retention transfer, language,
 or learning qualification claimed.
+
+
+## Wave 32 — innovation-gated temporal resonance (research only)
+
+Base `793fd70`, no native source or checkpoint writes. The existing
+`ReferenceInvariantLagPLVRouter` computes delayed phase differences and
+a directed-transfer proxy from abs(delayed centered rate × current
+centered rate); this is not a conditional causality test. The existing
+`Transport` captures the delay at emission. This wave adds only a
+read-only lag admission and phase bonus proposal, not a second router.
+
+`resonant_wiring.py`: separately fit AR(1) + observed nuisance histories
+on chronological training data, then evaluate candidate signed lag
+coefficients against the target residual on fixed target rows. Train-only
+lag choice; validation uses a gap of max_delay+1 and the frozen model.
+Require minimum gain .05 and winning margin .025 in both segments;
+validation may veto but cannot pick a different lag. These thresholds
+are engineering hypotheses, not statistical significance or biological
+parameters. Short, constant, nearly deterministic innovation and shape /
+nonfinite data are explicitly rejected. Nuisance provenance is caller-
+owned and must be available by its timestamp. AR(1) can underfit longer
+autocorrelation, nonlinearity or other common drivers.
+
+A phase offset is fitted on training, checked on later timestamps, and
+can grant at most +20% gain only if the independent rate criterion
+passed. Phase cannot select or rescue a lag. Constant shared additive
+phase shift is invariant; time-varying mixing is not guaranteed. The
+integer delay may move one tick per independent approved window,
+default-off; in-flight events retain their original delivery timestamp.
+There is no physical ATP debit, new active gain, graph mutation, or
+native learner integration.
+
+Local 11/11 new tests (NumPy FP64); 32 independent seeds per arm with
+candidate delays 12..45, 1400 observations, frozen thresholds, gap:
+planted delay 32/32 accepted and exact, independent 0/32, observed
+delayed common driver (provided as nuisance) 0/32, periodic alias 0/32
+despite median prediction gain .999997, changed lag after train 0/32.
+**Hidden common driver 32/32 accepted**: an explicit non-identifiability
+counterexample. Observational prediction cannot establish causal
+wiring without intervention/experiment. Median planted held-out residual
+error reduction .702885. Observed nuisance are synthetic known source
+signals, not a claim that the real organism provides all confounders.
+
+Existing Transport trial, five independent synthetic training windows:
+delay 14→15→16→17→18→19; frozen 64 new pulse times aligned 64/64
+vs 0/64 fixed 14 ticks (mean absolute timing error 0 vs 5 ticks).
+An already emitted event delivered at 14 while new event delivered at
+20. Target is synthetic timing, not free language or retention.
+
+Run `python experiments/zano/audit_resonant_wiring.py --reference-only`.
+Full audit invokes the actual `ReferenceInvariantLagPLVRouter` with
+12 balanced synthetic histories (4 seeds × planted/common/periodic),
+1200 native calls each; consumes actual rate/phase ring snapshots and
+reports native matrix observations, conditional acceptance and proposed
+delay without modifying the owner. The balanced compensator columns
+are intentional fixture controls, not checkpoint traces.
+CI installs existing project dependencies before unittest and uploads
+the audit JSON. Native adoption requires authentic episode traces,
+source intervention and sham/polarity/time controls, ATP/transport/clock
+ownership, no duplicate plasticity, eligibility provenance, exact
+disabled-state identity, and matched independent G3 gates. No native
+learning, speech, GPU performance or activation claim.
