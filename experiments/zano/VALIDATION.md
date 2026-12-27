@@ -1169,3 +1169,74 @@ including shadows, not theoretical FLOPs or joules. Run
 before rerunning Wave42 and prior audits. No mutation of the production
 native source; no claims about training, speech quality, GPU, actual
 neurochemistry or live graph evolution until independent qualification.
+
+### Wave44 — Synaptic Intelligence & Reverse-Incidence Computing
+
+Research-only compiled extension of Wave43, with unchanged production
+Mesh and no default live trainer/organism integration. Existing Wave42/43
+source paths are left intact. The linked reverse-incidence index is built
+in O(N+E) by descending source/slot id insertion, so each incoming list
+is in **ascending original contact order** (including duplicate contacts).
+On a sparse population-bit change, the C kernel marks destinations
+through the changed source's outgoing contacts and walks only those
+reverse lists. Every inbound product is freshly rounded; each affected
+destination starts at +0 and adds in native order. No delta subtraction.
+Full scatter if >1/8 sources or >1/3 contacts are encountered; unchanged
+pre-state reuses its exact projection. Counts include marking visits and
+independent native shadow projections, not just fewer multiplies.
+
+One fused C call additionally executes nonnegative B1 recurrence
+identity/graph blend, competition (same strict > tie rule), zonal on/off
+eligibility selection and both original separately rounded decay/add/clip
+trace updates. Projection-only C + Torch step and dense fused ablations
+separate benefits. FP contract: Linux x86-64, GCC binary32 SSE, little
+endian, nearest rounding, FTZ/DAZ off, no fast math or FP contraction.
+Private source hash and ABI checked; no provided executable/path.
+Every float input sign bit must be nonnegative (including chemistry and
+existing traces); negative zero uses Wave43 Torch Edges instead, not a
+guessed scalar signed-zero tie. Unsupported FP/platform/compiler falls
+back, and qualification explicitly requires the compiled path. Source
+pin mismatch aborts. The C library is compiled once per process from
+checked-in pinned source in a private temporary directory; report the
+one-time cold compilation separately, include every seal, guard, index
+build, routing operation, FFI transition and native shadow in replay
+timings. C writes only private detached cloned owner tensors, not
+caller or live training tensors; notify Torch of both trace mutations.
+No arbitrary kernel dependency, autograd, threading or GPU claim.
+
+Optional strictly validated recorded recurrent contact moves at held
+epoch starts (source, slot, new target; immutable tuple, no duplicate
+slot at a boundary). On a move, detach the edge from its old reverse list
+and insert in sorted order in the new list; exactly those two incoming
+lists change, no global rebuild. The next recurrent projection is full
+to invalidate old output safely. Weights and zonal topology are still
+fixed, no learning-rule change or implicit native total_updates change.
+Independent native oracle applies the same recorded topology events
+to its own sealed clone. This is a controlled wiring compatibility
+experiment, not live structural plasticity. Retained cache limit 64 MiB
+(conservative, not RSS), original owner never mutated or returned on
+mismatch. First and every 32nd event tick performs real native shadow
+from identical pre-state with bitwise frame/trace/owner validation.
+
+13 new tests: 4 local C/NumPy tests (ordered index and patch, malformed
+index rejection, partial/full/reused scalar projection bit parity, fused
+scalar reference), 9 original native Torch tests (all four compiled
+ablations, sparse contacts, signed-zero fallback, subnormal/tie/cap and
+vector tails, recorded wiring moves, invalid event contract, memory cap,
+selective capture and injected native failure, FP/source guards).
+Local scalar comparisons are not native qualification. Native audit
+must pass on GitHub Actions.
+
+Benchmark repeats Wave43's seven fixed-graph changing-input workloads
+(seeds 843/857/859, 863/877/881 and 883; widths 64/512/1024) with six
+modes: Native Full, Wave43 Edges and Recurrent, Wave44 indexed projection
+only, fused dense and fused indexed. Independent 1024/8-zone/8-contact
+rewiring workload (seed 887, 96 one-tick epochs, 24 boundary events,
+72 recorded moves) compares native and the three compiled modes.
+3 rotating endpoint repetitions, complete capture/owner bitwise
+parity against independent original native integration, explicit actual
+contact/wiring/index counts incl shadows, report raw timings, medians,
+cache sizes and one-time build cost. Early CI upload
+`zano-synaptic-dynamics-cpu` before Wave43 and earlier regressions.
+No claim of trained-model quality, speech, physical energy, GPU,
+whole-organism speed or default admission.
