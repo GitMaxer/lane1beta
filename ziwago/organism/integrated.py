@@ -799,7 +799,12 @@ class IntegratedOrganism:
                     or (key == "dwell_discount" and not 0 < v <= 1)):
                 raise ValueError(f"invalid dwell policy {key}")
         if da_enabled:
-            chemical = chemistry.bundle()
+            try:
+                chemical = chemistry.bundle()
+            except ValueError as exc:
+                # The chemistry owner may now reject before returning a
+                # bundle; retain the dwell API's diagnostic boundary.
+                raise ValueError(f"invalid dwell chemical evidence: {exc}") from exc
             # Dwell is planned before the next cortical tick. Read the current
             # physiology owner so a reward issued since the previous tick is
             # visible immediately. last_tick.da_phasic is an effective,
