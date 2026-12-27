@@ -1,0 +1,1646 @@
+{
+  "base_commit": "6a96b858cf2ecc0ca84bc3a9ee229e640f9ae02f",
+  "full_raw_report_sha256": "b93dc0f6440820fa0cad551866ecfd95a02c22eeca42341e797b05c4ef4e90ff",
+  "recency_independent_oracle": {
+    "bands": [
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        2,
+        3,
+        5
+      ]
+    ],
+    "errors": 0,
+    "sequences": 6144,
+    "starts": [
+      0,
+      100,
+      9223372036854775802
+    ],
+    "steps": 30720
+  },
+  "same_owner_case_receipts": [
+    {
+      "anchor": "d0ae3655e089e5ad87cdca408ee96505b095132fccef7d167d0e3c79681549c4",
+      "baseline": {
+        "detail": {
+          "after": {
+            "available": true,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 16,
+              "generation_finish_reason": "token_budget",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "token_budget",
+              "main_beam_entered": true,
+              "main_beam_tokens": 16,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                27,
+                20,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "selected_surface_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                27,
+                20,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 6,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 11.0,
+                  "winner": 6
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 1,
+                  "prefix": [
+                    6
+                  ],
+                  "spike_count": 23.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 2,
+                  "prefix": [
+                    6,
+                    10
+                  ],
+                  "spike_count": 4.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.9999999403953552,
+                  "mesh_event_available": true,
+                  "position": 3,
+                  "prefix": [
+                    6,
+                    10,
+                    10
+                  ],
+                  "spike_count": 63.0,
+                  "winner": 10
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "dendrites not not not not not not not not not not not",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": true,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 12,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 12,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "selected_surface_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 6,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 256.0,
+                  "winner": 6
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.9999999403953552,
+                  "mesh_event_available": true,
+                  "position": 1,
+                  "prefix": [
+                    6
+                  ],
+                  "spike_count": 78.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": true,
+                  "position": 2,
+                  "prefix": [
+                    6,
+                    10
+                  ],
+                  "spike_count": 3.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 3,
+                  "prefix": [
+                    6,
+                    10,
+                    10
+                  ],
+                  "spike_count": 93.0,
+                  "winner": 10
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "dendrites not not not not not not not not not not not",
+            "substantive": false
+          },
+          "filler_tokens": 120,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "d0ae3655e089e5ad87cdca408ee96505b095132fccef7d167d0e3c79681549c4",
+        "rows": [
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              11,
+              11,
+              10,
+              10,
+              10,
+              11,
+              0,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "end": "1a118eb516969e22dd29a6c6e033a158b48a81393286dcf83823b6d782355624",
+            "end_tick": 50,
+            "finish": "token_budget",
+            "raw_output": "inhibit inhibit not not not inhibitWhat not not not not not not not not not",
+            "report_sha256_excluding_wall": "1a55d64f4f7ccd22045664588a2f083b565e9075de119344f850678a13413c58",
+            "selected_surface_ids": [
+              11,
+              11,
+              10,
+              10,
+              10,
+              11,
+              0,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "start": "36a6a6050665142d9596407a5751f63e5f8c88ef3602896528c357f58ee0e1e6",
+            "start_tick": 0,
+            "wall_ms": 3306.03
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "end": "2886488be32b0c7d201d0c415e2559e32482c959447823ceab7a1613b94f4180",
+            "end_tick": 91,
+            "finish": "no_mesh_event",
+            "raw_output": "dendrites not not not not not not not not not not not",
+            "report_sha256_excluding_wall": "a25fabacea707714763d25c1922358c86acb82fb5b676836c0992481f0401e20",
+            "selected_surface_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "start": "1a118eb516969e22dd29a6c6e033a158b48a81393286dcf83823b6d782355624",
+            "start_tick": 50,
+            "wall_ms": 2977.79
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              0
+            ],
+            "end": "6a1d10a1027454e920925bf94fc46fc5845111d831446b115cd20173be56e0e3",
+            "end_tick": 96,
+            "finish": "token_budget",
+            "raw_output": "What",
+            "report_sha256_excluding_wall": "6d5f982e2684065ad886561edec15c0dd1d2eb1322903a2e93397febc68467c4",
+            "selected_surface_ids": [
+              0
+            ],
+            "start": "2886488be32b0c7d201d0c415e2559e32482c959447823ceab7a1613b94f4180",
+            "start_tick": 91,
+            "wall_ms": 1039.65
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              27,
+              20,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              27,
+              20
+            ],
+            "end": "0009d9895e9a68f90f7294bdc9f3468f79a2bd8272638f37f0641d3382d00d98",
+            "end_tick": 146,
+            "finish": "token_budget",
+            "raw_output": "dendrites not not not not not not not not not not not",
+            "report_sha256_excluding_wall": "8eb96bfba2e751cc42dce1cf425d1c23b4152de88966329fbcd4956ef82225b2",
+            "selected_surface_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              27,
+              20,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              27,
+              20
+            ],
+            "start": "6a1d10a1027454e920925bf94fc46fc5845111d831446b115cd20173be56e0e3",
+            "start_tick": 96,
+            "wall_ms": 6493.5
+          }
+        ],
+        "score": 0.0
+      },
+      "baseline_filler_starts_at_source": false,
+      "candidate": {
+        "detail": {
+          "after": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 0,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 0,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [],
+              "selected_surface_token_ids": [],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": true,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 12,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 12,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "selected_surface_token_ids": [
+                6,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 6,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 256.0,
+                  "winner": 6
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.9999999403953552,
+                  "mesh_event_available": true,
+                  "position": 1,
+                  "prefix": [
+                    6
+                  ],
+                  "spike_count": 78.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": true,
+                  "position": 2,
+                  "prefix": [
+                    6,
+                    10
+                  ],
+                  "spike_count": 3.0,
+                  "winner": 10
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 10,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0,
+                  "mesh_event_available": true,
+                  "position": 3,
+                  "prefix": [
+                    6,
+                    10,
+                    10
+                  ],
+                  "spike_count": 93.0,
+                  "winner": 10
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "dendrites not not not not not not not not not not not",
+            "substantive": false
+          },
+          "filler_tokens": 120,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "d0ae3655e089e5ad87cdca408ee96505b095132fccef7d167d0e3c79681549c4",
+        "rows": [
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              11,
+              11,
+              10,
+              10,
+              10,
+              11,
+              0,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "end": "1a118eb516969e22dd29a6c6e033a158b48a81393286dcf83823b6d782355624",
+            "end_tick": 50,
+            "finish": "token_budget",
+            "raw_output": "inhibit inhibit not not not inhibitWhat not not not not not not not not not",
+            "report_sha256_excluding_wall": "1a55d64f4f7ccd22045664588a2f083b565e9075de119344f850678a13413c58",
+            "selected_surface_ids": [
+              11,
+              11,
+              10,
+              10,
+              10,
+              11,
+              0,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "start": "36a6a6050665142d9596407a5751f63e5f8c88ef3602896528c357f58ee0e1e6",
+            "start_tick": 0,
+            "wall_ms": 11640.92
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "end": "71f97ae20796edaa19f9df9d27e6480153371cf2f338b7ca202d815cc3dbb992",
+            "end_tick": 91,
+            "finish": "no_mesh_event",
+            "raw_output": "dendrites not not not not not not not not not not not",
+            "report_sha256_excluding_wall": "a25fabacea707714763d25c1922358c86acb82fb5b676836c0992481f0401e20",
+            "selected_surface_ids": [
+              6,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "start": "a69ba7a76c12efefef5d897c347c27ccc19c1861c7edb02f07372aa3cd12ac6e",
+            "start_tick": 50,
+            "wall_ms": 7417.8
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              0
+            ],
+            "end": "5efbd41ef61e0635f642546f9af6ca015b6be342ce0471ee5d978ff5d36753c5",
+            "end_tick": 55,
+            "finish": "token_budget",
+            "raw_output": "What",
+            "report_sha256_excluding_wall": "f84f52db3adb35e2693b3fa59ae9d223d43bf5c623d3385875cb0c4ff1d0cf03",
+            "selected_surface_ids": [
+              0
+            ],
+            "start": "1a118eb516969e22dd29a6c6e033a158b48a81393286dcf83823b6d782355624",
+            "start_tick": 50,
+            "wall_ms": 1840.53
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "9dcec1ce207b8e903db4b0cbc3cfbca3ff9d912817fcc759841dfa70188d5377",
+            "end_tick": 60,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "c2f711c3510f59d2b846bcb2ee16c9972a0e6cb5b55dfc984a61db28bc9ee5ff",
+            "selected_surface_ids": [],
+            "start": "5efbd41ef61e0635f642546f9af6ca015b6be342ce0471ee5d978ff5d36753c5",
+            "start_tick": 55,
+            "wall_ms": 1089.67
+          }
+        ],
+        "score": 0.0
+      },
+      "candidate_filler_starts_at_source": true,
+      "case": "eventful",
+      "initial_recall_exact": false,
+      "initial_recall_output_exact": true,
+      "score_and_detail_equal": false,
+      "source_exact": true,
+      "source_output_exact": true
+    },
+    {
+      "anchor": "751e4dca5dc772d7c07fea14c52aad37bc2c7611d81d94fec45c5e4bb04c7d88",
+      "baseline": {
+        "detail": {
+          "after": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 0,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 0,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [],
+              "selected_surface_token_ids": [],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": true,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 1,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 1,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                6
+              ],
+              "selected_surface_token_ids": [
+                6
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 6,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.9999999403953552,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 76.0,
+                  "winner": 6
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 1,
+                  "prefix": [
+                    6
+                  ],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "dendrites",
+            "substantive": false
+          },
+          "filler_tokens": 120,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "751e4dca5dc772d7c07fea14c52aad37bc2c7611d81d94fec45c5e4bb04c7d88",
+        "rows": [
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "4c89045daf7cd1527971d837a7a011951ad353826d9d5611f7af67a89b8c80d8",
+            "end_tick": 4,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "691136009371e6a1c0f22e1fa25873182feb3a5431224ee5b11b20aab28d47d9",
+            "selected_surface_ids": [],
+            "start": "5e95fdd169f8710b0b421c6650767f3cdb204c54d30f67ba575f9cdee5b57c03",
+            "start_tick": 0,
+            "wall_ms": 547.12
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              6
+            ],
+            "end": "08f82193d1d6ac4fec26e87e1953bea56099396355238d852df4001af7b785cc",
+            "end_tick": 10,
+            "finish": "no_mesh_event",
+            "raw_output": "dendrites",
+            "report_sha256_excluding_wall": "4c238fc6da8be6bf33b7758ffcfbf13f154ea7915144857ea08448a731a3202f",
+            "selected_surface_ids": [
+              6
+            ],
+            "start": "4c89045daf7cd1527971d837a7a011951ad353826d9d5611f7af67a89b8c80d8",
+            "start_tick": 4,
+            "wall_ms": 374.27
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "eb2fd021f8042f75a478974a1e7fd948545ff929397188f34a4b82869fb3f995",
+            "end_tick": 14,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "5f9c78c7b63ffb3b2dc7f483f45bb92c7da8fb88380ce6f90c566976f8dc9980",
+            "selected_surface_ids": [],
+            "start": "08f82193d1d6ac4fec26e87e1953bea56099396355238d852df4001af7b785cc",
+            "start_tick": 10,
+            "wall_ms": 465.98
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "adcce3daafc92f683e74890162b9fec44cfb74b10969331166c86339dda6df28",
+            "end_tick": 18,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "54c4a98b775d2949815e7b0a261701646e923b456a10526ca7d4668b1068301e",
+            "selected_surface_ids": [],
+            "start": "eb2fd021f8042f75a478974a1e7fd948545ff929397188f34a4b82869fb3f995",
+            "start_tick": 14,
+            "wall_ms": 527.41
+          }
+        ],
+        "score": 0.0
+      },
+      "baseline_filler_starts_at_source": false,
+      "candidate": {
+        "detail": {
+          "after": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 0,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 0,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [],
+              "selected_surface_token_ids": [],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": true,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 1,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 1,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                6
+              ],
+              "selected_surface_token_ids": [
+                6
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 6,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 0.9999999403953552,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 76.0,
+                  "winner": 6
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 1,
+                  "prefix": [
+                    6
+                  ],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "dendrites",
+            "substantive": false
+          },
+          "filler_tokens": 120,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "751e4dca5dc772d7c07fea14c52aad37bc2c7611d81d94fec45c5e4bb04c7d88",
+        "rows": [
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "4c89045daf7cd1527971d837a7a011951ad353826d9d5611f7af67a89b8c80d8",
+            "end_tick": 4,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "691136009371e6a1c0f22e1fa25873182feb3a5431224ee5b11b20aab28d47d9",
+            "selected_surface_ids": [],
+            "start": "5e95fdd169f8710b0b421c6650767f3cdb204c54d30f67ba575f9cdee5b57c03",
+            "start_tick": 0,
+            "wall_ms": 234.52
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              6
+            ],
+            "end": "50114e52ec00c2c00dead3725c3ccff82b031b7e10afbcdbb2b0c5774bd4eb59",
+            "end_tick": 10,
+            "finish": "no_mesh_event",
+            "raw_output": "dendrites",
+            "report_sha256_excluding_wall": "4c238fc6da8be6bf33b7758ffcfbf13f154ea7915144857ea08448a731a3202f",
+            "selected_surface_ids": [
+              6
+            ],
+            "start": "2a8aa263b5025c27382a8b22810b1e248870a8922ef815e6d32a48200f6c0e55",
+            "start_tick": 4,
+            "wall_ms": 405.71
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [
+              0
+            ],
+            "end": "3654553de080d214369ebbd44c94fe62d91b62e1012bf9bc67d99f562ffeb9e7",
+            "end_tick": 8,
+            "finish": "token_budget",
+            "raw_output": "What",
+            "report_sha256_excluding_wall": "ef9e8f49e0c133eb901c8681c41d7b451fdb29c7a48c433479738f192aa7fa97",
+            "selected_surface_ids": [
+              0
+            ],
+            "start": "4c89045daf7cd1527971d837a7a011951ad353826d9d5611f7af67a89b8c80d8",
+            "start_tick": 4,
+            "wall_ms": 368.61
+          },
+          {
+            "cache_after_count": 0,
+            "cache_after_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "22e841c8519a07ee4f3878527becb8a9e239eccb1bddffd5c68f53c795f0673d",
+            "end_tick": 12,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "0e4106df2acae1e0e2179167ba7af11abcc3df951f339268ba91ed52513a6fea",
+            "selected_surface_ids": [],
+            "start": "3654553de080d214369ebbd44c94fe62d91b62e1012bf9bc67d99f562ffeb9e7",
+            "start_tick": 8,
+            "wall_ms": 727.11
+          }
+        ],
+        "score": 0.0
+      },
+      "candidate_filler_starts_at_source": true,
+      "case": "silent",
+      "initial_recall_exact": false,
+      "initial_recall_output_exact": true,
+      "score_and_detail_equal": true,
+      "source_exact": true,
+      "source_output_exact": true
+    },
+    {
+      "anchor": "4cb281ac24cb3e2bfc2fccd70081316593b926c21e9330879c20e5c0b7601a27",
+      "baseline": {
+        "detail": {
+          "after": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 0,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 0,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [],
+              "selected_surface_token_ids": [],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 1,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 1,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                30
+              ],
+              "selected_surface_token_ids": [
+                30
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 30,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0000001192092896,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 76.0,
+                  "winner": 30
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 1,
+                  "prefix": [
+                    30
+                  ],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "filler_tokens": 792,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "4cb281ac24cb3e2bfc2fccd70081316593b926c21e9330879c20e5c0b7601a27",
+        "rows": [
+          {
+            "cache_after_count": 27,
+            "cache_after_sha256": "13c205a60eea665efeeccd13ae33899b8f2ec33a8fcf8f59587b19465bf577bf",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "f40955381b2183e0f010916d006da1f28520e511081d58c325ba9d4a4aa2db90",
+            "end_tick": 4,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "9215f7c97f5efa921e409bd794247c92ca006b5ee164ea146fb5b9f5a1c0c695",
+            "selected_surface_ids": [],
+            "start": "9a0ffd70007ff9a4d1876271d1f744e930372ff9c80492a134789f608db464c1",
+            "start_tick": 0,
+            "wall_ms": 502.32
+          },
+          {
+            "cache_after_count": 35,
+            "cache_after_sha256": "77d327cc5ee35add2b601a445e74aafc2d1c4436855c272786692a11287f27cd",
+            "cache_before_count": 27,
+            "cache_before_sha256": "13c205a60eea665efeeccd13ae33899b8f2ec33a8fcf8f59587b19465bf577bf",
+            "decision_ids": [
+              30
+            ],
+            "end": "1c17581b8e9cfd47fe083502ad0bcab8825e2af2635b263abdc72a1a88763771",
+            "end_tick": 10,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "c9146b7403059bb773c774d01c828377f6b031f39f457468b7ae437c948b929a",
+            "selected_surface_ids": [
+              30
+            ],
+            "start": "f40955381b2183e0f010916d006da1f28520e511081d58c325ba9d4a4aa2db90",
+            "start_tick": 4,
+            "wall_ms": 891.66
+          },
+          {
+            "cache_after_count": 48,
+            "cache_after_sha256": "e423cd10b4df7e2a45bffc28278ce2486756ebc14458955827c0563c28106d7b",
+            "cache_before_count": 48,
+            "cache_before_sha256": "e423cd10b4df7e2a45bffc28278ce2486756ebc14458955827c0563c28106d7b",
+            "decision_ids": [],
+            "end": "7d5940786c5abf150ac3e42477eda7d1a9760fd39f4d903ed38581d1450e3be5",
+            "end_tick": 14,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "b178783fa915cacd573ff97a33fa44a16b53d204c81f57a9971c9f66d3124cfb",
+            "selected_surface_ids": [],
+            "start": "c97f6220662afb56ef155e59b56d3803a9338c2e880a5d7ed031bec9ee0e849b",
+            "start_tick": 10,
+            "wall_ms": 333.42
+          },
+          {
+            "cache_after_count": 48,
+            "cache_after_sha256": "e423cd10b4df7e2a45bffc28278ce2486756ebc14458955827c0563c28106d7b",
+            "cache_before_count": 48,
+            "cache_before_sha256": "e423cd10b4df7e2a45bffc28278ce2486756ebc14458955827c0563c28106d7b",
+            "decision_ids": [],
+            "end": "22a1f06473a8c9e52607ccb55bb92fd78d4086f70041a3dd3e172485cb011f5f",
+            "end_tick": 18,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "d1a5c22958f578a6d4127cb6cd2405cd91ba661db3af8212a5043e35021c6a2c",
+            "selected_surface_ids": [],
+            "start": "7d5940786c5abf150ac3e42477eda7d1a9760fd39f4d903ed38581d1450e3be5",
+            "start_tick": 14,
+            "wall_ms": 324.23
+          }
+        ],
+        "score": 0.0
+      },
+      "baseline_filler_starts_at_source": false,
+      "candidate": {
+        "detail": {
+          "after": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 0,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 0,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [],
+              "selected_surface_token_ids": [],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "available": true,
+          "before": {
+            "available": false,
+            "clarification": false,
+            "forbidden_matches": [],
+            "generation_diagnostics": {
+              "eos_selected": false,
+              "generated_tokens_count": 1,
+              "generation_finish_reason": "no_mesh_event",
+              "generation_route": "beam_decoder",
+              "grounded": null,
+              "grounding_enforced": false,
+              "grounding_reason": null,
+              "grounding_role": "passive_diagnostic",
+              "initial_segment_finish_reason": "no_mesh_event",
+              "main_beam_entered": true,
+              "main_beam_tokens": 1,
+              "selected_beam_idx": 0,
+              "selected_decoder_decision_token_ids": [
+                30
+              ],
+              "selected_surface_token_ids": [
+                30
+              ],
+              "stopped_by_learned_eos": false,
+              "token_trace_head": [
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": true,
+                    "selected_token_id": 30,
+                    "status": "selected_by_search"
+                  },
+                  "decision_status": "decoder_event_available",
+                  "l5_norm": 1.0000001192092896,
+                  "mesh_event_available": true,
+                  "position": 0,
+                  "prefix": [],
+                  "spike_count": 76.0,
+                  "winner": 30
+                },
+                {
+                  "candidate_count": 32,
+                  "decision": {
+                    "committed": false,
+                    "selected_token_id": null,
+                    "status": "no_mesh_event"
+                  },
+                  "decision_status": "no_mesh_event",
+                  "l5_norm": 0.0,
+                  "mesh_event_available": false,
+                  "position": 1,
+                  "prefix": [
+                    30
+                  ],
+                  "spike_count": 0.0,
+                  "winner": 0
+                }
+              ]
+            },
+            "id": "source_fact_retention",
+            "matched_expected": [],
+            "missing_expected": [
+              "e5f6a7b8",
+              "9012abcd"
+            ],
+            "passed": false,
+            "prompt": "In the evaluation log, what access code and destination belong to crate a1b2c3d4?",
+            "prompt_echo": false,
+            "response": "",
+            "substantive": false
+          },
+          "filler_tokens": 792,
+          "method": "source-specific fact recall over tokenized filler",
+          "passed": false
+        },
+        "end_anchor": "4cb281ac24cb3e2bfc2fccd70081316593b926c21e9330879c20e5c0b7601a27",
+        "rows": [
+          {
+            "cache_after_count": 27,
+            "cache_after_sha256": "13c205a60eea665efeeccd13ae33899b8f2ec33a8fcf8f59587b19465bf577bf",
+            "cache_before_count": 0,
+            "cache_before_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "decision_ids": [],
+            "end": "f40955381b2183e0f010916d006da1f28520e511081d58c325ba9d4a4aa2db90",
+            "end_tick": 4,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "9215f7c97f5efa921e409bd794247c92ca006b5ee164ea146fb5b9f5a1c0c695",
+            "selected_surface_ids": [],
+            "start": "9a0ffd70007ff9a4d1876271d1f744e930372ff9c80492a134789f608db464c1",
+            "start_tick": 0,
+            "wall_ms": 557.87
+          },
+          {
+            "cache_after_count": 35,
+            "cache_after_sha256": "77d327cc5ee35add2b601a445e74aafc2d1c4436855c272786692a11287f27cd",
+            "cache_before_count": 27,
+            "cache_before_sha256": "13c205a60eea665efeeccd13ae33899b8f2ec33a8fcf8f59587b19465bf577bf",
+            "decision_ids": [
+              30
+            ],
+            "end": "c0b739c440c774c6002b4ddcb5576df0b7058f77e19b2cdd017513dd398544cf",
+            "end_tick": 10,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "c9146b7403059bb773c774d01c828377f6b031f39f457468b7ae437c948b929a",
+            "selected_surface_ids": [
+              30
+            ],
+            "start": "20c422779b5f99a52ec2ee29f343a23e25c1062dff91fa4f6576738651f10b3e",
+            "start_tick": 4,
+            "wall_ms": 342.63
+          },
+          {
+            "cache_after_count": 41,
+            "cache_after_sha256": "c83eefe47e268caef3f17bb5bd1aa5651722b56bdab6a10f450064a97d043730",
+            "cache_before_count": 27,
+            "cache_before_sha256": "13c205a60eea665efeeccd13ae33899b8f2ec33a8fcf8f59587b19465bf577bf",
+            "decision_ids": [
+              30
+            ],
+            "end": "c9b316d9c261697d07cf6d499fcf05ebfd638a5efabcd75ab01393bf6c7c02ec",
+            "end_tick": 8,
+            "finish": "token_budget",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "4759ae1bf8e0330ab46040c470a6029be202dc034028be153b8e655b8c4ebff6",
+            "selected_surface_ids": [
+              30
+            ],
+            "start": "f40955381b2183e0f010916d006da1f28520e511081d58c325ba9d4a4aa2db90",
+            "start_tick": 4,
+            "wall_ms": 486.88
+          },
+          {
+            "cache_after_count": 48,
+            "cache_after_sha256": "e423cd10b4df7e2a45bffc28278ce2486756ebc14458955827c0563c28106d7b",
+            "cache_before_count": 41,
+            "cache_before_sha256": "c83eefe47e268caef3f17bb5bd1aa5651722b56bdab6a10f450064a97d043730",
+            "decision_ids": [],
+            "end": "e2dc26b44ce564fb94bc97d0c7fcfe24aac54c58d316b1fe7c471cc82d63d4e9",
+            "end_tick": 12,
+            "finish": "no_mesh_event",
+            "raw_output": "",
+            "report_sha256_excluding_wall": "4cffbd93105eb44859b26a9b0c951cc14432234b1a2e7c73381659670bf6e1ac",
+            "selected_surface_ids": [],
+            "start": "c9b316d9c261697d07cf6d499fcf05ebfd638a5efabcd75ab01393bf6c7c02ec",
+            "start_tick": 8,
+            "wall_ms": 255.39
+          }
+        ],
+        "score": 0.0
+      },
+      "candidate_filler_starts_at_source": true,
+      "case": "native_bpe_silent",
+      "initial_recall_exact": false,
+      "initial_recall_output_exact": true,
+      "score_and_detail_equal": true,
+      "source_exact": true,
+      "source_output_exact": true
+    }
+  ],
+  "silent_full_state_structural_diff": {
+    "pretest_end_diff": [
+      {
+        "left": "1",
+        "path": "root.core._evaluation_depth",
+        "right": "2"
+      }
+    ],
+    "pretest_start_diff": [
+      {
+        "left": "1",
+        "path": "root.core._evaluation_depth",
+        "right": "2"
+      }
+    ],
+    "source_end_diff": [],
+    "source_start_diff": [],
+    "source_vs_candidate_filler_diff": []
+  }
+}
