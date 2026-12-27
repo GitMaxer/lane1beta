@@ -1720,7 +1720,13 @@ class GenesisSynapse:
         # Медленный пре-след + мгновенный вход дают устойчивое окно коинциденции
         x_trace_batch = 0.6 * x_batch + 0.4 * self.z_pre.unsqueeze(0)
         x_trace = x_trace_batch.mean(dim=0)
-        if float(x_trace.abs().max()) < 1e-6 and float(err.abs().max()) < 1e-6:
+        # Signed sample means can cancel while matched within-example
+        # products still carry real contact credit. A quiet batch must be
+        # quiet in every sample, not just in its aggregate. Preserve the
+        # exact singleton path and the existing elapsed-time owner.
+        quiet_pre = x_trace if x_trace_batch.shape[0] == 1 else x_trace_batch
+        quiet_error = err if err_batch.shape[0] == 1 else err_batch
+        if float(quiet_pre.abs().max()) < 1e-6 and float(quiet_error.abs().max()) < 1e-6:
             if not external:
                 _lsc = _lsc_before(self, "decay")
                 self._decay_weight_reservoirs(dt, path="legacy_quiet")
