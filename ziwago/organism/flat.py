@@ -24,6 +24,7 @@ import tempfile
 import time
 import threading
 import zipfile
+import weakref
 from functools import wraps
 from typing import Dict, List, Optional, Tuple
 
@@ -62,6 +63,31 @@ import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
+
+
+# A serialized historical apical-cache receipt is not itself proof that it
+# was produced by the current readout, threshold or process. Keep that live
+# proof local, while retaining the existing hash-covered receipt schema.
+_APICAL_CACHE_DEPENDENCIES = (
+    "w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience",
+    "w_episode_trace", "w_episode_trace_len", "sdr_column_usage",
+)
+_APICAL_CACHE_ADMISSIONS = weakref.WeakKeyDictionary()
+
+
+def _apical_receipt_signature(receipt):
+    """Independent immutable value witness for the current cache receipt."""
+    trace = receipt.get("trace")
+    if not isinstance(trace, list) or any(type(token) is not int for token in trace):
+        return None
+    return (receipt.get("key"), receipt.get("memory_stamp"), receipt.get("pole_idx"),
+            receipt.get("resonance"), tuple(trace), receipt.get("trace_status"))
+
+
+def _copy_apical_receipt(receipt):
+    # The query/stamp nested tuples and other receipt values are immutable;
+    # the ordered episode IDs are a list, never return the owner's list.
+    return dict(receipt, trace=list(receipt["trace"]))
 
 
 # Frozen reference values must be realizable outputs of the existing raw
@@ -2744,8 +2770,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def _language_apical_memory_stamp(readout) -> Tuple[object, ...]:
         """Cheaply invalidate a query cache when any retrieval source mutates."""
         stamp = []
-        for name in ("w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience",
-                     "w_episode_trace", "w_episode_trace_len", "sdr_column_usage"):
+        for name in _APICAL_CACHE_DEPENDENCIES:
             value = getattr(readout, name, None)
             if not isinstance(value, torch.Tensor):
                 stamp.append((name, None))
@@ -2763,12 +2788,30 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if not bool(getattr(self, "apical_feedback_enabled", False)):
             return None
         ro = self.dendritic_plateau_readout
+        # This mutable scalar is consumed by resolve_episode_pole itself. A
+        # tensor-only memory stamp cannot authenticate the decision boundary.
+        threshold = _finite_real("apical_min_resonance", ro.apical_min_resonance)
         key = self._language_apical_cache_key(q_vec)
         memory_stamp = self._language_apical_memory_stamp(ro)
         cache = getattr(self, "_apical_episode_cache", None)
-        if (isinstance(cache, dict) and cache.get("key") == key
-                and cache.get("memory_stamp") == memory_stamp):
-            return cache
+        try:
+            admission = _APICAL_CACHE_ADMISSIONS.get(self)
+        except TypeError:
+            # Lightweight/non-weak-referenceable compatibility receivers
+            # may use the actual lookup but cannot reuse a live proof.
+            admission = None
+        if (isinstance(cache, dict) and admission is not None
+                and admission["cache"] is cache and admission["readout"]() is ro
+                and admission["pid"] == os.getpid()
+                and admission["threshold"] == threshold
+                and admission["device"] == q_vec.device
+                and cache.get("key") == key
+                and cache.get("memory_stamp") == memory_stamp
+                and _apical_receipt_signature(cache) == admission["receipt"]
+                and all((ref() is getattr(ro, name, None) and ref() is not None)
+                        if ref is not None else not isinstance(getattr(ro, name, None), torch.Tensor)
+                        for name, ref in zip(_APICAL_CACHE_DEPENDENCIES, admission["sources"]))):
+            return _copy_apical_receipt(cache)
         pole_idx, resonance = ro.resolve_episode_pole(q_vec)
         trace = ro.episode_trace(pole_idx) if pole_idx is not None else []
         if pole_idx is not None:
@@ -2783,7 +2826,23 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "trace_status": trace_status,
         }
         self._apical_episode_cache = entry
-        return entry
+        # The stored historical receipt remains byte-for-byte compatible;
+        # restored dictionaries are fresh objects and therefore cannot be
+        # accepted just because a serialized pointer stamp happens to match.
+        # Weak source references also prevent allocator identity reuse from
+        # authenticating a different tensor at the same address/version.
+        try:
+            sources = tuple(weakref.ref(value) if isinstance(value, torch.Tensor) else None
+                            for value in (getattr(ro, name, None)
+                                          for name in _APICAL_CACHE_DEPENDENCIES))
+            _APICAL_CACHE_ADMISSIONS[self] = {
+                "cache": entry, "readout": weakref.ref(ro), "pid": os.getpid(),
+                "threshold": threshold, "device": q_vec.device,
+                "receipt": _apical_receipt_signature(entry), "sources": sources,
+            }
+        except TypeError:
+            pass  # The result is valid, but no process-local cache proof.
+        return _copy_apical_receipt(entry)
 
     def _language_apical_cue(self, ctx: Dict[str, object], pos: int) -> Optional[torch.Tensor]:
         """«Куда двигаться»: элемент гиппокампальной траектории для позиции `pos`.
