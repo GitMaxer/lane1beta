@@ -531,3 +531,42 @@ Final selected gate with SciPy import blocked: **2522 passed, 3 skipped,
 (PyTorch 2.16.0+cpu). One initial integration diagnostic mismatch
 corrected; restarted full gate on final source. No G3 or GPU execution;
 Wave27 pilot unchanged and RUNNING at 02:16 EET.
+
+### ZANO selective promotion — reference kernels only (2026-12-27 EET)
+
+Candidate `research/zano-neurodynamics` at
+`1c53820a688e066c67ec6a45eadcece232fb2c63`, audited against main
+`7f90db75f66a0c2e69008d38b5e4339362fdba3f`. Accepted mathematical
+references, not a new active physiology:
+
+- `ziwago/core/predictive_plasticity_budget.py`: normalized load forecast
+  and fractional common-cost proposal with stable ties. Exact rational
+  bookkeeping of represented binary64 values; no ATP debit, no weight
+  write, no new clock, no hot-path claim. 1000 randomized exact budget
+  checks, 100 independent vertex-enumeration optimality checks,
+  extreme costs and invalid inputs.
+- `ziwago/chemistry/receptor_kinetics.py`: exact scalar held-concentration
+  reversible binding; 500 analytic/semigroup checks and parameter
+  admission. No substitute for native H2S occupancy or NMDA actuator.
+
+Independent ordinary-reference crosscheck (1000 arms per operator):
+max allocation delta 1.55e-15, predicted charge delta 2.22e-16,
+forecast and binding exactly equal to candidate. Explicit native shadow
+probe reads actual chemistry but uses synthetic proposals and does not
+mutate the exported full runtime state. Paired small native Flat runs
+(seeds 17/29/53, initial + four awake ticks, fixed weights) preserved
+15/15 full exported runtime-state SHA-256 hashes against base main.
+No default import/call path, configuration, checkpoint, weight, trainer,
+or G3/GPU change. Current independently pinned Wave28b replay is untouched.
+
+Remaining candidate mechanisms and their native admission criteria are
+tracked in [issue #17](https://github.com/GitMaxer/lane1beta/issues/17);
+the research branch is retained. The candidate's own 122 PASS/one CUDA
+SKIP and 10,800 scalar/tensor ticks establish only prototype behavior.
+
+Promotion gate on PyTorch 2.16.0+cpu: 158 focused tests passed;
+6835 tests collected; completed selected 220-entry CI CPU contract gate
+**2887 passed, 8 skipped, 15 subtests passed** (117.79 s). Initial CLI
+failure was caused by isolated Python dropping a target-only PYTHONPATH;
+with dependencies installed via the local venv, the isolated CLI test and
+entire selected gate passed. No source change was needed.
