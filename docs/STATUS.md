@@ -625,3 +625,24 @@ Native rollback checks are exact without projection. New runtime-source SHA
 `c26a263301885a79ec9875eee8ab3462d888e543b3450632aca352bd57a16ca2`.
 Main, master checkpoint and prior pinned G3/GPU work unchanged. G3 preflight,
 independent free output and positive old/new retention remain necessary.
+
+### CAM Phase VIII — directional feasibility (2026-12-27 EET)
+
+[Mathematical protocol and native results](archive/CAM_PHASE8_DIRECTIONAL_2026-12-27.md).
+Phase I–VII integration review request opened as [issue #21](https://github.com/GitMaxer/lane1beta/issues/21).
+No main modification. The new external bounded probe verifies the actual native
+decoder coordinates and full raw logits, evaluates Cauchy–Schwarz directional
+bounds and final Frobenius update budgets, and solves detached full-vocabulary
+linear constraints. Native online projector norms are not unit constrained;
+do not apply the sphere-specific RF-NL candidate solver to these weights.
+
+Three seeds, 450 actual conditional distributions (450 exact native-logit
+recomputations), 180 independent native free rollouts, 2,233 frontier ticks.
+All 90 paired conditional forks eventful. Native dev alias 3/6, residual and
+equal-angle control 0/6; fresh free both-correct 0/12 in every policy. With
+radius 2, all nine seed × policy unprotected training fits verified, but just
+1/36 fresh conditional pairs passed both full-vocabulary margins; with prefix
+protection six of nine training fits verified and 0/24 fresh pairs passed.
+Nine joint numerical infeasibility certificates across the declared small
+budget/protection settings. No candidate installed, no G3 or retention claim.
+Runtime source SHA unchanged from Phase VII; exact anchor rollback verified.

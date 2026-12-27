@@ -667,3 +667,33 @@ No target enters the cue hook. `--factorial-summary` checks four independent
 BASE/CA3/cue/both policies and reports paired family effects, not retention.
 The tiny CA3 and STP native probes are owner-level causal experiments, with
 negative controls; no G3, live training or physiological release claim.
+
+### CAM Phase VIII — frozen directional feasibility (small native fixture)
+
+`python -m tools.probes.cam_native_phase8 --seeds 17 31 53 --out phase8.json`
+captures actual decoder coordinates on independent STOP/GO reference-prefix
+localizations in an exact, disposable receiver; verifies that
+`decoder_input(last_features) @ w_projector` reproduces the full raw native
+logit tensor exactly; and keeps eventless forks unavailable. Independent
+unconstrained native free rollouts are separate evidence. All arms restore
+the exact same anchor. `native`, sensory residual1 and equal-angle control
+are preregistered; new prompt families never enter fit.
+
+Let `d = x_stop - x_go`, `v = w_EOS - w_cont`. Both pairwise margins at least
+`m` imply `d @ v >= 2m`. With fixed actual column norms, an upper bound is
+`(||w_EOS||+||w_cont||)||d||`; with a final update `||Delta||_F <= rho`, the
+stronger directional bound is `d @ v + sqrt(2) rho ||d||`. These are necessary,
+not sufficient or full-vocabulary conditions. Unlike the RF-NL sphere
+probe, online SLL SGD in this fixture uses rank-one additive updates without
+unit retraction, so a unit-column corridor is not assumed. The detached
+small dense linear solve uses all registered vocabulary foils on eventful
+training pairs, an explicit final Frobenius radius and optionally the
+orthonormal span of observed training-prefix features (bounded projected
+drift). The original unbuffered constraints are used for independent
+nonnegative support witnesses; a failed search without a positive witness
+is inconclusive. Successful candidates are checked after source-dtype
+rounding in FP64 on the full registered vocabulary, followed by untouched
+dev/fresh fork rows without refitting. No weights are returned or installed;
+no candidate affects the native generation used in this experiment. Dense
+budget is at most 1,024 constraints and one million projector entries, not
+a G3 large-vocabulary implementation.
