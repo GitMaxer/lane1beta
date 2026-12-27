@@ -647,6 +647,14 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         if (module == "ziwago.organism.integrated" and name == "IntegrationConfig"
                 and "volume_h2s_nmda_enabled" not in attrs):
             vars(obj).pop("volume_h2s_nmda_enabled", None)
+        # Old DHT snapshots may omit the reverse PPR adjacency cache. The
+        # restored forward graph may have a different owner; keeping the
+        # recipient's old reverse map would leave dangling edges on eviction.
+        # Preserve current snapshots (including their present cache) exactly.
+        # A missing legacy cache is lazily reconstructed by the DHT itself.
+        if (module == "ziwago.memory.hippocampus" and name == "SBCVSAShardedHippocampus"
+                and "_ppr_incoming" not in attrs):
+            vars(obj).pop("_ppr_incoming", None)
         # B.3: снимок родительского класса (напр. v19 NeuroChemistry/ChemState),
         # восстановленный поверх живого подкласса (OrganismPhysiology/V20ChemState),
         # не знает о полях подкласса — их нельзя удалять (иначе теряются zone_atp,
