@@ -678,3 +678,18 @@ and [full-vocabulary raw evidence](../reports/research/native_full_vocab_retenti
   зональных проекций пересчитаны; ускорение всей физиологии не доказано.
 - CAM/CA3 ролевые механизмы пока не проходят независимые causal-role gates;
   оставлены в research. Новый GPU запуск не сделан.
+
+### Пятая выборочная исследовательская волна (2026-12-28)
+
+[Аудит](archive/FIFTH_SELECTIVE_RESEARCH_2026-12-28.md), [backlog #24](https://github.com/GitMaxer/lane1beta/issues/24).
+26 полностью интегрированных веток удалены по точным SHA; 16 research
+веток сохранены. Исторический pretrace: подтверждён дрейф eligibility
++38.05%, 240 парных физических тиков ordinary path exact, не новая learning
+policy. Teacher-prefix: 90→51 physical ticks в detached teacher fixture,
+15/15 полных exact distributions и state; cross-path free reuse запрещён.
+Explicit compact LocalProjector checkpoint: 8.38× меньше serialized fixture,
+точный native restore, dense default unchanged. Offline W44–48 replay/EOS
+helpers и detached delayed-credit: 486 реальных clone/control arms, stronger
+delayed trace but energy-price tradeoff; никаких новых live hooks.
+16 ранее collect-only модулей добавлены в CPU CI. Предыдущий G3 CPU
+preflight 7/7 остаётся привязан к замороженному 5ee8ad3.
