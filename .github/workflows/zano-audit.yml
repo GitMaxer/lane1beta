@@ -23,3 +23,9 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m unittest discover -s experiments/zano -v
       - run: python experiments/zano/audit_factorial.py
+      - run: python experiments/zano/audit_admission.py > zano-admission.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-admission-cpu
+          path: zano-admission.json
+          if-no-files-found: error

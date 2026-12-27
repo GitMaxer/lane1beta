@@ -1,8 +1,14 @@
-"""Scalar reference for exact lazy relaxation, not a Flat executor."""
+"""Scalar reference for exact held-input relaxation, not a Flat executor."""
 import math
 
+MAX_TICK=2**53-1
+
+def validate_tick(tick,minimum=0):
+    if type(tick) is not int or not minimum<=tick<=MAX_TICK:
+        raise ValueError("clock")
+
 class LazyState:
-    def __init__(self, value, target, tau):
+    def __init__(self,value,target,tau):
         if not all(map(math.isfinite,(value,target,tau))) or tau<=0:
             raise ValueError("state")
         self.value=value
@@ -12,8 +18,7 @@ class LazyState:
         self.updates=0
 
     def read(self,tick):
-        if type(tick) is not int or tick<self.tick:
-            raise ValueError("clock")
+        validate_tick(tick,self.tick)
         if tick==self.tick:
             return self.value
         a=-math.expm1(-(tick-self.tick)/self.tau)

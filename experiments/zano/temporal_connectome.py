@@ -15,6 +15,12 @@ class Transport:
         self._queue=[]
         self._serial=0
 
+    def fork(self):
+        """Independent proposal queue; events are immutable tuples."""
+        result=Transport()
+        result.now=self.now;result._queue=self._queue.copy();result._serial=self._serial
+        return result
+
     def emit(self, link, amplitude):
         if type(link.post) is not int or link.post<0 or type(link.delay) is not int or link.delay<1 or not math.isfinite(link.weight) or not math.isfinite(amplitude):
             raise ValueError("invalid event")
