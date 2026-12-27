@@ -375,6 +375,24 @@ def run_trace_attribution(core, export, candidate, plan, *, probe, advance_warmu
         raise HandoffError("All original zones must be calibrated")
     cases = plan["heldout_case_ids"] + plan["retention_case_ids"]
     offsets = _endpoint_offsets(plan)
+    # Freeze caller-owned surrogate rows before native callbacks. Their
+    # denominators are compared with measured endpoints only after execution,
+    # but their schema/identity must not adapt to those measured outcomes.
+    source_low_fidelity=low_fidelity
+    low_fidelity=_owned_evidence(low_fidelity)
+    low_fidelity_sha=data_sha256(low_fidelity)
+    if low_fidelity is not None:
+        if not isinstance(low_fidelity,dict) or set(low_fidelity)!={"anchor","candidate"}:
+            raise HandoffError("Explicit paired low-fidelity rows required")
+        held=plan["heldout_case_ids"]
+        low_anchor=_case_set(low_fidelity["anchor"],held)
+        low_candidate=_case_set(low_fidelity["candidate"],held)
+        if any(low_anchor[c]["positions"]!=low_candidate[c]["positions"] for c in held):
+            raise HandoffError("Low-fidelity scored-position denominator mismatch")
+    # The native runner validates malformed artifacts before any stage.
+    original=export.get("original") if isinstance(export,dict) else None
+    source_runtime_sha=original.get("runtime_sha256") if isinstance(original,dict) else None
+    source_bundle_sha=candidate.get("bundle_sha256") if isinstance(candidate,dict) else None
 
     def evaluate_arm(c):
         start = _tick(c)
@@ -402,12 +420,14 @@ def run_trace_attribution(core, export, candidate, plan, *, probe, advance_warmu
     raw = run_native_ablation(core, export, candidate, evaluate_arm, disposable=True)
     if data_sha256(source_plan) != expected_plan_sha256:
         raise HandoffError("Acceptance plan changed during native attribution")
+    if data_sha256(source_low_fidelity)!=low_fidelity_sha:
+        raise HandoffError("Low-fidelity evidence changed during native attribution")
     raw.update(plan_sha256=expected_plan_sha256, dataset_sha256=evaluation_dataset_sha256,
-               runtime_sha256=export["original"]["runtime_sha256"], bundle_sha256=candidate["bundle_sha256"],
+               runtime_sha256=source_runtime_sha, bundle_sha256=source_bundle_sha,
                reported_pretrain_seconds=reported_pretrain_seconds)
     return {"attribution": raw, "gates": evaluate_trace_acceptance(
         plan, raw, expected_plan_sha256=expected_plan_sha256,
         expected_dataset_sha256=evaluation_dataset_sha256,
-        expected_runtime_sha256=export["original"]["runtime_sha256"],
-        expected_bundle_sha256=candidate["bundle_sha256"],
+        expected_runtime_sha256=source_runtime_sha,
+        expected_bundle_sha256=source_bundle_sha,
         expected_native_slots=list(export["weights"]), low_fidelity=low_fidelity)}

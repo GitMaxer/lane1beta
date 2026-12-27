@@ -316,6 +316,20 @@ def run_native_ablation(core, export, candidate, probe, *, disposable=False):
     import random
     import numpy as np
     _validate(core, export, candidate)
+    # The full source/candidate are caller-owned dictionaries. Each arm
+    # already validates its current content, but validating a different
+    # individually valid bundle between arms does not establish a matched
+    # attribution experiment. Pin admission before invoking any callback.
+    source_sha=export["export_sha256"]
+    candidate_sha=candidate["bundle_sha256"]
+    def require_admitted_identity(*, content=False):
+        if (export.get("export_sha256")!=source_sha
+                or candidate.get("bundle_sha256")!=candidate_sha):
+            raise HandoffError("Source or candidate identity changed during native attribution")
+        if content and (
+                data_sha256({k:v for k,v in export.items() if k!="export_sha256"})!=source_sha
+                or data_sha256({k:v for k,v in candidate.items() if k!="bundle_sha256"})!=candidate_sha):
+            raise HandoffError("Source or candidate content changed during native attribution")
     all_slots=list(export["weights"])
     arms={"no_op":[], "decoder_only":["decoder_sll"],
           "cortex_mesh_only":[s for s in all_slots if s!="decoder_sll"],
@@ -330,6 +344,10 @@ def run_native_ablation(core, export, candidate, probe, *, disposable=False):
     try:
         for name,slots in arms.items():
             restore_rng()
+            require_admitted_identity()
+            # This existing validation recomputes full content digests before
+            # each new arm; checking the pinned header also rejects a rehashed
+            # but different valid candidate.
             bundle=make_native_ablation(core,export,candidate,slots)
             with stage_native_bundle(core,export,bundle,disposable=True) as staged:
                 try:
@@ -337,6 +355,11 @@ def run_native_ablation(core, export, candidate, probe, *, disposable=False):
                                 "staged_runtime_sha256":staged["runtime_sha256"]}
                 finally:
                     restore_rng()
+            # Stage rollback is complete before rejecting external changes.
+            require_admitted_identity()
+        # The final callback has no subsequent full-candidate validation.
+        # Check content too, even if the caller retained the original labels.
+        require_admitted_identity(content=True)
     finally:
         restore_rng()
     return {"status":"ATTRIBUTION_ONLY_NOT_ACCEPTED","arms":rows,
