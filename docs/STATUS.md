@@ -621,3 +621,51 @@ full G3, private corpus, current master checkpoint or GPU benchmark.
   speedup or hardware FP certificate claim.
 
 Full native G3/checkpoint/corpus/GPU acceptance remains unperformed.
+
+### Deep Research V — real small CA3 component, negative findings
+
+Five seeds, 32 CA3 nodes, 8 stored key/value pairs, 180 arm/encoding/seed
+records, no G3. All initial writes use actual ca3_store_pair and all
+readouts actual ca3_retrieve. Only the cloned association matrix changes;
+auto and sequence matrices and original owner remain unchanged.
+
+| Input | Flip p | Arm | Current correct /5 | Protected /35 |
+|---|---:|---|---:|---:|
+| bipolar | .5 | unchanged | 0 | 35 |
+| bipolar | .5 | row delta | 4 | 35 |
+| bipolar | .5 | strict projection or abstain | 4 | 35 |
+| bipolar | .15 | unchanged | 0 | 17 |
+| bipolar | .15 | row delta | 5 | 26 |
+| bipolar | .15 | strict projection or abstain | 4 | 17 |
+| bipolar | .05 | unchanged | 0 | 4 |
+| bipolar | .05 | row delta | 4 | 9 |
+| bipolar | .05 | strict projection or abstain | 0 | 4 |
+| binary | .5 | unchanged | 0 | 33 |
+| binary | .5 | row delta | 1 | 32 |
+| binary | .5 | strict projection or abstain | 1 | 31 |
+| binary | .15 | bounded LS | 3 | 20 |
+| binary | .05 | bounded LS | 3 | 5 |
+
+Strict projection admissions 5/5, 4/5, 0/5 for p=.5/.15/.05.
+At p=.15 ordinary delta gives better observed bipolar recurrence retention
+than strict projection despite the latter protecting the raw linear map.
+Binary cues are notably harder. Therefore this evidence rejects automatic
+promotion of constrained projection as the live default. Next establish
+the actual DG population/role and version separation before proposing a
+native update, with matched held-out recurrent and speech tests.
+
+Read-only native DG geometry: 5 seeds, default 64/256/128 configuration, 32
+correlated fixture inputs per seed, 20 records. Mean counts of distinct raw,
+DG and informative feedforward CA3 codes respectively:
+p=.5: 32/32/32; p=.15: 32/32/32; p=.05: 31/31/31;
+p=.01: 15.4/15.4/15.4. At p=.15 DG mean pair cosine .0234,
+CA3 .1103; at p=.01 .3146 and .3652 respectively. Thus current native
+EC/DG nonlinear encoding separates the *distinct synthetic inputs* well
+in this fixture, but identical inputs necessarily collide. Do not duplicate
+the native DG by default; investigate whether actual role/version identity
+is observable. No DG usage debit, owner change or native recurrent/speech
+claim from the geometry test.
+
+Final focused test set: **55 passed**, plus the preceding disjoint 186
+current Night/Wave selected tests = **241 targeted passing test cases**.
+Only the research branch is published. No G3/master release.

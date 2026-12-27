@@ -270,3 +270,49 @@ def test_receipt_reload_bounds_and_tamper():
     before=restored.state_dict()
     with pytest.raises(ValueError,match='history capacity'): restored.transact('d',key=k,value=k)
     assert restored.state_dict()==before
+
+
+def test_bitemporal_late_correction_expiration_and_return_to_prior():
+    k=('entity','directed_relation','scope'); l=VersionLedger()
+    l.append(EpisodeVersion(k,'a','episode-a','source-a',0,None,1))
+    # A historically bounded fact becomes known after the period ended.
+    l.append(EpisodeVersion(k,'b','episode-b','source-b',10,20,30,'a'))
+    assert l.lookup(k,valid_at=10,known_at=29)['version_ids']==('a',)
+    assert l.lookup(k,valid_at=10,known_at=30)['version_ids']==('b',)
+    assert l.lookup(k,valid_at=19,known_at=30)['version_ids']==('b',)
+    assert l.lookup(k,valid_at=20,known_at=30)['version_ids']==('a',)
+    l.append(EpisodeVersion(k,'c','episode-c','source-c',20,None,31,'b'))
+    assert l.lookup(k,valid_at=21,known_at=30)['version_ids']==('a',)
+    assert l.lookup(k,valid_at=21,known_at=31)['version_ids']==('c',)
+    assert l.lookup(('entity','reversed_relation','scope'),valid_at=21,known_at=31)['status']=='unknown'
+
+
+def test_native_ca3_component_probe_reports_negative_controls():
+    from tools.probes.deep_research_v_ca3_native import run
+    report=run(seeds=(42,),width=16,count=4)
+    assert len(report['rows'])==3*6*2
+    assert not report['release_permitted'] and not report['native_write_performed']
+    assert {r['encoding'] for r in report['rows']}=={'binary','bipolar'}
+    assert all(r['protected_total']==3 for r in report['rows'])
+    for row in report['rows']:
+        assert 0<=row['protected_correct']<=row['protected_total']
+        if row['method']=='protected_or_abstain' and not row['projection_admitted']:
+            baseline=next(r for r in report['rows'] if r['flip']==row['flip'] and r['encoding']==row['encoding'] and r['method']=='unchanged')
+            assert row['association_sha256']==baseline['association_sha256']
+            assert row['current_correct']==baseline['current_correct']
+
+
+def test_native_dg_geometry_does_not_consume_usage_or_invent_distinct_address():
+    import torch
+    from ziwago.config import HippocampusCfg
+    from ziwago.memory.hippocampus import Hippocampus
+    from ziwago.research.native import preview_dg_geometry
+    h=Hippocampus(HippocampusCfg(n_ec=8,n_dg=32,n_ca3=16),seed=42)
+    q=torch.tensor([1.,-1.,1.,-1.,1.,-1.,1.,-1.])
+    before=h.dg_usage.clone(); rng=torch.get_rng_state().clone()
+    result=preview_dg_geometry(h,torch.stack([q,q,-q]),snapshot_id='fixture')
+    assert result['dg_unique']<=2
+    assert result['informative_ca3_unique']<=2
+    assert np.isclose(result['dg_cosine'][0,1],1.)
+    assert torch.equal(before,h.dg_usage) and torch.equal(rng,torch.get_rng_state())
+    assert not result['release_permitted']

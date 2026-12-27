@@ -115,3 +115,31 @@ def controlled_cue(cue, arm):
     return ((cue,cue) if arm=='duplicate' else (cue,)),{
         'status':'controlled','applied':True,'original_norm':norm,
         'controlled_norm':norm,'duplicate_count':2 if arm=='duplicate' else 1}
+
+
+@torch.no_grad()
+def preview_dg_geometry(hippocampus,ec_input,*,snapshot_id):
+    """Observe actual EC->DG->CA3 feedforward geometry; no usage debit.
+
+    This measures address separation, not semantic identity, recurrent recall
+    or a new biological write. Only caller captured EC inputs are consumed.
+    """
+    _identity(snapshot_id,'snapshot_id')
+    native=hippocampus._prepare_waking_ec(ec_input)
+    ec=hippocampus.encode_ec(native)
+    dg=hippocampus.dg_code(ec,track_usage=False)
+    feed=torch.relu(hippocampus.dg_to_ca3_sparse(dg))
+    code=torch.stack([hippocampus._binarize(row) for row in feed])
+    informative=[hippocampus._has_informative_ca3_pattern(row) for row in feed]
+    def cosine(rows):
+        a=rows.detach().cpu().double()
+        norms=a.norm(dim=1); observed=norms>0
+        if not bool(observed.all()): return None
+        a=a/norms[:,None]
+        return (a@a.T).numpy()
+    dg_unique=len({tuple(row.tolist()) for row in dg.detach().cpu()})
+    ca3_unique=len({tuple(row.tolist()) for row,valid in zip(code.detach().cpu(),informative) if valid})
+    return {'snapshot_id':snapshot_id,'observations':len(ec),'dg_unique':dg_unique,
+            'informative_ca3_unique':ca3_unique,'uninformative_ca3':informative.count(False),
+            'ec_cosine':cosine(ec),'dg_cosine':cosine(dg),'ca3_cosine':cosine(code) if all(informative) else None,
+            'execution_permitted':False,'release_permitted':False}

@@ -726,3 +726,28 @@ new correct native speech.
 Promotion remains blocked until real source/role/version intervention pairs,
 independent family sets with genuine native free rollouts, exact checkpoint
 binding, retention, continued learning and device profiling are collected.
+
+### Native CA3 association-only negative-control probe
+
+    python tools/probes/deep_research_v_ca3_native.py --output /tmp/native-ca3-v.json
+
+Train a small real Hippocampus via ca3_store_pair and clone its owner. Change
+only w_ca3_assoc in each cloned experimental arm; auto/sequence matrices,
+theta state and cue identities remain fixed. This is neither the full native
+append writer (which also changes auto/sequence state) nor a promotion path.
+Score the actual iterative ca3_retrieve output against all stored bipolar
+targets plus the corrected target; ties are not counted as correct. Test
+both bipolar and binary query representations separately. The strict arm
+abstains rather than clipping inadmissible proposals. Measure current,
+stale, protected and margin separately. Raw linear invariance is not a
+guarantee of recurrent recall or language retention.
+
+Use the companion read-only native DG geometry probe:
+
+    python tools/probes/deep_research_v_dg_geometry.py --output /tmp/dg-v.json
+
+It uses actual encode_ec, dg_code(track_usage=False), sparse DG->CA3
+projection, ReLU and native bipolarization. It measures unique input,
+DG and informative CA3 addresses and pairwise cosine; the DG usage counter
+is checked unchanged. Distinct content, semantic role, episode identity
+or historical validity must not be inferred from geometry alone.
