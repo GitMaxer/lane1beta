@@ -773,17 +773,11 @@ class IntegratedOrganism:
             raise ValueError("dwell tick bounds must satisfy 1 <= min <= max <= ticks_per_token")
 
         chemistry = core.chemistry
-        atp = chemistry.zone_atp
-        if not isinstance(atp, torch.Tensor) or not atp.numel() or not atp.is_floating_point():
-            raise ValueError("dwell ATP must be a nonempty floating tensor")
-        mean_atp = atp.mean()
-        invalid_atp = (~torch.isfinite(atp).all()) | (atp < 0).any()
-        if atp.device.type == "cpu":
-            energy, invalid = float(mean_atp), bool(invalid_atp)
-        else:
-            energy, invalid = torch.stack((mean_atp, invalid_atp.to(mean_atp))).detach().cpu().tolist()
-        if invalid or not math.isfinite(energy):
-            raise ValueError("dwell ATP must be finite and nonnegative")
+        try:
+            atp = chemistry._validated_fraction_pool("zone_atp")
+        except ValueError as exc:
+            raise ValueError(f"invalid dwell ATP evidence: {exc}") from exc
+        energy = float(atp.mean())
         # Match the established canonical +0.0 at zero energy.
         energy = max(0.0, energy)
         da_enabled = bool(getattr(core, "chemistry_actuation_enabled", True))
@@ -1629,7 +1623,9 @@ class IntegratedOrganism:
 
         chem = core.chemistry
         p, c = chem.physiology_cfg, chem.cfg
-        energy = float(chem.zone_atp.mean())
+        # Explicit bundle callers must not bypass ATP admission in the
+        # chemistry-off control. Only transmitter actuation is ablated.
+        energy = float(chem._validated_fraction_pool("zone_atp").mean())
         awake = bool(chem.is_awake and chem.phase == "awake")
         plasticity_open = bool(awake and energy > c.theta_energy
                                and chem.process_s < c.sleep_threshold)

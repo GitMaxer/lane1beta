@@ -599,17 +599,22 @@ class OrganismPhysiology(NeuroChemistry):
         s.ecb = _relax(s.ecb, p.ecb_target_max * ca_signal, c.ecb_tau, dt)
         s.no = _relax(s.no, p.no_target_max * ca_signal, c.no_tau, dt)
 
+    def _validated_fraction_pool(self, name: str) -> torch.Tensor:
+        """State-neutral admission shared by readers and physical writers."""
+        value = getattr(self, name)
+        if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                or not value.is_floating_point() or value.device.type != "cpu"
+                or tuple(value.shape) != (self.n_zones,)):
+            raise ValueError(f"{name} must be a floating CPU zonal vector")
+        lo, hi = map(float, torch.aminmax(value))
+        if not 0.0 <= lo <= hi <= 1.0:
+            raise ValueError(f"{name} must be finite and in [0,1]")
+        return value
+
     def _validate_owned_state(self) -> None:
         """Reject a malformed restored pool/phase before a physical write."""
         for name in ("zone_atp", "zone_ado"):
-            value = getattr(self, name)
-            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
-                    or not value.is_floating_point() or value.device.type != "cpu"
-                    or tuple(value.shape) != (self.n_zones,)):
-                raise ValueError(f"{name} must be a floating CPU zonal vector")
-            lo, hi = map(float, torch.aminmax(value))
-            if not 0.0 <= lo <= hi <= 1.0:
-                raise ValueError(f"{name} must be finite and in [0,1]")
+            self._validated_fraction_pool(name)
         for name, value in (("process_s", self.process_s), ("vlpo", self.vlpo),
                             ("orexin", self.s.ox)):
             if not 0.0 <= value <= 1.0:
@@ -843,7 +848,12 @@ class OrganismPhysiology(NeuroChemistry):
         measured mean ATP. No positive floor is applied to the resulting gate.
         """
         energy_ok = _scalar("energy_ok", energy_ok)
-        energy = float(self.zone_atp.mean())
+        # An admissible mean can conceal a negative or over-full zone.
+        # This reader authorizes real learning before the next physical tick.
+        try:
+            energy = float(self._validated_fraction_pool("zone_atp").mean())
+        except ValueError as exc:
+            raise ValueError(f"plasticity energy and pressure: {exc}") from exc
         if not 0.0 <= energy <= 1.0 or not 0.0 <= self.process_s <= 1.0:
             raise ValueError("plasticity energy and pressure must be finite and in [0,1]")
         if (self.phase != "awake" or not self.is_awake
@@ -877,8 +887,9 @@ class OrganismPhysiology(NeuroChemistry):
         )}
         # lactate remains a legacy compatibility alias; the owned quantity is
         # the fractional zonal ATP pool, not a modeled lactate concentration.
+        gain = self.f_mod()  # admits every ATP zone before publishing the receipt
         result["atp_mean"] = float(self.zone_atp.mean())
-        result.update(p_release=float(self.p_release()), f_mod=float(self.f_mod()))
+        result.update(p_release=float(self.p_release()), f_mod=float(gain))
         # This receipt is also consumed by pre-tick dwell planning, not
         # only by advance(). Never publish a NaN chemical actuator for a
         # restored state that has not passed physical admission yet.
