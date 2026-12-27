@@ -55,4 +55,3 @@ for n in [7,32,128]:
   rows=[]
   if mutation==0:d.link_episodes(0,2,1e308,bidirectional=False);d.link_episodes(0,3,1e308,bidirectional=False)
   elif mutation==1:d._evict_episode(3)
-
