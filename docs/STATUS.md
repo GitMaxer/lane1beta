@@ -696,3 +696,21 @@ positive cases but loses 2/3 model-unseen positives, so retention
 not established. 3,160 CPU tests, 8 skipped, 15 subtests and 1,007
 NightLab/native seam. Default projected parity and exact own-anchor
 restores checked. No G3, deployment, external inference decoder or main update.
+
+### CAM Phase XII — protected pair-midpoint balance (2026-12-27/28 EET)
+
+[Mathematical protocol and native results](archive/CAM_PHASE12_PAIR_BALANCE_2026-12-27.md).
+Four exact physically matched treatments × three seeds; 576 independent
+free rollouts, 1,956 exact conditional native-logit reconstructions,
+8,573 evaluation ticks. Prospective frozen TRAIN bounds rule out 35/36
+pairs for midpoint-only within stated protected fixed-contrast geometry.
+Actual midpoint local component's contrast leakage <=5.48e-17. On 62
+common matched observed native slots, true combined |h| decreases
+.06263 vs aligned .03907 and rotated null .03773. On 11 matched fresh
+actual conditional pairs, offset 1.743 vs rotated 1.683; no transfer
+superiority, 0/48 both-correct free pairs. True balance retains all 3
+initially correct old trained, 2/3 old model-unseen (same as pure
+protection), not retention admission. 3,170 CPU tests, 8 skipped,
+15 subtests and 1,007 NightLab/native seam. Default projected parity and
+exact own-anchor restoration checked. No G3, deployment, external
+inference decoder or main update.

@@ -785,3 +785,28 @@ applied-step counts from actual eventful SLL learning and other plasticity.
 Matched prep/physical token clocks, read-only exact old baseline/after
 retention and independent new/fresh free rollouts are mandatory. Frozen
 subspace protection is not native old-trajectory retention or G3 admission.
+
+### CAM Phase XII — protected mixed-pair midpoint balance
+
+`python -m tools.probes.cam_native_phase12 --seeds 17 31 53 --out phase12.json`
+extends the existing Phase XI native training-only projector scope. For
+each observed eventful matched training fork, combine the live observed
+read with the opposite real pretraining captured TRAIN read (mixed-time,
+not simultaneous physical capture). The pair difference and midpoint
+yield two separate quantities: separation s and offset h; weaker
+canonical margin is s/2−|h|. A bounded local offset credit projects the
+midpoint out of the protected old span and both frozen-reference and live
+mixed contrast directions, reduces offset according to a tanh rule, and
+by itself preserves those contrast projections. The same-norm orthogonal
+rotated null also does not change the midpoint projection. Both use the
+same scalar rule on their actual trajectories, include the existing
+shared-axis credit in the combined arms, preserve the native forward and
+ordinary local CE/cortex credit, and are inactive in inference. Cached
+opposite coordinates, reference and mixed offset/separation, proposed
+component and actual rounded combined effect are separately receipted.
+The common per-step native norm cap, final displacement radius and
+old-subspace bound remain enforced. The frozen-pair midpoint-only
+support bound is conditional on preserving contrast, not a certificate
+about evolving features. Four protected matched training arms and actual
+old/fresh paired free/conditional checks; no retention or G3 admission
+inferred from a midpoint request alone.

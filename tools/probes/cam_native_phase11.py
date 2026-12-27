@@ -100,7 +100,8 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                 conditionals.append(dict(pair_id=p.pair_id,family_id=p.family_id,group=group,cont_token_id=cont,stop=rs,go=rg,both_eventful=both,native=native))
                 if calibrate:
                     fit_rows.append(dict(pair_id=p.pair_id,stop_ids=core.encode_text(p.stop.prompt),go_ids=core.encode_text(p.go.prompt),
-                                    prefix=d['prefix'],cont=cont,midpoint=torch.from_numpy((s['decoder']+g['decoder'])/2.) if both else None,dx=dx))
+                                    prefix=d['prefix'],cont=cont,midpoint=torch.from_numpy((s['decoder']+g['decoder'])/2.) if both else None,
+                                    stop_read=torch.from_numpy(s['decoder']) if both else None,go_read=torch.from_numpy(g['decoder']) if both else None,dx=dx))
             geometry=coherence(all_rows,'decoder')
             old_results={}
             for group,ps in (('old',old),('old_unseen',old_unseen)):
@@ -125,7 +126,7 @@ def frontier(core,*,train,probe,fresh,old,old_unseen,calibrate=False,calibration
                 u,v=protected_axes(axis,basis)
                 cal_report=dict(axis=axis.tolist(),basis=basis.tolist(),old_feature_rows=[v.tolist() for v in old_vectors],
                     protected_axis_norm=float(u.norm()),rotated_axis_norm=float(v.norm()),calibration_sha256=data_sha256(calibration),
-                    train_pairs=[{**r,'midpoint':r['midpoint'].tolist() if r['midpoint'] is not None else None} for r in fit_rows],
+                    train_pairs=[{k:v.tolist() if isinstance(v,torch.Tensor) else v for k,v in r.items()} for r in fit_rows],
                     source_sha256=source,anchor_sha256=pinned,prepared_sha256=prepared,training_sha256=training_sha256)
             else:cal_report=None
             fixed=calibration['axis'].numpy();Q=calibration['basis'];u,_=protected_axes(calibration['axis'],Q);u=u.numpy()

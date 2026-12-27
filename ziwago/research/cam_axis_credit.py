@@ -22,11 +22,13 @@ class AxisCreditPolicy:
     margin:float=.15
     temperature:float=.5
     protected_drift:float=1e-5
+    balance_strength:float=.5
+    balance_temperature:float=.5
     def __post_init__(self):
-        if (self.mode not in ('base','protected','aligned','rotated')
-            or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift))
+        if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated')
+            or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift,self.balance_strength,self.balance_temperature))
             or not 0<self.radius<=4 or not 0<=self.strength<=1 or not 0<=self.margin<=2 or not .1<=self.temperature<=2
-            or not 1e-7<=self.protected_drift<=1e-4):
+            or not 1e-7<=self.protected_drift<=1e-4 or not 0<=self.balance_strength<=1 or not .1<=self.balance_temperature<=2):
             raise ValueError('Bounded shared-axis credit policy')
 
 
@@ -133,7 +135,21 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
         if mid is not None:
             mid=mid.detach().to(device='cpu',dtype=torch.float64).clone()
             if mid.shape!=(D,) or not bool(torch.isfinite(mid).all()) or not math.isfinite(r['scale']) or r['scale']<.1:raise ValueError('Invalid calibrated midpoint')
-        for index,sign in ((a,1),(b,-1)):slots[(index,pos)]=(sign,cont,mid,float(r['scale']))
+        # Phase XII extends the earlier train-only calibration with both
+        # actual observed features. Legacy XI calibration may omit them
+        # for the earlier modes. A balance request requires both or abstains.
+        stop,go=r.get('stop_read'),r.get('go_read')
+        if (stop is None)!=(go is None):raise ValueError('Incomplete paired calibration')
+        if stop is not None:
+            stop=stop.detach().to(device='cpu',dtype=torch.float64).clone()
+            go=go.detach().to(device='cpu',dtype=torch.float64).clone()
+            if (stop.shape!=(D,) or go.shape!=(D,) or not bool(torch.isfinite(stop).all() and torch.isfinite(go).all())
+                or mid is None or not torch.equal((stop+go)*.5,mid)):raise ValueError('Paired midpoint does not match observed coordinates')
+        if policy.mode in ('balanced','balance_rotated') and mid is not None and stop is None:
+            raise ValueError('Balance needs both genuinely observed training coordinates')
+        refdiff=stop-go if stop is not None else None
+        for index,sign,partner in ((a,1,go),(b,-1,stop)):
+            slots[(index,pos)]=(sign,cont,mid,float(r['scale']),partner,refdiff)
     if len(slots)!=2*len(lookup):raise ValueError('Incomplete training calibration usage')
     s=dict(core=core,loop=loop,fork=f,policy=policy,axis=axis,Q=Q,u=u,rotated=v,slots=slots,rows=[],
            visited=set(),origin=loop.w_projector.detach().clone(),token_ids=tuple(loop.token_ids))
@@ -150,7 +166,8 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
         d=loop.w_projector.double()-s['origin'].double()
         summary.update(final_displacement=float(d.norm()),final_protected_drift=float((Q.T@d).norm()) if Q.shape[1] else 0.,
                        nonzero_steps=sum(r['nonzero_projector_step'] for r in s['rows']),
-                       auxiliary_events=sum(r['auxiliary_requested_norm']>0 for r in s['rows']))
+                       auxiliary_events=sum(r['auxiliary_requested_norm']>0 for r in s['rows']),
+                       balance_events=sum(r['balance'] is not None and r['balance']['auxiliary_norm']>0 for r in s['rows']))
         if summary['final_displacement']>policy.radius or summary['final_protected_drift']>policy.protected_drift:raise RuntimeError('Final axis budget exceeded')
     except BaseException:
         from ziwago.cortex.spiking_language import _PREDICTIONS
@@ -171,20 +188,43 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
     if (slot in s['visited'] or row['error_observed'] is not True or row['native_event'] is not True
         or data_sha256(logits)!=row['raw_logits_sha256']):raise RuntimeError('Native forward credit identity mismatch')
     p=s['policy'];W=loop.w_projector;axis=s['axis'];Q=s['Q'];aux=torch.zeros_like(W,dtype=torch.float64)
-    gate=0.;slope=0.;gap=None
-    if slot in s['slots'] and p.mode in ('aligned','rotated'):
-        sign,cont,mid,scale=s['slots'][slot];eos=loop.token_to_col[s['core'].eos_token_id];c=loop.token_to_col[cont]
+    gate=0.;slope=0.;gap=None;balance=None;extra=None;axis_requested_norm=0.
+    pair_mid=pair_live_diff=pair_ref=None;before_w=None;pair_cols=None
+    if slot in s['slots']:
+        sign,cont,mid,scale,partner,refdiff=s['slots'][slot]
+        eos=loop.token_to_col[s['core'].eos_token_id];c=loop.token_to_col[cont]
         if row['target']!= (s['core'].eos_token_id if sign==1 else cont):raise RuntimeError('Axis target differs from supervised fork')
+        pair_cols=(eos,c)
         if mid is not None:
-            gate=max(0.,min(1.,float(sign*torch.dot(read.double()-mid,axis))/scale))
             gap=float(sign*(logits[eos].double()-logits[c].double()))
-            slope=float(torch.sigmoid(torch.tensor((p.margin-gap)/p.temperature,dtype=torch.float64)))
-            u=s['u'] if p.mode=='aligned' else s['rotated']
-            amp=gain*p.strength*gate*slope*min(1.,float(read.double().norm()))
-            aux[:,eos]=amp*u;aux[:,c]=-amp*u
+            if p.mode in ('aligned','rotated','balanced','balance_rotated'):
+                gate=max(0.,min(1.,float(sign*torch.dot(read.double()-mid,axis))/scale))
+                slope=float(torch.sigmoid(torch.tensor((p.margin-gap)/p.temperature,dtype=torch.float64)))
+                u=s['rotated'] if p.mode=='rotated' else s['u']
+                amp=gain*p.strength*gate*slope*min(1.,float(read.double().norm()))
+                aux[:,eos]=amp*u;aux[:,c]=-amp*u
+                axis_requested_norm=float(aux.norm())
+            if partner is not None:
+                from .cam_pair_balance import midpoint_request
+                before_w=W[:,eos].double()-W[:,c].double()
+                pair_ref=refdiff
+                # Same diagnostic on controls without a balance request.
+                extra,balance,pair_mid,pair_live_diff=midpoint_request(read.double(),partner,refdiff,before_w,Q,
+                    sign=sign,gain=gain,strength=p.balance_strength if p.mode in ('balanced','balance_rotated') else 0.,
+                    temperature=p.balance_temperature,rotated=p.mode=='balance_rotated')
+                balance.update(reference_h_before=float(mid@before_w),cached_partner_sha256=data_sha256(partner),
+                               reference_difference_sha256=data_sha256(refdiff),live_read_sha256=data_sha256(read))
+                if p.mode in ('balanced','balance_rotated'):
+                    aux[:,eos]+=extra;aux[:,c]-=extra
     candidate,receipt=bounded_delta(W,s['origin'],read,error,gain,Q,aux,p)
     W.copy_(candidate);s['visited'].add(slot)
+    if balance is not None:
+        eos,c=pair_cols;after_w=W[:,eos].double()-W[:,c].double()
+        h=float(pair_mid@after_w);ss=float(pair_live_diff@after_w)
+        balance.update(mixed_h_after=h,mixed_s_after=ss,mixed_min_pair_margin_after=ss*.5-abs(h),
+                       reference_s_after=float(pair_ref@after_w),reference_h_after=float(s['slots'][slot][2]@after_w),actual_total_delta_h=h-balance['mixed_h_before'],
+                       actual_total_delta_mixed_s=ss-balance['mixed_s_before'])
     receipt.update(pair_index=slot[0],position=slot[1],target=row['target'],matched_fork=slot in s['slots'],
-                   gate=gate,slope=slope,actual_pair_gap=gap,raw_logits_sha256=row['raw_logits_sha256'])
+                   gate=gate,slope=slope,actual_pair_gap=gap,raw_logits_sha256=row['raw_logits_sha256'],shared_axis_requested_norm=axis_requested_norm,balance=balance)
     s['rows'].append(receipt)
     return receipt['native_requested_norm'],receipt['applied_norm']
