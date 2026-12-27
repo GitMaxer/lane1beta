@@ -1960,6 +1960,34 @@ class CorticalSynapticMesh:
                   enable_ne_surprise_gain: bool = True,
                   sparse_projection: bool = False,
                   ) -> MeshPopulationPattern:
+        # Validate raw type/geometry before casts can discard evidence or the
+        # batch/device transition can alter the owner. Metadata checks only:
+        # no new CUDA host read or per-edge value scan on the ordinary path.
+        def real_dense(value):
+            return (torch.is_tensor(value) and value.layout == torch.strided
+                    and not value.is_complex() and not value.is_quantized)
+
+        real_inputs = [("spikes", spikes_by_zone), ("zone_weights", zone_weights),
+                       ("population_state", self.population_state)]
+        if prediction_error_by_zone is not None:
+            real_inputs.append(("prediction_error", prediction_error_by_zone))
+        if chemistry is not None:
+            real_inputs.append(("zone_state", chemistry.zone_state))
+        for name, value in real_inputs:
+            if not real_dense(value):
+                raise ValueError(f"Mesh {name} must be a real strided tensor")
+        for targets, weights, eligibility, expected in (
+                (self.zone_targets, self.zone_connection_weights, self.eligibility,
+                 (self.n_zones, self.n_population, self.connections_per_source)),
+                (self.recurrent_targets, self.recurrent_connection_weights, self.recurrent_eligibility,
+                 (self.n_population, self.connections_per_source))):
+            if (not real_dense(targets) or targets.dtype != torch.long
+                    or tuple(targets.shape) != expected):
+                raise ValueError("Mesh map indices must have exact long tensor shape")
+            if not all(real_dense(t) and tuple(t.shape) == expected
+                       for t in (weights, eligibility)):
+                raise ValueError("Mesh map weights and eligibility must be real tensors of exact shape")
+
         spikes = spikes_by_zone.detach().float()
         if spikes.ndim != 3 or spikes.shape[0] != self.n_zones or spikes.shape[2] != self.n_population:
             raise ValueError("Mesh expects spikes_by_zone with shape [zones, batch, population]")
@@ -2036,7 +2064,11 @@ class CorticalSynapticMesh:
                 # reference, so the nominal state is exactly neutral. The response
                 # changes gain only in proportion to local surprise and cannot mute
                 # a sender below half of its ungated value.
-                ne_occupancy = ne_level / (ne_level + ne_reference)
+                ne_sum = ne_level + ne_reference
+                # A finite pair can overflow its sum in the host scalar
+                # domain. Retain the old operation order for all finite sums.
+                ne_occupancy = (ne_level / ne_sum if math.isfinite(ne_sum)
+                                else 1.0 / (1.0 + ne_reference / ne_level))
                 ne_surprise_gain = (
                     1.0 + (ne_occupancy - 0.5) * prediction_error
                 ).clamp(0.5, 1.5)
@@ -2144,7 +2176,7 @@ class CorticalSynapticMesh:
             local_chemical_gain=local_gain.detach(),
             ne_surprise_gain_by_zone=ne_surprise_gain.detach(),
             global_release_gain=float(global_release_gain),
-            recurrent_retention=float(retention), telemetry=telemetry,
+            recurrent_retention=float(retention), telemetry=dict(telemetry),
             zonal_eligibility=(self.eligibility.detach().clone()
                                if capture_eligibility else None),
             recurrent_eligibility=(self.recurrent_eligibility.detach().clone()
