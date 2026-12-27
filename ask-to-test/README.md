@@ -11,6 +11,7 @@
 - [Historical receipts and reproduction probes](historical/README.md); [integrity manifest](historical/manifest.json)
 - [Current baseline](baseline/README.md) (main `1a055539cb67f38c68f983d349c4dc9464847e33`)
 - [Real BPE context and native free-generation transfer](transfer/README.md).
+- [Exact evaluation throughput and lexical retention](evaluation/README.md).
 - [Independent Phase1 / PR #19](branch-tests/phase1/README.md) and [Wave50](branch-tests/wave50/README.md) candidate tests.
 - [PR #19 Phase 1–6 independent T4/CPU request](branch-tests/phase6/README.md).
 - [Prioritized test program and branch inventory](planning/README.md)
