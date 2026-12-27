@@ -1176,3 +1176,69 @@ contrasts, EOS/event regression, prior retention loss or unsupported
 alignment. No candidate can authorize release or establish general G3
 language; held-out marker B is a schema-provided scaffold, C is a separate
 unattested marker identity challenge.
+
+## Deep Research V.9 — discover boundary symbols from equivalent inputs
+
+V.8 supplied explicit marker identities. V.9 gives the discovery function
+only externally paired same-intent **input prompts**, not marker IDs,
+semantic/operation names, targets, response vectors or labels. Its
+hypothesis class is one contiguous nuisance span with two distinct
+endpoints, minimum span length 3, at most 8 and input at most 64 token
+IDs. Given two token sequences a,b, enumerate bounded contiguous deletions
+D_a,D_b satisfying:
+
+    a without D_a == b without D_b == r
+    choose longest common ordered remainder |r|
+
+Each deletion keeps at least two tokens and excludes endpoint pairs whose
+identity also appears in the retained remainder of that observation
+(bounded scaffold assumption). Exactly one maximal alignment is required.
+No common remainder or multiple maximizers abstain; the run fails closed
+rather than learning from silently discarded ambiguous pairs. Count
+distinct retained sequence tuples supporting each endpoint pair, require
+>=4, enforce globally disjoint marker identities and no duplicate input
+observations. Attest input-pair inventory, alignment, span lengths,
+support and discovered alphabet with typed digest. This is weak
+equivalence supervision with an explicit contiguous-span hypothesis, not
+an unconstrained semantic learner. A held-out delimiter comparison to
+fixture truth occurs only offline **after** discovery.
+
+Use `tools/probes/deep_research_v_discovered_boundary.py`, fresh seeds
+87–91; randomized output/marker IDs and pair offsets. Initial 44 stage-A
+prompt pairs: A suffix with one nuisance token vs B before with two nuisance
+tokens. Same semantic role contrast families as V.8, no answer IDs enter
+the discovery function. Fit the existing bounded role scaffold using
+discovered alphabet and original A sensory anchors. Freeze it while
+native readout teaches only A/B/C stage suffix/A examples. Each stage 44
+distinct physical observations; retain native cumulative compact W.
+Early familiar and joint shifted tests, after C all seen families and
+reserved novel unordered operand pairs, placements suffix/before/between,
+one/two/three nuisance tokens. Marker B was input-calibrated but never
+used in native readout teaching. Marker C initially absent from profile;
+explicit raw-input fallback is counted separately.
+
+After C freeze the full native projector. Predeclare exactly **four**
+input-equivalent calibration pairs from four families in a distinct
+development offset (one COPY variant0 input per family): suffix/A
+one payload vs suffix/C two payloads. Discover C endpoints by same
+maximal-remainder algorithm, require anchor to previously learned A
+and new supported pair. Only merge discovered endpoint identities;
+recompute detached scaffold with original A anchors, verify fixed
+frame/nuisance metadata and original training prompt digest unchanged.
+No labels, teaching, W modification, answer lookup or reserve fit during
+extension. Discovery and evaluation roll back the owner; install exactly
+the new pinned sensory profile and verify the W digest and exact owner
+restoration when toggling back to the prior profile. Test C before/between
+placements and longer payloads on completely disjoint reserve
+unordered operand pairs. After extension C is no longer unseen to the
+sensor, but remains untrained in the native readout. Compare before/after
+on the same W and same reserve cases, and verify old A/B supported paths
+retain identical chosen poles, actual output IDs and learned competence.
+Do not count initial unsupported fallback cases as recognized boundaries.
+Report dual-role same-bag meaning contrasts, operation contrasts,
+fallback/eventless/native EOS and raw responses. Incomplete novel
+composition still vetoes release. No claim for natural language, G3,
+unannotated semantic equivalence, arbitrary noncontiguous or nested spans.
+
+This protocol uses an input-only adaptation comparison at fixed W, not
+another separately trained raw-unit baseline; V.8 supplies that comparison.

@@ -1180,3 +1180,97 @@ Default tiny cross-checkout receipts 15/15 remain identical with the
 documented process-local identity normalization. All new role modes
 default off. Review request [issue #20](https://github.com/GitMaxer/lane1beta/issues/20)
 covers the frozen V.1–V.7 SHA, not this subsequent V.8 wave.
+
+## Deep Research V.9 — input-only discovery and frozen-W marker transfer
+
+Fresh seeds 87–91, new randomized token identities and disjoint directed
+operand-pair offsets, actual tiny 2 x 128 / 516D Coincidence SLL. Unlike
+V.8, the discovery function receives **no supplied marker IDs**. From 44
+equivalent stage-A input pairs (3-token marked suffix vs 4-token marked
+prefix span), choose unique maximum ordered retained sequence via bounded
+contiguous deletion. Repeated distinct retained-sequence support identifies
+both marker pairs **5/5 seeds**, 44 distinct supports per pair. Endpoint
+identities evaluated against fixture truth only after discovery. Positive
+pairs provide weak equivalence supervision; contiguous-span hypothesis and
+distinct-marker scaffold still explicit. No operation semantics/answer,
+target embedding or reserve label in calibration.
+
+After sequential A/B/C native projector teaching, learn the previously
+unknown marker C from **four input-only pairs** (one per four families in
+a development offset disjoint from reserve operand pairs), known A
+suffix one payload vs new C suffix two payloads. Both endpoint pairs
+recovered, 4 distinct remainder supports each, C identity exact 5/5.
+Install only extended pinned sensory profile; actual native projector
+digest unchanged 5/5, exact full owner digest restored by toggling profile
+back and forward. No training/readout update after C, no reserve
+input used in calibration. Marker C becomes calibrated at input, remains
+absent from native readout teaching. Not zero-shot marker inference.
+
+### Fixed native projector, novel operand-pair reserve (220 cases/cell)
+
+| Input placement/identity/payload count | Before C calibration | After C calibration | Before/after fallback |
+|---|---:|---:|---:|
+| suffix/A/1 | 167 | 167 | 0 / 0 |
+| suffix/B/1 | 167 | 167 | 0 / 0 |
+| before/A/2 | 167 | 167 | 0 / 0 |
+| before/B/2 | 167 | 167 | 0 / 0 |
+| between/B/3 | 167 | 167 | 0 / 0 |
+| before/C/2 | 0 | **167 (75.91%)** | 220 / 0 |
+| between/C/3 | 3 | **167 (75.91%)** | 220 / 0 |
+
+Per seed C heldout exact before placement: [0,0,0,0,0] -> [28,33,36,35,35];
+between placement: [0,1,1,1,0] -> same [28,33,36,35,35]. The new C
+calibration observes suffix/2 only, so placement before and between,
+longer payload 3 and all reserve operand pairs are withheld. After
+calibration C retains canonical chosen pole and actual free output
+equal to familiar A (220/220 matched comparisons per cell), but 53/220
+still fail exact composition in all supported forms. C before/2 and
+between/3 each improve from 0/110 both-role exact contrasts to 65/110;
+63/110 COPY/SWAP contrast pairs and 19/55 all-four exact quadruples.
+Learned EOS 29/220 -> 203/220 and 81/220 -> 203/220, respectively.
+The three accidental pre-extension correct responses on between/C remain
+classified as fallback, not inferred marker recognition.
+
+**No measured regression on existing routes:** 1,760/1,760 old evaluated
+cases preserve chosen pole and actual output IDs exactly after extension
+(1,495/1,495 previously correct cases retained). All 660/660 known
+training-prompt sequences are exact both familiar and joint shifted;
+A/B retention 220/220 for each of the two variants per stage.
+660 physical teaching captures, 1,980 eventful positions, 5,940 training
+physical ticks; 5,940 free native rollouts, 67,083 physical ticks, 5,406
+learned-EOS rollouts, zero eventless. No claim of independent 220 natural
+language samples. Five broad component gates veto incomplete novel
+composition (0/5 pass); no other measured veto in this panel.
+Discovery/extension added no runtime activation or Flat default change.
+
+Raw gain, seed87: `< cue4 cue1 > swap cue0 cue2`, gold IDs 24 21 31.
+Before C discovery, fallback outputs `out6 out7 out1 out9` (13 10 16 8,
+budget); after four input-only pairs, same W outputs `out10 out5`
+(24 21 31), learned EOS. Negative example:
+`< cue4 cue1 > copy cue0 cue2`, gold 21 24 31; after discovery
+`out5 out10 out3 out5` (21 24 9 21, budget). Thus a recognized boundary
+does not guarantee correct response or termination. Full raw responses
+and selected positions in `reports/research/boundary_discovery_v9/rollouts.csv`;
+source/alignment digests, recovered alphabet/support, frozen-W receipts,
+gates and paired preservation in `summary.json`.
+
+Next prospective falsification: same learned boundary with distinct
+semantic uses, e.g. NOTE span semantically inert vs ASOF/version or
+negation span that must be preserved. Positive-note equivalences alone
+cannot identify safe deletion for meaningful scopes. Fresh
+same/different-intent input-pair calibration, protected-role contrasts,
+risk/coverage and explicit fallback; no target labels in calibration, no
+tuning on V.9 reserve. Maintain native CA3/SLL and DHT provenance
+boundaries. Full G3 and natural-language corpus not evaluated.
+
+Reproduce:
+`python tools/probes/deep_research_v_discovered_boundary.py --output /tmp/discovery-v9.json --evidence-dir /tmp/discovery-v9-evidence`.
+
+Targeted research/role/native regression suite: **118 passed, 3 skipped**,
+one installed anyio/pytest deprecation warning. Calibration abstention,
+ambiguous and insufficient-support negatives, exact pinned profile,
+dual-role/variable-length fixture and frozen-W native marker transfer
+covered by new tests.
+
+Default tiny cross-checkout receipts 15/15 remain identical after documented
+process-local pointer normalization. No main integration or release claim.
