@@ -2816,6 +2816,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if full and len(windows) > 1:
             output.zone_event_frames = tuple(f for w in windows for f in w.zone_event_frames)
             output.spike_count_window = torch.cat([w.spike_count_window for w in windows], dim=0)
+            # Each window's expert list is the union of its observed physical
+            # ticks (Integrated.present), not just its last route. Reconcile
+            # that union across recovery windows as well: otherwise an earlier
+            # zone can have a nonzero averaged gate and a recorded physical
+            # event but disappear from the receipt, rejecting replay credit.
+            # Lightweight legacy probe objects may omit the named expert list.
+            if all(hasattr(w, "active_expert_ids") and hasattr(w, "active_expert_names")
+                   for w in windows):
+                experts = {cid: name for w in windows
+                           for cid, name in zip(w.active_expert_ids, w.active_expert_names, strict=True)}
+                output.active_expert_ids = sorted(experts)
+                output.active_expert_names = [experts[cid] for cid in output.active_expert_ids]
             # Each physical window returned tick means. Preserve the final
             # instantaneous state and aggregate only the temporal summaries.
             for field in ("combined_spikes", "combined_l5_drive", "combined_formal_l5_drive",
