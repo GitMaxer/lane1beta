@@ -138,8 +138,11 @@ class DendriticTree:
         self.theta_ca = self.theta_ca_base
         z = lambda *s: torch.zeros(batch, *s, device=device, dtype=dtype)
         self.branch_v = z(self.n, self.k).fill_(-70.0)
-        self.plateau = z(self.n, self.k)
-        self.bap_time = z(self.n).fill_(1e9)
+        # Durations are physical clocks. The no-spike sentinel overflows
+        # FP16 and sub-ms countdowns can stall in BF16.
+        clock_dtype = torch.promote_types(dtype, torch.float32)
+        self.plateau = torch.zeros(batch, self.n, self.k, device=device, dtype=clock_dtype)
+        self.bap_time = torch.full((batch, self.n), 1e9, device=device, dtype=clock_dtype)
         self.bursts = z(self.n)
         self._last_branch_act = z(self.n, self.k)
         self._last_on = z(self.n, self.k)
@@ -161,8 +164,8 @@ class DendriticTree:
         if dt > torch.finfo(self.bap_time.dtype).max:
             raise ValueError("idle dt_ms exceeds physical dendritic clock range")
         self.branch_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
-        self.plateau = (self.plateau - dt).clamp_min(0.0)
-        self.bap_time = self.bap_time + dt
+        self.plateau = (self._clock(self.plateau) - dt).clamp_min(0.0)
+        self.bap_time = self._clock(self.bap_time) + dt
         self.bursts = torch.zeros_like(self.bursts)
         self._last_branch_act = torch.zeros_like(self._last_branch_act)
         self._last_on = torch.zeros_like(self._last_on)
@@ -178,6 +181,11 @@ class DendriticTree:
         # состояния уже релаксированы.
         self.theta_ca = self.theta_ca_base
 
+    @staticmethod
+    def _clock(value):
+        # A restored tree may predate the FP32 clock floor.
+        return value.float() if value.dtype in (torch.float16, torch.bfloat16) else value
+
     def _master_input(self, value):
         """Widen reduced-precision events entering the FP32 physical owner."""
         return (value.float() if self.w_syn.dtype == torch.float32
@@ -192,6 +200,13 @@ class DendriticTree:
         if not math.isfinite(lr * 1.6) or lr * 1.6 > torch.finfo(self.w_syn.dtype).max:
             raise ValueError("eta exceeds physical dendritic update range")
         return lr
+
+    def _branch_projection(self, x_in: torch.Tensor) -> torch.Tensor:
+        mask = self._branch_affinity(x_in.device, x_in.dtype)
+        drive = x_in @ (self.w_syn.to(x_in.device) * mask).t()
+        if self.enable_deep_7level and self.k >= 5:
+            drive = torch.tanh(drive) @ self.w_branch_cascade.to(x_in.device).t()
+        return drive
 
     def step(self, x_in: torch.Tensor, soma_spikes: torch.Tensor,
              apical_potential: Optional[torch.Tensor] = None,
@@ -243,19 +258,20 @@ class DendriticTree:
         if self.branch_v.shape[0] != B:
             self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
 
-        # 1. Вход на каждую из K=7 ветвей + 7-уровневый каскад Beniaguev et al. (2021)
-        branch_mask = self._branch_affinity(x_in.device, x_in.dtype)
-        n_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
-        if self.enable_deep_7level and self.k >= 5:
-            # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
-            n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
+        # Explicit widening alone does not protect either matmul under
+        # ambient AMP. A rounded voltage can reverse the plateau decision.
+        device_type = x_in.device.type
+        if (self.w_syn.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                and torch.is_autocast_enabled(device_type)):
+            with torch.autocast(device_type=device_type, enabled=False):
+                n_branch_in = self._branch_projection(x_in)
+        else:
+            n_branch_in = self._branch_projection(x_in)
 
         v = n_branch_in.unsqueeze(1).expand(-1, self.n, -1)  # [B, N, K]
 
         # 2. Экспоненциальный Эйлер мембранного потенциала каждой ветви к -70 мВ.
-        # Целевой потенциал считается на [B, K] и разворачивается по нейронам
-        # уже внутри in-place обновления: раньше на каждом такте создавались
-        # два временных тензора [B, N, K] (v*60 и вся разность).
+        # Общая цель [B, K] не требует равенства текущих потенциалов.
         tau = 10.0
         lam = 1.0 - math.exp(-float(dt) / tau)
         branch_target = n_branch_in * 60.0 - 70.0                 # [B, K]
@@ -270,14 +286,16 @@ class DendriticTree:
         # dendritic tick without introducing a same-tick soma↔dendrite loop.
         bap_age = torch.where(
             soma_spikes > 0,
-            torch.full_like(self.bap_time, max(0.0, float(dt))),
-            self.bap_time + float(dt),
+            dt,
+            self._clock(self.bap_time) + dt,
         )
         # Недавний соматический спайк (bAP) и деполяризация апикального дендрита снижают порог θ_Ca
         th = torch.where(
             bap_age.unsqueeze(-1) < self.bac_window,
             self.theta_ca - self.theta_drop,
-            torch.full_like(self.branch_v, self.theta_ca),
+            # Only the pre-apical threshold is common across a neuron's K
+            # branches. Keep all per-cell and per-branch states independent.
+            torch.full_like(self.branch_v[..., :1], self.theta_ca),
         )
         if apical_potential is not None:
             ap_norm = ((apical_potential - (-70.0)) / 30.0).clamp(-1.0, 1.5)
@@ -292,8 +310,8 @@ class DendriticTree:
         ignite = self.branch_v > th
         self.plateau = torch.where(
             ignite,
-            torch.full_like(self.plateau, self.plateau_ms),
-            (self.plateau - dt).clamp(min=0.0),
+            self.plateau_ms,
+            (self._clock(self.plateau) - dt).clamp(min=0.0),
         )
         on_mask = self.plateau > 0
         on = on_mask.float()

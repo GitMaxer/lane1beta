@@ -1,0 +1,523 @@
+{
+  "baseline_commit": "f1e893dfaef141b40d05b36c35f930352d2c9fbb",
+  "baseline_source": "7b5a39cf984ca2ff46b12d1575f3daea66b14611a71b39b259fda019fc48a274",
+  "candidate_source": "c4a48b65ede9506670da008756bc4d64a903a5a60590b3b30b9561f2e2bfb632",
+  "baseline": {
+    "torch": "2.16.0+cpu",
+    "device": "cpu",
+    "g3": false,
+    "decay_reference_512ms": {
+      "no": 0.5992957878455384,
+      "h2s": 0.9915029722130518,
+      "ecb_field": 0.9500886338026269
+    },
+    "precision": {
+      "torch.float16": {
+        "plateau_sites": 402,
+        "plateau_flips": 12,
+        "fp32_ignitions": 172,
+        "max_voltage_error": 0.03539848327636719,
+        "max_no_error": 0.0010957717895507812,
+        "input_dtype_decay": {
+          "no": 0.6162109375,
+          "h2s": 1.0,
+          "ecb_field": 1.0
+        },
+        "fp32_floor_decay": null
+      },
+      "torch.bfloat16": {
+        "plateau_sites": 402,
+        "plateau_flips": 100,
+        "fp32_ignitions": 172,
+        "max_voltage_error": 0.30594825744628906,
+        "max_no_error": 0.004919171333312988,
+        "input_dtype_decay": {
+          "no": 1.0,
+          "h2s": 1.0,
+          "ecb_field": 1.0
+        },
+        "fp32_floor_decay": null
+      }
+    },
+    "flat_2x32": [
+      {
+        "learning_enabled": false,
+        "h2s_nmda_enabled": false,
+        "physical_ticks": 8,
+        "state_sha256": [
+          "872fb667ddd0cf96b634e686b23220c1e07c0c976ba56afed36a9884cde38a17",
+          "1fa07376f7b9f38ba02b6ca2eea49a4585a28648ac347146cf07f1cb50591455",
+          "bafdd2183eb26ec1e2cf26441c96031004b144f68b25617e0777e1be4f05971f",
+          "e3d5fa811bdb1a2136ed11120717ebd3e8e79125a2db695c76290c12dc974d73",
+          "80f662bc261cbfd98d77accdb3f09ca6049c634fed452a150a01dc3f83fe7111",
+          "4804f16f047382f9fcf2db7e5a2aaf930032f9248239aac6e2990c699da751f9",
+          "f7d89025589a213dab671a9b4861a04fb8b7e2411fb5cdcb73db9228688abce7",
+          "80f35cf98293deb2415aba157ab317a80620151fa2bf00c01d8ebb780304f345",
+          "79e7a19e22f4eb2fe3b408a3c376f7826e51d882af9f5acdad89570843d2116a"
+        ]
+      },
+      {
+        "learning_enabled": true,
+        "h2s_nmda_enabled": true,
+        "physical_ticks": 8,
+        "state_sha256": [
+          "0c7b31c2ebec958d8969b24d2b33aa7f130af8b18e3648aceb6284bb31fd24b9",
+          "30710e7607c863c77e2df8b0ec1370c9157d9a497ce6528b8b465df7e0adbcdc",
+          "abbd5d24849e7f2e5873669e3790b8056d1b4eebab3168e9f627d8920db5ee15",
+          "c4702ef43704b3901d1cee998bad4b88e45489c6ac246b382a0ea5232aef8db4",
+          "42d4fae6b8e7f51845f31e772ec5b9861be1b20c525c84b53a42f1e72d2a3e80",
+          "9a5c283cf0f0bef5ef8f8fa0b890779210f8011b3126d63c94e44c76ebf39068",
+          "1c1eb1bed42c26f4206739024de4917927b5f422fa8ec91c834503e469cb1b71",
+          "e06e4082a03b2f7085a411b39f90b2c286a833b776ff68c303faf7ba20468104",
+          "b5ac4e21c531a963e25827f89ac61b85d8532ec4af4b493332d2feabacb0de77"
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "torch": "2.16.0+cpu",
+    "device": "cpu",
+    "g3": false,
+    "decay_reference_512ms": {
+      "no": 0.5992957878455384,
+      "h2s": 0.9915029722130518,
+      "ecb_field": 0.9500886338026269
+    },
+    "precision": {
+      "torch.float16": {
+        "plateau_sites": 402,
+        "plateau_flips": 0,
+        "fp32_ignitions": 172,
+        "max_voltage_error": 0.0,
+        "max_no_error": 0.0,
+        "input_dtype_decay": {
+          "no": 0.6162109375,
+          "h2s": 1.0,
+          "ecb_field": 1.0
+        },
+        "fp32_floor_decay": {
+          "no": 0.5992922186851501,
+          "h2s": 0.9914905428886414,
+          "ecb_field": 0.9500784277915955
+        }
+      },
+      "torch.bfloat16": {
+        "plateau_sites": 402,
+        "plateau_flips": 0,
+        "fp32_ignitions": 172,
+        "max_voltage_error": 0.0,
+        "max_no_error": 0.0,
+        "input_dtype_decay": {
+          "no": 1.0,
+          "h2s": 1.0,
+          "ecb_field": 1.0
+        },
+        "fp32_floor_decay": {
+          "no": 0.5992922186851501,
+          "h2s": 0.9914905428886414,
+          "ecb_field": 0.9500784277915955
+        }
+      }
+    },
+    "flat_2x32": [
+      {
+        "learning_enabled": false,
+        "h2s_nmda_enabled": false,
+        "physical_ticks": 8,
+        "state_sha256": [
+          "872fb667ddd0cf96b634e686b23220c1e07c0c976ba56afed36a9884cde38a17",
+          "1fa07376f7b9f38ba02b6ca2eea49a4585a28648ac347146cf07f1cb50591455",
+          "bafdd2183eb26ec1e2cf26441c96031004b144f68b25617e0777e1be4f05971f",
+          "e3d5fa811bdb1a2136ed11120717ebd3e8e79125a2db695c76290c12dc974d73",
+          "80f662bc261cbfd98d77accdb3f09ca6049c634fed452a150a01dc3f83fe7111",
+          "4804f16f047382f9fcf2db7e5a2aaf930032f9248239aac6e2990c699da751f9",
+          "f7d89025589a213dab671a9b4861a04fb8b7e2411fb5cdcb73db9228688abce7",
+          "80f35cf98293deb2415aba157ab317a80620151fa2bf00c01d8ebb780304f345",
+          "79e7a19e22f4eb2fe3b408a3c376f7826e51d882af9f5acdad89570843d2116a"
+        ]
+      },
+      {
+        "learning_enabled": true,
+        "h2s_nmda_enabled": true,
+        "physical_ticks": 8,
+        "state_sha256": [
+          "0c7b31c2ebec958d8969b24d2b33aa7f130af8b18e3648aceb6284bb31fd24b9",
+          "30710e7607c863c77e2df8b0ec1370c9157d9a497ce6528b8b465df7e0adbcdc",
+          "abbd5d24849e7f2e5873669e3790b8056d1b4eebab3168e9f627d8920db5ee15",
+          "c4702ef43704b3901d1cee998bad4b88e45489c6ac246b382a0ea5232aef8db4",
+          "42d4fae6b8e7f51845f31e772ec5b9861be1b20c525c84b53a42f1e72d2a3e80",
+          "9a5c283cf0f0bef5ef8f8fa0b890779210f8011b3126d63c94e44c76ebf39068",
+          "1c1eb1bed42c26f4206739024de4917927b5f422fa8ec91c834503e469cb1b71",
+          "e06e4082a03b2f7085a411b39f90b2c286a833b776ff68c303faf7ba20468104",
+          "b5ac4e21c531a963e25827f89ac61b85d8532ec4af4b493332d2feabacb0de77"
+        ]
+      }
+    ]
+  },
+  "paired_export_runtime_state_hashes": 18,
+  "dendrite_control": {
+    "steps": 1008,
+    "unequal_steps": 0,
+    "max_abs_error": 0,
+    "seed": 727,
+    "n": [
+      1,
+      2,
+      7,
+      17,
+      32,
+      63,
+      1024
+    ],
+    "k": [
+      1,
+      3,
+      7
+    ],
+    "batch": [
+      1,
+      3
+    ],
+    "afferents": 16,
+    "centered": [
+      true,
+      false
+    ],
+    "apical": [
+      true,
+      false
+    ],
+    "dt": [
+      0.1,
+      1.0,
+      2.0,
+      0.5,
+      50.0,
+      1.0
+    ],
+    "idle_before_third": 1.7,
+    "compared": [
+      "output",
+      "branch_v",
+      "bap_time",
+      "plateau",
+      "_last_branch_act",
+      "_last_somatic_pred",
+      "_last_on"
+    ]
+  },
+  "isolated_dendrite_benchmark": {
+    "torch": "2.16.0+cpu",
+    "threads": 1,
+    "shape": "B x 1024 x 7, D=256",
+    "order": [
+      "control",
+      "candidate"
+    ],
+    "data": [
+      {
+        "batch": 1,
+        "step_count_per_block": 200,
+        "blocks": 16,
+        "record": [
+          [
+            [
+              "aten.full_like.default",
+              [
+                1,
+                1024
+              ],
+              4096
+            ],
+            [
+              "aten.where.self",
+              [
+                1,
+                1024
+              ],
+              4096
+            ],
+            [
+              "aten.full_like.default",
+              [
+                1,
+                1024,
+                7
+              ],
+              28672
+            ],
+            [
+              "aten.where.self",
+              [
+                1,
+                1024,
+                7
+              ],
+              28672
+            ],
+            [
+              "aten.full_like.default",
+              [
+                1,
+                1024,
+                7
+              ],
+              28672
+            ],
+            [
+              "aten.where.self",
+              [
+                1,
+                1024,
+                7
+              ],
+              28672
+            ]
+          ],
+          [
+            [
+              "aten.where.self",
+              [
+                1,
+                1024
+              ],
+              4096
+            ],
+            [
+              "aten.full_like.default",
+              [
+                1,
+                1024,
+                1
+              ],
+              4096
+            ],
+            [
+              "aten.where.self",
+              [
+                1,
+                1024,
+                1
+              ],
+              4096
+            ],
+            [
+              "aten.where.self",
+              [
+                1,
+                1024,
+                7
+              ],
+              28672
+            ]
+          ]
+        ],
+        "full_like_and_where_bytes": [
+          122880,
+          40960
+        ],
+        "median_us": [
+          532.6453725,
+          530.672865
+        ],
+        "samples_us": [
+          [
+            545.4286450000001,
+            1469.320035,
+            645.840255,
+            529.662105,
+            506.24312,
+            427.680475,
+            527.7996949999999,
+            464.74361,
+            459.99656,
+            454.637065,
+            535.62864,
+            635.6878449999999,
+            545.8591899999999,
+            730.05423,
+            701.2530849999999,
+            484.06079
+          ],
+          [
+            476.11791,
+            709.5725150000001,
+            634.43864,
+            567.988335,
+            525.71484,
+            492.71367,
+            571.9799499999999,
+            519.38743,
+            517.6687000000001,
+            535.63089,
+            473.43487,
+            1185.120115,
+            547.18945,
+            519.3994,
+            665.0458050000001,
+            454.34452500000003
+          ]
+        ]
+      },
+      {
+        "batch": 4,
+        "step_count_per_block": 60,
+        "blocks": 16,
+        "record": [
+          [
+            [
+              "aten.full_like.default",
+              [
+                4,
+                1024
+              ],
+              16384
+            ],
+            [
+              "aten.where.self",
+              [
+                4,
+                1024
+              ],
+              16384
+            ],
+            [
+              "aten.full_like.default",
+              [
+                4,
+                1024,
+                7
+              ],
+              114688
+            ],
+            [
+              "aten.where.self",
+              [
+                4,
+                1024,
+                7
+              ],
+              114688
+            ],
+            [
+              "aten.full_like.default",
+              [
+                4,
+                1024,
+                7
+              ],
+              114688
+            ],
+            [
+              "aten.where.self",
+              [
+                4,
+                1024,
+                7
+              ],
+              114688
+            ]
+          ],
+          [
+            [
+              "aten.where.self",
+              [
+                4,
+                1024
+              ],
+              16384
+            ],
+            [
+              "aten.full_like.default",
+              [
+                4,
+                1024,
+                1
+              ],
+              16384
+            ],
+            [
+              "aten.where.self",
+              [
+                4,
+                1024,
+                1
+              ],
+              16384
+            ],
+            [
+              "aten.where.self",
+              [
+                4,
+                1024,
+                7
+              ],
+              114688
+            ]
+          ]
+        ],
+        "full_like_and_where_bytes": [
+          491520,
+          163840
+        ],
+        "median_us": [
+          1164.7467583333332,
+          1159.7130166666666
+        ],
+        "samples_us": [
+          [
+            1043.2728166666666,
+            1097.9838833333333,
+            1035.764,
+            837.7255666666666,
+            1231.10605,
+            3294.7968333333333,
+            1232.1863500000002,
+            1074.5403999999999,
+            1248.0699333333334,
+            1316.607,
+            1244.8555833333332,
+            1083.0099,
+            1129.66575,
+            1094.0400166666666,
+            1199.8277666666665,
+            1371.4033333333332
+          ],
+          [
+            996.6741333333333,
+            1043.9818833333334,
+            1139.6913666666667,
+            933.6921,
+            1332.72835,
+            1025.56865,
+            1391.4587166666665,
+            871.2488833333333,
+            1604.0134333333333,
+            1181.5981499999998,
+            1156.0418166666666,
+            1082.85995,
+            1193.4149499999999,
+            1163.3842166666666,
+            1349.3640833333332,
+            1375.3717333333334
+          ]
+        ]
+      }
+    ],
+    "seed": 727,
+    "apical": true,
+    "warmup_steps": 40,
+    "alternating_order": true,
+    "counts": "sum of logical output bytes for full_like and where, not peak memory",
+    "stable_speedup": false
+  },
+  "local_cpu_contracts": {
+    "collect_only": 5826,
+    "selections": 220,
+    "passed": 2883,
+    "skipped": 9,
+    "subtests_passed": 15,
+    "warnings": 2,
+    "failed": 0
+  }
+}

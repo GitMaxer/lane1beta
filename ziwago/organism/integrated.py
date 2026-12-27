@@ -75,19 +75,24 @@ class IntegrationConfig:
     language_full_window: bool = False
     # Experimental local co-agonist wiring. Preserve legacy behavior by default.
     volume_h2s_nmda_enabled: bool = False
+    # Opt in to persistent FP32 fields with FP16/BF16 cortical observations.
+    volume_fp32_accumulation_enabled: bool = False
+    _VOLUME_OPT_INS = ("volume_h2s_nmda_enabled", "volume_fp32_accumulation_enabled")
 
     def __post_init__(self):
         self.validate_controls()
         # Preserve default/legacy runtime-tree bytes (which export vars).
         # The class default remains visible to dataclass equality and replace;
         # explicitly enabled experiments own a snapshot-bound attribute.
-        if not self.volume_h2s_nmda_enabled:
-            self.__dict__.pop("volume_h2s_nmda_enabled", None)
+        for key in IntegrationConfig._VOLUME_OPT_INS:
+            if not getattr(self, key):
+                self.__dict__.pop(key, None)
 
     def validate_controls(self) -> None:
         """Pure admission for mutable/restored orchestration configuration."""
-        if type(self.volume_h2s_nmda_enabled) is not bool:
-            raise ValueError("volume_h2s_nmda_enabled must be a bool")
+        for key in IntegrationConfig._VOLUME_OPT_INS:
+            if type(getattr(self, key)) is not bool:
+                raise ValueError(f"{key} must be a bool")
         if not isinstance(self.language_full_window, bool):
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
@@ -1744,6 +1749,29 @@ class IntegratedOrganism:
         self.criticality["controller_enabled"] = True
         self.criticality["gain"] = self.criticality_gain
 
+    @staticmethod
+    def _packed_load_observations(columns, zone_ids):
+        """One host read per device, preserving each zone's reduction order."""
+        groups = {}
+        for cid in zone_ids:
+            col = columns[cid]
+            row = (col._last_s.sum().float(),
+                   col.pyr.last_i_ff.abs().mean(),
+                   col.pyr.last_i_fb.abs().mean(),
+                   col.pyr.last_i_inh.abs().mean(),
+                   col.pyr.noise.abs().mean(),
+                   col._last_s.float().mean(),
+                   col.pyr.ca.mean())
+            groups.setdefault(col._last_s.device, []).append((cid, row))
+        result = {}
+        for group in groups.values():
+            # Stack scalars only. Stacking the underlying [B,N] fields would
+            # change reduction geometry and copy entire cortical populations.
+            packed = torch.stack([x for _, row in group for x in row]).reshape(len(group), -1)
+            for (cid, _), values in zip(group, packed.detach().cpu().tolist(), strict=True):
+                result[cid] = values
+        return result
+
     def _observe_cortical_load(self, core, out):
         cfg = self.cfg
         if (not math.isfinite(cfg.baseline_load) or not 0 <= cfg.baseline_load <= 1
@@ -1757,6 +1785,7 @@ class IntegratedOrganism:
         load = [self.cfg.baseline_load] * self.n_zones
         counts = [0.0] * self.n_zones
         calcium_by_zone = [0.0] * self.n_zones
+        device_rows = None
         for cid in active_ids:
             col = core.moe_cortex.columns[cid]
             if col._last_s.device.type == "cpu":
@@ -1769,19 +1798,12 @@ class IntegratedOrganism:
                 spike_mean = float(col._last_s.float().mean())
                 calcium_mean = float(col.pyr.ca.mean())
             else:
-                # Read all device-side observations together. Converting each
-                # scalar to Python separately synchronizes once per value on CUDA.
-                observations = torch.stack((
-                    col._last_s.sum().float(),
-                    col.pyr.last_i_ff.abs().mean(),
-                    col.pyr.last_i_fb.abs().mean(),
-                    col.pyr.last_i_inh.abs().mean(),
-                    col.pyr.noise.abs().mean(),
-                    col._last_s.float().mean(),
-                    col.pyr.ca.mean(),
-                )).detach().cpu().tolist()
+                if device_rows is None:
+                    columns = core.moe_cortex.columns
+                    device_rows = self._packed_load_observations(
+                        columns, (i for i in active_ids if columns[i]._last_s.device.type != "cpu"))
                 (spike_count, i_ff, i_fb, i_inh, noise_mean,
-                 spike_mean, calcium_mean) = map(float, observations)
+                 spike_mean, calcium_mean) = device_rows[cid]
             if any(not math.isfinite(v) or v < 0 for v in
                    (spike_count, i_ff, i_fb, i_inh, noise_mean, spike_mean, calcium_mean)):
                 raise ValueError("cortical load observations must be finite and nonnegative")
@@ -1909,7 +1931,7 @@ class IntegratedOrganism:
             off = cid * n_pc
             ca_all[:, off:off + n_pc] = col.pyr.ca.detach()
             sp_all[:, off:off + n_pc] = col._last_s.detach()
-        self.volume.step(ca_all, sp_all)
+        self.volume.step(ca_all, sp_all, fp32_accumulation=self.cfg.volume_fp32_accumulation_enabled)
         # Reuse the already adopted Wave30 whole-field normalization, now
         # through a single layout-validated helper. NO remains independently
         # owned and ejection remains a view of the committed field.
@@ -2648,7 +2670,7 @@ class IntegratedOrganism:
         reflection = getattr(core.son_column, "organism_reflection", {})
         recent_meta = reflection.get("meta") if isinstance(reflection, dict) else None
         return {"config": {k: v for k, v in asdict(self.cfg).items()
-                           if k != "volume_h2s_nmda_enabled" or v},
+                           if k not in IntegrationConfig._VOLUME_OPT_INS or v},
                 "physiology": core.chemistry.telemetry(),
                 "last_tick": dict(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,

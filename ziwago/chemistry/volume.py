@@ -16,6 +16,7 @@ H₂S → D-серин → NMDA: астроглиальный путь; H₂S п
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import math
 from .modulators import _finite_real
 
@@ -188,8 +189,15 @@ class VolumeTransmission:
 
     # ------------------------------------------------------------------
     def step(self, ca: torch.Tensor, spikes: torch.Tensor,
-             dt_ms: float = 1.0) -> torch.Tensor:
-        """ca [B,N] пост-Ca2+ → источники NO; возвращает поле LTP."""
+             dt_ms: float = 1.0, *, fp32_accumulation: bool = False) -> torch.Tensor:
+        """Integrate one held exposure. Optional FP32 floor for slow fields.
+
+        For half inputs the floor applies to the whole recurrence, including
+        stored concentrations. Casting back on each tick would lose decay.
+        Default operation preserves the input concentration dtype.
+        """
+        if type(fp32_accumulation) is not bool:
+            raise ValueError("fp32_accumulation must be a bool")
         dt = float(dt_ms)
         if not math.isfinite(dt) or dt < 0.0:
             raise ValueError("dt_ms must be finite and nonnegative")
@@ -212,6 +220,8 @@ class VolumeTransmission:
         if (not ca.is_floating_point() or not spikes.is_floating_point()
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
             raise ValueError("ca and spikes must share a floating dtype and device")
+        if fp32_accumulation and ca.dtype in (torch.float16, torch.bfloat16):
+            ca, spikes = ca.float(), spikes.float()
         packed = self._use_packed_checks(ca.device)
         small_limit = 2.0 * torch.finfo(ca.dtype).eps
         if packed:
@@ -270,9 +280,14 @@ class VolumeTransmission:
             if emit_mask is None:
                 emit_mask = src > 0.5
             emit = emit_mask.to(src.dtype) * src
-            conv = torch.nn.functional.conv1d(
-                emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
-                padding=self.radius).squeeze(1)
+            # AMP can silently round FP32 diffusion before integration.
+            # Only the convolution needs isolation from the caller's policy.
+            device_type = emit.device.type
+            amp = device_type in ("cpu", "cuda") and torch.is_autocast_enabled(device_type)
+            with torch.autocast(device_type, enabled=False) if amp else nullcontext():
+                conv = torch.nn.functional.conv1d(
+                    emit.unsqueeze(1), self.kernel.to(emit).view(1, 1, -1),
+                    padding=self.radius).squeeze(1)
             no = no + conv * no_drive_integral
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay, h2s_source_fraction = self._decay_source(dt, self.tau_h2s)

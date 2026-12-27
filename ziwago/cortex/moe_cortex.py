@@ -604,13 +604,12 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         if object_id is not None:
             objects[object_id] = obj
         attrs = state["attributes"]
-        # The experimental H2S actuator is absent in old/default complete
-        # IntegrationConfig objects. An old configuration must never inherit
-        # an already-enabled experimental actuator from the receiver, even
-        # under compatibility restores that retain other new attributes.
-        if (module == "ziwago.organism.integrated" and name == "IntegrationConfig"
-                and "volume_h2s_nmda_enabled" not in attrs):
-            vars(obj).pop("volume_h2s_nmda_enabled", None)
+        # A legacy snapshot must not inherit the receiver's optional
+        # chemical actuators or concentration precision policy.
+        if module == "ziwago.organism.integrated" and name == "IntegrationConfig":
+            for key in cls._VOLUME_OPT_INS:
+                if key not in attrs:
+                    vars(obj).pop(key, None)
         # B.3: снимок родительского класса (напр. v19 NeuroChemistry/ChemState),
         # восстановленный поверх живого подкласса (OrganismPhysiology/V20ChemState),
         # не знает о полях подкласса — их нельзя удалять (иначе теряются zone_atp,
