@@ -11,6 +11,7 @@ import torch
 import torch.nn.functional as F
 
 from ..action.contextual import ContextualActionGate
+from ..cortex.routing_ids import validate_route_lock_ids
 from ..thalamus.relay import ThalamusFO, ThalamicHO
 from ..thalamus.trn import TRN
 
@@ -363,7 +364,8 @@ class IntegratedOrganism:
             self.cfg.ticks_per_token > 1
             and str(getattr(core.chemistry, "phase", "awake")) == "awake"
         )
-        route_lock = list(route_lock_ids) if route_lock_ids is not None else None
+        route_lock = (validate_route_lock_ids(route_lock_ids, int(core.moe_cortex.n_columns))
+                      if route_lock_ids is not None else None)
         # A lock inferred for one token window is a temporary routing policy,
         # valid only while the organism remains in the phase where it was
         # selected. Caller-supplied locks remain explicit and phase-agnostic.
@@ -1228,20 +1230,7 @@ class IntegratedOrganism:
         if x.numel() != self.n_input or not bool(torch.isfinite(x).all()):
             raise ValueError("Sensory input must be a finite vector of the configured width")
         if route_lock_ids is not None:
-            if not isinstance(route_lock_ids, (list, tuple)):
-                raise TypeError("route_lock_ids must be a list or tuple of expert indices")
-            try:
-                validated_route_ids = [int(cid) for cid in route_lock_ids]
-            except (TypeError, ValueError, OverflowError) as exc:
-                raise ValueError("route_lock_ids must contain integer expert indices") from exc
-            if (not 2 <= len(validated_route_ids) <= 3
-                    or any(isinstance(cid, bool) or int(cid) != cid for cid in route_lock_ids)
-                    or len(set(validated_route_ids)) != len(validated_route_ids)
-                    or any(cid < 0 or cid >= int(core.moe_cortex.n_columns)
-                           for cid in validated_route_ids)):
-                raise ValueError(
-                    "forced_expert_ids must contain 2 or 3 unique valid columns")
-            route_lock_ids = validated_route_ids
+            route_lock_ids = validate_route_lock_ids(route_lock_ids, int(core.moe_cortex.n_columns))
         metabolic_mode = getattr(core, "scco_metabolic_mode", "off")
         if metabolic_mode != "off":
             from ..scco.metabolic import MODES

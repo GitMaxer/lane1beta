@@ -46,6 +46,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 from ziwago.evaluation.gates import copy_checkpoint_tensor
+from .routing_ids import validate_route_lock_ids
 
 
 # Порог «большого» тензора для лёгкого снимка: 1 MiB (1 048 576 байт). Замер показал, что
@@ -2797,20 +2798,7 @@ class SparselyGatedCorticalMoE:
         return count
 
     def _checked_route_ids(self, values):
-        if values is None:
-            return None
-        if not isinstance(values, (list, tuple)):
-            raise TypeError("forced expert IDs must be a list or tuple")
-        try:
-            ids = [int(value) for value in values]
-        except (ValueError, TypeError, OverflowError) as exc:
-            raise ValueError("forced expert IDs must contain integer indices") from exc
-        if (not 2 <= len(ids) <= 3
-                or any(isinstance(v, bool) or i != v for v, i in zip(values, ids))
-                or len(set(ids)) != len(ids)
-                or any(i < 0 or i >= self.n_columns for i in ids)):
-            raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
-        return ids
+        return validate_route_lock_ids(values, self.n_columns)
 
     def _check_router_input(self, x_in):
         # Matmul admission must precede the cortical clock and chemical owners.
@@ -2887,7 +2875,9 @@ class SparselyGatedCorticalMoE:
             held = torch.tensor(forced_ids, dtype=torch.long, device=raw_logits.device)
             top_vals, order = raw_logits.index_select(0, held).sort(descending=True, stable=True)
             active_ids = held[order].tolist()
-        self._last_active_ids = active_ids
+        # The returned route is a receipt, not a mutable handle to the
+        # lag-router state used to drive the next physical tick.
+        self._last_active_ids = list(active_ids)
 
         gate_weights = torch.zeros(self.n_columns, device=x_vec.device)
         soft_w = torch.softmax(top_vals, dim=0)
