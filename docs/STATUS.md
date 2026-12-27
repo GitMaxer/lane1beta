@@ -612,3 +612,17 @@ Final local promotion gate (PyTorch CPU): **2,919 passed, 8 skipped,
 exact 38/38 ordinary native state/RNG/output and direct Genesis/Mesh
 owner signatures versus base main (seed 17/29/53, learning off/on).
 No `ziwago/` or `training/` tree changes; raw native source is unchanged.
+
+### 2026-12-27 — selective multi-branch integration
+
+Six independent reviews covered 38 refs (including main), pinned requests
+#17, #18/#19, #20 and #21. Selected native FP32 AMP/physical-clock fixes
+and exact scalar/event readback packing, plus explicit detached CAM,
+Deep Research, ZANO and NeuroTrust tools. Combined CPU contracts:
+**3231 passed, 19 skipped, 32 subtests**; separate Night Lab **1006
+passed**; **7190 collected**. 38/38 ordinary native, 90/90 scalar
+receipts and 12/12 native SLL comparison scenarios bit-exact; 13 offline
+audit entry points succeeded. No private G3/CUDA run, production weight
+install or live experimental policy. The public runtime-source pin
+changed; acquire a new exact source pin and applicable admission before
+future training. [Full review, provenance and deferred gates](archive/SELECTIVE_MULTI_BRANCH_INTEGRATION_2026-12-27.md).
