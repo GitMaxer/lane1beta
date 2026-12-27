@@ -151,6 +151,47 @@ def _validate_waking_scalars(ach, adenosine, valence, salience_boost):
         _finite_sleep_scalar(value, name)
 
 
+def _validate_replay_arithmetic(populations, *, phase, squared_norm=False):
+    """Reject unsafe native-dtype sums/products before sleep can mutate state.
+
+    This is a conservative envelope for a physical replay population, not a
+    rescaling of its values. A finite input alone cannot guarantee a finite
+    transition outer product or sum. REM also consumes EC norms in FP32.
+    Use one extrema receipt for the bank rather than a device read per row.
+    """
+    if not populations:
+        return
+    flat = torch.cat([p.reshape(-1) for p in populations])
+    lo, hi = torch.aminmax(flat)
+    lo, hi = torch.stack((lo, hi)).tolist()
+    if not math.isfinite(lo) or not math.isfinite(hi):
+        raise ValueError(f"Invalid {phase} replay population: values must be finite")
+    limit = torch.finfo(flat.dtype).max
+    span = max(p.numel() for p in populations)
+    # Margin protects both rounding of the native pair product and sums
+    # along a batch/population axis. If computing a square norm, bound its
+    # complete reduction and the explicit FP32 projection used in REM.
+    if squared_norm:
+        limit = min(limit, torch.finfo(torch.float32).max)
+        bound = 0.5 * math.sqrt(limit / span)
+    else:
+        bound = min(0.5 * math.sqrt(limit), limit / (2 * span))
+    if max(abs(lo), abs(hi)) > bound:
+        raise ValueError(f"Invalid {phase} replay population: unsafe native arithmetic")
+
+
+def _dht_episode_identity(value):
+    """An address is an exact integer, never a truncated scalar or bool."""
+    if (isinstance(value, bool)
+            or (torch.is_tensor(value) and (value.dtype == torch.bool or value.ndim != 0))
+            or getattr(getattr(value, "dtype", None), "kind", None) == "b"):
+        raise ValueError("DHT episode ID must be an integer")
+    try:
+        return operator.index(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("DHT episode ID must be an integer") from exc
+
+
 class Hippocampus:
     """Трисинаптический контур с нейрогенезом, θ-фазовым разделением и SWR-реплеем."""
 
@@ -413,7 +454,7 @@ class Hippocampus:
         self.ca3_store(target)
 
     @staticmethod
-    def _check_native_vector(value, width, reference, name):
+    def _check_native_vector(value, width, reference, name, *, check_finite=True):
         # Matmul under autocast accepts compatible real floating domains; do
         # not require an exact dtype in that already-legal configuration.
         if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
@@ -426,7 +467,7 @@ class Hippocampus:
             if (value.dtype not in amp_dtypes or reference.dtype not in amp_dtypes
                     or not torch.is_autocast_enabled(value.device.type)):
                 raise ValueError(f"{name} must match the native population dtype")
-        if not bool(torch.isfinite(value).all()):
+        if check_finite and not bool(torch.isfinite(value).all()):
             raise ValueError(f"{name} must be finite")
 
     def ca3_predict_next(self, cue: torch.Tensor) -> torch.Tensor:
@@ -744,7 +785,8 @@ class Hippocampus:
         # one-sample legacy vector through the same leading-batch convention
         # as SWR. Cosine comparison requires compatible flattened EC widths.
         if len(self.episodes) >= 2:
-            populations = []
+            ec_populations = []
+            ca3_populations = []
             batch_sizes = set()
             priorities = []
             for episode in self.episodes:
@@ -753,12 +795,15 @@ class Hippocampus:
                 if ec.shape[0] != ca3.shape[0]:
                     raise ValueError("REM episode EC/CA3 batch mismatch")
                 batch_sizes.add(ec.shape[0])
-                populations.extend((ec.flatten(), ca3.flatten()))
+                ec_populations.append(ec)
+                ca3_populations.append(ca3)
                 error = _finite_sleep_scalar(episode[3], "REM episode error")
                 uncertainty = _finite_sleep_scalar(episode[4], "REM episode uncertainty")
                 priorities.append(abs(error) + 0.5 * uncertainty)
-            if len(batch_sizes) != 1 or not bool(torch.isfinite(torch.cat(populations)).all()):
+            if len(batch_sizes) != 1:
                 raise ValueError("REM populations must be finite and use compatible batch sizes")
+            _validate_replay_arithmetic(ec_populations, phase="REM populations EC", squared_norm=True)
+            _validate_replay_arithmetic(ca3_populations, phase="REM populations CA3")
             # The actual REM top-k uses the default torch floating dtype.
             # Finite Python scalars can overflow that representation and
             # collapse distinct candidates into arbitrary infinity ties.
@@ -990,8 +1035,9 @@ class Hippocampus:
         weights = self.w_dg_ca3[:, indices]
         return (weights * values.unsqueeze(0)).sum(dim=-1).movedim(0, -1)
 
-    def _prepare_waking_ec(self, ec_in: torch.Tensor) -> torch.Tensor:
-        self._check_native_vector(ec_in, self.cfg.n_ec, self.w_in_ec, "Waking EC input")
+    def _prepare_waking_ec(self, ec_in: torch.Tensor, *, check_finite=True) -> torch.Tensor:
+        self._check_native_vector(ec_in, self.cfg.n_ec, self.w_in_ec, "Waking EC input",
+                                  check_finite=check_finite)
         if ec_in.ndim not in (1, 2):
             raise ValueError("Waking EC input must be a vector or [batch, coordinate]")
         return ec_in.unsqueeze(0) if ec_in.ndim == 1 else ec_in
@@ -1526,8 +1572,8 @@ class Hippocampus:
         # synaptic writes, not partway through a transition outer product.
         populations = ([self._episode_population(e[2], "CA3", self.cfg.n_ca3, check_finite=False)
                         for e in self.episodes] if learn and n_ep > 1 else None)
-        if populations is not None and not bool(torch.isfinite(torch.cat(populations, dim=0)).all()):
-            raise ValueError("Invalid SWR CA3 episode population")
+        if populations is not None:
+            _validate_replay_arithmetic(populations, phase="SWR CA3")
         errs = torch.tensor([abs(e[3]) + self.cfg.replay_beta_unc * e[4]
                              for e in self.episodes])
         if not bool(torch.isfinite(errs).all()) or bool((errs < 0).any()):
@@ -2158,6 +2204,7 @@ class SBCVSAShardedHippocampus:
 
     def link_episodes(self, ep_a: int, ep_b: int, weight: float = 0.5, bidirectional: bool = True) -> None:
         """Добавляет взвешенное ассоциативное ребро между двумя эпизодами в графе HippoRAG."""
+        ep_a, ep_b = _dht_episode_identity(ep_a), _dht_episode_identity(ep_b)
         if ep_a not in self.episodes_vsa or ep_b not in self.episodes_vsa:
             raise ValueError("DHT graph edge requires two stored episode IDs")
         w = max(0.01, _finite_sleep_scalar(weight, "DHT edge weight"))
@@ -2230,19 +2277,23 @@ class SBCVSAShardedHippocampus:
         # 1. Формируем вектор персонализации (телепортации) p_0 по эпизодам и концептам
         p0_ep: Dict[int, float] = {}
         if seed_episode_ids:
-            for eid in seed_episode_ids:
-                if int(eid) in self.episodes_vsa:
-                    p0_ep[int(eid)] = p0_ep.get(int(eid), 0.0) + 1.0
+            for raw_id in seed_episode_ids:
+                eid = _dht_episode_identity(raw_id)
+                if eid in self.episodes_vsa:
+                    p0_ep[eid] = p0_ep.get(eid, 0.0) + 1.0
         if seed_concepts:
             for cname in seed_concepts:
-                for eid in self.concept_to_episodes.get(cname, ()):
-                    if int(eid) in self.episodes_vsa:
-                        p0_ep[int(eid)] = p0_ep.get(int(eid), 0.0) + 1.0
+                for raw_id in self.concept_to_episodes.get(cname, ()):
+                    eid = _dht_episode_identity(raw_id)
+                    if eid in self.episodes_vsa:
+                        p0_ep[eid] = p0_ep.get(eid, 0.0) + 1.0
         if not p0_ep and query_slot_codes is not None:
             init_ret = (_query_retrieval if _query_retrieval is not None else
                         self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=3))
-            for eid, sc in zip(init_ret["top_episode_ids"][:3], init_ret["top_scores"][:3]):
-                p0_ep[int(eid)] = max(0.1, float(sc))
+            for raw_id, sc in zip(init_ret["top_episode_ids"][:3], init_ret["top_scores"][:3]):
+                eid = _dht_episode_identity(raw_id)
+                if eid in self.episodes_vsa:
+                    p0_ep[eid] = max(0.1, _finite_sleep_scalar(sc, "PPR query score"))
 
         total_p0 = sum(p0_ep[k] for k in sorted(p0_ep))
         if total_p0 <= 0.0:
@@ -2489,6 +2540,7 @@ class SBCVSAShardedHippocampus:
           эпизода через точное развязывание `unbind(bound_code, role_code)`."""
         if not 1 <= self.n_shards <= len(self.SHARD_NAMES):
             raise ValueError("Invalid DHT replay shard geometry")
+        ep_id = _dht_episode_identity(ep_id)
         self.gamma_tick_counter += 1
         raw_focus = (self.gamma_tick_counter - 1) % self.n_shards
         shard_focus = (self.n_shards - 1 - raw_focus) if reverse else raw_focus

@@ -14,6 +14,41 @@ from typing import Optional
 import torch
 
 
+def _prepare_laplace_step(bank, x: torch.Tensor):
+    """Prepare the unchanged native recurrence and commit it only if finite.
+
+    Lazy reset, precision migration, and update are one admission step. The
+    candidate check also rejects nonfinite inputs (they necessarily propagate
+    through the addition), enabling the dual owner's clock preflight without
+    a second device synchronization for input finiteness.
+    """
+    if (not isinstance(x, torch.Tensor) or x.layout != torch.strided
+            or not x.is_floating_point() or x.ndim != 2 or x.shape[0] == 0
+            or x.shape[1] != bank.feature_dim):
+        raise ValueError("LaplaceBank input must have shape [batch, feature_dim] and floating dtype")
+    alphas, state = bank.alphas, bank.state
+    if (state is None or state.shape[1] != x.shape[0]
+            or state.device != x.device or state.dtype != x.dtype):
+        if alphas.dtype != x.dtype:
+            alphas = torch.exp(-bank.dt / bank.taus.detach().to(
+                device="cpu", dtype=torch.float32)).view(-1, 1, 1)
+        alphas = alphas.to(device=x.device, dtype=x.dtype)
+        state = torch.zeros(bank.num_scales, x.shape[0], bank.feature_dim,
+                            device=x.device, dtype=x.dtype)
+    candidate = alphas * state + x.detach().unsqueeze(0)
+    if candidate.device.type == "cpu":
+        # Avoid a full boolean temporary plus a second tensor pass on the
+        # common CPU path. Extremum reduction propagates NaN and catches
+        # either infinity. The accelerator path keeps one scalar receipt.
+        lo, hi = torch.aminmax(candidate)
+        finite = math.isfinite(float(lo)) and math.isfinite(float(hi))
+    else:
+        finite = bool(torch.isfinite(candidate).all())
+    if not finite:
+        raise ValueError("LaplaceBank recurrence must remain finite")
+    return alphas, candidate
+
+
 class LaplaceBank:
     """O(K·D) спектральная память; медленный профиль → Θ-адаптация L5.
 
@@ -72,12 +107,7 @@ class LaplaceBank:
         Ленивая инициализация по форме входа: без неё первый же step падал
         TypeError (`self.alphas * None`).
         """
-        if x.dim() != 2 or x.shape[1] != self.feature_dim:
-            raise ValueError("LaplaceBank input must have shape [batch, feature_dim]")
-        if (self.state is None or self.state.shape[1] != x.shape[0]
-                or self.state.device != x.device or self.state.dtype != x.dtype):
-            self.reset_state(x.shape[0], x.device, x.dtype)
-        self.state = self.alphas * self.state + x.detach().unsqueeze(0)
+        self.alphas, self.state = _prepare_laplace_step(self, x)
         return self.state
 
     def slow_profile(self) -> torch.Tensor:

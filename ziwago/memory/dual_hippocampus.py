@@ -31,6 +31,7 @@ from typing import Dict, List, Optional, Tuple
 import torch
 
 from ..config import HippocampusCfg
+from .laplace import _prepare_laplace_step
 from .hippocampus import (
     CompositionalThetaGammaIndexer,
     Hippocampus,
@@ -99,12 +100,7 @@ class MergedLaplaceBank:
 
     def step(self, x: torch.Tensor) -> torch.Tensor:
         """x [B,F] → обновлённое состояние [K,B,F]."""
-        if x.dim() != 2 or x.shape[1] != self.feature_dim:
-            raise ValueError("MergedLaplaceBank input must have shape [batch, feature_dim]")
-        if (self.state is None or self.state.shape[1] != x.shape[0]
-                or self.state.device != x.device or self.state.dtype != x.dtype):
-            self.reset_state(x.shape[0], x.device, x.dtype)
-        self.state = self.alphas * self.state + x.detach().unsqueeze(0)
+        self.alphas, self.state = _prepare_laplace_step(self, x)
         return self.state
 
     def time_cells(self) -> torch.Tensor:
@@ -588,11 +584,22 @@ class DualHippocampus:
             x = x.unsqueeze(0)
         x_ec = torch.nn.functional.pad(x, (0, max(0, self.n_ec - x.shape[1])))[:, :self.n_ec]
         # Validate the adapted input before either clock or working memory moves.
-        x_ec = self.episodic._prepare_waking_ec(x_ec)
+        native_laplace = (getattr(self.laplace.step, "__func__", None)
+                          is MergedLaplaceBank.step)
+        if (native_laplace and getattr(self.episodic._prepare_waking_ec, "__func__", None)
+                is Hippocampus._prepare_waking_ec):
+            x_ec = self.episodic._prepare_waking_ec(x_ec, check_finite=False)
+        else:
+            x_ec = self.episodic._prepare_waking_ec(x_ec)
+        candidate = _prepare_laplace_step(self.laplace, x_ec) if native_laplace else None
         self.tick_n += 1
         theta_st = self.theta.step(token_event=token_event)
-        # Fast Drafter: рабочая память
-        self.laplace.step(x_ec)
+        # Fast Drafter: рабочая память. A failed native recurrence never
+        # consumes a cognitive/θ tick or mutates its temporal bank.
+        if native_laplace:
+            self.laplace.alphas, self.laplace.state = candidate
+        else:
+            self.laplace.step(x_ec)
         # Slow Verifier: use the already validated native input on the standard
         # path, preserving custom public step overrides on their original path.
         if getattr(self.episodic.step, "__func__", None) is Hippocampus.step:

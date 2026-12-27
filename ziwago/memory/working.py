@@ -61,15 +61,22 @@ class SilentWorkingMemory:
     # ------------------------------------------------------------------
     def write(self, pattern: torch.Tensor, strength: float = 1.0) -> None:
         """Спайк-паттерн [B,N] → фацилитация его внутренних связей."""
-        if (pattern.dim() not in (1, 2) or pattern.shape[-1] != self.n
+        if (not isinstance(pattern, torch.Tensor) or pattern.layout != torch.strided
+                or pattern.is_complex() or pattern.dim() not in (1, 2) or pattern.shape[-1] != self.n
                 or pattern.numel() == 0 or not math.isfinite(float(strength))):
             raise ValueError("Working-memory pattern must match the population and strength be finite")
         p = pattern.float().mean(0) if pattern.dim() == 2 else pattern.float()
         if not bool(torch.isfinite(p).all()):
             raise ValueError("Working-memory pattern must be finite")
-        self.facil += strength * torch.outer(p, p)
-        self.facil.clamp_(0.0, 3.0)
-        self.bump = (self.bump + strength * p).clamp(0.0, 1.0)
+        # Zero teaching strength is a true no-op on weights even if the
+        # physically irrelevant outer product would overflow (0 * inf).
+        update = torch.zeros_like(self.facil) if float(strength) == 0.0 else strength * torch.outer(p, p)
+        facil = (self.facil + update).clamp(0.0, 3.0)
+        bump = (self.bump + strength * p).clamp(0.0, 1.0)
+        if not bool(torch.isfinite(facil).all() and torch.isfinite(bump).all()):
+            raise ValueError("Working-memory update must remain finite")
+        self.facil.copy_(facil)
+        self.bump = bump
         self.writes += 1
 
     # ------------------------------------------------------------------

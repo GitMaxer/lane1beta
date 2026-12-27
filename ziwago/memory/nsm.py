@@ -110,13 +110,18 @@ class NarrativeSelfModule:
         return torch.cat([torch.arange(self.ptr, self.max_episodes),
                           torch.arange(0, self.ptr)])
 
+    def _active_at(self, t: float) -> torch.Tensor:
+        """Historical queries cannot retrieve an episode not yet acquired."""
+        idx = self._active()
+        return idx[self.t[idx] <= t]
+
     # ------------------------------------------------------------------
     def mood(self, t: float) -> float:
         """M(t) = Σ v_k e^{-(t-t_k)/τ_M} / (Σ e^{-(t-t_k)/τ_M} + ε) ∈ [-1, 1]."""
         t = float(t)
         if not math.isfinite(t):
             raise ValueError("query time must be finite")
-        idx = self._active()
+        idx = self._active_at(t)
         if idx.numel() == 0:
             return 0.0
         dt = (float(t) - self.t[idx]).clamp_min(0.0)
@@ -132,7 +137,10 @@ class NarrativeSelfModule:
                 · max(0.25, 1 + M(t)·v_k).
         Возвращает (индексы эпизодов, scores) по убыванию релевантности.
         """
-        idx = self._active()
+        t = float(t)
+        if not math.isfinite(t):
+            raise ValueError("query time must be finite")
+        idx = self._active_at(t)
         if idx.numel() == 0 or int(top_k) <= 0:
             return torch.zeros(0, dtype=torch.long), torch.zeros(0)
         q = torch.as_tensor(q, dtype=torch.float32).detach().to(self.H.device).reshape(-1)
@@ -140,9 +148,6 @@ class NarrativeSelfModule:
             raise ValueError("query dimension mismatch")
         if not bool(torch.isfinite(q).all()):
             raise ValueError("query context must be finite")
-        t = float(t)
-        if not math.isfinite(t):
-            raise ValueError("query time must be finite")
         bq = self._bipolar(q)
         bH = self._bipolar(self.H[idx])
         cos = (bH @ bq) / self.d_vec                 # integer cosine SBC-VSA
@@ -166,7 +171,7 @@ class NarrativeSelfModule:
         t = float(t)
         if not math.isfinite(t):
             raise ValueError("query time must be finite")
-        idx = self._active()
+        idx = self._active_at(t)
         if idx.numel() == 0:
             return torch.zeros(self.d_vec)
         dt = (t - self.t[idx]).clamp_min(0.0)
