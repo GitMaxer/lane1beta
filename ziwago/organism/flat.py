@@ -38,6 +38,9 @@ from ziwago.research.cam_yoked_training import (
     finish_window as cam_finish_window, credit_control as cam_credit_control,
     finish_credit as cam_finish_credit,
 )
+from ziwago.research.cam_fork_credit import (
+    admit_fork_wave, begin_fork_credit, finish_fork_credit,
+)
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -4071,6 +4074,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError("Unknown training query preparation mode")
         cam_admit_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
+        admit_fork_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
@@ -4437,11 +4441,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     spiking_neural_spike_tokens += int(mesh_winners > 0)
                     spiking_feature_norm_sum += feature_norm
                     cam_credit = cam_credit_control(self, cortical_out, f_mod, target_token)
+                    fork_credit = begin_fork_credit(self, pair_index, pos, prefix, target_token, cortical_out)
                     spiking_update = self.spiking_language_loop.learn(
                         cortical_out, target_token, mesh_token_ids,
                         task_modulation=(cam_credit[0]["effective_credit_gain"] if cam_credit is not None else f_mod),
                         modulators=self.modulator_bundle())
                     cam_finish_credit(self, cam_credit, spiking_update)
+                    finish_fork_credit(self, fork_credit, spiking_update)
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(

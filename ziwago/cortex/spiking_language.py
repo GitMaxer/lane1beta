@@ -11,6 +11,8 @@ from typing import Dict, Optional, Sequence, Tuple
 import torch
 import torch.nn.functional as F
 
+from ziwago.research.cam_fork_credit import fork_error_if_scoped
+
 from .moe_cortex import (export_runtime_paths, export_runtime_tree, load_runtime_paths,
                          load_runtime_tree)
 
@@ -758,6 +760,11 @@ class SpikingLanguageLoop:
             target_position = self.token_to_col[int(target_token)]
             error = -torch.softmax(logits, dim=0)
             error[target_position] += 1.0
+            # Explicit experimental scope only: same native full forward and
+            # local transpose, no inference-time score or EOS modification.
+            fork_error = fork_error_if_scoped(self, logits, error, target_position, cortical_out)
+            if fork_error is not None:
+                error = fork_error
             self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
             # Local transpose credit assignment at the token synapse; no global BPTT.
             device_error = error.to(weights)

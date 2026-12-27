@@ -313,6 +313,17 @@ jobs:
           name: cam-native-phase5-receipt
           path: cam-native-phase5.json
           if-no-files-found: error
+      - name: Run bounded CAM Phase VI contextual EOS fork fixture
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m tools.probes.cam_native_phase6 --seeds 17 --repetitions 1 --arms ce_active contrast_all_active --out cam-native-phase6.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cam-native-phase6-receipt
+          path: cam-native-phase6.json
+          if-no-files-found: error
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU
