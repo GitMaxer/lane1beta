@@ -98,12 +98,15 @@ def _unit_vjp(raw, cotangent):
 
 
 @torch.no_grad()
-def local_credit(loop, frames, previous, onset, credit):
+def local_credit(loop, frames, previous, onset, credit, *, propagate_recurrent: bool = False):
     """Local transpose with fixed final sources, detached previous history.
 
     E serves both the temporal population path and the grouped coincidence
     basis. Both receive credit. Mesh winner *indices* are discrete and fixed.
     The existing Mesh receiver still owns all eligibility, timing and DA gates.
+    When ``propagate_recurrent=True`` (opt-in e-prop/OTTT-style single-step
+    bridge), cells won by recurrence (``src == -2``) route attenuated credit
+    back across ``recurrent_targets`` x ``recurrent_connection_weights``.
     """
     validate_code(loop)
     a, src, ff, _ = packets(frames)
@@ -134,5 +137,16 @@ def local_credit(loop, frames, previous, onset, credit):
     aff_tick = loop._temporal_bin_credit_to_ticks(dp.expand(n,-1),len(frames))
     dmass = (ff * aff_tick[:,None,:]).sum(2)
     direct = dmass.gather(1,idx) * (src>=0)
+    if propagate_recurrent:
+        mesh = getattr(loop.moe_cortex, "synaptic_mesh", None)
+        if mesh is not None:
+            rt = mesh.recurrent_targets.to(device=direct.device, dtype=torch.long)
+            rw = mesh.recurrent_connection_weights.to(device=direct.device, dtype=direct.dtype)
+            rec_mask = (src == -2).to(direct.dtype)
+            # Single-step local adjoint of recurrent_identity (0.85) + recurrent_graph (0.15).
+            rec_post = (dmass * rec_mask) * float(mesh.base_retention)
+            rec_graph_back = (rec_post[:, rt] * rw.unsqueeze(0)).sum(dim=-1)
+            rec_back = 0.85 * rec_post + 0.15 * rec_graph_back
+            direct = direct + rec_back
     latent = credit.new_zeros((n,128)) if product_onset else credit[384:512].expand(n,-1) / n
     return latent, credit[512:516], direct, basis_update

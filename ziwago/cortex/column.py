@@ -663,13 +663,26 @@ class CorticalColumn:
         self._loc_c2 = (1.0 - alpha_c) * self._loc_c2 + alpha_c * abs(d1 * d2) + 0.94e-8 * elapsed_ticks
         self._loc_act_prev2 = self._loc_act_prev1
         self._loc_act_prev1 = act_c
-        r1_loc = (self._loc_c1 / self._loc_c0.clamp(min=1e-8)).clamp(0.86, 1.08)
-        r2_loc = (self._loc_c2 / self._loc_c1.clamp(min=1e-8)).clamp(0.86, 1.08)
-        mr_loc = 0.5 * (r1_loc + r2_loc)
-        act_tone = 0.935 + 0.65 * act_c.clamp(0.0, 0.18)
-        inst_loc_sigma = 0.40 * mr_loc + 0.60 * act_tone
-        sigma_alpha = 1.0 - (1.0 - 0.12) ** elapsed_ticks
-        self.local_sigma = (1.0 - sigma_alpha) * self.local_sigma + sigma_alpha * inst_loc_sigma
+        if bool(getattr(self, "unclipped_local_sigma", False)):
+            # Honest unclipped signed lag-1/lag-2 autocorrelation estimator (opt-in):
+            # drops the algebraic [0.86, 1.08] / [0.935, 1.052] clamp so thresholds
+            # 0.7/1.2 are genuinely reachable, and marks variance readiness explicitly.
+            ready = self._loc_c0 >= 1e-6
+            self.local_sigma_ready = bool(ready.item()) if torch.is_tensor(ready) else bool(ready)
+            if self.local_sigma_ready:
+                r1_raw = self._loc_c1 / self._loc_c0.clamp(min=1e-12)
+                r2_raw = self._loc_c2 / self._loc_c1.clamp(min=1e-12)
+                inst_loc_sigma = (0.5 * (r1_raw + r2_raw)).clamp(0.0, 3.0)
+                sigma_alpha = 1.0 - (1.0 - 0.12) ** elapsed_ticks
+                self.local_sigma = (1.0 - sigma_alpha) * self.local_sigma + sigma_alpha * inst_loc_sigma
+        else:
+            r1_loc = (self._loc_c1 / self._loc_c0.clamp(min=1e-8)).clamp(0.86, 1.08)
+            r2_loc = (self._loc_c2 / self._loc_c1.clamp(min=1e-8)).clamp(0.86, 1.08)
+            mr_loc = 0.5 * (r1_loc + r2_loc)
+            act_tone = 0.935 + 0.65 * act_c.clamp(0.0, 0.18)
+            inst_loc_sigma = 0.40 * mr_loc + 0.60 * act_tone
+            sigma_alpha = 1.0 - (1.0 - 0.12) ** elapsed_ticks
+            self.local_sigma = (1.0 - sigma_alpha) * self.local_sigma + sigma_alpha * inst_loc_sigma
         local_plasticity_gain = (0.75 + 0.9 * self.local_sigma).clamp(0.6, 1.8)
         self.last_local_plasticity_gain = local_plasticity_gain
         return local_plasticity_gain
