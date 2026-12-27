@@ -353,3 +353,56 @@ end-to-end acceleration claim. Actual native source timelines, full
 population side effects, stale trace/clock/ATP transactional owner and
 real G3 transfer still required before activation. Main, trainer and
 master checkpoint untouched.
+
+
+## Wave 35 — adaptive horizon certificate (held Mesh, optional observation)
+
+Native Mesh fixed-input recurrence is F(x) = clip(max(z, A x), 0, 2),
+A = retention*(.85 I + .15 W^T). Nonnegative normalized recurrent source
+rows give induced L1 contraction q <= retention (allowing measured row
+rounding). ACh changes the contraction rate via actual native retention.
+For the current x, residual s = |F(x)-x| plus a declared per-coordinate
+arithmetic disturbance, the error to **every** future state over h ticks
+is bounded in L1 by sum(s)*sum(q^j, j=0..h-1). Tighten peak error using
+max per-destination source coefficient (including aggregated duplicate
+edges and identity), and the infinity contraction only if q_inf < 1.
+The latter condition is not assumed for convergent meshes with hubs.
+The FP32 model is conditional on bounded numerical perturbation; real
+arithmetic proof is not a GPU/platform roundoff proof.
+
+`HeldWindow` records feature-enabled, complete event schedule, held input
+horizon, chemistry and topology. Fail closed for physical/source/trace
+consumers, unknown schedule, unsealed owners, or a scheduled event at
+or before the horizon. These are explicit experimental prerequisites,
+not yet authenticated native owner receipts. No physical clock advance,
+runtime hook, dynamic state replacement, learning change, or generation
+change. Only an advisory for optional approximate *value* observation;
+it must never suppress even a single mandatory tick. Both mean L1 and
+peak thresholds are mandatory. No assertion about winner IDs, decoder,
+eligibility, ATP, or full state equivalence. Bounds use an extra sparse
+projection; runtime savings have not been established.
+
+Local 9/9 additional tests (including 75 random maps with all future
+prefixes, hub noncontraction in infinity norm, declared disturbance,
+event vetoes, and invalid input). Reference audit: 36 held cases, 4 seeds
+x 3 widths x 3 retention values, fixed 64-tick budget and tolerances
+.001 mean / .005 peak. 36/36 admitted, 1265/2304 proposed optional ticks
+(54.90%), max observed errors .00086202 mean/.00351816 peak, zero
+violations; naive one-step residual stop violated the tolerances in
+24/36. Mean admission ticks at retention .525/.70/.92: 10.17/19.08/57.33.
+A scheduled late pulse changes peak by 1.0; the event guard vetoes.
+Reference statistics are not native timing or quality claims.
+
+Full audit: repeat 36 held synthetic profiles on actual disposable
+CorticalSynapticMesh.integrate (two zones; actual ACh chemistry snapshot;
+B=1; 8/32/128 populations; three contacts per source). A separate
+zero-state native probe obtains fixed clipped zonal drive. Check every
+native FP32 step against the declared disturbance envelope and every
+future prefix against admitted mean and peak bounds. Execute all native
+ticks regardless of advisory. Capture source and eligibility divergences
+explicitly. Run with `python experiments/zano/audit_adaptive_horizon.py`
+(`--reference-only` for NumPy-only audit). Native acceptance, errors,
+trace changes and counts are emitted in zano-adaptive-horizon.json.
+Main, trainer and master checkpoint unchanged. Live event provenance,
+owner isolation and native optional-consumer protocol, CUDA conformance
+and net cost measurements are prerequisites to future activation.
