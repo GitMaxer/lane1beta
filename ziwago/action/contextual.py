@@ -73,6 +73,14 @@ def _integer(name, value, low, high):
     return value
 
 
+def _leaky_diffusion_time(leak_rate: float, dt_s: float) -> float:
+    """Integral of exp(-2*leak_rate*s) over one held-input step."""
+    scaled = 2.0 * leak_rate * dt_s
+    # Zero leakage (or a separation smaller than representable) is the
+    # Brownian limit. expm1 retains short-interval accuracy.
+    return dt_s if scaled == 0.0 else dt_s * (-math.expm1(-scaled) / scaled)
+
+
 @dataclass
 class ActionGateConfig:
     """Local numerical parameters; all times are ms except explicitly named rates.
@@ -199,6 +207,47 @@ class ContextualActionGate:
                 ignored.append(name)
         return result, sorted(ignored)
 
+    def _validate_owner_state(self, dt_ms):
+        """Check mutable/restored clock and conductance owners before writes."""
+        elapsed = _number("elapsed_ms", self.elapsed_ms, 0.0)
+        updated_elapsed = elapsed + dt_ms
+        if not math.isfinite(updated_elapsed) or updated_elapsed <= elapsed:
+            raise ValueError("action clock cannot represent the requested advance")
+        _integer("next_decision_id", self.next_decision_id, 1, 2**63 - 1)
+        for key in ("steps", "committed", "settled", "expired", "cancelled", "updates"):
+            value = self.counts.get(key)
+            if type(value) is not int or value < 0:
+                raise ValueError(f"invalid action counter {key}")
+        for name, shape, bounded in (
+                ("w_go", (self.n_actions, self.context_dim), False),
+                ("w_nogo", (self.n_actions, self.context_dim), False),
+                ("w_v", (self.context_dim,), False),
+                ("gpe", (self.n_actions,), True),
+                ("stn", (self.n_actions,), True),
+                ("gpi", (self.n_actions,), True),
+                ("acc", (self.n_actions,), False)):
+            value = getattr(self, name)
+            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                    or tuple(value.shape) != shape or value.dtype != torch.float64
+                    or value.device.type != "cpu"):
+                raise ValueError(f"invalid action owner geometry: {name}")
+            if not bool(torch.isfinite(value).all()):
+                raise ValueError(f"nonfinite action owner: {name}")
+            if bounded and bool(((value < 0.0) | (value > 1.0)).any()):
+                raise ValueError(f"action physiological state outside [0,1]: {name}")
+        updated_age = None
+        if self.pending is not None:
+            p = self.pending
+            if not isinstance(p, dict):
+                raise ValueError("pending action ticket must be a mapping")
+            _integer("pending.decision_id", p.get("decision_id"), 1, 2**63 - 1)
+            _integer("pending.action", p.get("action"), 0, self.n_actions - 1)
+            age = _number("pending.age_ms", p.get("age_ms"), 0.0)
+            updated_age = age + dt_ms
+            if not math.isfinite(updated_age) or updated_age <= age:
+                raise ValueError("pending action age cannot represent the requested advance")
+        return updated_elapsed, updated_age
+
     def _integrate(self, features, evidence, hyperdirect, mods, dt_s, hold, blocked):
         """Exact affine lowpasses + leaky DDM drift for piecewise-constant input.
 
@@ -245,12 +294,13 @@ class ContextualActionGate:
         if bool((evidence < 0.0).any()):
             raise ValueError("evidence must be nonnegative")
         dt_ms = _number("dt_ms", dt_ms, 0.0, self.cfg.max_dt_ms)
-        if dt_ms == 0.0:
-            raise ValueError("dt_ms must be positive")
+        if dt_ms == 0.0 or dt_ms / 1000.0 == 0.0:
+            raise ValueError("dt_ms must be positive and representable in seconds")
         uncertainty = _number("uncertainty", uncertainty, 0.0, 1.0)
         stop, learn = _boolean("stop", stop), _boolean("learn", learn)
         enabled = _boolean("learning_enabled", self.learning_enabled)
         mods, ignored = self._modulators(modulators)
+        updated_elapsed, updated_age = self._validate_owner_state(dt_ms)
 
         c = self.cfg
         features = self._features(context)
@@ -272,16 +322,21 @@ class ContextualActionGate:
         hold = self.pending is not None
         gpe, stn, gpi, acc = self._integrate(
             features, evidence, hyperdirect, mods, dt_ms / 1000.0, hold, blocked)
+        if not all(bool(torch.isfinite(value).all()) for value in (gpe, stn, gpi, acc)):
+            raise ValueError("nonfinite action transition")
         if not hold and not blocked and eligible_count and c.sigma > 0.0:
             noise = torch.randn(eligible_count, generator=self.generator, dtype=torch.float64)
-            acc[eligible] += noise * (c.sigma * math.sqrt(dt_ms / 1000.0))
+            # Diffusion acts during, rather than only after, the leaky
+            # drift interval. No extra draws, no change to sigma=0.
+            q = _leaky_diffusion_time(c.leak_rate, dt_ms / 1000.0)
+            acc[eligible] += noise * (c.sigma * math.sqrt(q))
         self.gpe, self.stn, self.gpi, self.acc = gpe, stn, gpi, acc
-        self.elapsed_ms += dt_ms
+        self.elapsed_ms = updated_elapsed
         self.counts["steps"] += 1
         expired_id = None
         new_commit = False
         if hold:
-            self.pending["age_ms"] += dt_ms
+            self.pending["age_ms"] = updated_age
             if self.pending["age_ms"] > c.credit_horizon_ms:
                 expired_id = self.pending["decision_id"]
                 self._consume("expired")
@@ -357,6 +412,7 @@ class ContextualActionGate:
         # A restored or corrupted ticket must not poison learning or deliver a
         # nonfinite reward error to the organism's chemistry. Validate before
         # consuming the matched ticket or writing any weight.
+        _integer("pending.decision_id", p["decision_id"], 1, 2**63 - 1)
         action = _integer("pending.action", p["action"], 0, self.n_actions - 1)
         predicted = _number("pending.predicted_value", p["predicted_value"])
         scale = _number("pending.plasticity_scale", p["plasticity_scale"], 0.0, 4.0)

@@ -109,39 +109,53 @@ class ThalamusFO:
         # Граница фразы: явный флаг или одноразовый маркер mark_phrase_boundary().
         # Маркер гасится здесь же — иначе relay залипнет в burst навсегда.
         boundary = bool(boundary_burst or getattr(self, "_boundary_pending", False))
-        self._boundary_pending = False
+        base_gate = self._gate
+        spindle = getattr(self, "_spindle_osc", None)
+        gates = (base_gate,) if spindle is None else (base_gate, spindle)
+        for value in gates:
+            if (not isinstance(value, torch.Tensor) or tuple(value.shape) != (self.n,)
+                    or not value.is_floating_point() or value.device != x.device):
+                raise ValueError("FO gate/spindle has invalid geometry or device")
+        gate_values = torch.stack(gates)
+        if not bool((torch.isfinite(gate_values) & (gate_values >= 0.0) & (gate_values <= 1.0)).all()):
+            raise ValueError("FO gate/spindle must lie in [0,1] and be finite")
+        gate = base_gate if spindle is None else base_gate * spindle
         active = (x.abs().sum(0) > 1e-3).float()
         # Retain the pre-event silence age long enough to detect the transition
         # from a recovered T-type state to a newly active afferent.
         prior_silence_ms = self.silence_ms.clone()
         wake_after_silence = (active > 0) & (prior_silence_ms > 50.0)
-        self.silence_ms = torch.where(active > 0, torch.zeros_like(active),
-                                      self.silence_ms + 1.0)
+        silence_ms = torch.where(active > 0, torch.zeros_like(active),
+                                 self.silence_ms + 1.0)
         vigilance = ach + ne
         # В молчании, при низкой бодрости или на паузе конца предложения (boundary)
         # кальциевые каналы Т-типа де-инактивируются (h_T → 1)
         b_drive = 0.8 if boundary else 0.0
-        h_inf = torch.clamp((self.silence_ms / 50.0)
+        h_inf = torch.clamp((silence_ms / 50.0)
                             + max(0.0, 0.6 - vigilance) + b_drive, 0.0, 1.0)
-        self.h_t = 0.88 * self.h_t + 0.12 * h_inf
-        prolonged_silence = bool(self.silence_ms.mean() > 50.0)
+        h_t = 0.88 * self.h_t + 0.12 * h_inf
+        prolonged_silence = bool(silence_ms.mean() > 50.0)
         if (vigilance < 0.5 or prolonged_silence or boundary
                 or bool(wake_after_silence.any())):
-            self.mode = "burst"
+            mode = "burst"
         else:
-            self.mode = "tonic"
-        if self.mode == "burst":
+            mode = "tonic"
+        if mode == "burst":
             # Burst: нелинейная амплификация на границе фразы или после молчания
             gain = torch.where(wake_after_silence,
                                torch.full_like(x[0], 3.0),
-                               1.0 + 1.2 * self.h_t)
+                               1.0 + 1.2 * h_t)
             out = torch.tanh(x * 2.0) * gain
-            self.h_t = torch.where(active > 0, self.h_t * 0.25, self.h_t)
+            h_t = torch.where(active > 0, h_t * 0.25, h_t)
         else:
             # Внутри предложения (tonic) — чистый линейный релей без хаотичных вспышек!
             out = x
-        spindle_applied = getattr(self, "_spindle_osc", None) is not None
-        out = out * self.gate.unsqueeze(0)
+        spindle_applied = spindle is not None
+        out = out * gate.unsqueeze(0)
+        if not bool(torch.isfinite(torch.cat((out.flatten(), h_t, silence_ms))).all()):
+            raise ValueError("nonfinite FO relay candidate")
+        self.silence_ms, self.h_t, self.mode = silence_ms, h_t, mode
+        self._boundary_pending = False
         self._spindle_osc = None  # фаза веретена действует ровно на этот шаг
         tel = self._telemetry()
         if boundary:
@@ -208,19 +222,23 @@ class ThalamicHO:
         if (not math.isfinite(float(bg_release)) or not 0.0 <= float(bg_release) <= 1.0
                 or not math.isfinite(float(lfp_coherence))):
             raise ValueError("HO release must lie in [0,1] and coherence must be finite")
-        self.open_gate = bg_release
-        self.matrix_coherence = float(max(0.2, min(1.5, lfp_coherence)))
+        coherence = float(max(0.2, min(1.5, lfp_coherence)))
         if bg_release < 0.5:
             # Keep telemetry causal: a closed gate has no current Core winners.
+            self.open_gate, self.matrix_coherence = bg_release, coherence
             self.winner_mask = torch.zeros_like(self.winner_mask)
             return torch.zeros(l5.shape[0], self.n_out, device=l5.device)
         # Core-путь: отмечает топ-K сильнейших каналов для диагностики
         k = max(1, self.n_in // 4)
         thr = l5.topk(k, dim=1).values[:, -1:]
         core_mask = (l5 >= thr).float()
-        self.winner_mask = core_mask.mean(0)
+        winner_mask = core_mask.mean(0)
         # Matrix-путь: пропускает ВСЕ каналы (включая слабые фоновые обертоны),
         # модулируя их фазовой когерентностью LFP!
         core_drive = (l5 * (0.65 + 0.35 * core_mask)) @ self.w.t()
-        matrix_drive = (l5 @ self.w_matrix.t()) * (0.35 * self.matrix_coherence)
-        return torch.tanh(core_drive + matrix_drive) * self.open_gate
+        matrix_drive = (l5 @ self.w_matrix.t()) * (0.35 * coherence)
+        out = torch.tanh(core_drive + matrix_drive) * bg_release
+        if not bool(torch.isfinite(out).all()):
+            raise ValueError("nonfinite HO relay candidate")
+        self.open_gate, self.matrix_coherence, self.winner_mask = bg_release, coherence, winner_mask
+        return out
