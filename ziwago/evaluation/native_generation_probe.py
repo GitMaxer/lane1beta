@@ -112,13 +112,100 @@ def _same_receipt(a, b):
 
 
 @contextmanager
-def _observe_raw_eos(core, *, strict=False):
+def _observe_recovery_windows(core):
+    """Record actual recovery subwindows independently of decoder-visible frames.
+
+    This is an evaluation-only observer, not a second presentation owner and
+    not a physical-frame cache. It retains bounded primitive tick/decision
+    receipts, plus process-local frame identities until the one call returns.
+    Discarded windows are not fabricated from the final output.
+    """
+    life = core._require_life()
+    name = 'present'
+    original = getattr(life, name)
+    had = name in vars(life)
+    prior = vars(life).get(name)
+    windows = []
+
+    @wraps(original)
+    def observed(*args, **kwargs):
+        start = _native_clock(core)
+        first = not windows
+        if (kwargs.get('token_event_at_start') is not first
+                or kwargs.get('dwell_refractory_continuation') is not False):
+            raise ValueError('Native recovery must admit only one token onset and no stacked retries')
+        out = original(*args, **kwargs)
+        end = _native_clock(core)
+        frames = getattr(out, 'zone_event_frames', None)
+        if not isinstance(frames, (list, tuple)) or not frames or end <= start:
+            raise ValueError('Missing actual native recovery frames')
+        frame_ticks = [getattr(f, 'tick_id', None) for f in frames]
+        if (any(type(t) is not int for t in frame_ticks)
+                or frame_ticks != list(range(start+1, end+1))):
+            raise ValueError('Noncontiguous actual native recovery frames')
+        masks = [core.spiking_language_loop._final_zonal_source_mask(f) for f in frames
+                 if getattr(f, 'mesh_activity', None) is not None]
+        observed_masks = [m for m in masks if isinstance(m, torch.Tensor)]
+        windows.append(dict(tick_before=start, tick_after=end, frame_ticks=frame_ticks,
+                            frame_object_ids=tuple(id(f) for f in frames),
+                            actual_ticks=end-start,
+                            final_zonal_event=any(bool(m.any()) for m in observed_masks),
+                            observed_mask_count=len(observed_masks), phase_after=str(core.chemistry.phase)))
+        return out
+
+    setattr(life, name, observed)
+    try:
+        yield windows
+    finally:
+        if had:
+            setattr(life, name, prior)
+        else:
+            delattr(life, name)
+
+
+def _bind_recovery_frames(core, out, windows, before, after, cap):
+    """Validate continuation policy, actual frame inventory, and native suffix."""
+    if (not windows or len(windows)>cap+1
+            or windows[0]['tick_before']!=before or windows[-1]['tick_after']!=after
+            or any(a['tick_after']!=b['tick_before'] for a,b in zip(windows,windows[1:]))
+            or any(w['final_zonal_event'] or not w['observed_mask_count'] or w['phase_after']!='awake'
+                   for w in windows[:-1])):
+        raise ValueError('Actual native recovery subwindow clock/stop/budget mismatch')
+    physical = [t for w in windows for t in w['frame_ticks']]
+    if physical != list(range(before+1,after+1)):
+        raise ValueError('Incomplete actual native recovery physical frame inventory')
+    full = getattr(core._require_life().cfg, 'language_full_window', False)
+    if type(full) is not bool:
+        raise ValueError('Native recovery frame exposure policy must be explicit boolean')
+    visible_windows = windows if full else windows[-1:]
+    expected_ticks = [t for w in visible_windows for t in w['frame_ticks']]
+    expected_objects = tuple(t for w in visible_windows for t in w['frame_object_ids'])
+    frames = getattr(out,'zone_event_frames',None)
+    if (not isinstance(frames,(list,tuple)) or tuple(id(f) for f in frames)!=expected_objects
+            or not _same_receipt([getattr(f,'tick_id',None) for f in frames],expected_ticks)):
+        raise ValueError('Decoder-visible frames differ from actual native recovery windows')
+    reported = [dict(window=i,actual_ticks=w['actual_ticks'],final_zonal_event=w['final_zonal_event'])
+                for i,w in enumerate(windows)]
+    telemetry = getattr(out,'dwell_telemetry',None)
+    if (not isinstance(telemetry,dict)
+            or not _same_receipt(telemetry.get('recovery_windows'),reported)
+            or not _same_receipt(telemetry.get('recovery_extra_windows_used'),len(windows)-1)
+            or not _same_receipt(telemetry.get('recovery_total_ticks'),after-before)):
+        raise ValueError('Native recovery telemetry differs from independently observed windows')
+    # Pointer identities were for the local check only; never persist them.
+    public = [{k:v for k,v in w.items() if k!='frame_object_ids'} for w in windows]
+    return expected_ticks, physical, public
+
+@contextmanager
+def _observe_raw_eos(core, *, strict=False, recovery_cap=0):
     """Observe actual distributions; strict receipts are outside the live tree.
 
     The native ledger is still annotated as before. Strict mode independently
     binds its copied rows to the actual arguments, physical frame IDs, native
     mesh event flag, vocabulary order and raw EOS computation.
     """
+    if type(recovery_cap) is not int or not 0 <= recovery_cap <= 16 or (recovery_cap and not strict):
+        raise ValueError('Recovery observation requires explicit strict bounded policy')
     name='_language_token_distribution'
     original=getattr(core,name)
     had=name in vars(core);prior=vars(core).get(name)
@@ -140,7 +227,11 @@ def _observe_raw_eos(core, *, strict=False):
                 raise ValueError('Invalid actual native decoder position/prefix')
             prefix = list(prefix)
             before = _native_clock(core)
-        tokens,logits,out,l5=original(*args,**kwargs)
+        if recovery_cap:
+            with _observe_recovery_windows(core) as windows:
+                tokens,logits,out,l5=original(*args,**kwargs)
+        else:
+            tokens,logits,out,l5=original(*args,**kwargs)
         trace=core.last_token_evidence_trace
         if not trace:raise RuntimeError('No native distribution ledger')
         row=trace[-1]
@@ -162,14 +253,18 @@ def _observe_raw_eos(core, *, strict=False):
                     or not logits.is_floating_point()
                     or (not native_event and not bool(torch.isfinite(logits).all()))):
                 raise ValueError('Native distribution failure or mesh/vocabulary mismatch')
-            frames = getattr(out,'zone_event_frames',None)
-            if (not isinstance(frames,(list,tuple)) or not frames or after<=before
-                    or len(frames)!=after-before):
-                raise ValueError('Missing native physical distribution frames')
-            frame_ticks=[getattr(f,'tick_id',None) for f in frames]
-            if (any(type(t) is not int for t in frame_ticks)
-                    or frame_ticks!=list(range(before+1,after+1))):
-                raise ValueError('Noncontiguous native distribution physical clocks')
+            if recovery_cap:
+                frame_ticks, physical_frame_ticks, physical_windows = _bind_recovery_frames(
+                    core,out,windows,before,after,recovery_cap)
+            else:
+                frames = getattr(out,'zone_event_frames',None)
+                if (not isinstance(frames,(list,tuple)) or not frames or after<=before
+                        or len(frames)!=after-before):
+                    raise ValueError('Missing native physical distribution frames')
+                frame_ticks=[getattr(f,'tick_id',None) for f in frames]
+                if (any(type(t) is not int for t in frame_ticks)
+                        or frame_ticks!=list(range(before+1,after+1))):
+                    raise ValueError('Noncontiguous native distribution physical clocks')
             raw = native_eos_row(tokens,logits,eos_id,eventful=native_event)
             winner = (raw['winner_token_id'] if native_event
                       else int(tokens[int(logits.argmax())]))
@@ -181,6 +276,8 @@ def _observe_raw_eos(core, *, strict=False):
                          frame_ticks=frame_ticks,eventful=native_event,status=status,
                          vocabulary=len(registered),vocabulary_sha256=vocabulary_sha,
                          argmax=winner,raw_eos=dict(raw))
+            if recovery_cap:
+                receipt.update(physical_frame_ticks=physical_frame_ticks, recovery_windows=physical_windows)
             receipts.append(receipt)
             row['raw_eos']=raw
         else:
@@ -194,7 +291,7 @@ def _observe_raw_eos(core, *, strict=False):
 
 
 def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_tick,
-                               max_tokens):
+                               max_tokens, recovery_cap=0, release_adaptation=False):
     """Verify returned trajectory against independently observed raw calls.
 
     Standalone score_raw_generation remains a legacy unbound report scorer;
@@ -211,12 +308,24 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
             or not _same_receipt(result.get('episode_chain_segments_generated'),1)
             or not _same_receipt(result.get('episode_chain_sentences_generated'),1)
             or result.get('legacy_ngram_request',{}).get('requested') is not False
-            or result.get('mesh_recovery',{}).get('enabled') is not False
-            or result.get('mesh_recovery',{}).get('executed') is not False
-            or any(not _same_receipt(result.get('mesh_recovery',{}).get(k),0)
-                   for k in ('extra_windows_per_silent_token_cap','extra_windows_used','extra_ticks_used'))
-            or result.get('cortical_fast_adaptation_release',{}).get('applied') is not False):
+            or result.get('cortical_fast_adaptation_release',{}).get('applied') is not release_adaptation):
         raise ValueError('Returned rollout does not match the observed single-path policy')
+    recovery_report=result.get('mesh_recovery',{})
+    if not isinstance(recovery_report,dict):
+        raise ValueError('Missing native recovery execution receipt')
+    if recovery_cap:
+        if any(not isinstance(rec.get('recovery_windows'),list) or not rec['recovery_windows']
+               or len(rec['recovery_windows'])>recovery_cap+1 for rec in receipts):
+            raise ValueError('Missing actual native recovery subwindow evidence')
+        extra_windows=sum(len(rec['recovery_windows'])-1 for rec in receipts)
+        extra_ticks=sum(w['actual_ticks'] for rec in receipts for w in rec['recovery_windows'][1:])
+    else:
+        extra_windows=extra_ticks=0
+    expected_recovery=dict(enabled=bool(recovery_cap),executed=bool(extra_windows),
+                           extra_windows_per_silent_token_cap=recovery_cap,
+                           extra_windows_used=extra_windows,extra_ticks_used=extra_ticks)
+    if not _same_receipt({k:recovery_report.get(k) for k in expected_recovery},expected_recovery):
+        raise ValueError('Returned recovery totals differ from actual native observation')
     selected=[];surface=[];previous_tick=start_tick;distribution_ticks=0
     terminal=None
     for i,(row,rec) in enumerate(zip(trace,receipts)):
@@ -283,8 +392,17 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
                     (receipts[0]['tick_before']-start_tick)-(end_tick-receipts[-1]['tick_after']),
                 native_surface_verified=True)
 
-def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.):
-    """Measure production path with fresh rollback for each case. No targets enter it."""
+def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,
+                                mesh_recovery_extra_windows=0,release_adaptation=False):
+    """Measure production path with fresh rollback for each case. No targets enter it.
+
+    Default remains unmodified no-recovery/no-release native greedy scoring.
+    An explicitly declared recovery budget admits additional actual physical
+    windows and distinguishes them from the decoder-visible suffix.
+    """
+    if (type(mesh_recovery_extra_windows) is not int or not 0<=mesh_recovery_extra_windows<=16
+            or type(release_adaptation) is not bool):
+        raise ValueError('Explicit bounded native recovery/release policy required')
     cases=_validate_cases(cases)
     if (type(max_tokens) is not int or not 1<=max_tokens<=128
         or type(max_physical_ticks) is not int or max_physical_ticks<1
@@ -300,19 +418,28 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
         if time.monotonic()-start>=max_seconds:raise TimeoutError('No partial native generation report')
         tick=_native_clock(core)
         with core.evaluation_context():
-            with _observe_raw_eos(core,strict=True) as receipts:
+            with _observe_raw_eos(core,strict=True,recovery_cap=mesh_recovery_extra_windows) as receipts:
                 generated=core.pure_neural_generate_response(case.prompt,max_tokens=max_tokens,use_ngrams=False,
-                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False)
+                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=mesh_recovery_extra_windows,
+                    release_adaptation=release_adaptation)
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,
-                                               end_tick=end_tick,max_tokens=max_tokens)
+                                               end_tick=end_tick,max_tokens=max_tokens,
+                                               recovery_cap=mesh_recovery_extra_windows,
+                                               release_adaptation=release_adaptation)
             row=score_raw_generation(case,generated,eos_token_id=core.eos_token_id,
                                      physical_ticks=advanced,max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             row.update(verified)
             for record,rec in zip(row['raw_decisions'],receipts):
                 record['physical_observation']={key:rec[key] for key in
                     ('tick_before','tick_after','frame_ticks')}
+                if mesh_recovery_extra_windows:
+                    record['physical_observation'].update(physical_frame_ticks=rec['physical_frame_ticks'],
+                                                        recovery_windows=rec['recovery_windows'])
+            if mesh_recovery_extra_windows or release_adaptation:
+                row['declared_recovery']=dict(generated['mesh_recovery'])
+                row['declared_release_adaptation']=release_adaptation
         if _native_clock(core)!=tick:raise RuntimeError('Native generation clock rollback failed')
         used+=advanced
         if used>max_physical_ticks or time.monotonic()-start>=max_seconds:
@@ -323,7 +450,8 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
             'cases_sha256':data_sha256([asdict(c) for c in cases]),'rows':outputs,
             'physical_ticks':used,'seconds':time.monotonic()-start,
             **{name:sum(int(r[name]) for r in outputs) for name in ('empty','immediate_eos','learned_eos','content_exact','completed_correct')},
-            'native_rollout_policy':'raw_argmax_one_beam_no_recovery_no_release',
+            'native_rollout_policy':('raw_argmax_one_beam_declared_recovery_release'
+                if mesh_recovery_extra_windows or release_adaptation else 'raw_argmax_one_beam_no_recovery_no_release'),
             'observed_rollout_receipts_verified':True,
             'registered_vocab_count':len(core.spiking_language_loop.token_ids),
             'assimilation_claimed':False,'release_permitted':False}
