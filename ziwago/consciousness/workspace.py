@@ -230,8 +230,9 @@ class GlobalWorkspace:
             self._append_energy(0.0)
             self._telemetry()["energy"] = 0.0
             zeros = [0.0] * n_admitted
+            # Receipts own their lists, never the persistent coherence owner.
             return GWOut(torch.zeros(d_gw, device=self.x.device, dtype=self.x.dtype),
-                         [], 0.0, -1, 0.0, self.last_coherence,
+                         [], 0.0, -1, 0.0, list(self.last_coherence),
                          slot_activations=zeros)
 
         # 2. Soft activation. Existing gate floor and signal normalization are
@@ -305,7 +306,7 @@ class GlobalWorkspace:
                      content=[self.x[i].clone() for i in range(n_slots)
                               if self.gate[i] > 1e-3],
                      ignition=self.ignition, winner_zone=lead_zone,
-                     energy=energy, coherence_weights=self.last_coherence,
+                     energy=energy, coherence_weights=list(self.last_coherence),
                      slot_activations=slot_acts,
                      slot_energy_traces=slot_energy_traces,
                      slot_energy_trace_slots=slot_energy_trace_slots)

@@ -412,6 +412,19 @@ def observations_to_frozen_replay(observations, *, case_ids, family_ids, targets
     rows = tuple(observations)
     if not rows or any(not isinstance(row,NativeTraceObservation) for row in rows):
         raise ValueError("Require completed native trace observations")
+    # Validate raw observation metadata before any tensor assignment. The
+    # historical fallback permits singleton broadcasting and dtype coercion,
+    # neither of which may manufacture a physical tick's observation.
+    for r in rows:
+        if (type(r.tick_ids) is not tuple or not r.tick_ids
+                or type(r.winning) is not tuple or type(r.grounded) is not tuple
+                or len(r.tick_ids) != len(r.winning) or len(r.tick_ids) != len(r.grounded)
+                or any(type(t) is not int or not 0 <= t < (1 << 63) for t in r.tick_ids)
+                or any(a >= b for a, b in zip(r.tick_ids, r.tick_ids[1:]))
+                or any(type(v) is not bool for v in (*r.winning, *r.grounded))
+                or r.winning != r.grounded
+                or type(r.eventful) is not bool or r.eventful != any(r.winning)):
+            raise ValueError("Invalid physical tick observation metadata")
     n, ticks = len(rows), max(len(r.tick_ids) for r in rows)
     if (not torch.is_tensor(targets) or targets.dtype != torch.long or targets.shape != (n,)
             or len(case_ids) != n or len(family_ids) != n):

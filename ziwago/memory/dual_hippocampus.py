@@ -25,13 +25,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from collections import Counter
+from collections.abc import Sequence
 import math
 from typing import Dict, List, Optional, Tuple
 
 import torch
 
 from ..config import HippocampusCfg
-from .laplace import _prepare_laplace_step
+from .laplace import (_prepare_laplace_step, _temporal_mean,
+                      _temporal_time_cells, _temporal_readouts)
 from .hippocampus import (
     CompositionalThetaGammaIndexer,
     Hippocampus,
@@ -39,6 +41,7 @@ from .hippocampus import (
     SWR_ADENOSINE_THRESHOLD,
     SWR_ACH_MAX,
     valid_language_replay_payload,
+    _language_token_identity,
     _validate_waking_scalars,
 )
 
@@ -106,20 +109,18 @@ class MergedLaplaceBank:
     def time_cells(self) -> torch.Tensor:
         if self.state is None:
             return torch.zeros(self.num_scales, 1, self.feature_dim)
-        left = torch.cat((self.state[:1], self.state[:-1]), dim=0)
-        right = torch.cat((self.state[1:], self.state[-1:]), dim=0)
-        return torch.relu(self.state - 0.5 * (left + right))
+        return _temporal_time_cells(self.state)
 
     def context_summary(self) -> torch.Tensor:
         if self.state is None:
             return torch.zeros(1, self.feature_dim)
-        return self.state.mean(0)
+        return _temporal_mean(self.state)
 
     def slow_profile(self) -> torch.Tensor:
         if self.state is None:
             return torch.zeros(1, self.feature_dim)
         k0 = self.num_scales // 2
-        return self.state[k0:].mean(0)
+        return _temporal_mean(self.state[k0:])
 
     def estimate_elapsed_time(self, feature_idx: int, batch_idx: int = 0) -> float:
         """Давность признака: отношение медленной/быстрой шкал → log / (1/τ_fast - 1/τ_slow)."""
@@ -591,7 +592,22 @@ class DualHippocampus:
             x_ec = self.episodic._prepare_waking_ec(x_ec, check_finite=False)
         else:
             x_ec = self.episodic._prepare_waking_ec(x_ec)
-        candidate = _prepare_laplace_step(self.laplace, x_ec) if native_laplace else None
+        # Native readouts are part of the temporal receipt. A representable
+        # recurrence may still overflow a sum or genuinely exceed a readout
+        # range. Stage these outputs before either physical clock advances;
+        # custom owner overrides retain their original public dispatch.
+        native_readouts = (native_laplace and
+                           getattr(self.episodic.step, "__func__", None) is Hippocampus.step and
+                           getattr(self.verify, "__func__", None) is DualHippocampus.verify and
+                           all(getattr(getattr(self.laplace, name), "__func__", None)
+                               is getattr(MergedLaplaceBank, name)
+                               for name in ("time_cells", "context_summary", "slow_profile")))
+        readouts = None
+        if native_readouts:
+            candidate, safe = _prepare_laplace_step(self.laplace, x_ec, with_readout_bound=True)
+            readouts = _temporal_readouts(candidate[1], safe=safe)
+        else:
+            candidate = _prepare_laplace_step(self.laplace, x_ec) if native_laplace else None
         self.tick_n += 1
         theta_st = self.theta.step(token_event=token_event)
         # Fast Drafter: рабочая память. A failed native recurrence never
@@ -626,11 +642,14 @@ class DualHippocampus:
             ec_similarity=ver["ec_similarity"], mismatch=hout.mismatch,
             novelty_da=hout.vta_da_burst, novelty_ne=hout.lc_ne_burst, entropy=entropy)
         elapsed = self.laplace.estimate_elapsed_time(0)
+        if readouts is None:
+            readouts = (self.laplace.time_cells(), self.laplace.context_summary(),
+                        self.laplace.slow_profile())
         return DualHippoOut(
             laplace_state=self.laplace.state,
-            time_cells=self.laplace.time_cells(),
-            context_summary=self.laplace.context_summary(),
-            slow_profile=self.laplace.slow_profile(),
+            time_cells=readouts[0],
+            context_summary=readouts[1],
+            slow_profile=readouts[2],
             elapsed_time=elapsed,
             theta_gamma_slots=slots,
             hippo=hout,
@@ -701,6 +720,17 @@ class DualHippocampus:
         if (not isinstance(query, torch.Tensor) or query.numel() != 64
                 or not query.is_floating_point()):
             return result("invalid_query")
+        # A prefix is observed ordered token identity, not a numerically
+        # similar scalar. Never turn bools, floats, strings or vector aliases
+        # into exact matches (or treat them as genuine recovery mismatches).
+        if (isinstance(prefix, (str, bytes, bytearray))
+                or not (isinstance(prefix, Sequence)
+                        or getattr(prefix, "ndim", None) == 1)):
+            return result("invalid_prefix_identity")
+        try:
+            prefix = tuple(_language_token_identity(token) for token in prefix)
+        except (TypeError, ValueError, RuntimeError, OverflowError):
+            return result("invalid_prefix_identity")
         predicted = out.predicted_next
         if predicted is None:
             return result("no_ca3_prediction")
@@ -760,7 +790,10 @@ class DualHippocampus:
                     "status": "invalid_language_payload",
                 })
                 continue
-            targets = payload["target_ids"]
+            # A valid legacy payload can still contain scalar integer
+            # tensors. Canonicalize their dictionary keys by value, never by
+            # tensor object identity, after replay admission checked the IDs.
+            targets = tuple(_language_token_identity(t) for t in payload["target_ids"])
             if len(prefix) >= len(targets):
                 continue
             if not address_valid.get(episode_idx, False):
@@ -770,7 +803,7 @@ class DualHippocampus:
                 })
                 continue
             mismatch_count = sum(
-                int(int(expected) != int(actual))
+                int(expected != actual)
                 for expected, actual in zip(targets[:len(prefix)], prefix))
             continuation = True
             diagnostics["prefix_mismatch_total"] += mismatch_count

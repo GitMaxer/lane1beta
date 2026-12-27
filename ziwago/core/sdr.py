@@ -12,11 +12,35 @@
 from __future__ import annotations
 
 import math
+from numbers import Integral
 from typing import Dict, List, Optional
 
 import torch
 
 from ..config import EncoderCfg
+
+
+_INTEGER_TENSOR_DTYPES = tuple(
+    getattr(torch, name) for name in
+    ("uint8", "int8", "uint16", "int16", "uint32", "int32", "uint64", "int64")
+    if hasattr(torch, name)
+)
+
+
+def _exact_nonnegative_id(value, label="token ID"):
+    """Read an integer address, not a coerced float, mask or sequence."""
+    if type(value) is int:
+        result = value
+    elif isinstance(value, Integral) and not isinstance(value, bool):
+        result = int(value)
+    elif (torch.is_tensor(value) and value.ndim == 0
+          and value.layout == torch.strided and value.dtype in _INTEGER_TENSOR_DTYPES):
+        result = int(value.item())
+    else:
+        raise ValueError(f"{label} must be a nonnegative integer scalar")
+    if result < 0:
+        raise ValueError(f"{label} must be nonnegative")
+    return result
 
 
 class LCASparseEncoder:
@@ -168,6 +192,17 @@ class HashedCorticalSDREncoder:
 
     def encode_tokens(self, token_ids: torch.Tensor, learn: bool = False, lr: float = 0.01) -> torch.Tensor:
         """Быстрое O(M * W) разреженное кодирование батча ID токенов [B] → SDR [B, N_sdr]."""
+        if (not torch.is_tensor(token_ids) or token_ids.layout != torch.strided
+                or token_ids.dtype not in _INTEGER_TENSOR_DTYPES or token_ids.ndim not in (0, 1)):
+            raise ValueError("token IDs must be a scalar or one-dimensional integer tensor")
+        # Widen integer metadata before hashing. A uint64 that cannot fit the
+        # historical signed-long hash representation wraps negative, and is
+        # rejected instead of becoming another lexical address.
+        token_ids = token_ids.long()
+        if bool((token_ids < 0).any()):
+            raise ValueError("token IDs must be nonnegative signed-long addresses")
+        if learn and not math.isfinite(float(lr)):
+            raise ValueError("SDR learning lr must be finite")
         if token_ids.dim() == 0:
             token_ids = token_ids.unsqueeze(0)
         if token_ids.device != self.micro_weights.device:
@@ -176,7 +211,7 @@ class HashedCorticalSDREncoder:
             # can pass their natural CPU IDs after Flat.to(cuda). The encoded
             # SDR remains on the encoder device and is consumed there.
             token_ids = token_ids.to(device=self.micro_weights.device)
-        t_long = token_ids.long().view(-1, 1) + 1  # [B, 1], смещение от 0
+        t_long = token_ids.view(-1, 1) + 1  # [B, 1], смещение от 0
         bsz = t_long.shape[0]
 
         # 1. Двойное универсальное хэширование с битовым перемешиванием (xorshift mix):
@@ -232,14 +267,16 @@ class HashedCorticalSDREncoder:
     def load_state_dict(self, state: Dict[str, object]) -> None:
         """Восстановить только состояние этого энкодера с проверкой формы."""
         weights = state.get("micro_weights")
-        if not isinstance(weights, torch.Tensor) or tuple(weights.shape) != tuple(self.micro_weights.shape):
-            raise ValueError("micro_weights must be a tensor with the encoder's declared shape.")
+        if (not isinstance(weights, torch.Tensor) or tuple(weights.shape) != tuple(self.micro_weights.shape)
+                or weights.layout != torch.strided or weights.is_complex() or weights.is_quantized):
+            raise ValueError("micro_weights must be a real tensor with the encoder's declared shape.")
         if not bool(torch.isfinite(weights).all()):
             raise ValueError("micro_weights must be finite.")
-        updates = int(state.get("learn_updates", 0))
-        if updates < 0:
-            raise ValueError("learn_updates must be nonnegative.")
-        self.micro_weights = weights.to(self.micro_weights).detach().clone()
+        updates = _exact_nonnegative_id(state.get("learn_updates", 0), "learn_updates")
+        candidate = weights.to(self.micro_weights).detach().clone()
+        if not bool(torch.isfinite(candidate).all()):
+            raise ValueError("micro_weights must be finite after materialization.")
+        self.micro_weights = candidate
         self.learn_updates = updates
 
 
@@ -447,7 +484,13 @@ class CompositionalVSABPEEncoder:
         m_file = Path(merges_path)
         with v_file.open("r", encoding="utf-8") as f:
             self.vocab: dict[str, int] = json.load(f)
-        self.id_to_token: dict[int, str] = {int(v): k for k, v in self.vocab.items()}
+        if not isinstance(self.vocab, dict) or not self.vocab:
+            raise ValueError("BPE vocabulary must be a nonempty token-to-ID mapping")
+        self.id_to_token: dict[int, str] = {
+            _exact_nonnegative_id(v, "BPE vocabulary token ID"): k for k, v in self.vocab.items()
+        }
+        if len(self.id_to_token) != len(self.vocab):
+            raise ValueError("BPE vocabulary token IDs must be unique")
         self.vocab_size = len(self.vocab)  # 50,257
 
         # Строим BPE-дерево слияний из merges.txt: token_id -> (left_id, right_id)
@@ -504,9 +547,7 @@ class CompositionalVSABPEEncoder:
         ID. Вызывающий код может выбрать отдельный fallback, но не должен
         молча отождествлять его с базовым токеном через modulo.
         """
-        tid = int(token_id)
-        if tid < 0:
-            raise ValueError("token IDs must be non-negative")
+        tid = _exact_nonnegative_id(token_id)
         if tid < self.n_base:
             return [tid]
         stack = [tid]
@@ -514,9 +555,9 @@ class CompositionalVSABPEEncoder:
         while stack:
             cur = stack.pop()
             if cur < self.n_base or cur not in self.bpe_children:
-                leaves.append(cur if cur >= 0 else 0)
+                leaves.append(cur)
             else:
-                left_id, right_id = self.bpe_children[cur]
+                left_id, right_id = self._checked_bpe_children(cur)
                 if left_id >= cur or right_id >= cur:
                     # Standard BPE merges descend in token ID, proving this
                     # fast path cannot cycle. Custom vocabularies need not be
@@ -525,6 +566,16 @@ class CompositionalVSABPEEncoder:
                 stack.append(right_id)
                 stack.append(left_id)
         return leaves
+
+    def _checked_bpe_children(self, parent: int) -> tuple[int, int]:
+        children = self.bpe_children[parent]
+        if not isinstance(children, (list, tuple)) or len(children) != 2:
+            raise ValueError("BPE merge must contain exactly two token IDs")
+        left, right = children
+        if type(left) is int and type(right) is int and left >= 0 and right >= 0:
+            return left, right
+        return (_exact_nonnegative_id(left, "BPE child token ID"),
+                _exact_nonnegative_id(right, "BPE child token ID"))
 
     def _decompose_general_tree(self, tid: int) -> List[int]:
         """Iterative DFS, rejecting cycles without deduplicating repeated leaves."""
@@ -536,12 +587,12 @@ class CompositionalVSABPEEncoder:
             if exiting:
                 active.remove(cur)
             elif cur < self.n_base or cur not in self.bpe_children:
-                leaves.append(cur if cur >= 0 else 0)
+                leaves.append(cur)
             else:
                 if cur in active:
                     raise ValueError(f"Cyclic BPE decomposition at token {cur}")
                 active.add(cur)
-                left_id, right_id = self.bpe_children[cur]
+                left_id, right_id = self._checked_bpe_children(cur)
                 stack.extend(((cur, True), (right_id, False), (left_id, False)))
         return leaves
 
@@ -567,20 +618,19 @@ class CompositionalVSABPEEncoder:
         raise RuntimeError("could not reserve a module-0 tag for unresolved BPE tokens")
 
     def _unresolved_token_bins(self, token_id: int, *, fallback_tag=None) -> torch.Tensor:
-        """Encode an unresolved BPE ID injectively in the SDR bin coordinates.
+        """Encode the legacy unresolved BPE ID bin pattern.
 
-        The reserved module-0 pattern separates this namespace from all base
-        and composed tokens. The remaining modules store the token ID as
-        base-``bins_per_module`` digits, so distinct supported IDs cannot
-        alias before the learned 64D projection.
+        The module-0 tag reserves a separate namespace. The *ordered* remaining
+        rows include base-``bins_per_module`` digits, but the SDR discards row
+        order and may alias distinct IDs (see Wave31 collision audit). The
+        nominal digit capacity is therefore not a collision-free SDR capacity.
+        Preserve the existing codebook; a new encoding needs explicit migration.
         """
-        tid = int(token_id)
-        if tid < 0:
-            raise ValueError("token IDs must be non-negative")
+        tid = _exact_nonnegative_id(token_id)
         capacity = self.bins_per_module ** (self.n_modules - 1)
         if tid >= capacity:
             raise ValueError(
-                f"unresolved token ID {tid} exceeds the injective fallback capacity {capacity}")
+                f"unresolved token ID {tid} exceeds the nominal fallback digit capacity {capacity}")
 
         device = self.base_active_bins.device
         result = torch.empty(self.n_modules, self.active_per_module,
@@ -671,7 +721,7 @@ class CompositionalVSABPEEncoder:
         for pos, total in enumerate(sums):
             vsa_hash_key = (vsa_hash_key * 1315423911 + total + (pos + 1) * 2654435761) & 0x7FFFFFFF
         hashed_sdr = self.hashed_sdr.encode_tokens(
-            torch.tensor([vsa_hash_key % self.vocab_size], device=device), learn=False)[0]
+            torch.tensor([vsa_hash_key % self.vocab_size], dtype=torch.long, device="cpu"), learn=False)[0]
         for m in range(5, self.n_modules):
             m_slice = hashed_sdr[m * self.bins_per_module : (m + 1) * self.bins_per_module]
             out_bins[m] = m_slice.topk(self.active_per_module).indices.long()
@@ -686,7 +736,7 @@ class CompositionalVSABPEEncoder:
         return sdr
 
     def _token_bins(self, token_id: int, *, fallback_tag=None) -> torch.Tensor:
-        tid = int(token_id)
+        tid = _exact_nonnegative_id(token_id)
         if 0 <= tid < self.n_base:
             return self.base_active_bins[tid]
         base_leaves = self.decompose_to_base_tokens(tid)

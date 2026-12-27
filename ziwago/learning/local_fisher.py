@@ -110,7 +110,20 @@ class SparseFisherAnchor:
                     materialized = new.to(w.dtype)
                     displacement = (new-old).abs().max()
                     if not bool(torch.isfinite(materialized).all() & torch.isfinite(displacement)):
-                        raise ValueError("Fisher proximal result overflow.")
+                        # Finite positive gain implies a convex blend. Its
+                        # numerator may overflow even though the blend itself
+                        # is representable. Rescue only nonfinite results;
+                        # ordinary contacts retain the original arithmetic.
+                        denominator = 1.0 + scale
+                        difference = old - base
+                        robust = torch.where(
+                            torch.isfinite(difference), base + difference / denominator,
+                            old / denominator + (scale / denominator) * base)
+                        new = torch.where(torch.isfinite(new), new, robust)
+                        materialized = new.to(w.dtype)
+                        displacement = (new-old).abs().max()
+                        if not bool(torch.isfinite(materialized).all() & torch.isfinite(displacement)):
+                            raise ValueError("Fisher proximal result overflow.")
                     w[index[0], index[1]] = materialized
                     return {"applied": len(entries), "max_displacement": float(displacement)}
             staged = []
@@ -119,8 +132,15 @@ class SparseFisherAnchor:
                     continue
                 anchor = self.anchor[(r, c)]
                 old = float(w[r, c].item())
-                denom = 1.0 + strength * importance
-                new = (old + strength * importance * anchor) / denom
+                gain = strength * importance
+                if not math.isfinite(gain):
+                    raise ValueError("Fisher proximal contact gain overflow.")
+                denom = 1.0 + gain
+                new = (old + gain * anchor) / denom
+                if not math.isfinite(new):
+                    difference = old - anchor
+                    new = (anchor + difference / denom if math.isfinite(difference)
+                           else old / denom + (gain / denom) * anchor)
                 if (not math.isfinite(new) or not math.isfinite(new-old)
                         or (w.is_floating_point() and abs(new) > torch.finfo(w.dtype).max)):
                     raise ValueError("Fisher proximal result overflow.")
@@ -132,10 +152,25 @@ class SparseFisherAnchor:
         return {"applied": applied, "max_displacement": max_disp}
 
     def refresh_anchor(self, w: torch.Tensor) -> int:
+        """Refresh all protected contacts from one bank, or change none."""
+        keys = tuple(self.fisher)
+        if not keys:
+            return 0
+        if (not isinstance(w, torch.Tensor) or w.ndim != 2 or w.is_complex()
+                or w.layout != torch.strided
+                or any(type(r) is not int or type(c) is not int
+                       or not 0 <= r < w.shape[0] or not 0 <= c < w.shape[1]
+                       for r, c in keys)):
+            raise ValueError("Invalid Fisher refresh contact or bank.")
         with torch.no_grad():
-            for (r, c) in self.fisher:
-                self.anchor[(r, c)] = float(w[r, c].item())
-        return len(self.fisher)
+            index = torch.tensor(keys, dtype=torch.long, device=w.device)
+            values = w[index[:, 0], index[:, 1]].tolist()
+        # Validate every value before writing the first anchor. The bounded
+        # gather also replaces one host extraction per protected contact.
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("Fisher refresh anchors must be finite.")
+        self.anchor.update((key, float(value)) for key, value in zip(keys, values))
+        return len(keys)
 
     def telemetry(self) -> Dict[str, object]:
         values = list(self.fisher.values())

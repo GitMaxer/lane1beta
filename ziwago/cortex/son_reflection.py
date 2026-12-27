@@ -142,17 +142,42 @@ class SONReflectiveColumn:
 
     @staticmethod
     def _finite_vector(value, *, name: str, length: int,
-                       device: torch.device) -> torch.Tensor:
-        vector = torch.as_tensor(value, dtype=torch.float32, device=device).detach().flatten()
-        if vector.numel() == 0 or not bool(torch.isfinite(vector).all()):
-            raise ValueError(f"{name} must be a nonempty finite vector.")
+                       device: torch.device, nonnegative: bool = False) -> torch.Tensor:
+        # Inspect the incoming type before float narrowing. In particular a
+        # complex receipt cannot become an unrelated real observation.
+        raw = torch.as_tensor(value, device=device).detach()
+        if raw.layout != torch.strided or raw.is_complex() or raw.is_quantized:
+            raise ValueError(f"{name} must be a dense real vector.")
+        vector = raw.to(dtype=torch.float32).flatten()
+        valid = torch.isfinite(vector)
+        if nonnegative:
+            valid = valid & (vector >= 0)
+        if vector.numel() == 0 or not bool(valid.all()):
+            contract = "finite nonnegative" if nonnegative else "finite"
+            raise ValueError(f"{name} must be a nonempty {contract} vector.")
         if vector.numel() < length:
             vector = F.pad(vector, (0, length - vector.numel()))
         return vector[:length]
 
     @staticmethod
+    def _normalized_direction(vector: torch.Tensor) -> torch.Tensor:
+        # Preserve F.normalize's actual FP32 division on the ordinary path.
+        # A finite large FP32 vector can nevertheless overflow its norm and
+        # masquerade as an empty stimulus. Widen only that exceptional norm.
+        norm = vector.norm(p=2, dim=-1, keepdim=True)
+        if not bool(torch.isfinite(norm).all()):
+            wide = vector.double()
+            return F.normalize(wide, p=2, dim=-1).to(vector)
+        return vector / norm.clamp_min(1e-12).expand_as(vector)
+
+    @staticmethod
     def _finite_scalar(value, *, name: str) -> float:
-        result = float(value)
+        if isinstance(value, bool) or (torch.is_tensor(value) and value.dtype == torch.bool):
+            raise ValueError(f"{name} must be finite numeric, not boolean.")
+        try:
+            result = float(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{name} must be finite numeric.") from exc
         if not math.isfinite(result):
             raise ValueError(f"{name} must be finite.")
         return result
@@ -165,13 +190,16 @@ class SONReflectiveColumn:
     def reset_for_new_stimulus(self, stimulus_vec64: torch.Tensor, initial_epistemic_drive: float = 1.0) -> None:
         """Вызывается в конце фазы восприятия вопроса собеседника перед началом внутренней симуляции ответа."""
         device = stimulus_vec64.device if torch.is_tensor(stimulus_vec64) else self.v_son.device
-        self._move_state_to(device)
         stimulus = self._finite_vector(stimulus_vec64, name="stimulus_vec64",
                                        length=self.d_vec, device=device)
-        self.current_stimulus_vec = F.normalize(stimulus, p=2, dim=-1)
-        self.running_thought_vec = self.current_stimulus_vec.clone()
-        self.epistemic_drive = self._finite_scalar(initial_epistemic_drive,
-                                                   name="initial_epistemic_drive")
+        drive = self._finite_scalar(initial_epistemic_drive, name="initial_epistemic_drive")
+        if drive < 0.0:
+            raise ValueError("initial_epistemic_drive must be nonnegative.")
+        direction = self._normalized_direction(stimulus)
+        self._move_state_to(device)
+        self.current_stimulus_vec = direction
+        self.running_thought_vec = direction.clone()
+        self.epistemic_drive = drive
         self.prev_free_energy = 0.45
 
     def observe_and_reflect_step(
@@ -188,29 +216,36 @@ class SONReflectiveColumn:
         learn: bool = True,
     ) -> SONReflectionVerdict:
         """Проводит один такт самонаблюдения 1,024 нейронов `SON` за состоянием 16 колонок коры и рождающимся словом."""
+        if type(learn) is not bool or type(is_sentence_boundary_punct) is not bool:
+            raise ValueError("learn and is_sentence_boundary_punct must be bool.")
+        if (isinstance(tokens_generated_so_far, bool) or not isinstance(tokens_generated_so_far, Integral)
+                or tokens_generated_so_far < 0):
+            raise ValueError("tokens_generated_so_far must be a nonnegative integer.")
         device = candidate_token_vec64.device if torch.is_tensor(candidate_token_vec64) else self.v_son.device
-        self._move_state_to(device)
-        cand_v = F.normalize(self._finite_vector(
+        cand_v = self._normalized_direction(self._finite_vector(
             candidate_token_vec64, name="candidate_token_vec64",
-            length=self.d_vec, device=device), p=2, dim=-1)
+            length=self.d_vec, device=device))
         if not torch.isfinite(self.current_stimulus_vec).all():
             raise ValueError("current stimulus state must be finite.")
         syntax_transition_support = self._finite_scalar(
             syntax_transition_support, name="syntax_transition_support")
         domain_conflict_energy = self._finite_scalar(
             domain_conflict_energy, name="domain_conflict_energy")
+        if syntax_transition_support < 0.0 or domain_conflict_energy < 0.0:
+            raise ValueError("syntax_transition_support and domain_conflict_energy must be nonnegative.")
         r16 = self._finite_vector(col_firing_rates, name="col_firing_rates",
-                                  length=self.n_cols, device=device)
+                                  length=self.n_cols, device=device, nonnegative=True)
         es16 = self._finite_vector(col_somatic_errors, name="col_somatic_errors",
-                                   length=self.n_cols, device=device)
+                                   length=self.n_cols, device=device, nonnegative=True)
         ea16 = self._finite_vector(col_apical_errors, name="col_apical_errors",
-                                   length=self.n_cols, device=device)
+                                   length=self.n_cols, device=device, nonnegative=True)
         gw16 = self._finite_vector(col_gating_weights, name="col_gating_weights",
-                                   length=self.n_cols, device=device)
-        self.total_son_steps += 1
+                                   length=self.n_cols, device=device, nonnegative=True)
+        self._move_state_to(device)
 
-        # Плавная интеграция вектора собственной мысли A_self(t)
-        self.running_thought_vec = F.normalize(0.78 * self.running_thought_vec + 0.22 * cand_v, p=2, dim=-1)
+        # Stage the reservoir before publishing it. Finite input elements alone
+        # do not guarantee finite matmul, norm, error reduction or TRN receipt.
+        running_thought = F.normalize(0.78 * self.running_thought_vec + 0.22 * cand_v, p=2, dim=-1)
 
         # 1. Базальный ток SON от состояния 16 соседних колонок коры
         basal_in = torch.cat([r16, es16, ea16, gw16], dim=0)
@@ -219,28 +254,37 @@ class SONReflectiveColumn:
         i_basal = self.w_basal_son @ basal_in[: self.d_basal_in]
 
         # 2. Апикальный ток SON от сопоставления Вопроса собеседника Q_stimulus и Ответа A_self(t)
-        diff_qa = self.current_stimulus_vec - self.running_thought_vec
-        apical_in = torch.cat([self.current_stimulus_vec, self.running_thought_vec, diff_qa], dim=0)
+        diff_qa = self.current_stimulus_vec - running_thought
+        apical_in = torch.cat([self.current_stimulus_vec, running_thought, diff_qa], dim=0)
         i_apical = self.w_apical_son @ apical_in
 
         # 3. Нелинейная дендритная интеграция SON (базально-апикальный кальциевый резонанс)
         i_rec = self.w_rec_son @ self.r_son
         apical_gain = 1.0 + 0.45 * torch.tanh(i_apical)
         drive_son = i_basal * apical_gain + 0.35 * i_apical + i_rec
-        self.v_son = 0.70 * self.v_son + 0.30 * drive_son
-        self.r_son = torch.tanh(F.relu(self.v_son))
+        v_son = 0.70 * self.v_son + 0.30 * drive_son
+        r_son = torch.tanh(F.relu(v_son))
+        trn_gains = torch.softmax(-0.8 * (es16 + ea16) + 1.2 * gw16, dim=0) * self.n_cols
 
         # Collect scalar diagnostics in one transfer to avoid several GPU
         # synchronization points when SON is run beside an accelerated cortex.
         observed_stats = torch.stack((
-            self.r_son.mean(), es16.mean(), ea16.mean(),
+            r_son.mean(), es16.mean(), ea16.mean(),
             torch.std(es16 + ea16, unbiased=False),
             torch.dot(self.current_stimulus_vec, cand_v),
-            torch.dot(self.current_stimulus_vec, self.running_thought_vec),
+            torch.dot(self.current_stimulus_vec, running_thought),
+            torch.isfinite(running_thought).all(), torch.isfinite(v_son).all(),
+            torch.isfinite(r_son).all(), torch.isfinite(trn_gains).all(),
         )).detach().cpu().tolist()
+        if not all(math.isfinite(x) for x in observed_stats[:6]) or not all(observed_stats[6:]):
+            raise ValueError("Nonfinite SON observation candidate.")
         son_rate_mean, mean_somatic_error, mean_apical_error, err_dispersion, sem_cos, thought_cos = map(
-            float, observed_stats)
+            float, observed_stats[:6])
         mean_cort_err = 0.5 * (mean_somatic_error + mean_apical_error)
+        self.total_son_steps += 1
+        self.running_thought_vec = running_thought
+        self.v_son = v_son
+        self.r_son = r_son
 
         # 4. Глобальное рабочее пространство (GW) + MetaHead (BA10) + AttentionSchema (AST)
         reflection = getattr(self, "organism_reflection", None)
@@ -306,7 +350,6 @@ class SONReflectiveColumn:
         # 7. Гомеостатическая оптимизация температуры считывания и гейнов колонок TRN
         conf = round(float(0.6 * meta_out.confidence + 0.4 * max(0.0, alignment)), 4)
         opt_temp = round(max(0.35, min(1.25, 0.85 - 0.35 * conf + 0.25 * dissonance)), 4)
-        trn_gains = torch.softmax(-0.8 * (es16 + ea16) + 1.2 * gw16, dim=0) * self.n_cols
 
         return SONReflectionVerdict(
             son_firing_rate_mean=round(son_rate_mean, 4),

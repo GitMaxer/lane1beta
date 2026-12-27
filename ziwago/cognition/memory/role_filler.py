@@ -11,6 +11,11 @@ from typing import Callable, Dict, List, Tuple
 import torch
 
 
+def _literal_span_pattern(text: str) -> str:
+    """A learned label denotes a complete literal span, never a substring."""
+    return r"(?<!\w)" + re.escape(text) + r"(?!\w)"
+
+
 class ThetaGammaRoleFillerBinder:
     """Тета-Гамма Связыватель Синтаксических Ролей и Переменных Слотов (`BA44/BA46 Theta-Frame x BA22 Gamma-Filler`):
       - В коре человека медленная тета-волна (4–8 Гц) из префронтальной коры и зоны Брока удерживает
@@ -100,12 +105,16 @@ class ThetaGammaRoleFillerBinder:
         # 0. Приоритетная проверка по самоорганизовавшимся STDP-ролям L2/3 BA22 (Unified STDP Ontology Fusion):
         words_set = set(words_low)
         for novel_fil, canon_slot in self.dynamic_stdp_role_map.items():
-            if canon_slot not in low and novel_fil in words_set and self._has_domain_context_for_slot(canon_slot, words_set, low):
+            if (novel_fil in words_set
+                    and not re.search(_literal_span_pattern(canon_slot), low)
+                    and self._has_domain_context_for_slot(canon_slot, words_set, low)):
                 bindings[canon_slot] = novel_fil
 
         # Multiword fillers are learned too; no family or benchmark-specific inference.
         for novel_fil, canon_slot in self.dynamic_stdp_role_map.items():
-            if " " in novel_fil and novel_fil in low and canon_slot not in low:
+            if (" " in novel_fil
+                    and re.search(_literal_span_pattern(novel_fil), low)
+                    and not re.search(_literal_span_pattern(canon_slot), low)):
                 bindings[canon_slot] = novel_fil
         return bindings
 
@@ -114,11 +123,31 @@ class ThetaGammaRoleFillerBinder:
         при поиске полюса в `CA3`, чтобы гиппокамп узнавал каузальную раму независимо от конкретного существительного."""
         if not bindings:
             return utterance
-        rewritten = utterance
+        # Match only original sensory spans. Sequential text substitutions
+        # can mutate a canonical label that has just been inserted by another
+        # binding, producing a CA3 address that no observed filler requested.
+        # Keep the existing longest-filler-first precedence on overlapping
+        # source spans (stable for ties), but never search generated text.
+        claimed = bytearray(len(utterance))
+        spans = []
         for canonical_slot, user_filler in sorted(bindings.items(), key=lambda item: -len(item[1])):
-            rewritten = re.sub(r"(?<!\w)" + re.escape(user_filler) + r"(?!\w)",
-                               lambda _: canonical_slot, rewritten, flags=re.I)
-        return rewritten
+            if not user_filler:
+                continue
+            for match in re.finditer(_literal_span_pattern(user_filler), utterance, flags=re.I):
+                start, end = match.span()
+                if any(claimed[start:end]):
+                    continue
+                claimed[start:end] = b"\x01" * (end - start)
+                spans.append((start, end, canonical_slot))
+        if not spans:
+            return utterance
+        pieces = []
+        cursor = 0
+        for start, end, canonical_slot in sorted(spans):
+            pieces.extend((utterance[cursor:start], canonical_slot))
+            cursor = end
+        pieces.append(utterance[cursor:])
+        return "".join(pieces)
 
     def build_arcuate_token_pointer_map(
         self,

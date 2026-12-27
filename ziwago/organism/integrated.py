@@ -11,6 +11,7 @@ import torch
 import torch.nn.functional as F
 
 from ..action.contextual import ContextualActionGate
+from ..cortex.routing_ids import validate_route_lock_ids
 from ..thalamus.relay import ThalamusFO, ThalamicHO
 from ..thalamus.trn import TRN
 
@@ -363,7 +364,8 @@ class IntegratedOrganism:
             self.cfg.ticks_per_token > 1
             and str(getattr(core.chemistry, "phase", "awake")) == "awake"
         )
-        route_lock = list(route_lock_ids) if route_lock_ids is not None else None
+        route_lock = (validate_route_lock_ids(route_lock_ids, int(core.moe_cortex.n_columns))
+                      if route_lock_ids is not None else None)
         # A lock inferred for one token window is a temporary routing policy,
         # valid only while the organism remains in the phase where it was
         # selected. Caller-supplied locks remain explicit and phase-agnostic.
@@ -771,17 +773,11 @@ class IntegratedOrganism:
             raise ValueError("dwell tick bounds must satisfy 1 <= min <= max <= ticks_per_token")
 
         chemistry = core.chemistry
-        atp = chemistry.zone_atp
-        if not isinstance(atp, torch.Tensor) or not atp.numel() or not atp.is_floating_point():
-            raise ValueError("dwell ATP must be a nonempty floating tensor")
-        mean_atp = atp.mean()
-        invalid_atp = (~torch.isfinite(atp).all()) | (atp < 0).any()
-        if atp.device.type == "cpu":
-            energy, invalid = float(mean_atp), bool(invalid_atp)
-        else:
-            energy, invalid = torch.stack((mean_atp, invalid_atp.to(mean_atp))).detach().cpu().tolist()
-        if invalid or not math.isfinite(energy):
-            raise ValueError("dwell ATP must be finite and nonnegative")
+        try:
+            atp = chemistry._validated_fraction_pool("zone_atp")
+        except ValueError as exc:
+            raise ValueError(f"invalid dwell ATP evidence: {exc}") from exc
+        energy = float(atp.mean())
         # Match the established canonical +0.0 at zero energy.
         energy = max(0.0, energy)
         da_enabled = bool(getattr(core, "chemistry_actuation_enabled", True))
@@ -813,6 +809,13 @@ class IntegratedOrganism:
             da = float(chemical["da"])
             da_phasic = float(chemical["da_phasic"])
         else:
+            # Chemistry-off removes receptor actuation, not physical owner
+            # admission. A malformed current transmitter/phase cannot price
+            # an upcoming tick that is guaranteed to reject its state.
+            try:
+                chemistry._validate_live_scalar_state()
+            except (ValueError, TypeError) as exc:
+                raise ValueError(f"invalid dwell chemical evidence: {exc}") from exc
             da, da_phasic = da_target, 0.0
         if not math.isfinite(da) or not math.isfinite(da_phasic):
             raise ValueError("dwell dopamine evidence must be finite")
@@ -942,6 +945,67 @@ class IntegratedOrganism:
         """Acknowledge a torn tick and resume service without a state restore."""
         self._torn_tick = None
 
+    @staticmethod
+    def _admit_tick_chemistry_structure(roots: dict) -> None:
+        """Same-version chemistry images must contain all native owner fields.
+
+        Exact rollback may deliberately preserve malformed *values*, just as
+        it preserves an invalid replay queue. Missing serialized fields are
+        different: loading one would erase an owner attribute or silently
+        inherit the dataclass default. Do not perform migration in this API.
+        """
+        from dataclasses import fields
+        from ..config import ChemistryCfg
+        from .physiology import PhysiologyConfig, V20ChemState
+        from ..cortex.moe_cortex import _resolve_runtime_class
+
+        entry = roots["chemistry"]
+        attrs = entry.get("attributes") if isinstance(entry, dict) else None
+        required = {"cfg", "physiology_cfg", "s", "n_zones", "tick", "time_ms",
+                    "phase", "is_awake", "phase_elapsed_ms", "zone_atp",
+                    "zone_ado", "zone_load", "vlpo", "phase_events",
+                    "ticks_awake", "ticks_asleep", "reward_events",
+                    "last_reward", "last_inputs"}
+        if not isinstance(attrs, dict) or not required.issubset(attrs):
+            raise ValueError("tick snapshot incomplete chemistry owner attributes")
+
+        def dereference(node):
+            # Native chemistry normally owns these dataclasses directly.
+            # Preserve supported shared-object topology when already emitted
+            # through another root, without a second tree walk on normal inputs.
+            if isinstance(node, dict) and "__object_ref__" in node:
+                reference = node["__object_ref__"]
+                pending = [roots]
+                while pending:
+                    candidate = pending.pop()
+                    if isinstance(candidate, dict):
+                        if candidate.get("__object_id__") == reference and "__object__" in candidate:
+                            return candidate
+                        pending.extend(candidate.values())
+                    elif isinstance(candidate, (list, tuple)):
+                        pending.extend(candidate)
+                raise ValueError("tick snapshot missing referenced chemistry owner")
+            return node
+
+        for name, cls in (("cfg", ChemistryCfg),
+                          ("physiology_cfg", PhysiologyConfig),
+                          ("s", V20ChemState)):
+            node = dereference(attrs[name])
+            tag = node.get("__object__") if isinstance(node, dict) else None
+            expected = f"{cls.__module__}:{cls.__name__}"
+            if tag != expected:
+                try:
+                    module, class_name = tag.split(":", 1)
+                    compatible = issubclass(_resolve_runtime_class(module, class_name), cls)
+                except (TypeError, ValueError, AttributeError, ImportError):
+                    compatible = False
+                if not compatible:
+                    raise ValueError(f"tick snapshot chemistry {name} has wrong owner type")
+            contents = node.get("attributes")
+            if (not isinstance(contents, dict)
+                    or not {field.name for field in fields(cls)}.issubset(contents)):
+                raise ValueError(f"tick snapshot incomplete chemistry {name} attributes")
+
     def export_tick_snapshot(self, core) -> dict:
         """Capture the full dynamic state one tick can mutate.
 
@@ -962,9 +1026,11 @@ class IntegratedOrganism:
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
         numpy_state = np.random.get_state()
+        encoded_roots = export_runtime_tree(roots)
+        self._admit_tick_chemistry_structure(encoded_roots)
         return {
             "runtime_version": self._TICK_SNAPSHOT_RUNTIME_VERSION,
-            "roots": export_runtime_tree(roots),
+            "roots": encoded_roots,
             "torch_rng": torch.get_rng_state(),
             "python_rng": random.getstate(),
             "numpy_rng": {"name": numpy_state[0],
@@ -1026,6 +1092,7 @@ class IntegratedOrganism:
         # Shared-object references are validated across the four roots in the
         # same order as export. No clone or live state write is needed.
         validate_runtime_tree_data(ordered)
+        self._admit_tick_chemistry_structure(ordered)
         try:
             cpu_rng = state["torch_rng"]
             if (not isinstance(cpu_rng, torch.Tensor) or cpu_rng.dtype != torch.uint8
@@ -1228,20 +1295,7 @@ class IntegratedOrganism:
         if x.numel() != self.n_input or not bool(torch.isfinite(x).all()):
             raise ValueError("Sensory input must be a finite vector of the configured width")
         if route_lock_ids is not None:
-            if not isinstance(route_lock_ids, (list, tuple)):
-                raise TypeError("route_lock_ids must be a list or tuple of expert indices")
-            try:
-                validated_route_ids = [int(cid) for cid in route_lock_ids]
-            except (TypeError, ValueError, OverflowError) as exc:
-                raise ValueError("route_lock_ids must contain integer expert indices") from exc
-            if (not 2 <= len(validated_route_ids) <= 3
-                    or any(isinstance(cid, bool) or int(cid) != cid for cid in route_lock_ids)
-                    or len(set(validated_route_ids)) != len(validated_route_ids)
-                    or any(cid < 0 or cid >= int(core.moe_cortex.n_columns)
-                           for cid in validated_route_ids)):
-                raise ValueError(
-                    "forced_expert_ids must contain 2 or 3 unique valid columns")
-            route_lock_ids = validated_route_ids
+            route_lock_ids = validate_route_lock_ids(route_lock_ids, int(core.moe_cortex.n_columns))
         metabolic_mode = getattr(core, "scco_metabolic_mode", "off")
         if metabolic_mode != "off":
             from ..scco.metabolic import MODES
@@ -1578,9 +1632,9 @@ class IntegratedOrganism:
         # measured after physiology.advance(), `bundle["f_mod"]` admitted the
         # cortical work already completed, and these snapshots describe the
         # permission available to a writer that starts after this tick.
-        post_tick_global_plasticity_gate = float(chem.f_mod())
-        post_tick_effective_plasticity_gate = float(
-            self.modulator_bundle(core)["f_mod"])
+        post_tick_bundle = self.modulator_bundle(core)
+        post_tick_global_plasticity_gate = float(post_tick_bundle["raw_f_mod"])
+        post_tick_effective_plasticity_gate = float(post_tick_bundle["f_mod"])
         if self.collect_telemetry:
             self.last_tick = {"time_ms": chem.time_ms, "tick": chem.tick, "phase": chem.phase,
                               "load": load, "spikes": sum(counts), "plasticity_gate": bundle["f_mod"],
@@ -1631,6 +1685,25 @@ class IntegratedOrganism:
         holding transmitter axes at physiological reference values. It is used
         for causal controls, not as a production default.
         """
+        if bundle is not None:
+            # Supplied raw receipts must describe the current physical scalar
+            # owner. Sleep requests and rewards can change it at the same
+            # tick. Do not recompute tensor-derived gates on this hot seam:
+            # the native producer is the immediately preceding advance().
+            chem = core.chemistry
+            chem._validate_live_scalar_state()
+            scalar_state = {name: float(getattr(chem.s, name)) for name in (
+                "ach", "ne", "da", "da_phasic", "ht", "ox", "ado",
+                "cort", "ecb", "no", "lactate")}
+            scalar_state.update(tick=int(chem.tick), phase=chem.phase,
+                                awake=chem.is_awake, time_ms=chem.time_ms)
+            if (not isinstance(bundle, dict)
+                    or any(k not in bundle or type(bundle[k]) is not type(v)
+                           or bundle[k] != v
+                           or (type(v) is float and v == 0.0
+                               and math.copysign(1.0, bundle[k]) != math.copysign(1.0, v))
+                           for k, v in scalar_state.items())):
+                raise ValueError("stale or inconsistent live chemical bundle")
         current = dict(core.chemistry.bundle() if bundle is None else bundle)
         current["raw_f_mod"] = float(current.get("f_mod", 0.0))
         current["chemistry_actuation_enabled"] = bool(
@@ -1640,7 +1713,9 @@ class IntegratedOrganism:
 
         chem = core.chemistry
         p, c = chem.physiology_cfg, chem.cfg
-        energy = float(chem.zone_atp.mean())
+        # Explicit bundle callers must not bypass ATP admission in the
+        # chemistry-off control. Only transmitter actuation is ablated.
+        energy = float(chem._validated_fraction_pool("zone_atp").mean())
         awake = bool(chem.is_awake and chem.phase == "awake")
         plasticity_open = bool(awake and energy > c.theta_energy
                                and chem.process_s < c.sleep_threshold)
@@ -2457,8 +2532,11 @@ class IntegratedOrganism:
         # silently attach a previous token's loss to a newer physical tick.
         # Legacy fixture outputs without frames retain the compatibility path.
         frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
-        if frames and (has_current_loss or (store_hippocampus and self.hippo is not None
-                                           and self._last_hippo is not None)):
+        captured_afferents, captured_spikes = {}, {}
+        stores_episode = (store_hippocampus and self.hippo is not None
+                          and self._last_hippo is not None)
+        stores_language_trace = stores_episode and language_episode is not None
+        if frames and (has_current_loss or stores_episode):
             tick_ids = tuple(getattr(frame, "tick_id", None) for frame in frames)
             if (any(type(t) is not int or t < 0 for t in tick_ids)
                     or any(right != left + 1 for left, right in zip(tick_ids, tick_ids[1:]))
@@ -2471,15 +2549,88 @@ class IntegratedOrganism:
                         for cid in ids) or len(set(ids)) != len(ids)):
                     raise ValueError("invalid replay physical zone identities")
                 captured_ids.update(ids)
-            if captured_ids != set(cortical_out.active_expert_ids):
+                if has_current_loss:
+                    captured = getattr(frame, "zone_afferents", None)
+                    if captured is not None and (
+                            not isinstance(captured, torch.Tensor)
+                            or captured.layout != torch.strided
+                            or not captured.is_floating_point()
+                            or captured.ndim != 3
+                            or captured.shape[0] != len(core.moe_cortex.columns)):
+                        raise ValueError("invalid captured physical afferent geometry")
+                    # An earlier-only zone belongs to its own last exposure.
+                    # Never fall back to an older captured row if its final
+                    # active frame explicitly lacked optional capture.
+                    for cid in ids:
+                        captured_afferents[cid] = (
+                            None if captured is None else captured[cid])
+                if stores_language_trace:
+                    spikes = getattr(frame, "spikes_by_zone", None)
+                    if (not isinstance(spikes, torch.Tensor)
+                            or spikes.layout != torch.strided
+                            or not spikes.is_floating_point()
+                            or spikes.ndim != 3
+                            or spikes.shape[0] != len(core.moe_cortex.columns)):
+                        raise ValueError("invalid captured physical spike geometry")
+                    for cid in ids:
+                        captured_spikes[cid] = spikes[cid]
+            reported_ids = tuple(cortical_out.active_expert_ids)
+            if (any(type(cid) is not int or not 0 <= cid < len(core.moe_cortex.columns)
+                    for cid in reported_ids) or len(set(reported_ids)) != len(reported_ids)
+                    or captured_ids != set(reported_ids)):
                 raise ValueError("replay exposure does not match the physical presentation")
         replay_entry = None
         meta_priority = 0.0
+        evidence, comparisons = [], []
+
+        def same_bytes(a, b):
+            return (a.detach().contiguous().view(torch.uint8)
+                    == b.detach().contiguous().view(torch.uint8)).all()
+
+        def compare_capture(current, observed, message, *, capture_cast=False):
+            if (not isinstance(current, torch.Tensor)
+                    or current.layout != torch.strided
+                    or not current.is_floating_point()
+                    or not isinstance(observed, torch.Tensor)
+                    or observed.layout != torch.strided
+                    or not observed.is_floating_point()
+                    or observed.shape != current.shape
+                    or observed.device != current.device
+                    or (not capture_cast and observed.dtype != current.dtype)):
+                raise ValueError(message)
+            if observed is current:
+                return
+            # Frame copy_ may have changed dtype under AMP. Do not compare
+            # a narrowed version of the live value: two different live
+            # vectors can have the same low-precision representation.
+            # Require a lossless observed round trip, and exact live bytes.
+            converted = observed.detach().to(current.dtype)
+            if observed.dtype != current.dtype:
+                comparisons.append((same_bytes(converted.to(observed.dtype), observed), message))
+            comparisons.append((same_bytes(current, converted), message))
+
+        def validate_credit_evidence():
+            pending = {}
+            checks = [(torch.isfinite(tensor).all(), message) for tensor, message in evidence]
+            checks.extend(comparisons)
+            for valid, message in checks:
+                if valid.device.type == "cpu":
+                    if not bool(valid):
+                        raise ValueError(message)
+                else:
+                    pending.setdefault(valid.device, []).append((valid, message))
+            for group in pending.values():
+                flags = torch.stack([f for f, _ in group]).detach().cpu().tolist()
+                for ok, (_, message) in zip(flags, group):
+                    if not ok:
+                        raise ValueError(message)
+
         if has_current_loss:
             capacity = self.cfg.replay_capacity
             if type(capacity) is not int or capacity < 1:
                 raise ValueError("replay_capacity must be positive")
             if (not isinstance(cue, torch.Tensor) or not cue.is_floating_point()
+                    or cue.layout != torch.strided
                     or cue.ndim != 1 or cue.numel() != getattr(self, "n_input", cue.numel())):
                 raise ValueError("replay cue must be a finite vector of the input width")
             confidence = float(self.confidence)
@@ -2497,7 +2648,10 @@ class IntegratedOrganism:
                     or len(set(ids)) != len(ids)):
                 raise ValueError("invalid replay cortical zone identities")
             pre_rows = []
-            evidence = [(cue, "replay cue must be finite")]
+            evidence.append((cue, "replay cue must be finite"))
+            presented = getattr(cortical_out, "presented_input", None)
+            if presented is not None or receipt.get("cue_source") == "mesh_presented_input":
+                compare_capture(cue, presented, "replay cue disagrees with the presented input")
             for cid in ids:
                 column = columns[cid]
                 pre = column._last_x_ff
@@ -2506,21 +2660,13 @@ class IntegratedOrganism:
                         or not pre.is_floating_point() or not pre.numel()
                         or (width is not None and pre.numel() != width)):
                     raise ValueError("replay cortical afferent must be finite and match its synaptic width")
+                captured = captured_afferents.get(cid)
+                if captured is not None:
+                    compare_capture(pre, captured,
+                                    "replay credit disagrees with captured physical afferent",
+                                    capture_cast=True)
                 evidence.append((pre, "replay cortical afferent must be finite"))
                 pre_rows.append((cid, pre))
-            pending = {}
-            for tensor, message in evidence:
-                valid = torch.isfinite(tensor).all()
-                if tensor.device.type == "cpu":
-                    if not bool(valid):
-                        raise ValueError(message)
-                else:
-                    pending.setdefault(tensor.device, []).append((valid, message))
-            for group in pending.values():
-                flags = torch.stack([f for f, _ in group]).detach().cpu().tolist()
-                for ok, (_, message) in zip(flags, group):
-                    if not ok:
-                        raise ValueError(message)
             pre_rows = [{"id": cid, "pre": pre.detach().clone().flatten()}
                         for cid, pre in pre_rows]
             replay_entry = {
@@ -2529,8 +2675,7 @@ class IntegratedOrganism:
                 "learning_receipt": receipt, "columns": pre_rows,
             }
         stored = False
-        if (store_hippocampus and self.hippo is not None
-                and self._last_hippo is not None):
+        if stores_episode:
             h = self._last_hippo.hippo
             stored_language_episode = None
             episode_ec, episode_dg, episode_ca3 = h.ec, h.dg, h.ca3
@@ -2549,6 +2694,11 @@ class IntegratedOrganism:
                     if not 0 <= int(cid) < len(core.moe_cortex.columns):
                         continue
                     spikes = getattr(core.moe_cortex.columns[int(cid)], "_last_s", None)
+                    captured = captured_spikes.get(cid)
+                    if captured is not None:
+                        compare_capture(spikes, captured,
+                                        "episode credit disagrees with captured physical spikes",
+                                        capture_cast=True)
                     if not isinstance(spikes, torch.Tensor):
                         continue
                     post = spikes.detach().float()
@@ -2586,6 +2736,7 @@ class IntegratedOrganism:
                         episode_context = raw_context.detach().float().clone()
                     episode_da_tag = float(stored_language_episode.get(
                         "query_da_tag", episode_da_tag))
+            validate_credit_evidence()
             stored = bool(self.hippo.store_episode(
                 episode_ec, episode_dg, episode_ca3,
                 error=float(loss_value) if loss_value is not None else 0.0,
@@ -2593,6 +2744,8 @@ class IntegratedOrganism:
                 da_tag=episode_da_tag,
                 concepts=concepts, language_payload=stored_language_episode,
                 context=episode_context))
+        else:
+            validate_credit_evidence()
         # Invalid cues, addresses or downstream episodic admission exceptions
         # must not evict an existing replay entry or publish a local receipt.
         # A normal store rejection still admits the ordinary cortical credit.
@@ -2650,7 +2803,7 @@ class IntegratedOrganism:
         return {"config": {k: v for k, v in asdict(self.cfg).items()
                            if k != "volume_h2s_nmda_enabled" or v},
                 "physiology": core.chemistry.telemetry(),
-                "last_tick": dict(self.last_tick), "action": self.actions.telemetry(),
+                "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,
                 "replay_synapses": self.replay_synapses, "replay_evictions": self.replay_evictions,
                 "meta_replay_priority": {
@@ -2664,7 +2817,7 @@ class IntegratedOrganism:
                 "meta_head": core.son_column.meta_head.telemetry(
                     recent=recent_meta,
                     replay_priority_connected=self.cfg.meta_replay_priority_enabled),
-                "global_workspace": dict(core.son_column.gw.telemetry),
+                "global_workspace": deepcopy(core.son_column.gw.telemetry),
                 "reward_events": self.reward_events, "criticality": dict(self.criticality),
                 "homeostasis": {"enabled": self.cfg.criticality_control_enabled,
                                 **self.homeostatic_status},
@@ -2673,7 +2826,7 @@ class IntegratedOrganism:
                 "interoception": self._intero_telemetry(),
                 "limbic": self._limbic_telemetry(),
                 "dual_hippocampus": self._hippo_telemetry(),
-                "phase_events": list(self.phase_events),
+                "phase_events": deepcopy(self.phase_events),
                 "energy_accounting": "normalized cortical currents, spikes and somatic drive; not biochemical ATP units"}
 
     def _begin_meta_replay_priority_tick(self):

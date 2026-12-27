@@ -163,6 +163,50 @@ class VolumeTransmission:
         for name, value in matched.items():
             setattr(self, name, value)
 
+    def _kernel_admission(self, consumer_device, packed: bool):
+        """The native source stencil has finite nonnegative unit mass.
+
+        Validate the raw stored stencil even on silent ticks: output clipping,
+        old NO, zero padding and a receiving dtype can conceal corrupt mass.
+        Do not silently normalize a restored/replaced kernel. A float32
+        constructor can be narrowed; allow its small representational error.
+        Return flags for the existing packed CUDA admission when possible.
+        """
+        w = self.kernel
+        if (type(self.radius) is not int or self.radius < 0
+                or not isinstance(w, torch.Tensor) or w.layout != torch.strided
+                or not w.is_floating_point() or w.ndim != 1
+                or w.numel() != 2 * self.radius + 1):
+            raise ValueError("invalid NO kernel geometry or dtype")
+        tolerance = max(1e-6, 2.0 * torch.finfo(w.dtype).eps)
+        if w.device.type != "cuda":
+            # Non-CUDA backends need not support a double reduction; the
+            # small raw stencil is validated on CPU without narrowing it.
+            w = w.detach().cpu()
+            low, high = self._cpu_minmax(w)
+            if not (math.isfinite(low) and math.isfinite(high)):
+                raise ValueError("NO kernel must be finite")
+            if low < 0.0:
+                raise ValueError("negative field from invalid NO kernel")
+            mass = float(w.sum(dtype=torch.float64))
+            if not math.isfinite(mass) or abs(mass - 1.0) > tolerance:
+                raise ValueError("NO kernel must have unit mass")
+            return ()
+        flags = (~torch.isfinite(w).all(), (w < 0.0).any(),
+                 (w.sum(dtype=torch.float64) - 1.0).abs() > tolerance)
+        if packed and w.device == consumer_device:
+            return flags
+        self._check_kernel_flags(torch.stack(flags).detach().cpu().tolist())
+        return ()
+
+    @staticmethod
+    def _check_kernel_flags(flags):
+        for bad, message in zip(flags, ("NO kernel must be finite",
+                            "negative field from invalid NO kernel",
+                            "NO kernel must have unit mass")):
+            if bad:
+                raise ValueError(message)
+
     @staticmethod
     def _batched(value: torch.Tensor) -> torch.Tensor:
         return value.unsqueeze(0) if value.ndim == 1 else value
@@ -213,14 +257,17 @@ class VolumeTransmission:
                 or ca.device != spikes.device or ca.dtype != spikes.dtype):
             raise ValueError("ca and spikes must share a floating dtype and device")
         packed = self._use_packed_checks(ca.device)
+        kernel_flags = self._kernel_admission(ca.device, packed)
         small_limit = 2.0 * torch.finfo(ca.dtype).eps
         if packed:
-            invalid_finite, invalid_ca, invalid_spikes, emits_no, tiny_ca, tiny_spikes = torch.stack((
+            (invalid_finite, invalid_ca, invalid_spikes, emits_no, tiny_ca,
+             tiny_spikes, *kernel_receipt) = torch.stack((
                 ~(torch.isfinite(ca).all() & torch.isfinite(spikes).all()),
                 (ca < 0.0).any(), ((spikes < 0.0) | (spikes > 1.0)).any(),
                 (ca > 0.5).any(),
                 ((ca > 0.0) & (ca < small_limit)).any(),
                 ((spikes > 0.0) & (spikes < small_limit)).any(),
+                *kernel_flags,
             )).detach().cpu().tolist()
             if invalid_finite:
                 raise ValueError("ca and spikes must be finite")
@@ -228,6 +275,7 @@ class VolumeTransmission:
                 raise ValueError("ca must be nonnegative")
             if invalid_spikes:
                 raise ValueError("spikes must be in [0, 1]")
+            self._check_kernel_flags(kernel_receipt)
         elif ca.device.type == "cpu" and ca.layout == spikes.layout == torch.strided:
             ca_min, ca_max = self._cpu_minmax(ca)
             spike_min, spike_max = self._cpu_minmax(spikes)
@@ -277,10 +325,30 @@ class VolumeTransmission:
         # H₂S: медленное накопление от активности (астроцитарное)
         h2s_decay, h2s_source_fraction = self._decay_source(dt, self.tau_h2s)
         h2s_source = spike_rate * 0.001
-        if dt / self.tau_h2s < 1e-8:
-            h2s_source = h2s_source * self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
-        else:
-            h2s_source = h2s_source * self.tau_h2s * h2s_source_fraction
+        ratio = dt / self.tau_h2s
+        # A scalar outside the opmath range, or the materialized pre-fraction
+        # product, can overflow even though the held integral is representable.
+        # Use the same ordinary operation order. Only exceptional kinetics
+        # need a wide candidate, and finite legacy materializations stay exact.
+        info = torch.finfo(spike_rate.dtype)
+        opmath_max = torch.finfo(torch.float64 if spike_rate.dtype == torch.float64
+                                 else torch.float32).max
+        exceptional = self.tau_h2s > min(info.max * 500.0, opmath_max)
+        integral = (self._source_integral(dt, self.tau_h2s, h2s_source_fraction)
+                    if ratio < 1e-8 else None)
+        scalar_overflow = (integral > opmath_max if integral is not None
+                           else self.tau_h2s > opmath_max)
+        if not scalar_overflow:
+            if integral is not None:
+                h2s_source = h2s_source * integral
+            else:
+                h2s_source = h2s_source * self.tau_h2s * h2s_source_fraction
+        if exceptional or scalar_overflow:
+            stable_integral = self._source_integral(
+                dt, self.tau_h2s, -math.expm1(-ratio))
+            wide = (spike_rate.double() * (0.001 * stable_integral)).to(spike_rate.dtype)
+            h2s_source = (wide if scalar_overflow else
+                           torch.where(torch.isfinite(h2s_source), h2s_source, wide))
         if tiny_spikes:
             # Tiny FP16 (or subnormal FP32/64) spikes can round to zero
             # after *0.001 even though the held integral is representable.

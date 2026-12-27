@@ -7,11 +7,14 @@ def build(seed):
     g = torch.Generator().manual_seed(seed)
     def rnd(*shape):
         return torch.randn(*shape, generator=g)
-    return NS(tokenizer_sha256='tokenizer', vsa_encoder=NS(hashed_sdr=NS(micro_weights=rnd(2, 4)),
-        base_active_bins=torch.randint(0, 4, (2, 2), generator=g), w_proj=rnd(3, 4)),
+    delays=torch.randint(10,50,(2,2),generator=g)
+    delays.fill_diagonal_(0)
+    return NS(tokenizer_sha256='a'*64, vsa_encoder=NS(hashed_sdr=NS(micro_weights=rnd(2, 4, 3)),
+        base_active_bins=torch.randint(0, 4, (3, 2, 2), generator=g,dtype=torch.uint8), w_proj=rnd(3, 8)),
         moe_cortex=NS(w_router=rnd(2, 3), homeostatic_expert_theta=torch.zeros(2),
-        synaptic_mesh=NS(zone_targets=torch.randint(0, 4, (2, 4), generator=g), recurrent_targets=torch.randint(0, 4, (4,), generator=g)),
-        lag_plv_router=NS(axonal_delays_ms=torch.randint(10, 50, (2, 2), generator=g))))
+        synaptic_mesh=NS(zone_targets=torch.randint(0, 4, (2, 4, 2), generator=g), recurrent_targets=torch.randint(0, 4, (4,2), generator=g)),
+        lag_plv_router=NS(axonal_delays_ms=delays,ring_len=64)))
+
 
 
 def test_fingerprint_is_exact_dtype_shape_and_content():

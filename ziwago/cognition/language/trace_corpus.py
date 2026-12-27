@@ -80,6 +80,13 @@ def _role_name(role):
     return role
 
 
+def _query_role_status(role,predicates):
+    return ("unknown" if role is None else "unsupported" if role not in NATIVE_ROLES
+            else "observed" if any(r.role==role and r.native_supported
+                                   for p in predicates for r in p.roles)
+            else "unknown")
+
+
 def _split(s):
     if s is None:
         return None
@@ -190,8 +197,12 @@ class CompiledCorpus:
         policy = self.manifest.get("record_key_policy", LEGACY_RECORD_KEY_POLICY)
         if policy not in (RECORD_KEY_POLICY, LEGACY_RECORD_KEY_POLICY):
             raise ValueError("Unknown corpus record key policy")
-        if any(r.split not in SPLITS for r in self.records):
-            raise ValueError("Invalid compiled split")
+        if not self.records or any(r.split not in SPLITS for r in self.records):
+            raise ValueError("Empty corpus or invalid compiled split")
+        if any(not isinstance(r.component_id,str) or len(r.component_id)!=64
+               or any(c not in "0123456789abcdef" for c in r.component_id)
+               for r in self.records):
+            raise ValueError("Invalid compiled component identity")
         if len({r.key for r in self.records}) != len(self.records):
             raise ValueError("Duplicate record key; recompile with current identity policy")
         if any(r.key != _record_key(r.raw.prompt, r.raw.prompt_ids, policy) for r in self.records):
@@ -206,6 +217,20 @@ class CompiledCorpus:
         prompts = {split: {_norm(r.raw.prompt) for r in self.records if r.split == split} for split in SPLITS}
         if any(prompts[s] & prompts[t] for i, s in enumerate(SPLITS) for t in SPLITS[i+1:]):
             raise ValueError("Prompt split contamination")
+        # A digest authenticates bytes only if pinned independently. Even a
+        # self-consistent artifact must not assign one retained exact edge to
+        # separate components, including two ranks of the same split.
+        # Do not keep the earlier split-set copies while building the index.
+        del sets,prompts
+        assigned={}
+        for r in self.records:
+            identity=(r.component_id,r.split)
+            for lineage in _lineage_keys(r):
+                if lineage[0]=="prompt-token":
+                    continue  # exact token prompts proved unique above
+                previous=assigned.setdefault(lineage,identity)
+                if previous!=identity:
+                    raise ValueError(f"Exact {lineage[0]} lineage component/split contamination")
         return True
 
     def contrast_pairs(self, split):
@@ -331,9 +356,7 @@ def _parse(row, encode, max_tokens):
     role = row.get("query_role")
     if role is not None:
         role = _role_name(role)
-    role_status = ("unknown" if role is None else "unsupported" if role not in NATIVE_ROLES
-                   else "observed" if any(r.role == role and r.native_supported for p in pred_objs for r in p.roles)
-                   else "unknown")
+    role_status = _query_role_status(role,pred_objs)
     teacher = TraceSupervision(answer_ids, tuple(sorted(acceptable)), foil_ids, role, role_status,
                                tuple(pred_objs))
     # Stable identity for one exact supervised prompt: duplicates must agree
@@ -356,6 +379,26 @@ def _semantic_graph_key(record):
     return _hash(sorted((_norm(p.frame), sorted((s.role, _norm(s.text)) for s in p.roles
                                                 if s.native_supported))
                         for p in record.teacher.predicates))
+
+
+def _lineage_keys(record):
+    """Exact observable edges shared by compiler and reloaded-corpus gate.
+
+    Discarded duplicate lineage and lexical near-dedup edges need not be
+    reconstructable from retained records. These keys prove only that no
+    *retained* exact edge can be split into different assigned components.
+    """
+    yield ("family",_norm(record.family_id))
+    yield ("scene",_norm(record.scene_id))
+    yield ("contrast",_norm(record.contrast_group))
+    yield ("scene-text",_norm(record.text))
+    yield ("prompt",_norm(record.raw.prompt))
+    yield ("prompt-token",record.raw.prompt_ids)
+    if record.source_document_id:
+        yield ("document",_norm(record.source),_norm(record.source_document_id))
+    graph=_semantic_graph_key(record)
+    if graph:
+        yield ("graph",graph)
 
 
 def compile_records(rows: Iterable[dict], encode: Callable[[str], Sequence[int]], *,
@@ -407,15 +450,7 @@ def compile_records(rows: Iterable[dict], encode: Callable[[str], Sequence[int]]
     seen_prompt = {}
     duplicate_indices = set()
     for i, (r, split) in enumerate(parsed):
-        keys = [("family",_norm(r.family_id)), ("scene",_norm(r.scene_id)),
-                ("contrast",_norm(r.contrast_group)), ("scene-text",_norm(r.text)),
-                ("prompt",_norm(r.raw.prompt)), ("prompt-token",r.raw.prompt_ids)]
-        if r.source_document_id:
-            keys.append(("document",_norm(r.source),_norm(r.source_document_id)))
-        graph = _semantic_graph_key(r)
-        if graph:
-            keys.append(("graph",graph))
-        for key in keys:
+        for key in _lineage_keys(r):
             prior = indexes.setdefault(key,i)
             union(i,prior)
         prompt_key = r.raw.prompt_ids
@@ -498,6 +533,7 @@ def compile_records(rows: Iterable[dict], encode: Callable[[str], Sequence[int]]
                             for source,revision,lic in sorted({(r.source,r.source_revision or "",r.license) for r,_ in parsed})],
               "splits":stats}
     corpus=CompiledCorpus(tuple(records),manifest)
+    del indexes,seen_prompt
     corpus.verify_disjoint()
     return corpus
 
@@ -674,6 +710,7 @@ def save_compiled(corpus: CompiledCorpus, destination):
     corpus.verify_disjoint()
     if corpus.manifest.get("records_sha256")!=_record_stream_digest(asdict(r) for r in corpus.records):
         raise ValueError("Compiled records no longer match their manifest")
+    _validate_loaded_manifest(corpus)
     root.mkdir(parents=True,exist_ok=False)
     for split in SPLITS:
         with (root/f"{split}.jsonl").open("x",encoding="utf-8") as f:
@@ -683,12 +720,69 @@ def save_compiled(corpus: CompiledCorpus, destination):
     (root/"manifest.json").write_text(json.dumps(corpus.manifest,indent=2,ensure_ascii=False,
                                                   allow_nan=False)+"\n",encoding="utf-8")
 
+def _strict_json_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("Duplicate compiled JSON key")
+        result[key]=value
+    return result
 
-def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=None):
-    """Reload exact compiler output; integrity digest is not a signature."""
+
+def _validate_loaded_manifest(corpus):
+    """Check summaries recoverable from retained records, not omitted lineage."""
+    m=corpus.manifest;records=corpus.records
+    if (m.get("format")!=FORMAT or type(m.get("vocab_size")) is not int
+            or m["vocab_size"]!=VOCAB_SIZE or type(m.get("eos_token_id")) is not int
+            or m["eos_token_id"]!=EOS_ID):
+        raise ValueError("Invalid compiled manifest format or tokenizer geometry")
+    _digest(m.get("tokenizer_sha256"))
+    stats={split:{"records":sum(r.split==split for r in records),
+                  "families":len({r.component_id for r in records if r.split==split}),
+                  "scored_positions":sum(r.scored_positions for r in records if r.split==split)}
+           for split in SPLITS}
+    role_status=dict(sorted(Counter(r.teacher.query_role_status for r in records).items()))
+    # JSON identity rather than Python numeric equality: True/1 and 1.0/1
+    # are not the same compiler count.
+    if (_hash(m.get("splits"))!=_hash(stats) or _hash(m.get("role_query_status"))!=_hash(role_status)
+            or type(m.get("compiled_count")) is not int or m["compiled_count"]!=len(records)
+            or type(m.get("input_count")) is not int or type(m.get("duplicates_excluded")) is not int
+            or m["duplicates_excluded"]<0
+            or m["input_count"]!=len(records)+m["duplicates_excluded"]):
+        raise ValueError("Compiled manifest summary/count mismatch")
+    # Extra provenance entries may describe discarded exact duplicates.
+    # Require retained entries and a well-defined table without claiming
+    # rights verification or authenticating the omitted input lineage.
+    provenance=m.get("provenance")
+    if (not isinstance(provenance,list) or any(
+            not isinstance(p,dict) or set(p)!={"source","source_revision","license"}
+            or any(not isinstance(p[k],str) for k in p) for p in provenance)):
+        raise ValueError("Invalid compiled manifest provenance")
+    declared={(p["source"],p["source_revision"],p["license"]) for p in provenance}
+    retained={(r.source,r.source_revision or "",r.license) for r in records}
+    if not retained<=declared or len(declared)!=len(provenance):
+        raise ValueError("Compiled manifest provenance mismatch")
+    for field in ("source_revision","source_document_id"):
+        actual=sum(getattr(r,field) is None for r in records)
+        count=m.get(field+"_missing")
+        if type(count) is not int or not actual<=count<=actual+m["duplicates_excluded"]:
+            raise ValueError("Compiled manifest missing-source count mismatch")
+
+
+def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=None,
+                  encode: Callable[[str], Sequence[int]] | None = None):
+    """Reload compiler output; integrity digest is not a signature.
+
+    An optional caller-authenticated codec re-encodes retained prompt,
+    canonical answer, and span texts. Alternative/foil source strings were
+    not retained in v1, so only their ID validity and set relations can be
+    checked here. A tokenizer hash alone is not a proof of token alignment.
+    """
     from pathlib import Path
     root=Path(source)
-    m=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
+    m=json.loads((root/"manifest.json").read_text(encoding="utf-8"),object_pairs_hook=_strict_json_object)
+    if not isinstance(m,dict) or (encode is not None and not callable(encode)):
+        raise ValueError("Invalid compiled manifest or optional native codec")
     _digest(expected_tokenizer_sha256)
     if expected_records_sha256 is not None and _digest(expected_records_sha256)!=m.get("records_sha256"):
         raise ValueError("Compiled records differ from the separately pinned digest")
@@ -699,8 +793,8 @@ def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=
     for split in SPLITS:
         with (root/f"{split}.jsonl").open(encoding="utf-8") as f:
             for line in f:
-                obj=json.loads(line)
-                if obj.get("split")!=split:
+                obj=json.loads(line,object_pairs_hook=_strict_json_object)
+                if not isinstance(obj,dict) or obj.get("split")!=split:
                     raise ValueError("Compiled shard split contamination")
                 raw.append(obj)
     raw.sort(key=lambda r:(r["split"],r["component_id"],r["key"]))
@@ -715,12 +809,26 @@ def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=
         teacher["acceptable_ids"]=tuple(tuple(x) for x in teacher["acceptable_ids"])
         if teacher["foil_ids"] is not None:
             teacher["foil_ids"]=tuple(teacher["foil_ids"])
+        if any(not isinstance(p,dict) or set(p)!={"frame","roles"}
+               for p in teacher["predicates"]):
+            raise ValueError("Unknown or invalid compiled predicate fields")
         teacher["predicates"]=tuple(Predicate(p["frame"],tuple(
             RoleSpan(**{**r,"token_ids":tuple(r["token_ids"])}) for r in p["roles"]))
             for p in teacher["predicates"])
         record=TraceRecord(**{**row,"raw":TraceInput(**view),"teacher":TraceSupervision(**teacher)})
+        for field in ("family_id","scene_id","contrast_group","source","license","annotation_source",
+                      "variant","text","query","response"):
+            _text(getattr(record,field),"compiled "+field)
+        for field in ("source_revision","source_document_id"):
+            value=getattr(record,field)
+            if value is not None:_text(value,"compiled "+field)
+        if (type(record.confidence) not in (int,float) or not math.isfinite(record.confidence)
+                or not 0<=record.confidence<=1
+                or (record.source.startswith("synthetic:") and record.annotation_source.lower()
+                    not in ("graph","synthetic","graph-derived"))):
+            raise ValueError("Invalid compiled confidence or synthetic annotation provenance")
         for ids in (record.raw.prompt_ids,record.teacher.answer_ids,*record.teacher.acceptable_ids,
-                    *((record.teacher.foil_ids,) if record.teacher.foil_ids else ())):
+                    *((record.teacher.foil_ids,) if record.teacher.foil_ids is not None else ())):
             if not ids or any(type(i) is not int or not 0<=i<EOS_ID for i in ids):
                 raise ValueError("Invalid compiled native IDs")
         if (record.raw.prompt!=record.text.rstrip()+"\n"+record.query.lstrip()
@@ -728,9 +836,17 @@ def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=
                                            m.get("record_key_policy", LEGACY_RECORD_KEY_POLICY))):
             raise ValueError("Compiled prompt differs from original input text")
         if (record.teacher.answer_ids not in record.teacher.acceptable_ids
-                or record.teacher.foil_ids in record.teacher.acceptable_ids):
+                or record.teacher.foil_ids in record.teacher.acceptable_ids
+                or record.teacher.acceptable_ids!=tuple(sorted(set(record.teacher.acceptable_ids)))):
             raise ValueError("Compiled target/foil set inconsistency")
+        if (record.teacher.query_role is not None
+                and record.teacher.query_role!=_role_name(record.teacher.query_role)):
+            raise ValueError("Invalid compiled query role")
+        if encode is not None and (_ids(encode,record.raw.prompt,"compiled prompt")!=record.raw.prompt_ids
+                or _ids(encode,record.response,"compiled answer")!=record.teacher.answer_ids):
+            raise ValueError("Compiled prompt/answer differs from supplied native codec")
         for p in record.teacher.predicates:
+            _text(p.frame,"compiled predicate frame")
             seen=set()
             for r in p.roles:
                 if r.role in seen or r.role!=_role_name(r.role) or r.status not in {"observed","unknown","unsupported"}:
@@ -745,9 +861,18 @@ def load_compiled(source, *, expected_tokenizer_sha256, expected_records_sha256=
                       or not 0<=r.start<r.end<=len(record.text) or record.text[r.start:r.end]!=r.text
                       or not r.token_ids or any(type(i) is not int or not 0<=i<EOS_ID for i in r.token_ids)):
                     raise ValueError("Invalid compiled role span or IDs")
+                if encode is not None and r.text is not None and _ids(encode,r.text,"compiled role")!=r.token_ids:
+                    raise ValueError("Compiled role span differs from supplied native codec")
             if not set(NATIVE_ROLES)<=seen:
                 raise ValueError("Missing compiled native-role status")
+        if record.teacher.query_role_status!=_query_role_status(record.teacher.query_role,record.teacher.predicates):
+            raise ValueError("Compiled query role status inconsistent with observed spans")
         records.append(record)
     corpus=CompiledCorpus(tuple(records),m)
+    if _record_stream_digest(asdict(r) for r in records)!=m["records_sha256"]:
+        raise ValueError("Materialized compiled records differ from authenticated content")
+    # Release the decoded JSON copies before building the lineage index.
+    del raw
     corpus.verify_disjoint()
+    _validate_loaded_manifest(corpus)
     return corpus

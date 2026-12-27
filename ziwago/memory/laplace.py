@@ -14,7 +14,7 @@ from typing import Optional
 import torch
 
 
-def _prepare_laplace_step(bank, x: torch.Tensor):
+def _prepare_laplace_step(bank, x: torch.Tensor, *, with_readout_bound: bool = False):
     """Prepare the unchanged native recurrence and commit it only if finite.
 
     Lazy reset, precision migration, and update are one admission step. The
@@ -36,17 +36,73 @@ def _prepare_laplace_step(bank, x: torch.Tensor):
         state = torch.zeros(bank.num_scales, x.shape[0], bank.feature_dim,
                             device=x.device, dtype=x.dtype)
     candidate = alphas * state + x.detach().unsqueeze(0)
-    if candidate.device.type == "cpu":
-        # Avoid a full boolean temporary plus a second tensor pass on the
-        # common CPU path. Extremum reduction propagates NaN and catches
-        # either infinity. The accelerator path keeps one scalar receipt.
+    if candidate.device.type == "cpu" or with_readout_bound:
+        # The dual native consumer also needs a conservative readout range.
+        # On CUDA two extrema share one existing host receipt instead of
+        # adding a separate synchronization to the recurrent admission.
         lo, hi = torch.aminmax(candidate)
-        finite = math.isfinite(float(lo)) and math.isfinite(float(hi))
+        if candidate.device.type == "cpu":
+            lo, hi = float(lo), float(hi)
+        else:
+            lo, hi = torch.stack((lo, hi)).detach().cpu().tolist()
+        finite = math.isfinite(lo) and math.isfinite(hi)
     else:
         finite = bool(torch.isfinite(candidate).all())
     if not finite:
         raise ValueError("LaplaceBank recurrence must remain finite")
+    if with_readout_bound:
+        # A factor of two margin covers accumulation rounding. The default
+        # finite state is far below this range, so old arithmetic remains
+        # bitwise exact with no new readout scan.
+        safe = max(abs(lo), abs(hi)) <= torch.finfo(candidate.dtype).max / (2 * max(2, bank.num_scales))
+        return (alphas, candidate), safe
     return alphas, candidate
+
+
+def _temporal_mean(state: torch.Tensor, *, safe: bool = False) -> torch.Tensor:
+    """Preserve finite historical means; repair only overflowed reductions."""
+    result = state.mean(0)
+    if safe:
+        return result
+    finite_state = torch.isfinite(state).all()
+    if bool(finite_state & torch.isfinite(result).all()):
+        return result
+    if not bool(finite_state):
+        raise ValueError("Temporal readout state must be finite")
+    # Scaling by the maximum absolute value bounds each term in [-1,1]
+    # even for FP64 (where merely widening the accumulator is impossible).
+    # The result's exact magnitude cannot exceed the largest input.
+    scale = state.abs().amax(0)
+    divisor = torch.where(scale > 0, scale, torch.ones_like(scale))
+    stable = (state / divisor).mean(0).clamp(-1.0, 1.0) * scale
+    result = torch.where(torch.isfinite(result), result, stable)
+    if not bool(torch.isfinite(result).all()):
+        raise ValueError("Temporal mean must remain finite")
+    return result
+
+
+def _temporal_time_cells(state: torch.Tensor, *, safe: bool = False) -> torch.Tensor:
+    """Stable nonperiodic lateral half-sum without losing finite positive events."""
+    left = torch.cat((state[:1], state[:-1]), dim=0)
+    right = torch.cat((state[1:], state[-1:]), dim=0)
+    neighbor_sum = left + right
+    average = 0.5 * neighbor_sum
+    if not safe:
+        # Only an unrepresentable intermediate half-sum uses split scaling;
+        # preserve ordinary/subnormal signed-zero rounding on all other cells.
+        average = torch.where(torch.isfinite(neighbor_sum), average,
+                              0.5 * left + 0.5 * right)
+    cells = torch.relu(state - average)
+    if not safe and not bool(torch.isfinite(state).all() & torch.isfinite(cells).all()):
+        raise ValueError("Temporal time-cell readout must remain finite")
+    return cells
+
+
+def _temporal_readouts(state: torch.Tensor, *, safe: bool = False):
+    """Prepare all native outputs against the same candidate physical state."""
+    return (_temporal_time_cells(state, safe=safe),
+            _temporal_mean(state, safe=safe),
+            _temporal_mean(state[state.shape[0] // 2:], safe=safe))
 
 
 class LaplaceBank:
@@ -114,13 +170,10 @@ class LaplaceBank:
         """Медленная половина спектра → [B,F]: длинный контекст."""
         state = self._require_state()
         k0 = self.num_scales // 2
-        return state[k0:].mean(0)
+        return _temporal_mean(state[k0:])
 
     def time_cells(self) -> torch.Tensor:
         """Разностный фильтр на упорядоченной, непериодической оси tau."""
         state = self._require_state()
-        # The timescale axis is ordered, not periodic: extend its endpoints
-        # instead of wrapping the slowest scale next to the fastest one.
-        l = torch.cat((state[:1], state[:-1]), dim=0)
-        r = torch.cat((state[1:], state[-1:]), dim=0)
-        return torch.relu(state - 0.5 * (l + r))
+        # The timescale axis is ordered, not periodic: extend its endpoints.
+        return _temporal_time_cells(state)

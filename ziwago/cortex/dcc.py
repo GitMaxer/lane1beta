@@ -176,7 +176,11 @@ class DevelopmentalReadinessController:
         closure_age = self.closure_age.to(device=device, dtype=torch.promote_types(age.dtype, self.closure_age.dtype))
         closure_reason = self.closure_reason
         if retention_ok:
-            candidates = (consecutive >= self.window_w) & ~closed
+            # A deferred closure (retention or reserve previously blocked)
+            # still needs a current ready observation. Historical hysteresis
+            # credit can persist through a failed observation, but cannot
+            # authorize a new closure on that failed observation itself.
+            candidates = ready_now & (consecutive >= self.window_w) & ~closed
             n_closed_max = math.floor((1.0 - self.min_plastic_fraction) * self.n_zones)
             room = n_closed_max - int(closed.sum())
             if room > 0 and bool(candidates.any()):

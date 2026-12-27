@@ -24,6 +24,7 @@ import tempfile
 import time
 import threading
 import zipfile
+import weakref
 from functools import wraps
 from typing import Dict, List, Optional, Tuple
 
@@ -31,12 +32,14 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
+from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
-from ziwago.core.sdr import CompositionalVSABPEEncoder
+from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
 from ziwago.cortex.moe_cortex import (
     SparselyGatedCorticalMoE, export_runtime_paths, export_runtime_tree,
     load_runtime_paths, load_runtime_tree, _prepare_overlap_safe_sources,
     validate_runtime_tree_data, compact_generation_snapshots, _runtime_tensor_bytes_equal,
+    _RUNTIME_GENERATOR_MEMO,
 )
 from ziwago.cortex.spiking_language import (
     SpikingLanguageLoop, _PREDICTIONS, require_quiescent_prediction_credit,
@@ -60,6 +63,76 @@ import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
 from ziwago.cognition.dialogue import ConversationalDialogueState
+
+
+# A serialized historical apical-cache receipt is not itself proof that it
+# was produced by the current readout, threshold or process. Keep that live
+# proof local, while retaining the existing hash-covered receipt schema.
+_APICAL_CACHE_DEPENDENCIES = (
+    "w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience",
+    "w_episode_trace", "w_episode_trace_len", "sdr_column_usage",
+)
+_APICAL_CACHE_ADMISSIONS = weakref.WeakKeyDictionary()
+
+
+def _apical_receipt_signature(receipt):
+    """Independent immutable value witness for the current cache receipt."""
+    trace = receipt.get("trace")
+    if not isinstance(trace, list) or any(type(token) is not int for token in trace):
+        return None
+    return (receipt.get("key"), receipt.get("memory_stamp"), receipt.get("pole_idx"),
+            receipt.get("resonance"), tuple(trace), receipt.get("trace_status"))
+
+
+def _copy_apical_receipt(receipt):
+    # The query/stamp nested tuples and other receipt values are immutable;
+    # the ordered episode IDs are a list, never return the owner's list.
+    return dict(receipt, trace=list(receipt["trace"]))
+
+
+# Frozen reference values must be realizable outputs of the existing raw
+# neuromodulator equations. Additive channels allow zero; scale channels do
+# not. This is a read-only schema check, not a recalibration policy.
+_NEUROMOD_REFERENCE_BOUNDS = (
+    ("cortical_gain", 0.5, 2.0),
+    ("readout_gain", 0.5, 2.0),
+    ("threshold_shift", -0.02, 0.02),
+    ("pc_gain", 0.5, 1.5),
+    ("retrieval_budget_gain", 0.75, 1.5),
+    ("eos_bias", -0.3, 0.3),
+)
+_NEUROMOD_ADDITIVE_CHANNELS = frozenset(("threshold_shift", "eos_bias"))
+
+
+def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+    """Admit existing channels without changing the frozen operating point.
+
+    Only the explicit legacy migration can admit absent channels for a
+    documented backfill. Never normalize a corrupt persisted baseline into an
+    apparently valid one or replace a stored zero denominator with 1.
+    """
+    if reference is None and allow_missing:
+        return {}
+    if reference is not None and not isinstance(reference, dict):
+        raise ValueError("Neuromodulatory reference must be a channel dictionary")
+    if reference is None or (not reference and not allow_missing):
+        raise RuntimeError(
+            "Neuromodulatory reference is missing; initialize the organism "
+            "or run the explicit legacy checkpoint migration before use.")
+    missing = [key for key, _, _ in _NEUROMOD_REFERENCE_BOUNDS if key not in reference]
+    if missing and not allow_missing:
+        raise RuntimeError(
+            "Neuromodulatory reference channels are missing: " + ", ".join(missing)
+            + "; run the explicit legacy checkpoint migration before use.")
+    values = {}
+    for key, low, high in _NEUROMOD_REFERENCE_BOUNDS:
+        if key in reference:
+            value = _finite_real("neuromodulatory reference " + key, reference[key])
+            if not low <= value <= high:
+                raise ValueError(
+                    f"neuromodulatory reference {key} must be in [{low}, {high}]")
+            values[key] = value
+    return values
 
 
 _EVALUATION_MUTATORS = (
@@ -402,6 +475,31 @@ def _write_runtime_tensor_backups(
     return backups
 
 
+def _runtime_tensor_matches_backup(tensor: torch.Tensor, backup: Dict[str, object]) -> bool:
+    """Content admission against the authenticated logical chunks (no disk read).
+
+    This is deliberately separate from the cheap native version guard. Raw
+    storage/NumPy/.data writers may not bump Tensor._version; scanning every
+    aliased tensor is expensive and is opt-in for strict forensic evaluation.
+    No numeric comparison or dtype conversion is permitted.
+    """
+    if (not isinstance(backup, dict) or tuple(tensor.shape) != backup.get("shape")
+            or tensor.dtype != backup.get("dtype")):
+        return False
+    digests = backup.get("chunk_sha256")
+    if not isinstance(digests, tuple):
+        return False
+    count = 0
+    for index, (_, chunk) in enumerate(_runtime_tensor_chunks(tensor.detach())):
+        if index >= len(digests):
+            return False
+        raw = chunk.detach().to(device="cpu").contiguous().view(torch.uint8).numpy().tobytes()
+        if hashlib.sha256(raw).digest() != digests[index]:
+            return False
+        count += 1
+    return count == len(digests)
+
+
 def _restore_runtime_tensor_backup(
         tensor: torch.Tensor, backup_path: Path, backup: Dict[str, object]) -> None:
     """Authenticate and restore a large aliased tensor from bounded raw chunks.
@@ -474,7 +572,7 @@ class ExternalEvaluationBackupCache:
             self._entry[0].cleanup()
             self._entry = None
 
-    def acquire(self, owner, versions):
+    def acquire(self, owner, versions, *, verify_content=False):
         import weakref
         if self._active:
             raise RuntimeError("Nested/concurrent external evaluation cache")
@@ -490,6 +588,12 @@ class ExternalEvaluationBackupCache:
                     and all(old[k][0]() is versions[k][0] and old[k][1:] == signature[k][1:]
                             for k in signature)
                     and path.is_file() and path.stat().st_size == size)
+            if same and verify_content:
+                # A non-versioned write before entry invalidates the previous
+                # cache, but it does not authorize restoring that earlier
+                # state over the owner's *current* before-image. Rebuild.
+                same = all(tid in backups and _runtime_tensor_matches_backup(tensor, backups[tid])
+                           for tid, (tensor, _) in versions.items())
             if same:
                 self.hits += 1
                 self._active = True
@@ -605,23 +709,28 @@ def _validate_runtime_rng_state(rng_state: object) -> None:
         raise ValueError("Runtime snapshot has an incomplete RNG state")
 
     try:
-        py_probe = random.Random()
+        py_probe = random.Random(0)
         py_probe.setstate(load_runtime_tree(None, rng_state["python"]))
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid Python RNG state") from exc
 
     torch_state = rng_state["torch"]
-    if not isinstance(torch_state, torch.Tensor) or torch_state.dtype != torch.uint8:
+    if (not isinstance(torch_state, torch.Tensor) or torch_state.dtype != torch.uint8
+            or torch_state.device.type != "cpu" or torch_state.ndim != 1
+            or torch_state.layout != torch.strided):
         raise ValueError("Runtime snapshot has an invalid Torch RNG state")
     try:
-        torch.Generator(device="cpu").set_state(torch_state.detach().cpu())
+        # Admit exactly the native receipt that torch.set_rng_state consumes,
+        # not a silently converted device or dtype.
+        torch.Generator(device="cpu").set_state(torch_state)
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid Torch RNG state") from exc
 
     cuda_states = rng_state["cuda"]
     if not isinstance(cuda_states, list) or any(
             not isinstance(item, torch.Tensor) or item.dtype != torch.uint8
-            for item in cuda_states):
+            or item.device.type != "cpu" or item.ndim != 1
+            or item.layout != torch.strided for item in cuda_states):
         raise ValueError("Runtime snapshot has invalid CUDA RNG states")
     if cuda_states and torch.cuda.is_available():
         if len(cuda_states) != torch.cuda.device_count():
@@ -636,14 +745,28 @@ def _validate_runtime_rng_state(rng_state: object) -> None:
     if not isinstance(numpy_state, dict):
         raise ValueError("Runtime snapshot has an invalid NumPy RNG state")
     keys = numpy_state.get("keys")
-    if not isinstance(keys, torch.Tensor):
-        raise ValueError("Runtime snapshot has an invalid NumPy RNG key array")
+    pos, has_gauss = numpy_state.get("pos"), numpy_state.get("has_gauss")
+    cached = numpy_state.get("cached_gaussian")
     try:
-        np_probe = np.random.RandomState()
-        np_probe.set_state((
-            numpy_state["name"], keys.detach().cpu().numpy().astype(np.uint32),
-            numpy_state["pos"], numpy_state["has_gauss"], numpy_state["cached_gaussian"],
-        ))
+        cached_is_finite = type(cached) in (int, float) and math.isfinite(cached)
+    except (TypeError, ValueError, OverflowError):
+        cached_is_finite = False
+    # The v19 exporter uses a signed int64 representation of the exact 624
+    # MT19937 uint32 words. Validate their native domain *before* astype: a
+    # malformed negative, overflowing or fractional receipt otherwise wraps
+    # or truncates to a different stream while apparently restoring cleanly.
+    if (numpy_state.get("name") != "MT19937"
+            or not isinstance(keys, torch.Tensor) or keys.layout != torch.strided
+            or keys.dtype != torch.int64 or keys.device.type != "cpu"
+            or tuple(keys.shape) != (624,) or bool((keys < 0).any())
+            or bool((keys > 2**32 - 1).any()) or type(pos) is not int
+            or not 0 <= pos <= 624 or type(has_gauss) is not int
+            or has_gauss not in (0, 1) or not cached_is_finite):
+        raise ValueError("Runtime snapshot has an invalid NumPy RNG state")
+    try:
+        np_probe = np.random.RandomState(0)
+        np_probe.set_state(("MT19937", keys.numpy().astype(np.uint32),
+                            pos, has_gauss, cached))
     except Exception as exc:
         raise ValueError("Runtime snapshot has an invalid NumPy RNG state") from exc
 
@@ -1271,7 +1394,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     and key not in excluded
                     and not key.startswith("external_") and not callable(value)):
                 delattr(self, key)
-        memo = {}
+        generator_memo = {}
+        memo = {_RUNTIME_GENERATOR_MEMO: generator_memo}
         # Prepare the entire core tree before restoring individual roots.
         _prepare_overlap_safe_sources(
             {key: getattr(self, key, None) for key in core_state}, core_state, memo)
@@ -1293,10 +1417,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         self.moe_cortex.load_state_dict(
             state["moe_cortex"], remove_missing_attributes=remove_missing_attributes,
             adopt_checkpoint_tensors=mmap_backed,
-            copy_checkpoint_tensors=checkpoint_mmap)
+            copy_checkpoint_tensors=checkpoint_mmap, generator_memo=generator_memo)
         self.spiking_language_loop.load_state_dict(
             state["spiking_language_loop"], remove_missing_attributes=remove_missing_attributes,
-            copy_checkpoint_tensors=checkpoint_mmap)
+            copy_checkpoint_tensors=checkpoint_mmap, generator_memo=generator_memo)
         self.spiking_language_loop.moe_cortex = self.moe_cortex
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
@@ -1495,14 +1619,41 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "last_cortical_trajectory_trace", "last_reafferent_stranger_interventions",
             "last_arcuate_token_injections", "last_temporal_report", "temporal_generator",
         )]
+        # These token-step receipts belong to the same causal branch as
+        # its physical state and selected evidence ledger. Leaving them at
+        # the last explored sibling misreports syntax, conflict and memory
+        # context for the actual VTE winner (even on a successful decode).
+        # Explicit missing sentinels also prevent a speculative search from
+        # materializing previously absent diagnostic fields on its owner.
+        core_paths.extend((name,) for name in (
+            "_last_ba44_syntax_context", "_last_ba44_syntax_state",
+            "last_ba44_syntax_report", "_last_mesh_context",
+            "_last_pool_c_meta", "_last_tdr_report",
+            "last_chemistry_actuation", "_language_last_conflict",
+            "_language_last_episode_conflict", "_language_last_apical_gate",
+            "_language_conflict_streak", "_language_abstain_requested",
+        ))
         core_paths.extend(("dendritic_plateau_readout", name) for name in (
             "last_sparse_rows", "last_ca3_no_match",
         ))
+        core_snapshot_owner = self
         if include_evidence_trace:
             core_paths.append(("last_token_evidence_trace",))
+        else:
+            chemistry_receipt = getattr(self, "last_chemistry_actuation", None)
+            if isinstance(chemistry_receipt, dict) and "evidence_ledger" in chemistry_receipt:
+                # The beam already owns its bounded evidence_trace separately.
+                # Compact forks retain only its current chemistry/context
+                # receipt; publication reattaches the selected ledger via
+                # _commit_token_evidence_trace. Never clone the ledger per fork.
+                core_snapshot_owner = copy.copy(self)
+                core_snapshot_owner.last_chemistry_actuation = {
+                    key: value for key, value in chemistry_receipt.items()
+                    if key != "evidence_ledger"
+                }
         return {
             "runtime_version": 19,
-            "core": export_runtime_paths(self, core_paths),
+            "core": export_runtime_paths(core_snapshot_owner, core_paths),
             "moe_cortex": self.moe_cortex.export_dynamic_state_dict(include_synapse_matrices),
             "spiking_language_loop": self.spiking_language_loop.export_dynamic_state_dict(),
             "son_column": export_runtime_paths(self.son_column, son_paths),
@@ -1524,8 +1675,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def load_language_dynamic_state(self, state: Dict[str, object]) -> None:
         require_quiescent_prediction_credit(self.spiking_language_loop, "language dynamic state restore")
         import numpy as np
-        if state.get("runtime_version") != 19:
+        if not isinstance(state, dict) or state.get("runtime_version") != 19:
             raise ValueError("Unsupported language dynamic snapshot")
+        # Selective beam restores previously validated only the local Python
+        # RNG. A malformed global receipt could fail after cortical/SON state
+        # and the observer epoch had already been changed. Admission is pure
+        # and must precede all trajectory transitions.
+        _validate_runtime_rng_state(state.get("rng"))
         organism_rng = None
         if state.get("organism_python_rng") is not None:
             try:
@@ -1538,13 +1694,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # external causal observers before any such state transition.
         if hasattr(self, "external_scco_epoch"):
             self.external_scco_epoch += 1
-        load_runtime_paths(self, state["core"], reuse_current_tensors=True)
-        self.moe_cortex.load_dynamic_state_dict(state["moe_cortex"])
-        self.spiking_language_loop.load_dynamic_state_dict(state["spiking_language_loop"])
-        load_runtime_paths(self.son_column, state["son_column"], reuse_current_tensors=True)
+        generator_memo = {}
+        load_runtime_paths(self, state["core"], reuse_current_tensors=True, generator_memo=generator_memo)
+        self.moe_cortex.load_dynamic_state_dict(state["moe_cortex"], generator_memo=generator_memo)
+        self.spiking_language_loop.load_dynamic_state_dict(state["spiking_language_loop"], generator_memo=generator_memo)
+        load_runtime_paths(self.son_column, state["son_column"], reuse_current_tensors=True, generator_memo=generator_memo)
         if state.get("organism") is not None:
-            load_runtime_paths(self, state["organism"], reuse_current_tensors=True)
-        load_runtime_paths(self.temporal_codec, state["temporal_codec"], reuse_current_tensors=True)
+            load_runtime_paths(self, state["organism"], reuse_current_tensors=True, generator_memo=generator_memo)
+        load_runtime_paths(self.temporal_codec, state["temporal_codec"], reuse_current_tensors=True, generator_memo=generator_memo)
         rng = state["rng"]
         random.setstate(load_runtime_tree(None, rng["python"]))
         torch.set_rng_state(rng["torch"])
@@ -1557,13 +1714,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             self._ensure_local_python_rng().setstate(organism_rng)
 
     @contextmanager
-    def evaluation_context(self, *, external_backup_cache=None):
+    def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
         """Read-only evaluation, including nested contexts and exceptional exits.
 
         Suppress local plasticity and evidence/role writes *during* evaluation;
         restore all dynamic compartments, telemetry, caches and RNG afterwards.
         Pending single-use prediction credit cannot cross this transaction.
+        Optional strict_content also hashes all large aliased before-images to
+        detect non-versioned storage writes, trading bandwidth for evidence.
+        It requires a single isolated owner; concurrent writes are unsupported.
         """
+        if type(strict_content) is not bool:
+            raise TypeError("strict_content must be a bool")
         # Pending forward receipts are intentionally not serialized. Restoring
         # runtime state clears them, even on a no-op evaluation. Refuse before
         # taking a snapshot rather than silently destroying live credit or
@@ -1581,7 +1743,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if versions and external_backup_cache is not None:
             if not isinstance(external_backup_cache, ExternalEvaluationBackupCache):
                 raise TypeError("Invalid external evaluation cache")
-            backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
+            if strict_content:
+                backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(
+                    self, versions, verify_content=True)
+            else:
+                backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
         elif versions:
             backup_dir = tempfile.TemporaryDirectory(prefix="ziwago_eval_rollback_")
             backup_path = Path(backup_dir.name) / "large_runtime_tensors.bin"
@@ -1730,11 +1896,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 # Check before restore so a write cannot be mistaken for a version
                 # bump caused by rollback copies. The in-memory light snapshot
                 # aliases large tensors, so changed ones need their disk backup.
-                changed_before_restore = [
-                    (tid, tensor, expected, int(tensor._version))
-                    for tid, (tensor, expected) in versions.items()
-                    if int(tensor._version) != expected
-                ]
+                changed_before_restore = []
+                for tid, (tensor, expected) in versions.items():
+                    observed = int(tensor._version)
+                    if observed != expected:
+                        changed_before_restore.append((tid, tensor, expected, observed))
+                    elif strict_content:
+                        backup = large_tensor_backups.get(tid)
+                        # If content cannot be checked, use the same fail-closed
+                        # authenticated repair path; it retains the artifact if
+                        # metadata or bytes cannot be trusted.
+                        if backup is None or not _runtime_tensor_matches_backup(tensor, backup):
+                            changed_before_restore.append((tid, tensor, expected, observed))
                 # Restore aliased source tensors before rebuilding the object
                 # graph. A writer may have both mutated the old tensor and
                 # rebound its attribute to a new tensor; loading the light
@@ -1794,7 +1967,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         details.append(
                             f"{version_paths.get(tid, '<path unavailable>')} "
                             f"shape={tuple(tensor.shape)} dtype={tensor.dtype} "
-                            f"version={expected}->{observed}")
+                            f"version={expected}->{observed}"
+                            + (" content_sha_mismatch" if expected == observed else ""))
                     more = len(changed_before_restore) - len(details)
                     suffix = f"; and {more} more" if more > 0 else ""
                     raise RuntimeError(
@@ -2011,16 +2185,22 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return ids
 
     def get_vec64(self, tid: int) -> torch.Tensor:
-        t = int(tid)
+        t = _exact_nonnegative_id(tid)
         if t in self._vec64_cache:
-            return self._vec64_cache[t]
+            # A returned sensory receipt is caller-owned, not a mutable
+            # address into the encoder's persistent shared input cache.
+            return self._vec64_cache[t].clone()
         v = self.vsa_encoder.project_token_to_cortex(t)
         if len(self._vec64_cache) < 50257:
             self._vec64_cache[t] = v
+            return v.clone()
         return v
 
     def compute_stimulus_vec64(self, token_ids: List[int]) -> torch.Tensor:
         """Интегрирует входные токены реплики собеседника с ацетилхолиновым (ACh) фокусом на содержательных словах."""
+        # Validate the entire sensory address list before the first cache
+        # fill, decoder observation or temporal encoding operation.
+        token_ids = [_exact_nonnegative_id(tid) for tid in token_ids]
         if not token_ids:
             return self.get_vec64(262)
         stop_words = {
@@ -2511,14 +2691,24 @@ class ZiwagoPureSynapticDialogueOrganismV14:
           DA   ↑ — дофаминергическая gates пластичности и сигнал вознаграждения;
           5-HT ↑ — терпение/ожидание, снижает импульсивность выбора.
         """
+        # These are actual transmitted chemical observations. The owner has
+        # scalar [0,2] concentration states; NaN/Inf or a malformed restored
+        # axis is not equivalent to a nominal or saturated receptor signal.
         try:
             s = self.chemistry.s
-            ach = float(getattr(s, "ach", 0.5))
-            ne = float(getattr(s, "ne", 0.3))
-            da = float(getattr(s, "da", 0.5))
-            ht = float(getattr(s, "ht", 0.3))
-        except (AttributeError, TypeError, ValueError):
-            ach, ne, da, ht = 0.5, 0.3, 0.5, 0.3
+        except AttributeError as exc:
+            raise ValueError("neuromodulatory chemistry state is missing") from exc
+        levels = {}
+        for channel in ("ach", "ne", "da", "ht"):
+            try:
+                raw_level = getattr(s, channel)
+            except AttributeError as exc:
+                raise ValueError(f"neuromodulatory chemistry {channel} is missing") from exc
+            value = _finite_real("neuromodulatory chemistry " + channel, raw_level)
+            if not 0.0 <= value <= 2.0:
+                raise ValueError(f"neuromodulatory chemistry {channel} must be in [0, 2]")
+            levels[channel] = value
+        ach, ne, da, ht = (levels[channel] for channel in ("ach", "ne", "da", "ht"))
         # нормировка к номинальным значениям ChemState (da .5 / ne .3 / ach .5 / ht .3)
         ach_n = ach / 0.5
         ne_n = ne / 0.3
@@ -2551,18 +2741,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         поведение — это и есть «разные состояния → разная генерация».
         """
         raw = self._raw_neuromod_gains()
-        ref = getattr(self, "_neuromod_reference", None)
-        if not isinstance(ref, dict) or not ref:
-            raise RuntimeError(
-                "Neuromodulatory reference is missing; initialize the organism "
-                "or run the explicit legacy checkpoint migration before use.")
+        ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
         gains = {}
         for key, value in raw.items():
-            base = float(ref.get(key, value)) or 1.0
-            if key in {"threshold_shift", "eos_bias"}:
-                gains[key] = float(value - float(ref.get(key, 0.0)))
+            if key in _NEUROMOD_ADDITIVE_CHANNELS:
+                gains[key] = float(value - ref[key])
             else:
-                gains[key] = float(value / base)
+                gains[key] = float(value / ref[key])
         return gains
 
     def _language_conflict_signal(self, logits: torch.Tensor) -> float:
@@ -2618,8 +2803,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def _language_apical_memory_stamp(readout) -> Tuple[object, ...]:
         """Cheaply invalidate a query cache when any retrieval source mutates."""
         stamp = []
-        for name in ("w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience",
-                     "w_episode_trace", "w_episode_trace_len", "sdr_column_usage"):
+        for name in _APICAL_CACHE_DEPENDENCIES:
             value = getattr(readout, name, None)
             if not isinstance(value, torch.Tensor):
                 stamp.append((name, None))
@@ -2637,12 +2821,30 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if not bool(getattr(self, "apical_feedback_enabled", False)):
             return None
         ro = self.dendritic_plateau_readout
+        # This mutable scalar is consumed by resolve_episode_pole itself. A
+        # tensor-only memory stamp cannot authenticate the decision boundary.
+        threshold = _finite_real("apical_min_resonance", ro.apical_min_resonance)
         key = self._language_apical_cache_key(q_vec)
         memory_stamp = self._language_apical_memory_stamp(ro)
         cache = getattr(self, "_apical_episode_cache", None)
-        if (isinstance(cache, dict) and cache.get("key") == key
-                and cache.get("memory_stamp") == memory_stamp):
-            return cache
+        try:
+            admission = _APICAL_CACHE_ADMISSIONS.get(self)
+        except TypeError:
+            # Lightweight/non-weak-referenceable compatibility receivers
+            # may use the actual lookup but cannot reuse a live proof.
+            admission = None
+        if (isinstance(cache, dict) and admission is not None
+                and admission["cache"] is cache and admission["readout"]() is ro
+                and admission["pid"] == os.getpid()
+                and admission["threshold"] == threshold
+                and admission["device"] == q_vec.device
+                and cache.get("key") == key
+                and cache.get("memory_stamp") == memory_stamp
+                and _apical_receipt_signature(cache) == admission["receipt"]
+                and all((ref() is getattr(ro, name, None) and ref() is not None)
+                        if ref is not None else not isinstance(getattr(ro, name, None), torch.Tensor)
+                        for name, ref in zip(_APICAL_CACHE_DEPENDENCIES, admission["sources"]))):
+            return _copy_apical_receipt(cache)
         pole_idx, resonance = ro.resolve_episode_pole(q_vec)
         trace = ro.episode_trace(pole_idx) if pole_idx is not None else []
         if pole_idx is not None:
@@ -2657,7 +2859,23 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "trace_status": trace_status,
         }
         self._apical_episode_cache = entry
-        return entry
+        # The stored historical receipt remains byte-for-byte compatible;
+        # restored dictionaries are fresh objects and therefore cannot be
+        # accepted just because a serialized pointer stamp happens to match.
+        # Weak source references also prevent allocator identity reuse from
+        # authenticating a different tensor at the same address/version.
+        try:
+            sources = tuple(weakref.ref(value) if isinstance(value, torch.Tensor) else None
+                            for value in (getattr(ro, name, None)
+                                          for name in _APICAL_CACHE_DEPENDENCIES))
+            _APICAL_CACHE_ADMISSIONS[self] = {
+                "cache": entry, "readout": weakref.ref(ro), "pid": os.getpid(),
+                "threshold": threshold, "device": q_vec.device,
+                "receipt": _apical_receipt_signature(entry), "sources": sources,
+            }
+        except TypeError:
+            pass  # The result is valid, but no process-local cache proof.
+        return _copy_apical_receipt(entry)
 
     def _language_apical_cue(self, ctx: Dict[str, object], pos: int) -> Optional[torch.Tensor]:
         """«Куда двигаться»: элемент гиппокампальной траектории для позиции `pos`.
@@ -2741,6 +2959,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if full and len(windows) > 1:
             output.zone_event_frames = tuple(f for w in windows for f in w.zone_event_frames)
             output.spike_count_window = torch.cat([w.spike_count_window for w in windows], dim=0)
+            # Each window's expert list is the union of its observed physical
+            # ticks (Integrated.present), not just its last route. Reconcile
+            # that union across recovery windows as well: otherwise an earlier
+            # zone can have a nonzero averaged gate and a recorded physical
+            # event but disappear from the receipt, rejecting replay credit.
+            # Lightweight legacy probe objects may omit the named expert list.
+            if all(hasattr(w, "active_expert_ids") and hasattr(w, "active_expert_names")
+                   for w in windows):
+                experts = {cid: name for w in windows
+                           for cid, name in zip(w.active_expert_ids, w.active_expert_names, strict=True)}
+                output.active_expert_ids = sorted(experts)
+                output.active_expert_names = [experts[cid] for cid in output.active_expert_ids]
             # Each physical window returned tick means. Preserve the final
             # instantaneous state and aggregate only the temporal summaries.
             for field in ("combined_spikes", "combined_l5_drive", "combined_formal_l5_drive",
@@ -3267,16 +3497,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                      enabled: bool = True,
                                      ablation: Optional[Dict[str, bool]] = None) -> Dict[int, float]:
         """Use TDR as an address/context source, never as a decoder whitelist."""
-        self._last_tdr_report = None
         ablation = ablation or {}
         ro = self.dendritic_plateau_readout
         if (not enabled or not bool(getattr(self, "tdr_enabled", False))
                 or not ro.col_to_tok):
+            self._last_tdr_report = None
             return {}
         chemistry_enabled = (not ablation.get("chemistry", False)
                              and bool(getattr(self, "neuromodulation_enabled", False))
                              and bool(getattr(self, "chemistry_actuation_enabled", True)))
         gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+        # Do not erase a preceding valid TDR receipt merely because a new
+        # chemical-reference admission failed before the retrieval attempt.
+        self._last_tdr_report = None
         budget_gain = float(gains.get("retrieval_budget_gain", 1.0))
         budget = max(1, int(round(int(self.tdr_candidate_budget) * budget_gain)))
         pool_a = max(1, int(round(int(self.tdr_pool_a) * budget_gain)))
@@ -3512,6 +3745,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             targets = self.encode_text(reference)
             if not targets or len(targets) > ro.max_pos:
                 return {"available": False, "reason": "Reference is empty or exceeds the positional window."}
+            # Content references exclude the learned stop symbol: this method
+            # measures a separate termination position. Otherwise it scores
+            # fictitious continuation after EOS and may score EOS twice.
+            if self.eos_token_id in targets:
+                return {"available": False,
+                        "reason": "Reference must contain content only, without EOS."}
             if any(int(target) not in self.spiking_language_loop.token_to_col for target in targets):
                 return {"available": False,
                         "reason": "Reference is not present in the learned mesh decoder vocabulary."}
@@ -3900,6 +4139,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         pairs = [p for p in pairs if getattr(p, "split", "train") == "train" and p.response_ids]
         if not pairs:
             return empty_wave
+        require_quiescent_prediction_credit(self.spiking_language_loop, "new supervised learning wave")
         token_vocab = getattr(self, "_id_to_token_raw", None)
         if not isinstance(token_vocab, dict) or not token_vocab:
             raise RuntimeError("Training requires the organism's loaded token vocabulary")
@@ -5713,6 +5953,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         default zero preserves the existing generation policy.
         """
         require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
+        # Admit the decoder budget before any explicit online teaching. A bad
+        # budget must not become a successful imprint followed by a failed (or
+        # silently truncated) decode. Preserve the existing zero budget.
+        if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 0:
+            raise ValueError("max_tokens must be a nonnegative integer")
         for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
                 raise ValueError(f"{name} must be an integer in [1, 8]")
@@ -6549,12 +6794,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             column.freeze_internal_warmup = True
         for synapse, _old in synapse_flags:
             synapse.learning_enabled = False
+        marker_present = hasattr(self, "_knowledge_pack_warmup_active")
+        previous_marker = getattr(self, "_knowledge_pack_warmup_active", None)
         self._knowledge_pack_warmup_active = True
         receipt = {
             "mode": "freeze_internal_warmup",
             "allowed_learning_receivers": ["synaptic_mesh", "dendrite.w_apical_gate"],
             "frozen_receivers": ["SLL.w_projector", "SLL encoders/router",
-                                 "column w_ff/w_fb/w_rec", "column SST weights",
+                                 "column w_ff/w_fb/w_rec", "column PV/SST weights",
                                  "dendrite.w_syn/alpha"],
             "live_threshold_path": "existing astrocyte theta_ca_shift; no new constants",
             "started": True,
@@ -6568,7 +6815,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 column.freeze_internal_warmup = old
             for name, old in loop_flags.items():
                 setattr(loop, name, old)
-            self._knowledge_pack_warmup_active = False
+            if marker_present:
+                self._knowledge_pack_warmup_active = previous_marker
+            else:
+                del self._knowledge_pack_warmup_active
             receipt["started"] = False
             receipt["closed"] = True
 
@@ -6586,6 +6836,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         Здесь все такие разрывы закрываются ОДИН раз и ОТЧЁТНО пишутся в
         `restore_migrations`: миграция должна быть видна, а не «тихой».
         """
+        # Existing calibration is immutable evidence. Reject corrupt
+        # channels before unrelated legacy migrations mutate other owners;
+        # absence alone is admitted for the documented backfill below.
+        _validated_neuromod_reference(
+            getattr(self, "_neuromod_reference", None), allow_missing=True)
         report: Dict[str, object] = {}
         metabolic_gate_migrations = self.moe_cortex.migrate_metabolic_down_phase_config()
         if metabolic_gate_migrations:

@@ -173,11 +173,14 @@ def test_metadata_key_cache_bound_and_exact_distinction_for_subclasses():
     assert data_sha256(state[-2])!=data_sha256(state[-1])
 
 
-def test_digest_unsupported_and_special_view_errors_match_historical_oracle():
+def test_digest_unsupported_matches_historical_oracle_and_conj_is_logical():
     g=torch.tensor([1+2j]).conj()
     sparse=torch.eye(3).to_sparse()
     quant=torch.quantize_per_tensor(torch.ones(3),.1,0,torch.qint8)
-    for value in (g,sparse,quant,{'bad':object()}):
+    # R16: pure lazy conjugate has the same logical bytes as its explicit
+    # materialization. Historical dtype bitcast error was the defect.
+    assert data_sha256(g)==_data_sha256_reference(g.resolve_conj())
+    for value in (sparse,quant,{'bad':object()}):
         try: expected=_data_sha256_reference(value)
         except Exception as exc:
             with pytest.raises(type(exc)) as got: data_sha256(value)

@@ -12,6 +12,7 @@ be called alongside ``advance``. The v20 stepping entry point is ``advance``.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 import math
 from numbers import Integral, Real
@@ -599,17 +600,30 @@ class OrganismPhysiology(NeuroChemistry):
         s.ecb = _relax(s.ecb, p.ecb_target_max * ca_signal, c.ecb_tau, dt)
         s.no = _relax(s.no, p.no_target_max * ca_signal, c.no_tau, dt)
 
+    def _validated_fraction_pool(self, name: str) -> torch.Tensor:
+        """State-neutral admission shared by readers and physical writers."""
+        value = getattr(self, name)
+        if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                or not value.is_floating_point() or value.device.type != "cpu"
+                or tuple(value.shape) != (self.n_zones,)):
+            raise ValueError(f"{name} must be a floating CPU zonal vector")
+        lo, hi = map(float, torch.aminmax(value))
+        if not 0.0 <= lo <= hi <= 1.0:
+            raise ValueError(f"{name} must be finite and in [0,1]")
+        return value
+
     def _validate_owned_state(self) -> None:
         """Reject a malformed restored pool/phase before a physical write."""
         for name in ("zone_atp", "zone_ado"):
-            value = getattr(self, name)
-            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
-                    or not value.is_floating_point() or value.device.type != "cpu"
-                    or tuple(value.shape) != (self.n_zones,)):
-                raise ValueError(f"{name} must be a floating CPU zonal vector")
-            lo, hi = map(float, torch.aminmax(value))
-            if not 0.0 <= lo <= hi <= 1.0:
-                raise ValueError(f"{name} must be finite and in [0,1]")
+            self._validated_fraction_pool(name)
+        self._validate_live_scalar_state()
+
+    def _validate_live_scalar_state(self) -> None:
+        """Shared admission of the physical transmitter/phase/clock owner.
+
+        Keep standalone f_mod's legacy mathematical saturation behavior;
+        publishing live actuator evidence requires the physical state bounds.
+        """
         for name, value in (("process_s", self.process_s), ("vlpo", self.vlpo),
                             ("orexin", self.s.ox)):
             if not 0.0 <= value <= 1.0:
@@ -843,7 +857,12 @@ class OrganismPhysiology(NeuroChemistry):
         measured mean ATP. No positive floor is applied to the resulting gate.
         """
         energy_ok = _scalar("energy_ok", energy_ok)
-        energy = float(self.zone_atp.mean())
+        # An admissible mean can conceal a negative or over-full zone.
+        # This reader authorizes real learning before the next physical tick.
+        try:
+            energy = float(self._validated_fraction_pool("zone_atp").mean())
+        except ValueError as exc:
+            raise ValueError(f"plasticity energy and pressure: {exc}") from exc
         if not 0.0 <= energy <= 1.0 or not 0.0 <= self.process_s <= 1.0:
             raise ValueError("plasticity energy and pressure must be finite and in [0,1]")
         if (self.phase != "awake" or not self.is_awake
@@ -872,13 +891,18 @@ class OrganismPhysiology(NeuroChemistry):
         return result
 
     def bundle(self) -> dict:
+        try:
+            self._validate_live_scalar_state()
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"chemical bundle: {exc}") from exc
         result = {name: float(getattr(self.s, name)) for name in (
             "ach", "ne", "da", "da_phasic", "ht", "ox", "ado", "cort", "ecb", "no", "lactate",
         )}
         # lactate remains a legacy compatibility alias; the owned quantity is
         # the fractional zonal ATP pool, not a modeled lactate concentration.
+        gain = self.f_mod()  # admits every ATP zone before publishing the receipt
         result["atp_mean"] = float(self.zone_atp.mean())
-        result.update(p_release=float(self.p_release()), f_mod=float(self.f_mod()))
+        result.update(p_release=float(self.p_release()), f_mod=float(gain))
         # This receipt is also consumed by pre-tick dwell planning, not
         # only by advance(). Never publish a NaN chemical actuator for a
         # restored state that has not passed physical admission yet.
@@ -903,7 +927,7 @@ class OrganismPhysiology(NeuroChemistry):
             "zone_load": self.zone_load.tolist(), "state": asdict(self.s),
             "physiology_config": asdict(self.physiology_cfg),
             "chemistry_config": asdict(self.cfg),
-            "last_inputs": dict(self.last_inputs),
+            "last_inputs": deepcopy(self.last_inputs),
             "reward_events": self.reward_events,
             "last_reward": None if self.last_reward is None else dict(self.last_reward),
             "phase_events": [dict(event) for event in self.phase_events],

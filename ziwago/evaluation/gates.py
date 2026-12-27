@@ -1465,9 +1465,16 @@ def _measure_retention(organism: object, target: float) -> Tuple[Optional[float]
         # The core context preserves transient dialogue while restoring ALL persistent state.
         with organism.evaluation_context(), torch.no_grad():
             _read_only_generate(organism, f"Evaluation log: crate {tag} has access code {code} and destination {destination}.")
-            before = _case_result(case, _read_only_generate(organism, query))
             filler = "Unrelated filler: the quiet wind moves over hills while ordinary clouds cross the distant horizon. " * 8
-            count = len(organism.encode_text(filler))
+            # Measuring initial recall is itself a physical intervention: the
+            # query and any emitted answer advance recurrent clocks and can
+            # refresh the very memory being tested. Probe the post-source
+            # state reversibly, then start the filler at that same state.
+            # Count tokenized filler here as well: preparation can populate
+            # the serialized BPE cache before the actual filler is presented.
+            with organism.evaluation_context():
+                before = _case_result(case, _read_only_generate(organism, query))
+                count = len(organism.encode_text(filler))
             if count <= 0:
                 return None, {"available": False, "reason": "empty filler tokenization"}
             tokens = 0

@@ -54,6 +54,16 @@ def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
     return 1.0 / (1.0 + (mg / 3.57) * torch.exp(-0.062 * v))
 
 
+def _scaled_decay_ratio(dt: float, scale: float, tau: float) -> float:
+    """Preserve usual elapsed-time rounding without an intermediate overflow.
+
+    Callers admit finite dt/scale and strictly positive tau. If the product
+    overflows although dt/tau is moderate, divide first on that rare path.
+    """
+    product = dt * scale
+    return product / tau if math.isfinite(product) else (dt / tau) * scale
+
+
 @dataclass
 class NeuronOut:
     s: torch.Tensor          # [B,N] спайки {0,1}
@@ -187,7 +197,7 @@ class USNeuronPool:
         return {
             "v_s": float(c.e_l) + (self.v_s - float(c.e_l)) * math.exp(-dt / tau_m),
             # Active decay plus extra clearance is equivalent to this constant-scale decay.
-            "ca": (self.ca * math.exp(-dt * scale / tau_ca)).clamp_min(0.0),
+            "ca": (self.ca * math.exp(-_scaled_decay_ratio(dt, scale, tau_ca))).clamp_min(0.0),
         }
 
     @torch.no_grad()
@@ -232,7 +242,7 @@ class USNeuronPool:
             -dt / max(float(c.tau_d_apical), 1e-8))
 
         self.refr = (self.refr - elapsed_ticks).clamp_min(0.0)
-        self.ca = (self.ca * math.exp(-dt * clearance_scale / tau_ca)).clamp_min(0.0)
+        self.ca = (self.ca * math.exp(-_scaled_decay_ratio(dt, clearance_scale, tau_ca))).clamp_min(0.0)
 
         self.theta = self.theta_base + (self.theta - self.theta_base) * math.exp(
             -dt / tau_adapt)
@@ -682,9 +692,26 @@ class USNeuronPool:
         # Ca2+-след спайка (постсинаптический — драйвер 2-AG/NO/BDNF).
         # Exact first-order decay remains nonnegative even when dt exceeds tau_ca.
         residual = self.ca * math.exp(-dt / c.tau_ca)
-        removed = residual * (-math.expm1(
-            -dt * (calcium_clearance_scale - 1.0) / c.tau_ca))
-        self.ca = residual - removed + s
+        extra_ratio = _scaled_decay_ratio(dt, calcium_clearance_scale - 1.0, c.tau_ca)
+        clearance_fraction = -math.expm1(-extra_ratio)
+        removed = residual * clearance_fraction
+        # When e^{-extra_ratio} is small, subtracting nearly equal materialized
+        # values destroys the still-representable survivor. Switch only once
+        # the subtraction's cancellation amplification exceeds 1/sqrt(eps)
+        # in its actual storage dtype. At ordinary clearance the historical
+        # subtraction and ATP pump receipt remain exactly unchanged.
+        if extra_ratio > 0.0 and extra_ratio >= -0.5 * math.log(torch.finfo(residual.dtype).eps):
+            survive_ratio = _scaled_decay_ratio(dt, calcium_clearance_scale, c.tau_ca)
+            # s is FP32, so the resulting calcium owner can be at least FP32.
+            # Do not destroy a survivor that fits that output dtype by first
+            # materializing it in a reduced-precision pre-step calcium tensor.
+            pre_ca = self.ca.to(torch.promote_types(self.ca.dtype, s.dtype))
+            survivor = pre_ca * math.exp(-survive_ratio)
+            if pre_ca.dtype != residual.dtype:
+                removed = (pre_ca * math.exp(-dt / c.tau_ca)) * clearance_fraction
+            self.ca = survivor + s
+        else:
+            self.ca = residual - removed + s
         self.last_scco_ca_removed = float(removed.mean())
 
         # --- Уровень 4 + P1: Метаболизм АТФ + Сомато-дендритная и Апикальная ошибка ---

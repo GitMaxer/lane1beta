@@ -150,6 +150,13 @@ class DendriticTree:
         self.last_apical_fep_error = 0.0
         self.last_apical_fep_error_available = False
 
+    def _strict_event_guard(self) -> bool:
+        """Opt-in forensic admission; absence preserves existing checkpoints."""
+        value = getattr(self, "strict_event_integrity", False)
+        if not isinstance(value, bool):
+            raise TypeError("strict_event_integrity must be bool")
+        return value
+
     @torch.no_grad()
     def advance_idle(self, dt_ms: float) -> None:
         """Relax dendritic state across an analytically skipped interval."""
@@ -160,9 +167,17 @@ class DendriticTree:
             return
         if dt > torch.finfo(self.bap_time.dtype).max:
             raise ValueError("idle dt_ms exceeds physical dendritic clock range")
-        self.branch_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
-        self.plateau = (self.plateau - dt).clamp_min(0.0)
-        self.bap_time = self.bap_time + dt
+        next_v = -70.0 + (self.branch_v + 70.0) * math.exp(-dt / 10.0)
+        next_plateau = (self.plateau - dt).clamp_min(0.0)
+        next_bap = self.bap_time + dt
+        # A representable increment is not necessarily a representable sum.
+        # Exceptional increments have no ordinary hot-path scan. Full
+        # finite-state checks are a forensic opt-in pending GPU cost evidence.
+        guard = self._strict_event_guard() or dt > torch.finfo(self.bap_time.dtype).max * 0.5
+        if guard and not bool(torch.stack([torch.isfinite(value).all() for value in
+                                            (next_v, next_plateau, next_bap)]).all()):
+            raise ValueError("nonfinite dendritic idle state candidate")
+        self.branch_v, self.plateau, self.bap_time = next_v, next_plateau, next_bap
         self.bursts = torch.zeros_like(self.bursts)
         self._last_branch_act = torch.zeros_like(self._last_branch_act)
         self._last_on = torch.zeros_like(self._last_on)
@@ -203,6 +218,17 @@ class DendriticTree:
         dt = float(dt)
         if not math.isfinite(dt) or dt <= 0.0:
             raise ValueError("dendritic dt must be finite and positive")
+        strict = self._strict_event_guard()
+        if plateau_receipt is not None and not isinstance(plateau_receipt, list):
+            raise TypeError("plateau_receipt must be a list")
+        events = (("x_in", x_in), ("soma_spikes", soma_spikes),
+                  ("apical_potential", apical_potential))
+        for name, value in events:
+            if value is None and name == "apical_potential":
+                continue
+            if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+                    or value.is_complex()):
+                raise ValueError(f"{name} must be a dense real tensor")
         x_in = self._master_input(x_in)
         soma_spikes = self._master_input(soma_spikes)
         apical_potential = self._master_input(apical_potential)
@@ -227,25 +253,39 @@ class DendriticTree:
             if (apical_potential.ndim != 2 or apical_potential.shape[1] != self.n
                     or apical_potential.shape[0] not in (1, B)):
                 raise ValueError(f"apical_potential must have shape [N] or [B, {self.n}].")
-        working_dtype = x_in.dtype if self.branch_v.shape[0] != B else self.branch_v.dtype
+        resize = self.branch_v.shape[0] != B
+        working_dtype = x_in.dtype if resize else self.branch_v.dtype
+        # A successful batch resize resets the chemistry-shifted threshold to
+        # its base; validate and use that actual candidate before reset.
+        theta_ca = getattr(self, "theta_ca_base", self.theta_ca) if resize else self.theta_ca
         limit = torch.finfo(working_dtype).max
         if dt > limit:
             raise ValueError("dendritic dt exceeds physical clock range")
         for name, value in (("theta_ca", self.theta_ca), ("theta_drop", self.theta_drop),
                             ("plateau_ms", self.plateau_ms), ("bac_window", self.bac_window),
-                            ("shifted_theta_ca", self.theta_ca - self.theta_drop)):
+                            ("shifted_theta_ca", self.theta_ca - self.theta_drop),
+                            ("resize theta_ca", theta_ca),
+                            ("resize shifted_theta_ca", theta_ca - self.theta_drop)):
             if not math.isfinite(float(value)) or abs(float(value)) > limit:
                 raise ValueError(f"{name} must be finite in physical dendritic range")
         if self.plateau_ms < 0.0 or self.bac_window < 0.0:
             raise ValueError("dendritic plateau and BAC intervals must be nonnegative")
-        if self.branch_v.shape[0] == B and self.branch_v.device != x_in.device:
+        if not resize and self.branch_v.device != x_in.device:
             raise ValueError("dendritic state device must match input; reset_state on input device")
-        if self.branch_v.shape[0] != B:
-            self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
+        if resize:
+            # Prepare the same three prior images as reset_state, without
+            # discarding the current batch or its unfinished credit on failure.
+            z = lambda *shape: torch.zeros(B, *shape, device=x_in.device, dtype=x_in.dtype)
+            prior_v = z(self.n, self.k).fill_(-70.0)
+            prior_plateau = z(self.n, self.k)
+            prior_bap = z(self.n).fill_(1e9)
+        else:
+            prior_v, prior_plateau, prior_bap = self.branch_v, self.plateau, self.bap_time
 
         # 1. Вход на каждую из K=7 ветвей + 7-уровневый каскад Beniaguev et al. (2021)
         branch_mask = self._branch_affinity(x_in.device, x_in.dtype)
-        n_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
+        raw_branch_in = x_in @ (self.w_syn.to(x_in.device) * branch_mask).t()  # [B, K]
+        n_branch_in = raw_branch_in
         if self.enable_deep_7level and self.k >= 5:
             # Нелинейное иерархическое взаимодействие дистальных ветвей с проксимальными
             n_branch_in = torch.tanh(n_branch_in) @ self.w_branch_cascade.to(x_in.device).t()
@@ -261,8 +301,8 @@ class DendriticTree:
         branch_target = n_branch_in * 60.0 - 70.0                 # [B, K]
         # Replace rather than mutate: light runtime snapshots may alias this
         # tensor until the next tick.
-        self.branch_v = torch.add(self.branch_v * (1.0 - lam),
-                                  branch_target.unsqueeze(1), alpha=lam)
+        next_v = torch.add(prior_v * (1.0 - lam),
+                           branch_target.unsqueeze(1), alpha=lam)
 
         # 3. BAC-firing + Active Dendritic Context Gating (ADCG):
         # soma_spikes is the previous neural tick's already available event.
@@ -270,14 +310,14 @@ class DendriticTree:
         # dendritic tick without introducing a same-tick soma↔dendrite loop.
         bap_age = torch.where(
             soma_spikes > 0,
-            torch.full_like(self.bap_time, max(0.0, float(dt))),
-            self.bap_time + float(dt),
+            torch.full_like(prior_bap, max(0.0, float(dt))),
+            prior_bap + float(dt),
         )
         # Недавний соматический спайк (bAP) и деполяризация апикального дендрита снижают порог θ_Ca
         th = torch.where(
             bap_age.unsqueeze(-1) < self.bac_window,
-            self.theta_ca - self.theta_drop,
-            torch.full_like(self.branch_v, self.theta_ca),
+            theta_ca - self.theta_drop,
+            torch.full_like(next_v, theta_ca),
         )
         if apical_potential is not None:
             ap_norm = ((apical_potential - (-70.0)) / 30.0).clamp(-1.0, 1.5)
@@ -288,17 +328,15 @@ class DendriticTree:
 
         # 4. Локальные Ca²⁺/NMDA-спайки на ветвях: ветвь > θ_Ca зажигает плато длиной plateau_ms
         # Нелинейный NMDA Mg²⁺-блок Яра–Стивенса на уровне каждой дендритной ветви:
-        mg_branch_gate = 1.0 / (1.0 + (1.0 / 3.57) * torch.exp(-0.062 * self.branch_v))
-        ignite = self.branch_v > th
-        self.plateau = torch.where(
+        mg_branch_gate = 1.0 / (1.0 + (1.0 / 3.57) * torch.exp(-0.062 * next_v))
+        ignite = next_v > th
+        next_plateau = torch.where(
             ignite,
-            torch.full_like(self.plateau, self.plateau_ms),
-            (self.plateau - dt).clamp(min=0.0),
+            torch.full_like(prior_plateau, self.plateau_ms),
+            (prior_plateau - dt).clamp(min=0.0),
         )
-        on_mask = self.plateau > 0
+        on_mask = next_plateau > 0
         on = on_mask.float()
-        # Без `.item()`: синхронизация снимается только читателем телеметрии.
-        self._ca_fraction_last = on.mean()
 
         # 5. Нелинейный отклик каждой из 7 ветвей s_k(V_k) с локальным NMDA/Ca²⁺ усилением
         branch_nonlin = torch.sigmoid(v - th / 50.0) * (1.0 + 1.5 * mg_branch_gate + 2.0 * on)  # [B, N, K]
@@ -319,6 +357,29 @@ class DendriticTree:
         else:
             somatic_integrated = linear_sum.clamp(0.0, 8.0)
 
+        target = soma_spikes.detach().to(device=x_in.device, dtype=x_in.dtype, copy=True)
+        # Clamps, tanh and event predicates can hide invalid input/overflows.
+        # Check both incoming payload and materialized owner candidates; use
+        # a single grouped host read on CUDA and commit no physical state on
+        # failure (the derived branch-affinity cache is process-local).
+        if strict or dt > limit * 0.5:
+            checked = [("x_in", x_in), ("soma_spikes", soma_spikes),
+                       ("raw branch projection", raw_branch_in),
+                       ("branch target", branch_target), ("branch voltage", next_v),
+                       ("BAC age", bap_age), ("BAC threshold", th),
+                       ("plateau", next_plateau), ("branch drive", branch_drive),
+                       ("linear somatic drive", linear_sum),
+                       ("somatic drive", somatic_integrated), ("teaching target", target)]
+            if apical_potential is not None:
+                checked.append(("apical_potential", apical_potential))
+            flags = torch.stack([torch.isfinite(value).all() for _, value in checked]).cpu().tolist()
+            for (name, _), finite in zip(checked, flags):
+                if not finite:
+                    raise ValueError(f"nonfinite dendritic {name}")
+        if resize:
+            self.reset_state(B, device=x_in.device, dtype=x_in.dtype)
+        self.branch_v, self.plateau, self.bap_time = next_v, next_plateau, bap_age
+        self._ca_fraction_last = on.mean()
         self.bursts = on.any(-1).float()
         # Local alpha credit must use the same drive that reaches the soma.
         # In centered mode the tonic baseline is removed (and clamped) above;
@@ -327,10 +388,7 @@ class DendriticTree:
         self._last_branch_act = branch_drive
         self._last_on = on
         self._last_somatic_pred = torch.sigmoid((somatic_integrated - 2.0) * 0.8)
-        self._last_somatic_target = soma_spikes.detach().to(
-            device=x_in.device, dtype=x_in.dtype, copy=True
-        )
-        self.bap_time = bap_age
+        self._last_somatic_target = target
         if plateau_receipt is not None:
             # The predicate is a fresh allocation, not an alias of plateau or
             # the floating physical cache. Ownership transfers to the caller's

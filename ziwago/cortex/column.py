@@ -771,6 +771,13 @@ class CorticalColumn:
                     gc=0.0, e2=0.0, h2s=0.0, zn=0.0, mg=0.0,
                     theta_shift_ext=(self._bcm_post_activity + theta_ltp_shift))
 
+        # Knowledge-pack warmup deliberately leaves the live chemistry and
+        # SLL-owned apical-gate credit available, but not forward-local
+        # column teaching (which also owns PV/SST and basal dendritic weights,
+        # independently of GenesisSynapse.learning_enabled).
+        if bool(getattr(self, "freeze_internal_warmup", False)):
+            learn = False
+
         # --- Уровень 2 (Hasselmo 2006) + Инновация 6: ACh, Окситоцин, Опиоиды и D1/D2 ---
         # Никотиновые рецепторы α4β2 + окситоцин усиливают восходящий вход (FF) в L4,
         # мускариновые рецепторы M1/M4 подавляют старую реверберацию при высоком ACh,
@@ -817,7 +824,17 @@ class CorticalColumn:
                 raise ValueError("Contact provenance requires unremapped FF delivery")
             # Borrow the drive-time effective matrix until the spike below.
             # No additional call to w_ff.drive or change of physiology.
-            contact_weight = self.w_ff.borrow_drive_weight()
+            try:
+                contact_weight = self.w_ff.borrow_drive_weight()
+            except RuntimeError:
+                # A cold silent PDSR projection deliberately creates no
+                # effective-weight buffer. No positive drive exists, so the
+                # contact selector will index zero rows; only shape/device
+                # metadata is needed. A missing buffer for any nonzero or
+                # nonfinite drive is still an integrity error.
+                if bool(torch.count_nonzero(ff_drive)):
+                    raise
+                contact_weight = self.w_ff.w_slow.detach()
         g_ampa = ff_drive.clamp(0.0, None) * 4.0 * nic_ff_gain * self.ff_layer_gain
         delivery = afferent_delivery.current_delivery()
         if delivery is not None:

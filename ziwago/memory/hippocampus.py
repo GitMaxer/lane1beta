@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 import torch
 
 from ..config import HippocampusCfg
+from ..core.sdr import _exact_nonnegative_id
 
 
 # Production passes the mean zonal extracellular adenosine here (not global
@@ -77,12 +78,50 @@ def _chronology_key(record):
     return record["source_sha256"], record["trajectory_id"], record["step"]
 
 
-def _provenance_adjacent(a, b, step_dir, counts):
+def _chronology_conflicts(records):
+    """Find jointly impossible resident attestations without inferring events.
+
+    Within a source/trajectory namespace, a record asserts its observed
+    step/tick and (for nonzero step) its predecessor's step/tick. A feasible
+    chronology has one tick per step and strictly increasing integer ticks.
+    Missing steps remain unobserved, but the available tick interval must
+    leave room for them. Contradictions quarantine that lineage only in the
+    explicit provenance gate; the default legacy replay remains unchanged.
+    """
+    lineages = {}
+    for record in records:
+        if record is None:
+            continue
+        slots = lineages.setdefault(_chronology_key(record)[:2], {})
+        step = record["step"]
+        slots.setdefault(step, set()).add(record["tick"])
+        if step:
+            slots.setdefault(step - 1, set()).add(record["previous_tick"])
+    conflicts = {}
+    for lineage, slots in lineages.items():
+        reasons = set()
+        if any(len(ticks) != 1 for ticks in slots.values()):
+            reasons.add("conflicting_step_tick")
+        # Single-valued constraints suffice to prove these contradictions.
+        # Multi-valued slots are already contradictory by themselves.
+        ordered = sorted((step, next(iter(ticks))) for step, ticks in slots.items()
+                         if len(ticks) == 1)
+        if any(tick < step for step, tick in ordered):
+            reasons.add("insufficient_origin_ticks")
+        if any(t2 - t1 < s2 - s1 for (s1,t1), (s2,t2) in zip(ordered, ordered[1:])):
+            reasons.add("insufficient_tick_spacing")
+        if reasons:
+            conflicts[lineage] = tuple(sorted(reasons))
+    return conflicts
+
+
+def _provenance_adjacent(a, b, step_dir, counts, conflicts=None):
     earlier, later = (a, b) if step_dir == 1 else (b, a)
     if earlier is None or later is None:
         return False
     ek, lk = _chronology_key(earlier), _chronology_key(later)
     return (counts[ek] == counts[lk] == 1 and ek[:2] == lk[:2]
+            and (conflicts is None or ek[:2] not in conflicts)
             and lk[2] == ek[2]+1 and later["previous_tick"] == earlier["tick"]
             and later["tick"] > earlier["tick"])
 
@@ -115,6 +154,14 @@ def _check_swr_policy(policy, report=None):
         raise ValueError("Invalid SWR transition policy or report")
 
 
+def _language_token_identity(value):
+    """The common native token address contract plus replay's int32 bound."""
+    token = _exact_nonnegative_id(value, "language token ID")
+    if token > 2**31 - 1:
+        raise ValueError("language token ID exceeds the replay address bound")
+    return token
+
+
 def valid_language_replay_payload(payload) -> bool:
     """Whether a stored payload can supply a real query/token replay target.
 
@@ -131,9 +178,9 @@ def valid_language_replay_payload(payload) -> bool:
             or not targets):
         return False
     try:
-        if any(isinstance(t, bool) or not 0 <= operator.index(t) <= 2**31 - 1 for t in targets):
-            return False
-    except (TypeError, ValueError, OverflowError):
+        for target in targets:
+            _language_token_identity(target)
+    except (TypeError, ValueError, RuntimeError, OverflowError):
         return False
     return bool(torch.isfinite(query.detach().float()).all())
 
@@ -1247,7 +1294,7 @@ class Hippocampus:
                 raise ValueError("language_payload requires a finite 64-wide query, nonnegative integer target_ids, and a stable key")
             payload = {
                 "query": query.detach().float().flatten().clone(),
-                "target_ids": [int(t) for t in target_ids],
+                "target_ids": [_language_token_identity(t) for t in target_ids],
                 "key": str(key),
                 "concepts": [str(c) for c in (concepts or [])],
             }
@@ -1646,6 +1693,7 @@ class Hippocampus:
         captures = ([_episode_chronology(e) for e in self.episodes]
                     if transition_policy == "provenance_only" else None)
         counts = Counter(_chronology_key(c) for c in captures if c is not None) if captures is not None else None
+        conflicts = _chronology_conflicts(captures) if captures is not None else None
         # A callback may insert/evict/reorder episodes or alter a CA3 tensor.
         # Pin selected identities before *either* replay policy calls a writer.
         # Selection, decay and accepted-transition policy remain unchanged.
@@ -1674,7 +1722,7 @@ class Hippocampus:
             if learn and prev_ca3_rep is not None:
                 eligible += 1
             proven = (transition_policy == "legacy" or _provenance_adjacent(
-                prev_chronology, current_chronology, step_dir, counts))
+                prev_chronology, current_chronology, step_dir, counts, conflicts))
             if learn and prev_ca3_rep is not None and proven:
                 accepted += 1
                 c1 = ca3.mean(0)
@@ -2257,6 +2305,12 @@ class SBCVSAShardedHippocampus:
         scaled = [(v, w / scale) for v, w in ordered]
         return scaled, sum(w for _, w in scaled)
 
+    def _ppr_normalized_neighbors(self, ordered):
+        """Query-local transition ratios, preserving exact scalar division."""
+        neighbors, total = self._ppr_weight_normalization(ordered)
+        denominator = max(1e-6, total)
+        return [(v, weight / denominator) for v, weight in neighbors]
+
     def ppr_associative_recall(
         self,
         seed_episode_ids: Optional[List[int]] = None,
@@ -2324,13 +2378,14 @@ class SBCVSAShardedHippocampus:
                 if u not in canonical_neighbors:
                     ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
                                      if v in self.episodes_vsa)
-                    canonical_neighbors[u] = self._ppr_weight_normalization(ordered)
-                nbrs, w_sum = canonical_neighbors[u]
+                    canonical_neighbors[u] = self._ppr_normalized_neighbors(ordered)
+                nbrs = canonical_neighbors[u]
+                source_flow = alpha * pu
                 if not nbrs:
-                    p_next[u] = p_next.get(u, 0.0) + alpha * pu
+                    p_next[u] = p_next.get(u, 0.0) + source_flow
                     continue
-                for v, w_uv in nbrs:
-                    flow = alpha * pu * (w_uv / max(1e-6, w_sum))
+                for v, ratio in nbrs:
+                    flow = source_flow * ratio
                     p_next[v] = p_next.get(v, 0.0) + flow
                     if v not in parent_map and u in parent_map:
                         parent_map[v] = u
@@ -2356,13 +2411,14 @@ class SBCVSAShardedHippocampus:
                     for cu, p_cu in sorted(c_curr.items()):
                         if cu not in canonical_concept_neighbors:
                             ordered = sorted(self.concept_adj.get(cu, {}).items())
-                            canonical_concept_neighbors[cu] = self._ppr_weight_normalization(ordered)
-                        cnbrs, cw_sum = canonical_concept_neighbors[cu]
+                            canonical_concept_neighbors[cu] = self._ppr_normalized_neighbors(ordered)
+                        cnbrs = canonical_concept_neighbors[cu]
+                        source_flow = alpha * p_cu
                         if not cnbrs:
-                            c_next[cu] = c_next.get(cu, 0.0) + alpha * p_cu
+                            c_next[cu] = c_next.get(cu, 0.0) + source_flow
                             continue
-                        for cv, cw in cnbrs:
-                            c_next[cv] = c_next.get(cv, 0.0) + alpha * p_cu * (cw / max(1e-6, cw_sum))
+                        for cv, ratio in cnbrs:
+                            c_next[cv] = c_next.get(cv, 0.0) + source_flow * ratio
                             if cv not in c_parent:
                                 c_parent[cv] = cu
                     c_curr = c_next

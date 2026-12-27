@@ -20,9 +20,31 @@
 from __future__ import annotations
 
 import math
+import operator
 from typing import Tuple
 
 import torch
+
+
+def _exact_ring_integer(value, name: str) -> int:
+    """Identity/capacity receipts are discrete; never truncate real values."""
+    if (isinstance(value, bool) or getattr(getattr(value, "dtype", None), "kind", None) == "b"
+            or (isinstance(value, torch.Tensor) and
+                (value.dtype == torch.bool or value.ndim != 0))):
+        raise ValueError(f"NSM {name} must be an integer counter")
+    try:
+        return operator.index(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"NSM {name} must be an integer counter") from exc
+
+
+def _real_context(value, *, device) -> torch.Tensor:
+    raw = torch.as_tensor(value)
+    if raw.layout != torch.strided or raw.is_complex():
+        raise ValueError("episode or query context must be a dense real tensor")
+    # Preserve the old explicit FP32 ingress for Python/NumPy inputs even
+    # if an external caller changed torch's default floating dtype.
+    return torch.as_tensor(value, dtype=torch.float32, device=device).detach().reshape(-1)
 
 
 class NarrativeSelfModule:
@@ -80,7 +102,7 @@ class NarrativeSelfModule:
         """Зафиксировать полный эпизод (NSM-1: без усечённых выжимок)."""
         # The NSM owns CPU buffers. Copy small CUDA contexts to that explicit
         # storage device instead of allowing a later CPU/GPU matmul failure.
-        h = torch.as_tensor(h, dtype=torch.float32).detach().to(self.H.device).reshape(-1)
+        h = _real_context(h, device=self.H.device)
         if h.numel() != self.d_vec:
             raise ValueError("episode context dimension mismatch")
         if not bool(torch.isfinite(h).all()):
@@ -143,7 +165,7 @@ class NarrativeSelfModule:
         idx = self._active_at(t)
         if idx.numel() == 0 or int(top_k) <= 0:
             return torch.zeros(0, dtype=torch.long), torch.zeros(0)
-        q = torch.as_tensor(q, dtype=torch.float32).detach().to(self.H.device).reshape(-1)
+        q = _real_context(q, device=self.H.device)
         if q.numel() != self.d_vec:
             raise ValueError("query dimension mismatch")
         if not bool(torch.isfinite(q).all()):
@@ -244,7 +266,8 @@ class NarrativeSelfModule:
         missing = sorted(required.difference(sd))
         if missing:
             raise ValueError(f"NSM state is missing required fields: {missing}")
-        if int(sd["d_vec"]) != self.d_vec or int(sd["max_episodes"]) != self.max_episodes:
+        if (_exact_ring_integer(sd["d_vec"], "d_vec") != self.d_vec
+                or _exact_ring_integer(sd["max_episodes"], "max_episodes") != self.max_episodes):
             raise ValueError("NSM state shape mismatch")
         scalars = {name: float(sd[name]) for name in
                    ("alpha", "tau_ep", "tau_m", "eps", "prior_bound")}
@@ -265,14 +288,34 @@ class NarrativeSelfModule:
         }
         tensors = {}
         for name, (shape, dtype) in specs.items():
-            value = torch.as_tensor(sd[name], dtype=dtype, device=self.H.device)
-            if tuple(value.shape) != shape:
+            source = sd[name]
+            raw = torch.as_tensor(source, device=self.H.device)
+            if raw.layout != torch.strided or raw.is_complex():
+                raise ValueError(f"NSM state tensor {name!r} must be dense and real")
+            if tuple(raw.shape) != shape:
                 raise ValueError(f"NSM state tensor {name!r} shape mismatch")
-            if not bool(torch.isfinite(value).all()):
+            # Non-tensor inputs may be Python double lists. Validate their
+            # original precision rather than hiding bounds by default FP32
+            # inference; explicit FP32 legacy timestamps still migrate.
+            if not isinstance(source, torch.Tensor):
+                raw = torch.as_tensor(source, dtype=torch.float64, device=self.H.device)
+            if not bool(torch.isfinite(raw).all()):
                 raise ValueError(f"NSM state tensor {name!r} must be finite")
+            if name == "t" and bool((raw < 0.).any()):
+                raise ValueError("NSM state timestamp must be non-negative")
+            if name == "v" and bool(((raw < -1.) | (raw > 1.)).any()):
+                raise ValueError("NSM state valence is outside [-1, 1]")
+            if name == "s" and bool(((raw < 0.) | (raw > 1.)).any()):
+                raise ValueError("NSM state salience is outside [0, 1]")
+            if name == "role_key" and not bool(((raw == -1.) | (raw == 1.)).all()):
+                raise ValueError("NSM state role_key must be bipolar")
+            value = raw.to(dtype=dtype)
+            if not bool(torch.isfinite(value).all()):
+                raise ValueError(f"NSM state tensor {name!r} is not finite in its receiving dtype")
             tensors[name] = value.clone()
 
-        count, ptr = int(sd["count"]), int(sd["ptr"])
+        count = _exact_ring_integer(sd["count"], "count")
+        ptr = _exact_ring_integer(sd["ptr"], "ptr")
         if not 0 <= count <= self.max_episodes or not 0 <= ptr < self.max_episodes:
             raise ValueError("NSM state ring-buffer counters are out of range")
         if count < self.max_episodes and ptr != count:

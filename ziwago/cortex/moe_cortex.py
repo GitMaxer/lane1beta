@@ -41,11 +41,13 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 import importlib
 import math
+from numbers import Integral
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 from ziwago.evaluation.gates import copy_checkpoint_tensor
+from .routing_ids import validate_route_lock_ids
 
 
 # Порог «большого» тензора для лёгкого снимка: 1 MiB (1 048 576 байт). Замер показал, что
@@ -154,6 +156,24 @@ def _zone_context_host_values(atp, ado, f_mod, enabled):
             f_mod.detach().cpu().tolist() if f_mod is not None else None)
 
 
+def _pack_mesh_chemical_snapshot(atp, ado, load, device):
+    """Owned FP32 [zone, ATP/ADO/load] receipt; never alias physical pools."""
+    if (device.type == "cpu" and load is not None
+            and atp.device.type == "cpu" and ado.device.type == "cpu"
+            and load.device.type == "cpu"
+            and atp.dtype == ado.dtype == load.dtype == torch.float64):
+        # Native physiology owns CPU FP64 zone vectors. One packed cast
+        # preserves each value's FP64 -> FP32 rounding with two allocations
+        # (stack, cast), not three individual casts plus stack.
+        return torch.stack((atp, ado, load), dim=1).to(dtype=torch.float32).detach()
+    # Existing optional/heterogeneous and CUDA behavior is unchanged.
+    atp = atp.to(device=device, dtype=torch.float32)
+    ado = ado.to(device=device, dtype=torch.float32)
+    load = (torch.zeros_like(atp) if load is None
+            else load.to(device=device, dtype=torch.float32))
+    return torch.stack((atp, ado, load), dim=1).detach()
+
+
 def export_runtime_tree(value, exclude=(), _tensor_memo=None,
                       reuse_tensors=False, _versions=None, _force_clone=False):
     """Copy data-only state while preserving shared tensors within the snapshot."""
@@ -178,7 +198,13 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
     if isinstance(value, slice):
         return {"__slice__": [value.start, value.stop, value.step]}
     if isinstance(value, torch.Generator):
-        return {"__generator__": value.get_state().clone(), "device": str(value.device)}
+        # Like tensors, a shared generator is one mutable stream. Preserve its
+        # receipt identity inside this exported tree without changing the
+        # serialized fields or ordinary independent-stream bytes.
+        if id(value) not in _tensor_memo:
+            _tensor_memo[id(value)] = {"__generator__": value.get_state().clone(),
+                                       "device": str(value.device)}
+        return _tensor_memo[id(value)]
     if isinstance(value, (torch.dtype, torch.device)):
         return {"__torch_type__": str(value)}
     if isinstance(value, dict):
@@ -239,6 +265,7 @@ _LEGACY_TAG_MODULE = {
 }
 _MAIN_RUNTIME_CLASSES = {"ThetaGammaRoleFillerBinder", "ConversationalDialogueState",
                          "DendriticPlateauMatrixReadout", "BA44AttractorSyntaxBridge"}
+_RUNTIME_GENERATOR_MEMO = "__runtime_generator_memo__"
 _RUNTIME_TENSOR_TARGETS = "__runtime_tensor_targets__"
 _RUNTIME_OVERLAP_TARGETS = "__runtime_overlap_targets__"
 _RUNTIME_OBJECT_IDS = "__runtime_object_ids__"
@@ -299,9 +326,15 @@ def _prepare_overlap_safe_sources(current, state, memo) -> None:
 
     def visit(cur, saved):
         if isinstance(saved, torch.Tensor):
-            key = _storage_key(saved)
-            if cur is not saved and key is not None and key in target_storages:
-                copies.setdefault(id(saved), saved.detach().clone())
+            # setdefault would eagerly materialize its cloned argument for
+            # every occurrence, even after this exact saved owner already has
+            # a safe before-image. Preserve one copy per tensor identity (not
+            # per backing storage; distinct views may cover different bytes).
+            source_id = id(saved)
+            if source_id not in copies:
+                key = _storage_key(saved)
+                if cur is not saved and key is not None and key in target_storages:
+                    copies[source_id] = saved.detach().clone()
             return
         if isinstance(saved, dict):
             if "__object_ref__" in saved or "__path__" in saved or "__slice__" in saved:
@@ -488,12 +521,17 @@ def _runtime_tensor_bytes_equal(current, saved):
 
 def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=False,
                       _remove_missing_attributes=False, _adopt_checkpoint_tensors=False,
-                      _copy_checkpoint_tensors=False):
+                      _copy_checkpoint_tensors=False, *, _generator_memo=None):
     """Restore data-only state without breaking shared tensor identity."""
     if _tensor_memo is None:
         _tensor_memo = {}
         if _reuse_current_tensors:
             _prepare_overlap_safe_sources(current, state, _tensor_memo)
+    # Generator ownership is independent of tensor alias preparation. Passing
+    # a prefilled tensor memo merely to carry the generator ledger would
+    # bypass the existing root overlap preflight and can corrupt snapshots.
+    if _generator_memo is not None:
+        _tensor_memo[_RUNTIME_GENERATOR_MEMO] = _generator_memo
     if isinstance(state, (torch.Tensor, _PackedSynapse)):
         # Memoize the snapshot owner, never the temporary decompressed view.
         if id(state) not in _tensor_memo:
@@ -555,8 +593,24 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     if "__slice__" in state:
         return slice(*state["__slice__"])
     if "__generator__" in state:
-        gen = current if isinstance(current, torch.Generator) else torch.Generator(device=state["device"])
+        generator_memo = _tensor_memo.setdefault(_RUNTIME_GENERATOR_MEMO, {})
+        by_source = generator_memo.setdefault("sources", {})
+        claimed = generator_memo.setdefault("targets", set())
+        source_id = id(state)
+        if source_id in by_source:
+            return by_source[source_id]
+        device = torch.device(state["device"])
+        if (isinstance(current, torch.Generator) and current.device == device
+                and id(current) not in claimed):
+            gen = current
+        else:
+            # A corrupted receiver can alias otherwise independent streams.
+            # Reuse an existing generator no more than once per restore, even
+            # across separate core/Cortex/language snapshot sections.
+            gen = torch.Generator(device=device)
         gen.set_state(state["__generator__"])
+        by_source[source_id] = gen
+        claimed.add(id(gen))
         return gen
     if "__torch_type__" in state:
         name = state["__torch_type__"]
@@ -611,6 +665,14 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         if (module == "ziwago.organism.integrated" and name == "IntegrationConfig"
                 and "volume_h2s_nmda_enabled" not in attrs):
             vars(obj).pop("volume_h2s_nmda_enabled", None)
+        # Old DHT snapshots may omit the reverse PPR adjacency cache. The
+        # restored forward graph may have a different owner; keeping the
+        # recipient's old reverse map would leave dangling edges on eviction.
+        # Preserve current snapshots (including their present cache) exactly.
+        # A missing legacy cache is lazily reconstructed by the DHT itself.
+        if (module == "ziwago.memory.hippocampus" and name == "SBCVSAShardedHippocampus"
+                and "_ppr_incoming" not in attrs):
+            vars(obj).pop("_ppr_incoming", None)
         # B.3: снимок родительского класса (напр. v19 NeuroChemistry/ChemState),
         # восстановленный поверх живого подкласса (OrganismPhysiology/V20ChemState),
         # не знает о полях подкласса — их нельзя удалять (иначе теряются zone_atp,
@@ -728,14 +790,16 @@ def export_runtime_paths(root, paths, *, pack_synapses=False) -> Dict[str, objec
 
 
 def load_runtime_paths(root, state: Dict[str, object], *,
-                       reuse_current_tensors: bool = False) -> None:
+                       reuse_current_tensors: bool = False,
+                       generator_memo=None) -> None:
     if state.get("runtime_version") != 1 or "paths" not in state or "values" not in state:
         raise ValueError("Invalid selective runtime snapshot")
     paths = [tuple(path) for path in state["paths"]]
     values = state["values"]
     if len(paths) != len(values):
         raise ValueError("Selective runtime paths and values are misaligned")
-    tensor_memo = {}
+    tensor_memo = ({} if generator_memo is None else
+                   {_RUNTIME_GENERATOR_MEMO: generator_memo})
     current_values = []
     for path in paths:
         try:
@@ -1537,14 +1601,42 @@ class BlockSparse32x32Connector:
             weights = self.block_weights.to(device=x_pre.device, dtype=x_pre.dtype)
             dense_weights = torch.zeros(
                 self.n_post, self.n_pre, device=x_pre.device, dtype=x_pre.dtype)
-            post_blocks = torch.arange(self.n_blocks_post, device=x_pre.device)[:, None, None, None]
-            post_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, None, :]
-            pre_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, :, None]
-            rows = (post_blocks * self.block_size + post_offsets).expand_as(weights)
-            cols = (self.col_indices.to(x_pre.device)[:, :, None, None] * self.block_size
-                    + pre_offsets).expand_as(weights)
-            dense_weights.index_put_(
-                (rows.reshape(-1), cols.reshape(-1)), weights.reshape(-1), accumulate=True)
+            indices = self.col_indices.to(x_pre.device)
+            # Canonical, unique CPU block coordinates need no flattened pair
+            # of full-size row/column index arrays. Scatter-add preserves the
+            # original +0 accumulation (including signed zero) and final GEMM.
+            # Keep the existing path on CUDA, low precision, differentiable,
+            # nonfinite, duplicated and malformed/legacy coordinate layouts.
+            fast = (x_pre.device.type == "cpu"
+                    and weights.dtype in (torch.float32, torch.float64)
+                    # Small CPU blocks were slower in paired measurement.
+                    and min(self.n_pre, self.n_post) >= 512
+                    and weights.numel() >= 196608
+                    and not weights.requires_grad and not x_pre.requires_grad
+                    and weights.shape == (self.n_blocks_post, self.active_blocks_per_row,
+                                          self.block_size, self.block_size)
+                    and indices.dtype == torch.long
+                    and indices.layout == torch.strided
+                    and indices.shape == (self.n_blocks_post, self.active_blocks_per_row))
+            if fast:
+                ordered = indices.sort(dim=1).values
+                fast = bool(((ordered >= 0) & (ordered < self.n_blocks_pre)).all()
+                            and (ordered[:, 1:] != ordered[:, :-1]).all()
+                            and torch.isfinite(weights).all())
+            if fast:
+                src = weights.permute(0, 3, 1, 2)
+                dense_weights.view(self.n_blocks_post, self.block_size,
+                                   self.n_blocks_pre, self.block_size).scatter_add_(
+                    2, indices[:, None, :, None].expand_as(src), src)
+            else:
+                post_blocks = torch.arange(self.n_blocks_post, device=x_pre.device)[:, None, None, None]
+                post_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, None, :]
+                pre_offsets = torch.arange(self.block_size, device=x_pre.device)[None, None, :, None]
+                rows = (post_blocks * self.block_size + post_offsets).expand_as(weights)
+                cols = (indices[:, :, None, None] * self.block_size
+                        + pre_offsets).expand_as(weights)
+                dense_weights.index_put_(
+                    (rows.reshape(-1), cols.reshape(-1)), weights.reshape(-1), accumulate=True)
             out = x_pre @ dense_weights.t()
             self.last_active_tiles = self.n_blocks_post * self.n_blocks_pre
             self.last_flop_efficiency = 0.0
@@ -1898,22 +1990,41 @@ class CorticalSynapticMesh:
         source using the exact same target indices and connection weights.
         This is a linear transpose, not a normalized inverse projection.
         """
+        # Do not silently convert an invalid address or complex event receipt
+        # into another real feedback path. Native callers supply integer zone
+        # IDs and real credit; NumPy integer scalars remain valid.
+        scalar_tensor = (torch.is_tensor(zone_id) and zone_id.ndim == 0
+                         and zone_id.dtype in (torch.uint8, torch.int8, torch.int16,
+                                               torch.int32, torch.int64))
+        if isinstance(zone_id, bool) or not (isinstance(zone_id, Integral) or scalar_tensor):
+            raise ValueError("zone_id must be an integer scalar")
         zone = int(zone_id)
         if not 0 <= zone < self.n_zones:
             raise ValueError(f"zone_id must be in [0, {self.n_zones}), got {zone}")
-        credit = torch.as_tensor(population_credit).detach().float()
+        raw_credit = torch.as_tensor(population_credit)
+        if raw_credit.is_complex() or raw_credit.is_quantized or raw_credit.layout != torch.strided:
+            raise ValueError("Population credit must be dense real numeric data")
+        credit = raw_credit.detach().float()
         if credit.ndim < 1 or credit.shape[-1] != self.n_population:
             raise ValueError(
                 "Population credit's final dimension must equal mesh width "
                 f"({self.n_population}), got {tuple(credit.shape)}")
         if not bool(torch.isfinite(credit).all()):
             raise ValueError("Population credit must be finite")
-        targets = self.zone_targets[zone].to(device=credit.device, dtype=torch.long)
-        weights = self.zone_connection_weights[zone].to(
-            device=credit.device, dtype=credit.dtype)
-        expected = (self.n_population, self.connections_per_source)
-        if tuple(targets.shape) != expected or tuple(weights.shape) != expected:
+        # Validate the actual sparse map before dtype/device conversion. A
+        # fractional target used to be truncated by .long(), addressing a
+        # potentially different destination than the native forward map.
+        target_map, weight_map = self.zone_targets, self.zone_connection_weights
+        expected = (self.n_zones, self.n_population, self.connections_per_source)
+        if (not torch.is_tensor(target_map) or not torch.is_tensor(weight_map)
+                or target_map.shape != expected or weight_map.shape != expected):
             raise ValueError("Mesh zone projection has an invalid sparse-map shape")
+        if (target_map.layout != torch.strided or weight_map.layout != torch.strided
+                or target_map.dtype != torch.long
+                or weight_map.is_complex() or weight_map.is_quantized):
+            raise ValueError("Mesh zone projection requires native int64 integer targets and dense real weights")
+        targets = target_map[zone].to(device=credit.device, dtype=torch.long)
+        weights = weight_map[zone].to(device=credit.device, dtype=credit.dtype)
         if (not bool(torch.isfinite(weights).all())
                 or bool((weights < 0.0).any())
                 or bool((targets < 0).any())
@@ -1929,6 +2040,34 @@ class CorticalSynapticMesh:
                   enable_ne_surprise_gain: bool = True,
                   sparse_projection: bool = False,
                   ) -> MeshPopulationPattern:
+        # Validate raw type/geometry before casts can discard evidence or the
+        # batch/device transition can alter the owner. Metadata checks only:
+        # no new CUDA host read or per-edge value scan on the ordinary path.
+        def real_dense(value):
+            return (torch.is_tensor(value) and value.layout == torch.strided
+                    and not value.is_complex() and not value.is_quantized)
+
+        real_inputs = [("spikes", spikes_by_zone), ("zone_weights", zone_weights),
+                       ("population_state", self.population_state)]
+        if prediction_error_by_zone is not None:
+            real_inputs.append(("prediction_error", prediction_error_by_zone))
+        if chemistry is not None:
+            real_inputs.append(("zone_state", chemistry.zone_state))
+        for name, value in real_inputs:
+            if not real_dense(value):
+                raise ValueError(f"Mesh {name} must be a real strided tensor")
+        for targets, weights, eligibility, expected in (
+                (self.zone_targets, self.zone_connection_weights, self.eligibility,
+                 (self.n_zones, self.n_population, self.connections_per_source)),
+                (self.recurrent_targets, self.recurrent_connection_weights, self.recurrent_eligibility,
+                 (self.n_population, self.connections_per_source))):
+            if (not real_dense(targets) or targets.dtype != torch.long
+                    or tuple(targets.shape) != expected):
+                raise ValueError("Mesh map indices must have exact long tensor shape")
+            if not all(real_dense(t) and tuple(t.shape) == expected
+                       for t in (weights, eligibility)):
+                raise ValueError("Mesh map weights and eligibility must be real tensors of exact shape")
+
         spikes = spikes_by_zone.detach().float()
         if spikes.ndim != 3 or spikes.shape[0] != self.n_zones or spikes.shape[2] != self.n_population:
             raise ValueError("Mesh expects spikes_by_zone with shape [zones, batch, population]")
@@ -2005,7 +2144,11 @@ class CorticalSynapticMesh:
                 # reference, so the nominal state is exactly neutral. The response
                 # changes gain only in proportion to local surprise and cannot mute
                 # a sender below half of its ungated value.
-                ne_occupancy = ne_level / (ne_level + ne_reference)
+                ne_sum = ne_level + ne_reference
+                # A finite pair can overflow its sum in the host scalar
+                # domain. Retain the old operation order for all finite sums.
+                ne_occupancy = (ne_level / ne_sum if math.isfinite(ne_sum)
+                                else 1.0 / (1.0 + ne_reference / ne_level))
                 ne_surprise_gain = (
                     1.0 + (ne_occupancy - 0.5) * prediction_error
                 ).clamp(0.5, 1.5)
@@ -2113,7 +2256,7 @@ class CorticalSynapticMesh:
             local_chemical_gain=local_gain.detach(),
             ne_surprise_gain_by_zone=ne_surprise_gain.detach(),
             global_release_gain=float(global_release_gain),
-            recurrent_retention=float(retention), telemetry=telemetry,
+            recurrent_retention=float(retention), telemetry=dict(telemetry),
             zonal_eligibility=(self.eligibility.detach().clone()
                                if capture_eligibility else None),
             recurrent_eligibility=(self.recurrent_eligibility.detach().clone()
@@ -2767,20 +2910,7 @@ class SparselyGatedCorticalMoE:
         return count
 
     def _checked_route_ids(self, values):
-        if values is None:
-            return None
-        if not isinstance(values, (list, tuple)):
-            raise TypeError("forced expert IDs must be a list or tuple")
-        try:
-            ids = [int(value) for value in values]
-        except (ValueError, TypeError, OverflowError) as exc:
-            raise ValueError("forced expert IDs must contain integer indices") from exc
-        if (not 2 <= len(ids) <= 3
-                or any(isinstance(v, bool) or i != v for v, i in zip(values, ids))
-                or len(set(ids)) != len(ids)
-                or any(i < 0 or i >= self.n_columns for i in ids)):
-            raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
-        return ids
+        return validate_route_lock_ids(values, self.n_columns)
 
     def _check_router_input(self, x_in):
         # Matmul admission must precede the cortical clock and chemical owners.
@@ -2857,7 +2987,9 @@ class SparselyGatedCorticalMoE:
             held = torch.tensor(forced_ids, dtype=torch.long, device=raw_logits.device)
             top_vals, order = raw_logits.index_select(0, held).sort(descending=True, stable=True)
             active_ids = held[order].tolist()
-        self._last_active_ids = active_ids
+        # The returned route is a receipt, not a mutable handle to the
+        # lag-router state used to drive the next physical tick.
+        self._last_active_ids = list(active_ids)
 
         gate_weights = torch.zeros(self.n_columns, device=x_vec.device)
         soft_w = torch.softmax(top_vals, dim=0)
@@ -3381,13 +3513,9 @@ class SparselyGatedCorticalMoE:
 
         chemical_snapshot = None
         if external:
-            zone_atp = organism_context["zone_atp"].to(device=x_in.device, dtype=torch.float32)
-            zone_ado = organism_context["zone_ado"].to(device=x_in.device, dtype=torch.float32)
-            if raw_zone_load is None:
-                zone_load = torch.zeros_like(zone_atp)
-            else:
-                zone_load = raw_zone_load.to(device=x_in.device, dtype=torch.float32)
-            zone_state = torch.stack((zone_atp, zone_ado, zone_load), dim=1).detach()
+            zone_state = _pack_mesh_chemical_snapshot(
+                organism_context["zone_atp"], organism_context["zone_ado"],
+                raw_zone_load, x_in.device)
             global_state = {
                 key: float(value)
                 for key, value in organism_context.items()
@@ -3707,8 +3835,8 @@ class SparselyGatedCorticalMoE:
                     paths.extend(("columns", cid, synapse_name, name) for name in fields)
         return paths
 
-    def load_dynamic_state_dict(self, state: Dict[str, object]) -> None:
-        load_runtime_paths(self, state, reuse_current_tensors=True)
+    def load_dynamic_state_dict(self, state: Dict[str, object], *, generator_memo=None) -> None:
+        load_runtime_paths(self, state, reuse_current_tensors=True, generator_memo=generator_memo)
 
     def export_state_dict(self, reuse_tensors: bool = False,
                          versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None
@@ -3727,7 +3855,7 @@ class SparselyGatedCorticalMoE:
                         remove_missing_attributes: bool = False,
                         versions: Optional[Dict[int, Tuple[torch.Tensor, int]]] = None,
                         adopt_checkpoint_tensors: bool = False,
-                        copy_checkpoint_tensors: bool = False) -> None:
+                        copy_checkpoint_tensors: bool = False, *, generator_memo=None) -> None:
         if "state" not in state:
             raise ValueError("MoE snapshot is missing its complete runtime tree")
         # `_reuse_current_tensors=True` — восстановление идёт В ЖИВЫЕ тензоры
@@ -3736,6 +3864,7 @@ class SparselyGatedCorticalMoE:
         # клонировался бы целиком — 1.76 ГБ вместо нуля.
         runtime_version = int(state.get("runtime_version", 1))
         load_runtime_tree(self, state["state"],
+                          _generator_memo=generator_memo,
                           _reuse_current_tensors=True,
                           _remove_missing_attributes=remove_missing_attributes,
                           _adopt_checkpoint_tensors=adopt_checkpoint_tensors,

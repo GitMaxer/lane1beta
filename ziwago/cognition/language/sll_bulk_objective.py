@@ -19,6 +19,23 @@ def _merge_centered_partition(maximum, logz, logits):
     return next_max,torch.logaddexp(logz+(maximum-next_max),block_logz+(block_max-next_max))
 
 
+def _finite_diagnostic_mean(values):
+    """Preserve normal mean bytes; rescue overflow of a finite row reduction.
+
+    Called by report-only scoring metrics on nonempty rows. The ordinary
+    float conversion already collects a host scalar, no extra host sync.
+    A nonfinite result is never published as a supposedly finite diagnostic.
+    """
+    result = float(values.mean())
+    if not math.isfinite(result):
+        magnitude = values.abs().amax()
+        denominator = torch.where(magnitude > 0, magnitude, torch.ones_like(magnitude))
+        result = float((values / denominator).mean() * magnitude)
+        if not math.isfinite(result):
+            raise ValueError("Unrepresentable diagnostic mean")
+    return result
+
+
 class _ChunkedCE(torch.autograd.Function):
     @staticmethod
     def forward(ctx,x,w,a,b,ids,masses,chunk):
@@ -151,7 +168,7 @@ def score_full_vocab(features,weight,targets,chunk=4096):
             value,index=logits.max(1);improved=value>best;best=torch.maximum(best,value);winner=torch.where(improved,index+i,winner)
     nll=logz-(selected-maximum)
     if not bool(finite & torch.isfinite(nll).all()):raise ValueError("Nonfinite or unrepresentable heldout logits/NLL")
-    return {'positions':len(x),'mean_nll':float(nll.mean()),'correct':int((winner==targets).sum())}
+    return {'positions':len(x),'mean_nll':_finite_diagnostic_mean(nll),'correct':int((winner==targets).sum())}
 
 
 def _assert_source_projector(loop, model):

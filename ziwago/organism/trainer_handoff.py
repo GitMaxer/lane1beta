@@ -37,23 +37,45 @@ class HandoffError(ValueError):
     """Rejected before any assignment, or staged trial failed."""
 
 
+def _logical_byte_chunk(chunk):
+    cpu = chunk.detach().cpu().contiguous()
+    # Resolve lazy value metadata only after the bounded host transfer. A
+    # dtype bitcast does not resolve these flags and raises on a flagged view.
+    if cpu.is_neg():
+        cpu = cpu.resolve_neg()
+    if cpu.is_conj():
+        cpu = cpu.resolve_conj()
+    return cpu.view(torch.uint8).numpy()
+
+
 def _tensor_chunks(tensor):
     # Keep logical row-major bytes and bounded host transfers. A large strided
     # view is traversed by first-axis slices instead of cloning it wholesale.
     if tensor.numel() == 0:
         return
+    # PyTorch's lazy complex negative materialization can produce different
+    # signed-zero bits depending on the chunk layout (including when conjugate
+    # is also set). Require an explicit unflagged materialization in that case;
+    # normal dense complex and isolated conjugate views remain supported.
+    if tensor.is_neg() and tensor.is_complex():
+        raise HandoffError("Materialize a lazy complex negative tensor before fingerprinting")
+    # CPU BF16 lazy neg can also canonicalize NaN payloads differently by
+    # vectorization/chunk size. Preserve the digest's exact-bit contract
+    # instead of silently choosing a chunk-dependent materialization.
+    if tensor.is_neg() and tensor.dtype == torch.bfloat16:
+        raise HandoffError("Materialize a lazy BF16 negative tensor before fingerprinting")
     if tensor.is_contiguous() or tensor.numel() * tensor.element_size() <= _CHUNK:
         flat = tensor.reshape(-1)
         size = max(1, _CHUNK // tensor.element_size())
         if flat.numel() <= size:
             # Most runtime metadata tensors are small. Avoid constructing a
             # tuple of split tensor views for a single logical byte chunk.
-            yield flat.detach().cpu().contiguous().view(torch.uint8).numpy()
+            yield _logical_byte_chunk(flat)
         else:
             # Keep the original multi-chunk path. A single host byte view
             # did not show a reliable performance benefit on large CPU tensors.
             for chunk in flat.split(size):
-                yield chunk.detach().cpu().contiguous().view(torch.uint8).numpy()
+                yield _logical_byte_chunk(chunk)
     else:
         # Batch logical rows while keeping the same byte stream. Each packed
         # slice is at most _CHUNK bytes; a single larger row recurses as before.
@@ -219,6 +241,50 @@ def _module(core, slot_id):
     raise HandoffError(f"No live staged adapter for slot {slot_id!r}")
 
 
+def _require_disjoint_owner_storage(owners):
+    """Single-slot assignment needs independent physical write coordinates.
+
+    Compare actual address spans, not Python tensor IDs or backing storage
+    identity. Contiguous disjoint views of the same allocation are legal.
+    Intersecting noncontiguous spans cannot establish independent writes and
+    are rejected conservatively (not asserted to overlap at every element).
+    This is metadata-only: no native tensor values are written.
+    """
+    spans = []
+    for name, value in owners.items():
+        if not value.numel():
+            continue
+        if (value.layout != torch.strided or any(s < 0 for s in value.stride())
+                or torch._debug_has_internal_overlap(value) != 0):
+            raise HandoffError(f"Cannot establish independent storage for module owner {name}")
+        start = value.data_ptr()
+        end = start + (1 + sum((n - 1) * s for n, s in zip(value.shape, value.stride()))) * value.element_size()
+        for other, device, low, high, contiguous in spans:
+            if value.device == device and start < high and low < end:
+                if value.is_contiguous() and contiguous:
+                    raise HandoffError(f"Overlapping module owner storage: {other}, {name}")
+                raise HandoffError(f"Cannot establish disjoint module owner storage: {other}, {name}")
+        spans.append((name, value.device, start, end, value.is_contiguous()))
+
+
+def _require_native_owner_storage(core):
+    """Check all registered native trainable owner coordinates, metadata only.
+
+    A single selected slot must not alias an unrelated registered slot.
+    This is not a storage census of other runtime tensors or external views.
+    Reduced protocol fixtures may expose no cortical owner inventory.
+    """
+    cortex = core.moe_cortex
+    owners = {(f"cortex/{zone}", name): getattr(column, name).w_slow
+              for zone, column in enumerate(getattr(cortex, "columns", ()))
+              for name in ("w_ff", "w_fb", "w_rec")}
+    mesh = cortex.synaptic_mesh
+    owners.update({("mesh", name): getattr(mesh, name)
+                   for name in ("zone_connection_weights", "recurrent_connection_weights")})
+    owners[("decoder_sll", "w_projector")] = core.spiking_language_loop.w_projector
+    _require_disjoint_owner_storage(owners)
+
+
 def _runtime_digests(core, paths=None, *, owners=None):
     """Hash the actual live state, not a reconstruction from a seed.
 
@@ -283,7 +349,9 @@ def validate_plan(plan):
     if not isinstance(zones, list) or not zones:
         raise HandoffError("All-zone active-rate corridors are required")
     for zone, corridor in enumerate(zones):
-        if not isinstance(corridor, dict) or corridor.get("zone") != zone or type(corridor.get("samples")) is not int or corridor["samples"] <= 0:
+        if (not isinstance(corridor, dict) or type(corridor.get("zone")) is not int
+                or corridor["zone"] != zone or type(corridor.get("samples")) is not int
+                or corridor["samples"] <= 0):
             raise HandoffError("Every zone must have a nonempty trainer calibration corridor")
         low = _finite_number(corridor.get("min"), "zone min", minimum=0, maximum=1)
         _finite_number(corridor.get("max"), "zone max", minimum=low, maximum=1)
@@ -365,6 +433,17 @@ def _weights_valid(base, proposal, constraints, *, require_projector_normalizati
             raise HandoffError("Unknown fixed-module tensor adapter")
 
 
+def _binding_slice(core):
+    loop = core.spiking_language_loop
+    return [128, 384] if (loop.architecture_id == "mesh-coincidence-v1-64x2-history"
+                          and loop.d_features == 516) else None
+
+
+def _topology(core):
+    return {"columns": core.moe_cortex.n_columns,
+            "neurons_per_column": core.moe_cortex.neurons_per_column}
+
+
 def export_module(core, slot_id, plan):
     """Export only a detached training module + exact original state identity.
 
@@ -374,6 +453,7 @@ def export_module(core, slot_id, plan):
     validate_plan(plan)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, slot_id)
+    _require_native_owner_storage(core)
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
         raise HandoffError("Calibration corridor does not cover the original topology")
     full, other, version = _runtime_digests(core, paths, owners=owners)
@@ -389,12 +469,10 @@ def export_module(core, slot_id, plan):
                          "runtime_sha256": full, "non_slot_state_sha256": other,
                          "runtime_source_sha256": runtime_source_sha256(),
                          "torch_version": str(torch.__version__),
-                         "topology": {"columns": core.moe_cortex.n_columns,
-                                      "neurons_per_column": core.moe_cortex.neurons_per_column}},
+                         "topology": _topology(core)},
             "acceptance_plan_sha256": data_sha256(plan), "fit_case_ids": list(plan["fit_case_ids"]),
             "role_vsa_sha": operator_sha256(),
-            "binding_slice": [128, 384] if (core.spiking_language_loop.architecture_id == "mesh-coincidence-v1-64x2-history"
-                                               and core.spiking_language_loop.d_features == 516) else None,
+            "binding_slice": _binding_slice(core),
             "norm_corridors": _owned_evidence({"zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]}),
             "base_weights": weights, "constraints": constraints,
             "module_sha256": data_sha256({"base_weights": weights, "constraints": constraints})}
@@ -452,11 +530,13 @@ def validate_candidate(export, candidate):
             candidate.get("slot_id") != export["slot_id"] or candidate.get("slot_type") != export["slot_type"] or
             candidate.get("payload_sha256") != data_sha256(candidate.get("weights")) or
             candidate.get("live_learning_rule_id") != SAME_RULE_ID or
-            any(candidate.get(k) != export.get(k) for k in ("role_vsa_sha", "binding_slice", "norm_corridors"))):
+            any(data_sha256(candidate.get(k)) != data_sha256(export.get(k))
+                for k in ("role_vsa_sha", "binding_slice", "norm_corridors"))):
         raise HandoffError("Candidate digest/anchor/rule binding mismatch")
     common = ("slot_id", "slot_type", "payload_sha256", "learning_rule_id", "live_learning_rule_id",
               "live_refinement_mode", "role_vsa_sha", "binding_slice", "norm_corridors")
-    if candidate.get("manifest") != {**{k: candidate.get(k) for k in common}, "schema_version": CANDIDATE_FORMAT}:
+    if data_sha256(candidate.get("manifest")) != data_sha256(
+            {**{k: candidate.get(k) for k in common}, "schema_version": CANDIDATE_FORMAT}):
         raise HandoffError("Candidate common slot manifest contradicts its payload")
     _rule(candidate.get("learning_rule_id"), candidate.get("live_refinement_mode"))
     if not _case_ids(candidate, "reported_training_case_ids") <= set(export["fit_case_ids"]):
@@ -471,10 +551,14 @@ def verify_original(core, export, candidate):
     validate_candidate(export, candidate)
     _quiescent(core)
     kind, owners, paths, constraints = _module(core, export["slot_id"])
+    _require_native_owner_storage(core)
     if kind != export["slot_type"] or data_sha256(constraints) != data_sha256(export["constraints"]):
         raise HandoffError("Receiver module geometry/configuration differs from the original")
-    full, other, version = _runtime_digests(core, paths, owners=owners)
     anchor = export["organism"]
+    if (data_sha256(anchor.get("topology")) != data_sha256(_topology(core)) or
+            data_sha256(export.get("binding_slice")) != data_sha256(_binding_slice(core))):
+        raise HandoffError("Export topology/binding declaration differs from actual receiver")
+    full, other, version = _runtime_digests(core, paths, owners=owners)
     if (full != anchor["runtime_sha256"] or other != anchor["non_slot_state_sha256"] or
             version != anchor["runtime_version"] or core.seed != anchor["seed"] or
             runtime_source_sha256() != anchor["runtime_source_sha256"] or
@@ -484,6 +568,24 @@ def verify_original(core, export, candidate):
             data_sha256(owners) != data_sha256(export["base_weights"])):
         raise HandoffError("Receiver is not the exact paused original organism; candidate is stale")
     return owners, paths
+
+
+def _staged_artifact_pins(export, candidate):
+    return data_sha256(export), data_sha256(candidate)
+
+
+def _staged_artifacts_match(export, candidate, pins):
+    # A callback may replace a field with non-data, not just another valid
+    # rehashed artifact. Treat an unhashable mutation as a closed gate.
+    try:
+        return _staged_artifact_pins(export, candidate) == pins
+    except Exception:
+        return False
+
+
+def _check_staged_artifact_pins(export, candidate, pins):
+    if not _staged_artifacts_match(export, candidate, pins):
+        raise HandoffError("Export or candidate artifact changed during staged trial")
 
 
 @contextmanager
@@ -497,25 +599,49 @@ def stage_module(core, export, candidate, *, disposable=False):
     """
     if disposable is not True:
         raise HandoffError("Explicit disposable same-state stage required; no live commit API")
+    pins = _staged_artifact_pins(export, candidate)
     owners, paths = verify_original(core, export, candidate)
+    _check_staged_artifact_pins(export, candidate, pins)
+    # Pin rollback address and original identity independently of caller-owned
+    # mutable dictionaries. Never choose the restore destination after yield.
+    slot_id = export["slot_id"]
+    original_full = export["organism"]["runtime_sha256"]
+    original_other = export["organism"]["non_slot_state_sha256"]
+    original_version = export["organism"]["runtime_version"]
+    installed_payload = candidate["payload_sha256"]
+    from ziwago.cortex.moe_cortex import _runtime_tensor_bytes_equal
     backup = {k: v.detach().cpu().clone() for k, v in owners.items()}
     staged = {k: value.to(device=owners[k].device).clone() for k, value in candidate["weights"].items()}
     try:
         with torch.no_grad():
             for key, tensor in owners.items():
-                tensor.copy_(staged[key])
+                if not _runtime_tensor_bytes_equal(tensor, staged[key]):
+                    tensor.copy_(staged[key])
         full, other, _ = _runtime_digests(core, paths, owners=owners)
-        if (other != export["organism"]["non_slot_state_sha256"] or
-                data_sha256(owners) != candidate["payload_sha256"]):
+        if (other != original_other or data_sha256(owners) != installed_payload):
             raise HandoffError("Staged install changed non-module runtime state or candidate bytes")
-        yield {"status": "STAGED_ONLY", "runtime_sha256": full, "non_slot_state_sha256": other}
+        _check_staged_artifact_pins(export, candidate, pins)
+        yield {"status": "STAGED_ONLY", "runtime_sha256": full, "non_slot_state_sha256": other,
+               "candidate_payload_sha256": installed_payload,
+               "source_export_sha256": pins[0], "candidate_artifact_sha256": pins[1]}
     finally:
         # Probes are expected to restore their own state. Reacquire the live
         # owners after evaluation, which may have reconstructed tensor attrs.
-        _, current, _, _ = _module(core, export["slot_id"])
+        _, current, _, _ = _module(core, slot_id)
         with torch.no_grad():
             for key, tensor in current.items():
-                tensor.copy_(backup[key].to(tensor))
+                original = backup[key].to(tensor)
+                if not _runtime_tensor_bytes_equal(tensor, original):
+                    tensor.copy_(original)
+        if not _staged_artifacts_match(export, candidate, pins):
+            # Do not verify against an altered caller manifest. Independently
+            # prove that the *original* full and non-slot runtime bytes were
+            # restored before reporting the provenance violation.
+            full, other, version = _runtime_digests(core, paths, owners=current)
+            if (full != original_full or other != original_other or
+                    version != original_version or data_sha256(current) != data_sha256(backup)):
+                raise HandoffError("Original stage state not restored after artifact drift")
+            raise HandoffError("Export or candidate artifact changed during staged trial")
         verify_original(core, export, candidate)
 
 
@@ -574,32 +700,56 @@ def _probe_gates(baseline, candidate, plan):
             "baseline_unproven_retention": unproven, "baseline_below_competence_floor": below_floor}
 
 
+def _validate_corridor_row(row, plan, *, explicit_zone):
+    """Validate complete per-row observation inventory, not caller semantics.
+
+    Standalone corridor arithmetic supports legacy positional evidence (no
+    zone field). Native trace admission always requires explicit integer IDs.
+    """
+    n = len(plan["zone_corridors"])
+    if not isinstance(row, dict) or type(row.get("zones")) is not list or len(row["zones"]) != n:
+        raise HandoffError("Missing all-zone physical tick evidence")
+    for zone, z in enumerate(row["zones"]):
+        if (not isinstance(z, dict) or type(z.get("active")) is not bool
+                or ((explicit_zone or "zone" in z) and
+                    (type(z.get("zone")) is not int or z["zone"] != zone))):
+            raise HandoffError("Malformed/duplicate/wrong-order zone observation")
+        rate = _finite_number(z.get("rate"), "zone spike rate", minimum=0, maximum=1)
+        if not z["active"] and rate != 0:
+            raise HandoffError("Inactive zone reported cached/nonzero spikes")
+    norms = row.get("feature_norms")
+    if not isinstance(norms, dict) or set(norms) != set(plan["feature_norm_corridors"]):
+        raise HandoffError("Missing declared feature-norm observations")
+    for name, value in norms.items():
+        _finite_number(value, name, minimum=0)
+
+
 def _validate_trace(core, plan, start, receipts, count):
-    if not isinstance(receipts, list) or len(receipts) != count or _tick(core) != start + count:
+    if (type(start) is not int or start < 0 or type(count) is not int or count < 0
+            or not isinstance(receipts, list) or len(receipts) != count or _tick(core) != start + count):
         raise HandoffError("Warmup receipt length/physical clock disagrees with predeclared budget")
     # Keep historical observations independently owned across callbacks,
     # including a callback reusing a mutable row buffer for the next chunk.
     receipts = _owned_evidence(receipts)
-    n = len(plan["zone_corridors"])
     for i, row in enumerate(receipts, start + 1):
         if not isinstance(row, dict) or type(row.get("tick")) is not int or row["tick"] != i:
             raise HandoffError("Warmup tick receipt must be the current continuous physical tick")
-        if row.get("case_id") not in plan["warmup_case_ids"]:
+        if type(row.get("case_id")) is not str or row["case_id"] not in plan["warmup_case_ids"]:
             raise HandoffError("Warmup used a non-training case")
-        if type(row.get("zones")) is not list or len(row["zones"]) != n:
-            raise HandoffError("Missing all-zone physical tick evidence")
-        for zone, z in enumerate(row["zones"]):
-            if not isinstance(z, dict) or z.get("zone") != zone or type(z.get("active")) is not bool:
-                raise HandoffError("Malformed/duplicate/wrong-order zone observation")
-            rate = _finite_number(z.get("rate"), "zone spike rate", minimum=0, maximum=1)
-            if not z["active"] and rate != 0:
-                raise HandoffError("Inactive zone reported cached/nonzero spikes")
-        norms = row.get("feature_norms")
-        if not isinstance(norms, dict) or set(norms) != set(plan["feature_norm_corridors"]):
-            raise HandoffError("Missing declared feature-norm observations")
-        for name, value in norms.items():
-            _finite_number(value, name, minimum=0)
+        _validate_corridor_row(row, plan, explicit_zone=True)
         _finite_number(row.get("seconds"), "physical tick duration", minimum=0)
+        # Phase is optional supplementary evidence, not an acceptance
+        # requirement or a new training policy. Missing/None stays unknown.
+        phase = row.get("chemistry_phase")
+        if phase is not None:
+            if type(phase) is not str or phase not in ("awake", "nrem", "rem"):
+                raise HandoffError("Malformed physical chemistry phase observation")
+            # The live end clock can corroborate only the last observation;
+            # a pure report has no native phase owner. Intermediate phase
+            # chronology is independent evaluator evidence, not attested.
+            owner_phase = getattr(core.chemistry, "phase", None)
+            if i == start + count and owner_phase is not None and phase != owner_phase:
+                raise HandoffError("Warmup final chemistry phase disagrees with physical owner")
     return receipts
 
 
@@ -608,6 +758,7 @@ def _corridor_gate(ticks, plan):
     active = [0] * n
     violations = []
     for row in ticks:
+        _validate_corridor_row(row, plan, explicit_zone=False)
         for zone, observation in enumerate(row["zones"]):
             if observation["active"]:
                 active[zone] += 1
@@ -621,6 +772,9 @@ def _corridor_gate(ticks, plan):
     missing = [z for z, count in enumerate(active) if not count]
     minimum = plan.get("min_active_ticks_per_zone", 1)
     minima = [minimum] * n if type(minimum) is int else minimum
+    if (not isinstance(minima, list) or len(minima) != n
+            or any(type(m) is not int or m < 1 for m in minima)):
+        raise HandoffError("Invalid minimum physical zone exposure")
     insufficient = [z for z, count in enumerate(active) if count < minima[z]]
     return {"pass": bool(ticks) and not insufficient and not violations, "active_samples_by_zone": active,
             "missing_zones": missing, "insufficient_exposure_zones": insufficient,
@@ -650,21 +804,37 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
     pinned_plan_sha = export.get("acceptance_plan_sha256")
     if data_sha256(plan) != pinned_plan_sha:
         raise HandoffError("Acceptance plan changed after module export")
+    # These exported fields duplicate a subset of the independently pinned
+    # plan. A recomputed candidate digest is not evidence that the duplicates
+    # came from that plan (e.g. heldout IDs declared as training data).
+    if (data_sha256(export.get("fit_case_ids")) != data_sha256(plan["fit_case_ids"]) or
+            data_sha256(export.get("norm_corridors")) != data_sha256({
+                "zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]})):
+        raise HandoffError("Export fit/corridor declaration differs from the independently pinned plan")
+    artifact_pins = _staged_artifact_pins(export, candidate)
     def check_plan_pin():
         if data_sha256(source_plan) != pinned_plan_sha:
             raise HandoffError("Acceptance plan changed during staged trial")
+        _check_staged_artifact_pins(export, candidate, artifact_pins)
+    def pinned_probe(owner, case_id):
+        value = probe(owner, case_id)
+        check_plan_pin()
+        return value
     if evaluation_dataset_sha256 != plan["dataset_sha256"]:
         raise HandoffError("Independent evaluation dataset digest differs from the frozen plan")
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
         raise HandoffError("Acceptance plan misses original zones")
     verify_original(core, export, candidate)
+    check_plan_pin()
+    report_pretrain_seconds = float(candidate["reported_pretrain_seconds"])
+    report_original_runtime_sha = export["organism"]["runtime_sha256"]
     cases = plan["heldout_case_ids"] + plan["retention_case_ids"]
     started = time.perf_counter()
-    baseline = _score_cases(core, cases, probe)
+    baseline = _score_cases(core, cases, pinned_probe)
     check_plan_pin()
     verify_original(core, export, candidate)
     with stage_module(core, export, candidate, disposable=True) as staged:
-        scores0 = _score_cases(core, cases, probe)
+        scores0 = _score_cases(core, cases, pinned_probe)
         with core.evaluation_context():
             offset = _tick(core)
             n = plan["settling_ticks"]
@@ -672,14 +842,18 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
             warm_started = time.perf_counter()
             raw1 = advance_warmup(core, tuple(plan["warmup_case_ids"]), n) if n else []
             warm_wall1 = time.perf_counter() - warm_started if n else 0.0
+            # The integrity check is evaluator overhead, not physical warmup
+            # cost. Reject a changed artifact before examining returned rows.
+            check_plan_pin()
             ticks1 = _validate_trace(core, plan, offset, raw1, n)
-            scores1 = _score_cases(core, cases, probe) if n else scores0
+            scores1 = _score_cases(core, cases, pinned_probe) if n else scores0
             n_stable = plan["stable_ticks"]
             warm_started = time.perf_counter()
             raw2 = advance_warmup(core, tuple(plan["warmup_case_ids"]), n_stable)
             warm_wall2 = time.perf_counter() - warm_started
+            check_plan_pin()
             ticks2 = _validate_trace(core, plan, offset + n, raw2, n_stable)
-            scores2 = _score_cases(core, cases, probe)
+            scores2 = _score_cases(core, cases, pinned_probe)
         # Evaluation restored the installed candidate, not an evolved warmup.
         gates = [_probe_gates(baseline, scores, plan) for scores in (scores0, scores1, scores2)]
         all_corridor = _corridor_gate(ticks1 + ticks2, plan)
@@ -687,16 +861,19 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
         x = (0 if all(g["pass"] for g in gates) and all_corridor["pass"] else
              n if n > 0 and gates[1]["pass"] and gates[2]["pass"] and suffix_corridor["pass"] else None)
         tick_only_cost = None if x is None else sum(float(t["seconds"]) for t in (ticks1 + ticks2)[:x])
-        pretrain = float(candidate["reported_pretrain_seconds"])
+        check_plan_pin()
+        pretrain = report_pretrain_seconds
         ratio = None if tick_only_cost is None else tick_only_cost / pretrain
         wall_cost = None if x is None else 0.0 if x == 0 else warm_wall1
         wall_ratio = None if wall_cost is None else wall_cost / pretrain
         cost_pass = x is not None and ("max_warmup_to_pretrain_ratio" not in plan or
             wall_ratio <= plan["max_warmup_to_pretrain_ratio"])
         result = {"status": "PASS_STAGED_GATES" if x is not None and cost_pass else "REJECTED_STAGED_GATES",
-                  "organism_runtime_sha256": export["organism"]["runtime_sha256"],
-                  "candidate_payload_sha256": candidate["payload_sha256"],
-                  "acceptance_plan_sha256": export["acceptance_plan_sha256"],
+                  "organism_runtime_sha256": report_original_runtime_sha,
+                  "candidate_payload_sha256": staged["candidate_payload_sha256"],
+                  "source_export_sha256": artifact_pins[0],
+                  "candidate_artifact_sha256": artifact_pins[1],
+                  "acceptance_plan_sha256": pinned_plan_sha,
                   "stage": staged, "baseline": baseline, "candidate_endpoints": [scores0, scores1, scores2],
                   "endpoint_physical_tick_offsets": [0, n, n + n_stable],
                   "endpoint_gates": gates, "all_tick_corridors": all_corridor, "stable_suffix_corridors": suffix_corridor,
