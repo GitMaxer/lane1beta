@@ -726,7 +726,8 @@ Temporal Laplace readout is not a chronology certificate.
   for content/EOS; damp lower-error class by bounded factor [0.5,1],
   never exceed physiological gain or alter inference logits/replay NLL.
   Four exact-anchor arms (existing spiking+hippocampus, plus dendritic,
-  balance, both), fixed pinned train opportunities; distinguish genuine
+  balance, both), fixed pinned train opportunities and native reversible
+  train-codec round trip (training reconstructs prompt text); distinguish genuine
   eventful credit from censored positions. Independent post-decode onset
   discrimination, raw EOS margin, source candidate/norm/status receipts,
   valid native supra/refractory counts and exact recall; no target or

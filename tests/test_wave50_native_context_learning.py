@@ -1,16 +1,20 @@
 """Wave50 actual small Flat, synthetic codec; no checkpoint-quality claim."""
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
 
 from test_trace_first_trainer import tiny
 from test_wave45_native_memory_resilience import isolate_fixture_rng
-from test_wave47_native_memory_stress import prepare_sequential_fixture
+from test_wave46_native_memory_homeostasis import _tiny_anchor
 from test_wave48_native_memory_allocation import _pressure
 from tools.probes.context_learning import run_context_learning, ARMS
-from tools.probes.memory_consolidation import panel_sha256
+from tools.probes.memory_consolidation import RetentionCase, panel_sha256
+from tools.probes.causal_context_atlas import _digest
+from tools.prepare_trace_corpus import synthetic_rows
+from ziwago.cognition.language import trace_corpus as tc
 from ziwago.organism.native_slot_bundle import export_native_bundle
 from ziwago.organism.trace_anchor import save_trace_anchor
 from ziwago.organism.token_balance import current_training_scope
@@ -24,9 +28,43 @@ def _write(tmp_path, name, report, summary):
     print("WAVE50_" + name.upper() + " " + json.dumps(summary, ensure_ascii=False, allow_nan=False))
 
 
+def _reversible_fixture(tiny, tmp_path):
+    # Reuse the same native neurons/synthetic VSA as previous waves, but
+    # not their lossy hash test codec: training decodes token IDs to text
+    # for clause addressing, so an input round-trip must preserve tokens.
+    _tiny_anchor(tiny, tmp_path, short_phases=True, engineered_threshold=False)
+    rows = list(synthetic_rows(4))
+    protected = (RetentionCase("a", "protected-a", "What neurons", ("integrate",)),
+                 RetentionCase("b", "protected-b", "What water", ("flows",)))
+    pattern = re.compile(r"\n|\w+|[^\w\s]")
+    terms = {"\n"}
+    for i, row in enumerate(rows):
+        row["split"] = ("train", "train", "dev", "reserve")[i//4]
+        for k in ("text", "query", "response", "foil"):
+            terms.update(pattern.findall(row[k]))
+    for case in protected:
+        for t in (case.prompt, *case.accepted_responses):
+            terms.update(pattern.findall(t))
+    assert len(terms) <= 31
+    order = sorted(terms)
+    order.extend(f"fixture{i}" for i in range(len(order),31))
+    index = {t: i for i,t in enumerate(order)}
+    tiny._id_to_token_raw = {i: (t if t in (".","?","\n") else " "+t)
+                             for i,t in enumerate(order)}
+    tiny._id_to_token_raw[31] = "<|endoftext|>"
+    tiny._decoded_token_cache = {}
+    tiny.encode_text = lambda text: [index[t] for t in pattern.findall(text)]
+    tiny.tokenizer_sha256 = _digest({"version": "wave50-reversible-word-punct-v1",
+                                    "raw": tiny._id_to_token_raw})
+    corpus = tc.compile_records(rows, tiny.encode_text, tokenizer_sha256=tiny.tokenizer_sha256)
+    # Choose the first pinned genuine contrasting question pair from the
+    # same scene wording. Neither response nor its ID enters free generation.
+    a,b = next((a,b) for a,b in corpus.contrast_pairs("train") if a.text == b.text)
+    return corpus, (a.key,b.key), protected
+
+
 def test_native_context_and_error_balance_factorial(tiny, tmp_path):
-    corpus, stages, protected, path, anchor = prepare_sequential_fixture(
-        tiny, tmp_path, engineered_threshold=False)
+    corpus, keys, protected = _reversible_fixture(tiny, tmp_path)
     # tiny_core uses __new__ rather than Flat.__init__. Once dendritic
     # tokens exist, TDR really calls neuromodulatory_gains, which requires
     # the constructor's frozen initial operating point. Capture it once
@@ -39,7 +77,7 @@ def test_native_context_and_error_balance_factorial(tiny, tmp_path):
     assert all(t != -80. for t in theta)
 
     def run(path, anchor, **overrides):
-        return run_context_learning(tiny, corpus, stages[0], protected,
+        return run_context_learning(tiny, corpus, keys, protected,
             expected_corpus_sha256=corpus.manifest["records_sha256"],
             expected_panel_sha256=panel_sha256(protected), anchor_path=path,
             anchor_receipt=anchor, disposable=True, max_tokens=4,
@@ -70,7 +108,7 @@ def test_native_context_and_error_balance_factorial(tiny, tmp_path):
         else:
             assert w == {weight_hash}
         for row in report["arms"].values():
-            assert row["credit"]["content"]["planned"] == 8
+            assert row["credit"]["content"]["planned"] == 12
             assert row["credit"]["eos"]["planned"] == 4
             assert row["discrimination"]["train_cases"] == 2
             assert len(row["recall"]) == 4 and len(row["presentations"]) == 4
@@ -102,7 +140,7 @@ def test_native_context_and_error_balance_factorial(tiny, tmp_path):
                                         if p["first"] else None for k, p in r["recall"].items()},
                       "free_text": {k:p["response"] for k,p in r["recall"].items()}}
                 for arm, r in report["arms"].items()}
-    _write(tmp_path, "context", {"fixture": "tiny_native_same_weights_synthetic_codec",
+    _write(tmp_path, "context", {"fixture": "tiny_native_same_weights_reversible_synthetic_codec",
           "initial_native_weights_equal": True, "threshold_modes": reports,
           "release_permitted": False}, {k: compact(r) for k,r in reports.items()})
 

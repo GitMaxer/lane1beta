@@ -208,6 +208,12 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                 protected_ids.add(ids)
                 cases["protected/" + case.case_id] = (case.prompt, options, "protected")
             native = prepare_native_pairs(core, plan, protected_ids, {p.family_id for p in protected})
+            # Flat training reconstructs prompt text from token IDs before
+            # clause/CA3 addressing. A lossy test codec could make a different
+            # stimulus than the free-gen input despite a matching ID digest.
+            _require(all(tuple(core.encode_text(core.decode_tokens(list(ids)).strip())) == ids
+                         for p in plan.pairs for ids in (p.prompt_ids, p.answer_ids)),
+                     "Wave50 native training codec is not round-trip reversible")
             _require(all(len(p.answer_ids) < max_tokens for p in plan.pairs)
                      and len({p.prompt_ids for p in plan.pairs}) == len(plan.pairs)
                      and len({p.answer_ids[0] for p in plan.pairs}) >= 2,

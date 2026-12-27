@@ -54,8 +54,14 @@ events in total, so it did not test reservation at capacity 8–32.
   distinct correct onsets and exact sequence recall are separate.
 - Tiny fixture: compare untouched initialized thresholds with explicit
   -80 mV control, same deterministic firing setting, weights, codec,
-  train events and recovery budget. The synthetic codec and small
-  organism do not establish trained checkpoint quality. The experiment
+  train events and recovery budget. Use a collision-free reversible
+  word/punctuation fixture codec (including the scene/query newline);
+  require native ID → decoded text → ID equality for every train
+  stimulus and answer. Flat training reconstructs prompt text before
+  clause/CA3 addressing, so the former lossy hash codec was a confound.
+  Choose two contrasting questions over identical scene text from
+  the pinned connected train family. The miniature synthetic codec
+  and small organism do not establish trained checkpoint quality. The experiment
   uses actual integrated physical ticks and native credit with no
   surrogate. Pair presentation/phase/weight receipts and full state/RNG
   rollback are verified; budget failure must restore the exact source.
