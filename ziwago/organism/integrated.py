@@ -1600,8 +1600,8 @@ class IntegratedOrganism:
                     raise RuntimeError("balanced replay lost its admitted event")
                 positive = tagged_stats["applied_transfer_l1"] > 0
                 if positive:
-                    counts = self._balanced_replay_event_counts
-                    counts[event] = counts.get(event, 0) + 1
+                    event_captures = self._balanced_replay_event_counts
+                    event_captures[event] = event_captures.get(event, 0) + 1
                 else:
                     # Activity during the tick can invalidate the preview.
                     # Retain this record and its original priority/position.

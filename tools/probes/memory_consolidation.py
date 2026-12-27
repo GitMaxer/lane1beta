@@ -119,6 +119,13 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
     limit is exact; generation/time limits are cooperative between cases.
     """
     _require(disposable is True, "Explicit disposable recipient required")
+    _require(not getattr(core, "_evaluation_depth", 0), "Cannot start inside read-only evaluation")
+    # These hooks can perform arbitrary external writes that runtime rollback
+    # cannot undo. Refuse before preflight or any native tick/generation.
+    for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn",
+                 "external_think_resolver_fn"):
+        _require(getattr(core, hook, None) is None,
+                 "Nontransactional external callback: " + hook)
     _require(all(type(n) is int and n > 0 for n in
                  (sleep_ticks, max_tokens, max_prompt_tokens, min_known_families))
              and sleep_ticks <= 4096 and max_tokens <= 64 and max_prompt_tokens <= 256

@@ -583,6 +583,14 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   Matched three-arm disposable sleep probe with separate pinned free recall
   panel, natural wake, committed EOS, no-compensation forgetting check,
   exact rollback. Никакой автоматической установки весов.
-- Локально 31/31 контрактных тестов Wave41–44 (8 новых), compileall прошёл.
+- Локально 32/32 контрактных тестов Wave41–44 (9 новых), compileall прошёл.
+  До preflight запрещены внешние нетранзакционные callbacks, которые
+  нельзя восстановить из runtime snapshot.
   Четыре новых native CPU tests включены в CI; локально PyTorch отсутствует.
   Полноразмерного trained memory/G3/GPU замера и release нет.
+
+- Первый [CI #206](https://github.com/GitMaxer/lane1beta/actions/runs/52122735335):
+  2901 passed, 2 failed, 8 skipped, 43 subtests. Исправлены конфликт имени
+  event counter/spike counts и негерметичный RNG новых fixtures (возможная
+  причина Monte Carlo Fisher failure, assertion не изменён). Повторный CI
+  на исправленном исходнике обязателен.

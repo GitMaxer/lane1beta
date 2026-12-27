@@ -1,10 +1,11 @@
 """Wave44 deterministic controls; no claim that simulated recalls are learned."""
 import copy
 import unittest
+from types import SimpleNamespace
 
 from ziwago.scco.replay_balance import balanced_order, event_identity, nrem_bout_marker
 from tools.probes.memory_consolidation import (
-    ARMS, RetentionCase, panel_sha256, validate_panel, classify_recall, retention_screen,
+    ARMS, RetentionCase, panel_sha256, validate_panel, classify_recall, retention_screen, run_experiment,
 )
 
 
@@ -61,6 +62,14 @@ class RetentionTests(unittest.TestCase):
         self.cases = (RetentionCase("a", "f1", "one", ("answer",)),
                       RetentionCase("b", "f2", "two", ("other",)))
         self.known = {"a": "correct", "b": "correct"}
+
+    def test_nontransactional_hooks_refused_before_native_import(self):
+        for name in ("external_sleep_phase_fn", "external_grounding_verifier_fn",
+                     "external_think_resolver_fn", "_evaluation_depth"):
+            core = SimpleNamespace(**{name: 1 if name == "_evaluation_depth" else lambda: None})
+            with self.assertRaisesRegex(ValueError, "callback|evaluation"):
+                run_experiment(core, self.cases, expected_panel_sha256=panel_sha256(self.cases),
+                               anchor_path="unused", anchor_receipt={}, disposable=True)
 
     def test_pinned_panel_and_duplicate_rejection(self):
         sha = panel_sha256(self.cases)

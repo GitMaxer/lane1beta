@@ -1,5 +1,7 @@
 """Native tiny/reduced Flat controls. Tags seeded only in a synthetic fixture."""
 import copy
+import random
+import numpy as np
 from types import SimpleNamespace
 import pytest
 import torch
@@ -14,6 +16,21 @@ from ziwago.organism.trace_anchor import save_trace_anchor
 from ziwago.organism.native_slot_bundle import export_native_bundle
 from ziwago.scco.replay_qualification import select_balanced_capture
 from tools.probes.memory_consolidation import RetentionCase, panel_sha256, run_experiment
+
+
+@pytest.fixture(autouse=True)
+def isolate_fixture_rng():
+    # reduced() seeds process-wide generators and changes thread count.
+    # Do not let a Wave44 fixture perturb subsequent Monte Carlo tests.
+    before = (random.getstate(), np.random.get_state(), torch.get_rng_state(),
+              torch.get_num_threads())
+    try:
+        yield
+    finally:
+        random.setstate(before[0])
+        np.random.set_state(before[1])
+        torch.set_rng_state(before[2])
+        torch.set_num_threads(before[3])
 
 
 def test_native_preview_prefers_uncaptured_event_and_skips_noop():

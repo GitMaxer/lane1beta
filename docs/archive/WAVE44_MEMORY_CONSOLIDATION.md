@@ -77,13 +77,20 @@ identity, **not** semantic disjointness. Never use reserve results to tune.
    panel, not generalization, statistical superiority, or consent to deploy.
    Qualified priority's losses are separately visible. No aggregate gain
    can compensate for the loss of an individual known case.
-5. Every branch exits via the full checkpoint before-image rollback.
+5. Refuse execution inside read-only evaluation or with nontransactional
+   external sleep, grounding or think callbacks (their side effects cannot
+   be rolled back). Every branch exits via the full checkpoint before-image rollback.
    Verify exact anchor after each branch and on exceptional exit. No
    candidate is retained, no weights are installed, `release_permitted=False`.
 
 Defaults: 128 sleep ticks per arm (max 4096), up to 8 cases (max 32),
 16 decode token decisions (max 64), 64 prompt tokens (max 256), cooperative
-300-second budget. Physiological wake can take longer. Use the existing
+300-second budget. The default 128-tick budget is a diagnostic smoke
+trajectory, NOT a complete sleep cycle: stock physiology has minimum NREM
+2000 ms and REM 1000 ms, and actual recovery can take longer. For a retention
+experiment on a disposable recipient, explicitly select a sufficient bounded
+trajectory (e.g. 4096 ticks) and suitable cooperative deadline; no guarantee
+of wake. Use the existing
 limited runner on the Windows host for real experiments; use a fresh anchor
 from the current source, not a Wave43 anchor. The time limit is checked
 between native ticks and generation calls, not an external hard deadline.
@@ -91,12 +98,17 @@ Do not run on the master or concurrently with other writers.
 
 ## Verification and limitations
 
-Local: 8 deterministic Wave44 controls, 31 total Wave41–44 controls;
+Local: 9 deterministic Wave44 controls, 32 total Wave41–44 controls;
 Python compileall for changed source/tests passed. No local PyTorch, no
 full checkout. Four targeted native CPU tests registered in CI: actual
 synapse preview, opt-in config, reduced organism NREM capture and tiny
 exact-anchor rollback (fixture includes artificial tagged fast weights
-where stated; not a trained memory result). CI result pending at commit.
+where stated; not a trained memory result). First CPU CI #206: 2901 passed, 2 failed, 8 skipped, 43 subtests.
+One failure identified a native variable shadowing bug between per-event
+counts and cortical spike counts; fixed the local name. The following
+Monte Carlo Fisher failure may have been caused by Wave44 fixture RNG
+leakage; isolate global RNG/thread state in the new native tests and rerun
+without relaxing the Fisher assertion. Corrected-source CI pending.
 
 No full-size checkpoint, GPU, actual learned-memory retention, G3, reserve
 or promotion result yet. The code only enables their controlled evaluation.
