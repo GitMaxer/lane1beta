@@ -324,11 +324,16 @@ class TwoCompartmentLarkumMicrocircuit:
             apical_prediction_error = v_top - sst_inhibition
 
             # Амплитуда апикального кальциевого тока I_Ca (Larkum 1999) с условием Jahr-Stevens Mg2+ разблокировки:
-            v_depol = float(torch.dot(v_basal, v_top).clamp(min=0.0).item())
+            # Pack 3 D2H reads into 1 transfer (3->1 sync).
+            v_depol, v_top_norm, v_basal_norm = (float(v) for v in torch.stack((
+                torch.dot(v_basal, v_top).clamp(min=0.0).reshape(()),
+                v_top.norm().reshape(()),
+                v_basal.norm().reshape(()),
+            )).cpu().tolist())
             mg_unblock = 1.0 / (1.0 + (1.2 / 3.57) * math.exp(-3.5 * v_depol))
-            apical_ca_drive = float(v_top.norm().item()) * mg_unblock * (0.5 + 0.5 * v_depol)
+            apical_ca_drive = v_top_norm * mg_unblock * (0.5 + 0.5 * v_depol)
 
-            bap_active = float(v_basal.norm().item()) > 0.5
+            bap_active = v_basal_norm > 0.5
             apical_plateau_active = apical_ca_drive > self.theta_ca
             bac_burst_flag = bool(bap_active and apical_plateau_active and dt_coincidence_ms <= 5.0)
 
@@ -340,16 +345,20 @@ class TwoCompartmentLarkumMicrocircuit:
             urbanczik_senn_delta = u_soma - v_basal
             if learn_sst:
                 self.w_sst_pred.add_(0.05 * torch.outer(v_basal, apical_prediction_error))
+            apical_err_norm, us_err_norm = (float(v) for v in torch.stack((
+                apical_prediction_error.norm().reshape(()),
+                urbanczik_senn_delta.norm().reshape(()),
+            )).cpu().tolist())
 
             return {
                 "u_soma": u_soma,
                 "v_basal": v_basal,
                 "apical_prediction_error": apical_prediction_error,
-                "apical_prediction_error_norm": round(float(apical_prediction_error.norm().item()), 4),
+                "apical_prediction_error_norm": round(apical_err_norm, 4),
                 "mg_unblock_factor": round(mg_unblock, 4),
                 "bac_burst_flag": bac_burst_flag,
                 "burst_gain": burst_gain,
-                "urbanczik_senn_error_norm": round(float(urbanczik_senn_delta.norm().item()), 4),
+                "urbanczik_senn_error_norm": round(us_err_norm, 4),
             }
 
 
@@ -528,15 +537,28 @@ class FusiZenkeCascadeMetaplasticityShield:
                     "protected_rows_lt_1e2": 0, "attenuation_floor": float(
                         1.0 / (1.0 + self.kappa_shield * self.trace_cap))}
         att = self._attenuation(self.u_slow)
+        # Pack 6 floats and 2 ints into 2 D2H transfers (8->2 syncs).
+        fvals = torch.stack((
+            self.u_slow.mean().reshape(()),
+            self.u_slow.max().reshape(()),
+            self.u_slow.min().reshape(()),
+            att.mean().reshape(()),
+            att.min().reshape(()),
+            att.median().reshape(()),
+        )).cpu().tolist()
+        ivals = torch.stack((
+            (att < 1e-3).sum().to(torch.int64).reshape(()),
+            (att < 1e-2).sum().to(torch.int64).reshape(()),
+        )).cpu().tolist()
         return {"rows": int(self.u_slow.numel()),
-                "trace_mean": round(float(self.u_slow.mean().item()), 6),
-                "trace_max": round(float(self.u_slow.max().item()), 6),
-                "trace_min": round(float(self.u_slow.min().item()), 6),
-                "attenuation_mean": round(float(att.mean().item()), 6),
-                "attenuation_min": round(float(att.min().item()), 6),
-                "attenuation_median": round(float(att.median().item()), 6),
-                "frozen_rows_lt_1e3": int((att < 1e-3).sum().item()),
-                "protected_rows_lt_1e2": int((att < 1e-2).sum().item()),
+                "trace_mean": round(float(fvals[0]), 6),
+                "trace_max": round(float(fvals[1]), 6),
+                "trace_min": round(float(fvals[2]), 6),
+                "attenuation_mean": round(float(fvals[3]), 6),
+                "attenuation_min": round(float(fvals[4]), 6),
+                "attenuation_median": round(float(fvals[5]), 6),
+                "frozen_rows_lt_1e3": int(ivals[0]),
+                "protected_rows_lt_1e2": int(ivals[1]),
                 "attenuation_floor": round(float(1.0 / (1.0 + self.kappa_shield * self.trace_cap)), 6)}
 
     # ── консолидация (сон) ─────────────────────────────────────────────────

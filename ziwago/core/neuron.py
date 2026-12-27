@@ -727,29 +727,55 @@ class USNeuronPool:
             assert refractory_dwell_finite is not None
             assert refractory_dwell_raw_supra is not None
             assert refractory_dwell_ref_blocked is not None
-            finite_count = int(refractory_dwell_finite.sum().item())
-            nonfinite_count = int(refractory_dwell_finite.numel() - finite_count)
-            supra_count = int(refractory_dwell_raw_supra.sum().item())
-            refractory_blocked_count = int(refractory_dwell_ref_blocked.sum().item())
             expiring = refractory_dwell_ref_blocked & (self.refr == 0.0)
-            expiring_count = int(expiring.sum().item())
             metabolic_enabled = bool(getattr(self, "enable_elif_metabolic_gate", False))
             metabolic_mask = self.down_phase_mask if metabolic_enabled else None
             if metabolic_mask is None:
                 metabolic_open_for_expiring = expiring
-                metabolic_blocked_count = 0
+                metabolic_blocked_tensor = torch.zeros((), dtype=torch.int64, device=s.device)
             else:
-                metabolic_blocked_count = int(
-                    (refractory_dwell_raw_supra & metabolic_mask).sum().item())
+                metabolic_blocked_tensor = (refractory_dwell_raw_supra & metabolic_mask).sum().to(torch.int64).reshape(())
                 metabolic_open_for_expiring = expiring & (~metabolic_mask)
             candidate_mask = metabolic_open_for_expiring & (s == 0.0)
-            candidate_count = int(candidate_mask.sum().item())
-            emitted_count = int((refractory_dwell_raw_supra & (s > 0.0)).sum().item())
+            # Pack all 7 dwell counts into one D2H transfer (7->1 sync).
+            dwell_counts = torch.stack((
+                refractory_dwell_finite.sum().to(torch.int64).reshape(()),
+                refractory_dwell_raw_supra.sum().to(torch.int64).reshape(()),
+                refractory_dwell_ref_blocked.sum().to(torch.int64).reshape(()),
+                expiring.sum().to(torch.int64).reshape(()),
+                metabolic_blocked_tensor,
+                candidate_mask.sum().to(torch.int64).reshape(()),
+                (refractory_dwell_raw_supra & (s > 0.0)).sum().to(torch.int64).reshape(()),
+            )).cpu().tolist()
+            finite_count = int(dwell_counts[0])
+            nonfinite_count = int(refractory_dwell_finite.numel() - finite_count)
+            supra_count = int(dwell_counts[1])
+            refractory_blocked_count = int(dwell_counts[2])
+            expiring_count = int(dwell_counts[3])
+            metabolic_blocked_count = int(dwell_counts[4])
+            candidate_count = int(dwell_counts[5])
+            emitted_count = int(dwell_counts[6])
             ca_before = dwell_ca_before.detach().float()
             ca_after = self.ca.detach().float()
             energy_before = dwell_energy_before.detach().float()
             energy_after = self.energy.detach().float()
             ahp_used = g_ahp.detach().float()
+            # Pack all 13 dwell physical stats into one D2H transfer (13->1 sync).
+            dwell_stats = torch.stack((
+                ca_before.mean().reshape(()),
+                ca_after.mean().reshape(()),
+                (ca_after - ca_before).mean().reshape(()),
+                ca_after.min().reshape(()),
+                ca_after.max().reshape(()),
+                energy_before.mean().reshape(()),
+                energy_after.mean().reshape(()),
+                (energy_after - energy_before).mean().reshape(()),
+                energy_after.min().reshape(()),
+                energy_after.max().reshape(()),
+                ahp_used.mean().reshape(()),
+                ahp_used.min().reshape(()),
+                ahp_used.max().reshape(()),
+            )).cpu().tolist()
             refractory_dwell_summary = {
                 "valid": nonfinite_count == 0,
                 "batch_size": int(self.v_s.shape[0]),
@@ -765,19 +791,19 @@ class USNeuronPool:
                 "other_supra_blocker_count": max(
                     0, supra_count - emitted_count - candidate_count),
                 "metabolic_gate_enabled": metabolic_enabled,
-                "ca_before_mean": float(ca_before.mean().item()),
-                "ca_after_mean": float(ca_after.mean().item()),
-                "ca_delta_mean": float((ca_after - ca_before).mean().item()),
-                "ca_after_min": float(ca_after.min().item()),
-                "ca_after_max": float(ca_after.max().item()),
-                "atp_before_mean": float(energy_before.mean().item()),
-                "atp_after_mean": float(energy_after.mean().item()),
-                "atp_delta_mean": float((energy_after - energy_before).mean().item()),
-                "atp_after_min": float(energy_after.min().item()),
-                "atp_after_max": float(energy_after.max().item()),
-                "ahp_conductance_used_mean": float(ahp_used.mean().item()),
-                "ahp_conductance_used_min": float(ahp_used.min().item()),
-                "ahp_conductance_used_max": float(ahp_used.max().item()),
+                "ca_before_mean": float(dwell_stats[0]),
+                "ca_after_mean": float(dwell_stats[1]),
+                "ca_delta_mean": float(dwell_stats[2]),
+                "ca_after_min": float(dwell_stats[3]),
+                "ca_after_max": float(dwell_stats[4]),
+                "atp_before_mean": float(dwell_stats[5]),
+                "atp_after_mean": float(dwell_stats[6]),
+                "atp_delta_mean": float(dwell_stats[7]),
+                "atp_after_min": float(dwell_stats[8]),
+                "atp_after_max": float(dwell_stats[9]),
+                "ahp_conductance_used_mean": float(dwell_stats[10]),
+                "ahp_conductance_used_min": float(dwell_stats[11]),
+                "ahp_conductance_used_max": float(dwell_stats[12]),
             }
         rate_d = self.phi(
             self.v_star_d(), theta=threshold_eff, ne=ne, ip_gain=ip_gain_for_step)

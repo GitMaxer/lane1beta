@@ -650,15 +650,20 @@ class MinicolumnStateHierarchy:
                     self.pending_wakeup_adapt[s_i:e_i] = ad_w
                     self.pending_wakeup_valid[s_i:e_i] = True
                     conductances_known_this_tick = max(conductances_known_this_tick, 1.0 if known else 0.0)
+                    g_ampa_max, g_nmda_max, g_gaba_max = torch.stack((
+                        self.g_ampa_sleep[s_i:e_i].max().reshape(()),
+                        self.g_nmda_sleep[s_i:e_i].max().reshape(()),
+                        self.g_gaba_sleep[s_i:e_i].max().reshape(()),
+                    )).cpu().tolist()
                     self.last_wakeup = {
                         "tile": int(t_idx),
                         "dt_elapsed_ms": dt_el,
                         "v_restored": v_w.clone(),
                         "adapt_restored": ad_w.clone(),
                         "conductances_known": known,
-                        "g_ampa_sleep_used": float(self.g_ampa_sleep[s_i:e_i].max().item()),
-                        "g_nmda_sleep_used": float(self.g_nmda_sleep[s_i:e_i].max().item()),
-                        "g_gaba_sleep_used": float(self.g_gaba_sleep[s_i:e_i].max().item()),
+                        "g_ampa_sleep_used": float(g_ampa_max),
+                        "g_nmda_sleep_used": float(g_nmda_max),
+                        "g_gaba_sleep_used": float(g_gaba_max),
                         "applied_to_live_state": False,
                     }
                     self.total_exact_wakeups += 1
