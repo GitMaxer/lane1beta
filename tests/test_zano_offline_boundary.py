@@ -12,6 +12,7 @@ def test_references_import_without_native_owners():
     code = (
         "import sys; "
         "from tools.probes.zano_research import causal_genome, structural_repair, adaptive_horizon; "
+        "from tools.probes.zano_research import recurrent_transport, resonant_wiring, interventional_lag, temporal_connectome; "
         "assert 'torch' not in sys.modules; "
         "assert not any(k == 'ziwago' or k.startswith('ziwago.') for k in sys.modules)"
     )
