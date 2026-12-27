@@ -736,10 +736,19 @@ class CorticalColumn:
         external = "clock_tick" in mod_ctx
         # Direct callers must not silently turn a malformed learning gate
         # into a closed gate or poison physical interneuron/receptor state.
+        # These controls enter native inhibitory/afferent tensor arithmetic
+        # before the later synaptic learner can reject an oversized gain.
+        # Check the existing host conversion once rather than introducing
+        # a second device synchronization for tensor controls.
+        control_limit = torch.finfo(self.w_pv_in.dtype).max
         for name, value in (("f_mod", f_mod), ("vip_mod", vip_mod),
                             ("ach", ach_val), ("ne", ne_val), ("da_phasic", da_phasic)):
-            if value is not None and not math.isfinite(float(value)):
-                raise ValueError(f"column {name} must be finite")
+            if value is not None:
+                numeric = float(value)
+                if not math.isfinite(numeric):
+                    raise ValueError(f"column {name} must be finite")
+                if abs(numeric) > control_limit:
+                    raise ValueError(f"column {name} exceeds physical tensor range")
         dt_ms = float(dt)
         if not math.isfinite(dt_ms) or dt_ms <= 0.0:
             raise ValueError("column step dt must be positive and finite")
@@ -954,10 +963,28 @@ class CorticalColumn:
         sst_weight_updates = 0
         sst_rows_updated = 0
         if learn and inhibitory_f_mod > 0.0:
-            post_err = pyr_mean - rho0                       # [N_pyr]
-            pre_pv = pv_mean.clamp(0.0, 2.0)                 # [N_pv]
-            dw_istdp = (0.0015 * inhibitory_f_mod
-                        * torch.outer(pre_pv, post_err))
+            if pyr_s.size(0) == 1:
+                # The single-organism path keeps its original operation order.
+                post_err = pyr_mean - rho0                   # [N_pyr]
+                pre_pv = pv_mean.clamp(0.0, 2.0)             # [N_pv]
+                dw_istdp = (0.0015 * inhibitory_f_mod
+                            * torch.outer(pre_pv, post_err))
+            else:
+                # Each PV drive is computed from its own preceding pyramidal
+                # event. Pair these within-example signals before averaging;
+                # a product of means invents cross-example correlations.
+                post_err = (pyr_s - rho0).to(self.w_pv_in.dtype)  # [B, N_pyr]
+                pre_pv = pv_drive.clamp(0.0, 2.0).to(self.w_pv_in.dtype)  # [B, N_pv]
+                # The new reduction must not lower a FP32 owner's credit
+                # precision merely because an external caller enables AMP.
+                device_type = self.w_pv_in.device.type
+                if (self.w_pv_in.dtype == torch.float32 and device_type in ("cpu", "cuda")
+                        and torch.is_autocast_enabled(device_type)):
+                    with torch.autocast(device_type=device_type, enabled=False):
+                        paired = pre_pv.transpose(0, 1) @ post_err
+                else:
+                    paired = pre_pv.transpose(0, 1) @ post_err
+                dw_istdp = (0.0015 * inhibitory_f_mod * (paired / pyr_s.size(0)))
             w_pv_before = self.w_pv_in
             candidate = (self.w_pv_in + dw_istdp).clamp(0.05, 3.0)
             active = pv_drive.abs().max() > 0

@@ -334,6 +334,20 @@ class USNeuronPool:
             raise ValueError(f"g_ampa must have shape [batch, {self.n}], got {tuple(g_ampa.shape)}")
         if not isinstance(getattr(self, "v_s", None), torch.Tensor):
             raise RuntimeError(f"{self.name} has no dynamic state; call reset_state(batch) before step")
+        # phi_max is used both to materialize rates and as their divisor.
+        # A finite Python scalar below the tensor's positive range or above
+        # its maximum otherwise creates zero/zero or inf/inf teaching errors
+        # after all physical state has already advanced.
+        if self.v_s.is_floating_point():
+            rate_dtype = torch.promote_types(self.v_s.dtype, g_ampa.dtype)
+            if rate_dtype.is_floating_point:
+                info = torch.finfo(rate_dtype)
+                if not info.tiny * info.eps <= float(c.phi_max) <= info.max:
+                    raise ValueError("phi_max must be representable in physical rate dtype")
+        if not math.isfinite(float(c.beta)) or float(c.beta) < 0.0:
+            raise ValueError("phi beta must be finite and nonnegative")
+        if not math.isfinite(float(c.refractory)) or float(c.refractory) < 0.0:
+            raise ValueError("refractory interval must be finite and nonnegative")
         expected_state_shape = tuple(g_ampa.shape)
         # Reject malformed inputs before the first dendritic write. Some
         # callers use broadcast currents, but broadcasting must not introduce
