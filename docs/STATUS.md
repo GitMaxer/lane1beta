@@ -1560,3 +1560,97 @@ lemma, asymmetric external Gram rejection and exploratory cost/rollback.
 Default tiny cross-checkout receipts 15/15 remain identical after
 documented process-local identity normalization. All selectors are
 offline research components; no default native runtime modifications.
+
+## Deep Research V.13 — contrast-complete graph acquisition
+
+Fresh seeds 127–129, randomized token IDs and disjoint effective operand
+pair offsets, real tiny 2 x 128 / 516D Coincidence SLL with the same
+informative scope selector. One complete teaching family = all 8
+mode×operation×orientation cases. Half arms 44 prompt captures/stage,
+full reference 88. Input-only common-atom graph uses the intersection of
+input token sets within each eight-case family minus global constant
+tokens; graph cooccurrence does not encode gold operand identities.
+Exact bounded graph search (2,772 complete-graph choices, 1,980 hybrid
+choices/stage), greedy dispersed D-optimal comparator, and random
+complete blocks. All use explicit grouped stimuli and no target/answer
+values in selection. Selected prompts actually captured on each arm's
+own prior native readout; no shared full physical pool.
+
+2,376 actual teaching captures, 7,128 eventful teacher positions,
+21,384 teacher and 11,880 exploratory native prefill+one-step ticks,
+33,264 total acquisition physical ticks, zero eventless. All 45
+compact/clean cumulative W comparisons bit identical. 45 exact target-free
+selection/graph digest replays, dispersed geometry SHA also checked.
+5,280 strict free production rollouts, 61,173 physical evaluation ticks,
+4,386 learned EOS, zero eventless.
+
+### New operand-pair reserve, joint marker/position shift
+
+| Strategy | Complete / partial blocks per stage | Acquisition ticks | Exact /264 | Both orientation contrasts /132 | All-eight exact /33 | EOS /264 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dispersed D-optimal | 0 / 11 | 5,544 | 37 (14.02%) | 3 | 0 | 199 |
+| Complete random | 5 / 1 | 5,544 | 31 (11.74%) | 2 | 0 | 168 |
+| Complete graph | 5 / 1 | 5,544 | 32 (12.12%) | 3 | 0 | 160 |
+| Hybrid graph | 2 / 7 | 5,544 | 29 (10.98%) | 0 | 0 | 172 |
+| Full reference | 11 / 0 | 11,088 | 184 (69.70%) | 69 | 2 | 263 |
+
+Per-seed exact dispersed [16,8,13], complete random [7,10,14],
+complete graph [8,10,14], hybrid [12,10,7], full [68,48,68].
+NOTE/SCOPE exact across seeds /132 per mode: dispersed 19/18,
+random 17/14, complete graph 17/15, hybrid 18/11, full 109/75.
+Both semantic mode contrast /132: 2,0,0,0,67 respectively.
+All arms same familiar and crossed reserve exact counts, all
+132/132 matched NOTE and 132/132 SCOPE actual chosen pole and
+native output IDs equal across supported wrappers. No scope deletion
+or fallback on reserve. Full has **twice** teaching cost, not a
+matched-budget competitor.
+
+Graph objective succeeded in its narrow domain: summed current atom
+coverage across nine seed/stage cells max99: dispersed99, random94,
+complete-graph99, hybrid99, full99. Complete-family anchor atom coverage
+max99: dispersed0, random88, complete-graph99, hybrid54, full99.
+Thus graph-balanced full blocks anchor all eleven atoms in each stage
+but do not generate reliable novel compositional gains. Complete graph
+vs random: 25 newly exact and 24 previously exact lost (net one).
+Against dispersed, graph loses five net; hybrid loses eight net. No
+stable improvement from concentrating whole families. Even full
+training only produces 2/33 novel all-eight closed families.
+
+Known A crossed retention dispersed 133/133 previously correct (23 new),
+random 132/134 (two lost), complete graph 133/137 (four lost),
+hybrid 133/138 (five lost), full 264/264. No half-budget method meets the
+strict complete-block generalization gate (candidate graph/hybrid
+0/3 each). Do not equate complete raw atom coverage or closed teaching
+families with complete generalization. The experiment changes family
+concentration at equal physical capture budget, not an isolated proof
+of the reason for its weakness.
+
+Raw gain, seed127 joint reserve `{ note cue6 } copy cue0 cue5`, gold
+27 28 31; random complete `out2 out3` (19 6 31);
+graph complete `out7 out9` (27 28 31), learned EOS. Raw regression
+`{ scope cue8 } copy cue2 cue7`, gold 29 30 31; dispersed `out5 out10`
+correct, graph complete `out8 out5 out5 out10` (2 29 29 30),
+budget; even full reference gives wrong extra token (29 23 30 31).
+Complete output examples, including errors and roles, in
+`reports/research/contrast_blocks_v13/rollouts.csv`; exact selected
+case IDs, graph objectives/digests, physical costs and gate reasons
+in `summary.json`.
+
+Next prospective efficiency mechanism (not implemented here): avoid
+recomputing the first native distribution already executed by the
+production-prefill capture. Observe actual first post-distribution
+feature and exact post-distribution snapshot; verify against existing
+prefill-restore/teacher-recompute capture bitwise, same prefix,
+coordinates, RNG, clock and physical event receipts with full rollback.
+If and only if equivalent, reuse the real first observation and charge
+actual physical ticks; then compare budgeted acquisition across all
+first-token positions vs selected full teacher continuations. This
+addresses redundant physical work rather than further changing family
+subset heuristics; no surrogate rows, forced evaluation EOS or
+reconstructed missing features. Use fresh panel, no tuning V.13 reserve.
+
+Targeted regression sweep **131 passed, 3 skipped**, one installed
+anyio/pytest deprecation warning. Default tiny cross-checkout receipts
+15/15 remain identical after documented process-local identity
+normalization. Selection and graph tooling is offline research only;
+no default native runtime changes.

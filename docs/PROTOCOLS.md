@@ -1439,3 +1439,58 @@ online synaptic learning not evaluated.
 
 Reproduce:
 `python tools/probes/deep_research_v_active_coverage.py --output /tmp/active-coverage-v12.json --evidence-dir /tmp/active-coverage-v12-evidence`.
+
+## Deep Research V.13 — contrast-complete acquisition and graph coverage
+
+V.12 showed all directed input cells alone do not recover full
+operation×orientation×mode composition under half acquisition budget.
+Use `tools/probes/deep_research_v_contrast_blocks.py` on fresh seeds
+127–129, V.11 complete 88-prompt candidate pool per stage and unchanged
+informative scope selector. Externally given stimulus family groups have
+8 prompts each: two semantic modes × two operations × two orientations.
+Use the same target-free InputOption interface; no output label, native
+score, holdout prompt or answer informs acquisition.
+
+Infer raw common atom IDs for each input family: intersection of token-ID
+sets across its eight prompts minus tokens common to the entire stage
+pool. In this fixed synthetic grammar the remaining three IDs per family
+are its input atoms; require exactly 11 globally. The undirected clique
+per triple is an **input co-occurrence graph**, not the gold effective
+operand graph. Degree exposure weights full block 2, partial 1,
+proportional to 8 vs 4 raw input cases. Accumulate graph degree/edge
+history of selected families across stages only. For bounded 11-family
+search enumerate all feasible complete/partial block choices. Maximize
+lexicographically (current atom count, largest connected component,
+atoms anchored by complete blocks, minimum cumulative weighted degree,
+new cooccurrence edges, negative cumulative degree square sum). Ties
+resolve by sorted deterministic combinations. This is exact only for
+these bounded feasible choices and declared objective, not global
+optimality of native learning. Partial blocks use the same fixed
+complementary operation/orientation allocation as V.12.
+
+Predeclared arms:
+- dispersed D-optimal (V.12 reference): eleven partial blocks, 44 cases;
+- complete random: five entire families and one partial, 44 cases,
+  seeded choice of six families with fixed partial allocation;
+- complete graph: same five entire + one partial, exact graph-selected
+  from 2,772 choices;
+- hybrid graph: two entire + seven partial, 44 cases, exact graph-selected
+  from 1,980 choices;
+- full: all eleven entire, 88 cases, deliberately double-cost reference.
+
+Selector runs in complete rollback, no native physical ticks; no
+unselected physical teacher or generation calls. Each arm captures only
+selected cases on its own preceding native W, cumulative compact solve
+must agree bit-exact with clean rebuild. Charge actual native exploratory
+prefill and one-step plus teacher physical ticks as in V.12. Same raw
+physical budget for the four half arms; different selected graph and
+coverage, not fixed common native rows across arms. Preserve and replay
+selected case IDs, graph SHA, and D-optimal geometry SHA on a fresh owner.
+Evaluate previous known A crossed immediately and after C, all 88
+reserve prompts in familiar and crossed formats. In addition to exact
+sequence + native EOS, measure all-eight complete family closure /11
+per seed and both-orientation contrasts /44, independent protected
+scope deletion/fallback and retention. Keep all failed free responses.
+No tuning on exposed reserves and no activation on incomplete
+composition. This is a fixed synthetic block design, not discovered
+natural-language semantics or G3 validation.
