@@ -143,3 +143,16 @@ def test_source_sphere_controls_preserve_every_fixed_weight_and_norm():
     assert report['accepted_steps']>0 and report['loss_after']<report['loss_before']
     assert info['unsupported_columns_preserved']==30 and report['unsupported_columns_preserved']==30
     assert report['max_norm_error']<2e-6
+
+
+def test_frozen_competitor_unsupported_signed_zero_bytes_are_untouched():
+    from tools.probes.native_full_vocab_retention import sphere_competitor_fit,project_supported_to_source_norm
+    anchor=torch.tensor([[1.,0.,0.,-0.],[0.,1.,-0.,1.]],dtype=torch.float32)
+    ids=(1,2,3,4)
+    x=torch.tensor([[1.,0.],[0.,1.]])
+    ce,active,_=frozen_competitor_fit(anchor,x,(1,2),ids,max_iter=10)
+    norm,_=project_supported_to_source_norm(anchor,ce,active,ids)
+    sphere,_,_=sphere_competitor_fit(anchor,x,(1,2),ids,max_iter=10)
+    before=anchor[:,2:].contiguous().view(torch.uint8)
+    for candidate in (ce,norm,sphere):
+        assert torch.equal(candidate[:,2:].contiguous().view(torch.uint8),before)

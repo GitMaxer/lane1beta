@@ -1,0 +1,3670 @@
+{
+  "release_permitted": false,
+  "scope": "disposable CPU 4x256 real GPT-2 BPE native W-only toy lexical/role and source-sphere controls; no G3 or broad language claim",
+  "exact_A_cross_process_reproduction": {
+    "initial_sha": true,
+    "initial_nonW_sha": true,
+    "initial_W_sha": true,
+    "vocab_order_sha256": true,
+    "runtime_source_sha256": true,
+    "exact_A_capture_rows": true,
+    "fit_centered_ridge_W_sha": true,
+    "fit_frozen_competitor_ce_W_sha": true
+  },
+  "full_vocabulary": {
+    "raw_sha256": "968056e2a3c14eb8e1c3b27bb8ff0e051a4f56c987abb822e45a4d21babb055e",
+    "compressed_sha256": "16c958d9851824ff1a1f3d05041da84d174cc3f2755ae137dab2fdc6b4a2b9bf",
+    "raw_bytes": 337820,
+    "actual_frame_audit": {
+      "free": {
+        "calls": 212,
+        "actual_frames": 212,
+        "decoder_frames": 212,
+        "recovery_extra_windows": 0,
+        "eventful": 212
+      },
+      "teacher": {
+        "calls": 24,
+        "actual_frames": 24,
+        "decoder_frames": 24,
+        "recovery_extra_windows": 0,
+        "eventful": 24
+      }
+    },
+    "source": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+    "runtime_source_sha256": "49095a219548737326a25e0dd19ed35fce7706ab711f457ec985edd3abbff1c1",
+    "seed": 71,
+    "shape": [
+      4,
+      256
+    ],
+    "actual_vocabulary": 50257,
+    "initial_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+    "initial_nonW_sha": "6c15e8965e60c5a925cd9b9aefe81e0c7cca50f0e0cdf0b988efa668a7590b6d",
+    "initial_W_sha": "666c320e00ee010810124294fe7daed12da28de3dcff86fdc83ce1e0f74770a0",
+    "stages": [
+      {
+        "stage": "initial_A",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": 28923.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": 38389.5
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+        "ticks_total": 30
+      },
+      {
+        "stage": "capture_A",
+        "captured_events": 8,
+        "expected_positions": 8,
+        "support": {
+          "4077": 2,
+          "7872": 2,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 58
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 50257,
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "6836f1ee7c9579b3748c1b2ed9e00b409e64d326010cce3626655c06497558e5",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "b58eacbaf3d211d7dda26e3b6b7fe27d5a0997f4bc16dd8017031415b61d4107",
+        "ticks_total": 82
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 27,
+        "loss_before": 86.89921252204542,
+        "loss_after": 9.436634852639111,
+        "unsupported_columns_preserved": 50254,
+        "all_columns_present": 50257,
+        "max_active_norm_before": 1.000000009008252,
+        "max_active_norm_after": 7.896063327789307,
+        "max_active_delta_norm": 7.758405458173927,
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "005e3c06da6ca36285a00d27fc634e229fd7f6d030f8f2d4dbea0284efe30339",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "13f149c81bd8eae5aaca0655b8cfbc0e302ac235c5ba38888df248247be4f640",
+        "ticks_total": 106
+      },
+      {
+        "stage": "capture_B",
+        "captured_events": 8,
+        "expected_positions": 8,
+        "support": {
+          "4077": 0,
+          "7872": 0,
+          "10912": 2,
+          "14032": 2,
+          "50256": 4
+        },
+        "ticks_total": 134
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 50257,
+        "supported_token_ids": [
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "fc325202ac009af83e46d95b59ce48e5c8119e3a320386cd47663d78af51c306",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "B_only_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 4.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 4.0
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "9fa47dd517f4bb9f3e8443e42af7aade4fb70b47062f989e37aabf1e01d8442e",
+        "ticks_total": 182
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 50257,
+        "supported_token_ids": [
+          4077,
+          7872,
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 16,
+        "W_sha": "2e2af228e300a708a0b1e63d6d229f303c8deb021ab2e4e48b2bf3a56e635ad7",
+        "unsupported_count": 50252,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "AB_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 1,
+            "exact_eos": 1,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.5
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "517c15ced87493b16b5eafa9db07b868a8268b2a96fd6ff8cfa4ae444be771fa",
+        "ticks_total": 230
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 24,
+        "loss_before": 86.82718420619607,
+        "loss_after": 9.660709331374614,
+        "unsupported_columns_preserved": 50254,
+        "all_columns_present": 50257,
+        "max_active_norm_before": 1.0000000825199518,
+        "max_active_norm_after": 8.203457832336426,
+        "max_active_delta_norm": 8.060684596113521,
+        "supported_token_ids": [
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "fb30621238c714ed3fefebafed5d1e4594b0691e2208bab3caa3a5b45ec0d571",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "B_only_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 28924.75
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 38391.5
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "6e193c150e4359a16e6c49b7732953418c608a9325ff5f40c84348ef8c7502f2",
+        "ticks_total": 277
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 28,
+        "loss_before": 173.7263967282415,
+        "loss_after": 16.996341589707455,
+        "unsupported_columns_preserved": 50252,
+        "all_columns_present": 50257,
+        "max_active_norm_before": 1.0000000825199518,
+        "max_active_norm_after": 9.443323135375977,
+        "max_active_delta_norm": 9.310306629248114,
+        "supported_token_ids": [
+          4077,
+          7872,
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 16,
+        "W_sha": "e99eb6743aa1acd3e68f2b2c08235950a647cd20e572850c186d6e1cca951bd7",
+        "unsupported_count": 50252,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "AB_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 1,
+            "exact_eos": 1,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.5
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "e1f28e629b62570a23b4a45cbd262932ab9228ccb6984e00528459ae8b0ea86d",
+        "ticks_total": 324
+      },
+      {
+        "stage": "capture_R",
+        "captured_events": 8,
+        "expected_positions": 8,
+        "support": {
+          "4077": 2,
+          "7872": 2,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 352
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 50257,
+        "supported_token_ids": [
+          4077,
+          7872,
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 24,
+        "W_sha": "91f80c431a4e26ec63770e970e6062a721e46d59efe4426fb9718e9c30f73486",
+        "unsupported_count": 50252,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple",
+          "R-train-0-0-0",
+          "R-train-0-0-1",
+          "R-train-0-1-0",
+          "R-train-0-1-1"
+        ]
+      },
+      {
+        "stage": "ABR_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 1,
+            "exact_eos": 1,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 2.0
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "R_heldout": {
+            "attempts": 4,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 12565.5
+          },
+          "role_train": {
+            "quadruples": 1,
+            "all_four_exact": 1,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 2,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 2
+          },
+          "role_heldout": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          }
+        },
+        "state_sha": "dcde32ac4addd33a1fcf70f8de6201b06c83467b0ee72002733bba4b3ad90b68",
+        "ticks_total": 432
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 32,
+        "loss_before": 260.8222417698618,
+        "loss_after": 21.419969730594076,
+        "unsupported_columns_preserved": 50252,
+        "all_columns_present": 50257,
+        "max_active_norm_before": 1.0000000825199518,
+        "max_active_norm_after": 9.87569522857666,
+        "max_active_delta_norm": 9.749812483327096,
+        "supported_token_ids": [
+          4077,
+          7872,
+          10912,
+          14032,
+          50256
+        ],
+        "train_events": 24,
+        "W_sha": "50af44a0210591bfdb81952af71e714de70174aafcdaa1e27619da6e0825949c",
+        "unsupported_count": 50252,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple",
+          "R-train-0-0-0",
+          "R-train-0-0-1",
+          "R-train-0-1-0",
+          "R-train-0-1-1"
+        ]
+      },
+      {
+        "stage": "ABR_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "R_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "R_heldout": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 2.5
+          },
+          "role_train": {
+            "quadruples": 1,
+            "all_four_exact": 1,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 2,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 2
+          },
+          "role_heldout": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          }
+        },
+        "state_sha": "56008654a34664909d13c68f42e2d73d30d18595403fac3249791ff7318f01a2",
+        "ticks_total": 508
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "source_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+      "source_restored": true,
+      "all_nonW_unchanged": true,
+      "initial_state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+      "restored_state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+      "actual_vocabulary_count": 50257,
+      "full_gpt2_competition": true,
+      "total_physical_ticks_including_discarded_scout": 508,
+      "seconds": 327.0302437059945,
+      "initial_A": {
+        "A_train": {
+          "attempts": 4,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": 28923.0
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": 38389.5
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        }
+      },
+      "comparison": {
+        "A": {
+          "centered_ridge": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          },
+          "frozen_competitor_ce": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          }
+        },
+        "B_only": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 4.0
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 4.0
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 2,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 28924.75
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 38391.5
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 2,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        },
+        "cumulative_AB": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 1,
+                "exact_eos": 1,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.5
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "A_heldout": {
+                "acquired": 2,
+                "retained": 1
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 1,
+                "exact_eos": 1,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.5
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "A_heldout": {
+                "acquired": 2,
+                "retained": 1
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        },
+        "cumulative_ABR": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 1,
+                "exact_eos": 1,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 2.0
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "R_heldout": {
+                "attempts": 4,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 12565.5
+              },
+              "role_train": {
+                "quadruples": 1,
+                "all_four_exact": 1,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 2,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 2
+              },
+              "role_heldout": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              }
+            },
+            "retention_AB": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "A_heldout": {
+                "acquired": 1,
+                "retained": 1
+              },
+              "B_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "B_heldout": {
+                "acquired": 2,
+                "retained": 2
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 2,
+                "exact_eos": 2,
+                "eventless": 0,
+                "learned_eos": 2,
+                "first_rank_mean": 1.0
+              },
+              "R_train": {
+                "attempts": 4,
+                "first_correct": 4,
+                "exact_eos": 4,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 1.0
+              },
+              "R_heldout": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 4,
+                "first_rank_mean": 2.5
+              },
+              "role_train": {
+                "quadruples": 1,
+                "all_four_exact": 1,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 2,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 2
+              },
+              "role_heldout": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              }
+            },
+            "retention_AB": {
+              "A_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "A_heldout": {
+                "acquired": 1,
+                "retained": 1
+              },
+              "B_train": {
+                "acquired": 4,
+                "retained": 4
+              },
+              "B_heldout": {
+                "acquired": 2,
+                "retained": 2
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        }
+      },
+      "release_permitted": false,
+      "claim": "W-only acquisition/retention with stock native full registered vocabulary; bounded synthetic lexical and role prompts, not G3 language or biological retention"
+    }
+  },
+  "source_sphere_A": {
+    "raw_sha256": "8253881ec0e2d84abdc09d5bbb77d678556237bfc598355476937db975088369",
+    "compressed_sha256": "8deeac47764d3f473f0e5215c7bf4cb3907b6f1d53bb8d69f76d8cf15f7b135c",
+    "raw_bytes": 110710,
+    "actual_frame_audit": {
+      "free": {
+        "calls": 66,
+        "actual_frames": 66,
+        "decoder_frames": 66,
+        "recovery_extra_windows": 0,
+        "eventful": 66
+      },
+      "teacher": {
+        "calls": 8,
+        "actual_frames": 8,
+        "decoder_frames": 8,
+        "recovery_extra_windows": 0,
+        "eventful": 8
+      }
+    },
+    "source": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+    "runtime_source_sha256": "49095a219548737326a25e0dd19ed35fce7706ab711f457ec985edd3abbff1c1",
+    "seed": 71,
+    "shape": [
+      4,
+      256
+    ],
+    "actual_vocabulary": 50257,
+    "initial_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+    "initial_nonW_sha": "6c15e8965e60c5a925cd9b9aefe81e0c7cca50f0e0cdf0b988efa668a7590b6d",
+    "initial_W_sha": "666c320e00ee010810124294fe7daed12da28de3dcff86fdc83ce1e0f74770a0",
+    "stages": [
+      {
+        "stage": "initial_A",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": 28923.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": 38389.5
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+        "ticks_total": 30
+      },
+      {
+        "stage": "capture_A",
+        "captured_events": 8,
+        "expected_positions": 8,
+        "support": {
+          "4077": 2,
+          "7872": 2,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 58
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 50257,
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "6836f1ee7c9579b3748c1b2ed9e00b409e64d326010cce3626655c06497558e5",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "b58eacbaf3d211d7dda26e3b6b7fe27d5a0997f4bc16dd8017031415b61d4107",
+        "ticks_total": 82
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 27,
+        "loss_before": 86.89921252204542,
+        "loss_after": 9.436634852639111,
+        "unsupported_columns_preserved": 50254,
+        "all_columns_present": 50257,
+        "max_active_norm_before": 1.000000009008252,
+        "max_active_norm_after": 7.896063327789307,
+        "max_active_delta_norm": 7.758405458173927,
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "005e3c06da6ca36285a00d27fc634e229fd7f6d030f8f2d4dbea0284efe30339",
+        "unsupported_count": 50254,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "13f149c81bd8eae5aaca0655b8cfbc0e302ac235c5ba38888df248247be4f640",
+        "ticks_total": 106
+      },
+      {
+        "stage": "fit_A_postfit_source_norm",
+        "objective": "postfit_supported_projection_to_source_norm",
+        "unsupported_columns_preserved": 50254,
+        "max_norm_error": 2.292860346031489e-09,
+        "max_active_norm_after": 1.0,
+        "W_sha": "13447c5af68ce1f27cda058060bda3f26a8a5b4b50c22a94ec1417ce8a2ce30f",
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ]
+      },
+      {
+        "stage": "A_postfit_source_norm",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "eadc46041a468a4295dee33a77db91381349023a842f1df6330d46f85bccff4e",
+        "ticks_total": 130
+      },
+      {
+        "stage": "fit_A_sphere_ce",
+        "objective": "full_vocab_cross_entropy_source_sphere_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 40,
+        "objective_calls": 133,
+        "accepted_steps": 28,
+        "stop_reason": "no_decreasing_projected_step",
+        "loss_before": 86.89921252204542,
+        "loss_after": 74.39105119881515,
+        "unsupported_columns_preserved": 50254,
+        "all_columns_present": 50257,
+        "max_active_norm_after": 1.0,
+        "max_norm_error": 3.541277937557652e-09,
+        "max_active_delta_norm": 1.342706008568619,
+        "W_sha": "d83c0dacfc05aad2778754c00e6f6abe760cc45fbb1eab724bdad38407027dcb",
+        "supported_token_ids": [
+          4077,
+          7872,
+          50256
+        ]
+      },
+      {
+        "stage": "A_sphere_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 4,
+            "exact_eos": 4,
+            "eventless": 0,
+            "learned_eos": 4,
+            "first_rank_mean": 1.0
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 2,
+            "exact_eos": 2,
+            "eventless": 0,
+            "learned_eos": 2,
+            "first_rank_mean": 1.0
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "899dac958e550706b56bcbdcda60861a9d21f9eeb3688883e18cf96db900310c",
+        "ticks_total": 154
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "source_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+      "source_restored": true,
+      "all_nonW_unchanged": true,
+      "initial_state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+      "restored_state_sha": "5d98a7d6ab029ca9c7bd45354f8a26fac37b5e017af0530303fa40498c59fc32",
+      "actual_vocabulary_count": 50257,
+      "full_gpt2_competition": true,
+      "total_physical_ticks_including_discarded_scout": 154,
+      "seconds": 120.94099282800016,
+      "initial_A": {
+        "A_train": {
+          "attempts": 4,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": 28923.0
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": 38389.5
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        }
+      },
+      "comparison": {
+        "A": {
+          "centered_ridge": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          },
+          "frozen_competitor_ce": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          }
+        },
+        "A_sphere_controls": {
+          "postfit_source_norm": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          },
+          "sphere_ce": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 4,
+              "exact_eos": 4,
+              "eventless": 0,
+              "learned_eos": 4,
+              "first_rank_mean": 1.0
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 2,
+              "exact_eos": 2,
+              "eventless": 0,
+              "learned_eos": 2,
+              "first_rank_mean": 1.0
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          }
+        }
+      },
+      "release_permitted": false,
+      "claim": "W-only acquisition/retention with stock native full registered vocabulary; bounded synthetic lexical and role prompts, not G3 language or biological retention"
+    }
+  },
+  "five_token_2x128_negative": {
+    "raw_sha256": "33ac8c7b705817d0a33e3f7590aff953949eff816d89f4fae0647502a2f65a48",
+    "compressed_sha256": "3a7bd38b7ab03c07de07826a310326c3754844000bacac8a29f3cb5184bdeb6d",
+    "raw_bytes": 232994,
+    "actual_frame_audit": {
+      "free": {
+        "calls": 106,
+        "actual_frames": 212,
+        "decoder_frames": 106,
+        "recovery_extra_windows": 106,
+        "eventful": 0
+      },
+      "teacher": {
+        "calls": 24,
+        "actual_frames": 36,
+        "decoder_frames": 24,
+        "recovery_extra_windows": 12,
+        "eventful": 12
+      }
+    },
+    "source": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+    "runtime_source_sha256": "49095a219548737326a25e0dd19ed35fce7706ab711f457ec985edd3abbff1c1",
+    "seed": 71,
+    "shape": [
+      2,
+      128
+    ],
+    "actual_vocabulary": 5,
+    "initial_sha": "8c0c6dfae19a9b8682bf2d160608cbcfa8beaffe5335d90831d861524389a52b",
+    "initial_nonW_sha": "34abf0200dcccbe5aa5699cc371fa7f373b7e67745fb16de5859ba04c8bef30c",
+    "initial_W_sha": "dfd26fb6c1fd1814e4289865b6017f6113a52385d5dc62d9ba6dcdbe532fba32",
+    "stages": [
+      {
+        "stage": "initial_A",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "8c0c6dfae19a9b8682bf2d160608cbcfa8beaffe5335d90831d861524389a52b",
+        "ticks_total": 24
+      },
+      {
+        "stage": "capture_A",
+        "captured_events": 4,
+        "expected_positions": 8,
+        "support": {
+          "4077": 0,
+          "7872": 0,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 60
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 5,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 4,
+        "W_sha": "2dfe108247a978622990a2ba8df87f9fc40e63231c1b254719df57e6a16f2d45",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "e8159a0cb4712d625805164a39f3ac8fa46d0eae45c175e3f4270b03fd50ec8a",
+        "ticks_total": 84
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 20,
+        "objective_calls": 13,
+        "loss_before": 6.520587026009547,
+        "loss_after": 0.5268059066334243,
+        "unsupported_columns_preserved": 4,
+        "all_columns_present": 5,
+        "max_active_norm_before": 0.9999999993782129,
+        "max_active_norm_after": 2.977931261062622,
+        "max_active_delta_norm": 2.701307877319054,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 4,
+        "W_sha": "74057e7a123e2c8e64ba09b462476cbbdbfec76698c1e265769ec1a76552c78c",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow"
+        ]
+      },
+      {
+        "stage": "A_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "3c60bfaa3d401b9259affcf8edc0f475052337e09f80687844211e1d55e9956d",
+        "ticks_total": 108
+      },
+      {
+        "stage": "capture_B",
+        "captured_events": 4,
+        "expected_positions": 8,
+        "support": {
+          "4077": 0,
+          "7872": 0,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 144
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 5,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 4,
+        "W_sha": "1325871fb6274d1fab361b70a9606126e7c767567030cc09238052083664d9b4",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "B_only_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "3df983df6ec9d586cc56c9e4e7620141d7fac85803a7b81869a76c6397d8f846",
+        "ticks_total": 192
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 5,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "b70438ba98131578ab1cc9a6f717e5c5438b9af19fc55d908daf69e210d4c383",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "AB_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "45332370e1b0aed6f07926e18264066d5df6bcfaf30cfe0f6a7f6b6ae6a936e3",
+        "ticks_total": 240
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 20,
+        "objective_calls": 12,
+        "loss_before": 6.602559316878025,
+        "loss_after": 0.5514315706113446,
+        "unsupported_columns_preserved": 4,
+        "all_columns_present": 5,
+        "max_active_norm_before": 0.9999999993782129,
+        "max_active_norm_after": 3.032604694366455,
+        "max_active_delta_norm": 2.7607477670658733,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 4,
+        "W_sha": "7f4afe8b05858a42fdc0f04e965906120d6d1f16621ed8739c3b1f9e3dd20239",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "B_only_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "815fdf224979124694ef6d1a11fbec6d5bed53df8d0b55822aff5c9cb0c1b930",
+        "ticks_total": 288
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 20,
+        "objective_calls": 15,
+        "loss_before": 13.123146342887571,
+        "loss_after": 0.7723523326947678,
+        "unsupported_columns_preserved": 4,
+        "all_columns_present": 5,
+        "max_active_norm_before": 0.9999999993782129,
+        "max_active_norm_after": 3.5714354515075684,
+        "max_active_delta_norm": 3.313634569366386,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 8,
+        "W_sha": "11a0f922b8bf4dfbdb23dcac976c5a52e3584fa7d7d800368c4dcb575d89ad2f",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple"
+        ]
+      },
+      {
+        "stage": "AB_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 0,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 0,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          }
+        },
+        "state_sha": "634324dc839ad07f3b61726cbd0adcee25919481b8490d4628a24ffc85243d65",
+        "ticks_total": 336
+      },
+      {
+        "stage": "capture_R",
+        "captured_events": 4,
+        "expected_positions": 8,
+        "support": {
+          "4077": 0,
+          "7872": 0,
+          "10912": 0,
+          "14032": 0,
+          "50256": 4
+        },
+        "ticks_total": 372
+      },
+      {
+        "stage": "fit_centered_ridge",
+        "objective": "native_centered_ridge_folded",
+        "ridge": 0.1,
+        "unsupported_collapsed": true,
+        "all_columns_present": 5,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 12,
+        "W_sha": "2d4830978ae8588429c1230a3b8aa2039ada30540a36219007bcb444fe351391",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple",
+          "R-train-0-0-0",
+          "R-train-0-0-1",
+          "R-train-0-1-0",
+          "R-train-0-1-1"
+        ]
+      },
+      {
+        "stage": "ABR_centered_ridge",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "role_train": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          },
+          "role_heldout": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          }
+        },
+        "state_sha": "43361dde6f8cc3231c625deac9888e3da4de6665bad0116ca3c9fb029bc8fb09",
+        "ticks_total": 452
+      },
+      {
+        "stage": "fit_frozen_competitor_ce",
+        "objective": "full_vocab_cross_entropy_frozen_unsupported",
+        "ridge": 0.1,
+        "max_iter": 20,
+        "objective_calls": 15,
+        "loss_before": 19.804158050229837,
+        "loss_after": 0.8572098841549483,
+        "unsupported_columns_preserved": 4,
+        "all_columns_present": 5,
+        "max_active_norm_before": 0.9999999993782129,
+        "max_active_norm_after": 3.769212484359741,
+        "max_active_delta_norm": 3.524506518892428,
+        "supported_token_ids": [
+          50256
+        ],
+        "train_events": 12,
+        "W_sha": "d399d25245391e82d8bf1067bce6ac01592db4a7e4eb595946a669c58a36bd19",
+        "unsupported_count": 4,
+        "capture_keys": [
+          "A-train-0-green",
+          "A-train-0-yellow",
+          "A-train-1-green",
+          "A-train-1-yellow",
+          "B-train-0-orange",
+          "B-train-0-purple",
+          "B-train-1-orange",
+          "B-train-1-purple",
+          "R-train-0-0-0",
+          "R-train-0-0-1",
+          "R-train-0-1-0",
+          "R-train-0-1-1"
+        ]
+      },
+      {
+        "stage": "ABR_frozen_competitor_ce",
+        "aggregate": {
+          "A_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "A_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "B_heldout": {
+            "attempts": 2,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 2,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_train": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "R_heldout": {
+            "attempts": 4,
+            "first_correct": 0,
+            "exact_eos": 0,
+            "eventless": 4,
+            "learned_eos": 0,
+            "first_rank_mean": null
+          },
+          "role_train": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          },
+          "role_heldout": {
+            "quadruples": 1,
+            "all_four_exact": 0,
+            "same_scene_pairs": 2,
+            "same_scene_both_exact": 0,
+            "assignment_pairs": 2,
+            "assignment_both_exact": 0
+          }
+        },
+        "state_sha": "0835426ed26162397b473efec9cac10edb8f03cf0065bfc3d34ac349f12b602c",
+        "ticks_total": 532
+      }
+    ],
+    "summary": {
+      "stage": "summary",
+      "source_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+      "source_restored": true,
+      "all_nonW_unchanged": true,
+      "initial_state_sha": "8c0c6dfae19a9b8682bf2d160608cbcfa8beaffe5335d90831d861524389a52b",
+      "restored_state_sha": "8c0c6dfae19a9b8682bf2d160608cbcfa8beaffe5335d90831d861524389a52b",
+      "actual_vocabulary_count": 5,
+      "full_gpt2_competition": false,
+      "total_physical_ticks_including_discarded_scout": 532,
+      "seconds": 239.80960060899815,
+      "initial_A": {
+        "A_train": {
+          "attempts": 4,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 4,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "A_heldout": {
+          "attempts": 2,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 2,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "B_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "B_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_train": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        },
+        "R_heldout": {
+          "attempts": 0,
+          "first_correct": 0,
+          "exact_eos": 0,
+          "eventless": 0,
+          "learned_eos": 0,
+          "first_rank_mean": null
+        }
+      },
+      "comparison": {
+        "A": {
+          "centered_ridge": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 4,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 2,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          },
+          "frozen_competitor_ce": {
+            "A_train": {
+              "attempts": 4,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 4,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "A_heldout": {
+              "attempts": 2,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 2,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "B_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_train": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            },
+            "R_heldout": {
+              "attempts": 0,
+              "first_correct": 0,
+              "exact_eos": 0,
+              "eventless": 0,
+              "learned_eos": 0,
+              "first_rank_mean": null
+            }
+          }
+        },
+        "B_only": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        },
+        "cumulative_AB": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 0,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 0,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              }
+            },
+            "retention_A": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        },
+        "cumulative_ABR": {
+          "centered_ridge": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "role_train": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              },
+              "role_heldout": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              }
+            },
+            "retention_AB": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          },
+          "frozen_competitor_ce": {
+            "performance": {
+              "A_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "A_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "B_heldout": {
+                "attempts": 2,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 2,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_train": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "R_heldout": {
+                "attempts": 4,
+                "first_correct": 0,
+                "exact_eos": 0,
+                "eventless": 4,
+                "learned_eos": 0,
+                "first_rank_mean": null
+              },
+              "role_train": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              },
+              "role_heldout": {
+                "quadruples": 1,
+                "all_four_exact": 0,
+                "same_scene_pairs": 2,
+                "same_scene_both_exact": 0,
+                "assignment_pairs": 2,
+                "assignment_both_exact": 0
+              }
+            },
+            "retention_AB": {
+              "A_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "A_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "B_heldout": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_train": {
+                "acquired": 0,
+                "retained": 0
+              },
+              "R_heldout": {
+                "acquired": 0,
+                "retained": 0
+              }
+            }
+          }
+        }
+      },
+      "release_permitted": false,
+      "claim": "W-only acquisition/retention with stock native full registered vocabulary; bounded synthetic lexical and role prompts, not G3 language or biological retention"
+    }
+  }
+}
