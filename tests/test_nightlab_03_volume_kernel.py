@@ -66,3 +66,31 @@ def test_zero_duration_still_returns_existing_field_without_admission():
     v=VolumeTransmission(9,radius=1)
     v.kernel.mul_(2.);before=digest(v)
     assert v.step(None,None,dt_ms=0.) is v.no and digest(v)==before
+
+
+def test_real_atomic_tick_rejects_bad_stencil_and_restores_all_physical_owners():
+    from test_scco_integration import reduced
+    from ziwago.organism.trainer_handoff import data_sha256
+    core=reduced(37,zones=2,width=32);core.learning_enabled=False
+    core.life.volume.kernel.mul_(2.)
+    before=data_sha256(core.export_runtime_state())
+    with pytest.raises(ValueError,match='unit mass'):
+        core.life.atomic_tick(core,torch.ones(64),route_lock_ids=[0,1])
+    assert core.life.torn_tick_report is None
+    assert data_sha256(core.export_runtime_state())==before
+    core.life.volume.kernel.mul_(.5)
+    core.life.atomic_tick(core,torch.ones(64),route_lock_ids=[0,1])
+    assert core.chemistry.tick==1
+
+
+def test_default_tick_keeps_fail_stop_contract_for_late_invalid_volume_owner():
+    from test_scco_integration import reduced
+    core=reduced(37,zones=2,width=32);core.learning_enabled=False
+    core.life.volume.kernel.mul_(2.)
+    previous=digest(core.life.volume)
+    with pytest.raises(ValueError,match='unit mass'):
+        core.life.tick(core,torch.ones(64),route_lock_ids=[0,1])
+    assert digest(core.life.volume)==previous
+    assert core.life.torn_tick_report is not None
+    with pytest.raises(RuntimeError,match='torn|inconsistent'):
+        core.life.tick(core,torch.ones(64),route_lock_ids=[0,1])
