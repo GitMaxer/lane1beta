@@ -292,3 +292,64 @@ slot/eligibility invalidation and transaction owner, multi-contact
 interaction and budgeted probe scheduling, ATP accounting, independent
 task retention/learning, rollback and G3 qualification. No active
 activation, main, ongoing trainer or master weight changes.
+
+
+## Wave 34 — budgeted collective structural repair (research shadow)
+
+Base `f9f280a`, no active native graph writes. Wave 33's single-slot
+paired intervention cannot restore a serial path requiring two
+complementary edits. This wave proposes simultaneous groups of up to
+three active-slot destination replacements, with immutable before/after
+images, generation increment exactly once per changed slot, final-row
+duplicate check, protection and same weights/fanout. Two-slot destination
+exchanges can be validated atomically without invalid intermediate maps.
+`apply_shadow` / `rollback_shadow` compare full structural snapshots:
+not a native runtime transaction, checkpoint or bitwise state rollback.
+
+`plan_groups` uses predeclared candidate ordering and finite groups
+(max 256). Count each paired ON/OFF episode evaluation against a hard
+pair budget; pre-recorded reference responses are excluded. Reserve
+full baseline+winner validation before search. For partial candidate
+episodes, nonnegative summed squared effect error, sham error and
+traffic are lower bounds on full totals. If partial effect exceeds
+min(best complete feasible error, baseline*(1-min_gain)) +
+baseline*min_margin, the candidate cannot be a qualifying winner or
+ambiguity competitor; or prune when partial sham/traffic already exceeds
+the respective complete bound. Strict comparisons with conservative
+FP64 slack. Exact decision on the finite candidate list, assuming
+deterministic episode-independent evaluator (not general graph optimum).
+No approval if the budget exhausts before all potentially admissible
+groups are evaluated. Train selects; heldout only vetoes. No ranking
+from heldout, no native ATP ledger, no unbounded combinatorial search.
+The objective is only predeclared terminal paired-response error in
+this audit, not all population states, language or a biological fit.
+
+Local 11/11 new tests, including 100 randomized screening-vs-exhaustive
+decision comparisons, budget and margin/tie cases, simultaneous slot
+exchange, protection, stale apply/rollback, invalid provenance, validation
+veto. Synthetic eight-node, five-tick serial path 0→1→4, two planted
+broken edges; 24 train / 24 heldout episode IDs, 48 predeclared candidate
+groups (12 singles, 36 pairs) and 32 seeds. Singles admit 0/32; joint
+repair 32/32 exact reference terminal response. Exhaustive uses 1224
+episode pairs (includes baseline+validation) vs screened 504 in every
+unmasked seed, 58.82% fewer, same winner/error (median damaged heldout
+MSE .000187933→0). 36 groups pruned by bounds. At budget 76, abstain
+32/32, no unsafe partial selection. 32 fully masked seeds: no measurable
+terminal defect, abstain for both; terminal silence not evidence that
+intermediate contacts are irrelevant. Synthetic known intact terminal
+response is not a production reference or an answer oracle.
+
+`audit_structural_repair.py --reference-only` for pure model. Full CPU
+audit repeats eight cases on the actual disposable native
+CorticalSynapticMesh.integrate, batches each independent pair of ON/OFF
+episodes into forward-only B dimension (shared weights, newly created
+owner, no learner calls). Compare B=1 arm replays and batched terminal
+response + per-episode traffic across all 49 damaged/candidate graphs
+on four episodes; timed median of 3 interleaved comparisons on 24
+episodes for intact fixture. Eligibility is batch-averaged by native
+owner; NO claim of equality for credit, RNG, full state, or training.
+Cost measures include fresh native owner creation; no CUDA or native
+end-to-end acceleration claim. Actual native source timelines, full
+population side effects, stale trace/clock/ATP transactional owner and
+real G3 transfer still required before activation. Main, trainer and
+master checkpoint untouched.

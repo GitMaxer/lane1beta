@@ -29,6 +29,12 @@ jobs:
       - run: python experiments/zano/audit_recurrent_transport.py > zano-recurrent-transport.json
       - run: python experiments/zano/audit_resonant_wiring.py > zano-resonant-wiring.json
       - run: python experiments/zano/audit_causal_genome.py > zano-causal-genome.json
+      - run: python experiments/zano/audit_structural_repair.py > zano-structural-repair.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-structural-repair-cpu
+          path: zano-structural-repair.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-causal-genome-cpu
