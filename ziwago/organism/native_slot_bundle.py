@@ -14,7 +14,7 @@ import torch
 from ziwago.organism.trainer_handoff import (
     HandoffError, data_sha256, runtime_source_sha256, _module,
     _runtime_digests, _quiescent, _tick, _weights_valid, _rule,
-    SAME_RULE_ID,
+    SAME_RULE_ID, _owned_evidence, _SHA, _require_disjoint_owner_storage,
 )
 from ziwago.cognition.language.role_vsa import operator_sha256
 
@@ -34,12 +34,34 @@ def _inventory(core):
     flat = {(address, name): value for address, weights in owners.items() for name, value in weights.items()}
     if len({id(v) for v in flat.values()}) != len(flat):
         raise HandoffError("Several trainable paths unexpectedly share the same owner")
+    _require_disjoint_owner_storage(flat)
     return owners, paths, flat, constraints, kinds
+
+
+
+def _admit_anchor_metadata(anchor):
+    """The typed v2 anchor is provenance, not a numerically equal label."""
+    if not isinstance(anchor, dict):
+        raise HandoffError("Missing canonical native anchor metadata")
+    if (type(anchor.get("seed")) is not int
+            or type(anchor.get("physical_tick")) is not int or anchor["physical_tick"] < 0
+            or type(anchor.get("runtime_version")) is not int
+            or not isinstance(anchor.get("torch_version"), str) or not anchor["torch_version"]
+            or any(not isinstance(anchor.get(k), str) or not _SHA.fullmatch(anchor[k])
+                   for k in ("runtime_sha256", "non_weight_state_sha256", "runtime_source_sha256",
+                             "tokenizer_sha256", "role_vsa_sha"))):
+        raise HandoffError("Invalid native anchor identity: seed, tokenizer, runtime metadata or digest")
+    topology, binding = anchor.get("topology"), anchor.get("binding_slice")
+    if (not isinstance(topology, list) or len(topology) != 2 or
+            any(type(n) is not int or n <= 0 for n in topology) or
+            (binding is not None and (not isinstance(binding, list) or len(binding) != 2 or
+             any(type(n) is not int for n in binding) or binding != [128, 384]))):
+        raise HandoffError("Invalid native anchor topology/binding metadata")
 
 
 def _anchor(core, paths, flat):
     full, other, version = _runtime_digests(core, paths, owners=flat)
-    return {
+    anchor = {
         "runtime_sha256": full, "non_weight_state_sha256": other,
         "runtime_version": version, "seed": core.seed,
         "runtime_source_sha256": runtime_source_sha256(),
@@ -50,6 +72,8 @@ def _anchor(core, paths, flat):
         "role_vsa_sha": operator_sha256(),
         "binding_slice": [128, 384] if core.spiking_language_loop.architecture_id == "mesh-coincidence-v1-64x2-history" and core.spiking_language_loop.d_features == 516 else None,
     }
+    _admit_anchor_metadata(anchor)
+    return anchor
 
 
 def extend_native_vocabulary(core, token_ids, *, authorized=False):
@@ -73,8 +97,26 @@ def extend_native_vocabulary(core, token_ids, *, authorized=False):
             len(set(token_ids)) != len(token_ids)):
         raise HandoffError("Vocabulary extension requires unique actual original tokenizer IDs")
     append = [t for t in token_ids if t not in old]
-    before = loop.w_projector.detach().clone()
     clock = _tick(core)
+    if not append:
+        # Already registered vocabulary is a true physical no-op. Do not copy
+        # the same projector over itself (bumps its version and invalidates
+        # otherwise valid owner receipts) or create a rollback before-image.
+        owner = loop.w_projector
+        if (loop.token_to_col != {t:i for i,t in enumerate(old_ids)} or
+                owner.ndim != 2 or owner.shape[1] != len(old_ids)):
+            raise HandoffError("Native vocabulary mapping is inconsistent")
+        version = int(owner._version)
+        digest = data_sha256(owner)
+        if (_tick(core) != clock or loop.w_projector is not owner or
+                int(owner._version) != version or list(loop.token_ids) != old_ids or
+                loop.token_to_col != {t:i for i,t in enumerate(old_ids)}):
+            raise HandoffError("Original changed during no-op vocabulary receipt")
+        return {"old_count":len(old_ids), "new_count":len(old_ids),
+                "appended_token_ids":[], "physical_ticks":0,
+                "preserved_old_columns_sha256":digest,
+                "tokenizer_sha256":core.tokenizer_sha256}
+    before = loop.w_projector.detach().clone()
     from ziwago.organism.flat import _checkpoint_restore_transaction
     with _checkpoint_restore_transaction(core):
         loop.ensure_tokens(append)
@@ -114,9 +156,11 @@ def _check_export(export):
     if (not isinstance(export, dict) or export.get("format") != EXPORT or
             export.get("export_sha256") != data_sha256({k:v for k,v in export.items() if k != "export_sha256"})):
         raise HandoffError("Invalid source export digest")
+    _admit_anchor_metadata(export.get("original"))
     count = export["original"]["topology"][0]
     expected = {f"cortex/{i}" for i in range(count)} | {"mesh", "decoder_sll"}
-    if any(set(export[k]) != expected for k in ("weights", "constraints", "slot_types")):
+    if any(not isinstance(export.get(k), dict) or set(export[k]) != expected
+           for k in ("weights", "constraints", "slot_types")):
         raise HandoffError("Missing or unexpected native slot")
     for s,w in export["weights"].items():
         _weights_valid(w,w, export["constraints"][s], require_projector_normalization=False)
@@ -148,11 +192,13 @@ def make_native_bundle(export, proposed, *, learning_rule_id, live_refinement_mo
             "organism_runtime_sha256": export["original"]["runtime_sha256"],
             "learning_rule_id": learning_rule_id, "live_learning_rule_id": SAME_RULE_ID,
             "live_refinement_mode": live_refinement_mode, "role_vsa_sha": export["original"]["role_vsa_sha"],
-            "binding_slice": export["original"]["binding_slice"],
-            "norm_corridors": None if norm_corridors is None else norm_corridors[s],
+            "binding_slice": _owned_evidence(export["original"]["binding_slice"]),
+            # Evidence is data-only at the point of packaging. Each package
+            # owns its manifest independently of source and sibling inputs.
+            "norm_corridors": None if norm_corridors is None else _owned_evidence(norm_corridors[s]),
             "status": "EXTERNAL_PROPOSAL_NOT_LIVE_VALIDATED",
         }, "payload": payload}
-    result = {"format": FORMAT, "original": export["original"], "packages": packages,
+    result = {"format": FORMAT, "original": _owned_evidence(export["original"]), "packages": packages,
               "source_export_sha256": export["export_sha256"]}
     result["bundle_sha256"] = data_sha256(result)
     return result
@@ -162,13 +208,13 @@ def _validate(core, export, bundle):
     _check_export(export)
     _quiescent(core)
     owners, paths, flat, constraints, kinds = _inventory(core)
-    if (_anchor(core,paths,flat) != export["original"] or
+    if (data_sha256(_anchor(core,paths,flat)) != data_sha256(export["original"]) or
             data_sha256(owners) != data_sha256(export["weights"]) or
             data_sha256(constraints) != data_sha256(export["constraints"]) or kinds != export["slot_types"]):
         raise HandoffError("Receiver is not the exact paused original")
     if (not isinstance(bundle,dict) or bundle.get("format") != FORMAT or
             bundle.get("bundle_sha256") != data_sha256({k:v for k,v in bundle.items() if k!="bundle_sha256"}) or
-            bundle.get("original") != export["original"] or bundle.get("source_export_sha256") != export["export_sha256"] or
+            data_sha256(bundle.get("original")) != data_sha256(export["original"]) or bundle.get("source_export_sha256") != export["export_sha256"] or
             set(bundle.get("packages",{})) != set(owners)):
         raise HandoffError("Invalid bundle digest/anchor/inventory")
     # Regenerate canonical manifests so even a rehashed inconsistent package is rejected.
