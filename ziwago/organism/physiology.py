@@ -12,6 +12,7 @@ be called alongside ``advance``. The v20 stepping entry point is ``advance``.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 import math
 from numbers import Integral, Real
@@ -615,6 +616,14 @@ class OrganismPhysiology(NeuroChemistry):
         """Reject a malformed restored pool/phase before a physical write."""
         for name in ("zone_atp", "zone_ado"):
             self._validated_fraction_pool(name)
+        self._validate_live_scalar_state()
+
+    def _validate_live_scalar_state(self) -> None:
+        """Shared admission of the physical transmitter/phase/clock owner.
+
+        Keep standalone f_mod's legacy mathematical saturation behavior;
+        publishing live actuator evidence requires the physical state bounds.
+        """
         for name, value in (("process_s", self.process_s), ("vlpo", self.vlpo),
                             ("orexin", self.s.ox)):
             if not 0.0 <= value <= 1.0:
@@ -882,6 +891,10 @@ class OrganismPhysiology(NeuroChemistry):
         return result
 
     def bundle(self) -> dict:
+        try:
+            self._validate_live_scalar_state()
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"chemical bundle: {exc}") from exc
         result = {name: float(getattr(self.s, name)) for name in (
             "ach", "ne", "da", "da_phasic", "ht", "ox", "ado", "cort", "ecb", "no", "lactate",
         )}
@@ -914,7 +927,7 @@ class OrganismPhysiology(NeuroChemistry):
             "zone_load": self.zone_load.tolist(), "state": asdict(self.s),
             "physiology_config": asdict(self.physiology_cfg),
             "chemistry_config": asdict(self.cfg),
-            "last_inputs": dict(self.last_inputs),
+            "last_inputs": deepcopy(self.last_inputs),
             "reward_events": self.reward_events,
             "last_reward": None if self.last_reward is None else dict(self.last_reward),
             "phase_events": [dict(event) for event in self.phase_events],

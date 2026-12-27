@@ -809,6 +809,13 @@ class IntegratedOrganism:
             da = float(chemical["da"])
             da_phasic = float(chemical["da_phasic"])
         else:
+            # Chemistry-off removes receptor actuation, not physical owner
+            # admission. A malformed current transmitter/phase cannot price
+            # an upcoming tick that is guaranteed to reject its state.
+            try:
+                chemistry._validate_live_scalar_state()
+            except (ValueError, TypeError) as exc:
+                raise ValueError(f"invalid dwell chemical evidence: {exc}") from exc
             da, da_phasic = da_target, 0.0
         if not math.isfinite(da) or not math.isfinite(da_phasic):
             raise ValueError("dwell dopamine evidence must be finite")
@@ -1614,6 +1621,25 @@ class IntegratedOrganism:
         holding transmitter axes at physiological reference values. It is used
         for causal controls, not as a production default.
         """
+        if bundle is not None:
+            # Supplied raw receipts must describe the current physical scalar
+            # owner. Sleep requests and rewards can change it at the same
+            # tick. Do not recompute tensor-derived gates on this hot seam:
+            # the native producer is the immediately preceding advance().
+            chem = core.chemistry
+            chem._validate_live_scalar_state()
+            scalar_state = {name: float(getattr(chem.s, name)) for name in (
+                "ach", "ne", "da", "da_phasic", "ht", "ox", "ado",
+                "cort", "ecb", "no", "lactate")}
+            scalar_state.update(tick=int(chem.tick), phase=chem.phase,
+                                awake=chem.is_awake, time_ms=chem.time_ms)
+            if (not isinstance(bundle, dict)
+                    or any(k not in bundle or type(bundle[k]) is not type(v)
+                           or bundle[k] != v
+                           or (type(v) is float and v == 0.0
+                               and math.copysign(1.0, bundle[k]) != math.copysign(1.0, v))
+                           for k, v in scalar_state.items())):
+                raise ValueError("stale or inconsistent live chemical bundle")
         current = dict(core.chemistry.bundle() if bundle is None else bundle)
         current["raw_f_mod"] = float(current.get("f_mod", 0.0))
         current["chemistry_actuation_enabled"] = bool(
@@ -2635,7 +2661,7 @@ class IntegratedOrganism:
         return {"config": {k: v for k, v in asdict(self.cfg).items()
                            if k != "volume_h2s_nmda_enabled" or v},
                 "physiology": core.chemistry.telemetry(),
-                "last_tick": dict(self.last_tick), "action": self.actions.telemetry(),
+                "last_tick": deepcopy(self.last_tick), "action": self.actions.telemetry(),
                 "replay_pending": len(self.replay), "replay_events": self.replay_events,
                 "replay_synapses": self.replay_synapses, "replay_evictions": self.replay_evictions,
                 "meta_replay_priority": {
@@ -2658,7 +2684,7 @@ class IntegratedOrganism:
                 "interoception": self._intero_telemetry(),
                 "limbic": self._limbic_telemetry(),
                 "dual_hippocampus": self._hippo_telemetry(),
-                "phase_events": list(self.phase_events),
+                "phase_events": deepcopy(self.phase_events),
                 "energy_accounting": "normalized cortical currents, spikes and somatic drive; not biochemical ATP units"}
 
     def _begin_meta_replay_priority_tick(self):
