@@ -521,6 +521,97 @@ def frozen_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024)
         'max_active_delta_norm':float((result.double()-initial).norm(dim=0).max())}
 
 
+@torch.no_grad()
+def project_supported_to_source_norm(anchor,w,active,ids,*,block=1024):
+    """Diagnostic: project fitted supported directions onto their source norms.
+
+    This is not a new inference rule. The returned full W is evaluated through
+    the actual native decoder; unsupported initialized weights remain exact.
+    """
+    if anchor.shape!=w.shape or anchor.device.type!='cpu' or not active:
+        raise ValueError('invalid native projection')
+    cols=torch.tensor([ids.index(t) for t in active],dtype=torch.long)
+    absent=torch.ones(len(ids),dtype=torch.bool);absent[cols]=False
+    for start in range(0,len(ids),block):
+        stop=min(start+block,len(ids));m=absent[start:stop]
+        if bool(m.any()) and not torch.equal(w[:,start:stop][:,m],anchor[:,start:stop][:,m]):
+            raise ValueError('unbound unsupported column')
+    radius=anchor[:,cols].double().norm(dim=0,keepdim=True);norm=w[:,cols].double().norm(dim=0,keepdim=True)
+    if not bool(torch.isfinite(norm).all() and (norm>0).all() and (radius>0).all()):
+        raise ValueError('zero or nonfinite supported norm')
+    out=anchor.clone()
+    out[:,cols]=(w[:,cols].double()*radius/norm).to(anchor)
+    error=float((out[:,cols].double().norm(dim=0)-radius.flatten()).abs().max())
+    if error>2e-6:raise RuntimeError('source norm projection mismatch')
+    return out,{'objective':'postfit_supported_projection_to_source_norm',
+                'unsupported_columns_preserved':int(absent.sum()),'max_norm_error':error,
+                'max_active_norm_after':float(out[:,cols].norm(dim=0).max())}
+
+
+@torch.no_grad()
+def sphere_competitor_fit(anchor,x,labels,ids,*,ridge=.1,max_iter=40,block=1024):
+    """Bounded projected-gradient CE on each observed column's source sphere.
+
+    Each step uses the full-vocabulary objective, with exact fixed competitor
+    log-sum-exp and no observation from heldout prompts. The native source norm
+    is the sphere radius. Backtracking never accepts increased training loss.
+    """
+    xx,cols,gold,active=fit_matrices(x,labels,ids)
+    if anchor.shape!=(xx.shape[1],len(ids)) or anchor.device.type!='cpu':
+        raise ValueError('invalid CPU native anchor')
+    absent=torch.ones(len(ids),dtype=torch.bool);absent[cols]=False
+    fixed_lse=torch.full((len(xx),),-torch.inf,dtype=torch.float64)
+    for start in range(0,len(ids),block):
+        stop=min(start+block,len(ids));mask=absent[start:stop]
+        if bool(mask.any()):
+            z=xx@anchor[:,start:stop][:,mask].double()
+            fixed_lse=torch.logaddexp(fixed_lse,torch.logsumexp(z,dim=1))
+    initial=anchor[:,cols].double()
+    radius=initial.norm(dim=0,keepdim=True)
+    if not bool(torch.isfinite(radius).all() and (radius>0).all()):raise ValueError('invalid source sphere')
+    def objective(v):
+        z=xx@v
+        loss=(torch.logaddexp(torch.logsumexp(z,dim=1),fixed_lse)-z.gather(1,gold[:,None]).flatten()).sum()
+        return loss+.5*ridge*(v-initial).square().sum()
+    w=initial.clone();loss_before=float(objective(w));current=loss_before;accepted=0;calls=1
+    reason='iteration_cap'
+    for _ in range(max_iter):
+        with torch.enable_grad():
+            v=w.detach().clone().requires_grad_()
+            loss=objective(v);calls+=1
+            g,=torch.autograd.grad(loss,v)
+        tangent=g-w*(g*w).sum(dim=0,keepdim=True)/radius.square()
+        if not bool(torch.isfinite(tangent).all()):raise RuntimeError('nonfinite sphere gradient')
+        if float(tangent.norm())<1e-8:
+            reason='tangent_stationary'
+            break
+        for backtrack in range(20):
+            step=.5**backtrack
+            trial=w-step*tangent
+            n=trial.norm(dim=0,keepdim=True)
+            if not bool((n>0).all()):continue
+            trial=trial*radius/n
+            value=float(objective(trial));calls+=1
+            if math.isfinite(value) and value<current-1e-10:
+                w=trial;current=value;accepted+=1;break
+        else:
+            reason='no_decreasing_projected_step'
+            break
+    out=anchor.clone();out[:,cols]=w.to(anchor)
+    norm_error=float((out[:,cols].double().norm(dim=0)-radius.flatten()).abs().max())
+    if norm_error>2e-6 or not math.isfinite(current) or current>loss_before:
+        raise RuntimeError('sphere fit failed')
+    for start in range(0,len(ids),block):
+        stop=min(start+block,len(ids));mask=absent[start:stop]
+        if bool(mask.any()) and not torch.equal(out[:,start:stop][:,mask],anchor[:,start:stop][:,mask]):
+            raise RuntimeError('sphere fit changed unsupported competitor')
+    return out,active,{'objective':'full_vocab_cross_entropy_source_sphere_frozen_unsupported','ridge':ridge,
+        'max_iter':max_iter,'objective_calls':calls,'accepted_steps':accepted,'stop_reason':reason,
+        'loss_before':loss_before,'loss_after':current,'unsupported_columns_preserved':int(absent.sum()),
+        'all_columns_present':len(ids),'max_active_norm_after':float(out[:,cols].norm(dim=0).max()),
+        'max_norm_error':norm_error,'max_active_delta_norm':float((out[:,cols].double()-initial).norm(dim=0).max())}
+
+
 def summarize(rows):
     by={}
     for fam in ('A','B','R'):
@@ -641,6 +732,19 @@ def run(args,emit):
             fits_A[method]=propose(method,a);install(fits_A[method])
             results_A[method]=evaluate('A_'+method,('A',))
         comparison={'A':{method:summarize(rows) for method,rows in results_A.items()}}
+        if args.sphere_controls:
+            x,y=training_arrays(a)
+            active=tuple(sorted(set(y),key=ids.index))
+            projected,info=project_supported_to_source_norm(anchor,fits_A['frozen_competitor_ce'],active,ids)
+            emit({'stage':'fit_A_postfit_source_norm',**info,'W_sha':data_sha256(projected),'supported_token_ids':list(active)})
+            install(projected);del projected
+            post_norm=evaluate('A_postfit_source_norm',('A',))
+            fitted,active,info=sphere_competitor_fit(anchor,x,y,ids,ridge=args.ridge,max_iter=args.fit_steps)
+            emit({'stage':'fit_A_sphere_ce',**info,'W_sha':data_sha256(fitted),'supported_token_ids':list(active)})
+            install(fitted);del fitted
+            sphere=evaluate('A_sphere_ce',('A',))
+            comparison['A_sphere_controls']={'postfit_source_norm':summarize(post_norm),
+                                              'sphere_ce':summarize(sphere)}
         if args.through!='A':
             install(fits_A['centered_ridge'])
             # This one actual teacher capture is shared by both methods. No
@@ -696,6 +800,7 @@ def main(argv=None):
     p.add_argument('--through',choices=['A','AB','R'],default='R')
     p.add_argument('--recovery',type=int,choices=[0,1],default=1)
     p.add_argument('--no-release',action='store_true')
+    p.add_argument('--sphere-controls',action='store_true',help='A-only postfit projection and source-sphere CE')
     p.add_argument('--max-tokens',type=int,choices=[2,3],default=3)
     p.add_argument('--fit-steps',type=int,default=40)
     p.add_argument('--ridge',type=float,default=.1)
@@ -704,7 +809,8 @@ def main(argv=None):
     args=p.parse_args(argv)
     if (not 2<=args.zones<=16 or args.width not in (128,256,512,1024)
             or not 1<=args.fit_steps<=100 or not math.isfinite(args.ridge) or args.ridge<=0
-            or not 1<=args.max_ticks<=10000 or not math.isfinite(args.max_seconds) or args.max_seconds<=0):
+            or not 1<=args.max_ticks<=10000 or not math.isfinite(args.max_seconds) or args.max_seconds<=0
+            or (args.sphere_controls and args.through!='A')):
         p.error('invalid bounded diagnostic settings')
     with args.output.open('x') as out:
         def emit(o):

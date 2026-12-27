@@ -125,3 +125,21 @@ def test_native_free_call_receives_only_prompt_and_declared_policy():
     assert prompt=='literal prompt'
     assert kw==dict(max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,
                     mesh_recovery_extra_windows=1,release_adaptation=True)
+
+
+def test_source_sphere_controls_preserve_every_fixed_weight_and_norm():
+    from tools.probes.native_full_vocab_retention import project_supported_to_source_norm,sphere_competitor_fit
+    g=torch.Generator().manual_seed(109)
+    x=torch.randn(9,8,generator=g)
+    ids=tuple(range(33));anchor=torch.nn.functional.normalize(torch.randn(8,len(ids),generator=g),dim=0)
+    labels=tuple((1,7,31)[i%3] for i in range(len(x)))
+    ce,active,_=frozen_competitor_fit(anchor,x,labels,ids,max_iter=30,block=5)
+    projected,info=project_supported_to_source_norm(anchor,ce,active,ids)
+    sphere,active,report=sphere_competitor_fit(anchor,x,labels,ids,max_iter=30,block=5)
+    for candidate in (projected,sphere):
+        absent=[i for i in ids if i not in active]
+        assert torch.equal(candidate[:,absent],anchor[:,absent])
+        torch.testing.assert_close(candidate.norm(dim=0),anchor.norm(dim=0),atol=2e-7,rtol=2e-7)
+    assert report['accepted_steps']>0 and report['loss_after']<report['loss_before']
+    assert info['unsupported_columns_preserved']==30 and report['unsupported_columns_preserved']==30
+    assert report['max_norm_error']<2e-6
