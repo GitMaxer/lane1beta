@@ -990,7 +990,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired", "loss_aware"))
 
     eos_token_id = 50256
 
@@ -2420,6 +2420,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         unit = [F.normalize(pole.to(q_vec), p=2, dim=0) for pole in poles]
         return F.normalize(torch.stack(unit).sum(dim=0), p=2, dim=0)
 
+    def _require_loss_aware_evaluation(self):
+        """The new cue has not earned a mixed-address training migration."""
+        if (int(getattr(self, "_evaluation_depth", 0)) <= 0
+                or getattr(self, "learning_enabled", True) is not False):
+            raise ValueError("loss_aware query preparation requires read-only evaluation_context")
+
     def _prepare_language_query(
         self, prompt: str, q_raw: torch.Tensor, *, use_ngrams: bool = False,
         enable_multi_hop: bool = False, role_filler_bindings: Optional[Dict[str, str]] = None,
@@ -2430,6 +2436,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError(
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+        loss_aware = query_preparation_mode == "loss_aware"
+        if loss_aware:
+            self._require_loss_aware_evaluation()
+            if use_ngrams:
+                raise ValueError("loss_aware requires native neural preparation")
+            query_preparation_mode = "native"
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
@@ -2449,8 +2461,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if self.encode_text(prompt) != aligned:
                     raise ValueError("Paired sensory transport is not BPE-reversible")
             query_preparation_mode = "phase"
+        clause_options = {"loss_aware_fallback": True} if loss_aware else {}
         poles = ([q_raw] if use_ngrams else self.compute_clause_attractor_poles(
-            prompt, enable_multi_hop=enable_multi_hop, role_filler_bindings=role_filler_bindings))
+            prompt, enable_multi_hop=enable_multi_hop, role_filler_bindings=role_filler_bindings,
+            **clause_options))
         contrast = getattr(self, "ca3_contrast_memory", None)
         if contrast is not None:
             self.last_cue_support = None
@@ -4043,6 +4057,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError("Unknown training query preparation mode")
+        if query_preparation_mode == "loss_aware":
+            raise ValueError("loss_aware is a read-only query preparation diagnostic, not a training mode")
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
@@ -4077,6 +4093,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     ) -> Dict[str, object]:
         """Обучает синаптические матрицы организма на волне диалоговых пар `(Stimulus A -> Response B)`
         с модуляцией от биологических нейромедиаторов (`DA`, `ACh`, `NE`, `5-HT`, `ATP`) и удаляет сырые пары после записи!"""
+        if query_preparation_mode == "loss_aware":
+            raise ValueError("loss_aware is a read-only query preparation diagnostic, not a training mode")
         t0 = time.perf_counter()
         selected_modules = self._normalize_training_modules(training_modules)
         learn_dendritic = "dendritic" in selected_modules
@@ -5373,11 +5391,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         user_utterance: str,
         enable_multi_hop: bool = False,
         role_filler_bindings: Optional[Dict[str, str]] = None,
+        *, loss_aware_fallback: bool = False,
     ) -> List[torch.Tensor]:
         """Разбивает длинный незнакомый стимул на смысловые клаузы (по знакам `,`, `;`, `—`, `--`, `while`, `before`, `after`, `and`),
         выполняет каноническую ролевую проекцию `ThetaGammaRoleFillerBinder`, отсекает дискурсивные вводные конструкции
         (`'Remind me,'`, `'Tell me,'`) и проецирует каждую клаузу на ближайший релевантный полюс `W_CA3`.
         При `enable_multi_hop = True` (или запросе причинной цепочки) выполняет 2-хоповый транзитивный вывод ($A \\implies B \\implies C$)."""
+        if type(loss_aware_fallback) is not bool:
+            raise TypeError("loss_aware_fallback must be bool")
+        if loss_aware_fallback:
+            self._require_loss_aware_evaluation()
+        fresh_fallback = False
         self.last_multi_hop_used = False
         self.last_ca3_top1_resonance = 1.0
         self.last_identity_profile_used = False
@@ -5525,12 +5549,27 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     if len(self.decode_token(tid).strip(p_strip)) >= 4
                     and self.decode_token(tid).strip(p_strip).lower() not in stop_words
                 ] or u_ids
+                # Preserve the old address convention for every historical
+                # lookup. Only the unmatched raw sensory cue is experimental.
+                # With no CA3 rows there cannot be a recalled pole, so use the
+                # complete ordered BPE sequence on the first transmission.
+                # No per-piece decoding/filtering (short words, negation,
+                # punctuation and fragmented UTF-8 all survive as token IDs).
+                recover = loss_aware_fallback and c_ids != u_ids
+                empty_bank = (recover and
+                    self.dendritic_plateau_readout.w_ca3_attractors.shape[0] == 0)
                 p_fallback, fb_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(
-                    self.compute_stimulus_vec64(c_ids),
+                    self.compute_stimulus_vec64(u_ids if empty_bank else c_ids),
                     q_sdr2048=self.dendritic_plateau_readout._compute_cortical_sdr2048(
                         self.ca3_sdr_address(cleaned_utt, c_ids), normalize=False),
                     recent_poles=self.dialogue_state.recent_pole_vectors,
                 )
+                if recover and not fb_info:
+                    if not empty_bank:
+                        # The historical bank refused the exact legacy cue.
+                        # Do not retry memory addressing on changed features.
+                        p_fallback = F.normalize(self.compute_stimulus_vec64(u_ids), p=2, dim=0)
+                    fresh_fallback = True
                 if getattr(self.dendritic_plateau_readout, "last_consolidated_boost_applied", False):
                     self.last_consolidated_schema_boost_used = True
                 fb_sc = float(fb_info[0][0]) if fb_info else 0.0
@@ -5556,7 +5595,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 selected_res.append(round(float(hop2[0]), 4))
                 self.last_multi_hop_used = True
 
-        self._record_pole_telemetry_from_vectors(selected_poles, selected_res)
+        if fresh_fallback:
+            # This cue was never admitted as a CA3 pole. Even a coincidentally
+            # close vector must not fabricate a learned address or trigger the
+            # old contrast-memory reinstatement rule for an unobserved row.
+            self.last_selected_ca3_pole_resonances = list(selected_res)
+        else:
+            self._record_pole_telemetry_from_vectors(selected_poles, selected_res)
         return selected_poles
 
     def _record_pole_telemetry_from_vectors(
@@ -5970,6 +6015,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
+        if query_preparation_mode == "loss_aware":
+            self._require_loss_aware_evaluation()
         started_at = time.perf_counter()
         imprinted = self._online_dopamine_imprint_from_user(user_utterance)
         transaction_state = self._export_language_generation_transaction_state()
@@ -6032,6 +6079,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         `use_ngrams` is retained as a reported legacy request but cannot switch
         production generation to the archived candidate-scoring route.
         Grounding remains passive telemetry and cannot reject or rewrite output."""
+        if query_preparation_mode == "loss_aware":
+            self._require_loss_aware_evaluation()
         for name, value in (("beam_width", beam_width), ("branch_factor", branch_factor)):
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 8:
                 raise ValueError(f"{name} must be an integer in [1, 8]")
