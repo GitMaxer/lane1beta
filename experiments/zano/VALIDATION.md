@@ -406,3 +406,64 @@ trace changes and counts are emitted in zano-adaptive-horizon.json.
 Main, trainer and master checkpoint unchanged. Live event provenance,
 owner isolation and native optional-consumer protocol, CUDA conformance
 and net cost measurements are prerequisites to future activation.
+
+
+## Wave 36 — Dual-Time Neurodynamics (isolated exact FP32 Mesh replay)
+
+Wave 35 showed that small activity variation does NOT imply stable source
+or eligibility. This wave does not use a residual threshold. On a
+disposable CPU B=1 Mesh, replay an explicitly supplied contiguous list of
+held input/chemistry epochs. Clone the native owner and all input tensors,
+validate CPU FP32 geometry/ranges, graph indices, bounded clocks and
+complete schedule. No live owner/learner/callback/telemetry, NE prediction
+error, topology edits or GPU. Chemistry is a recorded fixture, not a
+simulation/skip of the physiological owner. Exact bit comparison on a real
+native tick witnesses F(x)=x (including signed zero) under identical
+deterministic inputs. An epoch boundary always executes native integrate
+again, irrespective of the preceding fixed point. If no exact equality,
+use all native ticks. Never use Wave 35 value-only receipt as admission.
+
+At the fixed point, all next activity, winner/source IDs and chemical
+readout fields are fixed by the same inputs and unchanged population
+state. Compute the native source-gated zonal and recurrent edge drives
+once using the exact native expressions; both eligibility tensors still
+execute the ORIGINAL FP32 mul_(.85), add_(drive), clamp_(0,8) once per
+trace-only tick. Reconstruct each frame on request and rehydrate the
+isolated Mesh clock/counter for the next epoch. This is not a native
+`integrate` patch, external physiology update, or training-state
+transaction. No approximation in either native trace tensor. Preserve
+original owner untouched. Tests compare all recorded fields, both
+eligibilities, both graph maps, activity and counters bitwise (integer
+fields exactly) at all ticks or terminal as appropriate.
+
+Separate optional analytic trace queries: E(k)=clip(.85^k E(0) +
+(1-.85^k)/(1-.85) u,0,8). For constant nonnegative u and initial
+trace in [0,8], clipping the unclipped solution is exact in real
+arithmetic (a saturated coordinate cannot leave the cap under the
+same drive). FP32 arithmetic allowance is conditional on round-nearest,
+separate multiply/add and finite data; not a bitwise or platform proof.
+Analytic trace never replaces owner state. Random 64 cases × 128 prefixes:
+8,192 checked, maximum error 4.13246e-6, max bound ratio .277575;
+8/8 additional local unit tests (random real and FP32 prefix checks,
+saturation/decay, snapshot copies, query order, malformed inputs,
+noncontiguous event schedule, tiny residual and signed-zero controls).
+
+Full CPU audit: 27 explicitly synthetic episodes (three seeds, widths
+8/32/128, dense/mixed/silent held profiles), four 128-tick epochs with
+ACh/release/ATP/input changes; 13,824 baseline ticks. Nonzero initial
+activity and both historical traces. Independently compare every
+physical Mesh observation, both eligibility traces, all terminal
+owner fields listed above and exact initial-owner preservation. Check
+analytic query errors during every eligible trace-only segment. Explicit
+late pulse after quiet fixed point and chemistry change wake the owner,
+tiny residual control does not admit, schedule gap rejected. Report
+number of reused projections vs trace ticks; actual total logical Mesh
+ticks unchanged. Endpoint-only CPU timing median 3 interleaved repetitions
+per profile, identical seal/deepcopy included, no capture or analytic
+observation. Report both gains and slowdowns; not an end-to-end speedup,
+CUDA, learning, retention, speech or energy claim. Bounded replay is not
+authenticated live owner provenance; owner isolation, scheduler fences,
+mandatory read consumers, external chemistry/ATP and native full-organism
+transfer still require separate validation. Run
+`python experiments/zano/audit_dual_time.py` or `--reference-only`.
+Main, trainer, generator, master checkpoint untouched.
