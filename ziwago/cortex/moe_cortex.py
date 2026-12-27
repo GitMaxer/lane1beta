@@ -1757,6 +1757,20 @@ class MeshPopulationPattern:
     recurrent_eligibility: Optional[torch.Tensor] = None  # [population, sparse targets]
 
 
+def _count_winning_zones_fixed(winner_zone: torch.Tensor, n_zones: int) -> torch.Tensor:
+    """Fixed-shape histogram: -1 is silence, valid winners 0..n_zones-1.
+
+    Called on indices from max() and the explicit silent sentinel, not on
+    unconstrained external values. Integer additions do not change with edge
+    traversal order. The sentinel bin is excluded from the final count.
+    No data-dependent output allocation (CUDA boolean indexing/nonzero).
+    """
+    index = winner_zone.reshape(-1) + 1
+    counts = torch.zeros(n_zones + 1, dtype=torch.long, device=index.device)
+    counts.scatter_add_(0, index, torch.ones_like(index))
+    return counts[1:].gt(0).sum()
+
+
 def _zonal_winner_eligibility(spikes, final_source, targets, weights):
     """Batched winner-gated mean, preserving the original per-edge order.
 
@@ -2047,8 +2061,14 @@ class CorticalSynapticMesh:
 
         telemetry = {}
         if self.collect_telemetry:
-            winning_zone_count = torch.bincount(
-                winner_zone[winner_zone >= 0], minlength=self.n_zones).gt(0).sum()
+            # On representative CPU populations the fixed-size histogram
+            # reduces allocation/selection overhead. Keep CUDA on its prior
+            # path until independently profiled (contention on silence bin).
+            if device.type == "cpu" and winner_zone.numel() >= 512:
+                winning_zone_count = _count_winning_zones_fixed(winner_zone, self.n_zones)
+            else:
+                winning_zone_count = torch.bincount(
+                    winner_zone[winner_zone >= 0], minlength=self.n_zones).gt(0).sum()
             metric_tensors = torch.stack((
                 spikes.norm(), activity.norm(), (activity > 0).float().mean(),
                 winning_zone_count.to(spikes.dtype), local_gain.mean(),
@@ -2736,6 +2756,48 @@ class SparselyGatedCorticalMoE:
                 events[cid] = torch.zeros_like(spikes)
         return events
 
+    def _checked_route_k(self, k):
+        try:
+            count = self.top_k_active if k is None else max(2, min(3, int(k)))
+            count = min(self.n_columns, count)
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise ValueError("Routing count must be a finite integer") from exc
+        if count < 1:
+            raise ValueError("Routing requires at least one active column")
+        return count
+
+    def _checked_route_ids(self, values):
+        if values is None:
+            return None
+        if not isinstance(values, (list, tuple)):
+            raise TypeError("forced expert IDs must be a list or tuple")
+        try:
+            ids = [int(value) for value in values]
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise ValueError("forced expert IDs must contain integer indices") from exc
+        if (not 2 <= len(ids) <= 3
+                or any(isinstance(v, bool) or i != v for v, i in zip(values, ids))
+                or len(set(ids)) != len(ids)
+                or any(i < 0 or i >= self.n_columns for i in ids)):
+            raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
+        return ids
+
+    def _check_router_input(self, x_in):
+        # Matmul admission must precede the cortical clock and chemical owners.
+        # Preserve floating mixed precision under an active device autocast.
+        if (not torch.is_tensor(x_in) or x_in.layout != torch.strided
+                or not x_in.is_floating_point()
+                or x_in.ndim not in (1, 2) or x_in.shape[-1] != self.n_in
+                or (x_in.ndim == 2 and x_in.shape[0] == 0)):
+            raise ValueError("cortical input must be an n_in-wide floating vector or nonempty batch")
+        if x_in.dtype != self.w_router.dtype:
+            castable = (x_in.device.type in ("cpu", "cuda")
+                        and torch.is_autocast_enabled(x_in.device.type)
+                        and x_in.dtype in (torch.float16, torch.bfloat16, torch.float32)
+                        and self.w_router.dtype in (torch.float16, torch.bfloat16, torch.float32))
+            if not castable:
+                raise ValueError("cortical input dtype must match router weights outside autocast")
+
     def route_top_k_columns(
         self,
         x_in: torch.Tensor,
@@ -2749,27 +2811,19 @@ class SparselyGatedCorticalMoE:
           1) Входного SDR-паттерна `w_router @ x_in`;
           2) Истинного аксонального влияния с задержкой `10–50 мс` (`Lag-Based dwPLI × Directed Transfer`, `upgrade12.txt` #2);
           3) Гомеостатического порога Триша (`homeostatic_expert_theta`)."""
-        k_use = min(self.n_columns, self.top_k_active if k is None else max(2, min(3, int(k))))
-        if k_use < 1:
-            raise ValueError("Routing requires at least one active column")
-        forced_ids = None
-        if forced_expert_ids is not None:
-            forced_ids = [int(cid) for cid in forced_expert_ids]
-            if (not 2 <= len(forced_ids) <= 3
-                    or len(set(forced_ids)) != len(forced_ids)
-                    or any(cid < 0 or cid >= self.n_columns for cid in forced_ids)):
-                raise ValueError("forced_expert_ids must contain 2 or 3 unique valid columns")
+        k_use = self._checked_route_k(k)
+        forced_ids = self._checked_route_ids(forced_expert_ids)
+        if forced_ids is not None:
             k_use = len(forced_ids)
-        if (x_in.ndim not in (1, 2) or x_in.shape[-1] != self.n_in
-                or (x_in.ndim == 2 and x_in.shape[0] == 0)):
-            raise ValueError("router input must be an n_in-wide vector or nonempty batch")
+        self._check_router_input(x_in)
         if domain_tag is not None and not isinstance(domain_tag, str):
             raise ValueError("domain_tag must be a string")
         x_vec = x_in[0] if x_in.dim() == 2 else x_in
         raw_logits = (self.w_router.to(x_vec.device) @ x_vec) - self.homeostatic_expert_theta.to(x_vec.device)
         if routing_bias is not None:
-            if tuple(routing_bias.shape) != (self.n_columns,):
-                raise ValueError("routing_bias must be a per-column vector")
+            if (not torch.is_tensor(routing_bias) or routing_bias.is_complex()
+                    or tuple(routing_bias.shape) != (self.n_columns,)):
+                raise ValueError("routing_bias must be a real per-column vector")
             raw_logits = raw_logits + routing_bias.to(raw_logits)
         if not bool(torch.isfinite(raw_logits).all()):
             raise ValueError("router logits must be finite")
@@ -2888,20 +2942,9 @@ class SparselyGatedCorticalMoE:
         and learning_enabled. The caller seeds global_clock_tick before enabling
         this path and bounds broadcast before supplying it.
         """
-        if route_lock_ids is not None:
-            if not isinstance(route_lock_ids, (list, tuple)):
-                raise TypeError("route_lock_ids must be a list or tuple of expert indices")
-            raw_route_ids = route_lock_ids
-            try:
-                route_lock_ids = [int(cid) for cid in raw_route_ids]
-            except (TypeError, ValueError, OverflowError) as exc:
-                raise ValueError("route_lock_ids must contain integer expert indices") from exc
-            if (not 2 <= len(route_lock_ids) <= 3
-                    or any(isinstance(cid, bool) or int(cid) != cid for cid in raw_route_ids)
-                    or len(set(route_lock_ids)) != len(route_lock_ids)
-                    or any(cid < 0 or cid >= self.n_columns for cid in route_lock_ids)):
-                raise ValueError(
-                    "forced_expert_ids must contain 2 or 3 unique valid columns")
+        route_lock_ids = self._checked_route_ids(route_lock_ids)
+        self._checked_route_k(k_active)
+        self._check_router_input(x_in)
         external = organism_context is not None
         previous_clock_tick = int(self.global_clock_tick)
         if external:
@@ -2923,9 +2966,11 @@ class SparselyGatedCorticalMoE:
                 raise ValueError("the shared clock requires every column dt == 1.0 ms")
             zone_atp_ctx = organism_context["zone_atp"]
             zone_ado_ctx = organism_context["zone_ado"]
-            if tuple(zone_atp_ctx.shape) != (self.n_columns,):
+            if (not torch.is_tensor(zone_atp_ctx) or zone_atp_ctx.is_complex()
+                    or tuple(zone_atp_ctx.shape) != (self.n_columns,)):
                 raise ValueError("organism_context zone_atp must be a per-zone vector")
-            if tuple(zone_ado_ctx.shape) != (self.n_columns,):
+            if (not torch.is_tensor(zone_ado_ctx) or zone_ado_ctx.is_complex()
+                    or tuple(zone_ado_ctx.shape) != (self.n_columns,)):
                 raise ValueError("organism_context zone_ado must be a per-zone vector")
             zone_f_mod = organism_context.get("zone_f_mod")
             if zone_f_mod is not None:
@@ -2973,9 +3018,17 @@ class SparselyGatedCorticalMoE:
                                           zone_learning_enabled))
             if not all(math.isfinite(v) for v in (*zone_atp_values, *zone_ado_values)):
                 raise ValueError("organism_context zone_atp and zone_ado must be finite")
+            # Mesh stores ATP/ADO as FP32, while each local owner may be
+            # narrower. Reject overflow before fill_ or float32 transport.
+            fp32_max = torch.finfo(torch.float32).max
+            for col, atp, ado in zip(self.columns, zone_atp_values, zone_ado_values):
+                if (abs(atp) > min(fp32_max, torch.finfo(col.pyr.energy.dtype).max)
+                        or abs(ado) > min(fp32_max, torch.finfo(col.pyr.ado_i.dtype).max)):
+                    raise ValueError("organism_context zone_atp and zone_ado must fit physical state dtype")
             raw_zone_load = organism_context.get("zone_load")
             if raw_zone_load is not None and (
                     not isinstance(raw_zone_load, torch.Tensor)
+                    or raw_zone_load.is_complex()
                     or raw_zone_load.shape != (self.n_columns,)):
                 raise ValueError(f"zone_load must have shape ({self.n_columns},)")
             # Chemical scalars are copied into column and mesh state. Reject
@@ -2995,22 +3048,31 @@ class SparselyGatedCorticalMoE:
                            or any(not isinstance(v, (int, float)) or not math.isfinite(float(v)) for v in pair)
                            for pair in sleep_gains)):
                 raise ValueError("scco_sleep_gains must contain a finite pair per zone")
-        if (x_in.ndim not in (1, 2) or x_in.shape[-1] != self.n_in
-                or (x_in.ndim == 2 and x_in.shape[0] == 0)):
-            raise ValueError("cortical input must be an n_in-wide vector or nonempty batch")
         if not math.isfinite(float(f_mod)):
             raise ValueError("cortical f_mod must be finite")
         if domain_tag is not None and not isinstance(domain_tag, str):
             raise ValueError("domain_tag must be a string")
         finite_inputs = [torch.isfinite(x_in).all()]
         if broadcast is not None:
-            if tuple(broadcast.shape) != (self.neurons_per_column,):
-                raise ValueError("broadcast must be a per-neuron vector")
+            if (not torch.is_tensor(broadcast) or broadcast.is_complex()
+                    or tuple(broadcast.shape) != (self.neurons_per_column,)):
+                raise ValueError("broadcast must be a real per-neuron vector")
             finite_inputs.append(torch.isfinite(broadcast.to(x_in.device)).all())
         if routing_bias is not None:
-            if tuple(routing_bias.shape) != (self.n_columns,):
-                raise ValueError("routing_bias must be a per-column vector")
-            finite_inputs.append(torch.isfinite(routing_bias.to(x_in.device)).all())
+            if (not torch.is_tensor(routing_bias) or routing_bias.is_complex()
+                    or tuple(routing_bias.shape) != (self.n_columns,)):
+                raise ValueError("routing_bias must be a real per-column vector")
+            # route_top_k_columns converts bias to the raw-logit dtype.
+            # Check this conversion, not the wider caller representation.
+            matmul_dtype = self.w_router.dtype
+            if (x_in.device.type in ("cpu", "cuda")
+                    and torch.is_autocast_enabled(x_in.device.type)
+                    and matmul_dtype in (torch.float16, torch.bfloat16, torch.float32)
+                    and x_in.dtype in (torch.float16, torch.bfloat16, torch.float32)):
+                matmul_dtype = torch.get_autocast_dtype(x_in.device.type)
+            logit_dtype = torch.promote_types(matmul_dtype, self.homeostatic_expert_theta.dtype)
+            finite_inputs.append(torch.isfinite(routing_bias.to(device=x_in.device,
+                                                                  dtype=logit_dtype)).all())
         if external and raw_zone_load is not None:
             finite_inputs.append(torch.isfinite(raw_zone_load.to(device=x_in.device, dtype=torch.float32)).all())
         if not bool(torch.stack(finite_inputs).all()):
