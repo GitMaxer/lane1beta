@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from collections import Counter
+from collections.abc import Sequence
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -40,6 +41,7 @@ from .hippocampus import (
     SWR_ADENOSINE_THRESHOLD,
     SWR_ACH_MAX,
     valid_language_replay_payload,
+    _language_token_identity,
     _validate_waking_scalars,
 )
 
@@ -718,6 +720,17 @@ class DualHippocampus:
         if (not isinstance(query, torch.Tensor) or query.numel() != 64
                 or not query.is_floating_point()):
             return result("invalid_query")
+        # A prefix is observed ordered token identity, not a numerically
+        # similar scalar. Never turn bools, floats, strings or vector aliases
+        # into exact matches (or treat them as genuine recovery mismatches).
+        if (isinstance(prefix, (str, bytes, bytearray))
+                or not (isinstance(prefix, Sequence)
+                        or getattr(prefix, "ndim", None) == 1)):
+            return result("invalid_prefix_identity")
+        try:
+            prefix = tuple(_language_token_identity(token) for token in prefix)
+        except (TypeError, ValueError, RuntimeError, OverflowError):
+            return result("invalid_prefix_identity")
         predicted = out.predicted_next
         if predicted is None:
             return result("no_ca3_prediction")
@@ -777,7 +790,10 @@ class DualHippocampus:
                     "status": "invalid_language_payload",
                 })
                 continue
-            targets = payload["target_ids"]
+            # A valid legacy payload can still contain scalar integer
+            # tensors. Canonicalize their dictionary keys by value, never by
+            # tensor object identity, after replay admission checked the IDs.
+            targets = tuple(_language_token_identity(t) for t in payload["target_ids"])
             if len(prefix) >= len(targets):
                 continue
             if not address_valid.get(episode_idx, False):
@@ -787,7 +803,7 @@ class DualHippocampus:
                 })
                 continue
             mismatch_count = sum(
-                int(int(expected) != int(actual))
+                int(expected != actual)
                 for expected, actual in zip(targets[:len(prefix)], prefix))
             continuation = True
             diagnostics["prefix_mismatch_total"] += mismatch_count

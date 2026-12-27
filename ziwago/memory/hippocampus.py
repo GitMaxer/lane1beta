@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 import torch
 
 from ..config import HippocampusCfg
+from ..core.sdr import _exact_nonnegative_id
 
 
 # Production passes the mean zonal extracellular adenosine here (not global
@@ -153,6 +154,14 @@ def _check_swr_policy(policy, report=None):
         raise ValueError("Invalid SWR transition policy or report")
 
 
+def _language_token_identity(value):
+    """The common native token address contract plus replay's int32 bound."""
+    token = _exact_nonnegative_id(value, "language token ID")
+    if token > 2**31 - 1:
+        raise ValueError("language token ID exceeds the replay address bound")
+    return token
+
+
 def valid_language_replay_payload(payload) -> bool:
     """Whether a stored payload can supply a real query/token replay target.
 
@@ -169,9 +178,9 @@ def valid_language_replay_payload(payload) -> bool:
             or not targets):
         return False
     try:
-        if any(isinstance(t, bool) or not 0 <= operator.index(t) <= 2**31 - 1 for t in targets):
-            return False
-    except (TypeError, ValueError, OverflowError):
+        for target in targets:
+            _language_token_identity(target)
+    except (TypeError, ValueError, RuntimeError, OverflowError):
         return False
     return bool(torch.isfinite(query.detach().float()).all())
 
@@ -1285,7 +1294,7 @@ class Hippocampus:
                 raise ValueError("language_payload requires a finite 64-wide query, nonnegative integer target_ids, and a stable key")
             payload = {
                 "query": query.detach().float().flatten().clone(),
-                "target_ids": [int(t) for t in target_ids],
+                "target_ids": [_language_token_identity(t) for t in target_ids],
                 "key": str(key),
                 "concepts": [str(c) for c in (concepts or [])],
             }
