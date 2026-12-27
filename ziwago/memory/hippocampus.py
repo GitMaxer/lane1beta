@@ -2305,6 +2305,12 @@ class SBCVSAShardedHippocampus:
         scaled = [(v, w / scale) for v, w in ordered]
         return scaled, sum(w for _, w in scaled)
 
+    def _ppr_normalized_neighbors(self, ordered):
+        """Query-local transition ratios, preserving exact scalar division."""
+        neighbors, total = self._ppr_weight_normalization(ordered)
+        denominator = max(1e-6, total)
+        return [(v, weight / denominator) for v, weight in neighbors]
+
     def ppr_associative_recall(
         self,
         seed_episode_ids: Optional[List[int]] = None,
@@ -2372,13 +2378,14 @@ class SBCVSAShardedHippocampus:
                 if u not in canonical_neighbors:
                     ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
                                      if v in self.episodes_vsa)
-                    canonical_neighbors[u] = self._ppr_weight_normalization(ordered)
-                nbrs, w_sum = canonical_neighbors[u]
+                    canonical_neighbors[u] = self._ppr_normalized_neighbors(ordered)
+                nbrs = canonical_neighbors[u]
+                source_flow = alpha * pu
                 if not nbrs:
-                    p_next[u] = p_next.get(u, 0.0) + alpha * pu
+                    p_next[u] = p_next.get(u, 0.0) + source_flow
                     continue
-                for v, w_uv in nbrs:
-                    flow = alpha * pu * (w_uv / max(1e-6, w_sum))
+                for v, ratio in nbrs:
+                    flow = source_flow * ratio
                     p_next[v] = p_next.get(v, 0.0) + flow
                     if v not in parent_map and u in parent_map:
                         parent_map[v] = u
@@ -2404,13 +2411,14 @@ class SBCVSAShardedHippocampus:
                     for cu, p_cu in sorted(c_curr.items()):
                         if cu not in canonical_concept_neighbors:
                             ordered = sorted(self.concept_adj.get(cu, {}).items())
-                            canonical_concept_neighbors[cu] = self._ppr_weight_normalization(ordered)
-                        cnbrs, cw_sum = canonical_concept_neighbors[cu]
+                            canonical_concept_neighbors[cu] = self._ppr_normalized_neighbors(ordered)
+                        cnbrs = canonical_concept_neighbors[cu]
+                        source_flow = alpha * p_cu
                         if not cnbrs:
-                            c_next[cu] = c_next.get(cu, 0.0) + alpha * p_cu
+                            c_next[cu] = c_next.get(cu, 0.0) + source_flow
                             continue
-                        for cv, cw in cnbrs:
-                            c_next[cv] = c_next.get(cv, 0.0) + alpha * p_cu * (cw / max(1e-6, cw_sum))
+                        for cv, ratio in cnbrs:
+                            c_next[cv] = c_next.get(cv, 0.0) + source_flow * ratio
                             if cv not in c_parent:
                                 c_parent[cv] = cu
                     c_curr = c_next
