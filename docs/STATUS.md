@@ -633,3 +633,19 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   cadence checks; compileall прошёл. Четыре native tests в CPU CI; локально
   нет полного checkout/PyTorch. Полноразмерного trained checkpoint,
   нормальных циклов, G3/GPU замера и release пока нет.
+
+## Wave47 — Memory Stress & Evolution (исследовательская ветка)
+
+- Итог Wave46: [CI #238](https://github.com/GitMaxer/lane1beta/actions/runs/52154545865)
+  зелёный, 2932 CPU contract + 1006 Night Lab native, 8 skipped,
+  43 subtests; 6880 collected.
+- [Wave47](archive/WAVE47_MEMORY_STRESS.md): staged sequential native train
+  pressure (disjoint pinned connected train families before every NREM/REM/wake
+  cycle), actual protected and earlier trained-task recall boundaries,
+  first forgetting, initial hash match and later trajectory divergences.
+  Native/default runtime unchanged; no automatic priority or deployment.
+- 58/58 pure Wave41–47 tests (6 new), compileall passed. CI diagnostic
+  measures small real Flat with synthetic codec/short phase durations,
+  plus 3-seed paired native energy challenge with controlled ATP reset
+  and synthetic tags. Full JSON artifact and compact printed evidence;
+  actual outcome pending CI. No full-size trained checkpoint accessible.

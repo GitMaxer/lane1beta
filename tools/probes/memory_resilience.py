@@ -99,9 +99,10 @@ def prepare_native_pairs(core, plan, panel_prompt_ids, panel_families):
     return tuple(native)
 
 
-def run_native_pressure(core, plan, pairs, capacity, max_ticks, check_time):
+def run_native_pressure(core, plan, pairs, capacity, max_ticks, check_time, *, wave_offset=0):
     """Actual native spiking + hippocampal learning; no generated losses."""
     from copy import deepcopy
+    _require(type(wave_offset) is int and wave_offset >= 0, "Invalid pressure wave offset")
     life, chem = core.life, core.chemistry
     before_queue = queue_coverage(life.replay)
     before_evictions, before_replay = life.replay_evictions, life.replay_events
@@ -112,7 +113,7 @@ def run_native_pressure(core, plan, pairs, capacity, max_ticks, check_time):
     for i, pair in enumerate(pairs):
         check_time()
         out = core.train_wave_with_neuromodulator_reward(
-            [deepcopy(pair)], wave_idx=i+1, training_modules=("spiking", "hippocampus"))
+            [deepcopy(pair)], wave_idx=wave_offset+i+1, training_modules=("spiking", "hippocampus"))
         rows = out["pair_training_statuses"]
         _require(len(rows) == 1, "Missing native training pair receipt")
         row = rows[0]

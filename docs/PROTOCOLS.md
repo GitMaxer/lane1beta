@@ -692,3 +692,13 @@ Temporal Laplace readout is not a chronology certificate.
   independent protected recall and separately labeled trained-task
   acquisition. Missing phase/transfer/recall/control evidence is inconclusive,
   no release or protected-target feedback. Exact rollback mandatory.
+- Wave47: [Memory Stress & Evolution](archive/WAVE47_MEMORY_STRESS.md).
+  Disjoint pinned train blocks before each fixed-budget natural sleep cycle.
+  Initial trainable hashes/receipts/ticks match; record later divergent
+  state/receipts, require matched training clocks; separate protected
+  free recall after awake and sleep from descriptive earlier train-task
+  transitions. Unavailable is censored, first observed loss not erased by
+  recovery. Paired local synthetic-tag energy intervention with measured
+  native selection/transfer is not learned memory or natural recovery.
+  No runtime changes/release, exact rollback, independent trained-anchor
+  evidence required.

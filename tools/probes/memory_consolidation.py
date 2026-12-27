@@ -118,7 +118,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                    disposable=False, sleep_ticks=128, max_cases=8, max_tokens=16,
                    max_prompt_tokens=64, min_known_families=2, max_seconds=300.,
                    compare_resilience=False, _pressure_plan=None, _pressure_capacity=None,
-                   _max_training_ticks=4096, compare_homeostasis=False, cycles=1):
+                   _max_training_ticks=4096, compare_homeostasis=False, cycles=1, _stress_plan=None):
     """Matched fixed-tick trajectories; naturally wake or abstain.
 
     Wave44 defaults to three arms. Wave45 adds a fourth opt-in arm and,
@@ -151,6 +151,11 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
              (compare_homeostasis or cycles == 1), "Invalid comparison mode")
     experiment_arms = HOMEOSTASIS_ARMS if compare_homeostasis else RESILIENCE_ARMS if compare_resilience else ARMS
     candidate_arm = "homeostatic" if compare_homeostasis else "resilient" if compare_resilience else "balanced"
+    if _stress_plan is not None:
+        from tools.probes.memory_stress import StressPlan
+        _require(compare_homeostasis and type(_stress_plan) is StressPlan
+                 and _stress_plan.combined == _pressure_plan and len(_stress_plan.stages) == cycles,
+                 "Invalid sequential stress plan")
     cases = validate_panel(cases, expected_panel_sha256, max_cases=max_cases)
     started = time.monotonic()
     def check_time():
@@ -253,7 +258,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                     life.cfg.__dict__.pop("replay_homeostasis_enabled", None)
                 life.cfg.replay_audit_enabled = True
                 pressure = None
-                if native_pressure is not None:
+                if native_pressure is not None and _stress_plan is None:
                     from tools.probes.memory_resilience import run_native_pressure
                     life.cfg.replay_capacity = _pressure_capacity
                     life.cfg.validate_controls()
@@ -261,10 +266,32 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                         core, _pressure_plan, native_pressure, _pressure_capacity,
                         _max_training_ticks, check_time)
                 life.cfg.validate_controls()
-                train_after_pressure = train_recall() if compare_homeostasis else None
+                train_after_pressure = train_recall() if compare_homeostasis and _stress_plan is None else None
                 cycle_reports = []
                 for cycle_index in range(cycles):
                     life, chem = core.life, core.chemistry
+                    stage_extra = {}
+                    if _stress_plan is not None:
+                        from tools.probes.memory_resilience import run_native_pressure
+                        stage = _stress_plan.stages[cycle_index]
+                        index = sum(len(p.pairs) for p in _stress_plan.stages[:cycle_index])
+                        stage_pairs = native_pressure[index:index+len(stage.pairs)]
+                        life.cfg.replay_capacity = _pressure_capacity
+                        life.cfg.validate_controls()
+                        train_before = train_recall()
+                        stage_training = run_native_pressure(
+                            core, stage, stage_pairs, _pressure_capacity, _max_training_ticks, check_time,
+                            wave_offset=index)
+                        stage_extra = {
+                            "stage_training": stage_training,
+                            "train_recall_before_pressure": train_before,
+                            "train_recall_after_pressure": train_recall(),
+                            "protected_after_pressure": panel(),
+                        }
+                        if cycle_index == 0:
+                            pressure = stage_training
+                            train_after_pressure = stage_extra["train_recall_after_pressure"]
+                        life, chem = core.life, core.chemistry
                     life.sleep_report = {}
                     start, before_queue, before_events = int(chem.tick), len(life.replay), life.replay_events
                     if arm == "no_replay":
@@ -305,6 +332,7 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
                         "audit": capture,
                         **({"training_pressure": pressure} if pressure is not None and not compare_homeostasis else {}),
                         "recall": panel(),
+                        **stage_extra,
                     }
                     if compare_homeostasis:
                         from tools.probes.memory_homeostasis import natural_cycle
@@ -344,7 +372,10 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
         control_clear = screen["control_clear"]
         matched_wake = screen["matched_natural_cycles"]
         audit_clear = screen["transfer_audit_clear"]
-        acquisition = summarize_acquisition(train_baseline, reports)
+        acquisition = summarize_acquisition(train_baseline, reports) if _stress_plan is None else None
+        if _stress_plan is not None:
+            from tools.probes.memory_stress import stress_profile
+            stress = stress_profile(_stress_plan, cases, baseline, train_baseline, reports)
     else:
         statuses = lambda rows: {k: v["status"] for k, v in rows.items()}
         retention = retention_screen(cases, statuses(baseline),
@@ -374,18 +405,42 @@ def run_experiment(core, cases, *, expected_panel_sha256, anchor_path, anchor_re
             status = "INCONCLUSIVE_UNMATCHED_NATIVE_TRAINING"
         elif not scored:
             status = "INCONCLUSIVE_NO_SCORED_PRESSURE"
-        elif not overflow:
+        elif not overflow and _stress_plan is None:
             status = "INCONCLUSIVE_NO_QUEUE_PRESSURE"
         pressure_report = {"pressure_plan_sha256": _pressure_plan.sha256,
                            "matched_training_receipts_and_ticks": matched,
                            "matched_native_trainable_weights": weights_matched,
-                           "queue_pressure_observed": overflow}
-    return {"schema": ("ziwago.memory_homeostasis.v1" if compare_homeostasis
+                           "queue_pressure_observed": overflow if _stress_plan is None else
+                               any(r["any_overflow"] for r in stress["stage_matches"])}
+    if _stress_plan is not None:
+        # Initial matched training is strictly required. Subsequent
+        # trajectories intentionally diverge, so log receipt/hash deltas
+        # without requiring state equality after different sleep policies.
+        # Negative observations are retained even on another failed gate.
+        if status.startswith("INVALID_") or screen["status"].startswith("INVALID_"):
+            status = screen["status"] if screen["status"].startswith("INVALID_") else status
+        elif not stress["matched_initial_training"]:
+            status = "INCONCLUSIVE_UNMATCHED_INITIAL_TRAINING"
+        elif not stress["matched_all_stage_ticks"]:
+            status = "INCONCLUSIVE_UNMATCHED_STAGE_TICKS"
+        elif not all(r["all_scored"] for r in stress["stage_matches"]):
+            status = "INCONCLUSIVE_NO_SCORED_STAGE"
+        elif not any(r["any_overflow"] for r in stress["stage_matches"]):
+            status = "INCONCLUSIVE_NO_QUEUE_PRESSURE"
+        elif not screen["matched_natural_cycles"]:
+            status = screen["status"]
+        elif stress["profiles"]["homeostatic"]["first_protected_losses"]:
+            status = "RETENTION_REGRESSION_OBSERVED"
+        # All staged results are diagnostic, never release.
+    return {"schema": ("ziwago.memory_stress.v1" if _stress_plan is not None
+                       else "ziwago.memory_homeostasis.v1" if compare_homeostasis
                        else "ziwago.memory_resilience.v1" if compare_resilience
                        else "ziwago.memory_consolidation.v1"), "status": status,
             **({"cycle_screen": screen, "requested_cycles": cycles,
                 "physical_ticks_per_cycle": sleep_ticks, "trained_task_baseline": train_baseline,
                 "trained_task_recall": acquisition} if compare_homeostasis else {}),
+            **({"stress": stress, "first_stage_pressure_sha256": _stress_plan.stages[0].sha256}
+               if _stress_plan is not None else {}),
             **pressure_report,
             "evidence_kind": "native_disposable_rollback_verified",
             "panel_sha256": expected_panel_sha256, "anchor_sha256": anchor["runtime_sha256"],
