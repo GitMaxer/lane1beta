@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
+from copy import deepcopy
 import math
 import random
 from typing import Dict, List, Optional
@@ -76,13 +77,17 @@ class IntegrationConfig:
     volume_h2s_nmda_enabled: bool = False
 
     def __post_init__(self):
-        if type(self.volume_h2s_nmda_enabled) is not bool:
-            raise ValueError("volume_h2s_nmda_enabled must be a bool")
+        self.validate_controls()
         # Preserve default/legacy runtime-tree bytes (which export vars).
         # The class default remains visible to dataclass equality and replace;
         # explicitly enabled experiments own a snapshot-bound attribute.
         if not self.volume_h2s_nmda_enabled:
             self.__dict__.pop("volume_h2s_nmda_enabled", None)
+
+    def validate_controls(self) -> None:
+        """Pure admission for mutable/restored orchestration configuration."""
+        if type(self.volume_h2s_nmda_enabled) is not bool:
+            raise ValueError("volume_h2s_nmda_enabled must be a bool")
         if not isinstance(self.language_full_window, bool):
             raise ValueError("language_full_window must be a bool")
         if not isinstance(self.replay_qualification_enabled, bool):
@@ -343,6 +348,7 @@ class IntegratedOrganism:
         from the organism's local update rules, not autograd through this path.
         """
         self._assert_tick_consistent("present")
+        self.cfg.validate_controls()
         previous_training_active = self.training_active
         spike_sum = l5_sum = gate_sum = None
         formal_l5_sum = None
@@ -1151,6 +1157,47 @@ class IntegratedOrganism:
         finally:
             self.__dict__.pop("_tick_mutating", None)
 
+    def _admit_selected_replay(self, core, item: dict) -> None:
+        """Check native replay inputs before removing a durable queue record.
+
+        Only the selected record gets tensor scans; all priorities are
+        checked cheaply before selection. This is not a general guarantee
+        against a later failure in a physical owner.
+        """
+        cue = item.get("cue")
+        if (not isinstance(cue, torch.Tensor) or cue.layout != torch.strided
+                or not cue.is_floating_point() or tuple(cue.shape) != (self.n_input,)):
+            raise ValueError("replay cue has invalid native geometry")
+        rows = item.get("columns")
+        if not isinstance(rows, (list, tuple)):
+            raise ValueError("replay columns must be an exposure sequence")
+        evidence = [cue]
+        ids = set()
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError("invalid replay column receipt")
+            cid, pre = row.get("id"), row.get("pre")
+            if (type(cid) is not int or not 0 <= cid < len(core.moe_cortex.columns)
+                    or cid in ids):
+                raise ValueError("replay contains invalid or repeated cortical exposure")
+            ids.add(cid)
+            width = core.moe_cortex.columns[cid].w_ff.n_pre
+            if (not isinstance(pre, torch.Tensor) or pre.layout != torch.strided
+                    or not pre.is_floating_point() or pre.numel() != width):
+                raise ValueError("replay cortical afferent does not match the synaptic width")
+            evidence.append(pre)
+        pending = {}
+        for tensor in evidence:
+            valid = torch.isfinite(tensor).all()
+            if tensor.device.type == "cpu":
+                if not bool(valid):
+                    raise ValueError("replay contains nonfinite sensory or afferent evidence")
+            else:
+                pending.setdefault(tensor.device, []).append(valid)
+        for group in pending.values():
+            if not bool(torch.stack(group).all().item()):
+                raise ValueError("replay contains nonfinite sensory or afferent evidence")
+
     @torch.no_grad()
     def _tick_impl(self, core, x: torch.Tensor,
                    concepts: Optional[List[str]] = None,
@@ -1167,6 +1214,7 @@ class IntegratedOrganism:
         fail-stop latch, and `atomic_tick` provides the all-or-nothing
         single-tick form.
         """
+        self.cfg.validate_controls()
         self._validate_spatial_contract_cached(core)
         x = x.detach().float().flatten()
         if x.numel() != self.n_input or not bool(torch.isfinite(x).all()):
@@ -1268,6 +1316,11 @@ class IntegratedOrganism:
             if (chem.phase == "nrem" and replay_permitted and self.replay and self.learning_enabled and core.learning_enabled
                     and chem.time_ms - self.last_replay_ms >= self.cfg.replay_interval_ms):
                 index = None
+                for candidate in self.replay:
+                    priority = candidate.get("priority") if isinstance(candidate, dict) else None
+                    if (isinstance(priority, bool) or not isinstance(priority, (int, float))
+                            or not math.isfinite(priority) or priority < 0):
+                        raise ValueError("replay priority must be finite and nonnegative")
                 if qualified_replay:
                     if chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms:
                         from ..scco.replay_qualification import select_capture
@@ -1283,8 +1336,10 @@ class IntegratedOrganism:
                 else:
                     index = max(range(len(self.replay)), key=lambda i: self.replay[i]["priority"])
                 if index is not None:
-                    replay_item = self.replay.pop(index)
+                    replay_item = self.replay[index]
+                    self._admit_selected_replay(core, replay_item)
                     x = replay_item["cue"].clone()
+                    self.replay.pop(index)
                     self.last_replay_ms = chem.time_ms
 
         chemistry_enabled = bool(getattr(core, "chemistry_actuation_enabled", True))
@@ -2352,11 +2407,42 @@ class IntegratedOrganism:
         self._assert_tick_consistent("record_credit")
         if not self.learning_enabled or not core.learning_enabled or not core.chemistry.is_awake:
             return False
-        receipt = dict(learning_receipt) if learning_receipt is not None else {}
         has_current_loss = loss is not None
         loss_value = None if loss is None else float(loss)
-        if loss_value is not None and (not math.isfinite(loss_value) or loss_value < 0.0):
+        if isinstance(loss, bool) or (loss_value is not None and
+                (not math.isfinite(loss_value) or loss_value < 0.0)):
             raise ValueError("Current token loss must be finite and nonnegative")
+        # A queued receipt is durable evidence, not a shallow reference to
+        # the caller's mutable training report. Validate explicit native
+        # score/target provenance before either replay or episodic writes.
+        if learning_receipt is not None and not isinstance(learning_receipt, dict):
+            raise ValueError("learning_receipt must be a mapping")
+        receipt = deepcopy(learning_receipt) if learning_receipt is not None else {}
+        if "loss_status" in receipt:
+            status = receipt["loss_status"]
+            recorded_loss = receipt.get("loss")
+            position = receipt.get("target_position")
+            target = receipt.get("target_token_id")
+            prefix = receipt.get("prefix_ids")
+            if (status not in ("scored", "eventless", "not_computed_by_scope", "not_updated")
+                    or (status == "scored") != has_current_loss
+                    or (has_current_loss and (isinstance(recorded_loss, bool)
+                        or not isinstance(recorded_loss, (int, float))
+                        or float(recorded_loss) != loss_value))
+                    or (not has_current_loss and recorded_loss is not None)
+                    or type(position) is not int or position < 0
+                    or type(target) is not int or target < 0
+                    or not isinstance(prefix, (tuple, list)) or len(prefix) != position
+                    or any(type(t) is not int or t < 0 for t in prefix)):
+                raise ValueError("learning_receipt contradicts current credit target or loss")
+            if "event_position" in receipt:
+                offset = receipt.get("window_offset")
+                event_position = receipt["event_position"]
+                event_id = receipt.get("event_id")
+                if (type(offset) is not int or offset < 0 or type(event_position) is not int
+                        or event_position != offset + position or not isinstance(event_id, str)
+                        or not event_id.strip()):
+                    raise ValueError("learning_receipt has inconsistent event locator")
         # A presentation can outlive the mutable column/hippocampal buffers.
         # record_credit below reads _last_x_ff, _last_s and _last_hippo; it is
         # not a historical-replay importer. A delayed native output must not
@@ -2405,10 +2491,13 @@ class IntegratedOrganism:
             pre_rows = []
             evidence = [(cue, "replay cue must be finite")]
             for cid in ids:
-                pre = columns[cid]._last_x_ff
-                if (not isinstance(pre, torch.Tensor) or not pre.is_floating_point()
-                        or not pre.numel()):
-                    raise ValueError("replay cortical afferent must be finite")
+                column = columns[cid]
+                pre = column._last_x_ff
+                width = getattr(getattr(column, "w_ff", None), "n_pre", None)
+                if (not isinstance(pre, torch.Tensor) or pre.layout != torch.strided
+                        or not pre.is_floating_point() or not pre.numel()
+                        or (width is not None and pre.numel() != width)):
+                    raise ValueError("replay cortical afferent must be finite and match its synaptic width")
                 evidence.append((pre, "replay cortical afferent must be finite"))
                 pre_rows.append((cid, pre))
             pending = {}
