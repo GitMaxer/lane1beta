@@ -28,6 +28,12 @@ jobs:
       - run: python experiments/zano/audit_admission.py > zano-admission.json
       - run: python experiments/zano/audit_recurrent_transport.py > zano-recurrent-transport.json
       - run: python experiments/zano/audit_resonant_wiring.py > zano-resonant-wiring.json
+      - run: python experiments/zano/audit_causal_genome.py > zano-causal-genome.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-causal-genome-cpu
+          path: zano-causal-genome.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: zano-resonant-wiring-cpu

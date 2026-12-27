@@ -232,3 +232,63 @@ source intervention and sham/polarity/time controls, ATP/transport/clock
 ownership, no duplicate plasticity, eligibility provenance, exact
 disabled-state identity, and matched independent G3 gates. No native
 learning, speech, GPU performance or activation claim.
+
+
+## Wave 33 — Causal Synaptic Genome (research shadow)
+
+Base `38c140c`. Native REM sprouting uses free slots / target activity;
+native recurrent slots have no independent physical delay owner. This
+wave studies a single active-slot destination replacement, not a
+second native learner, not an actual REM install, and not a delay/ATP
+schema. `Genome` freezes target, conductance, slot generation and
+protection. One approved swap increments only the changed slot's
+generation, preserving all row conductances, active fanout, and other
+identities; rejects protected, inactive or duplicate-active targets.
+Generation is shadow metadata, not yet native checkpoint identity.
+
+`plan_repair`: evaluate matched source-ON and source-OFF/sham replays,
+with the same exogenous trajectory. Compare their differential output
+to an explicit recorded reference response. In this experiment the
+reference is the intact synthetic topology before deliberate lesion,
+not a token/answer oracle or an available production tape. Train-only
+candidate choice (minimum .1 relative effect error improvement, .05
+relative margin, max 64 alternatives). Later disjoint episode IDs can
+only veto the selected candidate, never select another. Require no
+sham regression beyond tolerance and mean traffic proxy within 110%
+of baseline in both splits. Same fanout and conductance budget are
+exact; traffic is sum of preactivity × weight over recurrent contacts
+and time for ON+OFF, not ATP or measured compute. Disabled performs
+no evaluation. No live owner/weights/clock/eligibility writes; the
+reference/evaluator must enforce authentic provenance and matched
+before-images, which exact episode ID checks alone cannot prove.
+
+Local 10/10 tests. Synthetic recurrent max-winner reference: six nodes,
+four ticks, 24 train / 24 heldout episode IDs, 32 independent seeds.
+Change one initial contact from intended target 2 to damaged target 1.
+Common driver controls source pulse and distractor zonal input, while
+the true destination has an independent intermittent zonal competitor.
+Matched correlation control selects maximum absolute first-tick
+activity correlation on the intact train traces. Paired repair
+restores intended contact 32/32 vs correlation 0/32; median heldout
+paired-response MSE damaged .001507415935, correlation .000439630947,
+repair 0 (reinstates known synthetic original). Median traffic ratio
+.9811498 vs damaged; no ATP saving claim. A further 32/32 deliberately
+masked cases abstain: no measurable defect under winner competition.
+This is observability, not proof the hidden contact is unnecessary.
+Tests cover changed validation objective (no alternate choice), sham
+and traffic veto, tied candidates, protection, generation, invalid
+geometry and episode provenance.
+
+Run `python experiments/zano/audit_causal_genome.py --reference-only`.
+Full audit repeats matched trials on actual disposable native
+CorticalSynapticMesh.integrate, 4 seeds × normal/fully masked, fresh
+owner per ON/OFF replay, same topology/weights within each replay,
+4 physical ticks, no learner calls; records replay/tick counts and
+actual native activity, including max-winner competition. Audit uses
+synthetic inputs, lesion, and known intact response, not real checkpoint
+recovery or trained-language transfer. Native promotion needs true
+episode before-images and intervention/sham provenance, structural
+slot/eligibility invalidation and transaction owner, multi-contact
+interaction and budgeted probe scheduling, ATP accounting, independent
+task retention/learning, rollback and G3 qualification. No active
+activation, main, ongoing trainer or master weight changes.
