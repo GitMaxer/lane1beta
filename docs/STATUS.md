@@ -774,3 +774,70 @@ one installed anyio/pytest deprecation warning. The default tiny receiver
 15/15 cross-checkout receipts still match after normalizing the documented
 process-local apical-cache pointer/identity slots. No genuine G3 data
 or private checkpoint was accessible; no production cue-gain activation.
+
+## Deep Research V.4 — actual production closed-loop + continual learning
+
+Research branch continuation after 01444d9. Added native production prefill
+capture, strict free-sequence evaluation and paired retention metrics,
+optional frozen V.3 policy binding for free rollout, and compact reversible
+local projector statistics with lossless dense reconstruction / folded
+support solve. No modifications to active default physiology or decoder.
+
+Five-seed native tiny Coincidence fixture: 2 x 128 cortical cells, 516D,
+full registered 32-token vocabulary, native greedy with learned EOS;
+disjoint synthetic prompt families. 270 actual eventful training positions
+and zero eventless, 320 actual production free rollouts, 320 learned EOS,
+zero eventless rollouts, 3202 physical ticks. The existing strict native
+rollout receipt verifier checks the selected raw score, prefix, natural EOS,
+surface identity and physical tick continuity. No forced answer or EOS.
+
+| Projector fit | After B: old correct /20 | After B: new /20 | After C: old /20 | After C: B /20 | After C: C /20 |
+|---|---:|---:|---:|---:|---:|
+| A baseline | 20 | n/a | n/a | n/a | n/a |
+| New-only | 0 | 20 | 0 | 0 | 20 |
+| Compact cumulative | 20 | 19 | 20 | 19 | 20 |
+| New-only + protected training margins | 20 | 17 | 20 | 16 | 13 |
+
+Cumulative retains 20/20 A and 19/19 previously learned B after C, with all
+20 C. New-only loses 20/20 A after B and 20/20 learned B after C. Protected
+margins retained all 90 eligible training winners at B (44 flips before,
+0 after) and all 180 eligible training winners at C (120 flips before,
+0 after), but closed-loop heldout B retention is only 16/17 and C
+acquisition 13/20; this is direct evidence that frozen training margin
+protection alone does not establish free generation or continual assimilation.
+
+Compact cumulative state reconstructs native statistics and all W columns
+bit-identically against clean rebuild for all five seeds at B and C:
+10/10 update comparisons, no old features used *by compact update*.
+The clean rebuild and protected arm separately retain the training captures
+as oracle/reference, not part of compact ledger storage. On the tiny
+fixture, dense statistics tensors 2,262,400 bytes; compact A with 3 active
+columns 2,142,480 bytes; compact C with 5 active columns 2,150,768 bytes.
+For the G3 dimensions 516 x 50,257 **theoretical only** FP64 Gram/cross/count
+tensors are 209,993,000 bytes dense (~200.26 MiB), and with 1,000 active
+columns 6,274,048 bytes compact (~5.98 MiB), ~33.47x fewer persistent
+statistic tensor bytes. Does not include receipt/vocabulary metadata, full
+FP32 W, dense temporary reconstruction or CUDA allocator costs. Not a
+measured G3 RAM/VRAM or wall-time gain.
+
+One additional fresh seed-42 revision trial supplied the exact previously
+consumed teaching receipt, removed it, and appended a physically captured
+new teacher sequence: 19 used receipt IDs, 18 active; clean-rebuild W within
+7.28e-12 max absolute error after subtraction, not bit-identical. Original
+compact ledger digest preserved. This is statistical correction, not
+heldout revised-fact generation. No master weights, production corpus,
+full G3, online native synaptic learning or independent free-language
+acceptance were evaluated.
+
+Final seed-42 revision/solver rerun: folded compact support expanded to
+the full native projector with max weight error 0 (bit-identical in this
+fixture), no full dense RHS allocated in the folded solve. The independent
+revision check again gave max W error 7.28e-12. Existing dense update
+temporaries remain; no hardware speed claim.
+
+Targeted expanded CPU regressions: **375 passed**; final focused suite
+after folded solver/explicit metadata guards: **58 passed**, one installed
+anyio/pytest deprecation warning. These overlap and must not be added.
+Default tiny native cross-checkout receipts still 15/15 after documented
+process-local apical-cache pointer/identity normalization. Research-only,
+no active G3 release.

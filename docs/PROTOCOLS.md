@@ -883,3 +883,88 @@ rather than the output-token embedding. The tiny 2x32 synthetic binary
 fixture is deliberately not a language task or a G3 capture. Main remains
 unchanged until actual independent free
 generation, retention, continued learning and exact-anchor admission.
+
+## Deep Research V.4 — production closed-loop and compact continual memory
+
+The research native_continual module captures the actual production prefill
+at the first _language_token_distribution call on one-beam free generation,
+then restores that precise capture and performs training-only teacher forcing.
+Each step records real contiguous physical frames and the feature coordinate
+actually consumed by the native projector. The target is consumed only after
+the forward. The training capture rejects holdout splits, absent or invalid
+EOS, invalid score/event receipts and changed projector/coordinates. The
+original owner, RNG and clock must roll back completely.
+
+Independent evaluation uses the **existing strict native_generation_probe**
+with production pure_neural_generate_response, one beam, raw argmax, no
+recovery and no adaptation release. It compares exact selected token IDs
+including natural learned EOS in addition to the native surface check. No
+forced prefix, EOS, target, vocabulary mask or output repair is allowed; the
+fixed max-token budget is not derived from the answer. Retention compares
+the same disjoint heldout inventory; a zero baseline is explicitly
+"no_baseline_competence", not 100% retention. New loss of any previously exact
+completed sequence or incomplete new acquisition vetoes the isolated
+component. No isolated pass can authorize G3 release.
+
+Optional frozen V.3 CalibrationPolicy can be passed to the free evaluator
+only after exact native projector binding and fit/heldout family and case
+separation. It attaches the label-free pre-Mesh control to the actual native
+decoder call inside read-only evaluation. The existing strict observer still
+validates real scores, selected tokens, physical clocks and EOS, and the
+temporary wrapper is removed. No native score changes outside the existing
+controlled cue path.
+
+### Compact local projector ledger
+
+Persist the existing LocalProjector sufficient statistics rather than old
+feature rows: Gram G (D x D, FP64), cross-product C restricted to active
+token columns, counts, column indices, vocabulary/feature-coordinate
+metadata and bounded consumed/active receipt identities. On resume,
+reconstruct the exact dense native statistics and use the native solver.
+Clean replay of the same captured rows is the equality oracle, not the
+normal compact update path. An externally pinned typed digest, unique
+case/prefill receipt, exact feature coordinates, active inventory,
+capacity and finite/symmetric statistics are required.
+
+Retraction requires the exact previously consumed training capture bytes
+(authenticated by its stored digest), not just an old key, guessed target
+or caller-supplied weight delta. The existing LocalProjector.retract is
+applied to a detached statistics owner; a new observation can be appended
+atomically. Missing/reused/altered receipts, asymmetric Gram, unsupported
+nonzero cross columns and invalid arithmetic reject rather than repair.
+A floating-point downdate is compared against a clean rebuild; do not
+claim bit identity if only a numerical tolerance holds. No old rows are
+stored in the compact ledger; an authorized source must supply a receipt
+for removal.
+
+The optional folded solver directly factors Gram + ridge*I and computes
+mean(C) = sum(C_active)/V (FULL vocabulary size). Absent token columns
+share one exact mathematical RHS (-mean); supported columns solve
+C_active - mean in bounded blocks. It does not allocate a dense cross
+matrix at this solve boundary. The expanded candidate still includes all
+native vocabulary columns, including unobserved ones. Compare actual
+native dtype weights against the dense reference; summation/block
+arithmetic need not be bit identical. The advance/downdate path still
+reconstructs dense temporary statistics and full W; no peak VRAM or
+production latency improvement is claimed.
+
+Reproduce:
+
+    python tools/probes/deep_research_v_native_continual.py --output /tmp/native-continual-v4.json
+
+Five seeds, six training and four heldout prompts per stage, three stages
+of synthetic symbol sequences. Two real 128-cell cortical columns, exact
+516D Coincidence SLL feature path, full 32-token fixture vocabulary and
+natural EOS. TDR and episodic verbal evidence disabled to isolate SLL
+projector retention, deterministic fixture VSA/tokenizer, forced-low
+threshold fixture for event coverage. Teacher-forced training only,
+independent untouched prompt families in actual production free evaluation.
+Compare new-only statistics, incremental compact cumulative statistics
+(bitwise checked against clean cumulative rebuild), and new-only fit with
+the existing selective margin projection over old training references.
+Common B training captures are taken on A; common C captures on the
+pre-registered cumulative B, all arms consume identical feature receipts.
+No body retraining, exact G3 checkpoint, production corpus, or speech
+understanding claim. The correction fixture uses a real fresh teacher
+trajectory for one changed sequence and tests the replacement statistics
+against a clean rebuild; it is not a new heldout factual-correction claim.
