@@ -304,7 +304,8 @@ def test_low_ca3_resonance_does_not_block_neural_decoder_or_replace_draft():
         "Generated text must not be written back as verified knowledge")
     core.son_column.reset_for_new_stimulus = lambda *_args, **_kwargs: None
     core.son_column.evaluate_vte_inner_speech_trajectories = lambda **_kwargs: (
-        0, [{"trajectory_idx": 0, "son_free_energy_F": 0.0}])
+        0, [{"trajectory_idx": 0, "son_free_energy_F": 0.0,
+             "son_free_energy_F_raw": 0.0}])
     core.son_column.note_vte_selection = lambda *_args, **_kwargs: None
     core.son_column.total_vte_simulations = 0
     beam_calls = []

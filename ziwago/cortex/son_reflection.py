@@ -40,6 +40,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
+from numbers import Integral
 from typing import Dict, List, Tuple
 
 import torch
@@ -378,10 +379,8 @@ class SONReflectiveColumn:
             conflict_e = self._finite_scalar(conflict_e, name=f"candidate {candidate_index} conflict energy")
             validated.append((label, tids, trajectory, syn_coh, conflict_e))
 
-        self.total_vte_simulations += 1
-
         best_idx = 0
-        best_f_son = 1e9
+        best_f_son = math.inf
         vte_logs: List[Dict[str, object]] = []
 
         # Веса минимальной модели D1 Go (striatum): выравнивание с вопросом тянет Go,
@@ -395,13 +394,14 @@ class SONReflectiveColumn:
             loop_penalty = max(0.0, 0.70 - unique_ratio) * 2.5
 
             # Вычисляем свободную энергию мысленного черновика F_SON(tau): чем НИЖЕ F_SON, тем качественнее и точнее мысль!
-            f_tau = round(
+            f_tau_raw = (
                 0.55 * (1.0 - cos_qa)
                 + 0.45 * float(conflict_e)
                 + loop_penalty
-                - 0.35 * min(2.0, float(syn_coh)),
-                4,
+                - 0.35 * min(2.0, float(syn_coh))
             )
+            if not math.isfinite(f_tau_raw):
+                raise ValueError(f"candidate {idx} SON free energy must be finite.")
             # Сырой D1 Go-драйв прямого пути стриатума (до латерального торможения).
             go_arg = w_align_go * cos_qa + w_coh_go * min(2.0, float(syn_coh)) - w_conf_go * float(conflict_e)
             d1_go_raw = 1.0 / (1.0 + math.exp(-max(-12.0, min(12.0, go_arg))))
@@ -413,16 +413,21 @@ class SONReflectiveColumn:
                     "stimulus_alignment_cos": round(cos_qa, 4),
                     "synaptic_coherence": round(float(syn_coh), 4),
                     "conflict_energy": round(float(conflict_e), 4),
-                    "son_free_energy_F": f_tau,
+                    # The rounded field remains a display/legacy diagnostic.
+                    # Do not feed it back into native candidate arbitration.
+                    "son_free_energy_F": round(f_tau_raw, 4),
+                    "son_free_energy_F_raw": f_tau_raw,
                     "d1_go_raw": round(d1_go_raw, 6),
                     # No-Go по умолчанию: гейт открывает только победитель (ниже).
                     "d1_go_gate": 0.0,
                 }
             )
-            if f_tau < best_f_son:
-                best_f_son = f_tau
+            if f_tau_raw < best_f_son:
+                best_f_son = f_tau_raw
                 best_idx = idx
 
+        # Count only a completely evaluated arbitration.
+        self.total_vte_simulations += 1
         # D1 Go открывается ровно одному плану — победителю argmin F_SON; остальные заторможены.
         if vte_logs:
             vte_logs[best_idx]["d1_go_gate"] = round(float(vte_logs[best_idx]["d1_go_raw"]), 6)
@@ -437,10 +442,18 @@ class SONReflectiveColumn:
         """Синхронизирует запомненный победитель VTE с внешним пересчётом выбора
         (`ziwago/organism/flat.py`, блок `combined_selection_score`): D1 Go-гейт должен
         оставаться у того плана, который реально пойдёт в генерацию."""
-        self.last_vte_best_idx = int(selected_idx)
-        if 0 <= self.last_vte_best_idx < len(self.last_vte_logs):
-            logs = self.last_vte_logs
-            for log in logs:
-                log["d1_go_gate"] = 0.0
-            logs[self.last_vte_best_idx]["d1_go_gate"] = float(logs[self.last_vte_best_idx]["d1_go_raw"])
-            self.last_vte_d1_go_gate = float(logs[self.last_vte_best_idx]["d1_go_gate"])
+        if isinstance(selected_idx, bool) or not isinstance(selected_idx, Integral):
+            raise TypeError("VTE selection must be an integer candidate index")
+        selected_idx = int(selected_idx)
+        logs = self.last_vte_logs
+        if not 0 <= selected_idx < len(logs):
+            raise ValueError("VTE selection is outside the evaluated candidates")
+        gate = float(logs[selected_idx]["d1_go_raw"])
+        if not math.isfinite(gate) or not 0.0 <= gate <= 1.0:
+            raise ValueError("Selected VTE D1 Go drive must be in [0, 1]")
+        # Validate before mutating any part of the selection receipt.
+        for log in logs:
+            log["d1_go_gate"] = 0.0
+        logs[selected_idx]["d1_go_gate"] = gate
+        self.last_vte_best_idx = selected_idx
+        self.last_vte_d1_go_gate = gate

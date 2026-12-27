@@ -77,11 +77,15 @@ _EVALUATION_PATCH_PLAN_CACHE: Dict[type, Tuple[Tuple[str, str, object], ...]] = 
 
 _EVALUATION_BACKUP_CHUNK_BYTES = 8 * 1024 * 1024
 _ORGANISM_INIT_RNG_LOCK = threading.RLock()
+_LANGUAGE_SON_VTE_RECEIPT_PATHS = (
+    ("total_vte_simulations",), ("last_vte_best_idx",),
+    ("last_vte_logs",), ("last_vte_d1_go_gate",),
+)
 _LANGUAGE_SON_DYNAMIC_PATHS_BASE = (
     ("current_stimulus_vec",), ("running_thought_vec",), ("v_son",),
     ("r_son",), ("epistemic_drive",), ("prev_free_energy",),
     ("total_son_steps",), ("total_motor_stops_triggered",),
-    ("total_vte_simulations",), ("total_dissonance_interventions",),
+    ("total_dissonance_interventions",),
     ("elig_son",),
     ("gw", "x"), ("gw", "gate"), ("gw", "ignition"),
     ("gw", "last_coherence"), ("gw", "energy_hist"), ("gw", "telemetry"),
@@ -90,7 +94,7 @@ _LANGUAGE_SON_DYNAMIC_PATHS_BASE = (
     ("meta_head", "trace_gw"), ("meta_head", "trace_pre"),
     ("meta_head", "err_hist"), ("meta_head", "conf_hist"),
     ("meta_head", "_noise_streams"),
-)
+) + _LANGUAGE_SON_VTE_RECEIPT_PATHS
 _LANGUAGE_SON_DYNAMIC_PATHS_RESERVOIR = (
     ("meta_head", "w_in"), ("meta_head", "w_rec"),
 )
@@ -1375,10 +1379,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         selected = beam_dynamic_states.get(int(best_idx))
         if selected is None:
             return False
-        vte_simulations = self.son_column.total_vte_simulations
+        # Selection is performed *after* candidate snapshots are taken. Keep
+        # its entire receipt, not merely the counter, when committing the
+        # historical candidate state. Ordinary branch restores still restore
+        # its own receipt, including exceptional generation rollback.
+        selection_receipt = export_runtime_paths(
+            self.son_column, _LANGUAGE_SON_VTE_RECEIPT_PATHS)
         self.load_language_branch_state(selected)
-        # This counter measures the selection operation, not a branch trajectory.
-        self.son_column.total_vte_simulations = vte_simulations
+        load_runtime_paths(self.son_column, selection_receipt,
+                           reuse_current_tensors=True)
         return True
 
     def _commit_continuation_beam(self, beam: Dict[str, object]) -> List[int]:
@@ -6043,14 +6052,21 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             for log in vte_logs:
                 candidate_idx = int(log["trajectory_idx"])
                 sequence_score = beam_sequence_scores[candidate_idx]
-                combined_score = float(log["son_free_energy_F"]) + 0.35 * math.tanh(-sequence_score / 4.0)
+                # Use full native score precision through both stages. The
+                # historical display fields remain rounded for compatibility.
+                son_score = float(log["son_free_energy_F_raw"])
+                combined_score = son_score + 0.35 * math.tanh(-sequence_score / 4.0)
+                if not math.isfinite(combined_score):
+                    raise ValueError("VTE combined selection score must be finite")
                 log["sequence_normalized_score"] = round(sequence_score, 6)
+                log["sequence_normalized_score_raw"] = sequence_score
                 log["combined_selection_score"] = round(combined_score, 6)
+                log["combined_selection_score_raw"] = combined_score
                 log["pre_vte_grounded"] = bool(beam_grounding_results[candidate_idx]["grounded"])
                 log["beam_finish_reason"] = beam_finish_reasons[candidate_idx]
             best_idx = min(
                 range(len(vte_logs)),
-                key=lambda idx: (float(vte_logs[idx]["combined_selection_score"]), idx),
+                key=lambda idx: (float(vte_logs[idx]["combined_selection_score_raw"]), idx),
             )
         self.son_column.note_vte_selection(best_idx)
         self._restore_selected_beam_state(best_idx, beam_dynamic_states)

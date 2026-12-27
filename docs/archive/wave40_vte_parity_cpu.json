@@ -1,0 +1,205 @@
+{
+  "source_base": "eaf2911e40064092ed7d88f0cdbca49d07b4c025",
+  "torch": "2.6.0+cpu",
+  "seed": 29,
+  "scope": "tiny_core fixed synthetic fixture, not G3 or useful-language evidence",
+  "physical_transition_exact": [
+    [
+      "initial",
+      "97389db7a4d07e9ef990317cff59aedddb71d612981a2b81da5ed06441fc2628"
+    ],
+    [
+      "plan",
+      "d2977210fa079f39a677e119084c932bd75f3418249a740acd454325b32fd9f2"
+    ],
+    [
+      "post-plan",
+      "97389db7a4d07e9ef990317cff59aedddb71d612981a2b81da5ed06441fc2628"
+    ],
+    [
+      "train-0",
+      "c801d9c4b24386165902ee5d1ccd079011ae0ac83efcde11d30bed7f6aaca3d0"
+    ],
+    [
+      "train-1",
+      "2e9bf33402315eacac1e18641aa71fd730bda45ab80e20fa18f4ad8e3f8f25b4"
+    ],
+    [
+      "train-2",
+      "bdb3ab4ca9eb06a644a08a92a78cb037032d26cbf223fbecf637ade9ae8ff80b"
+    ],
+    [
+      "train-3",
+      "2c6d36846ce7c0d2f2af9f67f0c7782c8344013728b833867cac080a8a12fcb5"
+    ],
+    [
+      "decision",
+      "572e85cf72a3041388c24f0708e84e7a1feb23315db2807ab520bb42d0b63083"
+    ],
+    [
+      "settlement_receipt",
+      "de9932519775fe674338f4717de059e32615d4d36a54f3230f653de79ddaa464"
+    ],
+    [
+      "settled",
+      "089cbd7b19e2080272ece5ef77ecdcbc569bf61b36c39deb82bdcd42187d338b"
+    ],
+    [
+      "duplicate_receipt",
+      "0428abf8692f88bd9113bc55745378b56c3e879a2f80e903eb1c7f3a7a580be6"
+    ],
+    [
+      "duplicate",
+      "089cbd7b19e2080272ece5ef77ecdcbc569bf61b36c39deb82bdcd42187d338b"
+    ]
+  ],
+  "generation_projection": {
+    "excluded": [
+      "core.son_column.attributes.last_vte_logs",
+      "core._apical_episode_cache.memory_stamp"
+    ],
+    "reason": "new raw VTE score telemetry and prior process-local identity stamps (only remaining differing values after removal of VTE logs were seven scalar identities)"
+  },
+  "generation_pairs": [
+    {
+      "baseline": {
+        "prompt": "neurons integrate sensory signals",
+        "width": 1,
+        "raw_state": "67b4cd707cbce617663c9759aaa52d00f2de189e2ddb3d42892ba81d1cb88b6b",
+        "state_excluding_vte_logs": "a96cdad669e8731944fe8f70383afc8e63003c5f61a565d57975c07c66356085",
+        "tick": 10,
+        "decision": 0,
+        "tokens": [
+          12,
+          5
+        ],
+        "decision_tokens": [
+          12,
+          5
+        ],
+        "finish": "token_budget",
+        "committed_trace": "55fe67c0ca69497236bbea6811981bad87ecc0a8765f36a982d72a92a6ccae70",
+        "logs": [
+          {
+            "trajectory_idx": 0,
+            "expert_route": "ngrams_OFF_stateful_neural_beam_0_0",
+            "tokens_simulated": 2,
+            "stimulus_alignment_cos": -0.117,
+            "synaptic_coherence": 0.1,
+            "conflict_energy": 0.05,
+            "son_free_energy_F": 0.6018,
+            "d1_go_raw": 0.43356,
+            "d1_go_gate": 0.43356,
+            "sequence_normalized_score": -3.32121,
+            "combined_selection_score": 0.840023,
+            "pre_vte_grounded": false,
+            "beam_finish_reason": "token_budget"
+          }
+        ]
+      },
+      "candidate": {
+        "prompt": "neurons integrate sensory signals",
+        "width": 1,
+        "raw_state": "12dfdf8fab11c19704cbd1ef26ac258c14dd7207788dc79ab91f286e03068021",
+        "state_excluding_vte_logs": "c2fc1df79221a82e9dface79bc4f91cd5d3ba055292c92bd6a0ca7b2ec1ed87d",
+        "tick": 10,
+        "decision": 0,
+        "tokens": [
+          12,
+          5
+        ],
+        "decision_tokens": [
+          12,
+          5
+        ],
+        "finish": "token_budget",
+        "committed_trace": "55fe67c0ca69497236bbea6811981bad87ecc0a8765f36a982d72a92a6ccae70",
+        "logs": [
+          {
+            "trajectory_idx": 0,
+            "expert_route": "ngrams_OFF_stateful_neural_beam_0_0",
+            "tokens_simulated": 2,
+            "stimulus_alignment_cos": -0.117,
+            "synaptic_coherence": 0.1,
+            "conflict_energy": 0.05,
+            "son_free_energy_F": 0.6018,
+            "son_free_energy_F_raw": 0.6018356937915087,
+            "d1_go_raw": 0.43356,
+            "d1_go_gate": 0.43356,
+            "sequence_normalized_score": -3.32121,
+            "sequence_normalized_score_raw": -3.3212097341638978,
+            "combined_selection_score": 0.840059,
+            "combined_selection_score_raw": 0.8400591215805828,
+            "pre_vte_grounded": false,
+            "beam_finish_reason": "token_budget"
+          }
+        ]
+      },
+      "projected_state_sha_equal": "bf01c0efcd5976d5046fe62e6611c11c11be0fdcc0920f469ab5fdf8056b1e46"
+    },
+    {
+      "baseline": {
+        "prompt": "basal dendrites integrate sensory signals",
+        "width": 2,
+        "raw_state": "dfc838307e1f038042d2710b2c0785f5eb2d5bb41dac0d8018f150f3511d548c",
+        "state_excluding_vte_logs": "98cd648098a5cafca0acbb58eb6f995dbc77b6b2fcbb3de0bc00af932970d1cf",
+        "tick": 16,
+        "decision": 0,
+        "tokens": [],
+        "decision_tokens": [],
+        "finish": "no_mesh_event",
+        "committed_trace": "540df0af8b048c3fd4edfcf53187cd05a8277fe51def0fed450206d6648fae3c",
+        "logs": [
+          {
+            "trajectory_idx": 0,
+            "expert_route": "ngrams_OFF_stateful_neural_beam_0_0",
+            "tokens_simulated": 0,
+            "stimulus_alignment_cos": 0.0,
+            "synaptic_coherence": 0.0,
+            "conflict_energy": 0.05,
+            "son_free_energy_F": 2.3225,
+            "d1_go_raw": 0.475021,
+            "d1_go_gate": 0.475021,
+            "sequence_normalized_score": 0.0,
+            "combined_selection_score": 2.3225,
+            "pre_vte_grounded": false,
+            "beam_finish_reason": "no_mesh_event"
+          }
+        ]
+      },
+      "candidate": {
+        "prompt": "basal dendrites integrate sensory signals",
+        "width": 2,
+        "raw_state": "6474782f2ac056e280088d325fe02b51f922b0e1002bf5cf21cf693178c9ab8c",
+        "state_excluding_vte_logs": "a448454fb6450683265373a3f57737b4e7e812a3cd9df8a45f76ba42349bff34",
+        "tick": 16,
+        "decision": 0,
+        "tokens": [],
+        "decision_tokens": [],
+        "finish": "no_mesh_event",
+        "committed_trace": "540df0af8b048c3fd4edfcf53187cd05a8277fe51def0fed450206d6648fae3c",
+        "logs": [
+          {
+            "trajectory_idx": 0,
+            "expert_route": "ngrams_OFF_stateful_neural_beam_0_0",
+            "tokens_simulated": 0,
+            "stimulus_alignment_cos": 0.0,
+            "synaptic_coherence": 0.0,
+            "conflict_energy": 0.05,
+            "son_free_energy_F": 2.3225,
+            "son_free_energy_F_raw": 2.3225,
+            "d1_go_raw": 0.475021,
+            "d1_go_gate": 0.475021,
+            "sequence_normalized_score": 0.0,
+            "sequence_normalized_score_raw": 0.0,
+            "combined_selection_score": 2.3225,
+            "combined_selection_score_raw": 2.3225,
+            "pre_vte_grounded": false,
+            "beam_finish_reason": "no_mesh_event"
+          }
+        ]
+      },
+      "projected_state_sha_equal": "eff526dda4bb226059971ea1fde17d27d2d894dae9fcf338c3444bc490215e9c"
+    }
+  ]
+}

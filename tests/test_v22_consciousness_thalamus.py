@@ -547,7 +547,10 @@ def test_flat_generation_notifies_son_after_overriding_vte_selection():
     generate = next(
         node for node in organism.body
         if isinstance(node, ast.FunctionDef)
-        and node.name == "pure_neural_generate_response"
+        # Public generation is a rollback wrapper; actual arbitration is in
+        # the implementation it calls. Dynamic Wave40 tests additionally
+        # assert the selected receipt and physically committed beam state.
+        and node.name == "_pure_neural_generate_response_impl"
     )
     override_lines = [
         node.lineno for node in ast.walk(generate)
