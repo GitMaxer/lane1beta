@@ -1,0 +1,32 @@
+{
+  "before": [
+    "LaplaceBank torch.float16 slow 39296.0 timecell_center 0.0 expect 9825.6",
+    "LaplaceBank torch.bfloat16 slow inf timecell_center 0.0 expect 5.084297083877303e+37",
+    "LaplaceBank torch.float32 slow inf timecell_center 0.0 expect 5.104235199577933e+37",
+    "LaplaceBank torch.float64 slow inf timecell_center 0.0 expect 2.6965397022934733e+307",
+    "MergedLaplaceBank torch.float16 slow 39296.0 timecell_center 0.0 expect 9825.6",
+    "mean 40512.0",
+    "MergedLaplaceBank torch.bfloat16 slow inf timecell_center 0.0 expect 5.084297083877303e+37",
+    "mean inf",
+    "MergedLaplaceBank torch.float32 slow inf timecell_center 0.0 expect 5.104235199577933e+37",
+    "mean inf",
+    "MergedLaplaceBank torch.float64 slow inf timecell_center 0.0 expect 2.6965397022934733e+307",
+    "mean inf",
+    "native tick 1 finite_state True slow inf context inf timecell 0.0"
+  ],
+  "after": [
+    "LaplaceBank torch.float16 slow 39296.0 timecell_center 9824.0 expect 9825.6",
+    "LaplaceBank torch.bfloat16 slow 2.0337188335509213e+38 timecell_center 5.05106638398268e+37 expect 5.084297083877303e+37",
+    "LaplaceBank torch.float32 slow 2.041694079831173e+38 timecell_center 5.104234692517693e+37 expect 5.104235199577933e+37",
+    "LaplaceBank torch.float64 slow 1.0786158809173893e+308 timecell_center 2.6965397022934743e+307 expect 2.6965397022934733e+307",
+    "MergedLaplaceBank torch.float16 slow 39296.0 timecell_center 9824.0 expect 9825.6",
+    "mean 40512.0",
+    "MergedLaplaceBank torch.bfloat16 slow 2.0337188335509213e+38 timecell_center 5.05106638398268e+37 expect 5.084297083877303e+37",
+    "mean 2.086887953382318e+38",
+    "MergedLaplaceBank torch.float32 slow 2.041694079831173e+38 timecell_center 5.104234692517693e+37 expect 5.104235199577933e+37",
+    "mean 2.1054970641936683e+38",
+    "MergedLaplaceBank torch.float64 slow 1.0786158809173893e+308 timecell_center 2.6965397022934743e+307 expect 2.6965397022934733e+307",
+    "mean 1.1123226271960578e+308",
+    "native tick 1 finite_state True slow 2.041694079831173e+38 context 2.1054972670177644e+38 timecell 5.104234692517693e+37"
+  ]
+}
