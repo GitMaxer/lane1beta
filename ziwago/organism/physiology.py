@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 import math
 from numbers import Integral, Real
 from typing import Dict
+from weakref import WeakKeyDictionary
 
 import torch
 
@@ -34,6 +35,28 @@ def _scalar(name: str, value, *, signed: bool = False) -> float:
     if not math.isfinite(value) or (not signed and value < 0.0):
         raise ValueError(f"{name} must be finite" + ("" if signed else " and nonnegative"))
     return value
+
+
+_MAX_FLOAT = float.fromhex("0x1.fffffffffffffp1023")
+# Process-local admission memo. Only concrete config objects consisting
+# entirely of immutable builtin scalar values can use this; each key/value
+# identity is checked before reuse, not equality (which could let a tensor
+# override masquerade as an equal float). No serialized runtime fields.
+_VALIDATED_CONFIGS = WeakKeyDictionary()
+
+
+def _same_immutable_values(current: dict, snapshot: dict) -> bool:
+    return len(current) == len(snapshot) and all(
+        key in snapshot and value is snapshot[key] for key, value in current.items())
+
+
+def _runtime_config_scalar(name: str, value) -> None:
+    """Validate immutable numeric config evidence without normalizing it."""
+    if type(value) not in (int, float):
+        if not isinstance(value, Real) or isinstance(value, bool):
+            raise TypeError(f"{name} must be a real scalar")
+    if not 0.0 <= value <= _MAX_FLOAT:
+        raise ValueError(f"{name} must be finite and nonnegative")
 
 
 def _relax(value: float, target: float, tau_ms: float, dt_ms: float) -> float:
@@ -99,6 +122,16 @@ class PhysiologyConfig:
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
             setattr(self, name, _scalar(name, value))
+        self._validate_ranges()
+
+    def _validate_runtime(self) -> None:
+        # A mutable config may have been restored/edited without invoking
+        # __post_init__. Do not normalize/replace values during a tick.
+        for name in self.__dataclass_fields__:
+            _runtime_config_scalar(name, getattr(self, name))
+        self._validate_ranges()
+
+    def _validate_ranges(self) -> None:
         for name in (
             "atp_recovery_tau_ms", "ado_clearance_tau_ms", "process_s_tau_ms",
             "process_s_sleep_tau_ms", "vlpo_tau_ms", "ox_tau_ms", "nrem_min_ms",
@@ -161,25 +194,8 @@ class OrganismPhysiology(NeuroChemistry):
         self.physiology_cfg = cfg if cfg is not None else PhysiologyConfig()
         self.physiology_cfg.__post_init__()
         super().__init__(chemistry_cfg if chemistry_cfg is not None else ChemistryCfg())
-        for name in (
-            "da_tau_phasic", "da_tau_tonic", "ne_tau", "ach_tau", "ht_tau",
-            "cort_tau_nongenomic", "ecb_tau", "no_tau", "ecb_ic50", "theta_stress",
-        ):
-            if _scalar(name, getattr(self.cfg, name)) <= 0.0:
-                raise ValueError(f"chemistry {name} must be positive")
-        for name in ("alpha_da", "beta_ne", "kappa_ecb"):
-            _scalar(name, getattr(self.cfg, name))
-        for name in ("sleep_threshold", "theta_energy", "ox_collapse"):
-            value = _scalar(name, getattr(self.cfg, name))
-            if not 0.0 < value < 1.0:
-                raise ValueError(f"chemistry {name} must lie between zero and one")
+        self._validate_chemistry_config()
         p = self.physiology_cfg
-        if p.process_s_wake_threshold >= self.cfg.sleep_threshold:
-            raise ValueError("sleep-pressure wake threshold must be below sleep threshold")
-        if p.atp_wake_threshold <= self.cfg.theta_energy:
-            raise ValueError("ATP wake threshold must exceed plasticity threshold")
-        if p.ox_wake_threshold <= self.cfg.ox_collapse:
-            raise ValueError("orexin wake threshold must exceed collapse threshold")
         self.n_zones = int(n_zones)
         self.s = V20ChemState(ox=p.ox_baseline)
         self.phase = "awake"
@@ -198,10 +214,58 @@ class OrganismPhysiology(NeuroChemistry):
         self.last_reward: dict | None = None
         self.last_inputs: dict = {}
 
+    def _validate_chemistry_config(self) -> None:
+        for name in (
+            "da_tau_phasic", "da_tau_tonic", "ne_tau", "ach_tau", "ht_tau",
+            "cort_tau_nongenomic", "ecb_tau", "no_tau", "ecb_ic50", "theta_stress",
+        ):
+            value = getattr(self.cfg, name)
+            _runtime_config_scalar(name, value)
+            if value <= 0.0:
+                raise ValueError(f"chemistry {name} must be positive")
+        for name in ("alpha_da", "beta_ne", "kappa_ecb"):
+            _runtime_config_scalar(name, getattr(self.cfg, name))
+        for name in ("sleep_threshold", "theta_energy", "ox_collapse"):
+            value = getattr(self.cfg, name)
+            _runtime_config_scalar(name, value)
+            if not 0.0 < value < 1.0:
+                raise ValueError(f"chemistry {name} must lie between zero and one")
+        p = self.physiology_cfg
+        if p.process_s_wake_threshold >= self.cfg.sleep_threshold:
+            raise ValueError("sleep-pressure wake threshold must be below sleep threshold")
+        if p.atp_wake_threshold <= self.cfg.theta_energy:
+            raise ValueError("ATP wake threshold must exceed plasticity threshold")
+        if p.ox_wake_threshold <= self.cfg.ox_collapse:
+            raise ValueError("orexin wake threshold must exceed collapse threshold")
+
+    def _validate_configuration(self, *, fresh: bool = False) -> None:
+        p, c = self.physiology_cfg, self.cfg
+        memo_allowed = type(self) is OrganismPhysiology
+        cached = _VALIDATED_CONFIGS.get(self) if memo_allowed and not fresh else None
+        if cached is not None:
+            old_p, old_c, p_snapshot, c_snapshot = cached
+            if (type(p) is PhysiologyConfig and type(c) is ChemistryCfg
+                    and p is old_p and c is old_c
+                    and _same_immutable_values(vars(p), p_snapshot)
+                    and _same_immutable_values(vars(c), c_snapshot)):
+                return
+        p._validate_runtime()
+        self._validate_chemistry_config()
+        # Concrete dataclasses with primitive scalar attributes only. A
+        # subclass/custom object may compute values dynamically; always
+        # revalidate it. Snapshots retain the original immutable objects.
+        if (memo_allowed and type(p) is PhysiologyConfig and type(c) is ChemistryCfg
+                and all(type(v) in (float, int) for v in vars(p).values())
+                and all(type(v) in (float, int) for v in vars(c).values())):
+            _VALIDATED_CONFIGS[self] = (p, c, vars(p).copy(), vars(c).copy())
+        elif memo_allowed:
+            _VALIDATED_CONFIGS.pop(self, None)
+
     def normalize_restored_state(self) -> Dict[str, Dict[str, float]]:
         """Normalize inherited axes and the signed v20 DA trace visibly."""
         # Revalidate mutable config objects at the restore boundary too: a
         # checkpoint must not postpone a cross-consumer error until its next tick.
+        self._validate_configuration(fresh=True)
         self.physiology_cfg.__post_init__()
         report = super().normalize_restored_state()
         # A dataclass default can live on the class and make hasattr() true
@@ -425,14 +489,44 @@ class OrganismPhysiology(NeuroChemistry):
                 delta = k - ado_rate
                 coincident = delta.abs() < 1e-12
                 safe_delta = torch.where(coincident, torch.ones_like(delta), delta)
-                convolution = k * (ado_decay - decay) / safe_delta
+                difference = ado_decay - decay
+                convolution = k * difference / safe_delta
                 # Coincident-rate limit x*exp(-x) also tends to 0 when
                 # x overflows. Do not feed IEEE Inf*0 to the pressure clamp.
                 limit = x * decay if math.isfinite(x) else 0.0
+                if decay == 0.0 and 0.0 < x < 800.0:
+                    # Multiplying a prematurely underflowed exp by x
+                    # can erase a still-representable subnormal limit.
+                    limit = math.exp(math.log(x) - x)
                 convolution = torch.where(coincident, torch.full_like(delta, limit), convolution)
+                # The historical absolute threshold is safe only when
+                # |k-r|*dt is small too. Conversely, distinct exponentials
+                # can round to the same value at tiny intervals. Detect
+                # these mathematically exceptional regimes without a
+                # tensor-dependent decision in the ordinary 1ms path.
+                if dt > 1e4 or dt < 1e-3 or x > 100.0:
+                    gap = delta.abs()
+                    separation = gap * dt
+                    repair = ((coincident & (separation >= 1e-8))
+                              | (~coincident & (difference == 0.0)
+                                 & ((ado_decay > 0.0) | (decay > 0.0))))
+                    if bool(repair.any()):
+                        safe_gap = torch.where(repair, gap, torch.ones_like(gap))
+                        stable = (k / safe_gap) * torch.maximum(ado_decay, torch.full_like(ado_decay, decay)) * (
+                            -torch.expm1(-safe_gap * dt))
+                        convolution = torch.where(repair, stable, convolution)
+                weighted = ado_offset * convolution
+                if decay == 0.0 and 0.0 < x < 800.0:
+                    # In this subnormal coincident limit, multiply the
+                    # offset in log-space before rounding: rounding the
+                    # tiny convolution first can induce double rounding.
+                    # x>100 here, so the exceptional repair mask exists.
+                    weighted_limit = (ado_offset.sign() * torch.exp(
+                        torch.log(ado_offset.abs()) + (math.log(x) - x)))
+                    weighted = torch.where(coincident & ~repair, weighted_limit, weighted)
                 mean_target = float(ado_target.mean())
                 pressure = (mean_target + (old_pressure - mean_target) * decay
-                            + float((ado_offset * convolution).mean()))
+                            + float(weighted.mean()))
             self.process_s = max(0.0, min(1.0, pressure))
         next_ado = ado_target + ado_offset * ado_decay
         if clearance * dt < 1e-8:
@@ -482,6 +576,17 @@ class OrganismPhysiology(NeuroChemistry):
                             ("orexin", self.s.ox)):
             if not 0.0 <= value <= 1.0:
                 raise ValueError(f"{name} must be finite and in [0,1]")
+        s = self.s
+        for name in ("da", "ne", "ach", "ht", "cort"):
+            if not 0.0 <= getattr(s, name) <= 2.0:
+                raise ValueError(f"{name} must be finite and in [0,2]")
+        if not 0.0 <= s.ecb <= 1.2:
+            raise ValueError("ecb must be finite and in [0,1.2]")
+        if not math.isfinite(s.no) or s.no < 0.0:
+            raise ValueError("no must be finite and nonnegative")
+        limit = self.physiology_cfg.phasic_limit
+        if not -limit <= s.da_phasic <= limit:
+            raise ValueError("da_phasic must be finite and within its signed limit")
         if (self.phase not in ("awake", "nrem", "rem") or type(self.is_awake) is not bool
                 or self.is_awake != (self.phase == "awake")):
             raise ValueError("invalid physiology phase/awake state")
@@ -524,6 +629,7 @@ class OrganismPhysiology(NeuroChemistry):
             if not math.isfinite(ca_lo) or not math.isfinite(ca_hi) or ca_lo < 0.0:
                 raise ValueError("ca_by_zone must be finite and nonnegative")
         dt = _scalar("dt_ms", dt_ms)
+        self._validate_configuration()
         end_time = self.time_ms + dt
         p = self.physiology_cfg
         calcium_load_signal = self._calcium_saturation(
