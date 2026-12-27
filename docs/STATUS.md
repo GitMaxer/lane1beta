@@ -666,3 +666,20 @@ Wave27 pilot unchanged and RUNNING at 02:16 EET.
   priority extremes and low ATP queue-hash control. Локально 69/69 pure
   Wave41–48 tests (9 новых), compileall OK. Native CI measurements pending;
   полного trained checkpoint и release нет.
+
+## Wave49 — Causal Recall Recovery (исследовательская ветка)
+
+- Итог Wave48: [CI #252](https://github.com/GitMaxer/lane1beta/actions/runs/52158787176)
+  green, 2949 CPU + 1006 Night Lab + 6 native measurements, 8 skipped,
+  43 subtests; 6903 collected. Six paired priority extremes: 1 fresh +
+  1 carried with allocation; equal FF hashes. Low ATP: 2/2 receipts held
+  exactly, 0 attempts; cap-two sequential matched Wave46, no learned recall.
+- [Wave49](archive/WAVE49_CAUSAL_RECALL_RECOVERY.md): opt-in read-only scoped
+  physical AHP/GABA probes, token-level hippocampal cue control, extra
+  native dwell and native beam-width controls with baseline repeat. Raw
+  event-conditioned EOS rank/margin, committed selection, native zonal
+  calcium/AHP/ATP/blockers and exact restoration; no EOS masking.
+- Actual tiny native training + free generation across 7 arms, 4 prompts;
+  separate same-anchor Wave48 4/8/16/32 capacity sweep with matched six
+  arms. Native results pending CI. 75/75 local pure Wave41–49 tests
+  (6 new), compileall OK. Full trained anchor unavailable; no release.

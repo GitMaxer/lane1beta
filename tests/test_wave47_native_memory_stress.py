@@ -31,7 +31,7 @@ def _write_report(tmp_path, name, report, summary):
     print("WAVE47_" + name.upper() + " " + json.dumps(summary, ensure_ascii=False, allow_nan=False))
 
 
-def sequential_fixture(tiny, tmp_path, *, compare_allocation=False):
+def prepare_sequential_fixture(tiny, tmp_path):
     # Explicit fixture with shortened natural sleep dwell, tiny synthetic
     # vocabulary/VSA, no production weights. No seeding of replay tags here.
     _, _, _, path, anchor = _tiny_anchor(tiny, tmp_path, short_phases=True)
@@ -46,12 +46,18 @@ def sequential_fixture(tiny, tmp_path, *, compare_allocation=False):
     assert len(stages) == 2 and sum(map(len, stages)) == 4
     panel = (RetentionCase("protected-a", "protected-family-a", "What neurons", ("integrate",)),
              RetentionCase("protected-b", "protected-family-b", "What water", ("flows",)))
+    return corpus, stages, panel, path, anchor
+
+
+def sequential_fixture(tiny, tmp_path, *, compare_allocation=False, capacity=2, prepared=None):
+    corpus, stages, panel, path, anchor = (prepare_sequential_fixture(tiny, tmp_path)
+                                          if prepared is None else prepared)
     before = export_native_bundle(tiny)["export_sha256"]
     report = run_stress_experiment(
         tiny, corpus, stages, panel,
         expected_corpus_sha256=corpus.manifest["records_sha256"],
         expected_panel_sha256=panel_sha256(panel), anchor_path=path,
-        anchor_receipt=anchor, disposable=True, capacity=2, sleep_ticks=8,
+        anchor_receipt=anchor, disposable=True, capacity=capacity, sleep_ticks=8,
         max_tokens=3, max_training_ticks=256, max_seconds=180.,
         compare_allocation=compare_allocation)
     assert report["source_restored"] and not report["release_permitted"]

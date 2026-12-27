@@ -712,3 +712,12 @@ Temporal Laplace readout is not a chronology certificate.
   Six matched native sequential arms plus priority-extreme and energy
   controls; EOS diagnostic only after free generation, not target feedback.
   Exact rollback, no release, unknown recall remains inconclusive.
+- Wave49: [Causal Recall Recovery](archive/WAVE49_CAUSAL_RECALL_RECOVERY.md).
+  Read-only scoped native AHP/GABA input intervention (no persistent
+  configuration or score override), token-level hippocampal cue ablation,
+  bounded native dwell and beam controls. Repeat exact baseline; raw EOS
+  rank/margin only with valid physical event, selected branch ledger and
+  zonal calcium/AHP/ATP evidence. Count all executed ticks including
+  speculative paths separately from selected clock; exact restored anchor,
+  pinned post-decode scoring, no release. Same-anchor Wave48 capacity
+  sweep distinguishes oversubscription from spare capacity.

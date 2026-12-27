@@ -3736,6 +3736,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                          "selected_token_id": None, "branch_token_ids": [],
                          "surface_token_ids": [], "committed": False},
         }
+        from .recall_probe import current_probe, competition_receipt, physical_receipt
+        if current_probe(self) is not None:
+            ledger["wave49_competition"] = competition_receipt(
+                logits, decoder_tokens, self.eos_token_id, ledger["mesh_event_available"])
+            ledger["wave49_physical"] = physical_receipt(getattr(out, "zone_event_frames", ()))
         evidence_trace = getattr(self, "last_token_evidence_trace", None)
         if evidence_trace is not None:
             evidence_trace.append(ledger)

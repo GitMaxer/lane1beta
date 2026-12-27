@@ -1315,6 +1315,11 @@ class IntegratedOrganism:
         single-tick form.
         """
         self.cfg.validate_controls()
+        from .recall_probe import current_probe
+        recall_probe = current_probe(core)
+        if recall_probe is not None:
+            recall_probe.admit_tick()
+            capture_refractory_dwell = True
         self._validate_spatial_contract_cached(core)
         if (not isinstance(x, torch.Tensor) or x.layout != torch.strided
                 or x.is_complex()):
@@ -1556,6 +1561,8 @@ class IntegratedOrganism:
             ctx.update(self._update_extended_chemistry(
                 bundle, x, ne_baseline=float(chem.physiology_cfg.ne_baseline)))
             ctx.update(self._volume_h2s_context(h2s_occupancy))
+        if recall_probe is not None:
+            recall_probe.apply(ctx, chem.phase, chem.tick)
         # I-11 opt-in sleep receptor regulation; chemistry still receives the
         # unmodified measured currents, spikes and calcium on the next tick.
         if metabolic_mode != "off":
