@@ -102,3 +102,15 @@ double-counting existing chemical modulation.
   continuous-time recurrent surrogate modeling complements external
   response-twin calibration; fit of sample states alone is not a
   certificate of native responses under interventions.
+
+## Verification
+
+- 16 new regression cases independently fail the pristine base and pass
+  the revised source. 69 focused CPU tests (including existing Fisher,
+  MCA and readout integration tests) passed.
+- Identical ordinary local regulator full-ledger+weight hash after 80
+  steps: `7109abefe69754ee930cca91c264fac8fe31098efd4092bd4f1c22d2f2ccbb78`.
+- Identical legacy readout hash after 30 local token-credit steps:
+  `98055ca35e3617598d1c7c4f192a68de6994a5d00a4998e35663b1c52597ad2e`.
+- CPU timing under competing swarm workloads was highly variable;
+  no measured acceleration claim.
