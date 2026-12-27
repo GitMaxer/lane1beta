@@ -1057,3 +1057,65 @@ vetoes any lost multi-wrapper reserve exact cases, reduced role contrasts,
 EOS/event regressions, missing prior competence or longitudinal retention
 loss, and requires actual shifted-reserve improvement. No component
 result authorizes release or constitutes real-corpus G3.
+
+## Deep Research V.7 — paired sensory site reliability (read-only research)
+
+Fixed, aligned BPE inputs only. Explicit equivalence of paired teaching
+*prompts* is supplied by the experiment; this is weak input-pair
+supervision, not an unsupervised semantic equivalence detector. Neither
+operation/role labels nor answer IDs, output embeddings, readout logits,
+responses or holdout prompts enter calibration.
+
+For normalized input token vectors x_{ji}^{(a,b)} at site i, define
+c_{ji}=(x_a+x_b)/2, the center of input-equivalent pair j. In FP64,
+
+    B_i = mean_j ||c_ji - mean_j(c_ji)||²
+    U_i = mean_{j,k in (a,b)} ||x_ji^k - c_ji||²
+    r_i = B_i/(B_i+U_i).
+
+Total population variation is B+U. Retain sites with r>=0.5 (fixed before
+evaluation); if total variance is negligible, retain because there is no
+evidence of nuisance. No profile if no informative gate. Freeze only A
+training prompt pairs, require equal length, unique input observations,
+pinned profile digest and exact normalized calibration token-coordinate
+digest. Calibration itself rolls back the native owner. This is a fixed
+alignment contract: same-length syntactic transport is not automatically
+recognized, so it remains experimental.
+
+Two explicit opt-in Flat modes, `sensory_unit` (all sites) and
+`sensory_reliability` (learned sites). Both require read-only evaluation,
+one native CA3 pole, no multi-hop, no supplied role/filler bindings or
+adaptation release. Ordinary training API rejects both; training captures
+use the exact existing native production prefill inside rollback followed
+by teacher-only physical observations. No default query mode changes.
+Construct reversible retained-token sensory text for the native lexical CA3
+path; use retained concept labels only for the physical preparatory route.
+The **original** prompt remains in dialogue, grounding and response passport.
+The ordered residual uses the original positional sequence with gated
+vectors zeroed, still running the same signed permutation at every site;
+combine with the filtered native pole, existing angle-control prep and
+temporal transmission. Actual Flat SLL remains sole native decoder. Attest
+profile SHA, active sites, raw ordered and chosen-pole digest at generation.
+No surface rewrite, mask on decoder logits, response lookup or output token
+injection.
+
+Use `tools/probes/deep_research_v_sensory.py` on seeds 67–69, new randomized
+token inventories and pair offsets, wrapper position predeclared as seed
+mod 4 (3,0,1). Consequently the learned mask must follow the actual input
+frame rather than a hard-coded suffix. Freeze A's 44 same-intent prompt
+pairs; teach A/B/C with two wrappers and compare familiar tag0 vs unseen
+tag2. Equal physical capture counts, independent per-arm physical owners
+and cumulative native last-layer updates. If matched wrappers produce
+identical prefill fingerprint and equal physical feature/target rows for
+the same intent, consume only one receipt (do not double count identical
+state); record duplicate captures/effective event counts separately. An
+identical prefill for different semantic identity or contradictory rows
+is a hard error. Thus effective statistical sample budget can differ;
+compare raw captured and used rows rather than claiming matched
+independent sample counts. Same-wrapper seen tests are in-sample, novel
+pair and shifted-wrapper reserves are held out. Prespecified same-length
+wrapper relocation after C is a separate out-of-alignment challenge, not
+calibration or reserve-based tuning. Score both-order/operation contrasts,
+EOS, physical events, paired wrapper exactness, exact query-pole equality
+and longitudinal retention. Veto if ordinary old competence/role contrast
+or EOS regress, or if alignment challenge fails; no release permitted.

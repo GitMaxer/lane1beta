@@ -1004,3 +1004,84 @@ expected and ordinary multi IDs 1 15 31 (`out1 out3`); ridge IDs 15 1 31
 loss despite equal pooled familiar accuracy. Default tiny cross-checkout
 parity 15/15 with normalized process-local identity slots; production
 default untouched.
+
+## Deep Research V.7 — native input-pair site reliability
+
+Fresh seeds 67–69, new token identities, new pair offsets, wrapper positions
+3,0,1 (zero-indexed), actual tiny 2 x 128 / 516D Coincidence SLL. Freeze
+A's 44 same-intent paired *prompts* only; profile learned masks respectively
+[1,1,1,0], [0,1,1,1], [1,0,1,1]. No target or answer representation enters
+site calibration; alignment and input-pair equivalence are supervised
+scaffolds. The explicit read-only sensory_unit and sensory_reliability
+modes use the same physical CA3/ordered-residual route, one pole, no
+decoder-logit intervention. Original prompt retained for dialogue and
+grounding. Ordinary training API and non-evaluation live generation reject
+these modes. Native training capture temporarily uses production prefill,
+then physical teacher-only row observations and complete rollback.
+
+Per arm, 792 actual physical teaching captures, 2,376 eventful positions,
+7,128 training ticks, zero eventless. Unit used all 792; reliability
+produced **396/396 identical paired physical feature sequences AND
+prefill digests**, so only 396 unique captures / 1,188 eventful rows were
+consumed to avoid double counting. Unit 0/396 equal. Equal physical
+capture budget, different effective statistical sample budget, independent
+per-arm cumulative owner; no claim of matching unique observations.
+Across both arms 4,488 native free rollouts, 51,741 physical ticks, 3,783
+learned-EOS rollouts, zero eventless rollouts.
+
+| Fit | Seen/familiar /396 | Seen/new wrapper /396 | Novel/familiar /132 | Novel/new wrapper /132 | Both wrappers correct /132 |
+|---|---:|---:|---:|---:|---:|
+| Unweighted sensory unit | 396 | 91 | 126 (95.45%) | 20 (15.15%) | 20 |
+| Learned reliability | 396 | 396 | 79 (59.85%) | 79 (59.85%) | 79 |
+
+Reserve exact per seed familiar->shifted unit: [44->9, 38->1, 44->10];
+reliability: [34->34, 14->14, 31->31]. Identical chosen pole, ordered
+raw pole AND free decision sequence on all 132/132 matched reserve wrapper
+pairs for reliability; zero matched poles and only 20/132 identical
+decision sequences in unit. **Equivalence is not correctness**: exactly
+53/132 invariant reserve pairs are wrong in both contexts. Shifted reserve
+order contrasts /66: 2 unit vs 25 reliability, operator contrasts /66:
+2 vs 28, all-four /33: 0 vs 5. Familiar reserve order contrasts 60 vs 25.
+Learned EOS familiar/shifted reserve: 132/65 unit, 116/116 reliability.
+
+Known familiar A/B 132/132 each remain exact from acquisition through C
+in both arms (explicitly in-sample). Known unseen-wrapper A/B each
+132/132 retained in reliability, compared to unit 13/34 A and 10/20 B.
+No ordinary or contextual loss observed on these known aligned cases in
+the learned arm. On deliberately relocated same-length wrapper (fixed
+profile alignment violated, no selection/tuning), **0/132 exact** for
+reliability vs 5/132 unit; EOS 30 vs 46. This is a fixed-frame mechanism,
+not context-independent token semantics. Familiar novel-pair regressions
+and relocation produce strict gate 0/3 pass. Do not activate even though
+the shifted reserve exact rate increases on each seed.
+
+Raw native gain, seed67 reserve: `copy cue0 cue2 tag0` and
+`copy cue0 cue2 tag2`, gold IDs 15 25 31. Unit returns `out7 out0`
+(familiar) vs `out7 out4 out10 out7` (new wrapper, token budget).
+Reliability returns `out7 out0` with natural EOS in both. Raw regression:
+`swap cue1 cue3 tag0`, gold IDs 4 19 31, unit `out6 out9` with EOS;
+reliability `out6 out6` (4 4 31), learned EOS but wrong. This distinguishes
+destructive invariance from genuine compositional success. Complete raw
+outputs and pole digests are in `reports/research/sensory_v7/rollouts.csv`,
+profile statistics, physical budgets, retention, gate reasons in
+`summary.json`.
+
+Next test prospectively: variable-placement boundary alignment and
+dual-role minimal contrasts where the SAME symbol may be an operand or a
+nuisance, identical token bags with different gold order. Compare
+fixed-site masks and token blacklists against explicit marker scaffold
+and held-out marker identities; the marker scaffold is an upper bound,
+not general syntax. Reject loss of directional role/operation behavior.
+Use new reserve families; no fitting on V.7 published outcomes.
+
+Reproduce:
+`python tools/probes/deep_research_v_sensory.py --output /tmp/sensory-v7.json --evidence-dir /tmp/sensory-v7-evidence`.
+
+Targeted regression sweep **110 passed, 3 skipped**, one installed
+anyio/pytest deprecation warning. The unit-control physical capture matches
+existing angle-control within native tolerance on tested fixture. No full
+G3, production corpus, release or hardware claim.
+
+Default tiny cross-checkout receipts 15/15 remain identical after the
+documented process-local pointer normalization. Research-only modes do
+not enter ordinary defaults.

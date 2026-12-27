@@ -990,7 +990,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired", "sensory_unit", "sensory_reliability"))
 
     eos_token_id = 50256
 
@@ -2433,6 +2433,33 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
+        if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
+            # Research-only pre-SLL sensory ablation. The original prompt is
+            # untouched for dialogue and grounding; only lexical CA3 and ordered
+            # sensory observations are filtered, with explicit alignment checks.
+            from ..research.sensory_reliability import sensory_view, ordered_reliability_input
+            from .trainer_handoff import data_sha256
+            from ..cognition.language.query_preparation import finish_ordered_residual, select_prep_pole
+            if (not int(getattr(self, "_evaluation_depth", 0)) or use_ngrams
+                    or enable_multi_hop or role_filler_bindings):
+                raise ValueError("Sensory reliability requires single-clause read-only research evaluation")
+            ids, selected, text, mask = sensory_view(self, prompt, query_preparation_mode)
+            poles = self.compute_clause_attractor_poles(text, enable_multi_hop=False, role_filler_bindings={})
+            if len(poles) != 1:
+                raise ValueError("Sensory reliability requires one native CA3 pole")
+            native = poles[0]
+            raw = ordered_reliability_input(self, ids, mask, native)
+            chosen, _report = finish_ordered_residual(self, native, raw)
+            prep = select_prep_pole(native, chosen, "angle_control", lambda v, k: v.roll(k, 0))
+            first = self._prepare_language_sequence(prep, [prep], fast=fast,
+                concepts=self._language_concept_labels(selected),
+                hippocampal_learning_override=hippocampal_learning_override)
+            self.last_research_sensory_reliability = {
+                "profile_sha256": self.research_sensory_profile_sha256, "mode": query_preparation_mode,
+                "active_sites": mask.tolist(), "selected_count": len(selected),
+                "raw_ordered_sha256": data_sha256(raw), "chosen_pole_sha256": data_sha256(chosen),
+                "decoder_logit_path": False}
+            return chosen, poles, first
         addressed = query_preparation_mode == "addressed"
         if addressed:
             query_preparation_mode = "consistent"
@@ -4169,8 +4196,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              training_modules=None, *,
                                              query_preparation_mode: str = "native",
                                              mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
-        if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
-            raise ValueError("Unknown training query preparation mode")
+        if (query_preparation_mode not in self.QUERY_PREPARATION_MODES
+                or query_preparation_mode in ("sensory_unit", "sensory_reliability")):
+            raise ValueError("Unknown or research-only training query preparation mode")
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
@@ -6098,6 +6126,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
+        if query_preparation_mode in ("sensory_unit", "sensory_reliability") and (
+                not int(getattr(self, "_evaluation_depth", 0)) or release_adaptation
+                or enable_multi_hop or role_filler_bindings):
+            raise ValueError("Sensory reliability is restricted to read-only single-pole research")
         started_at = time.perf_counter()
         imprinted = self._online_dopamine_imprint_from_user(user_utterance)
         transaction_state = self._export_language_generation_transaction_state()
@@ -6119,6 +6151,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 release_adaptation=release_adaptation,
             )
             result["query_preparation_mode"] = query_preparation_mode
+            if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
+                receipt = getattr(self, "last_research_sensory_reliability", None)
+                if (result.get("generation_route") != "beam_decoder" or not isinstance(receipt, dict)
+                        or receipt.get("mode") != query_preparation_mode):
+                    raise RuntimeError("Missing sensory reliability native route receipt")
+                result["research_sensory_reliability"] = dict(receipt)
             return result
         except BaseException as generation_error:
             try:
@@ -6177,7 +6215,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                      if _preimprinted_tokens is None else int(_preimprinted_tokens))
 
         u_ids = self.encode_text(user_utterance)
-        q_raw_vec = self.compute_stimulus_vec64(u_ids)
+        if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
+            from ..research.sensory_reliability import sensory_view
+            if not int(getattr(self, "_evaluation_depth", 0)) or release_adaptation or enable_multi_hop:
+                raise ValueError("Sensory reliability is restricted to read-only research")
+            _ids, sensory_ids, _text, _mask = sensory_view(self, user_utterance, query_preparation_mode)
+            q_raw_vec = self.compute_stimulus_vec64(sensory_ids)
+        else:
+            q_raw_vec = self.compute_stimulus_vec64(u_ids)
 
         # А. Проверка мета-запроса к Эпизодическому Графу Рабочей Памяти Диалога (BA46 Episodic Graph):
         if self.dialogue_state.is_episodic_history_query(user_utterance):

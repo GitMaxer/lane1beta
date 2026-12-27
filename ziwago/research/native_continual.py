@@ -106,7 +106,7 @@ def feature_coordinates(loop):
 
 def _native_prefill(core,prompt,*,query_preparation_mode="native"):
     """Observe actual first production call; do not provide any target."""
-    if query_preparation_mode not in ("native","consistent","angle_control"):
+    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability"):
         raise ValueError("Unsupported diagnostic query preparation")
     query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     name='_language_token_distribution';original=getattr(core,name)
@@ -134,6 +134,11 @@ def _native_prefill(core,prompt,*,query_preparation_mode="native"):
         raise RuntimeError('production prefill did not reach sole native decoder')
     if query_options and result.get('query_preparation_mode')!=query_preparation_mode:
         raise RuntimeError('Native training query preparation receipt mismatch')
+    if query_preparation_mode in ('sensory_unit','sensory_reliability'):
+        receipt=result.get('research_sensory_reliability')
+        if (not isinstance(receipt,dict) or receipt.get('profile_sha256')!=core.research_sensory_profile_sha256
+                or receipt.get('mode')!=query_preparation_mode or receipt.get('decoder_logit_path') is not False):
+            raise RuntimeError('missing physical sensory preparation receipt')
     query,snapshot,fingerprint=captured[0]
     if data_sha256({'query':query,'snapshot':snapshot})!=fingerprint:
         raise RuntimeError('production prefill capture changed during exploratory free step')
@@ -294,7 +299,9 @@ def score_closed_loop(core,cases,*,max_tokens=4,research_policy=None,query_prepa
                      'learned_eos':row['learned_eos'],'immediate_eos':row['immediate_eos'],
                      'finish_reason':row['finish_reason'],'physical_ticks':row['physical_ticks'],
                      'eventless_decisions':row['eventless_decisions'],'observed_output':row['observed_output'],
-                     'raw_decisions':row['raw_decisions']})
+                     'raw_decisions':row['raw_decisions'],
+                     **({'research_sensory_reliability':row['research_sensory_reliability']}
+                        if 'research_sensory_reliability' in row else {})})
     if data_sha256(core.export_runtime_state())!=before:raise RuntimeError('free rollout owner rollback failed')
     return {'rows':rows,'cases':len(rows),'exact':sum(r['completed_exact'] for r in rows),
             'first_correct':sum(r['first_correct'] for r in rows),'learned_eos':sum(r['learned_eos'] for r in rows),
