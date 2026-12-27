@@ -1,0 +1,5016 @@
+{
+  "schema": "ziwago.research.dual_role.v1",
+  "seeds": [
+    77,
+    78,
+    79
+  ],
+  "modes": [
+    "role_unit",
+    "role_marker"
+  ],
+  "results": [
+    {
+      "seed": 77,
+      "mode": "role_unit",
+      "offsets": [
+        3,
+        2,
+        5,
+        4,
+        1
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 2,
+        "cue2": 19,
+        "cue3": 10,
+        "cue4": 28,
+        "cue5": 23,
+        "cue6": 12,
+        "cue7": 20,
+        "cue8": 29,
+        "cue9": 3,
+        "cue10": 15,
+        "out0": 5,
+        "out1": 26,
+        "out2": 8,
+        "out3": 7,
+        "out4": 14,
+        "out5": 18,
+        "out6": 11,
+        "out7": 17,
+        "out8": 27,
+        "out9": 24,
+        "out10": 9,
+        "copy": 1,
+        "swap": 25,
+        "[": 21,
+        "]": 4,
+        "{": 6,
+        "}": 30,
+        "<": 16,
+        ">": 22,
+        "unused": 13,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            21,
+            4
+          ],
+          [
+            6,
+            30
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          2,
+          3,
+          10,
+          12,
+          15,
+          19,
+          20,
+          23,
+          28,
+          29
+        ],
+        "calibration_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          10,
+          12,
+          15,
+          19,
+          20,
+          21,
+          23,
+          25,
+          28,
+          29,
+          30
+        ],
+        "coordinate_sha256": "4d20e942541c83e8ea9418136978761e19c680233806681a3b8fe51e977d899f",
+        "fit_prompt_sha256": "42aee42d77917f0e94475da385433bf12d2dd2f288001694646d1e5b503ccc5f",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "15898111539628e653fc557fedac35c731be1296d30fdb9bc1538fa5cf1f9b99",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 170.0118449010006,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 1,
+                  "equal_outputs": 1,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 1,
+                  "first_correct": 11,
+                  "learned_eos": 44,
+                  "immediate_eos": 1,
+                  "eventless": 0,
+                  "position_correct": 53,
+                  "compared_tokens": 136,
+                  "physical_ticks": 457,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 8,
+                  "learned_eos": 23,
+                  "immediate_eos": 1,
+                  "eventless": 0,
+                  "position_correct": 33,
+                  "compared_tokens": 158,
+                  "physical_ticks": 550,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 1,
+                "retained_correct": 0,
+                "lost_correct": 1,
+                "newly_correct": 0,
+                "retained_fraction": 0.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": -26,
+                "position_correct_delta": -29,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 0,
+                "retained_correct": 0,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": null,
+                "status": "no_baseline_competence",
+                "eventless_delta": 0,
+                "eos_delta": -9,
+                "position_correct_delta": -19,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 4,
+                  "learned_eos": 18,
+                  "immediate_eos": 2,
+                  "eventless": 0,
+                  "position_correct": 24,
+                  "compared_tokens": 162,
+                  "physical_ticks": 562,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 1,
+                  "learned_eos": 14,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 14,
+                  "compared_tokens": 167,
+                  "physical_ticks": 583,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 3,
+                  "learned_eos": 19,
+                  "immediate_eos": 1,
+                  "eventless": 0,
+                  "position_correct": 21,
+                  "compared_tokens": 161,
+                  "physical_ticks": 562,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 3,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 11,
+                  "first_correct": 21,
+                  "learned_eos": 28,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 69,
+                  "compared_tokens": 148,
+                  "physical_ticks": 532,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 2,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 1,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 1,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 1,
+                  "equal_outputs": 1,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 8,
+                  "first_correct": 23,
+                  "learned_eos": 30,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 70,
+                  "compared_tokens": 148,
+                  "physical_ticks": 532,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 1,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 1,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 11,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 26,
+                  "compared_tokens": 172,
+                  "physical_ticks": 604,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 1,
+                  "first_correct": 3,
+                  "learned_eos": 5,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 11,
+                  "compared_tokens": 172,
+                  "physical_ticks": 604,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 3,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 5,
+                  "learned_eos": 19,
+                  "immediate_eos": 3,
+                  "eventless": 0,
+                  "position_correct": 15,
+                  "compared_tokens": 164,
+                  "physical_ticks": 559,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 11,
+                  "learned_eos": 8,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 23,
+                  "compared_tokens": 171,
+                  "physical_ticks": 601,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 3,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 5,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 8,
+                  "compared_tokens": 176,
+                  "physical_ticks": 616,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {}
+    },
+    {
+      "seed": 77,
+      "mode": "role_marker",
+      "offsets": [
+        3,
+        2,
+        5,
+        4,
+        1
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 2,
+        "cue2": 19,
+        "cue3": 10,
+        "cue4": 28,
+        "cue5": 23,
+        "cue6": 12,
+        "cue7": 20,
+        "cue8": 29,
+        "cue9": 3,
+        "cue10": 15,
+        "out0": 5,
+        "out1": 26,
+        "out2": 8,
+        "out3": 7,
+        "out4": 14,
+        "out5": 18,
+        "out6": 11,
+        "out7": 17,
+        "out8": 27,
+        "out9": 24,
+        "out10": 9,
+        "copy": 1,
+        "swap": 25,
+        "[": 21,
+        "]": 4,
+        "{": 6,
+        "}": 30,
+        "<": 16,
+        ">": 22,
+        "unused": 13,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            21,
+            4
+          ],
+          [
+            6,
+            30
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          2,
+          3,
+          10,
+          12,
+          15,
+          19,
+          20,
+          23,
+          28,
+          29
+        ],
+        "calibration_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          10,
+          12,
+          15,
+          19,
+          20,
+          21,
+          23,
+          25,
+          28,
+          29,
+          30
+        ],
+        "coordinate_sha256": "4d20e942541c83e8ea9418136978761e19c680233806681a3b8fe51e977d899f",
+        "fit_prompt_sha256": "42aee42d77917f0e94475da385433bf12d2dd2f288001694646d1e5b503ccc5f",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "15898111539628e653fc557fedac35c731be1296d30fdb9bc1538fa5cf1f9b99",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 205.79200230100105,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 37,
+                  "first_correct": 44,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 125,
+                  "compared_tokens": 134,
+                  "physical_ticks": 490,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 16,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 6,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 138,
+                  "physical_ticks": 502,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 13,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 3,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 138,
+                  "physical_ticks": 502,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 13,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 3,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 138,
+                  "physical_ticks": 502,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 13,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 3,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 138,
+                  "physical_ticks": 502,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 13,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 3,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 138,
+                  "physical_ticks": 502,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 13,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 3,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 12,
+                  "learned_eos": 16,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 31,
+                  "compared_tokens": 163,
+                  "physical_ticks": 574,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 44,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {
+        "role_fixed": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 34,
+            "first_correct": 42,
+            "learned_eos": 39,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 119,
+            "compared_tokens": 138,
+            "physical_ticks": 502,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 13,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 13,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 3,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 8,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 10,
+            "compared_tokens": 172,
+            "physical_ticks": 604,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 22,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 0,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        "role_blacklist": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 44,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 52,
+            "compared_tokens": 132,
+            "physical_ticks": 484,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 22,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 44,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 52,
+            "compared_tokens": 132,
+            "physical_ticks": 484,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 22,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 78,
+      "mode": "role_unit",
+      "offsets": [
+        1,
+        2,
+        4,
+        3,
+        5
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 18,
+        "cue2": 5,
+        "cue3": 1,
+        "cue4": 13,
+        "cue5": 2,
+        "cue6": 28,
+        "cue7": 20,
+        "cue8": 22,
+        "cue9": 15,
+        "cue10": 26,
+        "out0": 12,
+        "out1": 23,
+        "out2": 7,
+        "out3": 27,
+        "out4": 17,
+        "out5": 19,
+        "out6": 29,
+        "out7": 30,
+        "out8": 9,
+        "out9": 11,
+        "out10": 3,
+        "copy": 16,
+        "swap": 8,
+        "[": 21,
+        "]": 4,
+        "{": 25,
+        "}": 10,
+        "<": 6,
+        ">": 14,
+        "unused": 24,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            21,
+            4
+          ],
+          [
+            25,
+            10
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          1,
+          2,
+          5,
+          13,
+          15,
+          18,
+          20,
+          22,
+          26,
+          28
+        ],
+        "calibration_ids": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          8,
+          10,
+          13,
+          15,
+          16,
+          18,
+          20,
+          21,
+          22,
+          25,
+          26,
+          28
+        ],
+        "coordinate_sha256": "f975f6c7c6f27af3e636fad4cdb58f12c3c7e631af2fc50932b8ef0a0fb65e63",
+        "fit_prompt_sha256": "473a47b9393f2c05799f45b6aa49db103b2af0c0b872de967bc536110729a161",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "d1897fa93686fe7ad1947e0ddb679dd65f31cf9ce1de27726841bdf709281a38",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 158.26338307600236,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 10,
+                  "learned_eos": 23,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 45,
+                  "compared_tokens": 153,
+                  "physical_ticks": 547,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 5,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 14,
+                  "compared_tokens": 175,
+                  "physical_ticks": 613,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 0,
+                "retained_correct": 0,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": null,
+                "status": "no_baseline_competence",
+                "eventless_delta": 0,
+                "eos_delta": -22,
+                "position_correct_delta": -24,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 0,
+                "retained_correct": 0,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": null,
+                "status": "no_baseline_competence",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 2,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 11,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 21,
+                  "compared_tokens": 175,
+                  "physical_ticks": 613,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 3,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 9,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 16,
+                  "compared_tokens": 175,
+                  "physical_ticks": 613,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 6,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 12,
+                  "compared_tokens": 176,
+                  "physical_ticks": 616,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 5,
+                  "first_correct": 20,
+                  "learned_eos": 26,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 55,
+                  "compared_tokens": 150,
+                  "physical_ticks": 538,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 1,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 4,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 3,
+                  "first_correct": 20,
+                  "learned_eos": 27,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 61,
+                  "compared_tokens": 150,
+                  "physical_ticks": 538,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 1,
+                  "first_correct": 8,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 21,
+                  "compared_tokens": 170,
+                  "physical_ticks": 598,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 4,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 10,
+                  "compared_tokens": 175,
+                  "physical_ticks": 613,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 6,
+                  "learned_eos": 4,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 12,
+                  "compared_tokens": 175,
+                  "physical_ticks": 613,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 8,
+                  "learned_eos": 4,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 14,
+                  "compared_tokens": 172,
+                  "physical_ticks": 604,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 3,
+                  "learned_eos": 4,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 12,
+                  "compared_tokens": 173,
+                  "physical_ticks": 607,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {}
+    },
+    {
+      "seed": 78,
+      "mode": "role_marker",
+      "offsets": [
+        1,
+        2,
+        4,
+        3,
+        5
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 18,
+        "cue2": 5,
+        "cue3": 1,
+        "cue4": 13,
+        "cue5": 2,
+        "cue6": 28,
+        "cue7": 20,
+        "cue8": 22,
+        "cue9": 15,
+        "cue10": 26,
+        "out0": 12,
+        "out1": 23,
+        "out2": 7,
+        "out3": 27,
+        "out4": 17,
+        "out5": 19,
+        "out6": 29,
+        "out7": 30,
+        "out8": 9,
+        "out9": 11,
+        "out10": 3,
+        "copy": 16,
+        "swap": 8,
+        "[": 21,
+        "]": 4,
+        "{": 25,
+        "}": 10,
+        "<": 6,
+        ">": 14,
+        "unused": 24,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            21,
+            4
+          ],
+          [
+            25,
+            10
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          1,
+          2,
+          5,
+          13,
+          15,
+          18,
+          20,
+          22,
+          26,
+          28
+        ],
+        "calibration_ids": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          8,
+          10,
+          13,
+          15,
+          16,
+          18,
+          20,
+          21,
+          22,
+          25,
+          26,
+          28
+        ],
+        "coordinate_sha256": "f975f6c7c6f27af3e636fad4cdb58f12c3c7e631af2fc50932b8ef0a0fb65e63",
+        "fit_prompt_sha256": "473a47b9393f2c05799f45b6aa49db103b2af0c0b872de967bc536110729a161",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "d1897fa93686fe7ad1947e0ddb679dd65f31cf9ce1de27726841bdf709281a38",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 178.16960950299836,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 33,
+                  "first_correct": 42,
+                  "learned_eos": 39,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 117,
+                  "compared_tokens": 137,
+                  "physical_ticks": 499,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 13,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 36,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 36,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 36,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 36,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 40,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 118,
+                  "compared_tokens": 133,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 40,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 118,
+                  "compared_tokens": 133,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 40,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 118,
+                  "compared_tokens": 133,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 40,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 118,
+                  "compared_tokens": 133,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 40,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 118,
+                  "compared_tokens": 133,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 15,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 5,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 7,
+                  "learned_eos": 13,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 24,
+                  "compared_tokens": 165,
+                  "physical_ticks": 583,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 44,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {
+        "role_fixed": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 36,
+            "first_correct": 40,
+            "learned_eos": 43,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 118,
+            "compared_tokens": 133,
+            "physical_ticks": 484,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 15,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 15,
+              "operation_pair_collapsed": 2,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 5,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 3,
+            "learned_eos": 8,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 8,
+            "compared_tokens": 172,
+            "physical_ticks": 604,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 22,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 0,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        "role_blacklist": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 44,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 52,
+            "compared_tokens": 132,
+            "physical_ticks": 484,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 44,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 52,
+            "compared_tokens": 132,
+            "physical_ticks": 484,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 79,
+      "mode": "role_unit",
+      "offsets": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 7,
+        "cue2": 2,
+        "cue3": 22,
+        "cue4": 26,
+        "cue5": 30,
+        "cue6": 27,
+        "cue7": 24,
+        "cue8": 18,
+        "cue9": 25,
+        "cue10": 6,
+        "out0": 29,
+        "out1": 16,
+        "out2": 4,
+        "out3": 5,
+        "out4": 1,
+        "out5": 20,
+        "out6": 19,
+        "out7": 11,
+        "out8": 3,
+        "out9": 8,
+        "out10": 12,
+        "copy": 14,
+        "swap": 15,
+        "[": 13,
+        "]": 10,
+        "{": 21,
+        "}": 9,
+        "<": 23,
+        ">": 17,
+        "unused": 28,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            13,
+            10
+          ],
+          [
+            21,
+            9
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          2,
+          6,
+          7,
+          18,
+          22,
+          24,
+          25,
+          26,
+          27,
+          30
+        ],
+        "calibration_ids": [
+          0,
+          2,
+          6,
+          7,
+          9,
+          10,
+          13,
+          14,
+          15,
+          18,
+          21,
+          22,
+          24,
+          25,
+          26,
+          27,
+          30
+        ],
+        "coordinate_sha256": "0e60417d5ff7306b2b4fe229c94bdb082bc9f329683c50646eeb3c1575471e35",
+        "fit_prompt_sha256": "9d5867a9c8532470bdb8e31ec7a49cf01443f1bffe9f74436887d9f51eb83ac1",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "6d8778e026d55de7aec5e57102ac3150e4bfe19da26ec1ea89fd35f476f817bd",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 169.68076987499808,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 1,
+                  "equal_outputs": 1,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 1,
+                  "first_correct": 12,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 54,
+                  "compared_tokens": 136,
+                  "physical_ticks": 478,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 6,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 6,
+                  "learned_eos": 14,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 24,
+                  "compared_tokens": 163,
+                  "physical_ticks": 571,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 1,
+                "retained_correct": 0,
+                "lost_correct": 1,
+                "newly_correct": 0,
+                "retained_fraction": 0.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": -40,
+                "position_correct_delta": -45,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 0,
+                "retained_correct": 0,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": null,
+                "status": "no_baseline_competence",
+                "eventless_delta": 0,
+                "eos_delta": -14,
+                "position_correct_delta": -19,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 1,
+                  "learned_eos": 3,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 9,
+                  "compared_tokens": 173,
+                  "physical_ticks": 607,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 4,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 3,
+                  "learned_eos": 0,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 5,
+                  "compared_tokens": 176,
+                  "physical_ticks": 616,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 3,
+                  "learned_eos": 3,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 10,
+                  "compared_tokens": 174,
+                  "physical_ticks": 610,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 4,
+                  "first_correct": 16,
+                  "learned_eos": 26,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 55,
+                  "compared_tokens": 150,
+                  "physical_ticks": 538,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 1,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 1,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 3,
+                  "first_correct": 17,
+                  "learned_eos": 21,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 48,
+                  "compared_tokens": 155,
+                  "physical_ticks": 553,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 1,
+                    "dual_role_collapsed": 3,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 3,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 12,
+                  "learned_eos": 5,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 26,
+                  "compared_tokens": 171,
+                  "physical_ticks": 601,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 2,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 4,
+                  "learned_eos": 7,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 11,
+                  "compared_tokens": 169,
+                  "physical_ticks": 595,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 4,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 3,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 3,
+                  "learned_eos": 2,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 7,
+                  "compared_tokens": 174,
+                  "physical_ticks": 610,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 2,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 5,
+                  "learned_eos": 3,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 19,
+                  "compared_tokens": 173,
+                  "physical_ticks": 607,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 3,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 4,
+                  "learned_eos": 0,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 6,
+                  "compared_tokens": 176,
+                  "physical_ticks": 616,
+                  "query_preparation_mode": "role_unit",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 1,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 1,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {}
+    },
+    {
+      "seed": 79,
+      "mode": "role_marker",
+      "offsets": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "token_ids": {
+        "cue0": 0,
+        "cue1": 7,
+        "cue2": 2,
+        "cue3": 22,
+        "cue4": 26,
+        "cue5": 30,
+        "cue6": 27,
+        "cue7": 24,
+        "cue8": 18,
+        "cue9": 25,
+        "cue10": 6,
+        "out0": 29,
+        "out1": 16,
+        "out2": 4,
+        "out3": 5,
+        "out4": 1,
+        "out5": 20,
+        "out6": 19,
+        "out7": 11,
+        "out8": 3,
+        "out9": 8,
+        "out10": 12,
+        "copy": 14,
+        "swap": 15,
+        "[": 13,
+        "]": 10,
+        "{": 21,
+        "}": 9,
+        "<": 23,
+        ">": 17,
+        "unused": 28,
+        "<|endoftext|>": 31
+      },
+      "profile": {
+        "schema": "ziwago.research.role_boundary.v1",
+        "marker_pairs": [
+          [
+            13,
+            10
+          ],
+          [
+            21,
+            9
+          ]
+        ],
+        "width": 6,
+        "fixed_span": [
+          3,
+          5
+        ],
+        "nuisance_ids": [
+          0,
+          2,
+          6,
+          7,
+          18,
+          22,
+          24,
+          25,
+          26,
+          27,
+          30
+        ],
+        "calibration_ids": [
+          0,
+          2,
+          6,
+          7,
+          9,
+          10,
+          13,
+          14,
+          15,
+          18,
+          21,
+          22,
+          24,
+          25,
+          26,
+          27,
+          30
+        ],
+        "coordinate_sha256": "0e60417d5ff7306b2b4fe229c94bdb082bc9f329683c50646eeb3c1575471e35",
+        "fit_prompt_sha256": "9d5867a9c8532470bdb8e31ec7a49cf01443f1bffe9f74436887d9f51eb83ac1",
+        "fit_prompt_count": 44
+      },
+      "profile_sha256": "6d8778e026d55de7aec5e57102ac3150e4bfe19da26ec1ea89fd35f476f817bd",
+      "training": [
+        {
+          "stage": 1,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 2,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        },
+        {
+          "stage": 3,
+          "captures": 44,
+          "eventful": 132,
+          "eventless": 0,
+          "physical_ticks": 396,
+          "ledger_tensor_bytes": 2179776
+        }
+      ],
+      "elapsed_seconds": 201.8959387319992,
+      "release_permitted": false,
+      "metrics": {
+        "stage1": {
+          "retention": {},
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage2": {
+          "retention": {},
+          "groups": {
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stage3": {
+          "retention": {
+            "seen1": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            },
+            "seen2": {
+              "suffix:0": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              },
+              "before:1": {
+                "cases": 44,
+                "baseline_correct": 44,
+                "retained_correct": 44,
+                "lost_correct": 0,
+                "newly_correct": 0,
+                "retained_fraction": 1.0,
+                "status": "measurable",
+                "eventless_delta": 0,
+                "eos_delta": 0,
+                "position_correct_delta": 0,
+                "release_permitted": false
+              }
+            }
+          },
+          "groups": {
+            "seen1": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen2": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "seen3": {
+              "paired": {
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 44,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 44,
+                  "first_correct": 44,
+                  "learned_eos": 44,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 132,
+                  "compared_tokens": 132,
+                  "physical_ticks": 484,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 22,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 22,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 11,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "development": {
+              "paired": {},
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 36,
+                  "first_correct": 43,
+                  "learned_eos": 42,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 122,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 15,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                }
+              }
+            },
+            "reserve": {
+              "paired": {
+                "suffix:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:0": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "between:1": {
+                  "cases": 44,
+                  "both_exact": 34,
+                  "equal_outputs": 44,
+                  "same_chosen_pole": 44,
+                  "release_permitted": false
+                },
+                "before:2": {
+                  "cases": 44,
+                  "both_exact": 0,
+                  "equal_outputs": 0,
+                  "same_chosen_pole": 0,
+                  "release_permitted": false
+                }
+              },
+              "cells": {
+                "suffix:0": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 41,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 12,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "suffix:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 41,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 12,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:0": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 41,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 12,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 41,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 12,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "between:1": {
+                  "cases": 44,
+                  "exact": 34,
+                  "first_correct": 41,
+                  "learned_eos": 43,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 119,
+                  "compared_tokens": 135,
+                  "physical_ticks": 493,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 12,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 14,
+                    "operation_pair_collapsed": 0,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 4,
+                    "fallback_cases": 0,
+                    "release_permitted": false
+                  }
+                },
+                "before:2": {
+                  "cases": 44,
+                  "exact": 0,
+                  "first_correct": 5,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0,
+                  "position_correct": 24,
+                  "compared_tokens": 168,
+                  "physical_ticks": 592,
+                  "query_preparation_mode": "role_marker",
+                  "release_permitted": false,
+                  "contrasts": {
+                    "dual_role_pairs": 22,
+                    "dual_role_exact": 0,
+                    "dual_role_collapsed": 0,
+                    "operation_pairs": 22,
+                    "operation_pair_exact": 0,
+                    "operation_pair_collapsed": 4,
+                    "dual_role_distinct_chosen_poles": 22,
+                    "operation_distinct_chosen_poles": 22,
+                    "quadruples": 11,
+                    "quadruple_exact": 0,
+                    "fallback_cases": 44,
+                    "release_permitted": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "controls": {
+        "role_fixed": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 34,
+            "first_correct": 41,
+            "learned_eos": 43,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 119,
+            "compared_tokens": 135,
+            "physical_ticks": 493,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 12,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 14,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 4,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 3,
+            "learned_eos": 4,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 10,
+            "compared_tokens": 172,
+            "physical_ticks": 604,
+            "query_preparation_mode": "role_fixed",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 0,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 22,
+              "dual_role_distinct_chosen_poles": 22,
+              "operation_distinct_chosen_poles": 0,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        },
+        "role_blacklist": {
+          "suffix:0": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 22,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 30,
+            "compared_tokens": 154,
+            "physical_ticks": 550,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          },
+          "before:1": {
+            "cases": 44,
+            "exact": 0,
+            "first_correct": 4,
+            "learned_eos": 22,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "position_correct": 30,
+            "compared_tokens": 154,
+            "physical_ticks": 550,
+            "query_preparation_mode": "role_blacklist",
+            "release_permitted": false,
+            "contrasts": {
+              "dual_role_pairs": 22,
+              "dual_role_exact": 0,
+              "dual_role_collapsed": 22,
+              "operation_pairs": 22,
+              "operation_pair_exact": 0,
+              "operation_pair_collapsed": 0,
+              "dual_role_distinct_chosen_poles": 0,
+              "operation_distinct_chosen_poles": 22,
+              "quadruples": 11,
+              "quadruple_exact": 0,
+              "fallback_cases": 0,
+              "release_permitted": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "release_permitted": false,
+  "gates": [
+    {
+      "seed": 77,
+      "component_candidate_pass": false,
+      "supported_scaffold_pass": false,
+      "veto_reasons": [
+        "suffix:0:lost_unit_correct",
+        "unknown_marker_identity:unsupported_alignment"
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 78,
+      "component_candidate_pass": false,
+      "supported_scaffold_pass": true,
+      "veto_reasons": [
+        "unknown_marker_identity:unsupported_alignment"
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 79,
+      "component_candidate_pass": false,
+      "supported_scaffold_pass": true,
+      "veto_reasons": [
+        "unknown_marker_identity:unsupported_alignment"
+      ],
+      "release_permitted": false
+    }
+  ]
+}

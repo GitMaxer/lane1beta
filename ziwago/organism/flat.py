@@ -990,7 +990,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired", "sensory_unit", "sensory_reliability"))
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired", "sensory_unit", "sensory_reliability", "role_unit", "role_marker", "role_fixed", "role_blacklist"))
 
     eos_token_id = 50256
 
@@ -2433,6 +2433,26 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
+        if query_preparation_mode in ("role_unit", "role_marker", "role_fixed", "role_blacklist"):
+            from ..research.role_boundary import boundary_view
+            from ..cognition.language.query_preparation import build_ordered_residual, select_prep_pole
+            from .trainer_handoff import data_sha256
+            if (not int(getattr(self, "_evaluation_depth", 0)) or use_ngrams
+                    or enable_multi_hop or role_filler_bindings):
+                raise ValueError("Role boundary requires single-clause read-only research evaluation")
+            _ids, selected, text, receipt = boundary_view(self, prompt, query_preparation_mode)
+            poles = self.compute_clause_attractor_poles(text, enable_multi_hop=False, role_filler_bindings={})
+            if len(poles) != 1:
+                raise ValueError("Role boundary requires one native CA3 pole")
+            native = poles[0]
+            chosen, report = build_ordered_residual(self, text, native, token_ids=selected)
+            prep = select_prep_pole(native, chosen, "angle_control", lambda v, k: v.roll(k, 0))
+            first = self._prepare_language_sequence(prep, [prep], fast=fast,
+                concepts=self._language_concept_labels(selected),
+                hippocampal_learning_override=hippocampal_learning_override)
+            self.last_research_role_boundary = {**receipt, "chosen_pole_sha256": data_sha256(chosen),
+                "ordered_input_sha256": data_sha256(torch.as_tensor(report["ordered_input"]))}
+            return chosen, poles, first
         if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
             # Research-only pre-SLL sensory ablation. The original prompt is
             # untouched for dialogue and grounding; only lexical CA3 and ordered
@@ -4197,7 +4217,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              query_preparation_mode: str = "native",
                                              mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
         if (query_preparation_mode not in self.QUERY_PREPARATION_MODES
-                or query_preparation_mode in ("sensory_unit", "sensory_reliability")):
+                or query_preparation_mode in ("sensory_unit", "sensory_reliability", "role_unit", "role_marker", "role_fixed", "role_blacklist")):
             raise ValueError("Unknown or research-only training query preparation mode")
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
         life = getattr(self, "life", None)
@@ -6126,7 +6146,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
-        if query_preparation_mode in ("sensory_unit", "sensory_reliability") and (
+        if query_preparation_mode in ("sensory_unit", "sensory_reliability", "role_unit", "role_marker", "role_fixed", "role_blacklist") and (
                 not int(getattr(self, "_evaluation_depth", 0)) or release_adaptation
                 or enable_multi_hop or role_filler_bindings):
             raise ValueError("Sensory reliability is restricted to read-only single-pole research")
@@ -6151,6 +6171,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 release_adaptation=release_adaptation,
             )
             result["query_preparation_mode"] = query_preparation_mode
+            if query_preparation_mode in ("role_unit", "role_marker", "role_fixed", "role_blacklist"):
+                receipt = getattr(self, "last_research_role_boundary", None)
+                if (result.get("generation_route") != "beam_decoder" or not isinstance(receipt, dict)
+                        or receipt.get("mode") != query_preparation_mode):
+                    raise RuntimeError("Missing native role-boundary receipt")
+                result["research_role_boundary"] = dict(receipt)
             if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
                 receipt = getattr(self, "last_research_sensory_reliability", None)
                 if (result.get("generation_route") != "beam_decoder" or not isinstance(receipt, dict)
@@ -6215,7 +6241,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                      if _preimprinted_tokens is None else int(_preimprinted_tokens))
 
         u_ids = self.encode_text(user_utterance)
-        if query_preparation_mode in ("sensory_unit", "sensory_reliability"):
+        if query_preparation_mode in ("role_unit", "role_marker", "role_fixed", "role_blacklist"):
+            from ..research.role_boundary import boundary_view
+            if not int(getattr(self, "_evaluation_depth", 0)) or release_adaptation or enable_multi_hop:
+                raise ValueError("Role boundary is restricted to read-only research")
+            _ids, sensory_ids, _text, _receipt = boundary_view(self, user_utterance, query_preparation_mode)
+            q_raw_vec = self.compute_stimulus_vec64(sensory_ids)
+        elif query_preparation_mode in ("sensory_unit", "sensory_reliability"):
             from ..research.sensory_reliability import sensory_view
             if not int(getattr(self, "_evaluation_depth", 0)) or release_adaptation or enable_multi_hop:
                 raise ValueError("Sensory reliability is restricted to read-only research")

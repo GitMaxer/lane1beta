@@ -286,7 +286,7 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
 def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,query_preparation_mode="native"):
     """Measure production path with fresh rollback for each case. No targets enter it."""
     cases=_validate_cases(cases)
-    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability"):
+    if query_preparation_mode not in ("native","consistent","angle_control","sensory_unit","sensory_reliability","role_unit","role_marker","role_fixed","role_blacklist"):
         raise ValueError("Unsupported diagnostic query preparation")
     query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     if (type(max_tokens) is not int or not 1<=max_tokens<=128
@@ -314,6 +314,12 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
                     or sensory_receipt.get('profile_sha256')!=core.research_sensory_profile_sha256
                     or sensory_receipt.get('decoder_logit_path') is not False):
                 raise ValueError('missing native sensory reliability receipt')
+            role_receipt=generated.get('research_role_boundary')
+            if query_preparation_mode in ('role_unit','role_marker','role_fixed','role_blacklist') and (
+                    not isinstance(role_receipt,dict) or role_receipt.get('mode')!=query_preparation_mode
+                    or role_receipt.get('profile_sha256')!=core.research_boundary_profile_sha256
+                    or role_receipt.get('decoder_logit_path') is not False):
+                raise ValueError('missing native role boundary receipt')
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,
@@ -322,6 +328,7 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
                                      physical_ticks=advanced,max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             row.update(verified)
             if sensory_receipt is not None:row['research_sensory_reliability']=dict(sensory_receipt)
+            if role_receipt is not None:row['research_role_boundary']=dict(role_receipt)
             for record,rec in zip(row['raw_decisions'],receipts):
                 record['physical_observation']={key:rec[key] for key in
                     ('tick_before','tick_after','frame_ticks')}

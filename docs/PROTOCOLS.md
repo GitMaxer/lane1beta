@@ -1119,3 +1119,60 @@ calibration or reserve-based tuning. Score both-order/operation contrasts,
 EOS, physical events, paired wrapper exactness, exact query-pole equality
 and longitudinal retention. Veto if ordinary old competence/role contrast
 or EOS regress, or if alignment challenge fails; no release permitted.
+
+## Deep Research V.8 — dual-role selection under variable placement
+
+V.7 fixed-site gating made equivalent contexts physically identical but
+could erase an operand when a nuisance shifted position. V.8 tests a
+**boundary scaffold**, not a learned natural-language parser. Explicit
+marker token pairs are supplied for input span segmentation. No operation
+semantics, label mapping, output IDs, or target text enter the selector.
+The same input token is preserved outside the marked span and suppressed
+inside it. Relative order of all surviving tokens is preserved, then
+ordered binding runs on the canonical compact sensory sequence. Native
+CA3 receives the reversible selected lexical view, and the same existing
+angle-control prep/transmission and sole native SLL beam decoder execute.
+The original prompt continues to dialogue/grounding/passport. Opt-in
+read-only single-pole modes only, with full physical and rollback receipts.
+Normal training API and ordinary live generation refuse these modes.
+
+Calibrate a fixed-position null and a lexical blacklist null on the 44
+stage-A teaching **inputs** with a single marked suffix frame; record
+marker alphabet, fixed span, nuisance token IDs, source prompt and
+sensory-coordinate digests. The dynamic selector uses an explicitly
+supplied marker alphabet A and B, exactly one well-formed nonnested
+nonempty span. It compacts surviving tokens. The second marker pair B
+is known to the scaffold but **not trained by the projector** (annotated
+identity upper bound). Marker pair C is not supplied; unsupported,
+ambiguous or nonreversible marker selection falls back to original input
+and logs reason. This fallback is not accepted alignment competence.
+
+Use `tools/probes/deep_research_v_dual_role.py`: fresh seeds 77–79,
+11 cue identities, 11 disjoint output IDs, two ops, six separate marker
+tokens, one unused token, native EOS. Seed-specific shuffled vocabulary,
+arbitrary cue/output bijection only in teaching labels, shuffled offsets.
+For each i in Z/11Z at offset d let (a,b,n)=(i,i+d,i+2d). For each op
+compare `COPY a b [ n ]` with `COPY n b [ a ]` (analogously SWAP); same
+bag, different operand, different valid answer. Both operand pairs have
+offset d, disjoint across A/B/C, development and reserve. Every family
+contains both role variants and both ops (44 cases/cell, 22 dual-role
+contrasts and 22 operation contrasts). This explicitly defeats a
+global token-identity blacklist.
+
+Train both `role_unit` (all tokens) and `role_marker` (dynamic scaffold)
+on exactly the same 132 original suffix/A prompts per seed, each arm's
+own actual native physical observations and cumulative compact readout.
+No fixed-slot/blacklist labels or automatic choice; both are inference-only
+causal null probes at the fixed marker-trained W, not separately trained
+competitors. Check known pair familiar and joint shifted (before/B) after
+acquisition and after C, development familiar after C; final novel reserve
+crosses suffix/before × A/B, plus between/B and unknown marker before/C.
+Report both-correct dual-role and op contrasts, all-four families, exact
+free output with learned EOS, paired same-intent chosen-pole/equal-output
+rates, eventless and explicit fallback counts. Controls run suffix/A and
+before/B. Same familiar known evaluation is an in-sample diagnostic.
+Reject loss of any previously correct unit reserve answer, role/operation
+contrasts, EOS/event regression, prior retention loss or unsupported
+alignment. No candidate can authorize release or establish general G3
+language; held-out marker B is a schema-provided scaffold, C is a separate
+unattested marker identity challenge.

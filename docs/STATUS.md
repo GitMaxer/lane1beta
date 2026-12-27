@@ -1085,3 +1085,98 @@ G3, production corpus, release or hardware claim.
 Default tiny cross-checkout receipts 15/15 remain identical after the
 documented process-local pointer normalization. Research-only modes do
 not enter ordinary defaults.
+
+## Deep Research V.8 — dual-role selection and variable placement
+
+Fresh seeds 77–79, randomized vocabulary/cue-output bijection and disjoint
+operand-pair offsets, actual tiny 2 x 128 / 516D Coincidence SLL. A/B/C
+each 44 teaching prompts, two independently trained matched arms, total
+792 physical captures, 2,376 eventful training positions, 7,128 training
+physical ticks, zero eventless. 5,016 real free rollouts including 528
+inference-only controls, 59,610 physical ticks, 3,573 learned-EOS rollouts,
+zero eventless. Units have the same physical capture count; no target or
+answer is used in the sensor selector.
+
+**The marker alphabet is explicitly supplied.** A taught marker pair and
+an untrained but schema-known pair B are recognized; truly unknown pair C
+is not supplied. Dynamic boundary selection removes the marked span,
+preserves every other token in relative order, and sends the reversible
+canonical sensory view through existing native CA3, ordered residual,
+temporal transmission, angle-control prep and SLL. It never treats a token
+identity as intrinsically irrelevant. No new decoder, no output rewriting.
+Same-bag role-swaps replace a real operand by the former marked cue;
+COPY/SWAP targets change accordingly. The scaffold is not a learned parser.
+
+### Novel operand-pair reserve after C (132 cases/cell, 66 role contrasts)
+
+| Placement / marker | Native unit exact | Dynamic boundary exact | Dynamic both-role exact /66 | Dynamic learned EOS /132 |
+|---|---:|---:|---:|---:|
+| familiar suffix/A | 14 | 104 | 40 | 125 |
+| suffix/B (projector-untrained marker) | 1 | 104 | 40 | 125 |
+| before/A (new placement) | 1 | 104 | 40 | 125 |
+| before/B (joint shift) | 0 | 104 | 40 | 125 |
+| between/B (additional placement) | 0 | 104 | 40 | 125 |
+| before/C (unknown to schema, fallback) | 0 | 0 | 0 | 38 |
+
+104/132 = 78.79% exact for each supported cell; per-seed [34,36,34].
+Across each of the four supported changed placements/markers, 132/132
+matched familiar vs changed prompts have identical chosen pole and actual
+free decision sequence, 104/132 both exact. Raw unit 0/132 equal chosen
+poles and 0–2 equal outputs depending cell. All 66/66 meaning-changing
+same-bag role contrasts have different chosen poles in dynamic (and unit)
+path; dynamic solves both native EOS outputs in 40/66, both COPY/SWAP in
+42/66, all four family members in 12/33. This distinguishes invariance from
+destructive collapse. At no point do these synthetic pair metrics imply
+general language.
+
+After C familiar seen 396/396 in both arms (explicitly in-sample);
+joint-shift seen 0/396 unit vs 396/396 dynamic. For each of A and B after
+C dynamic retains 132/132 familiar and 132/132 joint-shift cases previously
+correct immediately after teaching; unit familiar 132/132 but joint
+shift 0/2 A and no prior competence B. Separate control measurement:
+**fixed-site** on the exact dynamic W obtains 104/132 familiar, 0/132
+shifted; **global lexical blacklist** on that W collapses all 66/66
+same-bag role contrasts, with zero distinct chosen poles, zero exact
+sequences both familiar and shifted. These controls are inference-only
+ablations, not independently trained alternatives. They show why token
+identity alone or a fixed position is insufficient when the same cue can
+be a true operand or nuisance.
+
+Narrow supported-scaffold gate 2/3 (seeds 78,79); seed77 loses one
+previously correct unit familiar reserve case, unit `copy cue9 cue10 [ cue0 ]`
+expected/actual IDs 8 26 31 (`out2 out1`); dynamic gives 8 24 31
+(`out2 out9`) learned EOS but wrong. Broad gate **0/3**: all 132
+before/C cases explicitly fall back to original input; 0/132 exact, not
+hidden or scored as recognized. Role-marker discovery, true variable
+syntax and full G3 therefore remain unresolved. No automatic activation.
+
+Raw gain, seed77: `copy cue0 cue1 [ cue2 ]` and `{ cue2 } copy cue0 cue1`,
+gold 17 11 31. Unit raw responses `out8 out5 out0 out8` (budget) and
+`out0 out5 out1` (learned EOS). Dynamic `out7 out6` (17 11 31) in both.
+Every raw response, fallback reason, selected token positions and
+chosen-pole digest is preserved in
+`reports/research/dual_role_v8/rollouts.csv`; per-seed gates and
+longitudinal metrics in `summary.json`.
+Next prospective mechanism: input-pair driven discovery of boundary and
+alignment identities using variable placement and same-token dual-role
+contrasts, including genuinely unseen marker identity. Do not tune on
+the exposed V.8 reserve.
+
+Reproduce:
+`python tools/probes/deep_research_v_dual_role.py --output /tmp/dual-role-v8.json --evidence-dir /tmp/dual-role-v8-evidence`.
+
+Meaning-changing same-bag counterexample, seed77:
+`copy cue0 cue1 [ cue2 ]` → `out7 out6` (17 11 31);
+`copy cue2 cue1 [ cue0 ]` → `out3 out6` (7 11 31).
+Both actual dynamic responses match with learned EOS while the cue
+identity exchanges its operand/nuisance role. This is native behavior
+under explicit marker boundaries, not answer routing.
+
+Targeted research/role/native regression suite: **114 passed, 3 skipped**,
+one installed anyio/pytest deprecation warning. Full G3 and historical
+full suite not evaluated.
+
+Default tiny cross-checkout receipts 15/15 remain identical with the
+documented process-local identity normalization. All new role modes
+default off. Review request [issue #20](https://github.com/GitMaxer/lane1beta/issues/20)
+covers the frozen V.1–V.7 SHA, not this subsequent V.8 wave.
