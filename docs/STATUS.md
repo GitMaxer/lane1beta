@@ -642,3 +642,26 @@ experimental default activation, private G3/CUDA run, or trainer change.
 Independent ledger observed constrained A+B lexical retention 10/10 A
 and 9/10 B; not unrestricted language or native self-improvement.
 [Second review, raw benchmarks and remaining gates](archive/PHASE6_SECOND_ADMISSION_2026-12-27.md).
+
+### 2026-12-28 — third selective integration and full-vocabulary controls
+
+Six parallel research assignments. Native evaluation now defers diagnostic
+path traversal until a real mutation is detected, preserves all readonly
+restore guards; explicit CPU live-payload budget permits safe private
+synapse uncompression on suitable greedy evaluations. Actual 16×1024
+public BPE stock/opt-in four probes match entire rollback, free decisions
+and ticks; warm whole evaluation 3.050→1.644 s (1.85×), extra RSS ~750MiB.
+Detached Wave42 exact held Mesh/SLL settlement; no live tick skipping.
+Native full-BPE diagnostic: genuine A6/6 exact+EOS among 50,257 outputs,
+also 6/6 with original source-sphere norms and 50,254 other columns exact.
+Unconstrained A+B A5/6 retained/B6/6; role heldout paired gates fail. No
+production weight install or claim of self-improvement.
+
+Local combined 3370 CPU passed, 56 skipped, 32 subtests, 1006 Night Lab;
+subsequent detached source-attribution-only 10/10 tests and 7358 final
+collection. Native 90+12+84 signature scenarios exact, not a G3/CUDA gate.
+CAM safety and CA3 information-loss correction published only in separate
+research refs; old W/context transfer not promoted. Archived trainer v3
+packaging repair delivered separately; no GPU or trainer/weight changes
+in main. [Full admission report](archive/THIRD_SELECTIVE_ADMISSION_2026-12-28.md)
+and [full-vocabulary raw evidence](../reports/research/native_full_vocab_retention/README.md).
