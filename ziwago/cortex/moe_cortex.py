@@ -192,9 +192,18 @@ def _pack_mesh_chemical_snapshot(atp, ado, load, device):
     return torch.stack((atp, ado, load), dim=1).detach()
 
 
+# Exact immutable Python leaves have no runtime identity, storage, schema or
+# RNG admission. Returning the same object is the legacy leaf behavior. Do
+# not include subclasses (which may have custom attributes/operations), Path,
+# torch types, tensors or containers. Large RNG/cache trees are mostly leaves.
+_RUNTIME_IMMUTABLE_LEAF_TYPES = frozenset((type(None), bool, int, float, str, bytes))
+
+
 def export_runtime_tree(value, exclude=(), _tensor_memo=None,
                       reuse_tensors=False, _versions=None, _force_clone=False):
     """Copy data-only state while preserving shared tensors within the snapshot."""
+    if type(value) in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+        return value
     if _tensor_memo is None:
         _tensor_memo = {}
     if isinstance(value, torch.Tensor):
@@ -226,18 +235,30 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
     if isinstance(value, (torch.dtype, torch.device)):
         return {"__torch_type__": str(value)}
     if isinstance(value, dict):
-        return {k: export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for k, v in value.items() if not callable(v)}
+        return {k: v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                export_runtime_tree(v, _tensor_memo=_tensor_memo,
+                                    reuse_tensors=reuse_tensors, _versions=_versions)
+                for k, v in value.items() if not callable(v)}
     if isinstance(value, list):
-        return [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in value]
+        return [v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                export_runtime_tree(v, _tensor_memo=_tensor_memo,
+                                    reuse_tensors=reuse_tensors, _versions=_versions)
+                for v in value]
     if isinstance(value, (tuple, set)):
         values = sorted(value, key=repr) if isinstance(value, set) else value
-        return {"__sequence__": type(value).__name__, "items": [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in values]}
+        return {"__sequence__": type(value).__name__, "items": [
+                    v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                    export_runtime_tree(v, _tensor_memo=_tensor_memo,
+                                        reuse_tensors=reuse_tensors, _versions=_versions)
+                    for v in values]}
     if isinstance(value, deque):
         # deque с ограничением длины (окно лавин в мониторе критичности):
         # хранить его содержимое И maxlen, иначе после загрузки окно перестаёт
         # быть ограниченным и метрика лавин меняет смысл.
-        return {"__deque__": [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in value],
-                "maxlen": value.maxlen}
+        return {"__deque__": [v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                    export_runtime_tree(v, _tensor_memo=_tensor_memo,
+                                        reuse_tensors=reuse_tensors, _versions=_versions)
+                    for v in value], "maxlen": value.maxlen}
     if callable(value):
         raise TypeError("Callables are not runtime checkpoint data")
     if hasattr(value, "__dict__"):
@@ -261,9 +282,10 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
                 continue
             if key in _LEGACY_DEAD_RUNTIME_ATTRIBUTES or key in _DERIVED_RUNTIME_CACHES:
                 continue
-            attributes[key] = export_runtime_tree(
-                item, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors,
-                _versions=_versions, _force_clone=(key in volatile))
+            attributes[key] = (item if type(item) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                export_runtime_tree(item, _tensor_memo=_tensor_memo,
+                    reuse_tensors=reuse_tensors, _versions=_versions,
+                    _force_clone=(key in volatile)))
         return {"__object_id__": object_ref,
                 "__object__": f"{module}:{cls.__name__}", "attributes": attributes}
     raise TypeError(f"Unsupported runtime state: {type(value).__name__}")
@@ -301,6 +323,8 @@ def _storage_key(tensor: torch.Tensor):
 
 def _iter_runtime_tensors(value, seen=None):
     """Yield tensors in a live or encoded runtime tree without following cycles."""
+    if type(value) in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+        return
     if seen is None:
         seen = set()
     if isinstance(value, torch.Tensor):
@@ -321,7 +345,8 @@ def _iter_runtime_tensors(value, seen=None):
     else:
         return
     for child in children:
-        yield from _iter_runtime_tensors(child, seen)
+        if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+            yield from _iter_runtime_tensors(child, seen)
 
 
 def _prepare_overlap_safe_sources(current, state, memo) -> None:
@@ -343,6 +368,8 @@ def _prepare_overlap_safe_sources(current, state, memo) -> None:
     copies = {}
 
     def visit(cur, saved):
+        if type(saved) in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+            return
         if isinstance(saved, torch.Tensor):
             # setdefault would eagerly materialize its cloned argument for
             # every occurrence, even after this exact saved owner already has
@@ -361,28 +388,38 @@ def _prepare_overlap_safe_sources(current, state, memo) -> None:
                 attrs = saved.get("attributes", {})
                 current_attrs = vars(cur) if hasattr(cur, "__dict__") else {}
                 for name, child in attrs.items():
-                    visit(current_attrs.get(name), child)
+                    cur_child = current_attrs.get(name)
+                    if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+                        visit(cur_child, child)
                 return
             if "__sequence__" in saved:
                 saved_items = saved.get("items", [])
                 current_items = list(cur) if isinstance(cur, (list, tuple, set)) else []
                 for index, child in enumerate(saved_items):
-                    visit(current_items[index] if index < len(current_items) else None, child)
+                    cur_child = current_items[index] if index < len(current_items) else None
+                    if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+                        visit(cur_child, child)
                 return
             if "__deque__" in saved:
                 current_items = list(cur) if isinstance(cur, deque) else []
                 for index, child in enumerate(saved["__deque__"]):
-                    visit(current_items[index] if index < len(current_items) else None, child)
+                    cur_child = current_items[index] if index < len(current_items) else None
+                    if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+                        visit(cur_child, child)
                 return
             current_map = cur if isinstance(cur, dict) else (
                 vars(cur) if hasattr(cur, "__dict__") else {})
             for name, child in saved.items():
-                visit(current_map.get(name), child)
+                cur_child = current_map.get(name)
+                if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+                    visit(cur_child, child)
             return
         if isinstance(saved, list):
             current_items = cur if isinstance(cur, (list, tuple)) else []
             for index, child in enumerate(saved):
-                visit(current_items[index] if index < len(current_items) else None, child)
+                cur_child = current_items[index] if index < len(current_items) else None
+                if type(child) not in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+                    visit(cur_child, child)
 
     visit(current, state)
     if copies:
@@ -420,6 +457,8 @@ def validate_runtime_tree_data(state) -> None:
     object_ids = set()
 
     def visit(value, path: str) -> None:
+        if type(value) in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+            return
         if isinstance(value, torch.Tensor) or value is None or isinstance(
                 value, (bool, int, float, str, bytes, Path)):
             return
@@ -550,6 +589,8 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
     # bypass the existing root overlap preflight and can corrupt snapshots.
     if _generator_memo is not None:
         _tensor_memo[_RUNTIME_GENERATOR_MEMO] = _generator_memo
+    if type(state) in _RUNTIME_IMMUTABLE_LEAF_TYPES:
+        return state
     if isinstance(state, (torch.Tensor, _PackedSynapse)):
         # Memoize the snapshot owner, never the temporary decompressed view.
         if id(state) not in _tensor_memo:
@@ -600,10 +641,14 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         return _tensor_memo[id(state)]
     if isinstance(state, list):
         old = current if isinstance(current, list) else []
-        return [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
-                                  _reuse_current_tensors, _remove_missing_attributes,
-                                  _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
-                for i, v in enumerate(state)]
+        result = []
+        for i, v in enumerate(state):
+            previous = old[i] if i < len(old) else None
+            result.append(v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                load_runtime_tree(previous, v, _tensor_memo, _reuse_current_tensors,
+                                  _remove_missing_attributes, _adopt_checkpoint_tensors,
+                                  _copy_checkpoint_tensors))
+        return result
     if not isinstance(state, dict):
         return state
     if "__path__" in state:
@@ -641,14 +686,16 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         return objects[object_ref]
     if "__sequence__" in state:
         old = list(current) if isinstance(current, (tuple, set)) else []
-        vals = [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
+        vals = [v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
                                   _reuse_current_tensors, _remove_missing_attributes,
                                   _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
                 for i, v in enumerate(state["items"])]
         return tuple(vals) if state["__sequence__"] == "tuple" else set(vals)
     if "__deque__" in state:
         old = list(current) if isinstance(current, deque) else []
-        vals = [load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
+        vals = [v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                load_runtime_tree(old[i] if i < len(old) else None, v, _tensor_memo,
                                   _reuse_current_tensors, _remove_missing_attributes,
                                   _adopt_checkpoint_tensors, _copy_checkpoint_tensors)
                 for i, v in enumerate(state["__deque__"])]
@@ -722,15 +769,21 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
                 # (269 МБ мёртвого веса в RAM и в каждом новом чекпоинте).
                 continue
             val = attrs[key]
-            setattr(obj, key, load_runtime_tree(getattr(obj, key, None), val, _tensor_memo,
-                                                _reuse_current_tensors, _remove_missing_attributes,
-                                                _adopt_checkpoint_tensors, _copy_checkpoint_tensors))
+            previous = getattr(obj, key, None)
+            setattr(obj, key, val if type(val) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                    load_runtime_tree(previous, val, _tensor_memo, _reuse_current_tensors,
+                                      _remove_missing_attributes, _adopt_checkpoint_tensors,
+                                      _copy_checkpoint_tensors))
         return obj
     old = current if isinstance(current, dict) else {}
-    return {k: load_runtime_tree(old.get(k), v, _tensor_memo, _reuse_current_tensors,
-                                 _remove_missing_attributes, _adopt_checkpoint_tensors,
-                                 _copy_checkpoint_tensors)
-            for k, v in state.items()}
+    result = {}
+    for k, v in state.items():
+        previous = old.get(k)
+        result[k] = (v if type(v) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                     load_runtime_tree(previous, v, _tensor_memo, _reuse_current_tensors,
+                                       _remove_missing_attributes, _adopt_checkpoint_tensors,
+                                       _copy_checkpoint_tensors))
+    return result
 
 
 def verify_runtime_tensor_versions(versions: Dict[int, Tuple[torch.Tensor, int]]) -> None:
@@ -914,9 +967,9 @@ def load_runtime_paths(root, state: Dict[str, object], *,
             current = _get_runtime_path(root, path)
         except (AttributeError, KeyError, IndexError, TypeError):
             current = None
-        restored = load_runtime_tree(
-            current, encoded, tensor_memo,
-            _reuse_current_tensors=reuse_current_tensors)
+        restored = (encoded if type(encoded) in _RUNTIME_IMMUTABLE_LEAF_TYPES else
+                    load_runtime_tree(current, encoded, tensor_memo,
+                                      _reuse_current_tensors=reuse_current_tensors))
         _set_runtime_path(root, path, restored)
 
 
