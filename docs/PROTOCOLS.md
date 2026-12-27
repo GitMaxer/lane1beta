@@ -1372,3 +1372,70 @@ mode's physical rows with or without the other mode's data. Do not
 attribute extra accuracy to a unique mechanism if both differences
 operate. Never install isolated arms outside offline diagnostics.
 No release based on these tiny fixture comparisons.
+
+## Deep Research V.12 — input-only directed coverage under physical budget
+
+V.11 suggested actual bidirectional coverage mattered more than objective
+mass or isolated readout. V.12 asks whether a **half capture budget** can
+retain both orientations without teaching both operation variants for
+every directed pair. Fresh seeds 117–119, V.11 balanced 88-prompt pool per
+stage, same disjoint effective operand pair splits; unchanged learned V.10
+informative scope selector. InputOption exposes only case ID, prompt and
+given fixture input-pair metadata (block, mode, operation, orientation),
+never sequence labels/target IDs. Blocks are predeclared by the stimulus
+design, not discovered from natural language.
+
+Per block (family, mode), four prompts = two operations x two orientations.
+Half-budget strategies take exactly one orientation per operation, two
+observations/block; the constrained strategies enforce opposite orientations
+across the two operations. Thus with 44 cases per stage they cover all
+44 mode/family/orientation cells and, in this synthetic fixture, all 22
+effective directed operand pairs per mode. Effective output-operand counts
+are an offline audit only, not selector input. Controls:
+- sparse: both operations at original orientation;
+- random: seed-local random orientation per operation, same family/op
+  quotas, can miss one orientation;
+- structured: alternating complementary assignments by family index,
+  mode and stage, no geometry;
+- D-optimal: greedy choose between the two complementary assignments,
+  with only cheap input sensory geometry;
+- full: both orientations and operations, 88 captures/stage, a deliberately
+  twice-cost reference not a matched-budget competitor.
+
+Prompt geometry z (128D) concatenates unit lexical sum of canonical selected
+input token vectors and unit signed-permutation ordered vector, scaled
+by sqrt(2). This is a sensory proxy, not actual SLL event features.
+Initialize A=0.1 I and update sum z z^T for previously selected inputs.
+For each block compare 2-row candidates Z via
+log det(I_2+Z A^{-1} Z^T) using FP64 Cholesky solves; greedy not globally
+optimal and not guaranteed to improve native outcomes. Aggregate
+prompt geometry Gram is separate from native readout statistics. Strict
+incoming exact symmetry/finite/SPD verification. Newly computed known
+symmetric rank update may exhibit FP64 BLAS asymmetry below 1e-12
+(observed 5.55e-17 in initial no-reserve smoke); canonicalize only that
+new update by averaging with transpose, never repair supplied prior.
+All selector calls wrapped in full rollback with physical tick zero.
+D-optimal computes 88 candidate geometry vectors/stage, other half arms
+44 selected vectors only; charge their elapsed selector time, not
+fabricated equal compute. Selection replay on fresh owner checks exact
+selected case IDs and prompt Gram SHA, exports candidate inventory digest.
+
+Each arm now captures only its selected prompts on its own previous
+cumulative W (per-arm feedback, no shared full candidate pool capture).
+Exact count 44 per stage for four half arms, 88 for full. Charge actual
+native exploratory prefill + one production free step AND all teacher
+physical ticks from capture; snapshot rollback does not erase executed
+work. No unselected native teacher/generation calls for selection.
+Record total physical acquisition cost separately from subsequent free
+evaluation, eventless and compact persistent statistic bytes. Cumulative
+compact update must remain bit-exact vs clean native rebuild of same
+selected physical rows. Compare all arms on prior known A crossed
+immediately after A and after C, all novel reserve 88 prompts each
+familiar and crossed. Report paired exact/role contrast/EOS/scope
+protection, coverage cells, actual acquisition ticks and retention;
+all arms one shared native decoder, no oracle runtime routing. No
+reserve-based parameter choice or new activation; full G3 and actual
+online synaptic learning not evaluated.
+
+Reproduce:
+`python tools/probes/deep_research_v_active_coverage.py --output /tmp/active-coverage-v12.json --evidence-dir /tmp/active-coverage-v12-evidence`.

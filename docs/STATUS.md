@@ -1471,3 +1471,92 @@ directed inventory, strict physical receipt and isolated offline panel
 tests pass. Default tiny cross-checkout receipts 15/15 remain identical
 with documented process-local identity normalization. All default
 production paths stay unchanged.
+
+## Deep Research V.12 — active input coverage at equal physical acquisition budget
+
+Fresh seeds 117–119, V.11 complete orientation pool (88 per stage) with
+new randomized symbol IDs/offsets and unchanged V.10 scope-aware selector.
+Actual tiny 2 x 128 / 516D Coincidence SLL. All half arms physically
+capture exactly 44 selected prompts/stage, no unselected native forwards;
+full reference 88. Every selected prompt uses actual native exploratory
+prefill and one-step free generation (5 physical ticks) plus actual
+teacher-forced physical features (9 ticks). This charges all 14 acquisition
+ticks per case, including the exploratory step subsequently rolled back.
+616 ticks per half stage vs 1,232 full. Each arm independently reseeded,
+captures its own previous native cumulative readout. 2,376 physical
+teaching captures, 7,128 eventful positions, 21,384 teacher and 11,880
+exploratory physical ticks (33,264 total acquisition), zero eventless.
+All 45 compact cumulative update comparisons bit-exact vs clean native
+rebuild. 5,280 strict free rollouts, 60,885 physical evaluation ticks,
+4,457 learned-EOS rollouts, zero eventless.
+
+### New effective operand-pair reserve, joint marker/position shift
+
+| Strategy | Actual captures (3 seeds × 3 stages) | Acquisition ticks | Directional cells /396 | Exact /264 | Both mode contrast /132 | Native EOS /264 |
+|---|---:|---:|---:|---:|---:|---:|
+| Sparse original orientation | 396 | 5,544 | 198 | 48 (18.18%) | 4 | 156 |
+| Matched random orientation | 396 | 5,544 | 294 | 39 (14.77%) | 2 | 170 |
+| Structured complementary | 396 | 5,544 | 396 | 48 (18.18%) | 3 | 186 |
+| Greedy input D-optimal | 396 | 5,544 | 396 | 55 (20.83%) | 12 | 194 |
+| Full both ops × orientations | 792 | 11,088 | 396 | 188 (71.21%) | 69 | 264 |
+
+Per seed exact sparse [12,18,18], random [12,11,16], structured [16,13,19],
+D-optimal [17,19,19], full [56,68,64]. NOTE/SCOPE exact across seeds sparse
+36/12, random 27/12, structured 27/21, D-optimal 34/21, full 108/80
+(out of 132 per mode). D-optimal improves on sparse and random on all
+three seeds, improves vs structured on two and ties one. Compared to
+structured: 28 newly correct and 21 lost NOTE, 14 gained and 14 lost
+SCOPE; net +7/264 not robust per-case retention. D-optimal reaches
+only 55/188 (~29.26%) of the twice-budget full correct count: **half
+sample coverage is not a substitute for complete operation×orientation
+blocks**. Cannot attribute the entire gap causally to incomplete blocks
+rather than data budget/on-policy path; no such claim. Full reference
+has both operations for every orientation, not more directional cells.
+All-five arms preserve 132/132 matched NOTE and 132/132 SCOPE chosen
+poles and actual outputs across familiar vs crossed wrapper; scope
+false deletion and fallback zero. Familiar novel exact equals joint,
+so semantic selector invariance is not the bottleneck in this panel.
+
+Pure input proxy: cumulative summed greedy logdet gains (3 seeds x 3
+stages) sparse 275.818, random 280.981, structured 285.399,
+D-optimal 286.718, full 352.162 (full uses twice samples, not matched
+comparison). Selector physical ticks 0, actual cheap sensory geometry
+vectors computed 396 each sparse/random/structured, 792 D-optimal/full.
+No guarantee greedy global optimum or stronger native generalization.
+All 45 input-only selection replays exactly match selected case IDs and
+geometry Gram SHA; full selected inventories are exported in summary.
+No target IDs accessed by selectors, no unselected native capture.
+Bounded orientation grouping supplied by fixture, not semantic discovery.
+The initial pre-reserve sparse smoke stopped on 5.55e-17 FP64 Gram
+asymmetry; internal rank update was canonically symmetrized with a
+bounded check (no prior repair) and complete frozen panel restarted.
+
+Known A crossed retention (both orientations): sparse 145/166 retained
+(21 lost, 18 new), random 137/149 (12 lost, 25 new), structured 134/135
+(1 lost, 15 new), D-optimal 135/137 (2 lost, 21 new), full 263/264
+(1 lost, 0 new). No claim that incomplete coverage retains all previous
+competence. Candidate gates structured/D-optimal 0/3 each: changed
+correct cases, incomplete composition, retention loss. Full twice-budget
+reference is not an activation candidate.
+
+Raw seed117 novel joint gain `{ note cue9 } copy cue2 cue6`, gold IDs
+30 13 31: sparse emits `out3 out6 out3 out7` (30 13 30 3, budget);
+structured `out3 out6 out7` (30 13 3 31); D-optimal and full
+`out3 out6` (30 13 31), learned EOS. Raw regression
+`{ note cue7 } copy cue0 cue4`, gold 17 24 31: structured and full
+`out1 out2` correct, D-optimal `out5 out6` (5 13 31), incorrect learned EOS.
+All exact native outputs including errors are retained in
+`reports/research/active_coverage_v12/rollouts.csv`; source-pinned
+selection replays, physical cost, contrasts and gates in `summary.json`.
+Future experiment: equal-cost contrast-complete family block acquisition
+vs dispersed one-operation-per-orientation, graph/atom coverage constraints
+and fresh reserve; do not tune on V.12 exposed outcomes. No full G3 or
+natural-language claim.
+
+Targeted regression sweep **128 passed, 3 skipped**, one installed
+anyio/pytest deprecation warning. New tests verify input-only selection
+independent of labels, exact budget and direction coverage, determinant
+lemma, asymmetric external Gram rejection and exploratory cost/rollback.
+Default tiny cross-checkout receipts 15/15 remain identical after
+documented process-local identity normalization. All selectors are
+offline research components; no default native runtime modifications.
