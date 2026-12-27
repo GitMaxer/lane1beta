@@ -713,7 +713,7 @@ def run(args,emit):
             'color_ids':color_ids,'eos':core.eos_token_id,'initial_sha':init,'initial_nonW_sha':nonW,
             'initial_W_sha':data_sha256(anchor),'recovery_cap':args.recovery,'release_adaptation':not args.no_release,
             'max_physical_ticks':args.max_ticks,'max_seconds':args.max_seconds,
-            'panel':args.panel,'cases':[asdict(c) for c in cases],
+            'panel':args.panel,'fit_protocol':'source_sphere_only' if args.sphere_only else 'historical_controls','cases':[asdict(c) for c in cases],
             'claim':'disposable actual native lexical/role diagnostic; no G3 or biological retention'})
         def guard(extra=0):
             nonlocal ticks
@@ -737,7 +737,8 @@ def run(args,emit):
             if before!=after or digest(core,omit_W=True)!=nonW:raise RuntimeError('native capture source changed')
             emit({'stage':'capture_'+fam,'rows':[q[2] for q in rows],'captured_events':sum(len(q[1]) for q in rows),
                 'expected_positions':2*len(rows),'support':{str(i):sum(q[1].count(i) for q in rows) for i in [*color_ids.values(),core.eos_token_id]},
-                'exact_restore':True,'nonW_sha':nonW,'ticks_total':ticks})
+                'exact_restore':True,'nonW_sha':nonW,'capture_owner_W_sha':data_sha256(loop.w_projector),
+                'ticks_total':ticks})
             return rows
         def evaluate(stage,fams):
             before=digest(core);rows=[]
@@ -754,13 +755,16 @@ def run(args,emit):
                   'state_sha':after,'nonW_sha':nonW,'cache':[hit,miss],'ticks_total':ticks})
             return rows
         modes={'centered_ridge':centered_ridge,'frozen_competitor_ce':frozen_competitor_fit}
+        if args.sphere_only:modes={'sphere_ce':sphere_competitor_fit}
+        capture_method='sphere_ce' if args.sphere_only else 'centered_ridge'
         def propose(method,rows):
             x,y=training_arrays(rows)
             guard()
             kwargs={'ridge':args.ridge}
-            if method=='frozen_competitor_ce':kwargs['max_iter']=args.fit_steps
+            if method in ('frozen_competitor_ce','sphere_ce'):kwargs['max_iter']=args.fit_steps
             w,support,detail=modes[method](anchor,x,y,ids,**kwargs)
             detail.update(supported_token_ids=list(support),train_events=len(y),W_sha=data_sha256(w),
+                          original_anchor_W_sha=data_sha256(anchor),
                           unsupported_count=len(ids)-len(support),capture_keys=[q[2]['key'] for q in rows])
             guard()
             emit({'stage':'fit_'+method,**detail})
@@ -785,7 +789,7 @@ def run(args,emit):
             comparison['A_sphere_controls']={'postfit_source_norm':summarize(post_norm),
                                               'sphere_ce':summarize(sphere)}
         if args.through!='A':
-            install(fits_A['centered_ridge'])
+            install(fits_A[capture_method])
             # This one actual teacher capture is shared by both methods. No
             # second hidden history trained on the competing heldout outcomes.
             b=capture_group('B')
@@ -801,7 +805,7 @@ def run(args,emit):
                 comparison['cumulative_AB'][method]={'performance':summarize(cum),'retention_A':retention(results_A[method],cum)}
                 fits_AB[method]=w;results_AB[method]=cum
             if args.through=='R':
-                install(fits_AB['centered_ridge'])
+                install(fits_AB[capture_method])
                 r=capture_group('R');del fits_AB
                 comparison['cumulative_ABR']={}
                 for method in modes:
@@ -818,7 +822,8 @@ def run(args,emit):
             'initial_state_sha':init,'restored_state_sha':restored,
             'actual_vocabulary_count':len(ids),'full_gpt2_competition':len(ids)==VOCAB_SIZE,
             'total_physical_ticks_including_discarded_scout':ticks,'seconds':time.monotonic()-begin,
-            'initial_A':summarize(initial_A),'comparison':comparison,'release_permitted':False,
+            'initial_A':summarize(initial_A),'fit_protocol':'source_sphere_only' if args.sphere_only else 'historical_controls',
+            'comparison':comparison,'release_permitted':False,
             'claim':'W-only acquisition/retention with stock native full registered vocabulary; bounded synthetic lexical and role prompts, not G3 language or biological retention'}
         emit(result)
         return result
@@ -842,6 +847,7 @@ def main(argv=None):
     p.add_argument('--through',choices=['A','AB','R'],default='R')
     p.add_argument('--recovery',type=int,choices=[0,1],default=1)
     p.add_argument('--no-release',action='store_true')
+    p.add_argument('--sphere-only',action='store_true',help='source-sphere CE on original anchor for A-only, B-only and cumulative AB; capture B under A candidate')
     p.add_argument('--sphere-controls',action='store_true',help='A-only postfit projection and source-sphere CE')
     p.add_argument('--max-tokens',type=int,choices=[2,3],default=3)
     p.add_argument('--fit-steps',type=int,default=40)
@@ -852,7 +858,7 @@ def main(argv=None):
     if (not 2<=args.zones<=16 or args.width not in (128,256,512,1024)
             or not 1<=args.fit_steps<=100 or not math.isfinite(args.ridge) or args.ridge<=0
             or not 1<=args.max_ticks<=10000 or not math.isfinite(args.max_seconds) or args.max_seconds<=0
-            or (args.sphere_controls and args.through!='A')):
+            or (args.sphere_controls and (args.through!='A' or args.sphere_only))):
         p.error('invalid bounded diagnostic settings')
     with args.output.open('x') as out:
         def emit(o):
