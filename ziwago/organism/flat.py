@@ -1619,14 +1619,41 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "last_cortical_trajectory_trace", "last_reafferent_stranger_interventions",
             "last_arcuate_token_injections", "last_temporal_report", "temporal_generator",
         )]
+        # These token-step receipts belong to the same causal branch as
+        # its physical state and selected evidence ledger. Leaving them at
+        # the last explored sibling misreports syntax, conflict and memory
+        # context for the actual VTE winner (even on a successful decode).
+        # Explicit missing sentinels also prevent a speculative search from
+        # materializing previously absent diagnostic fields on its owner.
+        core_paths.extend((name,) for name in (
+            "_last_ba44_syntax_context", "_last_ba44_syntax_state",
+            "last_ba44_syntax_report", "_last_mesh_context",
+            "_last_pool_c_meta", "_last_tdr_report",
+            "last_chemistry_actuation", "_language_last_conflict",
+            "_language_last_episode_conflict", "_language_last_apical_gate",
+            "_language_conflict_streak", "_language_abstain_requested",
+        ))
         core_paths.extend(("dendritic_plateau_readout", name) for name in (
             "last_sparse_rows", "last_ca3_no_match",
         ))
+        core_snapshot_owner = self
         if include_evidence_trace:
             core_paths.append(("last_token_evidence_trace",))
+        else:
+            chemistry_receipt = getattr(self, "last_chemistry_actuation", None)
+            if isinstance(chemistry_receipt, dict) and "evidence_ledger" in chemistry_receipt:
+                # The beam already owns its bounded evidence_trace separately.
+                # Compact forks retain only its current chemistry/context
+                # receipt; publication reattaches the selected ledger via
+                # _commit_token_evidence_trace. Never clone the ledger per fork.
+                core_snapshot_owner = copy.copy(self)
+                core_snapshot_owner.last_chemistry_actuation = {
+                    key: value for key, value in chemistry_receipt.items()
+                    if key != "evidence_ledger"
+                }
         return {
             "runtime_version": 19,
-            "core": export_runtime_paths(self, core_paths),
+            "core": export_runtime_paths(core_snapshot_owner, core_paths),
             "moe_cortex": self.moe_cortex.export_dynamic_state_dict(include_synapse_matrices),
             "spiking_language_loop": self.spiking_language_loop.export_dynamic_state_dict(),
             "son_column": export_runtime_paths(self.son_column, son_paths),
