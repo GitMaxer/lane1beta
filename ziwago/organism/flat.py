@@ -41,6 +41,12 @@ from ziwago.research.cam_yoked_training import (
 from ziwago.research.cam_fork_credit import (
     admit_fork_wave, begin_fork_credit, finish_fork_credit,
 )
+from ziwago.research.cam_context_transport import (
+    begin_query as cam_begin_query, transport_poles as cam_transport_poles,
+    finish_query as cam_finish_query, capture_mesh_input as cam_capture_mesh_input,
+    transport_mesh as cam_transport_mesh,
+    finish_distribution as cam_finish_distribution,
+)
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -2439,6 +2445,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError(
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+        cam_begin_query(self, q_raw, query_preparation_mode)
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
@@ -2470,6 +2477,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 transmitted, self.last_cue_support = contrast.transmit(
                     self.last_selected_ca3_pole_indices[0], prompt, poles[0])
                 poles = [transmitted]
+        poles = cam_transport_poles(self, q_raw, poles, query_preparation_mode, use_ngrams)
         q_vec = poles[0]
         if query_preparation_mode == "native" or len(poles) != 1:
             # Preserve the original call order and pole routing by default, and
@@ -2538,6 +2546,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 )
                 first = prepared["first"]
             q_vec = chosen
+        cam_finish_query(self, q_vec, poles)
         return q_vec, poles, first
 
     # ── Диагностика конфликта «префикс ↔ эпизод» ──
@@ -3182,7 +3191,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 apical_context.to(q_vec), observed_overlap=(observed_episodic_tdr_overlap(
                     episodic_mesh_provenance, getattr(self, "_last_tdr_report", None))
                     if cam_policy.group_by_observed_overlap else None))
+        native_mesh_state = mesh_state
+        mesh_state = cam_transport_mesh(self, mesh_state, cortical_learning, include_auxiliary_heads)
         token_input = self._transmit_temporal_vector(mesh_state)
+        cam_capture_mesh_input(self, pos, prefix, query=q_vec, syntax_query=syntax_query,
+            previous=previous[-1], readout=readout_context, episodic=episodic_context, tdr=tdr_context,
+            ca3=apical_context, native_mesh_state=native_mesh_state, mesh_state=mesh_state, token_input=token_input,
+            cortical_learning=cortical_learning, include_auxiliary_heads=include_auxiliary_heads)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
             "readout_context_candidates": len(readout_token_ids),
@@ -3764,6 +3779,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             (self._last_tdr_report or {}).get("budget_gain", 1.0))
         if credit_observer is not None and logits.numel():
             credit_observer(decoder_tokens, logits, components, self.last_chemistry_actuation)
+        cam_finish_distribution(self, pos, prefix, decoder_tokens, logits, out)
         return decoder_tokens, logits, out, l5
     def teacher_forced_likelihood(self, prompt: str, reference: str, *,
                                   ablation: Optional[Dict[str, bool]] = None,
