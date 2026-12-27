@@ -1240,3 +1240,69 @@ cache sizes and one-time build cost. Early CI upload
 `zano-synaptic-dynamics-cpu` before Wave43 and earlier regressions.
 No claim of trained-model quality, speech, physical energy, GPU,
 whole-organism speed or default admission.
+
+### Wave45 — Fused Neurochemical Field Engine (research-only)
+
+Extend the exact Wave44 CPU B1 positive-sign domain, with unchanged
+native Mesh and Wave42–44 paths. Compile the independently pinned Wave44
+and Wave45 C source in a private directory, use strict binary32 SSE
+nearest/FTZ-off/DAZ-off/no-FMA flags and check both ABIs and source hashes.
+No external executable, mutable cache, callback, or live owner mutation.
+
+* Qualify ATP/ADO gain candidates (direct divide and reciprocal multiply)
+  against the native-sized original Torch vector expression for **every
+  recorded chemistry snapshot** before executing the sealed replay.
+  Charge this work to endpoint time. If neither candidate matches every
+  FP32 bit, use the exact Torch gain table, not a guessed approximation.
+  Offline chemistry qualification over the already sealed schedule is
+  not a live/online admission or a prediction. ACh retention remains
+  the original Python float expression; global release and neutral NE
+  qualification preserve native multiplication order, including rounding.
+* Persistent C cache by raw FP32 bits for spike rows, weights, ATP/ADO
+  and effective release. Load is intentionally unconsumed by the pinned
+  native source. Rebuild only affected electrical destinations within
+  changed zones via ordered reverse-incidence lists. Preserve all inbound
+  contacts including duplicates; dense fallback on >1/8 sources or >1/3
+  contacts. Sparse projection rebuilds only those qualified cells unless
+  gain/weight/release changes require whole rows. Recompute winner across
+  all zones only for the union of affected columns; strict first-winner
+  tie rule, silence tag -1. No delta subtraction or floating-point
+  reassociation. Dense row mode remains an ablation.
+* Table mode only updates all-on products for changed sources; all-off
+  table is +0 (admitted sign-bit domain). Direct fused mode does not
+  allocate either table: evaluate the clamped source product only when
+  the actual destination selects its zone; inactive contribution +0.
+  Keep both original FP32 decay/add/clip updates every logical tick.
+  Negative-zero inputs and unsupported FP/platform/compiler use the
+  qualified Torch event path; require_compiled cannot bypass the gate.
+  64 MiB retained-cache cap conservatively falls back to native or Torch;
+  not a peak RSS or physical energy estimate.
+* Measured field arbitration: current exact dirty-zone count (separate
+  memcmp probe), coarse bins, explore dense/indexed, EWMA prior measured
+  prepare time, 5% hysteresis and periodic refresh. No future timings,
+  no approximate dynamics. Dense/indexed switches share valid previous
+  spike/field state; this small policy may lose to a fixed mode.
+* Wave44 recorded recurrent topology moves supported: local reverse
+  incidence update and full next recurrent projection, no changes to
+  learning rule or zonal graph. Native shadow at first and every 32nd
+  event tick from identical pre-state; abort without exposing partial
+  owner if any public field or trace differs. Independent full captures
+  against original native integration prove tested trajectories only.
+* 12 new tests (3 local C/NumPy and pure timing policy; 9 native tests):
+  ordered sparse/dense switches, exact gain qualification/fallback,
+  subnormal changes/ties/local chemistry/ACh/load/release, table-free
+  traces and retained memory, signed zero/cap, wiring moves, adaptive
+  switch, selective capture, injected error, guard and Wave44 regression.
+* Nine workloads, three rotating endpoint reps, eight modes: native Full,
+  Wave44 fused dense/indexed, Wave45 dense/indexed table, dense/indexed
+  direct and measured direct. Seven same fixed-graph loads as Wave44
+  (seeds 843/857/859, 863/877/881, 883); new 1024/12/8 random topology
+  single-source events (907, 96 one-tick epochs); same recurrent rewiring
+  control (887, 96 one-tick epochs, 72 moves). Compile costs separately
+  reported, every preflight/prepare/cache/index/FFI/shadow charged in
+  timings. Record actual projection contacts, qualified cells, winner
+  columns, table products, routing work, gain mode, cache bytes and all
+  timings; compare independently against full native per-frame and
+  endpoint owner/trace state. Upload early zano-neurochemical-dynamics-cpu.
+  No claim of whole organism speed, GPU, actual physical chemistry,
+  training/retention/speech improvement or automatic production admission.
