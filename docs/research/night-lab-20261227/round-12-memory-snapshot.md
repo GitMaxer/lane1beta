@@ -30,3 +30,23 @@ Actual public DHT stores and links, query-local diagnostic export excluding only
 | 1024 | 26,722 | 1,865,248 | 1,754,976 | 110,272 (5.91%) |
 
 Median process CPU export ms: 49.30→31.80, 183.43→91.23, 324.10→427.21 respectively, heavily noisy/contended. No reliable universal speed gain: largest diagnostic actually slower. Report bytes as measured, do not claim throughput optimization. Omitting derived reverse data would change existing snapshot identity; requires explicitly versioned migration and fresh exact-anchor receipts before adoption. The production patch does **not** apply it. Raw repetitions, state SHA, and diagnostic script are attached. No full G3 or T4 performance claim.
+
+## Independent evidence correction and replication
+
+Root re-execution found a reporting-only alias: the probe's `graph(d)`
+returned the live `ppr_adj` mapping, so later eviction mutated previously
+recorded initial graph fields. It is now defensively deep-copied at receipt
+time. This changes neither runtime code nor the tested state digests. Both
+exact base and combined candidate were independently rerun. Initial forward
+graph now correctly records 0→1 and 1→0, live [0,1] in both, before eviction.
+The 6 ordinary raw receipt rows remain exactly equal between versions
+(corrected compact SHA
+`48c62ca9335e8208ab974a96ad1d1bb2facd8cb76555df8150b982226b70f3a9`).
+Legacy absent case restored candidate SHA equals portable
+`326da8e03fd343c67ebfc914817ebe84c74349cb4a5ade1ca5ab05223b766439`;
+baseline restores the different SHA
+`bb8794e322d06fbc2ff5e5e39595d5e2712cab596cc520d5b22f240a8fafaffe`.
+Only baseline leaves the orphan after legacy eviction. The present-stale
+control leaves the orphan in both versions. Corrected raw paired evidence
+replaces the erroneous pre-mutation report fields, with the original
+candidate commit retained in branch history.

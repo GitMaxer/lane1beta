@@ -20,7 +20,7 @@ Actual native frame nonalias verified by overwriting returned zone_state and DA 
 
 ## Integrated exact A/B
 
-[Raw parity](round-12-chem-snapshot-parity.json) six same-owner arms, two seeds × ordinary awake, actual NREM→REM crossing and physical chemistry-only .5ms clock gap. Three actual physical ticks per arm (18 per version); exact original source export/restore/step methods recovered by AST, both arms restore exact snapshot with signed-zero ATP/ADO chemistry values and preserve all raw output/snapshot digests and clocks. Example chemistry-only .5ms gap then real integrated ticks reported chemistry/cortex tick2/3/4 at1.5/2.5/3.5ms; boundary arms phase REM after tick1. Exact raw parity SHA256 `245ab584a29c0eb9452a832ac1e12ab0d432db330f540d7f885b603bc4240448` was byte-identical across the two candidate reruns. No projection, hidden state reset or learned-generation claim.
+[Raw parity](round-12-chem-snapshot-parity.json) six same-owner arms, two seeds × ordinary awake, actual NREM→REM crossing and physical chemistry-only .5ms clock gap. Three actual physical ticks per arm (18 per version); exact original source export/restore/step methods recovered by AST, both arms restore exact snapshot with signed-zero zonal ADO and raw phasic DA (separate packing tests cover signed-zero ATP) and preserve all raw output/snapshot digests and clocks. Example chemistry-only .5ms gap then real integrated ticks reported chemistry/cortex tick2/3/4 at1.5/2.5/3.5ms; boundary arms phase REM after tick1. Exact raw parity SHA256 `245ab584a29c0eb9452a832ac1e12ab0d432db330f540d7f885b603bc4240448` was byte-identical across the two candidate reruns. No projection, hidden state reset or learned-generation claim.
 
 ## Reproduction
 

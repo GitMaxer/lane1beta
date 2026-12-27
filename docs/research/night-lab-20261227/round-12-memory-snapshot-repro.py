@@ -10,7 +10,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 torch.set_num_threads(1)
 def raw(t):return t.detach().contiguous().view(torch.uint8).numpy().tobytes().hex()
 def graph(d):
- return dict(adj=d.ppr_adj,incoming={k:sorted(v) for k,v in getattr(d,'_ppr_incoming',{}).items()},
+ return dict(adj=copy.deepcopy(d.ppr_adj),incoming={k:sorted(v) for k,v in getattr(d,'_ppr_incoming',{}).items()},
       live=list(d.episodes_vsa),orphan=[(k,v) for k,row in d.ppr_adj.items() for v in row if v not in d.episodes_vsa])
 rows=[]
 for seed in [7,11,15]:
