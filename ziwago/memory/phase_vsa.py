@@ -69,6 +69,8 @@ class ThetaGammaStoryBinder:
         if (not math.isfinite(float(theta_hz)) or float(theta_hz) <= 0.0
                 or not math.isfinite(float(gamma_hz)) or float(gamma_hz) <= 0.0):
             raise ValueError("theta_hz and gamma_hz must be finite and positive")
+        if not math.isfinite(float(decay)):
+            raise ValueError("decay must be finite")
         self.dim = dim
         self.n_slots = n_slots
         self.theta_hz = theta_hz
@@ -212,8 +214,14 @@ class ThetaGammaStoryBinder:
                    f_mod: float = 1.0, eta: float = 0.08) -> None:
         """P2: Локальное обучение синтаксического распознавателя BA44 (w_lex_role)
         и гетероклинической матрицы переходов (w_trans) по опыту."""
+        if not math.isfinite(float(f_mod)) or not math.isfinite(float(eta)):
+            raise ValueError("Role learning gain and eta must be finite")
         if f_mod <= 0.0 or not (0 <= role_idx < self.n_slots):
             return
+        if (type(role_idx) is not int or not isinstance(x_spikes, torch.Tensor)
+                or x_spikes.layout != torch.strided or x_spikes.is_complex()
+                or x_spikes.ndim not in (1, 2) or x_spikes.numel() == 0):
+            raise ValueError("Role learning requires a real vector/batch and integer role index")
         x_mean = x_spikes.detach().mean(0) if x_spikes.dim() == 2 else x_spikes.detach()
         if x_mean.dtype not in (torch.float32, torch.float64):
             x_mean = x_mean.float()
@@ -224,6 +232,8 @@ class ThetaGammaStoryBinder:
                 x_mean = torch.nn.functional.pad(x_mean, (0, self.dim - x_mean.numel()))
         # Матрица распознавания обязана жить на устройстве/типе входа, иначе CUDA-вход
         # падал «expected scalar type Float but found Double» ещё до первого шага.
+        if not bool(torch.isfinite(x_mean).all()):
+            raise ValueError("Role learning input must be finite")
         self._ensure_device(x_mean.device, x_mean.dtype)
         x_norm = x_mean / x_mean.norm().clamp(min=1e-6)
         lr = eta * max(0.2, min(2.0, float(f_mod)))
@@ -249,10 +259,14 @@ class ThetaGammaStoryBinder:
         dt = float(dt)
         if not math.isfinite(dt) or dt < 0.0:
             raise ValueError("dt must be finite and non-negative")
+        if not all(math.isfinite(float(v)) for v in (ach, ne)):
+            raise ValueError("PhaseVSA modulators must be finite")
+        if (not isinstance(x_spikes, torch.Tensor) or x_spikes.layout != torch.strided
+                or x_spikes.is_complex() or x_spikes.ndim not in (1, 2)
+                or x_spikes.numel() == 0):
+            raise ValueError("PhaseVSA input must be a real vector or batch")
         if x_spikes.dtype not in (torch.float32, torch.float64):
             x_spikes = x_spikes.float()
-        self._ensure_device(x_spikes.device, x_spikes.dtype)
-        self.t_ms += dt
         b_sz = x_spikes.shape[0] if x_spikes.dim() == 2 else 1
         x_mean = x_spikes.mean(0) if x_spikes.dim() == 2 else x_spikes
         if x_mean.numel() != self.dim:
@@ -260,6 +274,17 @@ class ThetaGammaStoryBinder:
                 x_mean = x_mean[:self.dim]
             else:
                 x_mean = torch.nn.functional.pad(x_mean, (0, self.dim - x_mean.numel()))
+        if not bool(torch.isfinite(x_mean).all()):
+            raise ValueError("PhaseVSA input must be finite")
+        hint = None
+        if isinstance(role_hint, torch.Tensor) and role_hint.numel() == self.n_slots:
+            rh = role_hint.detach().flatten().to(device=x_mean.device, dtype=x_mean.dtype)
+            if not bool(torch.isfinite(rh).all()):
+                raise ValueError("PhaseVSA role hint must be finite")
+            if float(rh.max().item()) > 0.0:
+                hint = rh / rh.max().clamp(min=1e-6)
+        self._ensure_device(x_spikes.device, x_spikes.dtype)
+        self.t_ms += dt
         x_norm = x_mean.detach() / x_mean.detach().norm().clamp(min=1e-6)
         act_level = float(x_mean.abs().mean().item())
 
@@ -275,12 +300,6 @@ class ThetaGammaStoryBinder:
         age_gain = 1.0 + self.slot_age / max(1e-6, self.slot_tau_age)
         self.slots *= (self.slot_decay ** (dt * age_gain)).unsqueeze(1)
         self.slot_age = self.slot_age + dt
-
-        hint = None
-        if role_hint is not None and role_hint.numel() == self.n_slots:
-            rh = role_hint.detach().flatten().to(device=x_norm.device, dtype=x_norm.dtype)
-            if float(rh.max().item()) > 0.0:
-                hint = rh / rh.max().clamp(min=1e-6)
 
         if is_boundary:
             self.notify_boundary()

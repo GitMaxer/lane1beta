@@ -163,10 +163,13 @@ class NarrativeSelfModule:
         w(Δt) = e^{-Δt/τ_ep}·(1 + α|v_k|): приоритет недавним и эмоциональным.
         Пустое состояние → нулевой вектор (нейтральная субъектная позиция).
         """
+        t = float(t)
+        if not math.isfinite(t):
+            raise ValueError("query time must be finite")
         idx = self._active()
         if idx.numel() == 0:
             return torch.zeros(self.d_vec)
-        dt = (float(t) - self.t[idx]).clamp_min(0.0)
+        dt = (t - self.t[idx]).clamp_min(0.0)
         decay = torch.exp(-dt / self.tau_ep).to(dtype=self.H.dtype)
         w = decay * (1.0 + self.alpha * self.v[idx].abs())
         bound = self._bipolar(self.H[idx]) * self.role_key.unsqueeze(0)
@@ -182,12 +185,26 @@ class NarrativeSelfModule:
         gain = 0 → нейтральный ноль (opt-in off). Пустое состояние → ноль.
         Поэлементное ограничение ±prior_bound исключает hard token clamping.
         """
-        if float(gain) == 0.0:
+        gain = float(gain)
+        if not math.isfinite(gain):
+            raise ValueError("NSM prior gain must be finite")
+        if gain == 0.0:
             return torch.zeros(self.d_vec)
         vs = self.self_vector(t)
         m = self.mood(t)
-        raw = float(gain) * (self.w_self @ vs + self.w_mood * m)
-        return raw.clamp(-self.prior_bound, self.prior_bound)
+        base = self.w_self @ vs + self.w_mood * m
+        raw = gain * base
+        prior = raw.clamp(-self.prior_bound, self.prior_bound)
+        if not bool(torch.isfinite(prior).all()):
+            # A finite huge gain may overflow the FP32 scalar conversion;
+            # mathematically zero prior remains zero. Retry only invalid
+            # arithmetic in FP64, preserving ordinary output bit-for-bit.
+            if not bool(torch.isfinite(base).all()):
+                raise ValueError("Nonfinite NSM prior drive")
+            prior = (base.double() * gain).clamp(-self.prior_bound, self.prior_bound).to(base)
+            if not bool(torch.isfinite(prior).all()):
+                raise ValueError("Nonfinite NSM prior")
+        return prior
 
     # ------------------------------------------------------------------
     def telemetry(self, t: float) -> dict:

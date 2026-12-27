@@ -133,7 +133,12 @@ class ToroidalRelationAttractor:
         w = self.bump_width if width is None else float(width)
         if not math.isfinite(w) or w <= 0:
             raise ValueError("bump width must be finite and positive")
-        self.activity = self._bump_profile(theta1, theta2, w)
+        if not all(math.isfinite(float(t)) for t in (theta1, theta2)):
+            raise ValueError("bump angles must be finite")
+        activity = self._bump_profile(theta1, theta2, w)
+        if not bool(torch.isfinite(activity).all()):
+            raise ValueError("bump profile must be finite")
+        self.activity = activity
 
     def bump_center(self) -> Tuple[float, float]:
         a = self.activity
@@ -194,8 +199,8 @@ class ToroidalRelationAttractor:
         if external is not None:
             drive_in = torch.as_tensor(
                 external, dtype=torch.float32, device=self.activity.device)
-            if drive_in.shape != self.activity.shape:
-                raise ValueError("external input must match the grid shape")
+            if drive_in.shape != self.activity.shape or not bool(torch.isfinite(drive_in).all()):
+                raise ValueError("external input must be finite and match the grid shape")
         for _ in range(int(steps)):
             drive = self.recurrent_drive()
             if drive_in is not None:
@@ -242,14 +247,18 @@ class ToroidalRelationAttractor:
             self.last_report = {"decoded": None, "center": center, "distance": None,
                                 "localization": self.localization()}
             return self.last_report
-        best_label, best_dist = None, float("inf")
+        best_labels, best_dist = [], float("inf")
         for label, theta in self.anchors.items():
             d = toroidal_distance(center, theta)
             if d < best_dist:
-                best_label, best_dist = label, d
-        self.last_report = {"decoded": best_label, "center": center,
-                            "distance": float(best_dist),
+                best_labels, best_dist = [label], d
+            elif d == best_dist:
+                best_labels.append(label)
+        self.last_report = {"decoded": best_labels[0] if len(best_labels) == 1 else None,
+                            "center": center, "distance": float(best_dist),
                             "localization": self.localization()}
+        if len(best_labels) > 1:
+            self.last_report["ambiguous_labels"] = sorted(best_labels)
         return self.last_report
 
     def recall(self, label: str, settle_steps: int = 12,

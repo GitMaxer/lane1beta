@@ -428,6 +428,10 @@ class Hippocampus:
         self._check_native_vector(cue, self.cfg.n_ca3, self.w_ca3_seq, "CA3 prediction cue")
         drive = cue @ self.w_ca3_seq.t()
         thr = drive.mean(dim=-1, keepdim=True)
+        # A nonfinite recurrent drive must not masquerade as an all-zero
+        # prediction merely because comparisons to NaN are false.
+        if not bool(torch.isfinite(thr).all()):
+            raise ValueError("Nonfinite CA3 sequence prediction drive")
         return (drive > thr).float()
 
     def ca3_retrieve(self, cue: torch.Tensor, cue_gain: float = 0.10) -> torch.Tensor:
@@ -466,7 +470,9 @@ class Hippocampus:
                 rec.pow(2).mean().sqrt(), seq.pow(2).mean().sqrt(),
                 cue.pow(2).mean().sqrt(), assoc.pow(2).mean().sqrt(),
             ]).tolist())
-        cue_bias = cue_gain * cue_rms
+        # Gain sign remains in the recurrent equation. RMS is a magnitude;
+        # a negative inhibitory cue cannot make attractor_share exceed one.
+        cue_bias = abs(cue_gain) * cue_rms
         if not all(math.isfinite(v) for v in (rec_rms, seq_rms, cue_bias, assoc_rms)):
             raise ValueError("Nonfinite CA3 retrieval drive")
         total = rec_rms + cue_bias + assoc_rms + 0.35 * seq_rms
@@ -1053,12 +1059,67 @@ class Hippocampus:
                     or not bool(torch.isfinite(temporal).all())):
                 raise ValueError("episode context must be a finite vector with EC width")
         dht = self.vsa_dht
-        return [
-            dht.vector_to_block_code(ec_b, shard_idx=0),
-            dht.vector_to_block_code(dg, shard_idx=1),
-            dht.vector_to_block_code(ca3, shard_idx=2),
-            dht.vector_to_block_code(temporal, shard_idx=3),
-        ]
+        return dht.vector_to_block_codes(((ec_b, 0), (dg, 1), (ca3, 2), (temporal, 3)))
+
+    def check_language_owner_addresses(self, candidates) -> Dict[int, bool]:
+        """Check recalled owners against the existing address/bound receipt.
+
+        ``candidates`` is a sequence of (episode_index, episode_row, live_id).
+        A matching quantized address is only evidence of consistency, NOT a
+        proof of semantic identity: collisions remain possible. Older records
+        without explicit temporal context verify the three observed populations
+        only; the current context is never substituted for historical context.
+        No index, role basis, payload or state is changed.
+        """
+        dht = self.vsa_dht
+        results = {}
+        prepared = []
+        requests = []
+        for index, episode, episode_id in candidates:
+            results[index] = False
+            try:
+                payload = episode[5]
+                context = payload.get("query_context")
+                values = list(episode[:3])
+                if context is not None:
+                    if not isinstance(context, torch.Tensor) or context.numel() != self.cfg.n_ec:
+                        continue
+                    values.append(context)
+                if any(not isinstance(v, torch.Tensor) or v.layout != torch.strided
+                       or v.numel() == 0 or not v.is_floating_point() for v in values):
+                    continue
+                count = len(values)
+                bound, _ = dht.episodes_vsa[episode_id]
+                if len(bound) < count or len(dht.role_codes) < count:
+                    continue
+                if any(len(bound[i]) != dht.n_blocks or len(dht.role_codes[i]) != dht.n_blocks
+                       for i in range(count)):
+                    continue
+                expected = tuple(dht.unbind(bound[i], dht.role_codes[i]) for i in range(count))
+                stored = getattr(dht, "episode_slot_codes", {}).get(episode_id)
+                if stored is not None and (len(stored) < count or
+                        tuple(tuple(c) for c in stored[:count]) != expected):
+                    continue
+                start = len(requests)
+                requests.extend((v, i) for i, v in enumerate(values))
+                prepared.append((index, start, count, expected))
+            except (TypeError, ValueError, IndexError, KeyError, RuntimeError, OverflowError):
+                continue
+        # One malformed legacy row must not suppress all other independent
+        # owners. Normal native receipts use the amortized batch path.
+        try:
+            actual = dht.vector_to_block_codes(requests)
+        except (TypeError, ValueError, RuntimeError, OverflowError):
+            for index, start, count, expected in prepared:
+                try:
+                    actual_row = dht.vector_to_block_codes(requests[start:start+count])
+                    results[index] = tuple(actual_row) == expected
+                except (TypeError, ValueError, RuntimeError, OverflowError):
+                    pass
+        else:
+            for index, start, count, expected in prepared:
+                results[index] = tuple(actual[start:start+count]) == expected
+        return results
 
     def _episode_population(self, value, name, width, *, check_finite=True):
         """Validate a native replay population before it can enter the index."""
@@ -1827,11 +1888,49 @@ class SBCVSAShardedHippocampus:
         # to avoid a device synchronization for every block.
         indices = (torch.arange(self.n_blocks, device=flat.device) * 17 + shard_idx * 13) % n
         values = flat.index_select(0, indices).tolist()
+        return self._quantize_block_values(values)
+
+    def _quantize_block_values(self, values) -> Tuple[int, ...]:
         codes: List[int] = []
         for b, val in enumerate(values):
             quant = int(round((math.tanh(val) + 1.0) * 0.5 * (self.block_len - 1))) % self.block_len
             codes.append((quant + b * 3) % self.block_len)
         return tuple(codes)
+
+    def vector_to_block_codes(self, requests) -> List[Tuple[int, ...]]:
+        """Exactly the original scalar quantizer, batching sampled device reads.
+
+        Each item is (vector, shard_idx). Index arithmetic, FP32 conversion,
+        tanh and Python rounding are unchanged; no projection/basis or RNG
+        introduction. Accelerators transfer sampled values once per device.
+        """
+        requests = list(requests)
+        if getattr(self.vector_to_block_code, "__func__", None) is not SBCVSAShardedHippocampus.vector_to_block_code:
+            return [self.vector_to_block_code(v, shard_idx=s) for v,s in requests]
+        results = [None] * len(requests)
+        pending = {}
+        index_cache = {}
+        for position, (vec, shard_idx) in enumerate(requests):
+            flat = vec.detach().flatten().float()
+            n = flat.numel()
+            if n == 0:
+                results[position] = (0,) * self.n_blocks
+                continue
+            key = flat.device, n, shard_idx
+            indices = index_cache.get(key)
+            if indices is None:
+                indices = (torch.arange(self.n_blocks, device=flat.device) * 17 + shard_idx * 13) % n
+                index_cache[key] = indices
+            sampled = flat.index_select(0, indices)
+            if flat.device.type == "cpu":
+                results[position] = self._quantize_block_values(sampled.tolist())
+            else:
+                pending.setdefault(flat.device, []).append((position, sampled))
+        for group in pending.values():
+            rows = torch.stack([row for _,row in group]).tolist()
+            for (position,_), values in zip(group,rows):
+                results[position] = self._quantize_block_values(values)
+        return results
 
     def _validate_next_episode_id(self) -> None:
         # A stale allocator in a legacy/corrupt snapshot must not overwrite a

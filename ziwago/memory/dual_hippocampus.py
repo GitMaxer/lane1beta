@@ -704,6 +704,15 @@ class DualHippocampus:
                 matches.append((episode_idx, episode, payload, episode_id))
                 owners[episode_id] += 1
         live_ids = self.episodic.vsa_dht.episodes_vsa
+        valid_payloads = {}
+        candidates = []
+        for episode_idx, episode, payload, episode_id in matches:
+            if (episode_id in live_ids and owners[episode_id] == 1
+                    and type(payload.get("dht_episode_id")) is int):
+                valid_payloads[episode_idx] = valid_language_replay_payload(payload)
+                if valid_payloads[episode_idx] and len(prefix) < len(payload["target_ids"]):
+                    candidates.append((episode_idx, episode, episode_id))
+        address_valid = self.episodic.check_language_owner_addresses(candidates)
         for episode_idx, episode, payload, episode_id in matches:
             linked = True
             diagnostics["linked_payload_count"] += 1
@@ -718,7 +727,7 @@ class DualHippocampus:
                     "status": "unresolved_dht_ownership",
                 })
                 continue
-            if not valid_language_replay_payload(payload):
+            if not valid_payloads.get(episode_idx, False):
                 diagnostics["episode_comparisons"].append({
                     "episode_idx": int(episode_idx),
                     "dht_episode_id": int(payload.get("dht_episode_id", -1)),
@@ -727,6 +736,12 @@ class DualHippocampus:
                 continue
             targets = payload["target_ids"]
             if len(prefix) >= len(targets):
+                continue
+            if not address_valid.get(episode_idx, False):
+                diagnostics["episode_comparisons"].append({
+                    "episode_idx": int(episode_idx), "dht_episode_id": episode_id,
+                    "status": "inconsistent_dht_owner_address",
+                })
                 continue
             mismatch_count = sum(
                 int(int(expected) != int(actual))
