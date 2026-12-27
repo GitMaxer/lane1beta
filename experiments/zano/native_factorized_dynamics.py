@@ -126,13 +126,18 @@ def _prepare(state, held, boundary, edge_cache):
                   neg_one, neg_two, sum(unique.values()))
 
 
-def _step(state, held, field, tick, capture, plastic):
+def _step(state, held, field, tick, capture, plastic, *, recurrent_projection=None, ungated_zone_tables=False):
     if tick != state.last_tick_id + 1:
         raise RuntimeError("factorized clock")
     # SAME native scatter_add order. Scratch begins at +0 each tick.
-    recurrent_sources = state.population_state.unsqueeze(-1) * field.recurrent_weights_expanded
-    recurrent_field = field.recurrent_scratch.zero_()
-    recurrent_field.scatter_add_(1, field.recurrent_dest, recurrent_sources.reshape(1, -1))
+    if recurrent_projection is None:
+        recurrent_sources = state.population_state.unsqueeze(-1) * field.recurrent_weights_expanded
+        recurrent_field = field.recurrent_scratch.zero_()
+        recurrent_field.scatter_add_(1, field.recurrent_dest, recurrent_sources.reshape(1, -1))
+    else:
+        # Private Wave43 exact ordered projection (never available to a
+        # replay caller). Wave42's original full scatter remains the default.
+        recurrent_field = recurrent_projection
     recurrent_identity = 0.85 * state.population_state
     recurrent_graph = 0.15 * recurrent_field
     recurrent = field.retention * (recurrent_identity + recurrent_graph)
@@ -148,7 +153,11 @@ def _step(state, held, field, tick, capture, plastic):
         # For one batch row the static winner tag is the only possible
         # nonnegative final_source. The actual current final_source
         # determines each contact independently; duplicates stay distinct.
-        zonal_won = final_source[0, state.zone_targets] >= 0
+        if ungated_zone_tables:
+            # Wave43 holds all-on/all-off tables independent of the winner.
+            zonal_won = final_source[0, state.zone_targets] == field.zone_ids
+        else:
+            zonal_won = final_source[0, state.zone_targets] >= 0
         selected_pre_post = torch.where(zonal_won, field.zone_drive, field.silent_drive)
     else:
         selected = (final_source[:, state.zone_targets] == field.zone_ids).permute(1, 0, 2, 3)

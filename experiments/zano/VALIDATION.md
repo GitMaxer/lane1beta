@@ -1091,3 +1091,81 @@ Keep experiment isolated until native parity and measured benefit,
 integrated consumer boundaries, GPU checks and production source
 qualification; no actual ATP, learning, retention, speech or peak RAM
 claims from this isolated held-input experiment.
+
+### Wave43 — Event-Driven Neurophysical Intelligence (experimental)
+
+Lift Wave42's per-epoch cache lifetime for this exact source-qualified
+single-thread CPU eager FP32 B1 replay. The owner and recorded epochs are
+sealed once, topology/weights do not change inside the replay, and no
+caller-supplied event hints, cache, timing data, or callbacks are accepted.
+No production Mesh, trainer, or default execution path is changed.
+
+* Dirty zones are determined by **raw FP32 bit equality** of recorded
+  spike rows, weights and ATP/ADO (including +0/-0). Reproject only dirty
+  spike rows with the same native dense ordered scatter; requalify only
+  the union of affected rows, or all rows after global p_release changes.
+  ACh changes the recurrence retention independently; the recorded load
+  channel is not used by this exact native source. Global max is redone
+  after any qualified-row invalidation, preserving native winner tie
+  order. Reuse across epochs, including one-tick inputs, never implies
+  skipping physical logical ticks or inferring unobserved inputs.
+* Optional B1 all-on/all-off eligibility tables are independent of the
+  winner. Rebuild only affected spike rows, select by exact current
+  final_source == zone_id, and keep original masked product/mean
+  operations (including signed zeros). No weight update or rewiring in
+  this replay; re-seal/reset for any external graph changes.
+* Optional recurrent cache: compare the actual prior and current
+  pre-state bits. If sparse changes touch a small set of destinations,
+  clear precisely those outputs to +0, select **all** their inbound
+  contacts in ascending original flattened source/edge order, and
+  scatter their freshly rounded products. Duplicates remain distinct.
+  No delta subtract/add or reassociation. Dense/expensive changes use
+  the full native ordered scatter; identical pre-state uses the cached
+  projection. Both FP32 eligibility updates still run every tick.
+  Initial deterministic rejection thresholds (1/8 changed sources,
+  1/3 dirty contacts) are experimental, not claims of optimality.
+* The first candidate and every 32nd subsequent event logical tick
+  run a distinct actual native shadow from the identical pre-state,
+  comparing all public frame fields and both owner traces bit-for-bit.
+  Shadow work is charged to measured time and all operation counters.
+  Mismatch aborts without exposing a partial owner. These spot checks
+  are not proof for untested inputs or live callbacks. All logical
+  frames independently checked in capture benchmarks against native
+  Full. No trace-only admission across changed input fields.
+* Optional causal compute arbiter: bin by actual qualification-dirty
+  fraction and horizon; explore event/native, observe real previous
+  epoch ns/tick (including preparation/shadows), EWMA, 10% hysteresis,
+  periodic refresh. No future measurements or fixed performance target.
+  It may choose poorly on unseen or shifting loads; report ablations.
+  Native fallback does not bless stale cache: later event compares
+  against last actually prepared sealed inputs and last projected
+  recurrent pre-state. 64 MiB retained-cache cap conservatively falls
+  back to native; not a peak RSS or allocator bound.
+* Wave42's private step accepts optional internal exact recurrent
+  projection and ungated edge-table selection. Defaults and existing
+  Wave42 tests/benchmark remain intact.
+
+12 new unit tests: 10 native tests across all ablations, precise dirty
+rows/chemistry/ACh/load, sparse recurrent destinations including duplicate
+contacts and adversarial rounding, alternating native fallback,
+cache cap, selective independent capture, injected native verification
+failure, contract/source/thread guards and Wave42 regression; 2 pure
+causal-policy tests. No PyTorch in local scratch; real native qualification
+is GitHub Actions, not a stand-in implementation.
+
+Benchmark: 7 independently generated CPU workloads, seeds
+843/857/859 local changing inputs, 863/877/881 dense changing inputs
+(width 64/512/1024, 4/8/12 zones, 4/6/8 contacts), and 883 sparse
+recurrent identity-contact control (1024/8/4, one-tick epochs).
+64 epochs each mixed horizon (local 1/2/4/8; dense 1/2/4), plus 96
+one-tick epochs. Eight modes: one-seal native Full/Always, Wave42
+Full/Witness, Wave43 field-only/edge/recurrent/adaptive. 3 rotating
+endpoint repetitions, all costs including exact native shadows and
+adaptive decisions, independent complete native frame/trace/owner
+parity and immutable original owner. Report per-regime performance
+and explicit negative ablations, actual zonal rows and recurrent contacts
+including shadows, not theoretical FLOPs or joules. Run
+`python experiments/zano/audit_event_dynamics.py`. CI uploads early
+before rerunning Wave42 and prior audits. No mutation of the production
+native source; no claims about training, speech quality, GPU, actual
+neurochemistry or live graph evolution until independent qualification.
