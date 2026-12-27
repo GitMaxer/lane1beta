@@ -14,7 +14,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from ziwago.cognition.language.sll_bulk_objective import _merge_centered_partition
+from ziwago.cognition.language.sll_bulk_objective import _merge_centered_partition, _finite_diagnostic_mean
 
 EPS = 1e-6
 FEATURES = 516
@@ -335,13 +335,13 @@ def raw_scaled_metrics(read, weight, targets, *, valid=None, eventful=None, scal
         read_norm, weight_norm = _geometry_norms(x, weight.to(dtype))
         floor = native_nll_lower_bound(read_norm, v, weight_norm)
     def event_mean(value):
-        return float(value[observed].to(dtype).mean()) if bool(observed.any()) else None
+        return _finite_diagnostic_mean(value[observed].to(dtype)) if bool(observed.any()) else None
     return dict(positions=n, eventful_positions=int(observed.sum()),
-                correct=int(((winner == y) & observed).sum()), mean_nll=float(raw_nll.mean()),
-                mean_scaled_nll=float(scaled_nll.mean()), raw_nll_eventful=event_mean(raw_nll),
+                correct=int(((winner == y) & observed).sum()), mean_nll=_finite_diagnostic_mean(raw_nll),
+                mean_scaled_nll=_finite_diagnostic_mean(scaled_nll), raw_nll_eventful=event_mean(raw_nll),
                 scaled_nll_eventful=event_mean(scaled_nll), mean_rank_eventful=event_mean(rank),
                 mean_margin_eventful=event_mean(margin),
-                mean_raw_nll_floor=float(floor.mean()))
+                mean_raw_nll_floor=_finite_diagnostic_mean(floor))
 
 
 @torch.no_grad()
