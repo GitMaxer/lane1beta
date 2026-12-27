@@ -12,7 +12,7 @@ import time
 
 from ziwago.organism.trainer_handoff import (
     HandoffError, PLAN_FORMAT, validate_plan, data_sha256, _tick,
-    _validate_trace, _corridor_gate, _finite_number,
+    _validate_trace, _corridor_gate, _finite_number, _owned_evidence,
 )
 from ziwago.organism.native_slot_bundle import run_native_ablation
 
@@ -123,7 +123,7 @@ def _native_endpoint(core, cases, probe):
     for case in cases:
         start = _tick(core)
         with core.evaluation_context():
-            measured = probe(core, case)
+            measured = _owned_evidence(probe(core, case))
             ticks = _tick(core) - start
         if _tick(core) != start:
             raise HandoffError("Native case evaluation did not restore its clock")
@@ -366,6 +366,8 @@ def run_trace_attribution(core, export, candidate, plan, *, probe, advance_warmu
     """
     if disposable is not True:
         raise HandoffError("Explicit disposable exact-state stage required")
+    source_plan = plan
+    plan = _owned_evidence(plan)
     validate_trace_acceptance_plan(plan)
     if data_sha256(plan) != expected_plan_sha256 or plan["dataset_sha256"] != evaluation_dataset_sha256:
         raise HandoffError("Acceptance plan/dataset identity changed")
@@ -398,6 +400,8 @@ def run_trace_attribution(core, export, candidate, plan, *, probe, advance_warmu
                 "learning_during_warmup": False, "warmup_wall_seconds_by_offset": timings}
 
     raw = run_native_ablation(core, export, candidate, evaluate_arm, disposable=True)
+    if data_sha256(source_plan) != expected_plan_sha256:
+        raise HandoffError("Acceptance plan changed during native attribution")
     raw.update(plan_sha256=expected_plan_sha256, dataset_sha256=evaluation_dataset_sha256,
                runtime_sha256=export["original"]["runtime_sha256"], bundle_sha256=candidate["bundle_sha256"],
                reported_pretrain_seconds=reported_pretrain_seconds)

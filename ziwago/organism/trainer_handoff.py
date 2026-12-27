@@ -395,7 +395,7 @@ def export_module(core, slot_id, plan):
             "role_vsa_sha": operator_sha256(),
             "binding_slice": [128, 384] if (core.spiking_language_loop.architecture_id == "mesh-coincidence-v1-64x2-history"
                                                and core.spiking_language_loop.d_features == 516) else None,
-            "norm_corridors": {"zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]},
+            "norm_corridors": _owned_evidence({"zone_rates": plan["zone_corridors"], "features": plan["feature_norm_corridors"]}),
             "base_weights": weights, "constraints": constraints,
             "module_sha256": data_sha256({"base_weights": weights, "constraints": constraints})}
 
@@ -433,12 +433,12 @@ def make_candidate(export, proposal, *, learning_rule_id, live_refinement_mode, 
             "live_refinement_mode": live_refinement_mode, "reported_pretrain_seconds": elapsed,
             "weights": weights, "payload_sha256": data_sha256(weights),
             "reported_training_case_ids": list(training_case_ids),
-            "role_vsa_sha": export["role_vsa_sha"], "binding_slice": export["binding_slice"],
-            "norm_corridors": export["norm_corridors"],
+            "role_vsa_sha": export["role_vsa_sha"], "binding_slice": _owned_evidence(export["binding_slice"]),
+            "norm_corridors": _owned_evidence(export["norm_corridors"]),
             "status": "CANDIDATE_ONLY_LIVE_GATES_NOT_RUN"}
     common = ("slot_id", "slot_type", "payload_sha256", "learning_rule_id", "live_learning_rule_id",
               "live_refinement_mode", "role_vsa_sha", "binding_slice", "norm_corridors")
-    result["manifest"] = {**{k: result[k] for k in common}, "schema_version": CANDIDATE_FORMAT}
+    result["manifest"] = {**{k: _owned_evidence(result[k]) for k in common}, "schema_version": CANDIDATE_FORMAT}
     return result
 
 
@@ -519,13 +519,30 @@ def stage_module(core, export, candidate, *, disposable=False):
         verify_original(core, export, candidate)
 
 
+def _owned_evidence(value):
+    """Snapshot data-only evaluator evidence before a later step can mutate it."""
+    if value is None or type(value) in (str, bytes, int, float, bool):
+        return value
+    if isinstance(value, torch.Tensor):
+        return value.detach().clone()
+    if isinstance(value, list):
+        return [_owned_evidence(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(_owned_evidence(v) for v in value)
+    if isinstance(value, dict):
+        return {k: _owned_evidence(v) for k, v in value.items()}
+    raise HandoffError(f"Unsupported mutable evaluator evidence: {type(value).__name__}")
+
+
 def _score_cases(core, case_ids, probe):
     """Independent evaluator owns labels. Reset dynamic state for every case."""
     report = {}
     for case_id in case_ids:
         start = _tick(core)
         with core.evaluation_context():
-            value = probe(core, case_id)
+            # A callback may return a live view (or reusable report dict).
+            # Capture before the evaluation transaction rolls back its owners.
+            value = _owned_evidence(probe(core, case_id))
             observed_ticks = _tick(core) - start
         if _tick(core) != start:
             raise HandoffError("Read-only case evaluation failed to restore physical clock")
@@ -560,6 +577,9 @@ def _probe_gates(baseline, candidate, plan):
 def _validate_trace(core, plan, start, receipts, count):
     if not isinstance(receipts, list) or len(receipts) != count or _tick(core) != start + count:
         raise HandoffError("Warmup receipt length/physical clock disagrees with predeclared budget")
+    # Keep historical observations independently owned across callbacks,
+    # including a callback reusing a mutable row buffer for the next chunk.
+    receipts = _owned_evidence(receipts)
     n = len(plan["zone_corridors"])
     for i, row in enumerate(receipts, start + 1):
         if not isinstance(row, dict) or type(row.get("tick")) is not int or row["tick"] != i:
@@ -624,9 +644,15 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
     """
     if disposable is not True:
         raise HandoffError("Explicit disposable same-state stage required")
+    source_plan = plan
+    plan = _owned_evidence(plan)
     validate_plan(plan)
-    if data_sha256(plan) != export.get("acceptance_plan_sha256"):
+    pinned_plan_sha = export.get("acceptance_plan_sha256")
+    if data_sha256(plan) != pinned_plan_sha:
         raise HandoffError("Acceptance plan changed after module export")
+    def check_plan_pin():
+        if data_sha256(source_plan) != pinned_plan_sha:
+            raise HandoffError("Acceptance plan changed during staged trial")
     if evaluation_dataset_sha256 != plan["dataset_sha256"]:
         raise HandoffError("Independent evaluation dataset digest differs from the frozen plan")
     if len(plan["zone_corridors"]) != core.moe_cortex.n_columns:
@@ -635,6 +661,7 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
     cases = plan["heldout_case_ids"] + plan["retention_case_ids"]
     started = time.perf_counter()
     baseline = _score_cases(core, cases, probe)
+    check_plan_pin()
     verify_original(core, export, candidate)
     with stage_module(core, export, candidate, disposable=True) as staged:
         scores0 = _score_cases(core, cases, probe)
@@ -682,6 +709,7 @@ def run_staged_trial(core, export, candidate, plan, *, probe, advance_warmup, ev
                   "warmup_trace": ticks1 + ticks2, "learning_during_trial": False,
                   "scope": "fixed endpoint live score gates + reported continuous all-zone/feature corridor, staged only; no live commit",
                   "assimilation_claimed": False, "online_continuation_tested": False}
+    check_plan_pin()
     result["original_stage_state_restored"] = True  # stage_module verifies exact full digest on exit
     result["total_trial_wall_seconds"] = time.perf_counter() - started
     return result

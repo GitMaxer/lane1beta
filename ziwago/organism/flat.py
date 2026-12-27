@@ -6399,45 +6399,75 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise CheckpointCompatibilityError(
                 "Knowledge pack role-VSA operator SHA-256 does not match this source tree")
 
-        sll_state = payload.get("spiking_language_state")
-        if (not isinstance(sll_state, dict)
-                or sll_state.get("architecture_id") != contract.get("sll_architecture_id")
-                or sll_state.get("d_features") != 516):
-            raise CheckpointCompatibilityError("Knowledge pack checkpoint SLL state contradicts its manifest")
-        projector = sll_state.get("w_projector") if isinstance(sll_state, dict) else None
-        token_ids = sll_state.get("token_ids") if isinstance(sll_state, dict) else None
-        if (not isinstance(projector, torch.Tensor) or projector.ndim != 2
-                or projector.shape[0] != 516 or not isinstance(token_ids, list)
-                or projector.shape[1] != len(token_ids) or not bool(torch.isfinite(projector).all())):
-            raise CheckpointCompatibilityError("Knowledge pack contains an invalid SLL projector/vocabulary")
-        norms = projector.float().norm(dim=0)
-        nonzero = norms[norms > 1e-12]
-        if nonzero.numel() and not bool(torch.isclose(
-                nonzero, torch.ones_like(nonzero), rtol=2e-4, atol=2e-5).all()):
-            raise CheckpointCompatibilityError("Knowledge-pack projector columns are not L2-normalized")
+        # The v19 full runtime tree is the authority for restore, not its
+        # outer compatibility aliases. Check both when separately supplied;
+        # normal saves share the same state dictionaries and tensor owners.
+        runtime = payload.get("core_runtime_state")
+        outer_sll = payload.get("spiking_language_state")
+        outer_moe = payload.get("moe_cortex_state")
+        if isinstance(runtime, dict):
+            sll_state = runtime.get("spiking_language_loop")
+            moe_state = runtime.get("moe_cortex")
+        else:
+            sll_state, moe_state = outer_sll, outer_moe
 
-        moe_state = payload.get("moe_cortex_state")
-        state = moe_state.get("state") if isinstance(moe_state, dict) else None
-        attributes = state.get("attributes") if isinstance(state, dict) else None
-        columns = attributes.get("columns") if isinstance(attributes, dict) else None
-        if not isinstance(columns, list) or len(columns) != 16:
-            raise CheckpointCompatibilityError("Knowledge pack does not contain 16 complete cortical columns")
-        checked_synapses = 0
-        for column in columns:
-            col_attrs = column.get("attributes") if isinstance(column, dict) else None
-            if not isinstance(col_attrs, dict):
-                raise CheckpointCompatibilityError("Knowledge pack has malformed cortical-column state")
-            for name in ("w_ff", "w_fb", "w_rec"):
-                synapse = col_attrs.get(name)
-                syn_attrs = synapse.get("attributes") if isinstance(synapse, dict) else None
-                if (not isinstance(syn_attrs, dict)
-                        or float(syn_attrs.get("eligibility_threshold", -1.0)) != 0.15
-                        or syn_attrs.get("hetero_ltd_suppress_inactive_pre") is not True):
+        def check_projector(state):
+            if (not isinstance(state, dict)
+                    or state.get("architecture_id") != contract.get("sll_architecture_id")
+                    or state.get("d_features") != 516):
+                raise CheckpointCompatibilityError("Knowledge pack checkpoint SLL state contradicts its manifest")
+            projector = state.get("w_projector")
+            token_ids = state.get("token_ids")
+            if (not isinstance(projector, torch.Tensor) or projector.ndim != 2
+                    or not projector.is_floating_point()
+                    or projector.shape[0] != 516 or not isinstance(token_ids, list)
+                    or projector.shape[1] != len(token_ids) or not bool(torch.isfinite(projector).all())):
+                raise CheckpointCompatibilityError("Knowledge pack contains an invalid SLL projector/vocabulary")
+            norms = projector.float().norm(dim=0)
+            # Do not silently classify a tiny but nonzero column as empty.
+            nonzero = norms[projector.ne(0).any(dim=0)]
+            if nonzero.numel() and not bool(torch.isclose(
+                    nonzero, torch.ones_like(nonzero), rtol=2e-4, atol=2e-5).all()):
+                raise CheckpointCompatibilityError("Knowledge-pack projector columns are not L2-normalized")
+            return projector, token_ids, int(nonzero.numel())
+
+        projector, token_ids, projector_nonzero_columns = check_projector(sll_state)
+        if outer_sll is not sll_state:
+            outer_projector, outer_ids, _ = check_projector(outer_sll)
+            if (outer_ids != token_ids or
+                    not _runtime_tensor_bytes_equal(outer_projector, projector)):
+                raise CheckpointCompatibilityError(
+                    "Knowledge pack outer and authoritative SLL weights/vocabulary disagree")
+            del outer_projector, outer_ids
+
+        def check_policies(state):
+            tree = state.get("state") if isinstance(state, dict) else None
+            attributes = tree.get("attributes") if isinstance(tree, dict) else None
+            columns = attributes.get("columns") if isinstance(attributes, dict) else None
+            if not isinstance(columns, list) or len(columns) != 16:
+                raise CheckpointCompatibilityError("Knowledge pack does not contain 16 complete cortical columns")
+            if isinstance(runtime, dict) and state is moe_state:
+                if (attributes.get("n_columns") != live_columns or
+                        attributes.get("neurons_per_column") != live_width):
                     raise CheckpointCompatibilityError(
-                        f"Knowledge pack has incompatible {name} learning policy")
-                checked_synapses += 1
-        if checked_synapses != 48:
-            raise CheckpointCompatibilityError("Knowledge pack is missing per-instance synapse settings")
+                        "Knowledge pack authoritative cortical topology contradicts its manifest")
+            for column in columns:
+                col_attrs = column.get("attributes") if isinstance(column, dict) else None
+                if not isinstance(col_attrs, dict):
+                    raise CheckpointCompatibilityError("Knowledge pack has malformed cortical-column state")
+                for name in ("w_ff", "w_fb", "w_rec"):
+                    synapse = col_attrs.get(name)
+                    syn_attrs = synapse.get("attributes") if isinstance(synapse, dict) else None
+                    if (not isinstance(syn_attrs, dict)
+                            or syn_attrs.get("eligibility_threshold") != 0.15
+                            or syn_attrs.get("hetero_ltd_suppress_inactive_pre") is not True):
+                        raise CheckpointCompatibilityError(
+                            f"Knowledge pack has incompatible {name} learning policy")
+            return len(columns) * 3
+
+        checked_synapses = check_policies(moe_state)
+        if outer_moe is not moe_state:
+            check_policies(outer_moe)
         val_info = self.load_self_contained_checkpoint(
             pack_path, strict_schema=strict_schema, preloaded_payload=payload,
             mmap=mmap_used, transactional=transactional,
@@ -6454,11 +6484,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 "columns": live_columns, "neurons_per_column": live_width,
                 "sll_d_features": int(loop.d_features),
                 "synapse_instances_checked": checked_synapses,
-                "projector_nonzero_columns": int(nonzero.numel()),
+                "projector_nonzero_columns": projector_nonzero_columns,
                 "checkpoint_mmap_used": bool(mmap_used)}
         # All live owners have received their state. Drop every local view of
         # mapped storage before any 16x1024 forward can allocate its activations.
-        del projector, token_ids, sll_state, moe_state, state, attributes, columns, payload
+        # Aliases to the authoritative and compatibility trees are local.
+        # Release all before a large native forward.
+        del projector, token_ids, sll_state, moe_state, outer_sll, outer_moe, runtime, payload
         gc.collect()
         return result
 
