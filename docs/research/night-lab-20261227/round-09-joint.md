@@ -1,0 +1,23 @@
+# R09 — actual legacy local DCC/ACL factorial, protected response and reserve
+
+Pinned `6a96b858cf2ecc0ca84bc3a9ee229e640f9ae02f`; score E4 I5 C1 R0 = **17**, offline controlled native CPU readout-owner experiment, not full organism/G3. [Probe](../../../tools/probes/nightlab_round09_joint.py), [raw JSON](round-09-joint-evidence.json), SHA `32ffaee24bea85dceaf1ccc0ca965392cdd97a5fc2db8785d83ae42be8115ce4`. Actual prior-source run/root independent reproduction and two new baseline tests passed. No source/control-law change or GPU. This is supplementary to the long-horizon reserve experiment.
+
+Use a disposable actual native readout with real normalized plateau (`31` nonzero, four native tile counts7/5/10/9, L2 exactly1 within float roundoff), controlled established owner with protected original target and independent target probe, actual `learn_token` method on same protected anchor. Fisher/MCA uniformly disabled to isolate existing flags, real Fusi shield and independent sparse bank not removed. Four arms 00/10/01/11 = DCC off/on × ACL off/on, each 12 actual local supervised calls; accelerated closure stress control 3 actual calls (51 total, no physical ticks). Exact full raw anchor/restored SHA `c5bf826e6f0850440a2e3c4fcf105eeb3ee82bd1bd932bc840753d69738462e7`. No-plateau/zero-modulation negative controls retain actual primary weights and developmental controller states. No opposite architecture/forced output in living Mesh.
+
+| Arm | First primary ΔW L2 | Total 12-call ΔW L2 | Conflicting protected old margin | Independent protected margin |
+|---|---:|---:|---:|---:|
+| start | — | — | 183.578873 | 183.511353 |
+| 00 | .8705433 | 8.5485511 | 54.9554634 | 181.9259644 |
+| 10 | .1615450 | 6.4502198 | 85.7937317 | 182.3015289 |
+| 01 | .001545715 | .018856174 | 177.7829285 | 183.4213409 |
+| 11 | .000286865 | .013598680 | 177.8559570 | 183.4222260 |
+
+These are actual native local dense weight differences/numeric readout margins on a small controlled conflicting task, not established live retention or meaningful language. First row-gain product exact, independent materialized FP32 weight-product residual 2.5071e−7. Vector-valued factorial interaction L2 `.7077394` on first update, `2.0948226` on total, computed as difference of differences before norm (not subtracting norms). All arms accept 12/12 separate bank updates even while primary delta suppressed. Do not equate combined dense gate with whole-bank reserve. Strong protection of prior margin can coexist with drastically lower novel dense update; no universal optimum claimed. Monitor bank/primary separately, and test actual independent live retention under new learning before changing controls.
+
+## Default closure feasibility and retention distinction
+
+Native legacy plateau nonnegative unit-L2 with ≤32 nonzero. For tile width t, actual mean activation at most `sqrt(min(t,32))/t`; n_events≤min(t,32), ITPC proxy `e/(e+.5)`, event sufficiency `min(n_events/20,1)`. For t16: e≤.25, itpc≤1/3, gated≤4/15=.2666667, weighted readiness≤.581667 <.60 even maximal prediction and optimal theoretical EI score; threshold .55 not satisfied. Across all integer tile widths upper bound for gated proxy attains .309017 at t20 (finite checks 1..8192 with monotonic envelope); below .55. From fresh calcium zero, actual default positive ACL step upper gate .002472623, observed native gains correspondingly small. This is the legacy readiness proxy and declared config, not direct physical phase synchrony. No default threshold modification.
+
+Accelerated stress explicitly sets admitted smaller thresholds/geometry controls to exercise boundary, not a recommended physiology setting. First native step reports `[PLASTIC,HARD,HARD,HARD]` ACL labels; actual31 active rows update, no DCC closure. Second step DCC closes three, actual7 rows in open tile update; third same. Direct controller replay from same actual observed inputs with retention=false: DCC does not close, ACL HARD transitions to SOFT rather than HARD but **numerical gate exact equal**. Wrapper passes default true; not measured protected retention qualification. The labels/gates and actual changed weights are distinct receipts. No age reset, no extra default learning mechanism, no inference mask.
+
+Reproduce `PYTHONPATH=$PWD:$PWD/tests OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python tools/probes/nightlab_round09_joint.py --output /tmp/r09joint.json` and `pytest -q tests/test_nightlab_round09_joint.py`. Actual baseline2 passing tests; inspect combined gate for candidate result. The independently repeated experiment is preserved despite preliminary subagent report not being finalized; no unaudited production changes integrated.
