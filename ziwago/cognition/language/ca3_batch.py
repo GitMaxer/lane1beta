@@ -39,7 +39,8 @@ def _token_ids(values: Sequence[int], *, minimum: int = 0) -> list[int]:
 
 
 def _origin_tags(tags: dict[int, str], rows: int) -> dict[str, str]:
-    if not isinstance(tags, dict) or set(tags) != set(range(rows)) or not set(tags.values()) <= ORIGINS:
+    if (not isinstance(tags, dict) or any(type(k) is not int for k in tags)
+            or set(tags) != set(range(rows)) or not set(tags.values()) <= ORIGINS):
         raise ValueError("existing CA3 origins must be explicit, complete and valid")
     return {str(k): v for k, v in tags.items()}
 
@@ -64,7 +65,7 @@ def _state(readout) -> dict:
     if n and not bool(torch.isclose(state["w_ca3_attractors"].norm(dim=1), torch.ones(n), atol=2e-6, rtol=2e-5).all()):
         raise ValueError("CA3 poles must be unit vectors")
     links = getattr(readout, "w_ca3_episode_links")
-    if any(not isinstance(k, int) or not isinstance(v, int) or not 0 <= k < n or not 0 <= v < n for k, v in links.items()):
+    if any(type(k) is not int or type(v) is not int or not 0 <= k < n or not 0 <= v < n for k, v in links.items()):
         raise ValueError("invalid existing CA3 link")
     return {**state, "w_ca3_episode_links": dict(links)}
 
@@ -191,7 +192,8 @@ def stage_candidate(readout, candidate: dict, existing_origins: dict[int, str], 
                     coordinate_sha256: str) -> dict:
     """Return checked native state for the real slot transaction, never mutate."""
     m, p = candidate["manifest"], candidate["payload"]
-    if (m["format"] != FORMAT or m["learning_rule_id"] != "native-ca3-disjoint-append-v1"
+    if (m["format"] != FORMAT or m.get("slot_type") != "memory_ca3-append"
+            or m["learning_rule_id"] != "native-ca3-disjoint-append-v1"
             or m["live_refinement_mode"] != "chemistry_gain_only"
             or m["payload_sha256"] != _hash({k: v for k, v in m.items() if k != "payload_sha256"})):
         raise ValueError("invalid native CA3 append manifest")
@@ -207,18 +209,22 @@ def stage_candidate(readout, candidate: dict, existing_origins: dict[int, str], 
     # caller; the stored normalized rows are independently bound/validated.
     original_count = readout.w_ca3_attractors.shape[0]
     source_rows = m["source_rows"]
-    if len(source_rows) != p["w_ca3_attractors"].shape[0] - original_count:
+    if (not isinstance(source_rows, list) or not source_rows
+            or any(not isinstance(row, dict) for row in source_rows)
+            or len(source_rows) != p["w_ca3_attractors"].shape[0] - original_count):
         raise ValueError("candidate source row count differs")
     if m["memory_origin"] != {"rows": len(p["w_ca3_attractors"]),
             "tags": {**m["receiver_binding"]["origins"],
                      **{str(original_count+i): "bootstrap_pack" for i in range(len(source_rows))}}}:
         raise ValueError("candidate origin ledger differs")
     for name in ("w_ca3_attractors", "w_ca3_sdr", "w_ca3_salience"):
-        if not torch.equal(p[name][:original_count], getattr(readout, name)):
+        # The verified receiver binding already pins exact dtype/shape/bytes.
+        # Numerical equality would allow a rehashed +0/-0 substitution.
+        if fingerprint_tensor(p[name][:original_count]) != m["receiver_binding"]["fields"][name]:
             raise ValueError("candidate edits a preexisting CA3 pole")
     for name in ("w_episode_trace", "w_episode_trace_len"):
         old = getattr(readout, name)
-        if not torch.equal(p[name][:len(old)], old):
+        if fingerprint_tensor(p[name][:len(old)]) != m["receiver_binding"]["fields"][name]:
             raise ValueError("candidate edits a retained episode trace")
     if p["w_ca3_episode_links"] != readout.w_ca3_episode_links:
         raise ValueError("candidate edits existing episode links")
@@ -227,6 +233,13 @@ def stage_candidate(readout, candidate: dict, existing_origins: dict[int, str], 
     if (original_count and bool((new_cues @ readout.w_ca3_attractors.T >= .9849).any())
             or bool(((new_cues @ new_cues.T).triu(diagonal=1) >= .9849).any())):
         raise ValueError("candidate introduces a native pole collision")
+    for row in source_rows:
+        source_id = row.get("source_id")
+        cue_sha = row.get("cue_sha256")
+        if (not isinstance(source_id, str) or not source_id
+                or not isinstance(cue_sha, str) or len(cue_sha) != 64
+                or any(c not in "0123456789abcdef" for c in cue_sha)):
+            raise ValueError("invalid candidate source ID or cue provenance digest")
     if len({r["source_id"] for r in source_rows}) != len(source_rows):
         raise ValueError("candidate duplicate source receipts")
     stimulus = [_token_ids(r["stimulus_ids"], minimum=1) for r in source_rows]
@@ -239,7 +252,8 @@ def stage_candidate(readout, candidate: dict, existing_origins: dict[int, str], 
         index = original_count + i
         seq = _token_ids(row["response_ids"], minimum=2)
         f_mod = float(row["f_mod"])
-        if (row["row"] != index or row["origin"] != "bootstrap_pack" or not math.isfinite(f_mod)
+        if (type(row.get("row")) is not int or row["row"] != index
+                or row["origin"] != "bootstrap_pack" or not math.isfinite(f_mod)
                 or row.get("split") != "train" or row.get("learning_enabled") is not True
                 or row.get("coordinate_sha256") != coordinate_sha256 or f_mod <= 0 or len(seq) > readout.max_pos
                 or p["w_episode_trace_len"][index].item() != len(seq)
@@ -278,6 +292,14 @@ def native_cleanup_scores(readout, cues: torch.Tensor, q_sdr: torch.Tensor | Non
     return scores, torch.where(top_values[:, 0] >= .12, top_indices[:, 0], -1)
 
 
+def _normalized_cue_identity(normalized: torch.Tensor) -> str:
+    # Native cold cleanup observes a normalized direction, not magnitude.
+    # Canonicalize signed zero only for duplicate-observation detection,
+    # never for receiver or payload state hashes. The caller must supply
+    # the exact native-normalized vector (do not normalize stored poles twice).
+    return fingerprint_tensor(torch.where(normalized == 0, 0., normalized))["sha256"]
+
+
 def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,str], probes: Sequence[dict], *,
                            coordinate_sha256: str, expected_probes_sha256: str) -> dict:
     """Stage-only actual native top-pole audit; no live writes or learning.
@@ -299,6 +321,8 @@ def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,
     seen=set();seen_cues=set();results=[]
     train_ids={r['source_id'] for r in candidate['manifest']['source_rows']}
     train_cues={r['cue_sha256'] for r in candidate['manifest']['source_rows']}
+    train_directions={_normalized_cue_identity(q) for q in proposed.w_ca3_attractors[n:]}
+    seen_directions=set()
     for probe in probes:
         ident=probe.get('source_id');kind=probe.get('kind');expected=probe.get('expected_row')
         if (not isinstance(ident,str) or not ident or ident in seen or ident in train_ids
@@ -316,8 +340,13 @@ def audit_append_candidate(readout, candidate: dict, existing_origins: dict[int,
             raise ValueError('invalid probe SDR')
         fp=fingerprint_tensor(q);sf=None if sdr is None else fingerprint_tensor(sdr)
         cue_id=(fp['sha256'],None if sf is None else sf['sha256'])
-        if fp['sha256'] in train_cues or cue_id in seen_cues:raise ValueError('Reused training or heldout cue')
+        direction=_normalized_cue_identity(F.normalize(q, p=2, dim=0))
+        direction_id=(direction, cue_id[1])
+        if (fp['sha256'] in train_cues or cue_id in seen_cues
+                or direction in train_directions or direction_id in seen_directions):
+            raise ValueError('Reused training or heldout cue')
         seen_cues.add(cue_id)
+        seen_directions.add(direction_id)
         def native(proxy):
             _,poles=ReadoutMath.clean_up_stimulus_in_ca3_attractor(proxy,q,sdr)
             return proxy.last_top_pole_idx,float(poles[0][0]) if poles else None
