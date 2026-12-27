@@ -326,14 +326,21 @@ class Hippocampus:
         baseline is not an observed engram and must not enter either the
         autoassociative or sequence writer.
         """
-        if not isinstance(pattern, torch.Tensor) or pattern.numel() < 2:
+        if (not isinstance(pattern, torch.Tensor) or pattern.numel() < 2
+                or pattern.layout != torch.strided or not pattern.is_floating_point()):
             return False
-        p = pattern.detach().float()
+        # The writer uses the actual population dtype for batch averaging and
+        # the bipolar threshold. Checking FP32-converted variation instead can
+        # admit an all-positive code after BF16 rounding, or discard a real
+        # nonconstant FP64 population. Require both signs of the actual code.
+        p = pattern.detach()
         if p.dim() == 2:
             p = p.mean(0)
-        if p.dim() != 1 or p.numel() < 2 or not bool(torch.isfinite(p).all()):
+        if p.dim() != 1 or p.numel() < 2:
             return False
-        return not torch.equal(p, p[:1].expand_as(p))
+        split = p.mean()
+        return bool(torch.isfinite(p).all() & torch.isfinite(split)
+                    & (p.min() < split) & (p.max() >= split))
 
     def _check_ca3_write_population(self, pattern: torch.Tensor) -> None:
         # Called only for an informative sample: preserve the historical
@@ -739,6 +746,7 @@ class Hippocampus:
         if len(self.episodes) >= 2:
             populations = []
             batch_sizes = set()
+            priorities = []
             for episode in self.episodes:
                 ec = self._episode_population(episode[0], "EC", self.cfg.n_ec, check_finite=False)
                 ca3 = self._episode_population(episode[2], "CA3", self.cfg.n_ca3, check_finite=False)
@@ -746,10 +754,16 @@ class Hippocampus:
                     raise ValueError("REM episode EC/CA3 batch mismatch")
                 batch_sizes.add(ec.shape[0])
                 populations.extend((ec.flatten(), ca3.flatten()))
-                _finite_sleep_scalar(episode[3], "REM episode error")
-                _finite_sleep_scalar(episode[4], "REM episode uncertainty")
+                error = _finite_sleep_scalar(episode[3], "REM episode error")
+                uncertainty = _finite_sleep_scalar(episode[4], "REM episode uncertainty")
+                priorities.append(abs(error) + 0.5 * uncertainty)
             if len(batch_sizes) != 1 or not bool(torch.isfinite(torch.cat(populations)).all()):
                 raise ValueError("REM populations must be finite and use compatible batch sizes")
+            # The actual REM top-k uses the default torch floating dtype.
+            # Finite Python scalars can overflow that representation and
+            # collapse distinct candidates into arbitrary infinity ties.
+            if not bool(torch.isfinite(torch.tensor(priorities)).all()):
+                raise ValueError("REM episode priority must be finite in selection dtype")
 
     def rem_recombine(self, cortical_bridge_fn=None) -> Dict[str, object]:
         """Инновация 7 (Lewis et al. 2018; Diekelmann & Born 2010; McClelland et al. 1995):
@@ -1072,6 +1086,9 @@ class Hippocampus:
         if context is None:
             temporal = self._context_ema.to(ec_b.device).float().unsqueeze(0)
         else:
+            if (not isinstance(context, torch.Tensor) or context.layout != torch.strided
+                    or context.is_complex() or context.dtype == torch.bool):
+                raise ValueError("episode context must be a real dense vector")
             temporal = context.detach().to(ec_b.device).float().flatten().unsqueeze(0)
             if (temporal.shape[-1] != self.cfg.n_ec
                     or not bool(torch.isfinite(temporal).all())):
@@ -1245,16 +1262,23 @@ class Hippocampus:
             payload_context = language_payload.get("query_context", context)
             if payload_context is not None:
                 if (not isinstance(payload_context, torch.Tensor)
-                        or payload_context.numel() != self.cfg.n_ec
-                        or not bool(torch.isfinite(payload_context).all())):
-                    raise ValueError("query_context must be a finite vector with EC width")
-                payload["query_context"] = payload_context.detach().float().flatten().clone()
+                        or payload_context.layout != torch.strided
+                        or payload_context.is_complex() or payload_context.dtype == torch.bool
+                        or payload_context.numel() != self.cfg.n_ec):
+                    raise ValueError("query_context must be a finite real vector with EC width")
+                payload_context = payload_context.detach().float().flatten()
+                if not bool(torch.isfinite(payload_context).all()):
+                    raise ValueError("query_context must be finite in storage dtype")
+                payload["query_context"] = payload_context.clone()
                 context = payload["query_context"]
             query_ca3_prediction = language_payload.get(
                 "query_ca3_prediction", language_payload.get("query_ca3_pattern"))
             if query_ca3_prediction is not None:
-                if not isinstance(query_ca3_prediction, torch.Tensor):
-                    raise ValueError("query_ca3_prediction must be a tensor when provided")
+                if (not isinstance(query_ca3_prediction, torch.Tensor)
+                        or query_ca3_prediction.layout != torch.strided
+                        or query_ca3_prediction.is_complex()
+                        or query_ca3_prediction.dtype == torch.bool):
+                    raise ValueError("query_ca3_prediction must be a real dense tensor when provided")
                 query_ca3_prediction = query_ca3_prediction.detach().float().flatten()
                 if (query_ca3_prediction.numel() != ca3.numel()
                         or not bool(torch.isfinite(query_ca3_prediction).all())):
@@ -1267,12 +1291,25 @@ class Hippocampus:
                     raise ValueError("cortical_traces must map column ids to activity tensors")
                 traces = {}
                 for raw_cid, activity in raw_traces.items():
-                    if not isinstance(activity, torch.Tensor):
-                        continue
+                    # Column identity is a discrete address, never a lossy
+                    # numeric cast. Preserve decimal-string legacy spellings
+                    # but refuse two source entries claiming one column.
+                    try:
+                        if isinstance(raw_cid, bool):
+                            raise ValueError("Boolean cortical column ID")
+                        cid = (int(raw_cid) if isinstance(raw_cid, str) and raw_cid.isdecimal()
+                               else operator.index(raw_cid))
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError("cortical column ID must be a nonnegative integer") from exc
+                    if cid < 0 or cid in traces:
+                        raise ValueError("Negative or duplicate cortical column ID")
+                    if (not isinstance(activity, torch.Tensor) or activity.layout != torch.strided
+                            or activity.is_complex() or activity.dtype == torch.bool or activity.numel() == 0):
+                        raise ValueError("cortical activity trace must be a nonempty real tensor")
                     trace = activity.detach().float().flatten()
                     if not bool(torch.isfinite(trace).all()):
                         raise ValueError("cortical activity traces must be finite")
-                    traces[int(raw_cid)] = trace.clone()
+                    traces[cid] = trace.clone()
                 payload["cortical_traces"] = traces
         # Rebuild for all writes, including a non-language episode that may
         # evict a language payload after an older snapshot replaced the list.
@@ -2159,6 +2196,20 @@ class SBCVSAShardedHippocampus:
                 if ep_a in self.episodes_vsa and ep_b in self.episodes_vsa:
                     self.link_episodes(ep_a, ep_b, weight=w)
 
+    @staticmethod
+    def _ppr_weight_normalization(ordered):
+        total = sum(weight for _, weight in ordered)
+        if math.isfinite(total):
+            return ordered, total
+        # The public graph admits finite positive edge weights. A finite
+        # vector can still overflow its sum; divide by max before summing
+        # only in that case, preserving ordinary floating-point results.
+        if not ordered or any(not math.isfinite(w) or w <= 0.0 for _, w in ordered):
+            raise ValueError("Invalid PPR edge weights")
+        scale = max(w for _, w in ordered)
+        scaled = [(v, w / scale) for v, w in ordered]
+        return scaled, sum(w for _, w in scaled)
+
     def ppr_associative_recall(
         self,
         seed_episode_ids: Optional[List[int]] = None,
@@ -2222,7 +2273,7 @@ class SBCVSAShardedHippocampus:
                 if u not in canonical_neighbors:
                     ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
                                      if v in self.episodes_vsa)
-                    canonical_neighbors[u] = (ordered, sum(weight for _, weight in ordered))
+                    canonical_neighbors[u] = self._ppr_weight_normalization(ordered)
                 nbrs, w_sum = canonical_neighbors[u]
                 if not nbrs:
                     p_next[u] = p_next.get(u, 0.0) + alpha * pu
@@ -2254,7 +2305,7 @@ class SBCVSAShardedHippocampus:
                     for cu, p_cu in sorted(c_curr.items()):
                         if cu not in canonical_concept_neighbors:
                             ordered = sorted(self.concept_adj.get(cu, {}).items())
-                            canonical_concept_neighbors[cu] = (ordered, sum(weight for _, weight in ordered))
+                            canonical_concept_neighbors[cu] = self._ppr_weight_normalization(ordered)
                         cnbrs, cw_sum = canonical_concept_neighbors[cu]
                         if not cnbrs:
                             c_next[cu] = c_next.get(cu, 0.0) + alpha * p_cu

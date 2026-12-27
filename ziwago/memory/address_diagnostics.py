@@ -285,3 +285,77 @@ def audit_chronological_replay_candidate(hippocampus, direction: str = "auto", *
             "native": summary(native_rows), "candidate": summary(candidate_rows), "windows": results,
             "comparison_scope": "strict provenance gate, not the default legacy transition policy",
             "claim": "same seed-priority mass and attested chronology only; no native scheduler or learning execution"}
+
+
+def audit_dht_ppr_truncation(dht, seed_episode_ids, *, damping: float = 0.85,
+                             max_iters: int = 15, top_k: int = 5,
+                             cutoff: float = 1e-6) -> dict:
+    """Compare finite-step directed graph transport with/without frontier pruning.
+
+    Explicit live episode seeds only (no concept or LSH seed inference).
+    The analytical bound is in exact arithmetic for substochastic transport;
+    implementation uses ordinary Python floating point and reports its observed
+    residual separately. No native recall or learning policy is modified.
+    """
+    if (type(max_iters) is not int or max_iters < 1
+            or type(top_k) is not int or top_k < 1
+            or not math.isfinite(float(damping)) or not 0.05 <= damping <= 0.95
+            or not math.isfinite(float(cutoff)) or cutoff < 0):
+        raise ValueError("Invalid PPR diagnostic controls")
+    ids = list(seed_episode_ids)
+    live = dht.episodes_vsa
+    if not ids or any(type(i) is not int or i not in live for i in ids):
+        raise ValueError("Expected explicit live episode seeds")
+    counts = Counter(ids)
+    p0 = {i: counts[i] / len(ids) for i in sorted(counts)}
+    edges = {}
+    for u in sorted(live):
+        row = sorted((v,w) for v,w in dht.ppr_adj.get(u, {}).items() if v in live)
+        if any(not math.isfinite(w) or w <= 0 for _,w in row):
+            raise ValueError("Nonpositive or nonfinite graph weights")
+        if not row:
+            edges[u] = ((u,1.0),)
+        else:
+            row,total=dht._ppr_weight_normalization(row)
+            edges[u]=tuple((v,w/max(1e-6,total)) for v,w in row)
+
+    def advance(p, threshold):
+        next_p={i:(1-damping)*x for i,x in p0.items()}
+        dropped=[]; visits=0
+        for u,x in sorted(p.items()):
+            if x < threshold:
+                dropped.append(x)
+                continue
+            for v,w in edges[u]:
+                next_p[v]=next_p.get(v,0.0)+damping*x*w
+                visits+=1
+        return next_p,math.fsum(dropped),visits
+
+    full=pruned=dict(p0)
+    bound=0.0; rows=[]; full_visits=pruned_visits=0
+    for step in range(1,max_iters+1):
+        full,_,fv=advance(full,0.)
+        pruned,dropped,pv=advance(pruned,cutoff)
+        full_visits+=fv;pruned_visits+=pv
+        bound=damping*(bound+dropped)
+        actual=math.fsum(abs(full.get(i,0.)-pruned.get(i,0.)) for i in full.keys()|pruned.keys())
+        rows.append({"step":step,"dropped_mass":dropped,"analytical_l1_bound":bound,
+                     "observed_l1_difference":actual})
+    full_rank=sorted(live,key=lambda i:(-full.get(i,0.),i))
+    pruned_rank=sorted(live,key=lambda i:(-pruned.get(i,0.),i))
+    cut=min(top_k,len(live))
+    top=pruned_rank[:cut]
+    gap=(pruned.get(top[-1],0.)-pruned.get(pruned_rank[cut],0.)
+         if cut<len(live) else None)
+    # Strict positive observed margin above the exact-arithmetic bound
+    # is only a sufficient, not necessary, condition. Keep a conservative
+    # floating tolerance; this is not an interval-arithmetic certificate.
+    separated=(gap is None or gap>bound+1e-12)
+    return {"protocol":"offline_finite_step_ppr_pruning_audit_v1",
+            "live_episodes":len(live),"damping":damping,"iterations":max_iters,
+            "cutoff":cutoff,"steps":rows,"full_edge_visits":full_visits,
+            "pruned_edge_visits":pruned_visits,
+            "full_top_ids":full_rank[:cut],"pruned_top_ids":top,
+            "pruned_score_gap":gap,"analytical_l1_bound":bound,
+            "top_membership_margin_condition":separated,
+            "claim":"analytical finite-step bound, floating numerical comparison; no stationary, native training or semantic recall guarantee"}
