@@ -63,31 +63,56 @@ def copy_checkpoint_tensor(source: torch.Tensor, *, dtype=None, out=None) -> tor
     """
     if not isinstance(source, torch.Tensor):
         raise TypeError("checkpoint tensor source must be a torch.Tensor")
+    if out is not None:
+        if not isinstance(out, torch.Tensor) or tuple(out.shape) != tuple(source.shape):
+            raise ValueError("checkpoint tensor destination shape mismatch")
+        if out is source or out.numel() == 0:
+            return out
     src = source.detach()
     if src.device.type != "cpu":
         src = src.to(device="cpu", copy=True)
     if out is not None:
-        if not isinstance(out, torch.Tensor) or tuple(out.shape) != tuple(src.shape):
-            raise ValueError("checkpoint tensor destination shape mismatch")
         if out.device.type != "cpu":
             owned = copy_checkpoint_tensor(src, dtype=dtype)
-            out.copy_(owned.to(device=out.device, dtype=out.dtype if dtype is None else dtype))
+            with torch.no_grad():
+                out.copy_(owned.to(device=out.device, dtype=out.dtype if dtype is None else dtype))
             return out
     try:
         source_array = src.numpy()
     except (TypeError, RuntimeError):
         # NumPy has no bfloat16 dtype. Copy its raw bytes, then restore the
         # Torch dtype from the independent byte buffer.
-        source_array = src.view(torch.uint8).numpy()
+        # A same-width integer view also supports noncontiguous BF16 without
+        # asking a Torch copy kernel to touch the original mmap storage.
+        raw_dtype = torch.int16 if src.element_size() == 2 else torch.uint8
+        source_array = src.view(raw_dtype).numpy()
         copied = torch.from_numpy(np.array(source_array, copy=True, order="C"))
         copied = copied.view(src.dtype).reshape(tuple(src.shape))
     else:
         if out is not None:
-            np.copyto(out.detach().numpy(), source_array, casting="unsafe")
-            return out
+            try:
+                destination_array = out.detach().numpy()
+            except (TypeError, RuntimeError):
+                # NumPy cannot write BF16. Read the mapping into ordinary
+                # owned memory and use the tracked Torch destination copy.
+                pass
+            else:
+                # The NumPy write does not increment a Torch tensor version.
+                # Mark the actual destination (and its aliases) BEFORE the
+                # copy, so rollback can repair even a partial failing write.
+                # See torch.autograd.graph.increment_version.
+                torch.autograd.graph.increment_version(out)
+                np.copyto(destination_array, source_array, casting="unsafe")
+                return out
         copied = torch.from_numpy(np.array(source_array, copy=True, order="C"))
     if dtype is not None and copied.dtype != dtype:
         copied = copied.to(dtype=dtype)
+    if out is not None:
+        # The byte bridge has already made an independent normal-memory source.
+        # Unlike the NumPy direct write, copy_ marks the destination version.
+        with torch.no_grad():
+            out.copy_(copied.to(device=out.device))
+        return out
     return copied
 
 

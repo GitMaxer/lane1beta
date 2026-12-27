@@ -75,7 +75,9 @@ def _frame_evidence_reference(loop, out):
                 or source.device != spikes.device or not bool(torch.isfinite(spikes).all())
                 or not torch.is_tensor(activity) or activity.shape != source.shape
                 or activity.device != source.device or not bool(torch.isfinite(activity).all())
-                or bool((activity < 0).any())):
+                or bool((activity < 0).any())
+                or not bool(((spikes == 0) | (spikes == 1)).all())
+                or not torch.equal(activity > 0, source != -1)):
             raise ValueError("Missing or invalid final Mesh source/raster/activity evidence")
         zones = source[0, source[0] >= 0].long()
         active = bool(zones.numel())
@@ -143,7 +145,9 @@ def _frame_evidence_packed(loop, out):
             valid = (((source >= -2) & (source < z)).all(1)
                      & torch.isfinite(spikes).all(dim=(1, 2))
                      & torch.isfinite(activity).all(1)
-                     & (activity >= 0).all(1))
+                     & (activity >= 0).all(1)
+                     & ((spikes == 0) | (spikes == 1)).all(dim=(1, 2))
+                     & ((activity > 0) == (source != -1)).all(1))
             chosen = source >= 0
             active = chosen.any(1)
             zone_support = (spikes > 0).any(2)

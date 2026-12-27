@@ -28,6 +28,9 @@ def _frames(t, z=16, n=1024):
             source.fill_(-2)  # recurrence only, no cortical winner
         elif i % 7 == 0:
             source.fill_(-1)  # silence, no cortical winner
+        # Physical Mesh sets -1 iff output activity is zero. Keep the synthetic
+        # speed/parity fixture admissible under that actual native contract.
+        activity.clamp_min_(torch.finfo(activity.dtype).tiny).masked_fill_(source == -1, 0)
         frames.append(SimpleNamespace(tick_id=i, mesh_final_source=source,
             spikes_by_zone=spikes, mesh_activity=activity))
     return frames
