@@ -86,11 +86,41 @@ def study(seed):
                       first_prior=baseline[0]['prior'].tolist(),actual_ticks=ticks),arms=arms)
 
 
+def near_tie_control():
+    """Demonstrate the finite-precision limitation of common-mode invariance.
+
+    This is an artificial router boundary fixture, not typical learned logits.
+    Existing native route and integrated tick are unmodified. Zero router weights
+    and distinct tiny homeostatic thresholds are real fixture parameters.
+    """
+    core=fixture(19,capacitance=.1,ff_strength=2.,dwell=3)
+    core.moe_cortex.w_router.zero_()
+    eps=2.**-29
+    core.moe_cortex.homeostatic_expert_theta.copy_(torch.tensor([0.,-eps,-2*eps]))
+    before=data_sha256(core.export_runtime_state());rows={}
+    for floor in (.5,0.):
+        with core.evaluation_context():
+            core.life.ast_priority.fill_(floor)
+            out=core.life.tick(core,torch.linspace(.05,.15,64),hippocampal_learning_override=False)
+            f=out.zone_event_frames[-1]
+            # Native route receives these affine prior logits at tick 1 (no
+            # prior expert history). This vector is an independent FP32 oracle.
+            translated=torch.tensor([0.,eps,2*eps])+(floor-.5)
+            rows[str(floor)]=dict(translation=translated.tolist(),
+                active=list(f.active_zone_ids),gate=core.life.trn.gate.tolist(),
+                route=f.zone_weights.tolist(),raw_frame_sha=data_sha256((f.zone_afferents,
+                    f.zone_weights,f.spikes_by_zone,f.mesh_final_source)),tick=int(core.chemistry.tick))
+        assert data_sha256(core.export_runtime_state())==before
+    assert rows['0.5']['active']!=rows['0.0']['active']
+    assert rows['0.5']['gate']==rows['0.0']['gate']
+    return dict(anchor=before,restored=data_sha256(core.export_runtime_state()),fixture_epsilon=eps,
+                actual_ticks=2,arms=rows)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
     torch.set_num_threads(1)
     report=dict(mode='OFFLINE_NATIVE_AST_COMMON_MODE_CONTROL',studies=[study(19),study(73)],
-                release_permitted=False,dynamic_change_proposed=False)
+                near_tie=near_tie_control(),release_permitted=False,dynamic_change_proposed=False)
     Path(a.output).write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+'\n')
 
 if __name__=='__main__':main()
