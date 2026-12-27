@@ -653,3 +653,17 @@ normal behavior and native clocks are unchanged. No target-conditioned gate
 or logits injection. A matched initial anchor is not matched pretarget state.
 No automatic native activation, weight install, retention certification, or
 G3 acceptance. All other mechanisms return detached proposals/diagnostics.
+
+### CAM Phase II — same-target-state capture and reserve-only calibration
+
+[Phase II protocol and raw fixture evidence](archive/CAM_PHASE2_NATIVE_2026-12-27.md).
+`python -m ziwago.research stepwise` performs exact nested restore of full
+pretarget state for one source-gain-off comparison; actual registered full
+vocabulary/event evidence and unscored attempts are explicit. `calibrate`
+fits family-balanced train-only reliability; dev admission or fallback 1.
+A separate same-anchor native comparison may use admitted gains only on
+predeclared independent reserve families, during real read-only evaluation.
+No target enters the cue hook. `--factorial-summary` checks four independent
+BASE/CA3/cue/both policies and reports paired family effects, not retention.
+The tiny CA3 and STP native probes are owner-level causal experiments, with
+negative controls; no G3, live training or physiological release claim.

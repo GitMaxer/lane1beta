@@ -75,7 +75,7 @@ def run_native_cam_comparison(core, capture_cases, generation_cases, *, anchor_p
                               anchor_receipt, policies: Mapping[str,CAMPolicy],
                               disposable=False, max_positions=256,
                               max_tokens=16, max_physical_ticks=16384,
-                              max_seconds=300.):
+                              max_seconds=300., learned_calibration=None):
     """Run immutable candidate policies AND unmodified baseline on actual Flat.
 
     Capture and generation semantic families must be independent; identity,
@@ -91,10 +91,11 @@ def run_native_cam_comparison(core, capture_cases, generation_cases, *, anchor_p
     if disposable is not True:raise ValueError('Require an explicitly disposable exact receiver')
     _limit(max_positions,'max_positions');_limit(max_tokens,'max_tokens',128);_limit(max_physical_ticks,'max_physical_ticks')
     if type(max_seconds) not in (int,float) or not math.isfinite(max_seconds) or max_seconds<=0:raise ValueError('Invalid wall-time budget')
-    if (not isinstance(policies,Mapping) or not 1<=len(policies)<=16
-            or any(not isinstance(k,str) or not k.strip() or k=='baseline' or type(v) is not CAMPolicy for k,v in policies.items())):
+    if (not isinstance(policies,Mapping) or not 0<=len(policies)<=16 or (not policies and learned_calibration is None)
+            or any(not isinstance(k,str) or not k.strip() or k in ('baseline','calibrated') or type(v) is not CAMPolicy for k,v in policies.items())):
         raise ValueError('Require named immutable research arms; baseline is automatic')
     arms={'baseline':CAMPolicy(),**dict(policies)}
+    if learned_calibration is not None:arms['calibrated']=CAMPolicy()
     capture,generation=tuple(capture_cases),tuple(generation_cases)
     start=time.monotonic(); used=0; report={}
     proof=preflight_trace_anchor(core,anchor_path,anchor_receipt)
@@ -117,8 +118,21 @@ def run_native_cam_comparison(core, capture_cases, generation_cases, *, anchor_p
     assert_anchor()
     try:
         _case_inventory(core,capture,generation);assert_anchor()
+        calibration_binding=None
+        if learned_calibration is not None:
+            from .cam_calibration import ReliabilityCalibration
+            from .cam_stepwise import source_anchor_binding
+            calibration_binding=source_anchor_binding(proof['anchor'])
+            if type(learned_calibration) is not ReliabilityCalibration or learned_calibration.source_anchor_sha256!=calibration_binding:
+                raise ValueError('Learned reliability calibration does not bind this exact receiver/source')
+            eval_families={c.family_id for c in capture+generation}
+            if eval_families & (set(learned_calibration.train_families)|set(learned_calibration.dev_families)):
+                raise ValueError('Calibration training/development family overlaps native independent evaluation')
+            if not eval_families <= set(learned_calibration.reserve_families):
+                raise ValueError('Independent native families must be predeclared reserve')
         for name,policy in arms.items():
-            with _evaluation_trial(core,policy) as intervention:
+            with _evaluation_trial(core,policy,_calibration_model=learned_calibration if name=='calibrated' else None,
+                                   _calibration_anchor=calibration_binding if name=='calibrated' else None) as intervention:
                 batch,receipt=capture_native_replay_cases(core,capture,anchor_path=anchor_path,
                     anchor_receipt=anchor_receipt,disposable=True,max_positions=max_positions,**remaining())
                 used+=receipt['physical_ticks_including_prefill'];assert_anchor()
@@ -141,4 +155,5 @@ def run_native_cam_comparison(core, capture_cases, generation_cases, *, anchor_p
             'wall_seconds':time.monotonic()-start,'arms':report,'same_initial_anchor':True,
             'same_target_state_before_scoring':False,'release_permitted':False,
             'assimilation_claimed':False,'retention_verified':False,
+            'calibration_status':learned_calibration.status if learned_calibration is not None else None,
             'note':'Positive old-knowledge retention and new learning after release require separate native evidence.'}

@@ -3161,7 +3161,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # CAM is an explicit, target-blind, exact-receiver evaluation arm only.
         # The default branch keeps the original arithmetic and raw decoder.
         cam_policy = current_cue_policy(self, cortical_learning=cortical_learning,
-                                        include_auxiliary_heads=include_auxiliary_heads)
+                                        include_auxiliary_heads=include_auxiliary_heads,
+                                        source_score_diagnostics=source_score_diagnostics,
+                                        context_norms=context_norms, position=pos,
+                                        ca3_match_resonance=apical_match_resonance,
+                                        ca3_trace_status=apical_trace_status)
         cam_context_receipt = None
         if cam_policy is not None:
             mesh_state, cam_context_receipt = mix_native_cues(

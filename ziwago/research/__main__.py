@@ -31,11 +31,38 @@ def main(argv=None):
     n.add_argument('--disposable',action='store_true',required=True);n.add_argument('--out',required=True,type=Path)
     n.add_argument('--positions',type=int,default=256);n.add_argument('--tokens',type=int,default=16)
     n.add_argument('--physical-ticks',type=int,default=16384);n.add_argument('--seconds',type=float,default=300.)
+    n.add_argument('--calibration-model',type=Path,help='Private fitted reliability artifact bound to exact state/source')
+    n.add_argument('--factorial-summary',action='store_true',help='Require baseline/ca3_only/cue_only/combined and summarize paired family effects')
+    w=sub.add_parser('stepwise',help='Exact same-target-state source-off data capture, no live installation')
+    w.add_argument('--factory',required=True);w.add_argument('--anchor',required=True,type=Path);w.add_argument('--anchor-receipt',required=True,type=Path)
+    w.add_argument('--cases',required=True,type=Path,help='JSON array of declared train/dev NativeReplayCase rows')
+    w.add_argument('--disposable',action='store_true',required=True);w.add_argument('--out',required=True,type=Path)
+    w.add_argument('--positions',type=int,default=128);w.add_argument('--physical-ticks',type=int,default=32768);w.add_argument('--seconds',type=float,default=300.)
+    fit=sub.add_parser('calibrate',help='Fit detached train-only source reliability; held-out dev admission')
+    fit.add_argument('--pairs',required=True,type=Path);fit.add_argument('--split',required=True,type=Path,help='JSON train, dev, reserve semantic families')
+    fit.add_argument('--l2',type=float,default=.1);fit.add_argument('--out',required=True,type=Path)
     a=p.parse_args(argv)
     if a.out is not None and (a.out.exists() or a.out.is_symlink()):p.error('Refusing to overwrite an existing report')
     if a.command=='references':
         from .cam_suite import run_reference_suite
         report=run_reference_suite(a.seed)
+    elif a.command=='stepwise':
+        from .cam_stepwise import capture_cam_source_pairs
+        from ziwago.organism.native_replay_capture import NativeReplayCase
+        capture=[NativeReplayCase(**{**x,'acceptable_responses':tuple(x['acceptable_responses']) if x.get('acceptable_responses') is not None else None}) for x in _json(a.cases)]
+        core=_factory(a.factory)()
+        report=capture_cam_source_pairs(core,capture,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),
+            disposable=a.disposable,max_positions=a.positions,max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
+    elif a.command=='calibrate':
+        from .cam_calibration import fit_source_reliability
+        captured,split=_json(a.pairs),_json(a.split)
+        if captured.get('schema')!='ziwago.cam_source_pair_capture.v1' or captured.get('anchor_restored') is not True:p.error('Require verified stepwise capture report')
+        if set(split)!={'train','dev','reserve'}:p.error('Require declared family partitions')
+        model=fit_source_reliability(captured['source_reliability_pairs'],source_anchor_sha256=captured['source_anchor_sha256'],
+              train_families=split['train'],dev_families=split['dev'],reserve_families=split['reserve'],l2=a.l2)
+        with a.out.open('x',encoding='utf-8') as f:f.write(model.to_json()+'\n')
+        print(f'{model.status}: calibration artifact saved; production gate remains disabled')
+        return
     else:
         from .cam_policy import CAMPolicy
         from .cam_native import run_native_cam_comparison
@@ -47,9 +74,16 @@ def main(argv=None):
         generation=[GenerationCase(**{**x,'accepted':tuple(x['accepted'])}) for x in config['generation']]
         policies={k:CAMPolicy(**v) for k,v in config['policies'].items()}
         core=_factory(a.factory)()
+        calibration=None
+        if a.calibration_model is not None:
+            from .cam_calibration import ReliabilityCalibration
+            calibration=ReliabilityCalibration.from_json(a.calibration_model.read_text(encoding='utf-8'))
         report=run_native_cam_comparison(core,capture,generation,anchor_path=a.anchor,anchor_receipt=_json(a.anchor_receipt),
             policies=policies,disposable=a.disposable,max_positions=a.positions,max_tokens=a.tokens,
-            max_physical_ticks=a.physical_ticks,max_seconds=a.seconds)
+            max_physical_ticks=a.physical_ticks,max_seconds=a.seconds,learned_calibration=calibration)
+        if a.factorial_summary:
+            from .cam_factorial import summarize_factorial
+            report['factorial']=summarize_factorial(report)
     text=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
     if a.out is None:print(text)
     else:

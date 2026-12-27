@@ -599,3 +599,29 @@ Runtime-source SHA:
 No master checkpoint, private corpus, current separately pinned pilot, or GPU
 job modified. New exact G3 A–G preflight, actual heldout free speech, retention
 and continued local learning are required before any proposed native release.
+
+### CAM Phase II — native causal diagnostics (2026-12-27 EET)
+
+[Protocol, negative results, and reproducible native CPU receipts](archive/CAM_PHASE2_NATIVE_2026-12-27.md). Previous CAM commit `9323773` passed both hosted GitHub Tests and Python syntax. New executable small actual-native CA3 load/noise/overlap and STP causal resource-chain experiments. Exact same-target step reliability pairs, train/dev family calibration with conservative unit-gain fallback, and four-arm native factorial summary. Optional calibrated cue gain is target-blind, exact-anchor and evaluation-only; ordinary runtime unchanged.
+
+Actual 2×128 synthetic microtrain fixture: 7/14 baseline positions eventful,
+28/56 source pairs scored, 28 missing retained. All four source calibrators
+abstain; independent calibration arm has zero attenuation. All 2/2 free
+responses eventless for each BASE/CA3-only/cue-only/combined arm; no positive
+competence baseline or proof of speech. Native CA3 at load 16/64, .2 noise:
+86.85% bits early vs 67.81% final, but at 32/64 early below original cue and
+fewer exact patterns than final. Native Genesis resource-chain causal response
+remains nonzero through 128 silent fixture ticks; not evidence of improved
+native learning. See underlying receipts; no G3 or GPU execution.
+
+Final selected CPU contract (234 entries): **3039 passed, 8 skipped,
+15 subtests passed** in 129.96 s (Torch 2.16.0+cpu; Python 3.12.16).
+**6987** tests collected; not all executed. 152 CAM tests, +43 Phase II.
+Cross-checkout small default-state comparison vs original main matches
+27/33 raw digests; six raw differences are wall latency and pre-existing
+process-local pointer stamp. Separate projected comparison 33/33; all raw
+restored state and wake checks match. [Receipt](archive/cam_phase2_default_parity_cpu.json).
+Native rollback checks are exact without projection. New runtime-source SHA
+`c26a263301885a79ec9875eee8ab3462d888e543b3450632aca352bd57a16ca2`.
+Main, master checkpoint and prior pinned G3/GPU work unchanged. G3 preflight,
+independent free output and positive old/new retention remain necessary.

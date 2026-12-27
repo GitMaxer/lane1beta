@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 
@@ -53,34 +53,78 @@ def _readonly(core):
 
 
 @contextmanager
-def _evaluation_trial(core, policy: CAMPolicy):
-    """Private scope used by the exact-anchor native comparison only."""
+def _evaluation_trial(core, policy: CAMPolicy, *, _nested=False, _calibration_model=None, _calibration_anchor=None):
+    """Private scope used by exact-anchor native comparison and target probes.
+
+    ``_nested`` is reserved for an already active read-only native transaction
+    whose caller verifies state/RNG rollback for each individual intervention.
+    """
     if type(policy) is not CAMPolicy or _ACTIVE.get() is not None:
         raise ValueError('One explicit immutable CAM policy per trial required')
-    if int(getattr(core,'_evaluation_depth',0)) != 0:
-        raise ValueError('CAM trial must start outside native evaluation')
+    depth=int(getattr(core,'_evaluation_depth',0))
+    if type(_nested) is not bool or (depth<=0 if _nested else depth!=0):
+        raise ValueError('CAM trial has the wrong native evaluation boundary')
     dual = getattr(getattr(core,'life',None),'hippo',None)
     hippo = getattr(dual,'episodic',None)
     if policy.ca3_read_iteration is not None and hippo is None:
         raise ValueError('CA3 intervention needs the exact native episodic owner')
+    if _calibration_model is not None:
+        from .cam_calibration import ReliabilityCalibration
+        if (type(_calibration_model) is not ReliabilityCalibration or
+                _calibration_anchor!=_calibration_model.source_anchor_sha256):
+            raise ValueError('Calibration must bind the exact receiver state and runtime source')
     report = {"cue_interventions": 0, "ca3_calls": 0, "ca3_shortened_calls": 0}
-    token = _ACTIVE.set((core, hippo, policy, report))
+    if _calibration_model is not None:
+        report.update(calibrated_positions=0, calibration_attenuated_positions=0)
+    token = _ACTIVE.set((core, hippo, policy, report, _calibration_model, _calibration_anchor))
     try:
         yield report
     finally:
         _ACTIVE.reset(token)
 
 
-def current_cue_policy(core, *, cortical_learning, include_auxiliary_heads):
-    """Return a policy only for the exact receiver in a read-only token path."""
+def current_cue_policy(core, *, cortical_learning, include_auxiliary_heads,
+                       source_score_diagnostics=None, context_norms=None, position=None,
+                       ca3_match_resonance=None, ca3_trace_status=None):
+    """Return a policy only for the exact receiver in a read-only token path.
+
+    Learned modulation sees exactly the pre-Mesh source diagnostics, never the
+    current target, decoder logits, or any outcome. Failed calibration defaults
+    to unit gain and never activates a live path.
+    """
     current = _ACTIVE.get()
-    if current is None or current[0] is not core or not current[2].changes_cues:
+    if current is None or current[0] is not core:
+        return None
+    policy=current[2]; model=current[4]
+    if model is None and not policy.changes_cues:
         return None
     _readonly(core)
     if cortical_learning is not False or include_auxiliary_heads is not False:
         raise RuntimeError('CAM cue control is prohibited on teaching paths')
+    if model is not None:
+        if not isinstance(source_score_diagnostics,dict) or not isinstance(context_norms,dict) or type(position) is not int:
+            raise ValueError('Calibration requires actual pretarget source observation')
+        from ziwago.evaluation.mesh_source_reliability import FEATURE_KEYS
+        gains={}
+        for name in ('readout','episodic','tdr','ca3'):
+            d=source_score_diagnostics[name]; cue_norm=float(context_norms[name])
+            features={k:d.get(k) for k in FEATURE_KEYS}
+            features.update(source_status=d.get('status','unknown'),score_semantics=d.get('score_semantics','unknown'),
+                            cue_norm=cue_norm,cue_available=cue_norm>0.,response_position=position)
+            if name=='ca3':
+                # This channel's auxiliary diagnostics are not required for
+                # the fixed shared numeric feature basis used by calibration.
+                features.update(measured_match_resonance=ca3_match_resonance,trace_status=ca3_trace_status)
+            gain=model.predict_gain(name,features,source_anchor_sha256=current[5])
+            if type(gain) not in (int,float) or not math.isfinite(gain) or not 0<=gain<=1:
+                raise ValueError('Rejected nonfinite calibration gain')
+            gains[f'{name}_gain']=getattr(policy,f'{name}_gain')*gain
+        current[3]['calibrated_positions']+=1
+        current[3]['calibration_attenuated_positions']+=int(any(value<1. for value in gains.values()))
+        policy=replace(policy,**gains)
+    if not policy.changes_cues:return None
     current[3]["cue_interventions"] += 1
-    return current[2]
+    return policy
 
 
 def current_ca3_steps(owner, nominal_steps):

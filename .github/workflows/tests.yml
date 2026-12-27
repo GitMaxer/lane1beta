@@ -259,6 +259,23 @@ jobs:
           name: cam-reference-receipt
           path: cam-reference-receipt.json
           if-no-files-found: error
+      - name: Run bounded CAM Phase II native fixture mechanisms
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          python -m tools.probes.cam_native_ca3_frontier --loads 8 16 32 --noises .1 .2 --overlaps 0 .3 --out cam-ca3-frontier.json
+          python -m tools.probes.cam_native_stp_chain --output cam-stp-chain.json
+          python -m tools.probes.cam_native_phase2 --out cam-native-phase2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cam-native-phase2-receipts
+          path: |
+            cam-ca3-frontier.json
+            cam-stp-chain.json
+            cam-native-phase2.json
+          if-no-files-found: error
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU
