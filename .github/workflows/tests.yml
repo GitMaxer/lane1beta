@@ -390,6 +390,17 @@ jobs:
           name: cam-native-phase12-receipt
           path: cam-native-phase12.json
           if-no-files-found: error
+      - name: Run bounded CAM Phase XIII native protected joint credit
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m tools.probes.cam_native_phase13 --seeds 17 --arms joint joint_rotated --out cam-native-phase13.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cam-native-phase13-receipt
+          path: cam-native-phase13.json
+          if-no-files-found: error
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU

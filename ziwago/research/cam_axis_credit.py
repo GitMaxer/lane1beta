@@ -24,11 +24,13 @@ class AxisCreditPolicy:
     protected_drift:float=1e-5
     balance_strength:float=.5
     balance_temperature:float=.5
+    joint_strength:float=.5
+    joint_margin:float=.05
     def __post_init__(self):
-        if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated')
-            or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift,self.balance_strength,self.balance_temperature))
+        if (self.mode not in ('base','protected','aligned','rotated','balanced','balance_rotated','joint','joint_rotated')
+            or any(type(v) not in (int,float) or not math.isfinite(v) for v in (self.radius,self.strength,self.margin,self.temperature,self.protected_drift,self.balance_strength,self.balance_temperature,self.joint_strength,self.joint_margin))
             or not 0<self.radius<=4 or not 0<=self.strength<=1 or not 0<=self.margin<=2 or not .1<=self.temperature<=2
-            or not 1e-7<=self.protected_drift<=1e-4 or not 0<=self.balance_strength<=1 or not .1<=self.balance_temperature<=2):
+            or not 1e-7<=self.protected_drift<=1e-4 or not 0<=self.balance_strength<=1 or not .1<=self.balance_temperature<=2 or not 0<=self.joint_strength<=1 or not 0<=self.joint_margin<=2):
             raise ValueError('Bounded shared-axis credit policy')
 
 
@@ -145,7 +147,7 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
             go=go.detach().to(device='cpu',dtype=torch.float64).clone()
             if (stop.shape!=(D,) or go.shape!=(D,) or not bool(torch.isfinite(stop).all() and torch.isfinite(go).all())
                 or mid is None or not torch.equal((stop+go)*.5,mid)):raise ValueError('Paired midpoint does not match observed coordinates')
-        if policy.mode in ('balanced','balance_rotated') and mid is not None and stop is None:
+        if policy.mode in ('balanced','balance_rotated','joint','joint_rotated') and mid is not None and stop is None:
             raise ValueError('Balance needs both genuinely observed training coordinates')
         refdiff=stop-go if stop is not None else None
         for index,sign,partner in ((a,1,go),(b,-1,stop)):
@@ -167,7 +169,8 @@ def axis_credit_trial(core,*,policy,train_pairs,fork_indices,calibration,trainin
         summary.update(final_displacement=float(d.norm()),final_protected_drift=float((Q.T@d).norm()) if Q.shape[1] else 0.,
                        nonzero_steps=sum(r['nonzero_projector_step'] for r in s['rows']),
                        auxiliary_events=sum(r['auxiliary_requested_norm']>0 for r in s['rows']),
-                       balance_events=sum(r['balance'] is not None and r['balance']['auxiliary_norm']>0 for r in s['rows']))
+                       balance_events=sum(r['balance'] is not None and r['balance']['auxiliary_norm']>0 for r in s['rows']),
+                       joint_events=sum(r['joint'] is not None and r['joint']['chosen_auxiliary_norm']>0 for r in s['rows']))
         if summary['final_displacement']>policy.radius or summary['final_protected_drift']>policy.protected_drift:raise RuntimeError('Final axis budget exceeded')
     except BaseException:
         from ziwago.cortex.spiking_language import _PREDICTIONS
@@ -188,7 +191,7 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
     if (slot in s['visited'] or row['error_observed'] is not True or row['native_event'] is not True
         or data_sha256(logits)!=row['raw_logits_sha256']):raise RuntimeError('Native forward credit identity mismatch')
     p=s['policy'];W=loop.w_projector;axis=s['axis'];Q=s['Q'];aux=torch.zeros_like(W,dtype=torch.float64)
-    gate=0.;slope=0.;gap=None;balance=None;extra=None;axis_requested_norm=0.
+    gate=0.;slope=0.;gap=None;balance=None;extra=None;axis_requested_norm=0.;joint=None;joint_rows=None
     pair_mid=pair_live_diff=pair_ref=None;before_w=None;pair_cols=None
     if slot in s['slots']:
         sign,cont,mid,scale,partner,refdiff=s['slots'][slot]
@@ -216,6 +219,20 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
                                reference_difference_sha256=data_sha256(refdiff),live_read_sha256=data_sha256(read))
                 if p.mode in ('balanced','balance_rotated'):
                     aux[:,eos]+=extra;aux[:,c]-=extra
+                if p.mode in ('joint','joint_rotated'):
+                    from .cam_pair_joint import joint_request
+                    # Solve relative to the *unrounded projected native base
+                    # proposal*, not a separately installed patch. The total
+                    # request will be clipped/rounded by bounded_delta.
+                    base=gain*torch.outer(orthogonal(read.double(),Q),error.double())
+                    w_base=before_w+base[:,eos]-base[:,c]
+                    native_cap=gain*float(torch.outer(read.double(),error.double()).norm())
+                    radius=math.sqrt(2.)*p.joint_strength*native_cap
+                    correction,joint,joint_rows=joint_request(read.double(),partner,w_base,Q,
+                        sign=sign,radius=radius,margin=p.joint_margin,rotated=p.mode=='joint_rotated')
+                    aux[:,eos]+=correction;aux[:,c]-=correction
+                    joint.update(actual_pre_margins=(joint_rows@before_w).tolist(),
+                                 cached_partner_sha256=data_sha256(partner),live_read_sha256=data_sha256(read))
     candidate,receipt=bounded_delta(W,s['origin'],read,error,gain,Q,aux,p)
     W.copy_(candidate);s['visited'].add(slot)
     if balance is not None:
@@ -224,7 +241,12 @@ def axis_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_dec
         balance.update(mixed_h_after=h,mixed_s_after=ss,mixed_min_pair_margin_after=ss*.5-abs(h),
                        reference_s_after=float(pair_ref@after_w),reference_h_after=float(s['slots'][slot][2]@after_w),actual_total_delta_h=h-balance['mixed_h_before'],
                        actual_total_delta_mixed_s=ss-balance['mixed_s_before'])
+    if joint is not None:
+        eos,c=pair_cols;after_w=W[:,eos].double()-W[:,c].double()
+        actual=joint_rows@after_w
+        joint.update(actual_rounded_margins=actual.tolist(),actual_residual_deficits=(p.joint_margin-actual).clamp_min(0).tolist(),
+                     actual_rounded_both_met=bool((actual>=p.joint_margin).all()))
     receipt.update(pair_index=slot[0],position=slot[1],target=row['target'],matched_fork=slot in s['slots'],
-                   gate=gate,slope=slope,actual_pair_gap=gap,raw_logits_sha256=row['raw_logits_sha256'],shared_axis_requested_norm=axis_requested_norm,balance=balance)
+                   gate=gate,slope=slope,actual_pair_gap=gap,raw_logits_sha256=row['raw_logits_sha256'],shared_axis_requested_norm=axis_requested_norm,balance=balance,joint=joint)
     s['rows'].append(receipt)
     return receipt['native_requested_norm'],receipt['applied_norm']

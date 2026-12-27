@@ -810,3 +810,32 @@ support bound is conditional on preserving contrast, not a certificate
 about evolving features. Four protected matched training arms and actual
 old/fresh paired free/conditional checks; no retention or G3 admission
 inferred from a midpoint request alone.
+
+### CAM Phase XIII — protected two-row joint local auxiliary credit
+
+`python -m tools.probes.cam_native_phase13 --seeds 17 31 53 --out phase13.json`
+uses a real observed supervised fork and its opposite genuine cached
+TRAIN feature (mixed-time), with the actual current W and hypothetical
+unrounded projected native base SGD request. For signed rows A0=(x_s,-x_g),
+A=A0P, target pair margin m, deficits b=m-A0 w_base, solve A z>=b in
+the protected complement. The two-row Gram active-set enumeration
+verifies numerical KKT for minimum auxiliary norm; bounded search
+returns explicit feasible uniform-slack upper bound and independent
+lower bound lambda·b-R||A^T lambda|| for a nonnegative simplex
+lambda. Positive guarded lower bound certifies radius incompatibility,
+not a failure of a heuristic search; rank ambiguous cases remain
+inconclusive. Each receipt records two-row Gram, active coefficients,
+support witness, numerical guards and slack limits for independent
+arithmetic checking. Equal/opposite local column halves yield a
+projector auxiliary norm ||z||/sqrt(2). A same-norm rotated null in the
+protected complement of both constraints is the matched control.
+The joint request is not a solution of the final rounded combined
+step: native per-step cap/final ball/Q-drift clipping is applied to
+the full base plus auxiliary request; verify actual canonical margins
+and residual after the real rounded native update. Ordinary forward,
+CE/contrast, cortex/Mesh learning and inference remain unchanged.
+Prospective frozen per-pair diagnostic at radius 2 is optimistic
+individual two-column geometry, not simultaneous pair/full-vocabulary
+fit. Exact source/owner/train manifest, old positive-baseline
+retention and independent free/fresh native evaluation; no G3 or
+external install.

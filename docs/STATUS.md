@@ -714,3 +714,21 @@ protection), not retention admission. 3,170 CPU tests, 8 skipped,
 15 subtests and 1,007 NightLab/native seam. Default projected parity and
 exact own-anchor restoration checked. No G3, deployment, external
 inference decoder or main update.
+
+### CAM Phase XIII — protected two-row joint credit (2026-12-28 EET)
+
+[Mathematical protocol and native results](archive/CAM_PHASE13_JOINT_CREDIT_2026-12-27.md).
+Four uses of a matched native training schedule over three seeds, 576
+free rollouts, 1,980 exact conditional native-logit reconstructions,
+8,635 evaluation ticks. Frozen individual protected radius-2 pairs:
+16/36 feasible numerical auxiliary requests, 20/36 radius-infeasible
+witnesses. Actual joint 55/61 local requests radius-infeasible;
+optimistic ideal full native step rules out 109/120 true/null mixed
+events. True joint mean weaker-margin improvement .27750 vs rotated
+.10523 at common actual event slots, fresh mean weaker margin still
+negative, 0/48 fresh both-correct free pairs. Joint retains 3/3 old
+trained but only 1/3 old model-unseen positives; no retention admission.
+3,181 CPU tests, 8 skipped, 15 subtests and 1,007 NightLab/native seam;
+additional receipt-only full-step audit test passed. Default projected
+parity and exact own-anchor restoration checked. No G3, deployment,
+external inference decoder or main update.
