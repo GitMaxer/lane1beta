@@ -945,6 +945,67 @@ class IntegratedOrganism:
         """Acknowledge a torn tick and resume service without a state restore."""
         self._torn_tick = None
 
+    @staticmethod
+    def _admit_tick_chemistry_structure(roots: dict) -> None:
+        """Same-version chemistry images must contain all native owner fields.
+
+        Exact rollback may deliberately preserve malformed *values*, just as
+        it preserves an invalid replay queue. Missing serialized fields are
+        different: loading one would erase an owner attribute or silently
+        inherit the dataclass default. Do not perform migration in this API.
+        """
+        from dataclasses import fields
+        from ..config import ChemistryCfg
+        from .physiology import PhysiologyConfig, V20ChemState
+        from ..cortex.moe_cortex import _resolve_runtime_class
+
+        entry = roots["chemistry"]
+        attrs = entry.get("attributes") if isinstance(entry, dict) else None
+        required = {"cfg", "physiology_cfg", "s", "n_zones", "tick", "time_ms",
+                    "phase", "is_awake", "phase_elapsed_ms", "zone_atp",
+                    "zone_ado", "zone_load", "vlpo", "phase_events",
+                    "ticks_awake", "ticks_asleep", "reward_events",
+                    "last_reward", "last_inputs"}
+        if not isinstance(attrs, dict) or not required.issubset(attrs):
+            raise ValueError("tick snapshot incomplete chemistry owner attributes")
+
+        def dereference(node):
+            # Native chemistry normally owns these dataclasses directly.
+            # Preserve supported shared-object topology when already emitted
+            # through another root, without a second tree walk on normal inputs.
+            if isinstance(node, dict) and "__object_ref__" in node:
+                reference = node["__object_ref__"]
+                pending = [roots]
+                while pending:
+                    candidate = pending.pop()
+                    if isinstance(candidate, dict):
+                        if candidate.get("__object_id__") == reference and "__object__" in candidate:
+                            return candidate
+                        pending.extend(candidate.values())
+                    elif isinstance(candidate, (list, tuple)):
+                        pending.extend(candidate)
+                raise ValueError("tick snapshot missing referenced chemistry owner")
+            return node
+
+        for name, cls in (("cfg", ChemistryCfg),
+                          ("physiology_cfg", PhysiologyConfig),
+                          ("s", V20ChemState)):
+            node = dereference(attrs[name])
+            tag = node.get("__object__") if isinstance(node, dict) else None
+            expected = f"{cls.__module__}:{cls.__name__}"
+            if tag != expected:
+                try:
+                    module, class_name = tag.split(":", 1)
+                    compatible = issubclass(_resolve_runtime_class(module, class_name), cls)
+                except (TypeError, ValueError, AttributeError, ImportError):
+                    compatible = False
+                if not compatible:
+                    raise ValueError(f"tick snapshot chemistry {name} has wrong owner type")
+            contents = node.get("attributes")
+            if (not isinstance(contents, dict)
+                    or not {field.name for field in fields(cls)}.issubset(contents)):
+                raise ValueError(f"tick snapshot incomplete chemistry {name} attributes")
+
     def export_tick_snapshot(self, core) -> dict:
         """Capture the full dynamic state one tick can mutate.
 
@@ -965,9 +1026,11 @@ class IntegratedOrganism:
         roots = {"life": self, "chemistry": core.chemistry,
                  "son_column": core.son_column, "moe_cortex": core.moe_cortex}
         numpy_state = np.random.get_state()
+        encoded_roots = export_runtime_tree(roots)
+        self._admit_tick_chemistry_structure(encoded_roots)
         return {
             "runtime_version": self._TICK_SNAPSHOT_RUNTIME_VERSION,
-            "roots": export_runtime_tree(roots),
+            "roots": encoded_roots,
             "torch_rng": torch.get_rng_state(),
             "python_rng": random.getstate(),
             "numpy_rng": {"name": numpy_state[0],
@@ -1029,6 +1092,7 @@ class IntegratedOrganism:
         # Shared-object references are validated across the four roots in the
         # same order as export. No clone or live state write is needed.
         validate_runtime_tree_data(ordered)
+        self._admit_tick_chemistry_structure(ordered)
         try:
             cpu_rng = state["torch_rng"]
             if (not isinstance(cpu_rng, torch.Tensor) or cpu_rng.dtype != torch.uint8

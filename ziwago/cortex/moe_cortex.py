@@ -156,6 +156,24 @@ def _zone_context_host_values(atp, ado, f_mod, enabled):
             f_mod.detach().cpu().tolist() if f_mod is not None else None)
 
 
+def _pack_mesh_chemical_snapshot(atp, ado, load, device):
+    """Owned FP32 [zone, ATP/ADO/load] receipt; never alias physical pools."""
+    if (device.type == "cpu" and load is not None
+            and atp.device.type == "cpu" and ado.device.type == "cpu"
+            and load.device.type == "cpu"
+            and atp.dtype == ado.dtype == load.dtype == torch.float64):
+        # Native physiology owns CPU FP64 zone vectors. One packed cast
+        # preserves each value's FP64 -> FP32 rounding with two allocations
+        # (stack, cast), not three individual casts plus stack.
+        return torch.stack((atp, ado, load), dim=1).to(dtype=torch.float32).detach()
+    # Existing optional/heterogeneous and CUDA behavior is unchanged.
+    atp = atp.to(device=device, dtype=torch.float32)
+    ado = ado.to(device=device, dtype=torch.float32)
+    load = (torch.zeros_like(atp) if load is None
+            else load.to(device=device, dtype=torch.float32))
+    return torch.stack((atp, ado, load), dim=1).detach()
+
+
 def export_runtime_tree(value, exclude=(), _tensor_memo=None,
                       reuse_tensors=False, _versions=None, _force_clone=False):
     """Copy data-only state while preserving shared tensors within the snapshot."""
@@ -3495,13 +3513,9 @@ class SparselyGatedCorticalMoE:
 
         chemical_snapshot = None
         if external:
-            zone_atp = organism_context["zone_atp"].to(device=x_in.device, dtype=torch.float32)
-            zone_ado = organism_context["zone_ado"].to(device=x_in.device, dtype=torch.float32)
-            if raw_zone_load is None:
-                zone_load = torch.zeros_like(zone_atp)
-            else:
-                zone_load = raw_zone_load.to(device=x_in.device, dtype=torch.float32)
-            zone_state = torch.stack((zone_atp, zone_ado, zone_load), dim=1).detach()
+            zone_state = _pack_mesh_chemical_snapshot(
+                organism_context["zone_atp"], organism_context["zone_ado"],
+                raw_zone_load, x_in.device)
             global_state = {
                 key: float(value)
                 for key, value in organism_context.items()

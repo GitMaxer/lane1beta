@@ -1,0 +1,29 @@
+# Round 12 — chemistry owner completeness and exact physical receipt packing
+
+Exact baseline `1c4a760c7f26fe6581be765cecfebda326ebfb00`. Tiny real CPU Flat fixtures, PyTorch 2.6.0; no GPU/G3/checkpoint/main/trainer, no scientific or learning rule changes.
+
+## A. Same-version tick snapshots can lose chemistry fields (E5/I4/C1/R1 = 15, candidate)
+
+Real public tick snapshots on the original code checked only a subset of essential root attributes. Removing one of phase_elapsed_ms, last_inputs, ticks_awake, is_awake, reward_events or last_reward from the serialized chemistry root could still admit restore, deleting owner data. Native signed phasic reward=-0.05 was particularly diagnostic: delete only saved `V20ChemState.da_phasic`, restore succeeds with no torn latch and the actual owner now reads dataclass class default **0.0**, not the saved reward. Removing cfg.alpha_da or physiology_cfg.phasic_reward_gain likewise allows silent default fallback. A legacy nested ChemState tag is not an exact V20ChemState receipt, even if the generic runtime loader intentionally supports legacy checkpoint migration. In the actual phase_elapsed_ms witness the later bundle raises AttributeError because the attribute has disappeared; successful restore was false.
+
+Add just structural completeness admission for the **current-version exact tick snapshot API** at generated export and restore before writes. Requires every native chemistry root field plus the currently required dataclass fields/types in cfg, physiology_cfg and V20ChemState. Preserve supported shared-object references without a second tree walk on normal direct native nested owners; resolution is used only for a referenced object. Additional optional dynamic attributes are not rejected. No generic runtime checkpoint, migration or chemical scalar value policy change. Exact forensic recovery can and does restore malformed but **present** values (test raw phasic=2.1 deliberately retained exact); this must not be conflated with validating an owner for physical work. No check requiring equality of chemistry and cortical clocks, because a valid physical chemistry-only gap is supported. No invented receipts or replacement defaults.
+
+Actual dedicated structural tests 15/15 vs exact baseline 3/15 (12 concrete failures), including three valid controls: exact signed-zero/phase/owner nonalias, malformed-but-present scalar restoration, shared nested config alias topology. First focused structural suite candidate40/40 vs baseline28/40 (25 prior passes both). Final dedicated suite includes five packing/native nonalias controls, **20/20**. Separate prior gate141/141+6 subtests, including explicit legacy chemistry migration, physical lifecycle, configuration, integration chemistry gate and physiology tests. Existing invalid replay atomic recovery still passes.
+
+[Admission cost](round-12-chem-snapshot-admit-cost.json) on actual 2×32 native owner: eight alternating repetitions×10 full snapshot exports, one warmup, old median5.193 ms, new5.473 ms, variable cloud timing; isolated new structural check eight×1000 median19.88µs. This is a structural integrity cost, not a claimed snapshot speedup. It inspects only scalar structure and expected field sets, no tensor copy/reduction in the check.
+
+## B. Native CPU zone chemistry receipt allocation (E5/I1/C1/R0 = 11, candidate)
+
+Actual MoE chemistry snapshot previously allocated three separate float32 converted zone vectors and then stacked them. Physical native ATP/ADO/load are CPU float64 vectors. On this compatible CPU-only path, stack FP64 first and cast the resulting [zone,ATP/ADO/load] once to FP32: two allocations rather than four, same one native FP64→FP32 conversion per element, unchanged value order and signed zeros; output is detached and does **not** alias any owned pool. Optional load, mixed dtypes/device, and CUDA preserve old individual cast/stack path. No new chemistry compression, quantization or gain.
+
+Actual native frame nonalias verified by overwriting returned zone_state and DA field: whole live tick snapshot digest unchanged. Additional tests compare raw FP32 bytes for float64, mixed, float32 and absent load, including negative zero and underflow examples. [Final actual component cost](round-12-chem-snapshot-pack-cost.json): 16-zone CPU owner after real tick, alternating order32 pairs×200 calls plus one warmup, exact same frozen owner digest and individually-cast legacy output digest. Median16.675→10.272µs, paired ratio1.609×,26/32 wins. Earlier more contended implementation measured a smaller1.096×; no end-to-end or GPU speedup claim.
+
+## Integrated exact A/B
+
+[Raw parity](round-12-chem-snapshot-parity.json) six same-owner arms, two seeds × ordinary awake, actual NREM→REM crossing and physical chemistry-only .5ms clock gap. Three actual physical ticks per arm (18 per version); exact original source export/restore/step methods recovered by AST, both arms restore exact snapshot with signed-zero ATP/ADO chemistry values and preserve all raw output/snapshot digests and clocks. Example chemistry-only .5ms gap then real integrated ticks reported chemistry/cortex tick2/3/4 at1.5/2.5/3.5ms; boundary arms phase REM after tick1. Exact raw parity SHA256 `245ab584a29c0eb9452a832ac1e12ab0d432db330f540d7f885b603bc4240448` was byte-identical across the two candidate reruns. No projection, hidden state reset or learned-generation claim.
+
+## Reproduction
+
+`PYTHONPATH=$PWD:$PWD/tests OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python tools/probes/nightlab_round12_chem_snapshot.py` (parity); same command with `--bench` (isolated packing time) or `--snapshot-cost` (structural admission/export time).
+
+`PYTHONPATH=$PWD:$PWD/tests OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m pytest -q tests/test_nightlab_round12_chem_snapshot.py tests/test_wave36_tick_restore_admission.py tests/test_phase1_tick_atomicity.py tests/test_wave37_sleep_replay_admission.py`.
