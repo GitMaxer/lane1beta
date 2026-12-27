@@ -15,6 +15,7 @@ from ziwago.cortex.moe_cortex import (
     CorticalSynapticMesh, MeshChemicalSnapshot, _zonal_winner_eligibility,
 )
 from dual_time import Epoch, TraceSegment, validate_schedule
+from metabolic_scheduler import ComputePolicy, Observation, ProbeScheduler
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ class Replay:
     epoch_receipts: list
     analytic_max_error: float
     analytic_max_bound_fraction: float
+    witness_checks: int
 
 
 def _fp32(t,shape,limit):
@@ -101,22 +103,27 @@ def _drives(owner,held,out):
 
 
 @torch.no_grad()
-def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False):
+def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False,policy=None):
     """Clone once, run complete synthetic schedule, return disposable owner.
     Exact trace path; capture=True reconstructs every frame, not just endpoint.
     Analytic observations tested only, never installed in owner or learner.
     """
     if any(type(v) is not bool for v in (enabled,capture,check_analytic)):
         raise ValueError("replay flags")
+    if policy is not None and (type(policy) is not ComputePolicy or not enabled):
+        raise ValueError("scheduler requires explicit enabled isolated replay")
     state,inputs=_seal(owner,inputs)
     initial_steps=state.total_steps
-    calls=compressed=0
+    calls=compressed=checks=0
     frames=[]; receipts=[]
     max_error=max_fraction=0.
     for held in inputs:
         begin_count=calls
         epoch=held.epoch
         admitted_at=None
+        clock=ProbeScheduler(policy,epoch) if policy is not None else None
+        probe_ticks=[]
+        features=None
         for t in range(epoch.start,epoch.end):
             old=state.population_state
             out=state.integrate(held.spikes,held.zone_weights,held.snapshot(t),t,
@@ -125,7 +132,23 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False):
             if capture: frames.append(out)
             # Exact witness; not a tolerance or a cached earlier winner.
             remaining=epoch.end-t-1
-            if not enabled or remaining<2 or not _bits(old,state.population_state):
+            probe=clock.should_probe(t) if clock is not None else enabled and remaining>=2
+            if not probe:
+                continue
+            probe_ticks.append(t)
+            checks+=1
+            exact=_bits(old,state.population_state)
+            if clock is not None:
+                obs=None
+                if not exact and policy.mode=="metabolic":
+                    if features is None:
+                        # Current observed native chemistry and qualified
+                        # drive coverage, constant only within this epoch.
+                        features=(out.recurrent_retention,float(out.local_chemical_gain.mean()),
+                                  float((out.winner_zone>=0).float().mean()))
+                    obs=Observation(*features,float((old-state.population_state).abs().mean()))
+                clock.record(t,exact,obs)
+            if not exact:
                 continue
             admitted_at=t
             zone,recurrent=_drives(state,held,out)
@@ -153,8 +176,12 @@ def replay(owner,inputs,*,enabled=False,capture=False,check_analytic=False):
             break
         receipts.append({"start":epoch.start,"end":epoch.end,"ach":held.ach,
                          "admitted_at":admitted_at,"native_calls":calls-begin_count,
-                         "trace_only_ticks":epoch.ticks-(calls-begin_count)})
+                         "trace_only_ticks":epoch.ticks-(calls-begin_count),
+                         "witness_checks":len(probe_ticks),"probe_ticks":probe_ticks,
+                         "probe_gaps":clock.gaps if clock is not None else [],
+                         "refusals":clock.refusals if clock is not None else {},
+                         "chemistry_features":features})
     assert state.total_steps==initial_steps+calls+compressed
     assert state.last_tick_id==inputs[-1].epoch.end-1
     assert state.total_updates==owner.total_updates
-    return Replay(state,frames,calls,compressed,receipts,max_error,max_fraction)
+    return Replay(state,frames,calls,compressed,receipts,max_error,max_fraction,checks)

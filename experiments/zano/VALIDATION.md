@@ -467,3 +467,60 @@ mandatory read consumers, external chemistry/ATP and native full-organism
 transfer still require separate validation. Run
 `python experiments/zano/audit_dual_time.py` or `--reference-only`.
 Main, trainer, generator, master checkpoint untouched.
+
+
+## Wave 37 — Metabolic Compute Scheduler (causal probe budget)
+
+Wave 36 exact held CPU replay is the only fast-path authority. No
+approximate activity or eligibility is installed. A scheduler changes
+WHEN a native bitwise fixed-point witness is checked, never WHAT
+constitutes a witness. Mandatory native integrate on all ticks until
+admitted, at every event boundary, and for all rejected/budget-exhausted
+ticks. Both native FP32 trace updates still execute on every represented
+Mesh tick. New policy is opt-in in the isolated replay only; default
+Wave36 behavior unchanged. No live owner/physiology/learning hook.
+
+Policy inputs are current native ACh-dependent retention, mean local
+release gain ATP/(1+(Ado/.35)^2), fraction of actual zonal winner support,
+and mean absolute residual on a failed native probe. Only current epoch
+and earlier observations are available to the policy. Residual decay
+time using retention and FP32-scale target is a *heuristic*, NOT an
+error or convergence bound; strong qualified zonal drive caps cadence
+more tightly. ACh/ATP/Ado affect actual cadence. Hard per-epoch 16
+checks, max gap 24 (only while budget/remaining opportunity allows),
+minimum 4 remaining ticks and explicit break-even work-score guard.
+Missing a witness loses optimization opportunity, not correctness.
+Counterfactual comparison: full native vs every-tick witness (Wave36)
+vs periodic 8 vs metabolic, identical native replay and event geometry.
+Declined probe counters and all actual probes recorded; no silent skip.
+Score is omitted projection units minus declared .05/check and
+1/admission; only a configurable work proxy, neither watts nor ATP
+consumption nor measured compute cost. No platform acceleration claim
+from score alone; measure wall time separately.
+
+Local 10/10 tests (chemistry/residual, budget, cadence, event reset,
+economic guard, clock fail-closed, 200 seeded randomized schedules).
+Reference synthetic 128 schedules, 16,405 logical ticks, 1,356 probes,
+63 admissions, zero admission before a supplied exact witness. Not
+native performance or accuracy evidence.
+
+Full audit: 36 newly seeded held episodes, widths 8/32/128, dense/mixed/
+quiet/switching regimes and 48/96/128/192-tick variable epochs, 16,704
+logical reference ticks. Compare every captured Mesh frame field and
+both FP32 traces, terminal checked owner fields and original-owner
+preservation across all four modes. Compare retained/lost trace-only
+opportunities, witness checks and budget refusals. Chemistry controls
+change only ACh or ATP/Ado at fixed initial state, wiring and input,
+measure actual native chemistry features/cadence. Explicit Wave35
+optional-value admissible but bitwise nonfixed control: zero trace-only
+ticks. One-check budget and expensive setup veto, future-event
+counterfactual identical prefix decisions. No native skip from a
+Wave35 receipt. Bench endpoint-only wall time median of 5 rotating
+runs per profile, 128 width seed37, all modes identical seal/clone,
+without capture or analytic check overhead. Report gains and losses
+versus both full native and every-tick witness; no claim of supremacy
+over periodic heuristic, whole organism, CUDA, language, real ATP or
+learning. Run `python experiments/zano/audit_metabolic_scheduler.py`
+(or `--reference-only`). Authenticated live owner/event provenance and
+full-organism transfer remain prerequisites. Main, trainer, generator,
+master checkpoint untouched.
