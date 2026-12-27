@@ -18,6 +18,32 @@ Actual `pure_neural_generate_response` under production `evaluation_context(exte
 
 Native regression tests under the temporary CPU unpacking intervention: `test_wave28_restore_integrity.py`, `test_wave34_native_generation_rollback.py`, `test_phase1_tick_atomicity.py` — **14 passed**, including pending-credit and exact restore contracts. Not the entire suite. Raw `cpu-full-evaluation.jsonl`, `cpu-full-evaluation.stderr`, `cpu-unpacked-contract-tests.log`. Scope of the optimization is private runtime snapshots only, not public checkpoint format. `exact_eval_comparison.py` reproduces both arms.
 
-## GPU and actual lexical baseline
+## T4: batched exact byte equality preflight (negative speed result)
 
-Additional CUDA batched byte-comparison test and CPU native lexical acquisition/retention are underway. No claimed GPU acceleration or established baseline until results are verified.
+Same current main, actual 16×1024, 4 prompts, seed71, T4 free Colab. Disposable wrapper preserves **original overlap safety preflight** and only precompares independently-owned contiguous CUDA current/saved bytes, source storage disjoint from all live restore targets and target not shared by another live view. Per-pair exact bytes (NaN payload/signed zero included), scalar booleans collected into bounded stacks of 128, one host copy. On actual reuse, validates weakref object identity, both _version values, shape, dtype, device, stride, storage offset and data pointer; any changed/unknown/alias/packed/noncontiguous/host pair falls back to native equal. Single-owner restore only; no concurrent raw-storage writers supported. Does not skip validation, version checks, disk backup, restoration, or error paths. CUDA unit probes: exact signed zero/NaN payload difference, mutation after preflight via normal version change, overlapping view exclusions, swapped source restore all passed. Four native free traces and full runtime digests exactly match stock, all 8 evaluations restored same anchor.
+
+| T4 warm median 3 of 4 | Stock | Batched byte comparison |
+|---|---:|---:|
+| Total evaluation s | 3.184 | 3.362 |
+| Enter s | 1.045 | .913 |
+| Decode s | .933 | .818 |
+| Restore exit s | 1.295 | 1.652 |
+| Peak GPU allocated MiB | 2928.06 | 2928.29 |
+| Max process RSS MiB | 2897.8 | 2911.5 |
+
+Batched exact equality makes 28,520 precomparisons across 67 preflights, 257 packed host reads, 28,485 cache hits and 55 native CUDA fallbacks. But **~5.6% slower** in this short warm mixed workload; additional Python tree traversal, kernels and identity guards exceed the sync savings. Do not activate. Both arms exact same native results, so scientific conclusion is about implementation cost, not changed physics. The per-eval forensic full-state SHA-256 takes an additional 7.68–8.90 s on this T4 host (separate from measured evaluation); cold disk before-image 1,425,014,784 bytes per cache, 1 miss +3 hits. Raw GPU cProfile: `locate_versioned_tensors` 464,021 total traversals (~1.554 s cumulative under profiler), `disable` 366,031 (~1.489 s), `torch.equal` 7,306 calls (~.344 s), full tree validation ~.836 s. Thus target redundant diagnostic traversals rather than GPU comparator batching. This explains why many exact digest checks on remote GPU are disproportionately expensive; do not turn off restoration or mutation guards. One isolated T4 runtime deleted, active count 0. `gpu-full-batch-evaluation.jsonl`, guard and stderr record all results.
+
+## First acquired and retained exact native lexical skill at 16×1024
+
+`native_lexical_retention.py`: real public GPT-2 BPE, current main `cad6c5d`, native stock Flat, seed71 CPU, five actual candidate output IDs (green/yellow/orange/purple/EOS). Disjoint original train and heldout text templates; each relevant color appears explicitly in each prompt, so this is a **constrained lexical identification/copy test**, not arbitrary semantic relationship or full-vocabulary language. Same native query prefill, physical Mesh output, native SLL features and W; no external inference decoder. Existing opt-in `mesh_recovery_extra_windows=1` applied equally to physical teacher capture and actual public greedy generation. CPU uses verified uncompressed private snapshots, exact read-only rollbacks; no forced spikes, no production checkpoint. No heldout rows enter any fit or retained statistics.
+
+Learn A (green/yellow), then capture B (orange/purple) from the exact same physical owner with trained A readout. Fit A-only, B-only and cumulative sufficient-statistics A+B separately using native `LocalProjector` ridge=.1, frozen W between evals. Twelve genuine train events (6 colors and 6 EOS) for each family; A fit only train, B same. Cumulative sums FP64 Gram/cross/counts only, no A raw input/feature replay during consolidation. W is the **only** state changed by fitting, non-W full-state SHA remains identical across the entire experiment. No learned vocabulary growth from evaluation. All stage runtime digests restored exactly, all selected responses and physical ticks retained. Stats footprint here ~2.05 MiB for 516×516 FP64 Gram, 516×5 cross, 5 counts, excluding object metadata; no claim about full 50k dense cross scaling.
+
+| Actual free content + learned EOS | A before fit | after A fit | B-only fit | cumulative A+B |
+|---|---:|---:|---:|---:|
+| A train | 0/6 | 6/6 | 0/6 | **6/6** |
+| A heldout/new wrappers | 0/4 | 4/4 | 0/4 | **4/4** |
+| B train | not measured | not measured | 6/6 | 6/6 |
+| B heldout | not measured | not measured | 3/4 | 3/4 |
+
+**A exact acquired =10/10; B-only retains 0/10, accumulated A+B retains 10/10 (including 4/4 heldout), with the same B outcome 9/10.** This is an actual native free response plus learned EOS retention measurement with nonzero acquired-skill denominator, not a component/teacher forced proxy. All A+B free rollouts terminate through learned EOS; one B heldout selects wrong color in both B-only/cumulative. Measured A train 26 / heldout 18 physical ticks after A and after cumulative; B train 27/heldout16; the B-only A responses still terminate, but wrong color. Full corpus scaling, learned hidden/hippocampal adaptation, unrestricted 50,257-token competition, relation/role composition and biological lifelong retention remain open. This test deliberately freezes non-W state and uses three-output A plus two not-yet-trained B columns; it does not claim whole-organism memory or semantic understanding. It is a useful verified positive baseline for expanding the lexical panel and then native plasticity/effective retention with robust heldout contrasts. Peak RSS 3343.1 MiB (Linux guard exit0). Exact receipts `cpu-full-lexical-native-retention.jsonl.gz`, `lexical-native-retention-summary.json`, source `native_lexical_retention.py`.
