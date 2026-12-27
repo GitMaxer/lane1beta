@@ -283,9 +283,12 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
                     (receipts[0]['tick_before']-start_tick)-(end_tick-receipts[-1]['tick_after']),
                 native_surface_verified=True)
 
-def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.):
+def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=100000,max_seconds=300.,query_preparation_mode="native"):
     """Measure production path with fresh rollback for each case. No targets enter it."""
     cases=_validate_cases(cases)
+    if query_preparation_mode not in ("native","consistent","angle_control"):
+        raise ValueError("Unsupported diagnostic query preparation")
+    query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     if (type(max_tokens) is not int or not 1<=max_tokens<=128
         or type(max_physical_ticks) is not int or max_physical_ticks<1
         or type(max_seconds) not in (int,float) or not math.isfinite(max_seconds) or max_seconds<=0):
@@ -302,7 +305,9 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
         with core.evaluation_context():
             with _observe_raw_eos(core,strict=True) as receipts:
                 generated=core.pure_neural_generate_response(case.prompt,max_tokens=max_tokens,use_ngrams=False,
-                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False)
+                    beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False,**query_options)
+            if query_options and generated.get("query_preparation_mode")!=query_preparation_mode:
+                raise ValueError("Native rollout query preparation receipt mismatch")
             end_tick=_native_clock(core)
             advanced=end_tick-tick
             verified=_validate_observed_rollout(core,case,generated,receipts,start_tick=tick,
@@ -324,6 +329,7 @@ def run_native_generation_probe(core,cases,*,max_tokens=32,max_physical_ticks=10
             'physical_ticks':used,'seconds':time.monotonic()-start,
             **{name:sum(int(r[name]) for r in outputs) for name in ('empty','immediate_eos','learned_eos','content_exact','completed_correct')},
             'native_rollout_policy':'raw_argmax_one_beam_no_recovery_no_release',
+            **({'query_preparation_mode':query_preparation_mode} if query_options else {}),
             'observed_rollout_receipts_verified':True,
             'registered_vocab_count':len(core.spiking_language_loop.token_ids),
             'assimilation_claimed':False,'release_permitted':False}

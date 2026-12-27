@@ -968,3 +968,46 @@ No body retraining, exact G3 checkpoint, production corpus, or speech
 understanding claim. The correction fixture uses a real fresh teacher
 trajectory for one changed sequence and tests the replacement statistics
 against a clean rebuild; it is not a new heldout factual-correction claim.
+
+## Deep Research V.5 — balanced novel-pair composition (diagnostic only)
+
+Use `tools/probes/deep_research_v_composition.py`. This is a fixed synthetic
+symbol transformation challenge on the same tiny, actual Flat 2 x 128
+Coincidence SLL fixture as V.4, not natural language or G3. The 32-ID
+stand-in inventory includes 11 cue IDs, 11 disjoint output IDs, two operator
+IDs, seven nuisance IDs and native EOS. An arbitrary seed-specific bijection
+from cue ID to output ID occurs **only in teaching/evaluation labels**; neither
+operation implementation nor the bijection is exposed to query preparation,
+physical generation, output logits or postprocessing. Train COPY and SWAP
+on both orders of each unordered pair.
+
+For atoms in Z/11Z, use pairs {i, i+d} for i=0..10. Offsets d=1,2,3
+are sequential training stages (132 prompts total); d=4 is development
+and d=5 untouched reserve (44 prompts each). Each of the 55 unordered pairs
+belongs to exactly one offset; every atom and operation appears equally.
+Known-pair retention changes the wrapper token, not the pair; it is **not**
+novel-pair generalization. Development and reserve use the original training
+wrapper to isolate composition from nuisance shift. No tuning on either split
+in this initial experiment. All three native query modes are predeclared:
+`native`, `consistent` signed-permutation ordered residual with same chosen
+query sent into preparatory and answer paths, and `angle_control` which
+retains the chosen answer pole but controls the preparatory pole direction
+at matched angle. Independent reseeded owners per mode; each stage captures
+its own actual physical teacher-forward features on its preceding projector,
+then updates compact native statistics and compares against clean rebuild.
+No artificial target-conditioned role slots, output lookup, teacher prefixes
+in evaluation, masks, forced EOS or repair. The diagnostic runner attests
+the explicitly selected preparation mode; default route remains unchanged.
+
+For each family evaluate (i,j,COPY), (j,i,COPY), (i,j,SWAP), (j,i,SWAP).
+Required exactness is the two correct output IDs followed by native learned
+EOS, all with actual mesh events. An order-insensitive deterministic
+generator cannot pass even one same-operation reversal pair: identical
+input bags have mutually exclusive exact outputs. Report exact sequences,
+both-correct order contrasts /22, both-correct operator contrasts /22,
+all-four-correct pair families /11, identical-decision collapse, and
+unordered correct bag with wrong order; report raw outputs and physical
+ticks. First actual training-feature reversal L2 distances measure
+separability, not learned composition; positive distance alone is insufficient.
+Holdout observations never enter the compact ledger. Full-language and release
+claims remain prohibited.

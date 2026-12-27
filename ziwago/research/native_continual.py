@@ -104,8 +104,11 @@ def feature_coordinates(loop):
     return data_sha256(fields)
 
 
-def _native_prefill(core,prompt):
+def _native_prefill(core,prompt,*,query_preparation_mode="native"):
     """Observe actual first production call; do not provide any target."""
+    if query_preparation_mode not in ("native","consistent","angle_control"):
+        raise ValueError("Unsupported diagnostic query preparation")
+    query_options={} if query_preparation_mode=="native" else {"query_preparation_mode":query_preparation_mode}
     name='_language_token_distribution';original=getattr(core,name)
     had=name in vars(core);prior=vars(core).get(name);captured=[]
     @wraps(original)
@@ -123,12 +126,14 @@ def _native_prefill(core,prompt):
     setattr(core,name,observer)
     try:
         result=core.pure_neural_generate_response(prompt,max_tokens=1,use_ngrams=False,
-             beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False)
+             beam_width=1,branch_factor=1,mesh_recovery_extra_windows=0,release_adaptation=False,**query_options)
     finally:
         if had:setattr(core,name,prior)
         elif name in vars(core):delattr(core,name)
     if len(captured)!=1 or result.get('generation_route')!='beam_decoder' or result.get('main_beam_entered') is not True:
         raise RuntimeError('production prefill did not reach sole native decoder')
+    if query_options and result.get('query_preparation_mode')!=query_preparation_mode:
+        raise RuntimeError('Native training query preparation receipt mismatch')
     query,snapshot,fingerprint=captured[0]
     if data_sha256({'query':query,'snapshot':snapshot})!=fingerprint:
         raise RuntimeError('production prefill capture changed during exploratory free step')
@@ -136,7 +141,7 @@ def _native_prefill(core,prompt):
 
 
 @torch.no_grad()
-def capture_training_sequence(core,case):
+def capture_training_sequence(core,case,*,query_preparation_mode="native"):
     """Real native prefill and subsequent training-only features; restores owner."""
     loop=core.spiking_language_loop;vocab=tuple(loop.token_ids);eos=core.eos_token_id
     _validate_cases((case,),eos,vocab,TRAIN_SPLITS)
@@ -145,7 +150,7 @@ def capture_training_sequence(core,case):
     coordinates=feature_coordinates(loop)
     xs=[];ys=[];ticks=0;eventless=0
     with core.evaluation_context():
-        q,snapshot,fingerprint=_native_prefill(core,case.prompt)
+        q,snapshot,fingerprint=_native_prefill(core,case.prompt,query_preparation_mode=query_preparation_mode)
         core.load_runtime_state(snapshot,remove_missing_attributes=True)
         if not torch.equal(torch.get_rng_state(),snapshot['rng']['torch']):
             raise RuntimeError('training prefill RNG restoration failed')
@@ -250,7 +255,7 @@ def _observe_rollout_control(core,control):
         elif name in vars(core):delattr(core,name)
 
 
-def score_closed_loop(core,cases,*,max_tokens=4,research_policy=None):
+def score_closed_loop(core,cases,*,max_tokens=4,research_policy=None,query_preparation_mode="native"):
     """Use existing strict real surface-generation runner; score exact IDs.
 
     Optional frozen calibration policy is binding-checked and evaluated only
@@ -270,7 +275,7 @@ def score_closed_loop(core,cases,*,max_tokens=4,research_policy=None):
             raise ValueError("free-rollout family or case leakage")
         control=research_policy.control_for(projector_binding(core.spiking_language_loop))
     with _observe_rollout_control(core,control) as intervention_receipts:
-        raw=run_native_generation_probe(core,refs,max_tokens=max_tokens)
+        raw=run_native_generation_probe(core,refs,max_tokens=max_tokens,query_preparation_mode=query_preparation_mode)
     if not raw.get('observed_rollout_receipts_verified'):raise RuntimeError('missing strict free rollout receipt')
     if control is not None and len(intervention_receipts)!=sum(len(row['raw_decisions']) for row in raw['rows']):
         raise RuntimeError("free-rollout gain observations disagree with actual native decisions")
@@ -299,6 +304,7 @@ def score_closed_loop(core,cases,*,max_tokens=4,research_policy=None):
             'physical_ticks':sum(r['physical_ticks'] for r in rows),
             **({"research_policy_lambda":research_policy.overlap_lambda,
                 "research_policy_receipts":intervention_receipts} if research_policy is not None else {}),
+            **({'query_preparation_mode':query_preparation_mode} if query_preparation_mode!='native' else {}),
             'release_permitted':False}
 
 

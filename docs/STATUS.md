@@ -841,3 +841,81 @@ anyio/pytest deprecation warning. These overlap and must not be added.
 Default tiny native cross-checkout receipts still 15/15 after documented
 process-local apical-cache pointer/identity normalization. Research-only,
 no active G3 release.
+
+## Deep Research V.5 — native novel-pair composition (CPU fixture)
+
+A predeclared matched three-arm comparison, seeds 42–46, on real
+Coincidence SLL 2 x 128 / 516D, entire 32-token stand-in vocabulary. 132
+teaching cases per arm, 44 per sequential stage, 396 active training
+positions per arm; total **5,940** training positions, **17,820** training
+physical ticks, zero eventless. 5,280 strict free rollouts, 66,171 physical
+ticks, 2,691 learned-EOS rollouts, zero eventless rollouts. All 45 compact
+cumulative projector comparisons bit-identical against clean rebuild of
+the same physical captures. No G3 weights, production corpus, release or
+external output routing.
+
+Each reserve contains 11 never-trained unordered cue pairs, both orders
+and both operations (44 sequences, 22 same-bag order pairs, 22 same-input-order
+operation contrasts, 11 four-case families). Results below aggregate 5
+matched seeds; denominators are not independent natural-language samples.
+
+| Query path | Development exact /220 | Reserve exact /220 | Reserve order pairs /110 | Reserve operation pairs /110 | Reserve all-four /55 | Reserve learned EOS /220 |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 24 | 23 (10.45%) | 1 | 1 | 0 | 105 |
+| Consistent ordered residual | 198 | 188 (85.45%) | 82 | 80 | 31 | 213 |
+| Matched-angle control | 201 | 199 (90.45%) | 92 | 89 | 37 | 216 |
+
+Reserve exact per seed native [5,2,8,6,2], consistent [37,36,35,39,41],
+angle [41,37,40,40,41]. Both ordered arms improve on native on all five
+seeds. Angle beats consistent on four, ties on one; **cannot claim that
+the specific matched preparatory direction is necessary**. Both ordered
+arms share the same ordered answer pole, with different physical prep.
+Ablate shared ordered answer pole separately before attributing the effect
+to preparation dynamics. Mean L2 between physical first-token features
+for same-bag reversed training inputs: native 0.08176, consistent 1.22335,
+angle control 1.19088 (none exactly equal; native is not strictly
+bag-invariant). Identical full decision sequences on reserve reversal
+contrasts: 77/110 native, 1/110 consistent, 0/110 angle. Correct unordered
+output bag ending in EOS: 42,189,199; wrong order within those 19,1,0.
+
+**Retention veto:** known-pair tests change only wrapper from tag0 to
+untrained tag1. After A, native 0/220, consistent 145/220, angle 124/220;
+after C, native 0/220, consistent 43/220 (39 of 145 old correct retained;
+106 lost, 4 newly correct), angle 53/220 (40 of 124 retained; 84 lost,
+13 newly correct). For B after C, consistent 12/69 previous correct retained
+(57 lost, 21 new); angle 13/65 retained (52 lost, 25 new). No claim of
+continual acquisition across the nuisance shift; zero baseline native
+retention is undefined. Unseen-pair reserve shares training wrapper
+and must not be conflated with robust context invariance. Next prospective
+test: balance multiple wrappers during teaching, separate unseen-wrapper
+and unseen-pair axes, fit prompt-only phase calibration with new reserved
+seeds, and require paired retention before any activation.
+
+Native raw responses example seed 42, COPY:
+`copy cue0 cue5 tag0` expected `out7 out6`, native `out6 out7`;
+`copy cue5 cue0 tag0` expected `out6 out7`, native `out6 out7`.
+Both ordered arms return `out7 out6` then `out6 out7`, with raw learned EOS
+and 11 physical ticks each. Source: `reports/research/composition_v5/rollouts.csv`,
+columns `prompt`, `decision_ids`, `observed_output`, `finish_reason`.
+Every free rollout, including incorrect/unfinished outputs, is retained
+in that CSV; `summary.json` contains per-seed stage metrics, order/operator
+contrasts, physical counts and retention. Raw physical trace and full logits
+are not stored in the compact evidence export; rerun the probe for full
+per-decision diagnostic receipts. Each arm used 12 active output columns:
+2,179,776 compact vs 2,262,400 dense persistent tensor bytes; archived
+feature rows cost a separate 817,344 bytes per arm (not part of ledger).
+No resource claim for G3. All results remain research-only.
+
+Reproduce:
+`python tools/probes/deep_research_v_composition.py --output /tmp/composition-v5.json --evidence-dir /tmp/composition-v5-evidence`.
+
+Regression sweep: 118 passed, 3 skipped, 6 failed, 9 setup errors (11
+subtests passed, installed anyio/pytest deprecation warning). The same six
+V19 legacy test IDs and nine GPT-2 asset setup error IDs reproduce on the
+unchanged main checkout (19 V19 passed); five failures lack a physiology
+reference and one expects an apical change, nine need absent local GPT-2
+assets. No new failure observed in this selected sweep. All new composition
+tests pass, including actual opt-in modes, same-bag invariant null,
+split leakage, inconsistent receipts and exact rollback. Cross-checkout
+default tiny native parity 15/15 with documented process-local pointer
+normalization. This is not a full test-suite pass or G3 validation.
