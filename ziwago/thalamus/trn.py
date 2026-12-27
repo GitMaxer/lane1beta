@@ -124,7 +124,12 @@ class TRN:
         else:
             a = ast_priority.clamp(min=0.0)
             peak = a.max()
-            g_ast = a / peak if float(peak) > 1e-8 else torch.ones_like(a)
+            # The priority profile is relative, not an absolute gain. A tiny
+            # but representable positive peak still carries an ordered spatial
+            # pattern: only an exactly zero (or entirely negative) profile is
+            # neutral. Since 0 <= a <= peak, normalization is bounded even when
+            # the peak is small. Ordinary profiles keep their original path.
+            g_ast = a / peak if float(peak) > 0.0 else torch.ones_like(a)
         gate = (act * g_ast * (1.0 - lateral).clamp(0.0, 1.0)).clamp(0.0, 1.0)
         if not bool(torch.isfinite(torch.stack((act, l6_dc, elec_dc, gate, lateral))).all()):
             raise ValueError("nonfinite TRN recurrent candidate")
