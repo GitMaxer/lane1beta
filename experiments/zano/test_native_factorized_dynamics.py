@@ -141,7 +141,7 @@ class FactorizedTests(unittest.TestCase):
         o.zone_connection_weights[...,0]=.5
         o.zone_connection_weights[...,1]=.5
         o.zone_connection_weights[:,0,1]=-0.
-        o.recurrent_connection_weights[:,0,1]=-0.
+        o.recurrent_connection_weights[0,1]=-0.
         o.eligibility.fill_(-0.)
         o.recurrent_eligibility.fill_(-0.)
         spikes=v.view(1,1,n).expand(2,1,n).clone()
