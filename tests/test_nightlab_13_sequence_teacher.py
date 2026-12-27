@@ -51,6 +51,10 @@ def test_actual_native_shared_prefix_exact_and_no_silent_fabrication(silent):
     d=study(19,silent)
     assert d['anchor_sha']==d['restored_sha']
     assert d['repeat_prefix_receipts']==3
+    assert d['shared_prefix']['all_receipts_exact']
+    assert d['shared_prefix']['physical_ticks_sum']==17
+    assert d['shared_prefix']['independent_teacher_physical_ticks']==30
+    assert len(d['shared_prefix']['branch_restores'])==1
     assert len(d['score']['prefixes'])==5
     if silent:
         assert not d["score"]["complete"] and d["score"]["weighted_coverage"]==0

@@ -113,3 +113,36 @@ Primary research:
 
 Reproduce: `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/tests python tools/probes/nightlab_round13_sequence_teacher.py --output /tmp/teacher.json`.
 Rank E4 I4 C1 R0 = **15**, offline objective/receipt experiment only.
+
+## Additional exact native shared-prefix branch acquisition experiment
+
+The same-owner exact duplicate-prefix observations motivate acquiring one
+copy of each distinct prefix in an external TF-only traversal. Actual
+native preparation performed once, use the same raw q-vector (verified
+unchanged), actual per-prefix distribution, take a complete local state
+snapshot at branching nodes, restore it exactly between siblings, and
+restore the outer evaluation without omissions. EOS terminates that path;
+continue-only child is visited separately. This diagnostic intentionally
+follows the existing TF measurement, not free beam search; silent paths
+remain unscored. It never uses a forced inference policy.
+
+Each of all three native owners (including silent19) independently
+matches every raw observed distribution, physical receipt, timestamp and
+feature at **5/5 unique prefixes**, branches recover original full raw
+snapshot and outer anchor exactly. Actual independent TF acquisition
+uses8 decision positions +3 prefill receipts /30 physical ticks; trie
+uses5 decision positions +1 prefill /17 ticks. **90→51 total native TF
+ticks, 43.33% fewer physical ticks**, no additional change to any
+previously reported objective or free outputs (all previous fields match
+the first independent run). Including the additional 51 actual physical
+ticks, this experiment performed168 ticks across independent, shared and
+free arms. This is the first actual native query-count result, not a
+production cache. Whole acquisition wall timing includes current hash,
+snapshot/restore and Python overhead: 2.833→1.542s,2.901→3.416s,
+3.198→2.320s respectively. One slower arm; shared cloud timing and tiny
+fixture, no general wall/GPU speedup. Savings depend on shared prefixes,
+physical prefill/dwell, storage cost and exact-state availability. This
+must not reuse observations across different query/seed/role/clock,
+changed weights, committed FO/SON policy, or altered prefix. Full raw
+validation and costs stay charged. No actual trainer integration.
+Rank E5 I4 C2 R0 = **16**, offline measured native acquisition cost.

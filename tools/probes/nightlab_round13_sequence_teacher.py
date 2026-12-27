@@ -4,7 +4,7 @@ No teacher model, live training, decoder edits or installation. Declared finite
 synthetic alternatives are mathematical weights, not model probabilities.
 """
 from __future__ import annotations
-import argparse, json, math
+import argparse, json, math, time
 from collections import defaultdict, Counter
 from pathlib import Path
 import torch
@@ -96,6 +96,54 @@ def score_lattice(paths, vocab, eos, receipts):
                 sequences=[dict(content=list(k),mass=weights[k],native_nll=v) for k,v in seq_nll.items()])
 
 
+
+def capture_shared_prefixes(core, prompt, trie, expected, eos):
+    """External TF-only branch traversal of exact native observations.
+
+    Preparation and distributions match the existing TF entry point.
+    This is not a production cache: branch snapshots are local disposable
+    before-images; the whole evaluation still rolls back exact raw state.
+    """
+    from tools.probes.nightlab_round07_language_protocol import observed_distribution
+    anchor=data_sha256(core.export_runtime_state())
+    count=0; tick_cost=0; split_receipts=[]
+    start=time.perf_counter()
+    with core.evaluation_context():
+        before=core.chemistry.tick
+        q_raw=core.compute_stimulus_vec64(core.encode_text(prompt))
+        q_vec,poles,_=core._prepare_language_query(prompt,q_raw,use_ngrams=False,fast=True)
+        q_vec=core._decoder_query(q_vec,poles)
+        q_sha=data_sha256(q_vec)
+        tick_cost+=int(core.chemistry.tick)-int(before)
+        with observed_distribution(core) as observed:
+            def visit(prefix):
+                nonlocal count,tick_cost
+                t=int(core.chemistry.tick)
+                core._language_token_distribution(q_vec,list(prefix),len(prefix),
+                    use_tdr=True,ablation=None,capture_channel_norms=True)
+                tick_cost+=int(core.chemistry.tick)-t
+                count+=1
+                assert data_sha256(q_vec)==q_sha
+                assert data_sha256(observed[-1])==data_sha256(expected[prefix]),"shared prefix differs from independently captured native receipt"
+                children=[i for i in sorted(trie[prefix]) if i!=eos]
+                split=core.export_runtime_state() if len(children)>1 else None
+                if split is not None:
+                    split_sha=data_sha256(split)
+                for k,child in enumerate(children):
+                    if k:
+                        assert split is not None
+                        core.load_runtime_state(split,remove_missing_attributes=True)
+                        actual=data_sha256(core.export_runtime_state())
+                        assert actual==split_sha
+                        split_receipts.append(dict(prefix=list(prefix),before_image_sha=split_sha,restored_sha=actual))
+                    visit(prefix+(child,))
+            visit(())
+            assert len(observed)==len(trie)==count
+    assert data_sha256(core.export_runtime_state())==anchor
+    return dict(unique_positions=count,physical_ticks_sum=tick_cost,all_receipts_exact=True,
+                branch_restores=split_receipts,outer_anchor=anchor,outer_restored=data_sha256(core.export_runtime_state()),
+                wall_seconds=time.perf_counter()-start)
+
 def study(seed, silent=False):
     from tools.probes.nightlab_round05_native_response import fixture
     from tools.probes.nightlab_round07_language_protocol import observed_distribution
@@ -111,6 +159,7 @@ def study(seed, silent=False):
     before=data_sha256(c.export_runtime_state())
     receipts={};runs=[];repeated=0
     try:
+        start=time.perf_counter()
         for (reference,_),(path,_) in zip(declared,paths):
             with observed_distribution(c) as observed:
                 result=c.teacher_forced_likelihood(prompt,reference,native_trace_diagnostics=True)
@@ -132,7 +181,12 @@ def study(seed, silent=False):
                     assert math.isclose(expected,nlls[pos],rel_tol=2e-6,abs_tol=2e-6)
             runs.append(dict(reference=reference,path=list(path),physical_ticks=result['measured_physical_ticks'],
                              native_target_nlls=nlls,restored_sha=before))
+        independent_wall=time.perf_counter()-start
         lattice=score_lattice(paths,ids,eos,receipts)
+        trie,_=compile_paths(paths,ids,eos)
+        shared=capture_shared_prefixes(c,prompt,trie,receipts,eos)
+        shared['independent_teacher_physical_ticks']=sum(r['physical_ticks'] for r in runs)
+        shared['independent_teacher_wall_seconds']=independent_wall
         # A separate native free run is never counted as teacher likelihood.
         with c.evaluation_context():
             with observed_distribution(c) as free:
@@ -146,7 +200,7 @@ def study(seed, silent=False):
         complete_free=g['generation_finish_reason']=='learned_eos'
         return dict(seed=seed,silent_control=silent,native_vocab=ids,eos=eos,
             anchor_sha=before,restored_sha=data_sha256(c.export_runtime_state()),repeat_prefix_receipts=repeated,
-            teacher_runs=runs,score=lattice,free=dict(decisions=g['selected_decoder_decision_token_ids'],
+            teacher_runs=runs,score=lattice,shared_prefix=shared,free=dict(decisions=g['selected_decoder_decision_token_ids'],
             surface=list(surface),finish=g['generation_finish_reason'],exact_declared_complete=complete_free and surface in dict(paths),
             receipts=free_receipts,physical_ticks=free_end))
     finally:c.close()
