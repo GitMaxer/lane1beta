@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from numbers import Integral, Real
 from typing import Dict, Optional
 
 import torch
@@ -100,17 +101,65 @@ class ReadoutRegulators:
                "inh": inh, "n_events": n_events}
         return self.dcc.tick(obs, dt=self.acl_dt)
 
+    def validate_acl_configuration(self, readout, *, explicit=False):
+        """Admit ACL row ownership before any episode/regulator write.
+
+        An allocated glial plane belongs to its original tile partition. A
+        different wrapper tile size must never retarget the existing calcium
+        state, even when both partitions happen to have the same total length.
+        """
+        if type(self.acl_enabled) is not bool:
+            raise ValueError("acl_enabled must be bool")
+        if not self.acl_enabled and not explicit:
+            return None
+        ts = self.acl_tile_size
+        if isinstance(ts, bool) or not isinstance(ts, Integral) or ts <= 0:
+            raise ValueError("acl_tile_size must be a positive integer")
+        ts = int(ts)
+        n_tiles = (readout.d_dend + ts - 1) // ts
+        dt = self.acl_dt
+        if isinstance(dt, bool) or not isinstance(dt, Real) or not math.isfinite(dt) or dt <= 0:
+            raise ValueError("acl_dt must be finite and positive")
+        if self.acl is not None:
+            if self.acl.tile_size != ts or self.acl.n_tiles != n_tiles:
+                raise ValueError("ACL tile layout differs from existing physical glial state")
+        else:
+            for name in ("acl_tau_c", "acl_readiness_threshold", "acl_min_plastic_fraction"):
+                value = getattr(self, name)
+                if (isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value)
+                        or (value <= 0 if name == "acl_tau_c" else not 0 <= value <= 1)):
+                    raise ValueError(f"Invalid {name} for ACL")
+        return ts, n_tiles
+
+    @staticmethod
+    def _validate_acl_drive(readout, d_nmda):
+        if (not torch.is_tensor(d_nmda) or d_nmda.layout != torch.strided
+                or not d_nmda.is_floating_point() or d_nmda.shape != (readout.d_dend,)
+                or not bool((torch.isfinite(d_nmda) & (d_nmda >= 0)).all())):
+            raise ValueError("ACL drive must be a finite nonnegative dendritic row vector")
+
     def acl_row_gain(
         self, readout, d_nmda: torch.Tensor, rows: torch.Tensor, target_prob: float,
         readiness: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """ACL-гейт на строки в единой объявленной точке row_gain."""
+        layout = self.validate_acl_configuration(readout, explicit=True)
+        self._validate_acl_drive(readout, d_nmda)
+        if (not torch.is_tensor(rows) or rows.layout != torch.strided or rows.ndim != 1
+                or rows.dtype not in (torch.int32, torch.int64) or rows.device != d_nmda.device
+                or not bool(((rows >= 0) & (rows < readout.d_dend)).all())
+                or rows.unique().numel() != rows.numel()):
+            raise ValueError("ACL rows must be unique valid dendritic indices on the drive device")
+        return self._acl_row_gain_checked(readout, d_nmda, rows, target_prob, readiness, layout)
+
+    def _acl_row_gain_checked(self, readout, d_nmda, rows, target_prob, readiness, layout):
         from ziwago.cortex.tiled_glia import TiledGlialControl
 
-        ts = self.acl_tile_size
-        n_tiles = (readout.d_dend + ts - 1) // ts
-        if self.acl is None:
-            self.acl = TiledGlialControl(
+        ts, n_tiles = layout
+        acl = self.acl
+        if acl is None:
+            # Keep lazy state local until its first valid tick and row receipt.
+            acl = TiledGlialControl(
                 n_tiles=n_tiles,
                 tile_size=ts,
                 tau_c=self.acl_tau_c,
@@ -123,8 +172,10 @@ class ReadoutRegulators:
         spikes = padded.view(n_tiles, ts)
         if readiness is None and bool(getattr(self, "dcc_enabled", True)):
             readiness = self.dcc_readiness(readout, d_nmda, rows, target_prob, n_tiles, ts)
-        gate_tiles = self.acl.step(spikes, dt=self.acl_dt, awake=True, readiness=readiness)
-        return gate_tiles.index_select(0, rows // ts)
+        gate_tiles = acl.step(spikes, dt=self.acl_dt, awake=True, readiness=readiness)
+        row_gate = gate_tiles.index_select(0, rows // ts)
+        self.acl = acl
+        return row_gate
 
     def learn_token(
         self,
@@ -181,6 +232,9 @@ class ReadoutRegulators:
         if f_mod <= 0:
             set_module_presence()
             return stats
+        acl_layout = self.validate_acl_configuration(r)
+        if acl_layout is not None:
+            self._validate_acl_drive(r, d_nmda)
         n_active = len(r.col_to_tok)
         components = r._readout_components(d_nmda, q_norm, n_active)
         logits = r.logit_scale * sum(
@@ -235,9 +289,11 @@ class ReadoutRegulators:
                 float(row_gain.min()) if row_gain.numel() else 1.0)
 
         acl_stats = None
-        if self.acl_enabled:
-            acl_gain = self.acl_row_gain(
-                r, d_nmda, rows, target_prob, readiness=readiness)
+        if acl_layout is not None:
+            # Rows originate from nonzero of the pre-admitted drive. Avoid a
+            # second host-side validation pass on this internal token path.
+            acl_gain = self._acl_row_gain_checked(
+                r, d_nmda, rows, target_prob, readiness, acl_layout)
             row_gain = acl_gain if row_gain is None else row_gain * acl_gain.to(row_gain)
             acl_stats = {
                 "min_gate": float(acl_gain.min()) if acl_gain.numel() else 1.0,
@@ -362,12 +418,26 @@ class ReadoutRegulators:
             "dcc_state": self.dcc.export_state_dict() if self.dcc is not None else None,
         }
 
-    def load_state_dict(self, module_presence: Dict[str, object]) -> None:
-        from ziwago.cortex.dcc import DevelopmentalReadinessController
+    @staticmethod
+    def acl_checkpoint_candidate(module_presence: Dict[str, object], d_dend=None):
+        """Materialize the saved ACL owner without mutating its recipient."""
         from ziwago.cortex.tiled_glia import TiledGlialControl
+
+        state = module_presence.get("acl_state")
+        if not isinstance(state, dict):
+            return None
+        acl = TiledGlialControl(n_tiles=state["n_tiles"], tile_size=state["tile_size"])
+        acl.load_state_dict(state)
+        if d_dend is not None and (d_dend + acl.tile_size - 1) // acl.tile_size != acl.n_tiles:
+            raise ValueError("ACL checkpoint tile layout does not cover the readout dendrites")
+        return acl
+
+    def load_state_dict(self, module_presence: Dict[str, object], *, d_dend=None) -> None:
+        from ziwago.cortex.dcc import DevelopmentalReadinessController
         from ziwago.learning.local_fisher import SparseFisherAnchor
         from ziwago.learning.mca import MetaplasticSusceptibility
 
+        acl = self.acl_checkpoint_candidate(module_presence, d_dend)
         self.fisher_anchor_enabled = bool(module_presence.get("fisher_enabled", True))
         fisher_state = module_presence.get("fisher_state")
         self.fisher_anchor = None
@@ -381,13 +451,15 @@ class ReadoutRegulators:
             self.mca = MetaplasticSusceptibility()
             self.mca.load_state_dict(mca_state)
         self.acl_enabled = bool(module_presence.get("acl_enabled", True))
-        acl_state = module_presence.get("acl_state")
-        self.acl = None
-        if isinstance(acl_state, dict):
-            self.acl = TiledGlialControl(
-                n_tiles=int(acl_state["n_tiles"]),
-                tile_size=int(acl_state["tile_size"]))
-            self.acl.load_state_dict(acl_state)
+        self.acl = acl
+        if acl is not None:
+            # The saved glial owner determines its row partition. Rebinding
+            # only the state tensors without these creation parameters would
+            # map row gains to unrelated tiles after a portable reload.
+            self.acl_tile_size = acl.tile_size
+            self.acl_tau_c = acl.tau_c
+            self.acl_readiness_threshold = acl.readiness_threshold
+            self.acl_min_plastic_fraction = acl.min_plastic_fraction
         self.dcc_enabled = bool(module_presence.get("dcc_enabled", True))
         dcc_state = module_presence.get("dcc_state")
         self.dcc = None

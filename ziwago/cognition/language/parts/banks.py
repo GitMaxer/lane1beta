@@ -105,6 +105,8 @@ class ReadoutBanks:
             return
         if not math.isfinite(f_mod):
             raise ValueError("Readout modulation must be finite.")
+        if f_mod > 0:
+            readout._regulators.validate_acl_configuration(readout)
         with torch.no_grad():
             q_norm = F.normalize(q_vec, p=2, dim=0)
             pole_idx: Optional[int] = None
@@ -179,6 +181,8 @@ class ReadoutBanks:
             raise ValueError("Auxiliary batches must align with response batches.")
         if memory_query_vecs is not None and len(memory_query_vecs) != len(batch_items):
             raise ValueError("Memory queries must align with response batches.")
+        if any(len(item[2]) >= 2 and item[3] > 0 for item in batch_items):
+            readout._regulators.validate_acl_configuration(readout)
         with torch.no_grad():
             mean_keys = {"acl_mean_gate", "dcc_mean_plasticity"}
             min_keys = {"mca_min_row_susceptibility", "acl_min_gate", "dcc_min_plasticity"}

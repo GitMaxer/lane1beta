@@ -755,6 +755,11 @@ class DendriticPlateauMatrixReadout:
                         adopt_checkpoint_tensors: bool = False) -> None:
         """Восстанавливает состояние дендритной матрицы, защищённого ядра, проекторов, карт колонок и аттракторов CA3."""
         config = state.get("readout_config", {})
+        module_presence = state.get("module_presence", {})
+        if isinstance(module_presence, dict):
+            # Reject an incompatible physical glial partition before touching
+            # the recipient's readout, vocabulary or learned matrices.
+            self._regulators.acl_checkpoint_candidate(module_presence, int(config.get("d_dend", self.d_dend)))
         for key in ("d_vec", "d_dend"):
             if key in config:
                 setattr(self, key, int(config[key]))
@@ -856,9 +861,8 @@ class DendriticPlateauMatrixReadout:
             if not hasattr(self.bank_router, "prune_threshold"):
                 self.bank_router.prune_threshold = 1e-4
         self.router_residual_bound = float(state.get("router_residual_bound", 0.25))
-        module_presence = state.get("module_presence", {})
         if isinstance(module_presence, dict):
-            self._regulators.load_state_dict(module_presence)
+            self._regulators.load_state_dict(module_presence, d_dend=self.d_dend)
         self._w_eff_cache = None
 
     def imprint_response_batch_vectorized(
