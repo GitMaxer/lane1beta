@@ -817,7 +817,17 @@ class CorticalColumn:
                 raise ValueError("Contact provenance requires unremapped FF delivery")
             # Borrow the drive-time effective matrix until the spike below.
             # No additional call to w_ff.drive or change of physiology.
-            contact_weight = self.w_ff.borrow_drive_weight()
+            try:
+                contact_weight = self.w_ff.borrow_drive_weight()
+            except RuntimeError:
+                # A cold silent PDSR projection deliberately creates no
+                # effective-weight buffer. No positive drive exists, so the
+                # contact selector will index zero rows; only shape/device
+                # metadata is needed. A missing buffer for any nonzero or
+                # nonfinite drive is still an integrity error.
+                if bool(torch.count_nonzero(ff_drive)):
+                    raise
+                contact_weight = self.w_ff.w_slow.detach()
         g_ampa = ff_drive.clamp(0.0, None) * 4.0 * nic_ff_gain * self.ff_layer_gain
         delivery = afferent_delivery.current_delivery()
         if delivery is not None:
