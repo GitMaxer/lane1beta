@@ -43,7 +43,7 @@ def strict_capture(c,index,keys,end,policy):
                 retries.append(a)
     return checked,retries
 
-def eval_arm(c,index,keys,end,availability,trained,next_id,*,prune_empty_scope=False):
+def eval_arm(c,index,keys,end,availability,trained,next_id,*,prune_empty_scope=False,post_token_recovery=None):
     rows=[]
     for j in HELD_KEYS:
         for world,v,events in WORLDS:
@@ -53,7 +53,7 @@ def eval_arm(c,index,keys,end,availability,trained,next_id,*,prune_empty_scope=F
             arms={}
             for mode,dwell in ARMS:
                 a=run_native_retry(c,index,keys[j],valid_at=v,known_at=cutoff,prompt=prompt,next_token_id=next_id,
-                    policy=NativeRetryPolicy(mode=mode,first_events=events,recovery_windows=1,availability=availability,retry_dwell=dwell,prune_empty_scope=prune_empty_scope),
+                    policy=NativeRetryPolicy(mode=mode,first_events=events,recovery_windows=1,availability=availability,retry_dwell=dwell,prune_empty_scope=prune_empty_scope,post_token_recovery=post_token_recovery),
                     anchor_sha256=trained,source_sha256=runtime_source_sha256(),disposable=True)
                 assert _identity(c)==trained
                 arms[mode+"_"+dwell]=a

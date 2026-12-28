@@ -112,7 +112,7 @@ def _same_receipt(a, b):
 
 
 @contextmanager
-def _observe_raw_eos(core, *, strict=False, detailed=False):
+def _observe_raw_eos(core, *, strict=False, detailed=False, frame_hashes=False):
     """Observe actual distributions; strict receipts are outside the live tree.
 
     The native ledger is still annotated as before. Strict mode independently
@@ -190,6 +190,7 @@ def _observe_raw_eos(core, *, strict=False, detailed=False):
                 receipt['raw_logits'] = logits.detach().cpu().clone()
                 receipt['decoder_tokens'] = list(tokens)
                 receipt['query_sha256'] = query_sha
+                if frame_hashes:receipt['frame_sha256']=[data_sha256([f.spikes_by_zone,f.mesh_winner_zones,f.mesh_final_source,f.mesh_activity]) for f in frames]
             receipts.append(receipt)
             row['raw_eos']=raw
         else:
@@ -203,7 +204,7 @@ def _observe_raw_eos(core, *, strict=False, detailed=False):
 
 
 def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_tick,
-                               max_tokens, release_adaptation=False, recovery_windows=0, detailed=False):
+                               max_tokens, release_adaptation=False, recovery_windows=0, detailed=False, post_token=None):
     """Verify returned trajectory against independently observed raw calls.
 
     Standalone score_raw_generation remains a legacy unbound report scorer;
@@ -221,12 +222,12 @@ def _validate_observed_rollout(core, case, result, receipts, *, start_tick, end_
             or not _same_receipt(result.get('episode_chain_sentences_generated'),1)
             or result.get('legacy_ngram_request',{}).get('requested') is not False
             or result.get('mesh_recovery',{}).get('enabled') is not bool(recovery_windows)
-            or not _same_receipt(result.get('mesh_recovery',{}).get('extra_windows_per_silent_token_cap'),recovery_windows)
+            or not _same_receipt(result.get('mesh_recovery',{}).get('extra_windows_per_silent_token_cap'),recovery_windows if post_token is None else max(recovery_windows,post_token.post_cap))
             or result.get('cortical_fast_adaptation_release',{}).get('applied') is not release_adaptation):
         raise ValueError('Returned rollout does not match the observed single-path policy')
     if detailed:
         from ziwago.research.cam_delivery import validate_rollout_recovery
-        validate_rollout_recovery(result, receipts, recovery_windows)
+        validate_rollout_recovery(result, receipts, recovery_windows, post_token=post_token)
     elif (recovery_windows or result.get('mesh_recovery',{}).get('executed') is not False
           or any(not _same_receipt(result.get('mesh_recovery',{}).get(k),0)
                  for k in ('extra_windows_used','extra_ticks_used'))):

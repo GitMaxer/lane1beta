@@ -100,17 +100,24 @@ def _window_counts(delivery, cap):
     return len(windows)-1, offset-first_ticks
 
 
-def validate_rollout_recovery(result, receipts, cap):
+def validate_rollout_recovery(result, receipts, cap, *, post_token=None):
     """Bind every claimed recovery cost and event to observed frame sequence."""
     windows=ticks=0
     for ledger,r in zip(result['token_evidence_trace'],receipts,strict=True):
         delivery=r['delivery']
         if data_sha256(ledger.get('adaptive_dwell',{}))!=data_sha256(delivery['dwell']):
             raise ValueError('Returned recovery ledger differs from physical distribution')
-        nw,nt=_window_counts(delivery,cap)
+        applied_cap=cap
+        if post_token is not None:
+            from ziwago.research.cam_post_token_recovery import next_cap
+            applied_cap=next_cap(post_token,cap,r["prefix"],windows)
+        nw,nt=_window_counts(delivery,applied_cap)
         windows+=nw;ticks+=nt
     expected={'enabled':bool(cap),'executed':bool(windows),'extra_windows_per_silent_token_cap':cap,
               'extra_windows_used':windows,'extra_ticks_used':ticks}
+    if post_token is not None:
+        expected.update(extra_windows_per_silent_token_cap=max(cap,post_token.post_cap),policy="post_token_budgeted",
+                        first_position_cap=cap,post_token_cap=post_token.post_cap,total_extra_window_cap=post_token.total_cap)
     if data_sha256(result.get('mesh_recovery'))!=data_sha256(expected):
         raise ValueError('Returned recovery totals disagree with physical distribution')
 

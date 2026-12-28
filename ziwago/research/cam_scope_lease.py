@@ -47,4 +47,5 @@ def require_retrieval_scope_access():
     from .cam_dht_version import _SCOPE as version
     from .cam_eligible_bucket import _EXP as expansion
     from .cam_source_availability import _SCOPE as availability
-    for var in (version,expansion,availability):require_live_scope(var.get())
+    from .cam_post_token_recovery import _SCOPE as post_token
+    for var in (version,expansion,availability,post_token):require_live_scope(var.get())

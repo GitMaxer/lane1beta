@@ -8,7 +8,7 @@ receipt, answer label, inference hook, logits override, W write or learning.
 """
 from __future__ import annotations
 from dataclasses import dataclass
-from contextlib import contextmanager
+from contextlib import contextmanager,nullcontext
 import math
 from types import SimpleNamespace
 import torch
@@ -18,6 +18,7 @@ from .cam_dht_version import NativeVersionIndex
 from .cam_eligible_bucket import eligible_bucket_trial
 from .cam_source_availability import AvailabilityPolicy,source_availability_trial
 from .cam_stepwise import _identity
+from .cam_post_token_recovery import PostTokenRecoveryPolicy,post_token_recovery_trial
 from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
 
 
@@ -29,6 +30,7 @@ class NativeRetryPolicy:
     availability:AvailabilityPolicy=AvailabilityPolicy("epistemic_simplex",1.)
     retry_dwell:str="fixed"
     prune_empty_scope:bool=False
+    post_token_recovery:PostTokenRecoveryPolicy|None=None
 
     def __post_init__(self):
         if (self.mode not in ("none","learned","eligible","always")
@@ -36,6 +38,7 @@ class NativeRetryPolicy:
                 or type(self.recovery_windows) is not int or self.recovery_windows not in (0,1)
                 or type(self.availability) is not AvailabilityPolicy
                 or type(self.prune_empty_scope) is not bool
+                or (self.post_token_recovery is not None and (type(self.post_token_recovery) is not PostTokenRecoveryPolicy or self.recovery_windows!=1))
                 or self.retry_dwell not in ("fixed","first_hit","phase_aligned")):
             raise ValueError("Bounded native retry policy required")
 
@@ -118,18 +121,26 @@ def _next_native_gate(clock):
     return bool(next_sign<=0.0 and not retrieved)
 
 
-def _raw_generation(core,prompt,recovery_windows):
+def _raw_generation(core,prompt,recovery_windows,*,post_token_recovery=None):
     """Unscored actual native trajectory with independent raw ledger validation."""
     from ziwago.evaluation.native_generation_probe import _observe_raw_eos,_validate_observed_rollout,_native_clock
     from ziwago.research.cam_delivery import observe_fast_release,validate_fast_release
     start=_native_clock(core);prior=_identity(core)
     with core.evaluation_context(strict_content=True):
-        with observe_fast_release(core) as observed_release,_observe_raw_eos(core,strict=True,detailed=True) as receipts:
+        cm=post_token_recovery_trial(core,post_token_recovery,disposable=True) if post_token_recovery is not None else nullcontext(None)
+        with cm as recovery_budget,observe_fast_release(core) as observed_release,_observe_raw_eos(core,strict=True,detailed=True,
+                frame_hashes=post_token_recovery is not None) as receipts:
             generated=core.pure_neural_generate_response(prompt,max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,
                         mesh_recovery_extra_windows=recovery_windows,release_adaptation=True,query_preparation_mode="consistent")
         end=_native_clock(core)
         verified=_validate_observed_rollout(core,SimpleNamespace(prompt=prompt),generated,receipts,start_tick=start,end_tick=end,
-                         max_tokens=3,release_adaptation=True,recovery_windows=recovery_windows,detailed=True)
+                         max_tokens=3,release_adaptation=True,recovery_windows=recovery_windows,detailed=True,post_token=post_token_recovery)
+        if post_token_recovery is not None:
+            if len(recovery_budget)!=len(receipts):raise RuntimeError("Missing native budget receipt")
+            for b,r in zip(recovery_budget,receipts,strict=True):
+                if (b["position"]!=r["position"] or b["prefix"]!=r["prefix"] or b["eventful"] is not r["eventful"] or b["argmax"]!=r["argmax"]
+                        or b["tick_before"]!=r["tick_before"] or b["tick_after"]!=r["tick_after"] or b["frame_sha256"]!=r["frame_sha256"]):
+                    raise RuntimeError("Native budget and independently observed raw receipt differ")
         validate_fast_release(generated,observed_release,True)
         if (generated.get("generation_route")!="beam_decoder" or generated.get("main_beam_entered") is not True
                 or generated.get("online_dopamine_imprinted_tokens")!=0 or generated.get("anti_repeat_heuristics_enabled") is not False
@@ -144,10 +155,12 @@ def _raw_generation(core,prompt,recovery_windows):
                      selected=t["decision"].get("selected_token_id"),status=t["decision"].get("status"),
                      query_sha256=r["query_sha256"],raw_logits_sha256=data_sha256(r["raw_logits"]),
                      logits=r["raw_logits"].tolist(),vocab=r["decoder_tokens"],ticks=r["frame_ticks"],delivery=r["delivery"]))
+            if post_token_recovery is not None:raw[-1]["frame_sha256"]=r["frame_sha256"]
         result=dict(decision_ids=ids,surface_ids=list(generated["selected_surface_token_ids"]),
                     observed_output=generated["pure_weight_generated_response"],finish_reason=generated["generation_finish_reason"],
                     learned_eos=generated["stopped_by_learned_eos"],eventless_decisions=sum(not r["eventful"] for r in raw),
                     raw_decisions=raw,physical_ticks=end-start,recovery=dict(generated["mesh_recovery"]),**verified)
+        if post_token_recovery is not None:result["post_token_budget"]=recovery_budget
     if _identity(core)!=prior or _native_clock(core)!=start:raise RuntimeError("Native action rollback failed")
     return result
 
@@ -206,7 +219,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
                     stop_reason="next_native_gate";break
             warm_direct=sum("actual_ids" in r for r in receipts)
             prep=_identity(core)
-            free=_raw_generation(core,prompt,policy.recovery_windows)
+            free=_raw_generation(core,prompt,policy.recovery_windows,**({"post_token_recovery":policy.post_token_recovery} if policy.post_token_recovery is not None else {}))
             if prep!=_identity(core) or len(cues)!=len(free["raw_decisions"]):
                 raise RuntimeError("Action receipt does not bind current physical stage")
             for c,r in zip(cues,free["raw_decisions"],strict=True):

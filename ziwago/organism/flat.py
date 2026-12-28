@@ -54,6 +54,9 @@ from ziwago.research.cam_context_transport import (
     finish_distribution as cam_finish_distribution, capture_preparation as cam_capture_preparation,
 )
 from ziwago.research.cam_source_availability import transport_availability as cam_availability
+from ziwago.research.cam_post_token_recovery import (begin_beam as cam_begin_post_token_beam,
+    request_window as cam_request_post_token_window, finish_window as cam_finish_post_token_window,
+    recovery_summary as cam_post_token_summary)
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -5165,6 +5168,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # A single causal trajectory has no siblings to restore. Keep the
         # original rollback snapshot and export only the terminal trajectory.
         single_path = beam_width == 1 and branch_factor == 1
+        recovery_scope = cam_begin_post_token_beam(self, q_vec, base_cap=mesh_recovery_extra_windows,
+            beam_width=beam_width, branch_factor=branch_factor, max_tokens=max_tokens, initial_role_state_ids=initial_role_state_ids)
         initial_state = self.export_language_dynamic_state(include_synapse_matrices=False)
         initial = {
             "role_state_ids": list(initial_role_state_ids or []), "out_ids": [],
@@ -5218,10 +5223,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     if not single_path:
                         self.load_language_branch_state(parent["dynamic_state"])
                     role_state_ids = list(parent["role_state_ids"])
+                    window_cap = cam_request_post_token_window(self, recovery_scope, q_vec, pos_i,
+                        role_state_ids, parent["out_ids"], mesh_recovery_extra_windows)
                     token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
                         q_vec, role_state_ids, pos_i,
-                        **({"mesh_recovery_extra_windows": mesh_recovery_extra_windows}
-                           if mesh_recovery_extra_windows else {}))
+                        **({"mesh_recovery_extra_windows": window_cap} if window_cap else {}))
+                    cam_finish_post_token_window(self, recovery_scope, token_ids, logits, token_moe)
                     trace_rows = getattr(self, "last_token_evidence_trace", [])
                     if (isinstance(trace_rows, list) and trace_rows
                             and isinstance(trace_rows[-1], dict)
@@ -6552,13 +6559,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             ), None),
             "swr_consolidated_into_nmda_matrix": swr_consolidated,
             "cortical_fast_adaptation_release": fast_adaptation_release,
-            "mesh_recovery": {
-                "enabled": _mesh_recovery_extra_windows > 0,
-                "executed": recovery_windows_used > 0,
-                "extra_windows_per_silent_token_cap": int(_mesh_recovery_extra_windows),
-                "extra_windows_used": recovery_windows_used,
-                "extra_ticks_used": recovery_extra_ticks,
-            },
+            "mesh_recovery": cam_post_token_summary(self, _mesh_recovery_extra_windows,
+                                                        recovery_windows_used, recovery_extra_ticks),
             "online_dopamine_imprinted_tokens": imprinted,
             "vte_beams_evaluated": vte_logs,
             "selected_beam_idx": best_idx,

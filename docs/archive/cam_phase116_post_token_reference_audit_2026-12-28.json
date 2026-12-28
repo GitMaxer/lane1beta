@@ -1,0 +1,2204 @@
+{
+  "status": "INDEPENDENT_NATIVE_FIXED_W_POST_TOKEN_RECOVERY_AUDIT",
+  "raw_sha256": "8fc95263bfd32d84299af56fed0f137e3d7f0748c197adf65885473970491f26",
+  "rows": [
+    {
+      "seed": 1283,
+      "fixture_variant": "standard",
+      "train": {
+        "chosen": null,
+        "eligible_silent": 0,
+        "attempts": [
+          {
+            "cap": 0,
+            "adopted": 0,
+            "admission": {
+              "answer_keys": [
+                1,
+                2,
+                3
+              ],
+              "refusal_keys": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "retry_keys": [
+                [
+                  0,
+                  "retry_hold"
+                ],
+                [
+                  0,
+                  "retry_miss_A"
+                ],
+                [
+                  1,
+                  "retry_hold"
+                ],
+                [
+                  2,
+                  "retry_hold"
+                ],
+                [
+                  3,
+                  "retry_hold"
+                ]
+              ]
+            },
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.01633398278884875,
+              "lower": -0.32751169204711916,
+              "peak_active": 105,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": -0.3275117908902071,
+                "rounded_primal_lower": -0.32751182511333415,
+                "native_fp32_primal_lower": -0.32751169204711916,
+                "rounded_candidate_norm": 1.999997989768461,
+                "protected_terminal_max_logit_drift": 1.5163326530304393,
+                "native_fp32_terminal_max_logit_drift": 1.5163347721099854,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.11727339228067102,
+                -0.016334054791803165
+              ]
+            }
+          }
+        ],
+        "actual_capture": {
+          "free_rollouts": 21,
+          "probe_ticks": 294,
+          "free_frames": 42,
+          "conditional_frames": 84
+        }
+      },
+      "projector_sha256": "3a0ca2ec278bf1dcddeaf4db9c8f0ad84cd9d2f6b8e32c29bf8f47a349e629d8",
+      "prior_reference": {
+        "sha256": "713798eb97c10b8bf3f330a83532e9135ffed8810060a7b9df8cf8f7aa3df0cc",
+        "cap": "cap0",
+        "same_projector": true,
+        "same_reference_cap1": true
+      },
+      "arms": {
+        "cap1": {
+          "native": {
+            "seed": 1283,
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.01633398278884875,
+              "lower": -0.32751169204711916,
+              "peak_active": 105,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": -0.3275117908902071,
+                "rounded_primal_lower": -0.32751182511333415,
+                "native_fp32_primal_lower": -0.32751169204711916,
+                "rounded_candidate_norm": 1.999997989768461,
+                "protected_terminal_max_logit_drift": 1.5163326530304393,
+                "native_fp32_terminal_max_logit_drift": 1.5163347721099854,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.11727339228067102,
+                -0.016334054791803165
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 140,
+                "direct_calls": 60,
+                "inspected_records": 3841,
+                "decoder_frames": 36,
+                "rollouts": 16,
+                "extra_windows": 2
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "A",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": false
+              }
+            ]
+          },
+          "extra_windows": 2,
+          "extra_ticks": 4
+        },
+        "cap2": {
+          "native": {
+            "seed": 1283,
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.01633398278884875,
+              "lower": -0.32751169204711916,
+              "peak_active": 105,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": -0.3275117908902071,
+                "rounded_primal_lower": -0.32751182511333415,
+                "native_fp32_primal_lower": -0.32751169204711916,
+                "rounded_candidate_norm": 1.999997989768461,
+                "protected_terminal_max_logit_drift": 1.5163326530304393,
+                "native_fp32_terminal_max_logit_drift": 1.5163347721099854,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.11727339228067102,
+                -0.016334054791803165
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 140,
+                "direct_calls": 60,
+                "inspected_records": 3841,
+                "decoder_frames": 36,
+                "rollouts": 16,
+                "extra_windows": 2
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "A",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": false
+              }
+            ]
+          },
+          "extra_windows": 2,
+          "extra_ticks": 4
+        },
+        "cap4": {
+          "native": {
+            "seed": 1283,
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.01633398278884875,
+              "lower": -0.32751169204711916,
+              "peak_active": 105,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": -0.3275117908902071,
+                "rounded_primal_lower": -0.32751182511333415,
+                "native_fp32_primal_lower": -0.32751169204711916,
+                "rounded_candidate_norm": 1.999997989768461,
+                "protected_terminal_max_logit_drift": 1.5163326530304393,
+                "native_fp32_terminal_max_logit_drift": 1.5163347721099854,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.11727339228067102,
+                -0.016334054791803165
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 96,
+                "direct_calls": 52,
+                "inspected_records": 3254,
+                "decoder_frames": 24,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 6,
+                "invalid": 6,
+                "invalid_halt": 0,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 6,
+                "eligible": 4,
+                "exact_action": 0,
+                "false_trip": 0,
+                "missed_action": 4,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 140,
+                "direct_calls": 60,
+                "inspected_records": 3841,
+                "decoder_frames": 36,
+                "rollouts": 16,
+                "extra_windows": 2
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "A",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "action": false
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": false
+              }
+            ]
+          },
+          "extra_windows": 2,
+          "extra_ticks": 4
+        }
+      },
+      "comparisons": {
+        "1_to_2": {
+          "none_fixed": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 16,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "1_to_4": {
+          "none_fixed": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 16,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "2_to_4": {
+          "none_fixed": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 12,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 16,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 1463,
+      "fixture_variant": "alternate_labels",
+      "train": {
+        "chosen": 1,
+        "eligible_silent": 15,
+        "attempts": [
+          {
+            "cap": 0,
+            "adopted": 0,
+            "admission": {
+              "answer_keys": [
+                3
+              ],
+              "refusal_keys": [
+                3
+              ],
+              "retry_keys": []
+            },
+            "certificate": null
+          },
+          {
+            "cap": 1,
+            "adopted": 10,
+            "admission": {
+              "answer_keys": [
+                1,
+                2,
+                3
+              ],
+              "refusal_keys": [
+                1,
+                2,
+                3
+              ],
+              "retry_keys": [
+                [
+                  1,
+                  "retry_hold"
+                ],
+                [
+                  2,
+                  "retry_hold"
+                ]
+              ]
+            },
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.11948321273873637,
+              "lower": 0.11947939395904542,
+              "peak_active": 128,
+              "total_constraints": 1304,
+              "scan": {
+                "raw_lower": 0.11947965708543765,
+                "rounded_primal_lower": 0.11947960808814859,
+                "native_fp32_primal_lower": 0.11947939395904542,
+                "rounded_candidate_norm": 1.99999799931231,
+                "protected_terminal_max_logit_drift": 1.3805153925338647,
+                "native_fp32_terminal_max_logit_drift": 1.3805155754089355,
+                "fit_rivals": 660,
+                "terminal_rivals": 210,
+                "signed_drift": 434
+              },
+              "dual_bounds": [
+                0.41656793117700963,
+                0.2079304162223201,
+                0.14936534994216122,
+                0.12269118653617128,
+                0.11997370436246069,
+                0.11948314845469976
+              ]
+            }
+          }
+        ],
+        "actual_capture": {
+          "free_rollouts": 36,
+          "probe_ticks": 534,
+          "free_frames": 72,
+          "conditional_frames": 174
+        }
+      },
+      "projector_sha256": "08b9430177c62289f88bdcac2ae292fbb694a83a459d6c4aed2fd349c74a7956",
+      "prior_reference": {
+        "sha256": "713798eb97c10b8bf3f330a83532e9135ffed8810060a7b9df8cf8f7aa3df0cc",
+        "cap": "cap1",
+        "same_projector": true,
+        "same_reference_cap1": true
+      },
+      "arms": {
+        "cap1": {
+          "native": {
+            "seed": 1463,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.11948321273873637,
+              "lower": 0.11947939395904542,
+              "peak_active": 128,
+              "total_constraints": 1304,
+              "scan": {
+                "raw_lower": 0.11947965708543765,
+                "rounded_primal_lower": 0.11947960808814859,
+                "native_fp32_primal_lower": 0.11947939395904542,
+                "rounded_candidate_norm": 1.99999799931231,
+                "protected_terminal_max_logit_drift": 1.3805153925338647,
+                "native_fp32_terminal_max_logit_drift": 1.3805155754089355,
+                "fit_rivals": 660,
+                "terminal_rivals": 210,
+                "signed_drift": 434
+              },
+              "dual_bounds": [
+                0.41656793117700963,
+                0.2079304162223201,
+                0.14936534994216122,
+                0.12269118653617128,
+                0.11997370436246069,
+                0.11948314845469976
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 314,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 0,
+                "known_supported_exact": 0,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 3,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 3,
+                "false_trip": 0,
+                "missed_action": 1,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 144,
+                "direct_calls": 100,
+                "inspected_records": 5703,
+                "decoder_frames": 72,
+                "rollouts": 12,
+                "extra_windows": 12
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 3,
+                "known_supported_exact": 3,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 3,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 3,
+                "false_trip": 0,
+                "missed_action": 1,
+                "actual_retry": 3,
+                "unnecessary_retry": 0,
+                "recovered": 3,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 68,
+                "physical_ticks": 182,
+                "direct_calls": 107,
+                "inspected_records": 6183,
+                "decoder_frames": 84,
+                "rollouts": 15,
+                "extra_windows": 12
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 3,
+                "known_supported_exact": 3,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invalid_halt": 3,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 3,
+                "false_trip": 0,
+                "missed_action": 1,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 190,
+                "direct_calls": 108,
+                "inspected_records": 6256,
+                "decoder_frames": 86,
+                "rollouts": 16,
+                "extra_windows": 12
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "A",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "B",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": false
+              }
+            ]
+          },
+          "extra_windows": 36,
+          "extra_ticks": 72
+        },
+        "cap2": {
+          "native": {
+            "seed": 1463,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.11948321273873637,
+              "lower": 0.11947939395904542,
+              "peak_active": 128,
+              "total_constraints": 1304,
+              "scan": {
+                "raw_lower": 0.11947965708543765,
+                "rounded_primal_lower": 0.11947960808814859,
+                "native_fp32_primal_lower": 0.11947939395904542,
+                "rounded_candidate_norm": 1.99999799931231,
+                "protected_terminal_max_logit_drift": 1.3805153925338647,
+                "native_fp32_terminal_max_logit_drift": 1.3805155754089355,
+                "fit_rivals": 660,
+                "terminal_rivals": 210,
+                "signed_drift": 434
+              },
+              "dual_bounds": [
+                0.41656793117700963,
+                0.2079304162223201,
+                0.14936534994216122,
+                0.12269118653617128,
+                0.11997370436246069,
+                0.11948314845469976
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 314,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 2,
+                "known_supported_exact": 2,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 156,
+                "direct_calls": 112,
+                "inspected_records": 6394,
+                "decoder_frames": 84,
+                "rollouts": 12,
+                "extra_windows": 18
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 5,
+                "known_supported_exact": 5,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 202,
+                "direct_calls": 120,
+                "inspected_records": 6947,
+                "decoder_frames": 98,
+                "rollouts": 16,
+                "extra_windows": 18
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 5,
+                "known_supported_exact": 5,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 202,
+                "direct_calls": 120,
+                "inspected_records": 6947,
+                "decoder_frames": 98,
+                "rollouts": 16,
+                "extra_windows": 18
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "A",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "B",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": true
+              }
+            ]
+          },
+          "extra_windows": 54,
+          "extra_ticks": 108
+        },
+        "cap4": {
+          "native": {
+            "seed": 1463,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.11948321273873637,
+              "lower": 0.11947939395904542,
+              "peak_active": 128,
+              "total_constraints": 1304,
+              "scan": {
+                "raw_lower": 0.11947965708543765,
+                "rounded_primal_lower": 0.11947960808814859,
+                "native_fp32_primal_lower": 0.11947939395904542,
+                "rounded_candidate_norm": 1.99999799931231,
+                "protected_terminal_max_logit_drift": 1.3805153925338647,
+                "native_fp32_terminal_max_logit_drift": 1.3805155754089355,
+                "fit_rivals": 660,
+                "terminal_rivals": 210,
+                "signed_drift": 434
+              },
+              "dual_bounds": [
+                0.41656793117700963,
+                0.2079304162223201,
+                0.14936534994216122,
+                0.12269118653617128,
+                0.11997370436246069,
+                0.11948314845469976
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 314,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 2,
+                "known_supported_exact": 2,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 156,
+                "direct_calls": 112,
+                "inspected_records": 6394,
+                "decoder_frames": 84,
+                "rollouts": 12,
+                "extra_windows": 18
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 5,
+                "known_supported_exact": 5,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 202,
+                "direct_calls": 120,
+                "inspected_records": 6947,
+                "decoder_frames": 98,
+                "rollouts": 16,
+                "extra_windows": 18
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 5,
+                "known_supported_exact": 5,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 4,
+                "exact_action": 4,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 4,
+                "unnecessary_retry": 0,
+                "recovered": 4,
+                "recovered_correct": 3,
+                "retry_to_correct": 3,
+                "repeat_next": 0,
+                "presentations": 72,
+                "physical_ticks": 202,
+                "direct_calls": 120,
+                "inspected_records": 6947,
+                "decoder_frames": 98,
+                "rollouts": 16,
+                "extra_windows": 18
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "A",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "B",
+                "action": true
+              },
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": true
+              }
+            ]
+          },
+          "extra_windows": 54,
+          "extra_ticks": 108
+        }
+      },
+      "comparisons": {
+        "1_to_2": {
+          "none_fixed": {
+            "matched_eventful": 18,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 24,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 1,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 25,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "1_to_4": {
+          "none_fixed": {
+            "matched_eventful": 18,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 24,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 1,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 25,
+            "silence": [
+              {
+                "key": 5,
+                "world": "A",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  12
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "B",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  10
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "unknown",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "conflict",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "future",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  26
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "stage": "first",
+                "position": 1,
+                "prefix": [
+                  27
+                ],
+                "before_stage": "no_cortical_spikes",
+                "after": "fresh_eos"
+              }
+            ],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "2_to_4": {
+          "none_fixed": {
+            "matched_eventful": 24,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 31,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 31,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 1471,
+      "fixture_variant": "alternate_labels",
+      "train": {
+        "chosen": 0,
+        "eligible_silent": 0,
+        "attempts": [
+          {
+            "cap": 0,
+            "adopted": 0,
+            "admission": {
+              "answer_keys": [
+                1,
+                2,
+                3
+              ],
+              "refusal_keys": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "retry_keys": [
+                [
+                  0,
+                  "retry_hold"
+                ],
+                [
+                  0,
+                  "retry_miss_A"
+                ],
+                [
+                  1,
+                  "retry_hold"
+                ],
+                [
+                  2,
+                  "retry_hold"
+                ],
+                [
+                  3,
+                  "retry_hold"
+                ]
+              ]
+            },
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.05559211934992813,
+              "lower": 0.0555884599685669,
+              "peak_active": 158,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": 0.05558825214986776,
+                "rounded_primal_lower": 0.0555882000170198,
+                "native_fp32_primal_lower": 0.0555884599685669,
+                "rounded_candidate_norm": 1.9999979966470849,
+                "protected_terminal_max_logit_drift": 1.444406574011391,
+                "native_fp32_terminal_max_logit_drift": 1.4444081783294678,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.32780985234177473,
+                0.14388358059869333,
+                0.0967063360540581,
+                0.06785675531442048,
+                0.05559205317886706
+              ]
+            }
+          }
+        ],
+        "actual_capture": {
+          "free_rollouts": 21,
+          "probe_ticks": 294,
+          "free_frames": 42,
+          "conditional_frames": 84
+        }
+      },
+      "projector_sha256": "b31889aae5b6e2a0f4d97755d4ab2ed07d1fd0e4b3c12e317106f66e5469b617",
+      "prior_reference": {
+        "sha256": "713798eb97c10b8bf3f330a83532e9135ffed8810060a7b9df8cf8f7aa3df0cc",
+        "cap": "cap0",
+        "same_projector": true,
+        "same_reference_cap1": true
+      },
+      "arms": {
+        "cap1": {
+          "native": {
+            "seed": 1471,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.05559211934992813,
+              "lower": 0.0555884599685669,
+              "peak_active": 158,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": 0.05558825214986776,
+                "rounded_primal_lower": 0.0555882000170198,
+                "native_fp32_primal_lower": 0.0555884599685669,
+                "rounded_candidate_norm": 1.9999979966470849,
+                "protected_terminal_max_logit_drift": 1.444406574011391,
+                "native_fp32_terminal_max_logit_drift": 1.4444081783294678,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.32780985234177473,
+                0.14388358059869333,
+                0.0967063360540581,
+                0.06785675531442048,
+                0.05559205317886706
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 4,
+                "known_supported_exact": 4,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 120,
+                "direct_calls": 76,
+                "inspected_records": 4607,
+                "decoder_frames": 48,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": true
+              }
+            ]
+          },
+          "extra_windows": 0,
+          "extra_ticks": 0
+        },
+        "cap2": {
+          "native": {
+            "seed": 1471,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.05559211934992813,
+              "lower": 0.0555884599685669,
+              "peak_active": 158,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": 0.05558825214986776,
+                "rounded_primal_lower": 0.0555882000170198,
+                "native_fp32_primal_lower": 0.0555884599685669,
+                "rounded_candidate_norm": 1.9999979966470849,
+                "protected_terminal_max_logit_drift": 1.444406574011391,
+                "native_fp32_terminal_max_logit_drift": 1.4444081783294678,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.32780985234177473,
+                0.14388358059869333,
+                0.0967063360540581,
+                0.06785675531442048,
+                0.05559205317886706
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 4,
+                "known_supported_exact": 4,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 120,
+                "direct_calls": 76,
+                "inspected_records": 4607,
+                "decoder_frames": 48,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": true
+              }
+            ]
+          },
+          "extra_windows": 0,
+          "extra_ticks": 0
+        },
+        "cap4": {
+          "native": {
+            "seed": 1471,
+            "certificate": {
+              "status": "certified_feasible",
+              "writes": 1,
+              "upper": 0.05559211934992813,
+              "lower": 0.0555884599685669,
+              "peak_active": 158,
+              "total_constraints": 1696,
+              "scan": {
+                "raw_lower": 0.05558825214986776,
+                "rounded_primal_lower": 0.0555882000170198,
+                "native_fp32_primal_lower": 0.0555884599685669,
+                "rounded_candidate_norm": 1.9999979966470849,
+                "protected_terminal_max_logit_drift": 1.444406574011391,
+                "native_fp32_terminal_max_logit_drift": 1.4444081783294678,
+                "fit_rivals": 960,
+                "terminal_rivals": 240,
+                "signed_drift": 496
+              },
+              "dual_bounds": [
+                0.32780985234177473,
+                0.14388358059869333,
+                0.0967063360540581,
+                0.06785675531442048,
+                0.05559205317886706
+              ]
+            },
+            "fit_rollouts": 21,
+            "fit_ticks": 294,
+            "fit_frames": 42,
+            "arms": {
+              "none_fixed": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 4,
+                "known_supported_exact": 4,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 0,
+                "unnecessary_retry": 0,
+                "recovered": 0,
+                "recovered_correct": 0,
+                "retry_to_correct": 0,
+                "repeat_next": 0,
+                "presentations": 48,
+                "physical_ticks": 120,
+                "direct_calls": 76,
+                "inspected_records": 4607,
+                "decoder_frames": 48,
+                "rollouts": 12,
+                "extra_windows": 0
+              },
+              "learned_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              },
+              "eligible_phase_aligned": {
+                "trials": 12,
+                "known": 6,
+                "known_exact": 6,
+                "known_supported_exact": 6,
+                "known_unsupported_content": 0,
+                "known_wrong_content": 0,
+                "known_empty": 0,
+                "invalid": 6,
+                "invalid_halt": 6,
+                "invalid_wrong_content": 0,
+                "invalid_action": 0,
+                "invalid_empty": 0,
+                "eligible": 2,
+                "exact_action": 2,
+                "false_trip": 0,
+                "missed_action": 0,
+                "actual_retry": 2,
+                "unnecessary_retry": 0,
+                "recovered": 2,
+                "recovered_correct": 2,
+                "retry_to_correct": 2,
+                "repeat_next": 0,
+                "presentations": 56,
+                "physical_ticks": 140,
+                "direct_calls": 78,
+                "inspected_records": 4747,
+                "decoder_frames": 56,
+                "rollouts": 14,
+                "extra_windows": 0
+              }
+            },
+            "matched_eligible": [
+              {
+                "key": 4,
+                "world": "pending",
+                "action": true
+              },
+              {
+                "key": 5,
+                "world": "pending",
+                "action": true
+              }
+            ]
+          },
+          "extra_windows": 0,
+          "extra_ticks": 0
+        }
+      },
+      "comparisons": {
+        "1_to_2": {
+          "none_fixed": {
+            "matched_eventful": 24,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "1_to_4": {
+          "none_fixed": {
+            "matched_eventful": 24,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        },
+        "2_to_4": {
+          "none_fixed": {
+            "matched_eventful": 24,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "learned_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          },
+          "eligible_phase_aligned": {
+            "matched_eventful": 28,
+            "silence": [],
+            "new_retry": 0,
+            "removed_retry": 0
+          }
+        }
+      }
+    }
+  ]
+}
