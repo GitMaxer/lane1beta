@@ -1373,6 +1373,8 @@ class IntegratedOrganism:
             effective = torch.as_tensor(
                 chem.last_inputs["effective_load"], dtype=chem.zone_load.dtype)
             replay_permitted = replay_allowed(metabolic_mode, chem.phase, float(release.min()), float(effective.max()))
+        from ..research.cam_tagged_budget import tagged_admission_if_scoped, finish_tagged_if_scoped
+        replay_permitted = tagged_admission_if_scoped(self, core, replay_permitted)
         if chem.phase != "awake":
             x = torch.zeros_like(x)
             if (chem.phase == "nrem" and replay_permitted and self.replay and self.learning_enabled and core.learning_enabled
@@ -1676,6 +1678,7 @@ class IntegratedOrganism:
             self.last_tick = {"tick": int(chem.tick)}
         out.spike_count_window = torch.tensor(
             [counts], device=out.combined_spikes.device, dtype=out.combined_spikes.dtype)
+        finish_tagged_if_scoped(self, core, replay_item)
         return out
 
     def modulator_bundle(self, core, bundle: Optional[dict] = None) -> dict:
