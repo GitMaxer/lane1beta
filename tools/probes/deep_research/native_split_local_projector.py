@@ -1,0 +1,117 @@
+"""Experimental actual native projector-only STOP/CONTINUE local credit.
+
+Scoped to one disposable owner and its real latest prediction receipt. Native
+SLL learn() still consumes the original prediction and computes physiological
+credit; only the rank-one projector update is replaced. No output control,
+external target routing, synthetic event, or forced EOS. Target labels enter
+only actual supervised source/replay learning.
+"""
+from __future__ import annotations
+from contextlib import contextmanager
+import math
+import torch
+from ziwago.cortex import spiking_language as sl
+
+@torch.no_grad()
+def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None):
+    if (weights.ndim!=2 or read.ndim!=1 or scores.ndim!=1 or weights.shape!=(len(read),len(scores))
+        or type(target) is not int or type(eos) is not int or not 0<=target<len(scores) or not 0<=eos<len(scores)
+        or len(scores)<3 or not 0<gain<=2.5 or not 1<=cap<=2
+        or not 0<=content_margin<=1 or not 0<=stop_margin<=1 or anchor_norms.shape!=(len(scores),)
+        or not bool(torch.isfinite(read).all() and torch.isfinite(scores).all() and torch.isfinite(anchor_norms).all())):
+        raise ValueError("invalid bounded local split geometry")
+    x=read.to(weights)
+    x2=float(x.double().square().sum())
+    if not math.isfinite(x2) or x2<=1e-12:raise ValueError("nonzero observed feature required")
+    s=scores.detach().double()
+    original={};applied={};guard_rows=[]
+    def change(col,amount):
+        if not math.isfinite(amount):raise ValueError("nonfinite local step")
+        old=weights[:,col].clone();radius=float(anchor_norms[col])*cap
+        if radius<=0 or not math.isfinite(radius):raise ValueError("invalid source column cap")
+        if guard is not None:
+            from .native_guarded_local_projector import guarded_column_write
+            g=guarded_column_write(weights,x,col,amount,anchor_norms,cap,guard);guard_rows.append(g)
+            if g["applied_step"]>0:
+                original[col]=old;applied[col]=g["delta_norm"]
+            return float((x.double()*weights[:,col].double()).sum())
+        proposed=old+amount*x
+        norm=float(proposed.double().norm())
+        if norm>radius:proposed=proposed*(radius/norm)
+        if not bool(torch.isfinite(proposed).all()):raise RuntimeError("local proposal nonfinite")
+        original[col]=old
+        weights[:,col].copy_(proposed)
+        applied[col]=float((proposed-old).double().norm())
+        return float((x.double()*proposed.double()).sum())
+    if target==eos:
+        others=s.clone();others[eos]=-torch.inf
+        gap=float(s[eos]-others.max())
+        a=min(gain,max(0.,stop_margin-gap)/x2)
+        if a:change(eos,a)
+        receipt=dict(role="STOP",target=target,eos=eos,role_margin_before=gap,
+                     content_step=0.,eos_step=a)
+    else:
+        others=s.clone();others[eos]=-torch.inf;others[target]=-torch.inf
+        gap=float(s[target]-others.max())
+        a=min(gain,max(0.,content_margin-gap)/x2)
+        new_target=change(target,a) if a else float(s[target])
+        e_gap=new_target-float(s[eos])
+        b=min(gain,max(0.,stop_margin-e_gap)/x2)
+        if b:change(eos,-b)
+        receipt=dict(role="CONTINUE",target=target,eos=eos,role_margin_before=e_gap,
+                     content_margin_before=gap,content_step=a,eos_step=-b)
+    receipt.update(actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
+                   requested_delta_norm=math.sqrt(x2*(receipt["content_step"]**2+receipt["eos_step"]**2)),
+                   guard_rows=guard_rows)
+    return receipt
+
+@contextmanager
+def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None):
+    """Native credit validation remains stock; only actual projector call patched."""
+    if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
+        raise ValueError("full vocabulary and EOS must be registered")
+    if loop.projector_optimizer!="sgd" or loop.projector_weight_decay!=0.:
+        raise ValueError("pilot admits only stock SGD/no decay")
+    original_learn=sl.SpikingLanguageLoop.learn;original_update=sl._update_projector
+    norms=loop.w_projector.detach().double().norm(dim=0).cpu()
+    eos=loop.token_to_col[eos_token_id];ids=tuple(loop.token_ids);rows=[];active=None;guard=None
+    if protected_features is not None:
+        from .native_guarded_local_projector import TraceGuard
+        guard=TraceGuard(loop.w_projector,protected_features,protected_targets)
+    elif protected_targets is not None:raise ValueError("guard features and targets must pair")
+    def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=None):
+        nonlocal active
+        if owner is not loop:raise RuntimeError("split pilot foreign owner")
+        if active is not None:raise RuntimeError("reentrant local teacher credit")
+        receipt=sl._PREDICTIONS.get(owner)
+        if receipt is None or receipt[0] is not out or tuple(owner.token_ids)!=ids:
+            raise RuntimeError("missing actual native pending prediction or inventory drift")
+        active=dict(target=owner.token_to_col[int(target_token)],scores=receipt[2].detach().clone(),
+                    tick_ids=[f.tick_id for f in out.zone_event_frames],call_count=0)
+        try:
+            result=original_learn(owner,out,target_token,token_ids,task_modulation,modulators)
+            if result.get("updated") and active["call_count"]!=1:raise RuntimeError("scored credit missing actual local projector call")
+            if not result.get("updated") and active["call_count"]:raise RuntimeError("silent/gated credit updated projector")
+            rows.append(dict(target_token=int(target_token),ticks=active["tick_ids"],native_status=result.get("loss_status"),
+                             actual_call=active["call_count"],local=active.get("local"),native_updated=bool(result.get("updated"))))
+            return result
+        finally:active=None
+    def update(weights,features,error,gain,**kwargs):
+        if active is None or weights is not loop.w_projector or tuple(loop.token_ids)!=ids or active["call_count"]:
+            raise RuntimeError("unscoped or duplicate projector credit")
+        if kwargs.get("optimizer","sgd")!="sgd" or kwargs.get("weight_decay",0.)!=0.:
+            raise RuntimeError("unsupported optimizer in local pilot")
+        recomputed=(features.to(weights)@weights).to(active["scores"])
+        if not torch.allclose(recomputed,active["scores"],atol=2e-6,rtol=2e-6):
+            raise RuntimeError("current local readout not actual native score receipt")
+        active["call_count"]+=1
+        r=local_split_delta(weights,features,active["scores"],active["target"],eos,gain=float(gain),
+                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard)
+        active["local"]=r
+        return r["requested_delta_norm"],r["actual_delta_norm"]
+    sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
+    try:
+        yield rows
+        if guard is not None:guard.check(loop.w_projector)
+    finally:
+        sl.SpikingLanguageLoop.learn=original_learn;sl._update_projector=original_update

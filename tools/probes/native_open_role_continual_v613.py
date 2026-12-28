@@ -47,7 +47,7 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -114,8 +114,8 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 state[label+"_feature_archive"]=save_features(out.with_name(out.stem+"-"+label+"-features.npz"),
                      x,y,state[label+"_capture_receipts"],data_sha256(anchor));save()
                 return x,y
-            def evaluate(cases,cache):
-                owner=digest(core);prior=dict(control["counts"]);r=evaluate_mode(core,cases,"phase",cache=cache)
+            def evaluate(cases,cache,*,max_tokens=4):
+                owner=digest(core);prior=dict(control["counts"]);r=evaluate_mode(core,cases,"phase",cache=cache,max_tokens=max_tokens)
                 if digest(core)!=owner:raise RuntimeError("same owner free evaluation drift")
                 r["role_resolution_counts"]={k:v-prior.get(k,0) for k,v in control["counts"].items()}
                 return r
@@ -156,6 +156,11 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 def pair(arm):
                     state["arms"][arm]=dict(A=evaluate(Aheld,cache),B=evaluate(Bheld,cache));save()
                 pair("native_B")
+                if local_protocol is not None:
+                    local_protocol(core=core,ids=ids,train_A=train_A,Bfacts=Bfacts,Aheld=Aheld,Bheld=Bheld,
+                                   learn=learn,evaluate=evaluate,cache=cache,state=state,save=save)
+                    state.update(status="complete",post_B_anchor_restored=True,seconds=time.monotonic()-t0);save()
+                    return
                 if priority:
                     with torch.no_grad():loop.w_projector.copy_(acquiredW)
                     if digest(core,omit_W=True)!=nonW or data_sha256(loop.w_projector)!=state["A_weight_sha256"]:
