@@ -4,7 +4,7 @@ Snapshots reference immutable source row records; no native hippocampal
 history mutation or inferred factual validity. Owner-held archive hash required.
 """
 from __future__ import annotations
-import hashlib,json,struct,zlib
+import hashlib,json,struct,zlib,re
 import numpy as np
 import torch
 from ziwago.organism.trainer_handoff import data_sha256
@@ -14,12 +14,13 @@ HEADER=struct.Struct("<8sI");MAGIC=b"LANETH01"
 def sha(b):return hashlib.sha256(b).hexdigest()
 
 class WeightedTeacherHistory:
-    def __init__(self,*,max_bytes=64*1024*1024,max_snapshots=1024,compress=True):
+    def __init__(self,*,max_bytes=64*1024*1024,max_snapshots=1024,compress=True,owner_scope_sha256=None):
         if type(max_bytes) is not int or max_bytes<1 or type(max_snapshots) is not int or max_snapshots<1:raise ValueError("history budget")
         self.max_bytes=max_bytes;self.max_snapshots=max_snapshots;self.compress=bool(compress)
-        self.owner=None;self.rows={};self.payload={};self.snapshots=[]
+        if owner_scope_sha256 is not None and (type(owner_scope_sha256) is not str or not re.fullmatch(r"[0-9a-f]{64}",owner_scope_sha256)):raise ValueError("invalid explicit owner scope")
+        self.owner_scope_sha256=owner_scope_sha256;self.owner=None;self.rows={};self.payload={};self.snapshots=[]
     def _owner(self,l):
-        return dict(vocab_sha256=data_sha256(l.vocab),coordinates=l.coordinates,width=l.width,ridge=l.ridge,max_rows=l.max_rows)
+        return dict(vocab_sha256=data_sha256(l.vocab),coordinates=l.coordinates,width=l.width,ridge=l.ridge,max_rows=l.max_rows,owner_scope_sha256=self.owner_scope_sha256)
     def append(self,l):
         if type(l) is not WeightedTeacherLedger or not l.active or len(self.snapshots)>=self.max_snapshots:raise ValueError("invalid teacher history source")
         owner=self._owner(l)
@@ -53,14 +54,15 @@ class WeightedTeacherHistory:
         raw=json.dumps(dict(owner=self.owner,rows=list(self.rows.values()),snapshots=self.snapshots),separators=(",",":"),sort_keys=True,allow_nan=False).encode()
         return HEADER.pack(MAGIC,len(raw))+raw+b"".join(self.payload[k] for k in self.rows)
 class WeightedTeacherHistoryReader:
-    def __init__(self,blob,vocab,coordinates,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024,max_snapshots=1024):
+    def __init__(self,blob,vocab,coordinates,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024,max_snapshots=1024,expected_owner_scope_sha256=None):
         if type(blob) is not bytes or type(max_bytes) is not int or type(max_decoded_bytes) is not int or type(max_snapshots) is not int or min(max_bytes,max_decoded_bytes,max_snapshots)<1 or len(blob)>max_bytes or len(blob)<HEADER.size or sha(blob)!=expected_sha256:raise ValueError("history integrity or budget")
         magic,n=HEADER.unpack_from(blob)
         if magic!=MAGIC or n>len(blob)-HEADER.size:raise ValueError("history header")
         try:m=json.loads(blob[HEADER.size:HEADER.size+n])
         except (ValueError,TypeError) as e:raise ValueError("history metadata") from e
         owner=m.get("owner",{});self.vocab=tuple(vocab);self.coordinates=coordinates
-        if owner.get("vocab_sha256")!=data_sha256(self.vocab) or owner.get("coordinates")!=coordinates:raise ValueError("history owner mismatch")
+        if (expected_owner_scope_sha256 is not None and (type(expected_owner_scope_sha256) is not str or not re.fullmatch(r"[0-9a-f]{64}",expected_owner_scope_sha256))) or owner.get("owner_scope_sha256")!=expected_owner_scope_sha256 or owner.get("vocab_sha256")!=data_sha256(self.vocab) or owner.get("coordinates")!=coordinates:
+            raise ValueError("history owner scope/coordinate mismatch")
         self.width=owner["width"];self.ridge=owner["ridge"];self.max_rows=owner["max_rows"]
         WeightedTeacherLedger(self.vocab,coordinates,self.width,ridge=self.ridge,max_rows=self.max_rows)
         self.rows={};pos=HEADER.size+n;self.max_decoded_bytes=max_decoded_bytes;self.blob=blob

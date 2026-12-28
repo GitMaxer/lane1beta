@@ -1,0 +1,3 @@
+# V448 optional explicitly attested teacher history owner lineage
+
+Coordinate identity alone is not full native owner identity. Bind an optional explicit caller-held initial native owner SHA to an authenticated row history, require the exact matching scope at restore, refuse missing/wrong scope. Existing unbound archives remain research-only coordinate/history evidence and are not represented as full-owner authentication. The caller must attest the initial owner, and source records still require original receipt and exact ledger SHA. Focused [tests](tests.txt) verify bound restore and wrong/missing scope refusal; no new native physiology. Next actual source probe should capture initial native owner SHA and prove independent restored-history future append/retraction.

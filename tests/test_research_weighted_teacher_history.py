@@ -21,3 +21,12 @@ def test_history_exact_original_rows_and_retraction():
     with pytest.raises(ValueError):bounded.restore(1)
     with pytest.raises(ValueError):hist.append(r.restore(0))
     with pytest.raises(ValueError):WeightedTeacherHistoryReader(blob+b"x",l.vocab,l.coordinates,h)
+
+def test_explicit_owner_scope_required_for_bound_archive():
+    l=WeightedTeacherLedger((0,1,2),"a"*64,4)
+    c=TrainingCapture("a","a","old_train","b"*64,l.vocab,l.coordinates,torch.tensor([[1.,0.,0.,0.]]),torch.tensor([1]),1,1,0);w=torch.ones(1,dtype=torch.float64)
+    l.revise(add=((c,w,receipt(c,w)),),expected_sha256=l.sha256())
+    h=WeightedTeacherHistory(owner_scope_sha256="c"*64);h.append(l);blob=h.pack();digest=hashlib.sha256(blob).hexdigest()
+    assert WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,digest,expected_owner_scope_sha256="c"*64).restore(0).sha256()==l.sha256()
+    with pytest.raises(ValueError):WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,digest)
+    with pytest.raises(ValueError):WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,digest,expected_owner_scope_sha256="d"*64)
