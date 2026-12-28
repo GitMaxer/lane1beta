@@ -230,3 +230,50 @@ def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
         added=fresh[:spare];active.extend(added);seen.update(added)
     else:stop="round_budget"
     return None,dict(**common,status="unresolved_no_candidate",stop_reason=stop,rounds=rounds,scan=last,dual=best_dual)
+
+
+def apply_sparse_terminal_margin(core,*,policy,X,Y,T,bank_sha256,anchor_sha256,source_sha256,disposable=False):
+    """Explicit experimental W-only application after full-rival verification.
+
+    Exact idle disposable native owner, actual caller-bound feature bank;
+    no default runtime hook, native training update, or physical tick. Large
+    synthetic numerical stress is not permission to install on a large owner.
+    """
+    from .cam_stepwise import _identity
+    from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
+    from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
+    loop=core.spiking_language_loop
+    if (disposable is not True or _identity(core)!=anchor_sha256 or source_sha256!=runtime_source_sha256()
+            or core._evaluation_depth or core.life.training_active or not loop.learning_enabled or getattr(loop,"mode",None)!="normal"
+            or getattr(loop,"decoder_axis",None) is not None or not getattr(loop,"projector_updates_enabled",True)
+            or getattr(loop,"projector_optimizer","sgd")!="sgd" or getattr(loop,"projector_weight_decay",0.)!=0.
+            or data_sha256([X,Y,T])!=bank_sha256):
+        raise ValueError("Exact idle disposable sparse terminal-margin owner required")
+    require_quiescent_prediction_credit(loop,"sparse terminal-margin source credit")
+    eos=loop.token_to_col.get(core.eos_token_id)
+    def protected():
+        state=core.export_runtime_state()
+        state["spiking_language_loop"].pop("w_projector")
+        return data_sha256(state)
+    witness=protected();clock=int(core.chemistry.tick);updates=loop.total_updates
+    before=loop.w_projector.detach().clone()
+    candidate,receipt=solve_sparse_terminal_margin(before,X,Y,T,eos,policy)
+    writes=int(candidate is not None)
+    if bool(writes)!=(receipt["status"]=="certified_feasible") or receipt["actual_projector_writes"]!=0 or receipt["native_owner_installed"]:
+        raise RuntimeError("Sparse detached solver returned inconsistent admission")
+    try:
+        if candidate is not None:
+            with torch.no_grad():loop.w_projector.copy_(candidate)
+            if not torch.equal(loop.w_projector,candidate):raise RuntimeError("Rounded sparse witness installation mismatch")
+        if protected()!=witness or int(core.chemistry.tick)!=clock or loop.total_updates!=updates or data_sha256([X,Y,T])!=bank_sha256:
+            raise RuntimeError("Sparse terminal-margin credit changed nonprojector state")
+    except BaseException:
+        with torch.no_grad():loop.w_projector.copy_(before)
+        raise
+    before_sha=data_sha256(before);after_sha=data_sha256(loop.w_projector)
+    if not writes and before_sha!=after_sha:raise RuntimeError("Nonadmitted sparse write changed W")
+    # Keep detached solver receipt and actual owner write count distinct.
+    return dict(detached_solver=receipt,status=receipt["status"],bank_sha256=bank_sha256,projector_before_sha256=before_sha,
+                projector_after_sha256=after_sha,actual_projector_atomic_writes=writes,
+                native_learn_batch_updates=0,physical_ticks=0,protected_exact=True,
+                native_owner_installed=bool(writes),release_permitted=False)

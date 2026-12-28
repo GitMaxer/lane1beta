@@ -6,7 +6,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from tools.probes.cam_terminal_margin_certificate_audit import audit_certificate
 
 
-def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","learned_phase_aligned","eligible_fixed","eligible_first_hit","eligible_phase_aligned")):
+def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","learned_phase_aligned","eligible_fixed","eligible_first_hit","eligible_phase_aligned"),certificate_auditor=audit_certificate):
     assert "none_fixed" in arm_names and len(set(arm_names))==len(arm_names)
     results=[]
     for f in raw["fixtures"]:
@@ -24,7 +24,7 @@ def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","lea
             T=np.asarray([fit[j,k]["conditional"][p]["feature"] for j,k,p in f["protected"]],np.float64)
             assert all(j in f["train_keys"] and fit[j,k]["conditional"][p]["eventful"] and fit[j,k]["conditional"][p]["argmax"]==eos for j,k,p in f["protected"])
             assert {tuple(x) for x in f["protected"]}=={(r["key"],r["world"],1) for r in f["fit"] if r["world"] in ("A","B") and r["expected"] is not None and r["conditional"][1]["eventful"] and r["conditional"][1]["argmax"]==eos}
-            cert=audit_certificate(W0,W1,X,Y,T,vocab.index(eos),u,expected_terminal_logits=[fit[j,k]["conditional"][p]["logits"] for j,k,p in f["protected"]])
+            cert=certificate_auditor(W0,W1,X,Y,T,vocab.index(eos),u,expected_terminal_logits=[fit[j,k]["conditional"][p]["logits"] for j,k,p in f["protected"]])
         else:assert np.array_equal(W0,W1)
         fit_ticks=0;fit_frames=0
         for r in f["fit"]:
