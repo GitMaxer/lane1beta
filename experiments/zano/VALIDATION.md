@@ -1598,3 +1598,73 @@ No external executable, mutable cache, callback, or live owner mutation.
   rankings, all delivered activity/credit, rejected and accepted receipts.
 * Six pure and three native tests; separate workflow runs Wave50 audit and
   uploads the raw JSON while historical ZANO regression remains unchanged.
+
+## Wave 51 — Predictive Structural Intelligence (research only)
+
+* Wave50 development audit: old actual benefit receipts motivated a
+  conservative graph-support certificate (on these old six-seed traces it
+  certifies 3,180 of the 10,068 causal replay ticks as unnecessary, with zero
+  observed false-zero certificates). This is past-data development, not new
+  generalization evidence. Use the same pinned CPU B1 native integrate/learn,
+  original Wave50 generation-safe row edit and original native credit cap.
+* Causal cone: union of before/after active recurrent support (identity
+  retention included) and qualified positive zonal projection support.
+  From independent zero-state episode starts, reachable support evolves
+  via identity, recurrence and presented physical input. Differences can
+  originate only when change-row source was reachable, propagate through
+  the union graph and identity. Conservatively all targets of changed row
+  included (including unchanged slots, FP32 accumulation order). If final
+  possible difference misses all nonzero delivered credit coordinates,
+  paired signed utility difference is exactly zero in this pinned native
+  contract. Ignore suppressive chemistry and clipping in the support
+  analysis (over-approximation); NOT an approximate near-zero threshold.
+  No claim of identical whole-population output or traces when only credit
+  support is excluded. No actual output values invented: null off/on
+  values mean the pair was omitted with explicit proof of zero difference.
+* Wave50 full vs exact screen compatibility arm: same nominations and
+  logical reservations (do not reinvest saved probe tokens), same exact
+  causal verdict and row transaction, same working graph hash, native
+  post-normalization deltas, all observed activity and detached evaluation
+  hashes. Audit requires every omitted pair to have equal actual utilities
+  in full native baseline, every executed pair to match bitwise numeric
+  values, and all 6-round decisions equal. Separately report actual native
+  replay tick counts and logical token reservations; cone computation
+  itself timed. Not a claim of overall wall-time or ATP reduction.
+* Predictive opportunity auction: frozen top-eight Wave50 candidates,
+  first-hop row-weight-delta / signed-credit estimate from actual previously
+  delivered pre-reward source activity. Ignore nonlinear later interactions
+  in this estimate; NEVER use it as acceptance authority. Estimate paired
+  verification work using same support certificate on prior observations;
+  rank by nonnegative estimated gain per expected sample work. Two bounded
+  kind-specific calibration ratios updated only from full exact subsequently
+  measured causal verdicts. Auction reserves actual probe ticks, can
+  reinvest physical savings, retains all original causal gate rules.
+* Protected arm: bounded 16-key archive, one past positive-utility delivered
+  example per observable first-pulse support fingerprint (including
+  simultaneous physically distinct markers), no hidden task IDs. Archive
+  is updated only after native delivery. During a proposed edit separately
+  replay old examples with IDs <= nomination cutoff whose physical key is
+  absent from current later validation. Exact screened old-pair zero
+  certificate also allowed. Veto if currently useful old association loses
+  >.012 signed utility, or if protected probe cost cannot be reserved.
+  Identical cue keys in current validation supersede archived examples;
+  contradictory teachers for identical input cannot both be preserved by
+  one global graph. This is a limited physical cue fingerprint rather
+  than Wave49 autonomous recurrent context routing. Native weight learning
+  itself may still forget; no claim of general continual-learning guarantee.
+* 30 development fixtures (six known seeds, five Wave50 regimes), full
+  vs exact-screen. 42 new fixtures (5101,5107,5113,5119,5147,5153; seven
+  regimes), four arms: full Wave50, exact-screen, predictive auction,
+  predictive auction with retention. Additional staged distinct cues and
+  physically marked contextual switch use native random recurrent targets;
+  independent waveform jitter for evaluation. In contextual switch the
+  marker is an actual simultaneous input, not an external routing label.
+  228 runs, 32,832 delivered training episodes across six cycles; 72 exact
+  baseline/screen pairs, held-out old/new curves, individual seed deltas.
+  Archive/proof/forecast/veto receipts, input tapes, row before/after,
+  generations, budgets and timing saved. Blind paired identical outputs
+  remain equal. All threshold choices fixed before fresh-seed audit.
+* Six pure and three native tests, one small parity smoke, separate CPU
+  workflow; full historical audit continues. No production trainer/core
+  changes; no new neurons, context-specific topology banks, joint
+  multi-contact motif transactions, GPU, speech or biological ATP claims.
