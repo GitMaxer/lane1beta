@@ -208,6 +208,12 @@ def version_language_filter_if_scoped(dht,ids,scores,*,retained,tick):
     if allowed is None:return None
     s=_SCOPE.get();accepted=[(i,v) for i,v in zip(ids,scores,strict=True) if i in allowed]
     extra={}
+    if "relation_observed" in s:
+        from .cam_relation_prior import observed_relation_choose
+        weights,budget,anchor=s["relation_observed"]
+        extra.update(eligible_after=[i for i,_ in accepted],eligible_scores=list(accepted),
+                     relation_weights=[[i,weights[i]] for i,_ in accepted])
+        accepted=observed_relation_choose(accepted,weights,budget,anchor)
     if "observed_replan" in s:
         from .cam_native_context_closure import choose_closed_prefixes
         paths,budget=s["observed_replan"]
