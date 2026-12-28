@@ -14,3 +14,12 @@ def test_sparse_and_rotating_noise():
 def test_invalid():
     c=SpatialEvidenceClock("overlap")
     with pytest.raises(ValueError):c.step(torch.ones(4))
+
+def test_novel_overlap_rejects_fixed_signal_without_backdating():
+    c=SpatialEvidenceClock("novel_overlap",anchors=(1,))
+    x=torch.zeros(32);x[:4]=.5
+    for _ in range(12):c.step(x)
+    assert c.clock.onset is None
+    for i in range(4):
+        c.step(torch.ones(32)*(.25+.25*(i%2)))
+    assert c.clock.onset is not None
