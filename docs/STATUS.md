@@ -2274,3 +2274,24 @@ only24/90 (1-tick and floor split2), next spikes90/90.
 Max post-teaching weight difference1.55e-6; HetSyn trace1.79e-6.
 Existing advance_idle not changed; no exact durable state or
 physical organism skip claim. Two focused tests.
+
+## Deep Research V.38 — actual native selected pole focus
+
+[Report](../reports/research/pole_anchor_focus_v38/README.md).
+V33 dead path fixed at authentic selected single native pole,
+same 2 seeds. 32/32 actual prepared queries changed and16/16
+teacher feature hashes changed, native baseline independently exact.
+48 free rollouts/948 native total ticks. Native2/16→focus8/16,
+same-angle sham11/16, both pairs 0/8 focus and3/8 sham. No
+semantic anchor superiority; 4 focused tests, no release.
+
+## Deep Research V.39 — real SHD public event-data pilot
+
+[Report](../reports/research/shd_native_memory_v39/README.md).
+Official CC BY 4.0 SHD, verified archive/HDF5 hashes, two disjoint
+stratified subsets with unseen test speakers. 3,281,069 input spike
+events, zero cropped,50,400 native resampled EC-bin local ticks,
+280 train/140 test samples. Native Laplace22/60 then36/80,
+anti26/60 then41/80, time histogram35/60 then40/80. Real external
+dataset, not full benchmark/learned native classifier; fixed
+feature/readout comparator, no GPU/G3. Three focused tests.
