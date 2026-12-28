@@ -1,0 +1,3 @@
+# V229 — Actual isolated packed clock direct native resource buffer
+
+Matched V227 source/seed/width, same actual native clock replacement but direct reusable resource materialization into existing buffer, guarded actual tensor identity/version. All10,368 actual native advance and10,368 drives exact full tensor receipt across independent native and candidate. Logical packed update positions unchanged, dense buffer retained; actual morphology stale refuses24/width. Candidate time V227169/196/222ms→135/152/166ms for widths64/256/512; actual same-run native66/74/84ms, still ~2× slower. No default, total runtime, or device-energy claim.

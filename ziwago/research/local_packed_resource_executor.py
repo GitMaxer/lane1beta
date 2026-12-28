@@ -9,9 +9,9 @@ import torch
 from .packed_resource_state import PackedResourceState
 
 class LocalPackedResourceExecutor:
-    def __init__(self,syn):
+    def __init__(self,syn,*,direct_buffer=False):
         if syn.w_slow.device.type!="cpu" or syn.w_slow.dtype!=torch.float32 or not syn.externally_clocked or syn.learning_enabled or syn.enable_scaffold or syn.enable_het_syn or "_recover_resource" in vars(syn):raise ValueError("unsupported native synapse owner")
-        self.syn=syn;self.state=PackedResourceState(syn.u_syn,syn.mask);self.token=self._token()
+        self.syn=syn;self.direct_buffer=bool(direct_buffer);self.state=PackedResourceState(syn.u_syn,syn.mask);self.token=self._token()
     def _token(self):
         s=self.syn
         return (id(s.u_syn),s.u_syn._version,id(s.mask),s.mask._version)
@@ -29,5 +29,10 @@ class LocalPackedResourceExecutor:
         try:s.advance_time(dt,s_pre=pre,s_post=post,decay_weights=False,plasticity_enabled=False,spend_resource=False,pre_active=pre_active)
         finally:delattr(s,"_recover_resource")
         count=self.state.step(x,dt,float(s.glutamine_rate),s.mask,verify_mask=False)
-        s.u_syn.copy_(self.state.materialize(s.mask))
+        if self.direct_buffer:
+            # The exact owner/mask version token was checked before the native
+            # immutable-mask clock; existing dense buffer is retained.
+            torch.where(s.mask,self.state.active[None,:],self.state.inactive[None,:],out=s.u_syn)
+            if len(self.state.indices):s.u_syn.flatten()[self.state.indices]=self.state.values
+        else:s.u_syn.copy_(self.state.materialize(s.mask))
         self.token=self._token();return count
