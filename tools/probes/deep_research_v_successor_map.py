@@ -13,9 +13,11 @@ from ziwago.research.successor_map import fit_successor_map,predict_successor,ve
 ARMS=('nearest','ridge','signed_coordinate')
 
 
-def fixture(seed,regime,train=20,test=8):
-    if regime not in ('permutation','xor','degree3','mixed','switch'):
+def fixture(seed,regime,train=20,test=8,*,fit_count=None):
+    if regime not in ('permutation','xor','degree3','mixed','switch','noisy_fit','noisy_all','reserve_switch','majority'):
         raise ValueError('unknown successor fixture regime')
+    if regime in ('noisy_fit','noisy_all','reserve_switch') and (type(fit_count) is not int or not 1<=fit_count<train):
+        raise ValueError('explicit fit/reserve boundary required')
     owner=DualHippocampus(HippocampusCfg(n_ec=32,n_dg=96,n_ca3=64),input_dim=64,seed=seed);h=owner.episodic;g=torch.Generator().manual_seed(seed)
     perm=torch.randperm(64,generator=g);other=torch.roll(perm,1);flip=torch.rand(64,generator=g)>.5;tr=[];journal=NativeRevisionJournal()
     for i in range(train+test):
@@ -26,7 +28,17 @@ def fixture(seed,regime,train=20,test=8):
         elif regime=='xor':q2=pair
         elif regime=='degree3':q2=triple
         elif regime=='mixed':q2=torch.cat((unary[:32],pair[32:]))
-        else:q2=pair if i<train else triple
+        elif regime=='switch':q2=pair if i<train else triple
+        elif regime=='reserve_switch':q2=pair if i<fit_count else triple
+        elif regime=='majority':
+            u,v,w=q[perm],q[other],q[torch.roll(perm,2)]
+            q2=((u&v)|(v&w)|(u&w))^flip
+        else:
+            q2=pair.clone()
+            if i<(fit_count if regime=='noisy_fit' else train):
+                # Noise is inserted into the actually stored native next
+                # observation, not into a detached feature or label log.
+                q2[torch.randperm(64,generator=g)[:2]] ^= True
         qs=[q.float(),q2.float()];ecs=[torch.randn(1,32,generator=g),torch.randn(1,32,generator=g)]
         dgs=[h.dg_code(e,track_usage=False) for e in ecs];source=hashlib.sha256(f'{seed}:{regime}:{i}'.encode()).hexdigest()
         keys=[(f'{i}:{k}','observed_event','scope') for k in (0,1)]

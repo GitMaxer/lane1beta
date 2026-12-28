@@ -2246,3 +2246,12 @@ scores CSV bit identical to V32; 300 actual windows/1200 attempts/
 REM-aged/interleaved direct windows, 23 high-error reverse, exact
 selection/RNG/direction/TD. Three focused tests, no native main
 source edits, no default activation or physical tick skip.
+
+## Deep Research V.35 — reserve-calibrated algebraic successor
+
+[Report](../reports/research/calibrated_successor_v35/README.md).
+10 fresh owners,1320 native episodes,400 fit/200 reserve actual
+edges,60 heldout. Noisy-fit clean reserve strict0/12→calibrated12/12
+exact/verified; noisy reserve still abstains; reserve shift strict12
+wrong proposals→0, majority abstain. No false native confirmation,
+explicit paid reserve; six focused tests. No production activation.
