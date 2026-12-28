@@ -32,13 +32,13 @@ def summarize(rows,declared):
   if all(u[k]==v[k] for u,v in zip(x['distributions'],y['distributions']) for k in ('read','score_sha')) and len(x['distributions'])==len(y['distributions']):
    aliases['complete_read_score_alias']+=1
    aliases['cross_target_alias']+=x['target']!=y['target']
-   pairs.append({'a':a['case'],'b':b['case'],'cross_target':x['target']!=y['target'],'physical_exact':x['physical_windows']==y['physical_windows'],'a_fallback':any(t['path']=='fallback' for t in x['cleanup']),'b_fallback':any(t['path']=='fallback' for t in y['cleanup'])})
+   pairs.append({'a':a['case'],'b':b['case'],'cross_target':x['target']!=y['target'],'physical_exact':x['physical_windows']==y['physical_windows'],'a_fallback':any(t['path']=='fallback' for t in x['cleanup']),'b_fallback':any(t['path']=='fallback' for t in y['cleanup']),'raw_query_same':bool(x['prep'] and y['prep'] and x['prep'][0]['raw']['sha']==y['prep'][0]['raw']['sha']),'first_clause_query_same':bool(x['cleanup'] and y['cleanup'] and x['cleanup'][0]['query']['sha']==y['cleanup'][0]['query']['sha']),'first_clause_sdr_same':bool(x['cleanup'] and y['cleanup'] and x['cleanup'][0]['sdr']['sha']==y['cleanup'][0]['sdr']['sha']),'selected_ids_same':bool(x['prep'] and y['prep'] and x['prep'][0]['selected_ids']==y['prep'][0]['selected_ids']),'chosen_query_same':bool(x['prep'] and y['prep'] and x['prep'][0]['chosen']['sha']==y['prep'][0]['chosen']['sha'])})
  return {'counts':dict(count),'fallback':dict(d),'aliases':dict(aliases),'cases':by_case,'alias_pairs':pairs}
 out=[]
 for file in sys.argv[1:]:
  rr=[json.loads(line) for line in Path(file).open()]; start=next(x for x in rr if x['stage']=='start');decl={x['key']:x for x in start['cases']}
  summary=next((x for x in rr if x['stage']=='summary'),None)
- result={'seed':start['seed'],'panel':start['panel'],'status':summary['status'] if summary else 'partial','source':start['source_commit'],'training_ticks':sum(x['ticks'] for x in rr if x['stage']=='train'),'training_eventful_scores':sum(y['eventful'] for x in rr if x['stage']=='train' for y in x['scores']),'owner_initial':start['owner'],'owner_final':summary.get('owner') if summary else None,'stages':{}}
+ result={'seed':start['seed'],'panel':start['panel'],'status':summary['status'] if summary else 'partial','source':start['source_commit'],'training_ticks':sum(x['ticks'] for x in rr if x['stage']=='train'),'training_observed_distribution_calls':sum(len(x['scores']) for x in rr if x['stage']=='train'),'training_native_mesh_winner_tokens':sum(x['receipt']['spiking_mesh_winner_tokens'] for x in rr if x['stage']=='train'),'training_actual_updated_credits':sum(y['updated'] for x in rr if x['stage']=='train' for y in x['credits']),'owner_initial':start['owner'],'owner_final':summary.get('owner') if summary else None,'stages':{}}
  for label in ('initial','after_A360','repeat_after_A360'):
   rows=[r for r in rr if r['stage']=='free' and r['label']==label]; restored=any(r['stage']=='restore' and r['label']==label for r in rr)
   if rows:result['stages'][label]=summarize(rows,decl)|{'exact_restore_completed':restored}
