@@ -1,0 +1,118 @@
+{
+  "status": "AUDITED_NATIVE_EXACT_STREAMING_CHECKPOINT",
+  "source_sha256": "ab37a7970c6b241b06c4efd55582d217f4862ddd3485d6c590eada7107575461",
+  "totals": {
+    "actual_learning_ticks": 424,
+    "actual_matched_life_ticks": 432,
+    "actual_graph_reads": 144,
+    "actual_isolated_swr_calls": 9,
+    "native_target_bytes": 20315417,
+    "stream_delta_bytes": 4754204,
+    "neighbor_delta_bytes": 4319015,
+    "bounded_delta_bytes": 3922186,
+    "independent_zlib_bytes": 7202762
+  },
+  "large_generic": {
+    "label": "synthetic_generic_torch_storage_not_native_G3",
+    "base_bytes": 79693517,
+    "target_bytes": 79693848,
+    "arms": {
+      "stream": {
+        "mode": "stream",
+        "codec": {
+          "base_bytes": 79693517,
+          "target_bytes": 79693848,
+          "archive_bytes": 1788088,
+          "base_sha256": "8e19791b1fb1ddd83eb283ce046cc99e9d1e565b1a03d77bd1d7646018c76263",
+          "target_sha256": "77ae352530a6304ee118a310bffe6bf7b3b34dd5a6db2bbfbc9bd43fac129e8c",
+          "archive_sha256": "f554cf9bded029640ce7fc4cd3e746e8e24e30b729bc3ebca69ca9ae2cdad8ba",
+          "chunk_size": 1048576,
+          "adjacent_refs": false,
+          "records": 93,
+          "index_entries": 82,
+          "signature_buckets": 164,
+          "by_mode": {
+            "2": {
+              "records": 13,
+              "logical_bytes": 2061,
+              "payload_bytes": 1127
+            },
+            "0": {
+              "records": 78,
+              "logical_bytes": 77594635,
+              "payload_bytes": 0
+            },
+            "4": {
+              "records": 2,
+              "logical_bytes": 2097152,
+              "payload_bytes": 1785288
+            }
+          }
+        },
+        "restore": {
+          "bytes": 79693848,
+          "sha256": "77ae352530a6304ee118a310bffe6bf7b3b34dd5a6db2bbfbc9bd43fac129e8c",
+          "records": 93,
+          "chunk_size": 1048576
+        },
+        "encode_seconds": 0.8113924099961878,
+        "decode_seconds": 0.34594283899787115,
+        "measurement": "fresh_lightweight_linux_ProcVmHWM",
+        "process_current_rss_before_bytes": 24305664,
+        "process_peak_rss_before_bytes": 24305664,
+        "process_current_rss_after_bytes": 24698880,
+        "process_peak_rss_bytes": 33992704,
+        "inherited_resource_peak_rss_bytes": 436686848
+      },
+      "neighbor": {
+        "mode": "neighbor",
+        "codec": {
+          "base_bytes": 79693517,
+          "target_bytes": 79693848,
+          "archive_bytes": 331165,
+          "base_sha256": "8e19791b1fb1ddd83eb283ce046cc99e9d1e565b1a03d77bd1d7646018c76263",
+          "target_sha256": "77ae352530a6304ee118a310bffe6bf7b3b34dd5a6db2bbfbc9bd43fac129e8c",
+          "archive_sha256": "dd7c981995cfaeb0734e76cef9e7daacbf988dbc66fdc9defe0753fcde336353",
+          "chunk_size": 1048576,
+          "adjacent_refs": true,
+          "records": 93,
+          "index_entries": 82,
+          "signature_buckets": 164,
+          "by_mode": {
+            "2": {
+              "records": 13,
+              "logical_bytes": 2061,
+              "payload_bytes": 1127
+            },
+            "0": {
+              "records": 78,
+              "logical_bytes": 77594635,
+              "payload_bytes": 0
+            },
+            "5": {
+              "records": 2,
+              "logical_bytes": 2097152,
+              "payload_bytes": 328365
+            }
+          }
+        },
+        "restore": {
+          "bytes": 79693848,
+          "sha256": "77ae352530a6304ee118a310bffe6bf7b3b34dd5a6db2bbfbc9bd43fac129e8c",
+          "records": 93,
+          "chunk_size": 1048576
+        },
+        "encode_seconds": 0.8336791600013385,
+        "decode_seconds": 0.3687156749947462,
+        "measurement": "fresh_lightweight_linux_ProcVmHWM",
+        "process_current_rss_before_bytes": 24297472,
+        "process_peak_rss_before_bytes": 24297472,
+        "process_current_rss_after_bytes": 24694784,
+        "process_peak_rss_bytes": 35041280,
+        "inherited_resource_peak_rss_bytes": 436686848
+      }
+    }
+  },
+  "G3_tested": false,
+  "release_permitted": false
+}
