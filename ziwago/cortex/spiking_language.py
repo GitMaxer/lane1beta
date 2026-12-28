@@ -1013,6 +1013,11 @@ class SpikingLanguageLoop:
                         self, read, device_error, logits, cortical_out, self.learning_rate * mod,
                         optimizer=opt, weight_decay=float(getattr(self, "projector_weight_decay", 0.0)))
                 if scoped_axis_update is None:
+                    from ziwago.research.cam_historic_margin import historic_margin_update_if_scoped
+                    scoped_axis_update = historic_margin_update_if_scoped(
+                        self, read, device_error, logits, cortical_out, self.learning_rate * mod,
+                        optimizer=opt, weight_decay=float(getattr(self, "projector_weight_decay", 0.0)))
+                if scoped_axis_update is None:
                     readout_update_norm, readout_applied_delta_norm = _update_projector(
                         self.w_projector, read, device_error, self.learning_rate * mod,
                         optimizer=opt,
