@@ -1,0 +1,187 @@
+"""One disposable, full-vocabulary, sequential Flat experiment per process."""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+from dataclasses import asdict
+from functools import partial
+import hashlib
+import json
+from pathlib import Path
+import random
+import time
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from tools.probes.native_full_vocab_retention import (
+    Case, ExternalEvaluationBackupCache, LOCAL_ASSET_SHA, VOCAB_SIZE,
+    ZiwagoPureSynapticDialogueOrganismV14 as Flat, check_vocab, digest, free,
+    source_identity,
+)
+from ziwago.app.data import TokenizedDialogPair
+from ziwago.organism.trainer_handoff import data_sha256
+from .policy import TrainingPolicy, POLICIES
+
+
+# Same short panel as #44. Each object occurs with both colors.
+PANEL = {
+    "A": (("tan", "red"), ("hat", "cup"), ("jar", "rug")),
+    "B": (("blue", "pink"), ("pen", "box"), ("bag", "mat")),
+}
+TEMPLATES = (
+    "The {obj} is painted {color}. Report its color.",
+    "A {color} {obj} sits here. Name its color.",
+)
+
+
+def make_cases(encode):
+    cases = []
+    for family, (colors, train, heldout) in PANEL.items():
+        for split, objects in (("train", train), ("heldout", heldout)):
+            for i, obj in enumerate(objects):
+                for color in colors:
+                    target, = encode(color)
+                    pair = f"{family}-{split}-{i}"
+                    prompt = TEMPLATES[i].format(obj=obj, color=color)
+                    cases.append(Case(f"{pair}-{color}", family, split, "short",
+                                      prompt, target, color, pair, -1, -1))
+    if (len({tuple(encode(c.prompt)) for c in cases}) != 16
+            or len({c.target for c in cases}) != 4):
+        raise ValueError("ambiguous tokenization")
+    return cases
+
+
+def schedule(cases, family, wave):
+    """Match #44 AB chronology. Keep a family's order fixed even in BA."""
+    train = [c for c in cases if c.family == family and c.split == "train"]
+    if len(train) != 4 or wave not in (1, 2, 3):
+        raise ValueError("expected four train cases and wave 1..3")
+    result = []
+    for repeat in range(3):
+        for j in range(2):
+            pair = train[2*j:2*j+2]
+            if pair[0].pair != pair[1].pair or pair[0].target == pair[1].target:
+                raise ValueError("invalid training contrast")
+            reverse = (wave - 1 + (family == "B") + repeat + j) % 2
+            result.extend(reversed(pair) if reverse else pair)
+    return result
+
+
+def owner(core):
+    return {"state": digest(core), "clock": int(core.chemistry.tick),
+            "projector": data_sha256(core.spiking_language_loop.w_projector)}
+
+
+def evaluate(core, cases, ids, emit, label):
+    before = owner(core)
+    rows = []
+    generate = partial(core.pure_neural_generate_response, query_preparation_mode="consistent")
+    with patch.object(core, "pure_neural_generate_response", generate), ExternalEvaluationBackupCache() as cache:
+        for case in cases:
+            row = free(core, case, ids, cache, recovery=1, release=True, max_tokens=3)
+            rows.append(row)
+            emit("free", label=label, row=row)
+    check_vocab(core, ids)
+    after = owner(core)
+    if before != after:
+        raise RuntimeError(f"evaluation did not restore {label}")
+    emit("restore", label=label, before=before, after=after, count=len(rows))
+    return rows
+
+
+@contextmanager
+def training_window(core, policy, second):
+    loop = core.spiking_language_loop
+    freeze = second and policy.name != "stock"
+    with patch.object(core.life.cfg, "language_full_window", True), \
+         patch.object(loop, "learn", policy.wrap(loop, second)), \
+         patch.object(loop, "representation_updates_enabled", False if freeze else loop.representation_updates_enabled), \
+         patch.object(loop, "mesh_synapse_updates_enabled", False if freeze else loop.mesh_synapse_updates_enabled):
+        yield
+
+
+def train(core, cases, policy, family, wave, second, emit):
+    lessons = schedule(cases, family, wave)
+    pairs = [TokenizedDialogPair("ask_to_test_ca3_source", core.encode_text(c.prompt),
+                                 [c.target], 1., split="train") for c in lessons]
+    before = int(core.chemistry.tick)
+    with training_window(core, policy, second):
+        result = core.train_wave_with_neuromodulator_reward(
+            pairs, wave_idx=wave + 3*second, training_modules=("spiking", "dendritic", "hippocampus"),
+            query_preparation_mode="consistent", mesh_recovery_extra_windows=0)
+    ticks = int(core.chemistry.tick) - before
+    emit("train", family=family, wave=wave, ticks=ticks, schedule=[c.key for c in lessons],
+         credits=policy.take_receipts(), updated=result["spiking_token_updates"],
+         eventless=result["spiking_eventless_tokens"], awake=bool(core.chemistry.is_awake))
+    return ticks
+
+
+def signature():
+    here = Path(__file__).parent
+    return {**source_identity(), "probe": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                                           for f in (here/"run.py", here/"policy.py")}}
+
+
+def experiment(args, emit):
+    assets = {k: hashlib.sha256((args.assets/"data/gpt2"/k).read_bytes()).hexdigest()
+              for k in LOCAL_ASSET_SHA}
+    if assets != LOCAL_ASSET_SHA:
+        raise ValueError("public GPT-2 BPE asset pin mismatch")
+    initial_source = signature()
+    torch.set_num_threads(1)
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    core = Flat(root=args.assets, workers=1, cpu_threads=1, seed=args.seed,
+                cortical_shape=(4, 256), speech_representation="coincidence", collect_telemetry=False)
+    try:
+        ids = list(range(VOCAB_SIZE))
+        loop = core.spiking_language_loop
+        loop.ensure_tokens(ids)
+        check_vocab(core, ids)
+        if set(core._id_to_token_raw) != set(ids) or not core.learning_enabled or not loop.learning_enabled:
+            raise RuntimeError("expected canonical vocabulary and learning-enabled owner")
+        cases = make_cases(core.encode_text)
+        policy = TrainingPolicy(args.policy, core.eos_token_id)
+        emit("start", schema=1, source=initial_source, assets=assets, torch=str(torch.__version__),
+             order=args.order, policy=args.policy, seed=args.seed, eos=core.eos_token_id,
+             cases=[asdict(c) for c in cases], owner=owner(core))
+        evaluate(core, cases, ids, emit, "initial")
+        for index, family in enumerate(args.order):
+            if index:
+                emit("protection", **policy.start_second(loop.w_projector))
+            for wave in range(1, 4):
+                ticks = train(core, cases, policy, family, wave, bool(index), emit)
+                if ticks != 120 or not core.chemistry.is_awake:
+                    emit("abstain", reason="dose_or_phase", ticks=ticks, phase=core.chemistry.phase)
+                    return
+                evaluate(core, cases, ids, emit, f"{family}{120*wave}")
+        if signature() != initial_source:
+            raise RuntimeError("diagnostic source changed during experiment")
+        emit("complete", owner=owner(core))
+    finally:
+        core.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--order", choices=("A", "B", "AB", "BA"), required=True)
+    parser.add_argument("--policy", choices=POLICIES, default="stock")
+    parser.add_argument("--seed", type=int, default=1877)
+    args = parser.parse_args()
+    if len(args.order) == 1 and args.policy != "stock":
+        parser.error("single-family controls use stock")
+    started = time.monotonic()
+    with args.out.open("x", encoding="utf-8") as out:
+        def emit(stage, **data):
+            print(json.dumps(dict(stage=stage, elapsed=time.monotonic()-started, **data),
+                             allow_nan=False, separators=(",", ":")), file=out, flush=True)
+        experiment(args, emit)
+
+
+if __name__ == "__main__":
+    main()
