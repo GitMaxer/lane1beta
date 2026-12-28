@@ -20,7 +20,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         or not 0<=content_margin<=1 or not 0<=stop_margin<=1 or anchor_norms.shape!=(len(scores),)
         or not bool(torch.isfinite(read).all() and torch.isfinite(scores).all() and torch.isfinite(anchor_norms).all())):
         raise ValueError("invalid bounded local split geometry")
-    if competition is not None and (competition not in ("target","rival","paired") or orthogonal is None or mode!="both" or not audit_support):
+    if competition is not None and (competition not in ("target","rival","paired","fixed_k","waterfill") or orthogonal is None or mode!="both" or not audit_support):
         raise ValueError("competitive protocol requires full orthogonal teacher audit")
     x=read.to(weights)
     x2=float(x.double().square().sum())
@@ -76,14 +76,19 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
                 support.update(rival_bounds=rb,competitive=rival_support(target_bound,rb,float(s[target]),rival_score))
     # All three possible competitive writes form one disposable transaction.
     # Preserve the touched columns and counters if any write/certificate fails.
+    plan=None
+    if competition in ("fixed_k","waterfill") and target!=eos:
+        from .native_waterfill_local_projector import multi_plan
+        plan=multi_plan(weights,s,target,eos,direction,geometry,anchor_norms,cap,gain,content_margin,competition)
     saved={}
     if competition is not None:
         cols={target,eos}
         if target!=eos:cols.add(support["fixed_rival"])
+        if plan is not None:cols.update(plan["selected_rivals"])
         saved={c:weights[:,c].clone() for c in cols}
         old_count=orthogonal.n_writes;old_drift=orthogonal.max_drift
     try:
-        rival_step=0.;competitive_rival=None;after_content=None;after_role=None
+        rival_step=0.;competitive_rival=None;after_content=None;after_role=None;all_rival_steps={}
         if target==eos:
             others=s.clone();others[eos]=-torch.inf
             gap=float(s[eos]-others.max())
@@ -99,11 +104,16 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
                 from .native_competitive_local_projector import competitive_steps
                 competitive_rival=int(others.argmax())
                 if competitive_rival!=support["fixed_rival"]:raise RuntimeError("actual rival identity drift")
-                a,rival_step=competitive_steps(competition,content_margin-gap,slope,gain,degenerate=geometry["degenerate"])
+                if plan is not None:
+                    a=plan["target_step"];all_rival_steps=plan["rival_steps"]
+                    rival_step=all_rival_steps.get(str(competitive_rival),0.)
+                else:
+                    a,rival_step=competitive_steps(competition,content_margin-gap,slope,gain,degenerate=geometry["degenerate"])
+                    if rival_step:all_rival_steps={str(competitive_rival):rival_step}
             else:a=0. if mode=="termination_only" else bounded(content_margin-gap)
             new_target=change(target,a) if a else float(s[target])
-            if rival_step:
-                others[competitive_rival]=change(competitive_rival,rival_step)
+            for col,step in all_rival_steps.items():
+                others[int(col)]=change(int(col),step)
             after_content=new_target-float(others.max())
             e_gap=new_target-float(s[eos])
             b=0. if mode=="content_only" else bounded(stop_margin-e_gap)
@@ -111,13 +121,15 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
             after_role=new_target-new_eos
             receipt=dict(role="CONTINUE",target=target,eos=eos,role_margin_before=e_gap,
                          content_margin_before=gap,content_step=a,eos_step=-b)
-        requested_content_sq=step_norm_sq*(receipt["content_step"]**2+rival_step**2)
+        rival_sq=sum(v*v for v in all_rival_steps.values())
+        requested_content_sq=step_norm_sq*(receipt["content_step"]**2+rival_sq)
         if competition is not None and requested_content_sq>step_norm_sq*gain**2+1e-10:
             raise RuntimeError("joint content-step budget exceeded")
         receipt.update(mode=mode,actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
-                       requested_delta_norm=math.sqrt(step_norm_sq*(receipt["content_step"]**2+rival_step**2+receipt["eos_step"]**2)),
+                       requested_delta_norm=math.sqrt(step_norm_sq*(receipt["content_step"]**2+rival_sq+receipt["eos_step"]**2)),
                        guard_rows=guard_rows,orthogonal_geometry=geometry,orthogonal_rows=orthogonal_rows,attainable_support=support,
                        competition=competition,competitive_rival=competitive_rival,rival_step=rival_step,
+                       multi_plan=plan,all_rival_steps=all_rival_steps,
                        content_margin_after=after_content,role_margin_after=after_role,
                        content_displacement_requested=math.sqrt(requested_content_sq))
     except Exception:
