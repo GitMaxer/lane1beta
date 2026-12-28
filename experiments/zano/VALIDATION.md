@@ -1544,3 +1544,57 @@ No external executable, mutable cache, callback, or live owner mutation.
 * Seven pure lifecycle/storage tests and three native tests; new evidence
   uploaded before historical regression audits. Report negative results and
   paired seed failures rather than optimizing on evaluation outcomes.
+
+## Wave 50 — Autonomous Recurrent Neurogenesis (research only)
+
+* Existing native REM sprouting and SWS pruning are unchanged. This experiment
+  owns a disposable CPU B1 mesh via the pinned Wave46 native contract, with
+  actual original integrate/learn and identical per-episode credit caps.
+  A bounded sparse signed demand ledger records top observed pre-reward
+  recurrent populations and credit only AFTER delivery/native learning.
+  A fixed 12-episode nomination window freezes a source/target/victim/generation;
+  the following 12 delivered episodes are reserved for causal validation.
+  No context ID, hidden target label, held-out tape or future credit enters
+  nomination. The class credit itself is supervised, not unsupervised growth.
+* Birth in a vacant recurrent slot redistributes a bounded mass from its row;
+  a full row competes via signed evidence and victim weight, preserving
+  allocation and edge count. Strong rows and last live slots are protected.
+  No duplicate live target, no extra neurons, no zonal target changes.
+  The original native random recurrent graph is the starting topology.
+  The actual private owner recurrent_targets and weights are changed only
+  after settled reward, via exact row before/after hashes and generation
+  compare-and-swap. Native router target/mask is rebuilt; unchanged signed/
+  importance statistics are retained; changed-row eligibility and credit
+  statistics are zeroed. No cross-generation history. New generation never
+  decrements on the committed owner.
+* Counterfactual effect is of the complete row edit, not an isolated synapse:
+  identical later replay samples, two detached snapshots with only that row
+  intervention, native forward only, signed delivered-credit utility and
+  repeated-positive/worst-episode gates. No held-out selection. Exact
+  rollback on detached after-image is checked bitwise; stale or learned-row
+  exact rollback is rejected. No claim of live learned-weight rollback.
+  Rejection leaves owner unchanged; subsequent competition may replace
+  an earlier grown connection. Whole-graph causal discovery, cycles and
+  neuron birth are not established by this one-contact protocol.
+* Chemical availability is the mean actual local release gain (ATP/A1
+  proxy). Token bucket credits based on that gate, both native replay arms
+  charged per physical tick, accepted edit charged separately, capped
+  balance/total probe ticks/edit count, rejected probes not refunded.
+  Zero/low energy starvation must block edits; high-energy recovery allowed.
+  These are explicit compute-work proxies, not actual ATP or speed savings.
+* Five regimes: spare-slot birth, saturated row competition, teacher
+  permutation halfway through, identical physical inputs with contradictory
+  teachers, low-energy first half then recovery. Four arms: fixed native
+  topology (same learn), randomized nomination from the same eligible
+  list + causal gate, deterministic demand alone, deterministic demand +
+  causal gate. Six new seeds (5003,5009,5011,5021,5023,5039), six cycles,
+  24 delivered episodes/cycle, 120 runs / 17,280 training episodes.
+  Independent detached input-jittered validation at start and each cycle;
+  shifted task scored under old and new teachers, strict no-tie accuracy,
+  signed margin and utility, identical blind outputs. Controlled identity
+  sensory projection excludes direct output cue; no claims about production
+  language, GPU, learned sensory wiring or spontaneous context boundaries.
+  Report paired seed outcomes, cost, graph snapshots, generations, candidate
+  rankings, all delivered activity/credit, rejected and accepted receipts.
+* Six pure and three native tests; separate workflow runs Wave50 audit and
+  uploads the raw JSON while historical ZANO regression remains unchanged.

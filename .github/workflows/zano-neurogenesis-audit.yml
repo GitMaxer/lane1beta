@@ -1,0 +1,32 @@
+name: ZANO Wave50 neurogenesis CPU
+on:
+  push:
+    branches: [research/zano-neurodynamics]
+    paths:
+      - 'experiments/zano/*recurrent_neurogenesis.py'
+      - '.github/workflows/zano-neurogenesis-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s experiments/zano -p '*recurrent_neurogenesis.py' -v
+      - run: python experiments/zano/audit_recurrent_neurogenesis.py > zano-recurrent-neurogenesis.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-recurrent-neurogenesis-cpu
+          path: zano-recurrent-neurogenesis.json
+          if-no-files-found: error
