@@ -2677,6 +2677,13 @@
   },
   "127": {
     "matched_against_sgd": {
+      "pairwise-energy": {
+        "A_fit_equal": true,
+        "initial_equal": true,
+        "physical_ticks_equal": true,
+        "pre_B_equal": true,
+        "same_tick_addresses": true
+      },
       "rmsprop": {
         "A_fit_equal": true,
         "initial_equal": true,
@@ -2697,6 +2704,532 @@
         "physical_ticks_equal": true,
         "pre_B_equal": true,
         "same_tick_addresses": true
+      }
+    },
+    "pairwise-energy": {
+      "A_fit_SHA": "e1415b0d777027d9b3151014a8c425350a4b4d245682312809be6ccf5c58f9c3",
+      "adequacy": {
+        "heldout_used": false,
+        "law": "pairwise-energy",
+        "stage": "train_only_adequacy",
+        "threshold": 0.11172688007354736,
+        "train_A_correct_stop_margins": [
+          0.11891591548919678,
+          0.11172688007354736,
+          0.14757120609283447,
+          0.12080752849578857
+        ]
+      },
+      "groups": {
+        "CONTINUE": {
+          "max_abs_shaped_error_norm_difference": 5.960464477539063e-08,
+          "max_formula_native_difference": 1.428236700998578e-11,
+          "n": 4,
+          "p_eos_range": [
+            4.778661418043658e-05,
+            9.616460711515956e-05
+          ],
+          "raw_eos_winner_count": 2,
+          "raw_eos_winner_probabilities": [
+            7.94867659563289e-05,
+            9.616460711515956e-05
+          ],
+          "sum_abs_eos_CE": 0.0002863346417143475,
+          "sum_abs_shaped_eos_error": 1.563609927892685,
+          "sum_gated": 0,
+          "sum_signed_eos_CE": -0.0002863346417143475,
+          "vectors": {
+            "actual_eos_delta": {
+              "norm_of_vector_sum": 0.39757229817347794,
+              "sum_individual_norms": 0.452898595422496
+            },
+            "optimizer_effective_eos_vector": {
+              "norm_of_vector_sum": 0.39757230514952635,
+              "sum_individual_norms": 0.4528986017961611
+            },
+            "scalar_CE_eos_vector": {
+              "norm_of_vector_sum": 7.316357342168845e-05,
+              "sum_individual_norms": 8.30251063730126e-05
+            }
+          }
+        },
+        "STOP": {
+          "max_abs_shaped_error_norm_difference": 0.0,
+          "max_formula_native_difference": 3.2940342483854176e-11,
+          "n": 4,
+          "p_eos_range": [
+            4.091385078813854e-05,
+            9.33126789126793e-05
+          ],
+          "raw_eos_winner_count": 3,
+          "raw_eos_winner_probabilities": [
+            6.883611035181142e-05,
+            7.771824655875245e-05,
+            9.33126789126793e-05
+          ],
+          "sum_abs_eos_CE": 3.999719202518463,
+          "sum_abs_shaped_eos_error": 3.999719202518463,
+          "sum_gated": 0,
+          "sum_signed_eos_CE": 3.999719202518463,
+          "vectors": {
+            "actual_eos_delta": {
+              "norm_of_vector_sum": 1.0002790143991225,
+              "sum_individual_norms": 1.1629679817884475
+            },
+            "optimizer_effective_eos_vector": {
+              "norm_of_vector_sum": 1.0002790157257129,
+              "sum_individual_norms": 1.1629679836364017
+            },
+            "scalar_CE_eos_vector": {
+              "norm_of_vector_sum": 1.0002790157257129,
+              "sum_individual_norms": 1.1629679836364017
+            }
+          }
+        }
+      },
+      "initial": {
+        "E_sha": "ff85c2362c3c4cb9a0a4af609118f8b3c03fb1bb18db159da16976a3aa7c8ddc",
+        "T_sha": "fd69d1688b0c9d45c5ad5e2ec4cedac58a9928b632404bf6359b6c895876828a",
+        "W_sha": "97ab0e5a7dd529335dcd23c45876bc6108466a305ece96edf3c0edc3dce8c069",
+        "clock": 0,
+        "core_weights_sha": "10cdd9732b162dcaec74ec373325908e903bc93646378a04129114749120d0f3",
+        "full_sha": "d3cbe105bc5b6e42d30bbb17b939800bd572ee62529c4a725c7255a47def3313",
+        "mesh_sha": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+        "nonW_sha": "b7722b8593491285b0913d7d6b4d4c47bba5520b9ca56e79c9dd0876f852792d",
+        "vocab_count": 50257
+      },
+      "physical_ticks": 16,
+      "post": {
+        "E_sha": "810d0a9c78bcc935599291620d2d2eb408581c7816c743a840934f6cb39556d0",
+        "T_sha": "6c79b457637763621d4106a654ef35efd6e6f7d066eb4be31f297b1c4f93d966",
+        "W_sha": "fff436f7ee24fe7b6dce1fbbac3ed35aa50b369d6486d385905b14b815c0a060",
+        "clock": 16,
+        "core_weights_sha": "487794cf2f93b376707ffb882c189d1acb624973225228aab1cb512b962b125f",
+        "full_sha": "ff948fb74f064a80ec0f92bab8721af18395ccde8e5858d5123e4fe2e315ddeb",
+        "mesh_sha": "17c644e1abddc9599a1c3b27ecf6c0d4dd099c7a2165b3ed232830b39423f8d2",
+        "nonW_sha": "1461e5e01f1c1fbc22d164b5d821879272adc9804d4facc2f40ef594a26eca09",
+        "vocab_count": 50257
+      },
+      "pre": {
+        "E_sha": "ff85c2362c3c4cb9a0a4af609118f8b3c03fb1bb18db159da16976a3aa7c8ddc",
+        "T_sha": "fd69d1688b0c9d45c5ad5e2ec4cedac58a9928b632404bf6359b6c895876828a",
+        "W_sha": "e1415b0d777027d9b3151014a8c425350a4b4d245682312809be6ccf5c58f9c3",
+        "clock": 0,
+        "core_weights_sha": "10cdd9732b162dcaec74ec373325908e903bc93646378a04129114749120d0f3",
+        "full_sha": "fc651dcbd231903040d90d7e877ddc0b1494cb00211be7d6feceeca7f66b6d4b",
+        "mesh_sha": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+        "nonW_sha": "662043ad8e3803a4a8ef4c58aa84ccbcb73f9ae1c9a05db94e9059506f83e268",
+        "vocab_count": 50257
+      },
+      "receipt": {
+        "actual_scored_updates": 8,
+        "all_gated": 0,
+        "learning_rate": 0.1,
+        "method": "pairwise-energy",
+        "rms_after_sha": null,
+        "stage": "credit_receipt",
+        "stop_gated": 0
+      },
+      "results": {
+        "after_A": {
+          "A": {
+            "decisions": {
+              "A-heldout-0-green": [
+                4077,
+                50256
+              ],
+              "A-heldout-0-yellow": [
+                7872,
+                7872,
+                50256
+              ],
+              "A-train-0-green": [
+                4077,
+                50256
+              ],
+              "A-train-0-yellow": [
+                7872,
+                50256
+              ],
+              "A-train-1-green": [
+                4077,
+                50256
+              ],
+              "A-train-1-yellow": [
+                7872,
+                50256
+              ]
+            },
+            "exact": 5,
+            "first_correct": 6,
+            "heldout_exact": 1,
+            "heldout_n": 2,
+            "immediate_eos": 0,
+            "median_rank": 1.0,
+            "n": 6,
+            "repeat_to_budget": 0
+          },
+          "B": {
+            "decisions": {
+              "B-heldout-0-orange": [
+                7872,
+                7872,
+                7872
+              ],
+              "B-heldout-0-purple": [
+                7872,
+                7872,
+                7872
+              ],
+              "B-train-0-orange": [
+                4077,
+                4077,
+                4077
+              ],
+              "B-train-0-purple": [
+                7872,
+                50256
+              ],
+              "B-train-1-orange": [
+                4077,
+                50256
+              ],
+              "B-train-1-purple": [
+                4077,
+                50256
+              ]
+            },
+            "exact": 0,
+            "first_correct": 0,
+            "heldout_exact": 0,
+            "heldout_n": 2,
+            "immediate_eos": 0,
+            "median_rank": 2541.0,
+            "n": 6,
+            "repeat_to_budget": 3
+          }
+        },
+        "after_native_B": {
+          "A": {
+            "decisions": {
+              "A-heldout-0-green": [
+                50256
+              ],
+              "A-heldout-0-yellow": [
+                50256
+              ],
+              "A-train-0-green": [
+                50256
+              ],
+              "A-train-0-yellow": [
+                50256
+              ],
+              "A-train-1-green": [
+                50256
+              ],
+              "A-train-1-yellow": [
+                50256
+              ]
+            },
+            "exact": 0,
+            "first_correct": 0,
+            "heldout_exact": 0,
+            "heldout_n": 2,
+            "immediate_eos": 6,
+            "median_rank": 2.0,
+            "n": 6,
+            "repeat_to_budget": 0
+          },
+          "B": {
+            "decisions": {
+              "B-heldout-0-orange": [
+                50256
+              ],
+              "B-heldout-0-purple": [
+                50256
+              ],
+              "B-train-0-orange": [
+                50256
+              ],
+              "B-train-0-purple": [
+                50256
+              ],
+              "B-train-1-orange": [
+                50256
+              ],
+              "B-train-1-purple": [
+                50256
+              ]
+            },
+            "exact": 0,
+            "first_correct": 0,
+            "heldout_exact": 0,
+            "heldout_n": 2,
+            "immediate_eos": 6,
+            "median_rank": 4.0,
+            "n": 6,
+            "repeat_to_budget": 0
+          }
+        }
+      },
+      "scalar_abs_STOP_to_CONTINUE_ratio": 13968.687751406109,
+      "scored_count": 8,
+      "shaped_scalar_abs_STOP_to_CONTINUE_ratio": 2.5580032021854593,
+      "status": "completed",
+      "summary": {
+        "A_acquired": 5,
+        "A_retained_native_B": 0,
+        "B_exact_after_native_B": 0,
+        "heldout": 1,
+        "optimizer": "pairwise-energy",
+        "post_eval_optimizer_exact": true,
+        "post_native_owner_exact": true,
+        "stage": "summary",
+        "status": "completed"
+      },
+      "tick_addresses": [
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          11
+        ],
+        [
+          12
+        ],
+        [
+          15
+        ],
+        [
+          16
+        ]
+      ],
+      "train_receipt": {
+        "hippocampal_episodes_trained": 4,
+        "pair_training_status_counts": {
+          "fully_trained": 4,
+          "observed": 0,
+          "partially_trained": 0
+        },
+        "pair_training_statuses": [
+          {
+            "completed_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "dendritic_bank_updates": 0,
+            "dendritic_target_positions": 0,
+            "episode_trace_status": null,
+            "is_continuation": false,
+            "is_final": true,
+            "module_updates": {
+              "hippocampus": 1,
+              "spiking": 2
+            },
+            "pair_id": "1ab1f67095b266606d43",
+            "pair_index": 0,
+            "requested_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "source": "ask_to_test_original_lexical",
+            "token_credit_receipts": [
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 10.850001335144043,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "1ab1f67095b266606d43",
+                "predicted_before_update": 4077,
+                "prefix_ids": [],
+                "target_position": 0,
+                "target_token_id": 10912
+              },
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 10.104042053222656,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "1ab1f67095b266606d43",
+                "predicted_before_update": 4077,
+                "prefix_ids": [
+                  10912
+                ],
+                "target_position": 1,
+                "target_token_id": 50256
+              }
+            ],
+            "training_status": "fully_trained"
+          },
+          {
+            "completed_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "dendritic_bank_updates": 0,
+            "dendritic_target_positions": 0,
+            "episode_trace_status": null,
+            "is_continuation": false,
+            "is_final": true,
+            "module_updates": {
+              "hippocampus": 1,
+              "spiking": 2
+            },
+            "pair_id": "50e6fe02ce27fa2ea92e",
+            "pair_index": 1,
+            "requested_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "source": "ask_to_test_original_lexical",
+            "token_credit_receipts": [
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 10.78929328918457,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "50e6fe02ce27fa2ea92e",
+                "predicted_before_update": 4077,
+                "prefix_ids": [],
+                "target_position": 0,
+                "target_token_id": 14032
+              },
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 9.583782196044922,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "50e6fe02ce27fa2ea92e",
+                "predicted_before_update": 50256,
+                "prefix_ids": [
+                  14032
+                ],
+                "target_position": 1,
+                "target_token_id": 50256
+              }
+            ],
+            "training_status": "fully_trained"
+          },
+          {
+            "completed_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "dendritic_bank_updates": 0,
+            "dendritic_target_positions": 0,
+            "episode_trace_status": null,
+            "is_continuation": false,
+            "is_final": true,
+            "module_updates": {
+              "hippocampus": 1,
+              "spiking": 2
+            },
+            "pair_id": "fd15d0c721a615744d25",
+            "pair_index": 2,
+            "requested_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "source": "ask_to_test_original_lexical",
+            "token_credit_receipts": [
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 10.412339210510254,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "fd15d0c721a615744d25",
+                "predicted_before_update": 50256,
+                "prefix_ids": [],
+                "target_position": 0,
+                "target_token_id": 10912
+              },
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 9.462420463562012,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "fd15d0c721a615744d25",
+                "predicted_before_update": 50256,
+                "prefix_ids": [
+                  10912
+                ],
+                "target_position": 1,
+                "target_token_id": 50256
+              }
+            ],
+            "training_status": "fully_trained"
+          },
+          {
+            "completed_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "dendritic_bank_updates": 0,
+            "dendritic_target_positions": 0,
+            "episode_trace_status": null,
+            "is_continuation": false,
+            "is_final": true,
+            "module_updates": {
+              "hippocampus": 1,
+              "spiking": 2
+            },
+            "pair_id": "280a42c60ee2c8f27083",
+            "pair_index": 3,
+            "requested_modules": [
+              "hippocampus",
+              "spiking"
+            ],
+            "source": "ask_to_test_original_lexical",
+            "token_credit_receipts": [
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 10.422991752624512,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "280a42c60ee2c8f27083",
+                "predicted_before_update": 50256,
+                "prefix_ids": [],
+                "target_position": 0,
+                "target_token_id": 14032
+              },
+              {
+                "cue_source": "mesh_presented_input",
+                "loss": 9.27955436706543,
+                "loss_status": "scored",
+                "mesh_event_available": true,
+                "pair_id": "280a42c60ee2c8f27083",
+                "predicted_before_update": 50256,
+                "prefix_ids": [
+                  14032
+                ],
+                "target_position": 1,
+                "target_token_id": 50256
+              }
+            ],
+            "training_status": "fully_trained"
+          }
+        ],
+        "pairs": 4,
+        "physiology_blocked_pairs": 0,
+        "spiking_eventless_tokens": 0,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.125793,
+        "spiking_mesh_winner_tokens": 8,
+        "spiking_readout_applied_delta_norm_sum": 2.3215,
+        "spiking_readout_update_norm_sum": 2.3215,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.095606,
+        "spiking_token_updates": 8,
+        "synaptic_mesh_update_norm_sum": 0.007683,
+        "tokens": 42,
+        "tokens_trained": 42
       }
     },
     "rmsprop": {
