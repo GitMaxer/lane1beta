@@ -1,0 +1,18 @@
+# V609 — Input-only exact sensory role relocation versus stock global shift
+Experimental scoped resolver learns the single variable coordinate and six distinct observed **input** vectors from the independently declared training prompts alone. No target tokens or answer association are stored in the resolver. It searches the actual sensory input for exact matching observed filler vectors: one match transfers its phase residual into the calibrated reference coordinate; zero or multiple matches decline transport and fall back to stock phase synthesis. The resolver is not a general learned natural-language parser, does not discover unseen filler identities, and does not change the production source. All physical learning and decoding use the native public stock phase mode; the experiment temporarily wraps its sensory innovation helper in a disposable research process only. The full actual candidate inventory remains 50,257.
+
+Independent reserve prompts were preregistered before training and distinct from V607: “Chemical element n is represented by what symbol?” and “Which chemical symbol is used for element numbered n?”. Six OOD cases contain unobserved filler values. For each trained owner compare the same W/physical start at stock phase global-shift and role relocation inference. Fit a single cap1.25 convex candidate using actual training teacher features under relocation, then compare the same candidate W under stock shift versus relocation. Exact native first-decision receipts, full free outputs, owner restore and clock parity, unchanged unsupported weight columns. No answer passed to generation, no candidate output whitelist, no forced EOS.
+
+## Independently replicated native complete answers
+Two actual seeds 6091 and 6093, each ten native stores/95 learning ticks. 52 actual eventful teacher feature rows/324 capture ticks, both archives exactly verified against actual receipts and source W pins. 144 actual free responses/891 physical generation ticks. 
+
+| Arm | Known heldout family 0 /12 | Known heldout family 1 /12 | Combined known /24 | Unobserved correct /12 |
+|---|---:|---:|---:|---:|
+| Stock phase global-shift | 0 | 0 | 0 | 0 |
+| Stock phase role relocation | 0 | 0 | 0 | 0 |
+| Candidate cap1.25, global-shift | 9 | 1 | 10 | 0 |
+| **Same candidate W, role relocation** | **12** | **12** | **24** | **0** |
+
+For both independently trained owners, relocation correctly generated complete Nh, Fl, Mc, Lv, Ts, Og plus learned EOS for each of the two new phrasings. Same candidate W and exact owner start, changing only the experimental sensory transport, gives 6→12 (6091) and 4→12 (6093) on the 12 known reserves. The resolver found a unique observed input filler in all 24 known cases and declined transport on all 12 unobserved filler cases, as intended. No answer lookup or output rewriting. Certified positive observed training margins [0.8305993,0.8306033] and [0.9268860,0.9268900].
+
+**Release withheld:** known atomic numbers were observed during input-only training, so this is novel wording/placement generalization of learned input identity, not learning an unobserved chemical fact or generic semantic parser. Unknown role inputs fall back to stock phase synthesis; on seed6091 all six unobserved cases still output wrong learned symbols (Mc/Ts), while seed6093 six empty outputs. Zero OOD correct; not reliable abstention or retention. 303 expanded selected tests on detached main 66bd740a, including synthetic unique-role relocation, ambiguity and missing identity refusal. First attempt had a pre-run inventory syntax error, corrected before physical training; no excluded physical panel. No native production sources or defaults changed.
