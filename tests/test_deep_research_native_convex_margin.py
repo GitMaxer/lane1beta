@@ -21,3 +21,25 @@ def test_separated_rows_positive_certified_margin():
 def test_no_null_space_refused():
     with pytest.raises(ValueError,match="nonempty complement"):
         convex_margin_sphere_fit(torch.eye(2),torch.eye(2),(0,1),(0,1),eos=1)
+
+def test_bounded_growth_keeps_unsupported_columns_and_certifies_required_cap():
+    # Supported original radius .5, unrelated competitor score .75.
+    w=torch.tensor([[0.,0.,.75],[0.,0.,.75],[.5,.5,0.]],dtype=torch.float32)
+    x=torch.tensor([[1.,0.,0.],[0.,1.,0.]])
+    fitted,_,r=convex_margin_sphere_fit(w,x,(0,1),(0,1,2),eos=1,radius_cap=2)
+    assert r["primal_margin_lower"]==pytest.approx(.25,abs=1e-5)
+    assert r["radius_growth_lower_bound_zero"]==pytest.approx(1.5,abs=1e-5)
+    assert r["actual_radius_ratio_max"]<=2+1e-6 and r["actual_radius_ratio_min"]>=1-1e-6
+    assert torch.equal(fitted[:,2],w[:,2])
+    with pytest.raises(ValueError,match="radius cap"):
+        convex_margin_sphere_fit(w,x,(0,1),(0,1,2),eos=1,radius_cap=2.1)
+
+def test_protected_raw_score_equality_restricts_margin():
+    w=torch.tensor([[0.,0.,.75],[0.,0.,.75],[.5,.5,0.]],dtype=torch.float32)
+    x=torch.tensor([[1.,0.,0.],[0.,1.,0.]])
+    protected=x[:1].clone()
+    c,_,r=convex_margin_sphere_fit(w,x,(0,1),(0,1,2),eos=1,radius_cap=2,protected_features=protected)
+    assert torch.allclose(protected@c,protected@w,atol=2e-6,rtol=0.)
+    assert r["primal_margin_lower"]==pytest.approx(-.75,abs=1e-5)
+    assert r["dual_margin_upper"]==pytest.approx(-.75,abs=1e-5)
+    assert r["protected_raw_score_max_abs_error"]<2e-6

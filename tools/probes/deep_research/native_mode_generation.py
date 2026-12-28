@@ -6,7 +6,7 @@ from ziwago.evaluation.native_generation_probe import (
     _validate_cases,_native_clock,_observe_raw_eos,_validate_observed_rollout,score_raw_generation)
 
 def evaluate_mode(core,cases,mode,*,cache,max_tokens=4,max_seconds=180,max_ticks=3500):
-    if mode not in ("native","consistent"):raise ValueError("unapproved mode")
+    if mode not in ("native","consistent","phase"):raise ValueError("unapproved mode")
     cases=_validate_cases(cases)
     if any(any(m in c.prompt.lower() for m in ("in detail","elaborate","full paragraph","two sentences")) for c in cases):
         raise ValueError("single-segment inventory required")

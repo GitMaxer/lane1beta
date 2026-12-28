@@ -29,7 +29,7 @@ def capture_sequence(core,fact,ids,cache,*,query_mode="native"):
     with core.evaluation_context(external_backup_cache=cache):
         with first_prefill(core) as prefill:
             if query_mode=="native":result=generation(core,fact.prompt,recovery=1,release=True,max_tokens=1)
-            elif query_mode=="consistent":result=core.pure_neural_generate_response(fact.prompt,max_tokens=1,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True,query_preparation_mode=query_mode)
+            elif query_mode in ("consistent","phase"):result=core.pure_neural_generate_response(fact.prompt,max_tokens=1,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True,query_preparation_mode=query_mode)
             else:raise ValueError("unapproved query mode")
         scout_ticks=int(core.chemistry.tick)-start
         if len(prefill)!=1 or result.get("generation_route")!="beam_decoder" or result.get("main_beam_entered") is not True:

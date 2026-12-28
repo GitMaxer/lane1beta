@@ -86,3 +86,8 @@ def test_explicit_consistent_query_transport_actual_terminal_and_refusal():
     assert r["declared_training_query_mode"]=="consistent" and r["physical_ticks"]>0
     assert r["terminal_receipt"]["cue_source"]=="mesh_presented_input"
     assert len(h.episodes)==len(d.episodes_vsa)==1
+
+def test_phase_query_source_scope_requires_valid_training_calibration():
+    c,h,d,w,j=fixture()
+    with pytest.raises(ValueError,match="phase calibration"):obs(c,w,j,fact(),query_mode="phase")
+    assert c.chemistry.tick==0 and not j.rows

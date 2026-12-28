@@ -48,13 +48,16 @@ def observe_source_fact(core,window,journal,fact,*,expected_head,expected_revisi
     if (disposable is not True or type(fact) is not SourceFact
             or type(window) is not VersionedExactDHT or type(journal) is not NativeKnowledgeJournal
             or modules not in (("hippocampus",),("hippocampus","spiking"))
-            or query_mode not in ("native","consistent")
+            or query_mode not in ("native","consistent","phase")
             or type(recovery_windows) is not int or not 0<=recovery_windows<=2
             or (recovery_windows and modules!=("hippocampus","spiking"))
             or not _sha(expected_head) or journal.head!=expected_head
             or type(core) is not ZiwagoPureSynapticDialogueOrganismV14
             or getattr(core.train_wave_with_neuromodulator_reward,"__func__",None) is not _STOCK_TRAIN):
         raise ValueError("language source observation scope")
+    if query_mode=="phase":
+        from ziwago.cognition.language.query_preparation import validate_phase_map
+        validate_phase_map(getattr(core,"voice_phase_map",None))
     life=core.life;hip=life.hippo;native=hip.episodic;d=native.vsa_dht
     if recovery_windows and getattr(life.cfg,"language_full_window",False) is not True:
         raise ValueError("language source recovery requires stock full temporal window")

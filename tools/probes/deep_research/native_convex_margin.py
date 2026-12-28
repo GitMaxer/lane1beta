@@ -14,16 +14,27 @@ from scipy.optimize import minimize
 from .native_balanced_margin import _validate,_fixed_max,_margins
 
 @torch.no_grad()
-def convex_margin_sphere_fit(anchor,x,labels,ids,*,eos,max_iter=150,block=1024):
+def convex_margin_sphere_fit(anchor,x,labels,ids,*,eos,max_iter=150,block=1024,radius_cap=1.0,protected_features=None):
     if type(max_iter) is not int or not 1<=max_iter<=300:raise ValueError("solver budget")
+    if type(radius_cap) not in (int,float) or not np.isfinite(radius_cap) or not 1<=radius_cap<=2:raise ValueError("explicit bounded supported radius cap required")
     xx,cols,gold,stop,active=_validate(anchor,x,labels,ids,eos)
     n,d=xx.shape;k=len(active)
     if n>256 or k>64:raise ValueError("convex probe budget")
-    _,s,vh=torch.linalg.svd(xx,full_matrices=False)
-    rank=int((s>max(xx.shape)*torch.finfo(xx.dtype).eps*s.max()).sum())
+    protected_basis=None;protected=None
+    joined=xx
+    if protected_features is not None:
+        if (not isinstance(protected_features,torch.Tensor) or protected_features.device.type!="cpu" or protected_features.ndim!=2
+            or protected_features.shape[1]!=d or not 1<=len(protected_features)<=256 or not torch.is_floating_point(protected_features)
+            or not bool(torch.isfinite(protected_features).all()) or not bool((protected_features.norm(dim=1)>0).all())):
+            raise ValueError("invalid bounded protected feature matrix")
+        protected=protected_features.double();_,sp,vp=torch.linalg.svd(protected,full_matrices=False)
+        rp=int((sp>max(protected.shape)*torch.finfo(sp.dtype).eps*sp.max()).sum())
+        protected_basis=vp[:rp].T.contiguous();joined=torch.cat((xx,protected),dim=0)
+    _,s,vh=torch.linalg.svd(joined,full_matrices=False)
+    rank=int((s>max(joined.shape)*torch.finfo(xx.dtype).eps*s.max()).sum())
     if not 0<rank<d or rank*k>4096:raise ValueError("row space requires nonempty complement and bounded optimization")
     basis=vh[:rank].T.contiguous()
-    z=(xx@basis).numpy();orig=anchor[:,cols].double();r=orig.norm(dim=0).numpy()
+    z=(xx@basis).numpy();orig=anchor[:,cols].double();base_r=orig.norm(dim=0).numpy();r=base_r*radius_cap
     if not np.all(r>0):raise ValueError("zero supported source radius")
     absent=torch.ones(len(ids),dtype=torch.bool);absent[cols]=False
     fixed=_fixed_max(anchor,xx,absent,block).numpy()
@@ -46,8 +57,16 @@ def convex_margin_sphere_fit(anchor,x,labels,ids,*,eos,max_iter=150,block=1024):
         for j in range(k):jac[j,j*rank:(j+1)*rank]=-2*v[j*rank:(j+1)*rank]
         return jac
     grad=np.zeros(k*rank+1);grad[-1]=-1
+    constraints=[dict(type="ineq",fun=linear,jac=lambda v:a1),dict(type="ineq",fun=ball,jac=balljac)]
+    eqcount=0;eqtarget=None
+    if protected_basis is not None:
+        P=(protected_basis.T@basis).numpy();rp=P.shape[0];eqcount=k*rp
+        E=np.zeros((eqcount,k*rank+1))
+        for j in range(k):E[j*rp:(j+1)*rp,j*rank:(j+1)*rank]=P
+        eqtarget=(orig.T@protected_basis).numpy().reshape(-1)
+        constraints.insert(0,dict(type="eq",fun=lambda v:E@v-eqtarget,jac=lambda v:E))
     result=minimize(lambda v:-v[-1],np.r_[v0,g0],jac=lambda v:grad,method="SLSQP",
-          constraints=[dict(type="ineq",fun=linear,jac=lambda v:a1),dict(type="ineq",fun=ball,jac=balljac)],
+          constraints=constraints,
           options=dict(maxiter=max_iter,ftol=1e-10,disp=False))
     if not np.isfinite(result.x).all():raise RuntimeError("nonfinite solver result")
     # Any finite proposal can be projected into the norm balls. The lower
@@ -64,10 +83,17 @@ def convex_margin_sphere_fit(anchor,x,labels,ids,*,eos,max_iter=150,block=1024):
             e=torch.zeros(d,dtype=torch.float64);e[idx]=1
             residual[:,j]=e-basis@(basis.T@e)
     direction=residual/residual.norm(dim=0)
-    needed=(radii.square()-inspan.square().sum(dim=0)).clamp_min(0).sqrt()
+    base_radii=torch.from_numpy(base_r)
+    # Use only the extra norm necessary for the optimizer's observed-span
+    # projection. Do not inflate the preserved, unobserved null-space energy.
+    requested=torch.maximum(base_radii,inspan.norm(dim=0)).minimum(radii)
+    needed=(requested.square()-inspan.square().sum(dim=0)).clamp_min(0).sqrt()
     completed=inspan+direction*needed
     candidate=anchor.clone();candidate[:,cols]=completed.to(anchor)
-    norm_error=float((candidate[:,cols].double().norm(dim=0)-radii).abs().max())
+    actual_norm=candidate[:,cols].double().norm(dim=0)
+    norm_error=float((actual_norm-requested).abs().max())
+    protected_error=float((protected@(candidate[:,cols].double()-orig)).abs().max()) if protected is not None else 0.
+    if protected_error>2e-6:raise RuntimeError("protected physical raw scores changed")
     if norm_error>2e-6 or not bool(torch.equal(candidate[:,absent],anchor[:,absent])):
         raise RuntimeError("source sphere or unsupported columns changed")
     lower=float(_margins(xx@candidate[:,cols].double(),gold,torch.from_numpy(fixed)).min())
@@ -75,19 +101,38 @@ def convex_margin_sphere_fit(anchor,x,labels,ids,*,eos,max_iter=150,block=1024):
     # on the sphere as well as the ball. Compute in the original full space,
     # not the truncated basis, to avoid a numerical rank assumption in bound.
     mul=getattr(result,"multipliers",None)
-    alpha=np.maximum(0.,np.asarray(mul[:len(A)])) if mul is not None and len(mul)>=len(A) else np.ones(len(A))
+    alpha=np.maximum(0.,np.asarray(mul[eqcount:eqcount+len(A)])) if mul is not None and len(mul)>=eqcount+len(A) else np.ones(len(A))
     if not np.isfinite(alpha).all() or alpha.sum()<=0:alpha=np.ones(len(A))
-    alpha/=alpha.sum()
+    norm_alpha=alpha.sum();alpha/=norm_alpha
     G=torch.zeros_like(orig)
     for w,(i,y,j) in zip(alpha,meta,strict=True):
         G[:,y]+=float(w)*xx[i]
         if j>=0:G[:,j]-=float(w)*xx[i]
-    upper=float((radii*G.norm(dim=0)).sum())-float(alpha@c)
+    dual_base=float((base_radii*G.norm(dim=0)).sum())
+    dual_constant=float(alpha@c)
+    upper=radius_cap*dual_base-dual_constant
+    # Equalities allow arbitrary signed multipliers; both signs are valid
+    # certificates, and zero remains a valid conservative bound.
+    if protected_basis is not None and mul is not None and len(mul)>=eqcount+len(A):
+        beta=np.asarray(mul[:eqcount])/norm_alpha
+        if np.isfinite(beta).all():
+            G0=G.clone()
+            for sign in (-1.,1.):
+                b=sign*beta
+                corrected=G0-protected_basis@torch.from_numpy(b.reshape(k,-1)).T
+                db=float((base_radii*corrected.norm(dim=0)).sum());dc=float(alpha@c-b@eqtarget)
+                ub=radius_cap*db-dc
+                if ub<upper:G=corrected;dual_base,dual_constant,upper=db,dc,ub
     # Conservative numerical slack covers FP32 completion norm tolerance.
     slack=2e-6*float(G.norm(dim=0).sum())+1e-8
     if lower>upper+slack:raise RuntimeError("invalid primal/dual certificate")
     return candidate,active,dict(rank=rank,row_dim=d,active_columns=k,primal_margin_lower=lower,
         dual_margin_upper=upper+slack,duality_gap=max(0.,upper+slack-lower),solver_success=bool(result.success),
         solver_iterations=int(result.nit),solver_message=str(result.message),max_norm_error=norm_error,
-        initial_min_margin=g0,multiplier_count=len(alpha),unsupported_columns_preserved=int(absent.sum()),
+        initial_min_margin=g0,multiplier_count=len(alpha),radius_cap=float(radius_cap),
+        protected_rows=0 if protected is None else len(protected),protected_rank=0 if protected_basis is None else protected_basis.shape[1],
+        protected_raw_score_max_abs_error=protected_error,
+        actual_radius_ratio_min=float((actual_norm/base_radii).min()),actual_radius_ratio_max=float((actual_norm/base_radii).max()),
+        radius_growth_lower_bound_zero=max(1.,(dual_constant-slack)/dual_base) if dual_base>1e-12 else None,
+        radius_growth_lower_bound_point_one=max(1.,(.1+dual_constant-slack)/dual_base) if dual_base>1e-12 else None,unsupported_columns_preserved=int(absent.sum()),
         training_only=True,release_permitted=False)

@@ -24,7 +24,7 @@ def heldouts():
              for i,p in enumerate((f"Identify the official element symbol for atomic number {n}.",
                                   f"Give the chemical symbol assigned to atomic number {n}.")))
 
-def run(seed,assets,out,mode,*,fit_arms=("sphere_joint_margin","balanced_full_margin"),held_fn=heldouts,infer_modes=("native","consistent"),extra_fit=None):
+def run(seed,assets,out,mode,*,fit_arms=("sphere_joint_margin","balanced_full_margin"),held_fn=heldouts,infer_modes=("native","consistent"),extra_fit=None,configure=None,capture_mode="consistent",fit_factory=None,evaluation_adaptor=None,fit_infer_modes=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,training_query_mode=mode,release_permitted=False,status="in_progress")
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
@@ -37,6 +37,7 @@ def run(seed,assets,out,mode,*,fit_arms=("sphere_joint_margin","balanced_full_ma
             core.life.cfg.language_full_window=True;core.life.cfg.ticks_per_token=3
             ids=tuple(sorted(core._id_to_token_raw));core.spiking_language_loop.ensure_tokens(ids);assert len(ids)==50257
             old,new,train,_=inventory();held=held_fn()
+            if configure is not None:state["sensory_calibration"]=configure(core,train)
             assert not {tuple(core.encode_text(f.prompt)) for _,f in train}&{tuple(core.encode_text(c.prompt)) for c in held}
             state.update(preregistered_train=[dict(key=k,prompt=f.prompt,source_record_sha=f.digest()) for k,f in train],
                          preregistered_heldout=[dict(case_id=c.case_id,prompt=c.prompt,accepted=c.accepted) for c in held],
@@ -59,14 +60,21 @@ def run(seed,assets,out,mode,*,fit_arms=("sphere_joint_margin","balanced_full_ma
             check_vocab(core,ids)
             nonW=digest(core,omit_W=True);anchor=loop.w_projector.detach().clone();initial=digest(core)
             state["arms"]={};state["fit"]={}
+            def evaluate(infer,cache):
+                return (evaluation_adaptor(core,held,infer,cache) if evaluation_adaptor is not None
+                        else evaluate_mode(core,held,infer,cache=cache))
             with ExternalEvaluationBackupCache() as cache:
                 for infer in infer_modes:
-                    state["arms"]["stock_"+infer]=evaluate_mode(core,held,infer,cache=cache)
+                    state["arms"]["stock_"+infer]=evaluate(infer,cache)
+                    assert digest(core)==initial
+                    save()
+                if fit_factory is not None:
+                    extra_fit,state["protected_capture"]=fit_factory(core,ids,cache,out)
                     assert digest(core)==initial
                     save()
                 receipts=[]
                 for k,f in train:
-                    xs,ys,r=capture_sequence(core,f,ids,cache,query_mode="consistent")
+                    xs,ys,r=capture_sequence(core,f,ids,cache,query_mode=capture_mode)
                     r["key"]=k;receipts.append((xs,ys,r));assert digest(core)==initial
                 state.update(capture_receipts=[r[2] for r in receipts],capture_ticks=sum(r[2]["physical_ticks"] for r in receipts));save()
                 x,y=training_arrays(receipts)
@@ -82,8 +90,9 @@ def run(seed,assets,out,mode,*,fit_arms=("sphere_joint_margin","balanced_full_ma
                     with torch.no_grad():loop.w_projector.copy_(candidate)
                     assert digest(core,omit_W=True)==nonW
                     owner=digest(core)
-                    state["arms"][arm+"_consistent"]=evaluate_mode(core,held,"consistent",cache=cache)
-                    assert digest(core)==owner and digest(core,omit_W=True)==nonW
+                    for infer in fit_infer_modes or (capture_mode,):
+                        state["arms"][arm+"_"+infer]=evaluate(infer,cache)
+                        assert digest(core)==owner and digest(core,omit_W=True)==nonW
                     state["fit"][arm]=detail;save()
                     with torch.no_grad():loop.w_projector.copy_(anchor)
                     assert digest(core)==initial
