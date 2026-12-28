@@ -13,6 +13,7 @@ from .checkpoint_series import decompress,xor
 from .tensor_payload_codec import CODECS,choose as choose_payload,decode as decode_payload
 HEADER=struct.Struct("<8sI");MAGIC=b"LANETT01"
 HEADER_Z=struct.Struct("<8sII");MAGIC_Z=b"LANETZ01"
+MAX_PAYLOAD_MEMO_BYTES=4*1024*1024;MAX_PAYLOAD_MEMO_ENTRIES=256
 TYPES={str(t):t for t in (torch.float32,torch.float64,torch.float16,torch.bfloat16,torch.int64,torch.int32,torch.int16,torch.int8,torch.uint8,torch.bool)}
 def sha(x):return hashlib.sha256(x).hexdigest()
 def js(x):return json.dumps(x,separators=(",",":"),sort_keys=True,allow_nan=False).encode()
@@ -166,26 +167,43 @@ class TensorTreeHistoryReader:
             self.records[key]=(r,pos);pos+=p
         if pos!=len(blob):raise ValueError("tree history trailing bytes")
         self.frames=m["frames"]
-    def frame(self,index):
+    def frame(self,index,*,payload_memo_bytes=0,return_stats=False):
         if type(index) is not int or not 0<=index<len(self.frames):raise ValueError("history frame index")
         # Only the explicit frozen index uses the immutable counterparts of
         # validated JSON dict/list objects; ordinary readers are unchanged.
         frozen=getattr(self,"_frozen_index",False)
+        if (type(payload_memo_bytes) is not int or not 0<=payload_memo_bytes<=min(MAX_PAYLOAD_MEMO_BYTES,self.max_decoded_bytes)
+            or payload_memo_bytes and not frozen or type(return_stats) is not bool):raise ValueError("tensor payload memo budget/immutable index")
         mapping_type=MappingProxyType if frozen else dict
         sequence_type=tuple if frozen else list
         f=self.frames[index]
         if type(f) is not mapping_type or not {"local_keys","tree","sha256"}<=set(f):raise ValueError("invalid tensor frame schema")
         local=f["local_keys"];cache={};decoded=0;work=0;nodes=0
+        # Local to this one frame. It retains only verified immutable raw
+        # bytes and their logical recursive cost, never mutable tensor slots.
+        memo={} if payload_memo_bytes else None;memo_bytes=0;hits=0;physical_work=0;physical_visits=0
         if type(local) is not sequence_type or len(local)>self.max_nodes:raise ValueError("local tensor inventory")
         def payload(key):
-            nonlocal work
-            r,pos=self.records[key];n=r["raw_bytes"];item=torch.empty((),dtype=TYPES[r["dtype"]]).element_size()
+            nonlocal work,memo_bytes,hits,physical_work,physical_visits
+            r,pos=self.records[key];n=r["raw_bytes"];before=work
             work+=n
             if work>self.max_decode_work_bytes:raise ValueError("tensor delta decode work budget")
+            if memo is not None and key in memo:
+                raw,logical=memo[key]
+                # Charge the entire otherwise-traversed chain, not merely
+                # the repeated root. A hit never relaxes the logical budget.
+                work+=logical-n
+                if work>self.max_decode_work_bytes:raise ValueError("tensor delta decode work budget")
+                if return_stats:hits+=1
+                return raw
+            if return_stats:physical_work+=n;physical_visits+=1
+            item=torch.empty((),dtype=TYPES[r["dtype"]]).element_size()
             p=self.blob[pos:pos+r["payload_bytes"]]
             if r["codec"]=="xor_ref":raw=xor(decompress(p,n,self.max_decode_work_bytes),payload(r["ref"]))
             else:raw=decode_payload(r["codec"],p,n,item,is_bool=r["dtype"]=="torch.bool",max_bytes=self.max_decoded_bytes)
-            if len(raw)!=n or sha(raw)!=r["sha256"]:raise ValueError("tensor payload mismatch")
+            if type(raw) is not bytes or len(raw)!=n or sha(raw)!=r["sha256"]:raise ValueError("tensor payload mismatch")
+            if memo is not None and 0<n<=payload_memo_bytes-memo_bytes and len(memo)<MAX_PAYLOAD_MEMO_ENTRIES:
+                memo[key]=(raw,work-before);memo_bytes+=n
             return raw
         def decode(z,depth=0):
             nonlocal decoded,nodes
@@ -225,4 +243,5 @@ class TensorTreeHistoryReader:
             return unprimitive(z)
         out=decode(f["tree"])
         if data_sha256(out)!=f["sha256"]:raise ValueError("native runtime tree hash mismatch")
+        if return_stats:return out,dict(logical_work_bytes=work,physical_payload_work_bytes=physical_work,physical_payload_visits=physical_visits,memo_hits=hits,memo_retained_bytes=memo_bytes,memo_entries=len(memo or {}))
         return out

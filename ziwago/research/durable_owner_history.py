@@ -62,9 +62,9 @@ class DurableOwnerHistoryReader:
     @classmethod
     def from_file(cls,path,scope,expected_sha256,**kw):
         return cls(take_file(path,max_bytes=kw.get("max_bytes",64*1024*1024)),scope,expected_sha256,**kw)
-    def frame(self,index):
+    def frame(self,index,*,payload_memo_bytes=0):
         if type(index) is not int or not 0<=index<len(self.frames):raise ValueError("durable frame index")
-        x=self.frames[index];partial=self.tensor.frame(index)
+        x=self.frames[index];partial=self.tensor.frame(index,payload_memo_bytes=payload_memo_bytes)
         if self.resource is None:
             if data_sha256(partial)!=x["full_sha256"]:raise ValueError("durable full receipt")
             return partial

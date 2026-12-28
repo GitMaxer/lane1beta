@@ -71,7 +71,7 @@ class _FrozenTensorIndex:
     max_nodes:int
     max_tree_depth:int
     _frozen_index=True
-    def frame(self,index):return tree.TensorTreeHistoryReader.frame(self,index)
+    def frame(self,index,*,payload_memo_bytes=0,return_stats=False):return tree.TensorTreeHistoryReader.frame(self,index,payload_memo_bytes=payload_memo_bytes,return_stats=return_stats)
 
 
 @dataclass(frozen=True,slots=True)
@@ -111,5 +111,5 @@ class PreparedOwnerArchive:
         except RecursionError as exc:raise ValueError('prepared frozen index structure budget') from exc
         for k,v in dict(scope=scope,archive_sha256=expected_sha256,serialized_bytes=len(blob),raw_index_bytes=raw_size,index_nodes=f.nodes,max_bytes=max_bytes,max_decoded_bytes=max_decoded_bytes,tensor=ft,resource=fr,frames=frames).items():object.__setattr__(self,k,v)
 
-    def frame(self,index):return durable.DurableOwnerHistoryReader.frame(self,index)
+    def frame(self,index,*,payload_memo_bytes=0):return durable.DurableOwnerHistoryReader.frame(self,index,payload_memo_bytes=payload_memo_bytes)
     def __reduce__(self):raise TypeError('prepared archive index is in-process only')

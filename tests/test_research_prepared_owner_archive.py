@@ -67,6 +67,7 @@ def test_rehashed_envelope_with_corrupt_tensor_payload_is_still_refused():
     prepared=PreparedOwnerArchive(bad,S,digest);one=d.DurableOwnerHistoryReader(bad,S,digest)
     for reader in (one,prepared):
         with pytest.raises(ValueError):reader.frame(0)
+    with pytest.raises(ValueError):prepared.frame(0,payload_memo_bytes=256*1024)
     receiver=owner();old=state(receiver);intent=bind(receiver,digest,0)
     with pytest.raises(ValueError):guard.restore_prepared_archive_into(receiver,prepared,0,binding=intent)
     unchanged(receiver,old);assert not intent.consumed
