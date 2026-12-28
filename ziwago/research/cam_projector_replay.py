@@ -29,25 +29,43 @@ class ReplayPolicy:
             raise ValueError("Bounded local historical replay policy")
 
 
+@dataclass(frozen=True)
+class EventRetentionPolicy:
+    mode:str="all"
+    budget:int=128
+    seed:int=17
+    def __post_init__(self):
+        if (self.mode not in ("all","delta","recent","uniform") or type(self.budget) is not int
+            or not 1<=self.budget<=_MAX or (self.mode=="all" and self.budget!=_MAX)
+            or type(self.seed) is not int or not 0<=self.seed<=2**32-1):
+            raise ValueError("Bounded native event retention policy")
+
+
 @contextmanager
-def event_replay_capture_trial(core,*,training_sha256,source_sha256,disposable=False):
+def event_replay_capture_trial(core,*,training_sha256,source_sha256,retention=EventRetentionPolicy(),disposable=False):
     from .cam_mistake_projector import _SCOPE as mistake
     from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
     m=mistake.get();loop=core.spiking_language_loop
-    if (disposable is not True or _SCOPE.get() is not None or m is None or m["core"] is not core
+    if (type(retention) is not EventRetentionPolicy or disposable is not True or _SCOPE.get() is not None or m is None or m["core"] is not core
         or m["fork"]["manifest"]!=training_sha256 or m["policy"].mode!="observe"
         or runtime_source_sha256()!=source_sha256 or core._evaluation_depth or core.life.training_active
         or getattr(loop,"decoder_axis",None) is not None or getattr(loop,"cam_event_replay_bank",None) is not None
         or loop.w_projector.device.type!="cpu" or loop.w_projector.dtype!=torch.float32):
         raise ValueError("Exact disposable actual observed native training replay capture required")
     bank=[];loop.cam_event_replay_bank=bank
-    s=dict(core=core,loop=loop,mistake=m,bank=bank,manifest=training_sha256,source=source_sha256,slots=set())
+    s=dict(core=core,loop=loop,mistake=m,bank=bank,manifest=training_sha256,source=source_sha256,slots=set(),
+           retention=retention,random=random.Random(retention.seed),pending=None,priorities={},observed=[])
     t=_SCOPE.set(s);summary=dict(records=0)
     try:
         yield summary
-        if len(bank)!=len(m["report"]) or s["slots"]!={(r["pair_index"],r["position"]) for r in m["report"]}:
+        rows=m["report"];slots={(r["pair_index"],r["position"]) for r in rows}
+        if s["pending"] is not None or s["slots"]!=slots or len(bank)!=min(len(rows),retention.budget):
             raise RuntimeError("Incomplete actual native event replay capture")
         summary.update(records=len(bank),bank_sha256=data_sha256(bank),feature_bytes=sum(e["feature"].numel()*e["feature"].element_size() for e in bank))
+        if retention.mode!="all":
+            got=[t["slot"] for t in s["observed"] if tuple(t["slot"]) in s["priorities"]]
+            summary.update(retention_mode=retention.mode,retention_budget=retention.budget,retention_seed=retention.seed,
+                           actual_observed_events=len(rows),observed_priorities=s["observed"],retained_slots=got)
     finally:_SCOPE.reset(t)
 
 
@@ -55,21 +73,47 @@ def capture_actual_event_if_scoped(loop,read,logits,out,slot,row,context_key):
     s=_SCOPE.get()
     if s is None or s["loop"] is not loop:return
     from ziwago.organism.trainer_handoff import data_sha256
-    m=s["mistake"];pending=m["fork"]["pending"]
-    if (pending is None or pending[0] is not out or pending[1] is not row or slot in s["slots"]
+    m=s["mistake"];pending=m["fork"]["pending"];retention=s["retention"]
+    if (pending is None or pending[0] is not out or pending[1] is not row or slot in s["slots"] or s["pending"] is not None
         or not row["error_observed"] or not row["native_event"] or not s["core"].life.training_active
-        or len(s["bank"])>=_MAX or getattr(loop,"decoder_axis",None) is not None
+        or len(s["slots"])>=1024 or (retention.mode=="all" and len(s["bank"])>=_MAX) or getattr(loop,"decoder_axis",None) is not None
         or not torch.equal(loop.decoder_input(loop.last_features),read)
         or data_sha256(logits)!=row["raw_logits_sha256"]):
         raise RuntimeError("Actual native historical event capture mismatch")
     feature=read.detach().float().cpu().clone()
     if feature.ndim!=1 or feature.shape!=(loop.d_features,) or not bool(torch.isfinite(feature).all()) or not bool(feature.norm()>0):
         raise ValueError("Actual finite eventful historical representation required")
-    s["bank"].append(dict(format=_FORMAT,feature=feature,feature_sha256=data_sha256(feature),
+    entry=dict(format=_FORMAT,feature=feature,feature_sha256=data_sha256(feature),
         target=int(row["target"]),tick_ids=list(row["physical_tick_ids"]),context_key=context_key,
         logits_sha256=row["raw_logits_sha256"],manifest=s["manifest"],source_sha256=s["source"],
-        architecture_id=loop.architecture_id,token_ids=list(loop.token_ids)))
-    s["slots"].add(slot)
+        architecture_id=loop.architecture_id,token_ids=list(loop.token_ids))
+    s["pending"]=(slot,entry)
+
+
+def finish_event_capture_if_scoped(loop,slot,*,applied,applied_norm):
+    s=_SCOPE.get()
+    if s is None or s["loop"] is not loop:return
+    from ziwago.organism.trainer_handoff import data_sha256
+    if s["pending"] is None or s["pending"][0]!=slot or applied is not True or not math.isfinite(applied_norm) or applied_norm<0:
+        raise RuntimeError("Native replay retention requires actual applied local write")
+    _,entry=s["pending"];s["pending"]=None;s["slots"].add(slot)
+    policy=s["retention"];bank=s["bank"]
+    if policy.mode=="all":bank.append(entry);return
+    tick=entry["tick_ids"][-1]
+    score=applied_norm if policy.mode=="delta" else float(tick) if policy.mode=="recent" else s["random"].random()
+    priority=(score,-tick);prior=s["priorities"]
+    entry.update(retention_slot=list(slot),actual_applied_norm=float(applied_norm),retention_score=float(score),
+                 after_projector_sha256=data_sha256(loop.w_projector))
+    s["observed"].append(dict(slot=list(slot),tick=tick,feature_sha256=entry["feature_sha256"],
+        target=entry["target"],applied_norm=float(applied_norm),score=float(score),after_projector_sha256=entry["after_projector_sha256"]))
+    if len(bank)>=policy.budget:
+        victim=min(prior,key=prior.get)
+        if priority<=prior[victim]:return
+        del prior[victim]
+        # Exactly one current owner entry; never retain an extra full bank.
+        bank[:]=[e for e in bank if tuple(e["retention_slot"])!=victim]
+    bank.append(entry);prior[slot]=priority
+    bank.sort(key=lambda e:e["tick_ids"][0])
 
 
 def _protected(core):

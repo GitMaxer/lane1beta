@@ -130,13 +130,14 @@ def mistake_update_if_scoped(loop,read,error,logits,out,gain,*,optimizer,weight_
     if state["last_tick"] is not None and tick<=state["last_tick"]:raise RuntimeError("Nonmonotone native mistake event")
     entry=state["entries"].get(key);prior=0. if entry is None else entry["trace"]*math.exp(-(tick-entry["tick"])/policy.trace_tau)
     decision=gate_decision(logits,col,prior,key in s["contested"],policy)
-    from .cam_projector_replay import capture_actual_event_if_scoped
+    from .cam_projector_replay import capture_actual_event_if_scoped,finish_event_capture_if_scoped
     capture_actual_event_if_scoped(loop,read,logits,out,slot,row,key)
     apply=(True if policy.mode=="observe" else decision["immediate_update"] if policy.mode=="mistake_only"
            else decision["memorized_update"] if policy.mode=="memorized" else slot not in s["sham_skip"])
     if apply:
         request,applied=_update_projector(loop.w_projector,read,error,gain,optimizer="sgd",weight_decay=0.)
     else:request=applied=0.
+    finish_event_capture_if_scoped(loop,slot,applied=apply,applied_norm=applied)
     state["entries"][key]=dict(trace=max(prior,float(decision["wrong"])),tick=tick,
                              seen=(0 if entry is None else entry["seen"])+1,
                              mistakes=(0 if entry is None else entry["mistakes"])+int(decision["wrong"]))
