@@ -21,7 +21,7 @@ class AvailabilityPolicy:
     mode: str = "native"
     gain: float = 0.
     def __post_init__(self):
-        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted", "epistemic_simplex", "epistemic_simplex_permuted")
+        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted", "epistemic_simplex", "epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source")
                 or type(self.gain) not in (int, float)
                 or not math.isfinite(self.gain) or not 0 <= self.gain <= 1
                 or (self.mode == "native" and self.gain != 0)):
@@ -33,7 +33,7 @@ def availability_cue(mesh, supported, policy):
     if (type(policy) is not AvailabilityPolicy or type(supported) is not bool
             or type(mesh) is not torch.Tensor or mesh.ndim != 1
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted")):
+            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source")):
         raise ValueError("Exact finite mesh and measured support required")
     if policy.mode == "native" or policy.gain == 0:
         return mesh
@@ -52,6 +52,28 @@ def availability_cue(mesh, supported, policy):
     return F.normalize(n + sign * policy.gain * F.normalize(tangent, dim=0), dim=0)
 
 
+def source_residual_cue(mesh,episodic,gain):
+    """Bounded actual positive source contrast, before mesh and state carrier.
+
+    Only used after verified consumed source receipt by explicit policy. No
+    output logits, target, embedding lookup or new source. Do not normalize
+    the residual (small novelty remains small).
+    """
+    if (type(mesh) is not torch.Tensor or type(episodic) is not torch.Tensor or mesh.ndim!=1
+            or mesh.shape!=episodic.shape or mesh.dtype!=episodic.dtype or mesh.device!=episodic.device
+            or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all() and torch.isfinite(episodic).all())
+            or type(gain) not in (int,float) or not math.isfinite(gain) or not 0<=gain<=1):
+        raise ValueError("Exact bounded actual source residual cue")
+    if gain==0 or float(mesh.norm())<=1e-8 or float(episodic.norm())<=1e-8:
+        return mesh,dict(source_residual_status="degenerate")
+    m=F.normalize(mesh,dim=0);e=F.normalize(episodic,dim=0)
+    before=torch.dot(m,e);u=e-before*m;rn=float(u.norm())
+    if rn<=1e-8:return mesh,dict(source_residual_status="degenerate")
+    strength=.5*gain;out=F.normalize(m+strength*u,dim=0)
+    return out,dict(source_residual_status="applied",source_residual_norm=rn,source_residual_gain=strength,
+                    source_alignment_before=float(before),source_alignment_after=float(torch.dot(out,e)),
+                    source_residual_displacement=float((out-m).norm()))
+
 @contextmanager
 def source_availability_trial(core, policy, *, disposable=False, observe_states=False):
     if (type(policy) is not AvailabilityPolicy or disposable is not True
@@ -64,7 +86,7 @@ def source_availability_trial(core, policy, *, disposable=False, observe_states=
         raise ValueError("Authenticated resident version scope required")
     rows = []
     baseline = None
-    if observe_states or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
+    if observe_states or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source"):
         if bound.get("scope_status") not in ("known","known_not_resident","conflict","unknown"):
             raise ValueError("Single-key authenticated resolution required")
         hippo=core.life.hippo
@@ -103,12 +125,24 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
                            blocked_hippo_ticks=blocks,gate_attempts=attempts,
                            actual_direct_calls_at_cue=len(direct),
                            actual_inspected_at_cue=sum(r["actual_inspected_records"] for r in direct))
-    if policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
+    split_receipt={}
+    if policy.mode in ("epistemic_split","epistemic_split_permuted","epistemic_split_source"):
+        from .cam_epistemic_state import epistemic_split_cue
+        source_receipt={}
+        prepared=mesh
+        if policy.mode=="epistemic_split_source":
+            source_receipt=dict(source_residual_status="absent_or_later")
+            if position==0 and supported and policy.gain>0:
+                prepared,source_receipt=source_residual_cue(mesh,episodic,policy.gain)
+        if position==0:result,split_receipt=epistemic_split_cue(prepared,state,policy.gain,permuted=policy.mode.endswith("_permuted"))
+        else:result=mesh;split_receipt=dict(split_status="later_position_native")
+        split_receipt.update(source_receipt)
+    elif policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
         result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"),
                             geometry="simplex" if "simplex" in policy.mode else "factor") if position==0 else mesh
     else:
         result = availability_cue(mesh, supported, policy) if position == 0 else mesh
-    rows.append(dict(**state_receipt,position=position, source_ids=ids, episodic_norm=norm,
+    rows.append(dict(**state_receipt,**split_receipt,position=position, source_ids=ids, episodic_norm=norm,
                      supported=supported, mode=policy.mode, gain=policy.gain,
                      before=data_sha256(mesh), after=data_sha256(result),
                      displacement=float((result-mesh).norm())))

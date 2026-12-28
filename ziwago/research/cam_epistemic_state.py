@@ -54,9 +54,10 @@ def classify_state(status,eligible,supported,elapsed,blocks):
 def epistemic_cue(mesh,state,gain,*,permuted=False,geometry="factor"):
     if (type(mesh) is not torch.Tensor or mesh.ndim!=1 or len(mesh)<5
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or state not in CODES or geometry not in ("factor","simplex") or type(gain) not in (int,float)
+            or state not in CODES or geometry not in ("factor","simplex","split") or type(gain) not in (int,float)
             or not math.isfinite(gain) or not 0<=gain<=1 or type(permuted) is not bool):
         raise ValueError("Bounded exact finite epistemic cue required")
+    if geometry=="split":return epistemic_split_cue(mesh,state,gain,permuted=permuted)[0]
     if gain==0 or float(mesh.norm())<=1e-8:return mesh
     n=F.normalize(mesh,dim=0)
     gen=torch.Generator(device="cpu").manual_seed(1962026)
@@ -73,3 +74,37 @@ def epistemic_cue(mesh,state,gain,*,permuted=False,geometry="factor"):
     code=torch.tensor(codes[PERMUTED[state] if permuted else state],dtype=n.dtype,device=n.device)
     tangent=F.normalize(torch.stack(basis,dim=1)@code,dim=0)
     return F.normalize(n+gain*tangent,dim=0)
+
+def epistemic_split_cue(mesh,state,gain,*,permuted=False):
+    """Fixed orthogonal carrier subspace with query-independent state coordinates.
+
+    State is authenticated physical/scope metadata, never token identity.
+    Remove content projection onto the four carrier axes, preserve normalized
+    orthogonal content and mix bounded state simplex coordinates. The zero
+    gain and degenerate cases remain exact native identity, with reasons.
+    """
+    if (type(mesh) is not torch.Tensor or mesh.ndim!=1 or len(mesh)<5 or not mesh.is_floating_point()
+            or not bool(torch.isfinite(mesh).all()) or state not in SIMPLEX_CODES
+            or type(gain) not in (int,float) or not math.isfinite(gain) or not 0<=gain<=1 or type(permuted) is not bool):
+        raise ValueError("Bounded exact finite split epistemic cue required")
+    if gain==0:return mesh,dict(split_status="zero_gain")
+    if float(mesh.norm())<=1e-8:return mesh,dict(split_status="zero_mesh")
+    n=F.normalize(mesh,dim=0)
+    gen=torch.Generator(device="cpu").manual_seed(1962026);axes=[]
+    for _ in range(4):
+        v=torch.randn(len(n),generator=gen,dtype=torch.float32).to(n)
+        for b in axes:v=v-torch.dot(v,b)*b
+        if float(v.norm())<=1e-8:return mesh,dict(split_status="degenerate_basis")
+        axes.append(F.normalize(v,dim=0))
+    B=torch.stack(axes,dim=1);content=n-B@(B.T@n);cn=float(content.norm())
+    if cn<=1e-8:return mesh,dict(split_status="degenerate_content")
+    z=torch.tensor(SIMPLEX_CODES[PERMUTED[state] if permuted else state],dtype=n.dtype,device=n.device)
+    z=F.normalize(z,dim=0);state_vec=B@z;content_vec=content/content.norm()
+    out=F.normalize(content_vec+gain*state_vec,dim=0)
+    state_projection=B.T@out;expected=float(gain/math.sqrt(1+gain*gain))
+    return out,dict(split_status="split",split_content_retention=cn,
+        split_content_state_cosine=float(torch.dot(content_vec,state_vec)),
+        split_state_projection_norm=float(state_projection.norm()),
+        split_expected_projection_norm=expected,
+        split_state_alignment=float(F.cosine_similarity(state_projection,z,dim=0)),
+        split_basis_orthogonality_error=float((B.T@B-torch.eye(4,dtype=n.dtype,device=n.device)).abs().max()))
