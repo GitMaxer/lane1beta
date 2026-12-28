@@ -28,6 +28,7 @@ class OrthogonalTraceProjector:
         self.max_drift=0.
         self.n_writes=0
         self.n_cols=weights.shape[1]
+        self._parallel={}
     @torch.no_grad()
     def _score_table(self,weights):
         return torch.cat([self.x@weights[:,i:i+2048].double() for i in range(0,weights.shape[1],2048)],dim=1)
@@ -48,6 +49,29 @@ class OrthogonalTraceProjector:
         return d,dict(rank=self.rank,trace_rows=len(self.x),dimension=len(x),
                       feature_norm_sq=total,residual_norm_sq=d2,residual_fraction=d2/total,
                       score_slope=slope,old_direction_max_abs=orth,degenerate=degenerate)
+    @torch.no_grad()
+    def anchor_parallel(self,weights,col):
+        # First visit is before any write to this column. Anchor is thereafter
+        # kept fixed independently of float32 roundoff.
+        if col not in self._parallel:
+            w=weights[:,col].double()
+            p=self.q@(self.q.T@w)
+            if float((self.x@p-self.initial[:,col]).abs().max())>self.score_tol:
+                raise RuntimeError("old score anchor projection mismatch")
+            self._parallel[col]=p
+        return self._parallel[col]
+
+    @torch.no_grad()
+    def score_bounds(self,weights,read,direction,col,radius):
+        """Exact independent-column support interval for one fixed read row."""
+        p=self.anchor_parallel(weights,col)
+        r2=float(radius)**2-float(p.square().sum())
+        if r2 < -1e-7*max(1.,radius**2):
+            raise ValueError("protected component exceeds column radius")
+        free=math.sqrt(max(0.,r2));center=float(read.double()@p)
+        extent=free*float(direction.norm())
+        return dict(lower=center-extent,upper=center+extent,center=center,free_radius=free)
+
     @torch.no_grad()
     def write(self, weights, direction, col, signed_step, radius):
         if (weights.shape[1]!=self.n_cols or not 0<=col<self.n_cols

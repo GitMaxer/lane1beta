@@ -13,7 +13,7 @@ import torch
 from ziwago.cortex import spiking_language as sl
 
 @torch.no_grad()
-def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None,mode="both",orthogonal=None):
+def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None,mode="both",orthogonal=None,audit_support=False):
     if (weights.ndim!=2 or read.ndim!=1 or scores.ndim!=1 or weights.shape!=(len(read),len(scores))
         or type(target) is not int or type(eos) is not int or not 0<=target<len(scores) or not 0<=eos<len(scores)
         or mode not in ("both","content_only","termination_only") or len(scores)<3 or not 0<gain<=2.5 or not 1<=cap<=2
@@ -56,6 +56,18 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         weights[:,col].copy_(proposed)
         applied[col]=float((proposed-old).double().norm())
         return float((x.double()*proposed.double()).sum())
+    support=None
+    if audit_support:
+        if orthogonal is None:raise ValueError("score support requires orthogonal trace geometry")
+        target_bound=orthogonal.score_bounds(weights,x,direction,target,float(anchor_norms[target])*cap)
+        rivals=s.clone();rivals[target]=-torch.inf
+        if target!=eos:rivals[eos]=-torch.inf
+        rival=int(rivals.argmax());rival_score=float(rivals[rival])
+        support=dict(target=target,target_bounds=target_bound,fixed_rival=rival,
+                 fixed_rival_score=rival_score,content_or_stop_margin_upper=target_bound["upper"]-rival_score)
+        if target!=eos:
+            eos_bound=orthogonal.score_bounds(weights,x,direction,eos,float(anchor_norms[eos])*cap)
+            support.update(eos_bounds=eos_bound,continue_margin_upper=target_bound["upper"]-eos_bound["lower"])
     if target==eos:
         others=s.clone();others[eos]=-torch.inf
         gap=float(s[eos]-others.max())
@@ -75,11 +87,11 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
                      content_margin_before=gap,content_step=a,eos_step=-b)
     receipt.update(mode=mode,actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
                    requested_delta_norm=math.sqrt(step_norm_sq*(receipt["content_step"]**2+receipt["eos_step"]**2)),
-                   guard_rows=guard_rows,orthogonal_geometry=geometry,orthogonal_rows=orthogonal_rows)
+                   guard_rows=guard_rows,orthogonal_geometry=geometry,orthogonal_rows=orthogonal_rows,attainable_support=support)
     return receipt
 
 @contextmanager
-def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None):
+def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None,retract=False,audit_support=False):
     """Native credit validation remains stock; only actual projector call patched."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("full vocabulary and EOS must be registered")
@@ -96,8 +108,11 @@ def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_m
     if orthogonal_features is not None:
         if guard is not None:raise ValueError("mutually exclusive trace rules")
         from .native_orthogonal_local_projector import OrthogonalTraceProjector
-        orthogonal=OrthogonalTraceProjector(loop.w_projector,orthogonal_features)
-    elif orthogonal_summary is not None:raise ValueError("summary requires orthogonal features")
+        if retract:
+            from .native_retracted_local_projector import RetractedTraceProjector
+            orthogonal=RetractedTraceProjector(loop.w_projector,orthogonal_features)
+        else:orthogonal=OrthogonalTraceProjector(loop.w_projector,orthogonal_features)
+    elif orthogonal_summary is not None or retract or audit_support:raise ValueError("orthogonal policy requires features")
     def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=None):
         nonlocal active
         if owner is not loop:raise RuntimeError("split pilot foreign owner")
@@ -125,7 +140,7 @@ def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_m
             raise RuntimeError("current local readout not actual native score receipt")
         active["call_count"]+=1
         r=local_split_delta(weights,features,active["scores"],active["target"],eos,gain=float(gain),
-                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard,mode=mode,orthogonal=orthogonal)
+                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard,mode=mode,orthogonal=orthogonal,audit_support=audit_support)
         active["local"]=r
         return r["requested_delta_norm"],r["actual_delta_norm"]
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
