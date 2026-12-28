@@ -1,0 +1,560 @@
+{
+  "5": {
+    "runs": {
+      "stock-pilot": {
+        "arm": "stock",
+        "sha256": "46db9034ad68704e628214aafda01cfa43c5a0af8d695b8a4151b8cf57493ee9",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.168868343999975,
+        "cold_eval_plus_receipt_s": 5.058296055999961,
+        "warm_eval_median_s": 1.1382925479999244,
+        "warm_eval_plus_receipt_median_s": 5.443070334000026,
+        "warm_codec_s_median": 0.08363770699958195,
+        "warm_payload_bytes_median": 1034560,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 640987136,
+        "sample_peak_rss_bytes": 641273856,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1,
+          1,
+          1
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1,
+          1,
+          1
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0,
+          0,
+          0
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0,
+          0,
+          0
+        ],
+        "small_panel_memory_gate": true,
+        "small_panel_workflow_gate": false
+      },
+      "lz4-pilot": {
+        "arm": "lz4",
+        "sha256": "3533312c11d6583434c59c7b643bb73edf3b15f1f7b1c9f1bf76f56ecbfb0bfe",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.4821181450000154,
+        "cold_eval_plus_receipt_s": 6.149358825999968,
+        "warm_eval_median_s": 1.061275999999964,
+        "warm_eval_plus_receipt_median_s": 4.86089677199999,
+        "warm_codec_s_median": 0.10856264299997065,
+        "warm_payload_bytes_median": 1373548,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 641507328,
+        "sample_peak_rss_bytes": 641699840,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.1193950395973236,
+          0.9974443264523414,
+          1.1293446529023583
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.1197666992957978,
+          1.0118446093249214,
+          1.0651721984844396
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.10666032577763895,
+          -0.002562221750008309,
+          0.11453071705785223
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.10695683250012433,
+          0.011705956839384468,
+          0.061184659698374166
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "bitshuffle-pilot": {
+        "arm": "blosc2-bitshuffle",
+        "sha256": "3d1f6f97de215fc7166f4f87ee5634ba35f7e0e157e57dcb23a795402ad95d24",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.1159488789999727,
+        "cold_eval_plus_receipt_s": 4.9386231280000175,
+        "warm_eval_median_s": 0.9910855460000221,
+        "warm_eval_plus_receipt_median_s": 4.846041736000018,
+        "warm_codec_s_median": 0.06838610800014067,
+        "warm_payload_bytes_median": 3999875,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 654925824,
+        "sample_peak_rss_bytes": 655376384,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.1485310754394749,
+          1.0786600626483005,
+          1.1138171035549191
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.1936679132414845,
+          1.0053105708372103,
+          1.1797633750300731
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.12932264404133842,
+          0.0729238667232901,
+          0.10218652882206092
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.16224605779639856,
+          0.00528251765301524,
+          0.1523723984273464
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "raw-pilot": {
+        "arm": "raw",
+        "sha256": "398e4c3031d66cad1e80376796ce723420c8f59bd5f2843fc31bf1221b071bc5",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.03731594300001,
+        "cold_eval_plus_receipt_s": 4.881416354999999,
+        "warm_eval_median_s": 0.9894720639999832,
+        "warm_eval_plus_receipt_median_s": 5.074868788000003,
+        "warm_codec_s_median": 0,
+        "warm_payload_bytes_median": 0,
+        "warm_pack_raw_bytes_median": 0,
+        "absolute_peak_rss_bytes": 643145728,
+        "sample_peak_rss_bytes": 643416064,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.1579064433503365,
+          1.0698267930078893,
+          1.2062426565577653
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.0991969081975739,
+          0.9624395402200852,
+          1.0741985166864598
+        ],
+        "raw_budget_peak_reserved_bytes": 50331648,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.1363723677825327,
+          0.06526925055930466,
+          0.17097940902398245
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.09024489375632772,
+          -0.03902630576807531,
+          0.06907337473834652
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "zstd-pilot": {
+        "arm": "zstd",
+        "sha256": "5ba1675a5ff686098be1b92f8aaa713ca9f7f77f4633d48c87ce3ba6c04ab3e4",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.0601968219999662,
+        "cold_eval_plus_receipt_s": 4.910797183999989,
+        "warm_eval_median_s": 1.0889323650000051,
+        "warm_eval_plus_receipt_median_s": 5.248980596000024,
+        "warm_codec_s_median": 0.07432690000013054,
+        "warm_payload_bytes_median": 592085,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 646094848,
+        "sample_peak_rss_bytes": 646258688,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.0805354074229572,
+          0.9369318322940606,
+          1.1606052034278656
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.0353850298865013,
+          0.9305148482968333,
+          1.1030038921370084
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.07453287219437965,
+          -0.0673135072714075,
+          0.13838056468600657
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.0341757209782918,
+          -0.07467387740276132,
+          0.09338488546712576
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "shuffle-pilot": {
+        "arm": "blosc2-shuffle",
+        "sha256": "08183501c0cae68137d8ba9a94fdaec3e5b08cc3003852e2d3e46c4bba803aa7",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.270805342000017,
+        "cold_eval_plus_receipt_s": 5.249800778000008,
+        "warm_eval_median_s": 1.0513612480000347,
+        "warm_eval_plus_receipt_median_s": 4.86498478499999,
+        "warm_codec_s_median": 0.07372317400023576,
+        "warm_payload_bytes_median": 2306925,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 655466496,
+        "sample_peak_rss_bytes": 655749120,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.0484434085811851,
+          1.084333844843789,
+          1.20208022827942
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.0637494433105934,
+          1.0441548387928354,
+          1.1751696678738919
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.04620507715026945,
+          0.07777479716676938,
+          0.16810876971886035
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.0599290027472944,
+          0.04228763508282318,
+          0.14905904454699515
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "stock2-pilot": {
+        "arm": "stock",
+        "sha256": "1a7bce2dd1542bf1a33941002b1089921502cd25b49845fe841be9c93ca194c6",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.5494385060000013,
+        "cold_eval_plus_receipt_s": 6.302562892000083,
+        "warm_eval_median_s": 1.230886633999944,
+        "warm_eval_plus_receipt_median_s": 5.930485408999971,
+        "warm_codec_s_median": 0.08433772800060524,
+        "warm_payload_bytes_median": 1034560,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 641085440,
+        "sample_peak_rss_bytes": 641417216,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          0.9326904200924861,
+          0.8600009909605105,
+          0.960481700378337
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          0.9597777036290455,
+          0.8235842508924733,
+          0.9382252245613589
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          -0.07216711832511313,
+          -0.16278935781588877,
+          -0.041144250438188035
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          -0.041907929532920773,
+          -0.2142048599355253,
+          -0.06584216009276678
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      }
+    },
+    "micro": {
+      "zlib1": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 284617,
+        "encode_s": 0.014463275000082376,
+        "decode_s": 0.010653031000060764,
+        "exact": 8
+      },
+      "raw": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 8388608,
+        "encode_s": 0.0100837559999718,
+        "decode_s": 0.008800724000025184,
+        "exact": 8
+      },
+      "lz4": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 383476,
+        "encode_s": 0.011185162000003857,
+        "decode_s": 0.011001828000019032,
+        "exact": 8
+      },
+      "zstd": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 183146,
+        "encode_s": 0.00815799699995523,
+        "decode_s": 0.0066959650000626425,
+        "exact": 8
+      },
+      "blosc2-shuffle": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 702135,
+        "encode_s": 0.007688420000022234,
+        "decode_s": 0.0056458149999230045,
+        "exact": 8
+      },
+      "blosc2-bitshuffle": {
+        "samples": 8,
+        "raw_bytes": 8388608,
+        "payload_bytes": 1179044,
+        "encode_s": 0.0069672149999178146,
+        "decode_s": 0.00600492599988911,
+        "exact": 8
+      }
+    }
+  },
+  "50257": {
+    "runs": {
+      "stock-full": {
+        "arm": "stock",
+        "sha256": "8d9ff000dcb9e7bf77d4b26acc659ffc5ea928e6dee7c2d82d97457b1a044abe",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.6627234720000388,
+        "cold_eval_plus_receipt_s": 6.777398881000067,
+        "warm_eval_median_s": 1.6138631090000217,
+        "warm_eval_plus_receipt_median_s": 7.259401412999978,
+        "warm_codec_s_median": 0.08322125899940147,
+        "warm_payload_bytes_median": 1034560,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 929628160,
+        "sample_peak_rss_bytes": 767655936,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1,
+          1,
+          1
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1,
+          1,
+          1
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0,
+          -0.4273220361940715,
+          0
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0,
+          -0.391920871710455,
+          0
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "zstd-full": {
+        "arm": "zstd",
+        "sha256": "d12fa3fe8ab1c98a1b412aff96a413653b6349a120249ab78db4b98a52930091",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 2.330143545999931,
+        "cold_eval_plus_receipt_s": 7.928405753999982,
+        "warm_eval_median_s": 1.6227878430000828,
+        "warm_eval_plus_receipt_median_s": 6.864885701000048,
+        "warm_codec_s_median": 0.08149184499995954,
+        "warm_payload_bytes_median": 592085,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 927956992,
+        "sample_peak_rss_bytes": 774676480,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.0909727433283227,
+          1.2401346754481355,
+          0.8553638869128654
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.1504575474353747,
+          1.2277165041535323,
+          0.9765624897474048
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.08338681592611052,
+          -0.15094115538563901,
+          -0.16909307874704393
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.13078061660839024,
+          -0.13374778868036463,
+          -0.0240000107506253
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "raw-full": {
+        "arm": "raw",
+        "sha256": "85142898c5c914708eab16bd9f6bc649b50792b7eda84e228f086bcb9a080037",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.9949060679999775,
+        "cold_eval_plus_receipt_s": 7.974508267000033,
+        "warm_eval_median_s": 1.5590821789999154,
+        "warm_eval_plus_receipt_median_s": 7.236362515999986,
+        "warm_codec_s_median": 0,
+        "warm_payload_bytes_median": 0,
+        "warm_pack_raw_bytes_median": 0,
+        "absolute_peak_rss_bytes": 929099776,
+        "sample_peak_rss_bytes": 774574080,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          1.19159088124824,
+          1.2908078240564616,
+          0.6029174655718302
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          1.150949245117952,
+          1.1886556086682412,
+          0.7339534141551768
+        ],
+        "raw_budget_peak_reserved_bytes": 50331648,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          0.16078579004191507,
+          -0.10575874238862593,
+          -0.6586018105339861
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          0.13115195631626864,
+          -0.17100433595728393,
+          -0.36248429493452017
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      },
+      "stock2-full": {
+        "arm": "stock",
+        "sha256": "af79b0240ac1f66589d9523421691f42a7f5ce460241b28dde845150d23547a2",
+        "trial_count": 4,
+        "exact_restore": 4,
+        "parity_vs_first_stock": 4,
+        "parity_denominator": 4,
+        "native_eventful": 8,
+        "native_observed": 8,
+        "cold_eval_s": 1.8212785570000278,
+        "cold_eval_plus_receipt_s": 6.903452160000029,
+        "warm_eval_median_s": 1.7744751109999015,
+        "warm_eval_plus_receipt_median_s": 7.499338009999974,
+        "warm_codec_s_median": 0.08088932399925852,
+        "warm_payload_bytes_median": 1034560,
+        "warm_pack_raw_bytes_median": 50331648,
+        "absolute_peak_rss_bytes": 929382400,
+        "sample_peak_rss_bytes": 767709184,
+        "pair_warm_eval_speedup_vs_first_stock": [
+          0.8574857880250205,
+          1.4273220361940715,
+          0.8255238193645227
+        ],
+        "pair_warm_receipt_speedup_vs_first_stock": [
+          0.933011608456985,
+          1.391920871710455,
+          0.8939442205512735
+        ],
+        "raw_budget_peak_reserved_bytes": 0,
+        "small_panel_timing_gate": false,
+        "admitted": false,
+        "paired_warm_eval_fractional_reduction_vs_faster_stock": [
+          -0.16620008630489536,
+          0,
+          -0.21135208523696725
+        ],
+        "paired_warm_receipt_fractional_reduction_vs_faster_stock": [
+          -0.07179802580784633,
+          0,
+          -0.11863802797821599
+        ],
+        "small_panel_memory_gate": false,
+        "small_panel_workflow_gate": false
+      }
+    },
+    "micro": {}
+  },
+  "qualification": {
+    "source_checkout_sha": "66bd740a94804974921c4d4e96e6f6cfeeb805ce",
+    "runtime_source_sha256": "6dac19019ffd18de570809a18b61409f04dbf9e8f2e64d51bbcab8c42f206f99",
+    "test_count": 37,
+    "new_test_count": 20,
+    "existing_test_count": 17,
+    "trial_count": 44,
+    "nonbaseline_matched": 36,
+    "actual_eventful_positions": 88,
+    "observed_positions": 88,
+    "timed_native_ticks": 176,
+    "full_repo_ci_run": false,
+    "admitted": false,
+    "archive_sha256": "7aced5d18d2bf711c4b860fe25b62325e4986e5e6b5e1d9938cc9e88bd92fa58"
+  }
+}
