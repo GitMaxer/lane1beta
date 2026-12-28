@@ -2348,6 +2348,8 @@ class SBCVSAShardedHippocampus:
         # 1. Формируем вектор персонализации (телепортации) p_0 по эпизодам и концептам
         from ..research.cam_dht_version import dht_eligible_if_scoped, record_dht_graph_if_scoped
         cam_allowed = dht_eligible_if_scoped(self)
+        from ..research.cam_dht_successor import temporal_dht_query_if_scoped, temporal_neighbors_if_scoped, finish_temporal_query_if_scoped
+        cam_temporal = temporal_dht_query_if_scoped(self)
         p0_ep: Dict[int, float] = {}
         if seed_episode_ids:
             for raw_id in seed_episode_ids:
@@ -2371,6 +2373,7 @@ class SBCVSAShardedHippocampus:
         total_p0 = sum(p0_ep[k] for k in sorted(p0_ep))
         if total_p0 <= 0.0:
             record_dht_graph_if_scoped(self, (), (), (), ())
+            finish_temporal_query_if_scoped(self, cam_temporal, (), (), ())
             return {
                 "ranked_episode_ids": [],
                 "ranked_scores": [],
@@ -2398,7 +2401,8 @@ class SBCVSAShardedHippocampus:
                 if u not in canonical_neighbors:
                     ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
                                      if v in self.episodes_vsa and (cam_allowed is None or v in cam_allowed))
-                    canonical_neighbors[u] = self._ppr_normalized_neighbors(ordered)
+                    native_neighbors = self._ppr_normalized_neighbors(ordered)
+                    canonical_neighbors[u] = temporal_neighbors_if_scoped(self, cam_temporal, u, native_neighbors, cam_allowed)
                 nbrs = canonical_neighbors[u]
                 source_flow = alpha * pu
                 if not nbrs:
@@ -2416,7 +2420,7 @@ class SBCVSAShardedHippocampus:
 
         # 3. Персонализированный PageRank по графу концептов для построения явной цепочки Concept A -> Concept B -> Concept C
         concept_chain: List[str] = []
-        if self.concept_adj and cam_allowed is None:
+        if self.concept_adj and cam_allowed is None and (cam_temporal is None or cam_temporal["mix"]==0.):
             c_seeds = list(seed_concepts) if seed_concepts else []
             if not c_seeds:
                 for eid in p0_ep:
@@ -2486,6 +2490,7 @@ class SBCVSAShardedHippocampus:
         # available separately, but must not be presented as a graph chain.
 
         record_dht_graph_if_scoped(self, tuple(p0_ep), ranked_eps, multi_hop_ep_chain, concept_chain)
+        finish_temporal_query_if_scoped(self, cam_temporal, tuple(p0_ep), ranked_eps, multi_hop_ep_chain)
         return {
             "ranked_episode_ids": [eid for eid, _ in ranked_eps],
             "ranked_scores": [round(float(sc), 5) for _, sc in ranked_eps],
