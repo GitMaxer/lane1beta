@@ -35,8 +35,9 @@ class EventRetentionPolicy:
     budget:int=128
     seed:int=17
     def __post_init__(self):
-        if (self.mode not in ("all","delta","recent","uniform") or type(self.budget) is not int
+        if (self.mode not in ("all","delta","recent","uniform","online_gram") or type(self.budget) is not int
             or not 1<=self.budget<=_MAX or (self.mode=="all" and self.budget!=_MAX)
+            or (self.mode=="online_gram" and self.budget>64)
             or type(self.seed) is not int or not 0<=self.seed<=2**32-1):
             raise ValueError("Bounded native event retention policy")
 
@@ -100,6 +101,21 @@ def finish_event_capture_if_scoped(loop,slot,*,applied,applied_norm):
     policy=s["retention"];bank=s["bank"]
     if policy.mode=="all":bank.append(entry);return
     tick=entry["tick_ids"][-1]
+    if policy.mode=="online_gram":
+        from .cam_online_coreset import actual_online_victim
+        entry.update(retention_slot=list(slot),actual_applied_norm=float(applied_norm),retention_score=0.,
+                     after_projector_sha256=data_sha256(loop.w_projector))
+        observed=dict(slot=list(slot),tick=tick,feature_sha256=entry["feature_sha256"],target=entry["target"],
+                      applied_norm=float(applied_norm),score=0.,after_projector_sha256=entry["after_projector_sha256"],union=None)
+        s["observed"].append(observed);prior=s["priorities"]
+        if len(bank)>=policy.budget:
+            victim,receipt=actual_online_victim(loop,bank,entry)
+            observed["union"]=receipt
+            if victim==len(bank):return
+            old=bank.pop(victim);del prior[tuple(old["retention_slot"])]
+        bank.append(entry);prior[slot]=(0.,-tick)
+        bank.sort(key=lambda e:e["tick_ids"][0])
+        return
     score=applied_norm if policy.mode=="delta" else float(tick) if policy.mode=="recent" else s["random"].random()
     priority=(score,-tick);prior=s["priorities"]
     entry.update(retention_slot=list(slot),actual_applied_norm=float(applied_norm),retention_score=float(score),
