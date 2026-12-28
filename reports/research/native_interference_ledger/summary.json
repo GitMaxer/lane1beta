@@ -1,0 +1,127 @@
+{
+  "sha256": "f4368cbaa00ac0ec4026267a3e998a327bd44e5078c7d85ece0fd4d05a9ddb15",
+  "stages": {
+    "start": 1,
+    "native_capture": 17,
+    "A_fit": 1,
+    "native_free": 18,
+    "B_step": 2,
+    "pair_ledger": 16,
+    "arm_result": 2,
+    "terminal": 1
+  },
+  "captured_positions": 34,
+  "eventful_positions": 34,
+  "free_exact": 18,
+  "free_eventless": 0,
+  "terminal": {
+    "stage": "terminal",
+    "status": "complete",
+    "ticks": 191,
+    "seconds": 245.27654404900005,
+    "exact_restore": true,
+    "arms": [
+      {
+        "B_position": 0,
+        "A_acquired_denominator": 6,
+        "A_retained": 6,
+        "A_retention_defined": true,
+        "A_before": {
+          "A-train-0-green": true,
+          "A-train-0-yellow": true,
+          "A-train-1-green": true,
+          "A-train-1-yellow": true,
+          "A-heldout-0-green": true,
+          "A-heldout-0-yellow": true
+        },
+        "A_after": {
+          "A-train-0-green": true,
+          "A-train-0-yellow": true,
+          "A-train-1-green": true,
+          "A-train-1-yellow": true,
+          "A-heldout-0-green": true,
+          "A-heldout-0-yellow": true
+        }
+      },
+      {
+        "B_position": 1,
+        "A_acquired_denominator": 6,
+        "A_retained": 6,
+        "A_retention_defined": true,
+        "A_before": {
+          "A-train-0-green": true,
+          "A-train-0-yellow": true,
+          "A-train-1-green": true,
+          "A-train-1-yellow": true,
+          "A-heldout-0-green": true,
+          "A-heldout-0-yellow": true
+        },
+        "A_after": {
+          "A-train-0-green": true,
+          "A-train-0-yellow": true,
+          "A-train-1-green": true,
+          "A-train-1-yellow": true,
+          "A-heldout-0-green": true,
+          "A-heldout-0-yellow": true
+        }
+      }
+    ],
+    "release_permitted": false,
+    "claim": "actual event capture; detached writer only, not online learning or G3"
+  },
+  "arms": [
+    {
+      "B_position": 0,
+      "pair_rows": 8,
+      "distinct_pairs": 8,
+      "negative_old": 8,
+      "old_delta_range": [
+        -0.329624640471727,
+        -0.15420033228703112
+      ],
+      "new_delta_range": [
+        0.4109345472278242,
+        0.46281660116352324
+      ],
+      "ratio_range": [
+        0.37524311105595254,
+        0.7122143815053671
+      ],
+      "formula_max_residual": 5.636232208727776e-8,
+      "max_read_drift": 0,
+      "closure_max_residual": 4.385380947269368e-15,
+      "competitor_switches": 0
+    },
+    {
+      "B_position": 1,
+      "pair_rows": 8,
+      "distinct_pairs": 4,
+      "negative_old": 4,
+      "old_delta_range": [
+        -0.21718065631559966,
+        -0.1586815263127833
+      ],
+      "new_delta_range": [
+        0.3939704005271515,
+        0.3978693198214954
+      ],
+      "ratio_range": [
+        0.4027751715801453,
+        0.5458593150322049
+      ],
+      "formula_max_residual": 3.6384860208071856e-8,
+      "max_read_drift": 0,
+      "closure_max_residual": 8.049116928532385e-16,
+      "competitor_switches": 0
+    }
+  ],
+  "tests": {
+    "focused_passed": 26,
+    "new_tests_passed": 11,
+    "adjacent_tests_passed": 15,
+    "full_suite_run": false
+  },
+  "gzip_sha256": "8172d3394cf715b80654eca3deaeb9b3200b4b6257264ddf4c02e59be2ed7a2c",
+  "runtime_source_sha256": "ceaafb0f9aa23e2abbda6449a7440957215cd3d869b3c5a718dec931f3b2dc7d",
+  "checkout_source_sha": "8b062c2f1d95aae4cd34eb0c88a55b65e3a6bc44"
+}
