@@ -152,7 +152,7 @@ def replay(cfg, cases, values, assets):
         addresses = [i for i,v in enumerate(prefix) if float(cue @ v) >= 0.90]
         head = [max(0., float(unit @ vec(raw[i+1])))**2 for i in indexes[:-2]]+[0.]
         for stage in INTERVENTION:
-            if key not in values[stage]:
+            if stage not in values or key not in values[stage]:
                 continue
             row = values[stage][key]
             require(reader.decode_tokens(row["surface_ids"]).strip() == row["observed_output"],
@@ -171,6 +171,7 @@ def replay(cfg, cases, values, assets):
                         "Reverse sensory replay mismatch")
                 checks += 1
     print(f"seed {cfg['seed']}: {checks} independent return checks")
+    return reader, vec
 
 
 def metrics(rows, cases):

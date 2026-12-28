@@ -1045,7 +1045,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     RECIPROCAL_MODES = {
         "reciprocal": "none", "reciprocal_shift": "shift", "reciprocal_past": "past_only",
     }
-    SUCCESSOR_MODES = frozenset(RECIPROCAL_MODES) | frozenset((
+    SIGNED_MODES = {
+        "signed": "none", "signed_unsigned": "unsigned",
+        "signed_flat": "flat", "signed_erase": "erase",
+    }
+    SUCCESSOR_MODES = frozenset(RECIPROCAL_MODES) | frozenset(SIGNED_MODES) | frozenset((
         "successor", "successor_shift", "multiscale", "multiscale_rotated"))
     QUERY_PREPARATION_MODES = SUCCESSOR_MODES | frozenset((
         "native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
@@ -2532,7 +2536,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     details = dict(status="multiple_poles" if len(poles) != 1 else "ngram_route")
                 else:
                     reciprocal = ZiwagoPureSynapticDialogueOrganismV14.RECIPROCAL_MODES
-                    if trace_mode in reciprocal:
+                    signed = ZiwagoPureSynapticDialogueOrganismV14.SIGNED_MODES
+                    if trace_mode in signed:
+                        from ..cognition.language.reciprocal import reciprocal_query
+                        q_vec, details = reciprocal_query(
+                            self, prompt_ids, q_vec, signed_mode=signed[trace_mode])
+                    elif trace_mode in reciprocal:
                         from ..cognition.language.reciprocal import reciprocal_query
                         q_vec, details = reciprocal_query(
                             self, prompt_ids, q_vec, intervention=reciprocal[trace_mode])

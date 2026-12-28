@@ -122,7 +122,7 @@ def recall_reciprocal(vectors, basis, heads, joined, *, intervention="none"):
 
 
 @torch.no_grad()
-def reciprocal_query(core, prompt_ids, native, *, intervention="none"):
+def reciprocal_query(core, prompt_ids, native, *, intervention="none", signed_mode=None):
     positions = _positions(core, prompt_ids)
     report = dict(content_count=len(positions), truncated=max(0, len(positions)-WINDOW),
                   shift_values=False)
@@ -146,6 +146,12 @@ def reciprocal_query(core, prompt_ids, native, *, intervention="none"):
         vectors, getattr(core, "multiscale_basis", None), heads, joined,
         intervention=intervention)
     report.update(details)
+    if signed_mode is not None:
+        from .signed import revise_read, scope_trace
+        # Both views share the same 64-event window and exclude the final cue.
+        pieces = [core.decode_token(t) for t in prompt_ids[pos[0]:pos[-1]]]
+        events = scope_trace(pieces, [p-pos[0] for p in pos[:-1]])
+        recalled = revise_read(vectors, recalled, report, events, signed_mode)
     if recalled is None:
         return native, report
     return transmit_successor(core, recalled, native, report)
