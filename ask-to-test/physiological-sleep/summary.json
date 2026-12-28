@@ -1,0 +1,727 @@
+{
+  "sleep": {
+    "native_owner": {
+      "full_sha": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+      "W_sha": "5a3c9756454e55dc4aaaf4236a0d936954a05c5a070b93153f8b98b12d9f575e",
+      "E_sha": "d29cf6234441adb020b668a95b4b5a559ff166fd1fb33b836baa8e3feec56353",
+      "T_sha": "c77a563f4640580f6e5c86763c0fcc30db64f24ff388435638b8fc3fdfe737eb",
+      "mesh_sha": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+      "core_weights_sha": "71148ffb8f3eb3343d8da804b1e2cd91a83cbeb3a9fd289bb30301015e39be6b",
+      "ep_bank_sha": "5c1a8bd8f2d51690ec48d4cd345b2201535989a223198f67e606eea62ad00fce",
+      "ep_count": 4,
+      "swr_apical_sha": "c87668b878ccaa9faa88173f786191eedc2212cae18711ee52e84bcb347ca6b1",
+      "swr_sequence_sha": "b035b976868f88407478eb66d753a9225cf7f578da3a4266746ca60c1c77459f",
+      "clock": 40,
+      "cortex_clock": 40
+    },
+    "actual_physical_ticks": 3000,
+    "phase_events": [
+      {
+        "event": "transition",
+        "from": "awake",
+        "to": "nrem",
+        "reason": "requested",
+        "provenance": "requested",
+        "time_ms": 40.0,
+        "tick": 40,
+        "phase_elapsed_ms": 40.0,
+        "process_s": 0.0005776812890837428,
+        "atp_mean": 0.9729089863366127,
+        "vlpo": 1.7437409155657108e-05,
+        "ox": 0.6307506316423866
+      },
+      {
+        "event": "transition",
+        "from": "nrem",
+        "to": "rem",
+        "reason": "nrem_recovered",
+        "provenance": "natural",
+        "time_ms": 2040.0,
+        "tick": 2040,
+        "phase_elapsed_ms": 2000.0,
+        "process_s": 0.00015227513454548196,
+        "atp_mean": 0.8347874309140219,
+        "vlpo": 0.00012332187645075336,
+        "ox": 0.6002790619993248
+      },
+      {
+        "event": "transition",
+        "from": "rem",
+        "to": "awake",
+        "reason": "rem_recovered",
+        "provenance": "natural",
+        "time_ms": 3040.0,
+        "tick": 3040,
+        "phase_elapsed_ms": 1000.0,
+        "process_s": 7.818066087864287e-05,
+        "atp_mean": 0.8134617032583333,
+        "vlpo": 0.00012358518355131518,
+        "ox": 0.5997814506216852
+      }
+    ],
+    "final_awake": true,
+    "native_last_state": {
+      "actual_ATP": [
+        0.8059573358173326,
+        0.8095890250760279,
+        0.8282797557977775,
+        0.8100206963421952
+      ],
+      "actual_ACh": 0.7647954440230527,
+      "actual_ado": 7.818066087864287e-05,
+      "actual_pressure": 7.818066087864287e-05,
+      "replay_events": 0,
+      "replay_synapses": 0
+    },
+    "actual_swr_gate": {
+      "nrem_ticks": 1999,
+      "tick_counter_semantics": "physical_ticks_excluding_request_boundary",
+      "adenosine_threshold": 0.35,
+      "adenosine_source": "mean_zone_ado",
+      "swr_ach_max": 0.4,
+      "adenosine_gate_ticks": 0,
+      "ach_gate_ticks": 549,
+      "joint_gate_ticks": 0,
+      "swr_attempted": false,
+      "request_boundary_sample": {
+        "sample_source": "request_boundary",
+        "time_ms": 40.0,
+        "elapsed_nrem_ms": 0.0,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428,
+        "global_ado_is_process_s": true,
+        "zone_ado_mean": 0.053445989888325086,
+        "zone_ado_max": 0.05429158099892103,
+        "swr_adenosine": 0.053445989888325086,
+        "ach": 0.5229890123972758,
+        "adenosine_gate_open": false,
+        "ach_gate_open": false,
+        "swr_gates_overlap": false
+      },
+      "first_sample": {
+        "sample_source": "request_boundary",
+        "time_ms": 40.0,
+        "elapsed_nrem_ms": 0.0,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428,
+        "global_ado_is_process_s": true,
+        "zone_ado_mean": 0.053445989888325086,
+        "zone_ado_max": 0.05429158099892103,
+        "swr_adenosine": 0.053445989888325086,
+        "ach": 0.5229890123972758,
+        "adenosine_gate_open": false,
+        "ach_gate_open": false,
+        "swr_gates_overlap": false
+      },
+      "last_sample": {
+        "sample_source": "physical_tick",
+        "time_ms": 2039.0,
+        "elapsed_nrem_ms": 1999.0,
+        "process_s": 0.0001523766851482854,
+        "global_ado": 0.0001523766851482854,
+        "global_ado_is_process_s": true,
+        "zone_ado_mean": 0.2940709422316626,
+        "zone_ado_max": 0.3030138895263991,
+        "swr_adenosine": 0.2940709422316626,
+        "ach": 0.3999999704885105,
+        "adenosine_gate_open": false,
+        "ach_gate_open": true,
+        "swr_gates_overlap": false
+      },
+      "global_ado_is_process_s": true,
+      "process_s_min": 0.0001523766851482854,
+      "process_s_max": 0.0005776812890837428,
+      "global_ado_min": 0.0001523766851482854,
+      "global_ado_max": 0.0005776812890837428,
+      "zone_ado_mean_min": 0.053445989888325086,
+      "zone_ado_mean_max": 0.2941027591964329,
+      "zone_ado_max_min": 0.054283351516652416,
+      "zone_ado_max_max": 0.3040896509435057,
+      "swr_adenosine_min": 0.053445989888325086,
+      "swr_adenosine_max": 0.2941027591964329,
+      "ach_observed_min": 0.39999996066970794,
+      "ach_observed_max": 0.5229890123972758,
+      "first_tick_sample": {
+        "sample_source": "physical_tick",
+        "time_ms": 41.0,
+        "elapsed_nrem_ms": 1.0,
+        "process_s": 0.0005772962965694507,
+        "global_ado": 0.0005772962965694507,
+        "global_ado_is_process_s": true,
+        "zone_ado_mean": 0.053642117219238256,
+        "zone_ado_max": 0.054283351516652416,
+        "swr_adenosine": 0.053642117219238256,
+        "ach": 0.5217652475898853,
+        "adenosine_gate_open": false,
+        "ach_gate_open": false,
+        "swr_gates_overlap": false
+      }
+    },
+    "sleep_report": {
+      "started_ms": 40.0,
+      "started_tick": 40,
+      "onset_provenance": "physiology_transition",
+      "hippocampus_swr_gate": {
+        "nrem_ticks": 1999,
+        "tick_counter_semantics": "physical_ticks_excluding_request_boundary",
+        "adenosine_threshold": 0.35,
+        "adenosine_source": "mean_zone_ado",
+        "swr_ach_max": 0.4,
+        "adenosine_gate_ticks": 0,
+        "ach_gate_ticks": 549,
+        "joint_gate_ticks": 0,
+        "swr_attempted": false,
+        "request_boundary_sample": {
+          "sample_source": "request_boundary",
+          "time_ms": 40.0,
+          "elapsed_nrem_ms": 0.0,
+          "process_s": 0.0005776812890837428,
+          "global_ado": 0.0005776812890837428,
+          "global_ado_is_process_s": true,
+          "zone_ado_mean": 0.053445989888325086,
+          "zone_ado_max": 0.05429158099892103,
+          "swr_adenosine": 0.053445989888325086,
+          "ach": 0.5229890123972758,
+          "adenosine_gate_open": false,
+          "ach_gate_open": false,
+          "swr_gates_overlap": false
+        },
+        "first_sample": {
+          "sample_source": "request_boundary",
+          "time_ms": 40.0,
+          "elapsed_nrem_ms": 0.0,
+          "process_s": 0.0005776812890837428,
+          "global_ado": 0.0005776812890837428,
+          "global_ado_is_process_s": true,
+          "zone_ado_mean": 0.053445989888325086,
+          "zone_ado_max": 0.05429158099892103,
+          "swr_adenosine": 0.053445989888325086,
+          "ach": 0.5229890123972758,
+          "adenosine_gate_open": false,
+          "ach_gate_open": false,
+          "swr_gates_overlap": false
+        },
+        "last_sample": {
+          "sample_source": "physical_tick",
+          "time_ms": 2039.0,
+          "elapsed_nrem_ms": 1999.0,
+          "process_s": 0.0001523766851482854,
+          "global_ado": 0.0001523766851482854,
+          "global_ado_is_process_s": true,
+          "zone_ado_mean": 0.2940709422316626,
+          "zone_ado_max": 0.3030138895263991,
+          "swr_adenosine": 0.2940709422316626,
+          "ach": 0.3999999704885105,
+          "adenosine_gate_open": false,
+          "ach_gate_open": true,
+          "swr_gates_overlap": false
+        },
+        "global_ado_is_process_s": true,
+        "process_s_min": 0.0001523766851482854,
+        "process_s_max": 0.0005776812890837428,
+        "global_ado_min": 0.0001523766851482854,
+        "global_ado_max": 0.0005776812890837428,
+        "zone_ado_mean_min": 0.053445989888325086,
+        "zone_ado_mean_max": 0.2941027591964329,
+        "zone_ado_max_min": 0.054283351516652416,
+        "zone_ado_max_max": 0.3040896509435057,
+        "swr_adenosine_min": 0.053445989888325086,
+        "swr_adenosine_max": 0.2941027591964329,
+        "ach_observed_min": 0.39999996066970794,
+        "ach_observed_max": 0.5229890123972758,
+        "first_tick_sample": {
+          "sample_source": "physical_tick",
+          "time_ms": 41.0,
+          "elapsed_nrem_ms": 1.0,
+          "process_s": 0.0005772962965694507,
+          "global_ado": 0.0005772962965694507,
+          "global_ado_is_process_s": true,
+          "zone_ado_mean": 0.053642117219238256,
+          "zone_ado_max": 0.054283351516652416,
+          "swr_adenosine": 0.053642117219238256,
+          "ach": 0.5217652475898853,
+          "adenosine_gate_open": false,
+          "ach_gate_open": false,
+          "swr_gates_overlap": false
+        }
+      },
+      "hippocampus_swr_cortical_write": {
+        "episodes_seen": 0,
+        "episodes_written": 0,
+        "apical_replay_updates": 0,
+        "apical_replay_rows": 0,
+        "apical_replay_skipped": 0,
+        "locators": [],
+        "locator_status_counts": {}
+      },
+      "cortical_tagged_replay": {
+        "events": 0,
+        "matching_synapses": 0,
+        "requested_transfer_l1": 0.0,
+        "applied_transfer_l1": 0.0
+      },
+      "cortical_sws_consolidation": {
+        "phase": "SWS",
+        "columns_visited": 4,
+        "synapses_visited": 14,
+        "requested_transfer_l1": 0.0,
+        "applied_transfer_l1": 0.0,
+        "transferred_synapses": 0,
+        "edges_pruned": 0,
+        "edges_sprouted": 0,
+        "pruning_enabled": true,
+        "sprouting_enabled": false,
+        "microglia_boost": 1.0004666920037246,
+        "per_column": {
+          "0": {
+            "synapses": {
+              "w_ff": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 8087,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 8087
+              },
+              "w_fb": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32675,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32675
+              },
+              "w_rec": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32819,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32819
+              }
+            },
+            "edges_pruned": 0,
+            "edges_sprouted": 0
+          },
+          "1": {
+            "synapses": {
+              "w_ff": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 8142,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 8142
+              },
+              "w_fb": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32984,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32984
+              },
+              "w_rec": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32632,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32632
+              }
+            },
+            "edges_pruned": 0,
+            "edges_sprouted": 0
+          },
+          "2": {
+            "synapses": {
+              "w_ff": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 8133,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 8133
+              },
+              "w_fb": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32823,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32823
+              },
+              "w_rec": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32955,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32955
+              }
+            },
+            "edges_pruned": 0,
+            "edges_sprouted": 0
+          },
+          "3": {
+            "synapses": {
+              "w_ff": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 8188,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 8188
+              },
+              "w_fb": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32711,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32711
+              },
+              "w_rec": {
+                "requested_transfer_l1": 0.0,
+                "applied_transfer_l1": 0.0,
+                "transferred_synapses": 0,
+                "connected_edges": 32857,
+                "edges_pruned": 0,
+                "edges_sprouted": 0,
+                "connected_edges_after": 32857
+              }
+            },
+            "edges_pruned": 0,
+            "edges_sprouted": 0
+          }
+        },
+        "synaptic_mesh": {
+          "phase": "SWS",
+          "active_edges_before": 5120,
+          "active_edges_after": 5120,
+          "edges_pruned": 0,
+          "pruned_by_path": {
+            "zonal": 0,
+            "recurrent": 0
+          },
+          "weight_l1_before": 1280.0,
+          "weight_l1_after": 1280.0,
+          "strengthening_rate": 0.01,
+          "relative_prune_threshold": 0.08,
+          "sprouting_enabled": false
+        },
+        "microglial_pruning_source": {
+          "enabled": true,
+          "atp_ext": 0.5009333840074492,
+          "microglia_boost": 1.0004666920037246,
+          "source_tick": 2039,
+          "chemistry_actuation_enabled": true
+        }
+      },
+      "sws_homeostasis": {
+        "norm_before": 0.026169421151280403,
+        "norm_after": 0.025960063561797142,
+        "downscale_factor": 0.992
+      },
+      "ca3_apoptosis_repair": {
+        "poles_before": 4,
+        "poles_after": 4,
+        "pruned_garbage_poles": 0
+      },
+      "hippocampus_sleep": {
+        "adenosine": 0.2940709422316626,
+        "process_s": 0.0001523766851482854,
+        "adenosine_source": "mean_zone_ado",
+        "adenosine_threshold": 0.35,
+        "adenosine_gate_open": false,
+        "ach": 0.3999999704885105,
+        "ach_max": 0.4,
+        "ach_gate_open": true,
+        "episodes": 4,
+        "swr_gate_open": false,
+        "swr_skipped_reason": "adenosine_below_threshold_through_nrem",
+        "swr_cortical_write_connected": false,
+        "swr_language_replay_connected": false,
+        "swr_language_target_episodes": 4,
+        "replayed": [],
+        "rem": {
+          "rem_chimera_similarity": 0.0819,
+          "semantic_bridges": 88.0,
+          "chimera_ca3_active": 0.9141,
+          "interleaved_pairs": 0,
+          "interleaved_episode_pairs": [],
+          "fresh_episodes": 4,
+          "old_episodes": 0,
+          "valid_episodes": 4,
+          "episodes_aged": 4
+        },
+        "rem_skipped_reason": null,
+        "rem_cortical_bridge_connected": false,
+        "rem_cortical_write_updates": 0
+      },
+      "cortical_rem_sprouting": {
+        "phase": "REM",
+        "pairs_considered": 0,
+        "pairs_with_traces": 0,
+        "pairs_skipped_missing_trace": 0,
+        "columns_considered": 0,
+        "columns_skipped_invalid": 0,
+        "edges_created": 0,
+        "synaptic_mesh_edges_created": 0,
+        "synaptic_mesh_zonal_edges_created": 0,
+        "synaptic_mesh_recurrent_edges_created": 0,
+        "max_new_edges_per_column_per_pair": 64,
+        "per_column_edges_created": {},
+        "sprouting_enabled": true,
+        "pruning_enabled": false
+      },
+      "slow_reservoir_pct": 0.0,
+      "rem": {
+        "input_edges": 0,
+        "eligible_edges": 0,
+        "repeated_family_edges": 0,
+        "candidate_families": 0,
+        "families_with_two_edges": 0,
+        "preexisting_dreamer_graphs": 0,
+        "graphs_registered": 0,
+        "registered_families": [],
+        "families_skipped_by_graph_cap": 0,
+        "edges_skipped_by_node_cap": 0,
+        "node_cap": 6,
+        "graph_registration_rejections": 0,
+        "registered_graph_provenance": {},
+        "pairs_compared": 0,
+        "analogies_found": 0,
+        "analogies": []
+      },
+      "rem_facts_promoted": false
+    },
+    "changed_components": {
+      "full_sha": true,
+      "W_sha": false,
+      "E_sha": false,
+      "T_sha": false,
+      "mesh_sha": true,
+      "core_weights_sha": true,
+      "ep_bank_sha": false,
+      "swr_apical_sha": false,
+      "swr_sequence_sha": true
+    },
+    "actual_A_retained": 6,
+    "actual_B_exact": 0,
+    "actual_A_baseline_mean_margin": 0.42133323351542157,
+    "actual_A_final_mean_margin": 0.3455966313680013,
+    "actual_A_feature_exact": 0,
+    "cases": [
+      {
+        "case": "A-train-0-green",
+        "baseline_margin": 0.3716886043548584,
+        "final_margin": 0.38093841075897217,
+        "margin_delta": 0.00924980640411377,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-0-yellow",
+        "baseline_margin": 0.4645204544067383,
+        "final_margin": 0.3042563199996948,
+        "margin_delta": -0.16026413440704346,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-1-green",
+        "baseline_margin": 0.3868422508239746,
+        "final_margin": 0.3790273666381836,
+        "margin_delta": -0.007814884185791016,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-1-yellow",
+        "baseline_margin": 0.46873903274536133,
+        "final_margin": 0.32416296005249023,
+        "margin_delta": -0.1445760726928711,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      },
+      {
+        "case": "A-heldout-0-green",
+        "baseline_margin": 0.3716886043548584,
+        "final_margin": 0.38093841075897217,
+        "margin_delta": 0.00924980640411377,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-heldout-0-yellow",
+        "baseline_margin": 0.4645204544067383,
+        "final_margin": 0.3042563199996948,
+        "margin_delta": -0.16026413440704346,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      }
+    ],
+    "actual_eval_ticks": 180
+  },
+  "idle": {
+    "native_owner": {
+      "full_sha": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+      "W_sha": "5a3c9756454e55dc4aaaf4236a0d936954a05c5a070b93153f8b98b12d9f575e",
+      "E_sha": "d29cf6234441adb020b668a95b4b5a559ff166fd1fb33b836baa8e3feec56353",
+      "T_sha": "c77a563f4640580f6e5c86763c0fcc30db64f24ff388435638b8fc3fdfe737eb",
+      "mesh_sha": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+      "core_weights_sha": "71148ffb8f3eb3343d8da804b1e2cd91a83cbeb3a9fd289bb30301015e39be6b",
+      "ep_bank_sha": "5c1a8bd8f2d51690ec48d4cd345b2201535989a223198f67e606eea62ad00fce",
+      "ep_count": 4,
+      "swr_apical_sha": "c87668b878ccaa9faa88173f786191eedc2212cae18711ee52e84bcb347ca6b1",
+      "swr_sequence_sha": "b035b976868f88407478eb66d753a9225cf7f578da3a4266746ca60c1c77459f",
+      "clock": 40,
+      "cortex_clock": 40
+    },
+    "actual_physical_ticks": 3000,
+    "phase_events": [],
+    "final_awake": true,
+    "native_last_state": {
+      "actual_ATP": [
+        0.7411438263442316,
+        0.7357933501949174,
+        0.744973165072593,
+        0.7385671273140447
+      ],
+      "actual_ACh": 0.7199367528946964,
+      "actual_ado": 0.26730009844047603,
+      "actual_pressure": 0.26730009844047603,
+      "replay_events": 0,
+      "replay_synapses": 0
+    },
+    "actual_swr_gate": {},
+    "sleep_report": {},
+    "changed_components": {
+      "full_sha": true,
+      "W_sha": false,
+      "E_sha": false,
+      "T_sha": false,
+      "mesh_sha": false,
+      "core_weights_sha": false,
+      "ep_bank_sha": false,
+      "swr_apical_sha": false,
+      "swr_sequence_sha": false
+    },
+    "actual_A_retained": 6,
+    "actual_B_exact": 0,
+    "actual_A_baseline_mean_margin": 0.42133323351542157,
+    "actual_A_final_mean_margin": 0.36196762323379517,
+    "actual_A_feature_exact": 0,
+    "cases": [
+      {
+        "case": "A-train-0-green",
+        "baseline_margin": 0.3716886043548584,
+        "final_margin": 0.3806929588317871,
+        "margin_delta": 0.009004354476928711,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-0-yellow",
+        "baseline_margin": 0.4645204544067383,
+        "final_margin": 0.33769893646240234,
+        "margin_delta": -0.12682151794433594,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-1-green",
+        "baseline_margin": 0.3868422508239746,
+        "final_margin": 0.3726922273635864,
+        "margin_delta": -0.014150023460388184,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-train-1-yellow",
+        "baseline_margin": 0.46873903274536133,
+        "final_margin": 0.36232972145080566,
+        "margin_delta": -0.10640931129455566,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      },
+      {
+        "case": "A-heldout-0-green",
+        "baseline_margin": 0.3716886043548584,
+        "final_margin": 0.3806929588317871,
+        "margin_delta": 0.009004354476928711,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          4077,
+          50256
+        ]
+      },
+      {
+        "case": "A-heldout-0-yellow",
+        "baseline_margin": 0.4645204544067383,
+        "final_margin": 0.33769893646240234,
+        "margin_delta": -0.12682151794433594,
+        "first_feature_equal": false,
+        "native_exact_retained": true,
+        "native_final_decision_ids": [
+          7872,
+          50256
+        ]
+      }
+    ],
+    "actual_eval_ticks": 180
+  }
+}
