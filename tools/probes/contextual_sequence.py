@@ -65,7 +65,7 @@ def sequence_summary(lessons, eos):
 
 
 def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks,
-                           credit_controller=None, presentation_namespace="wave54"):
+                           credit_controller=None, presentation_namespace="wave54", transition_controller=None):
     from ziwago.cortex.spiking_language import without_prediction_credit
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
@@ -77,8 +77,10 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
     _require(core.eos_token_id not in pair.response_ids and bool(pair.response_ids), "Invalid EOS sequence")
     _require(physiology != "calcium_feedback" or getattr(core,"scco_metabolic_mode","off") == "off",
              "Costed awake calcium probe cannot stack a competing native metabolic policy")
-    _require(presentation_namespace in ("wave54","wave55") and
-             (credit_controller is None or full_sequence and presentation_namespace == "wave55"),
+    _require(presentation_namespace in ("wave54","wave55","wave56") and
+             (credit_controller is None or full_sequence and presentation_namespace == "wave55") and
+             ((transition_controller is None and presentation_namespace != "wave56") or
+              (transition_controller is not None and full_sequence and presentation_namespace == "wave56")),
              "Invalid position-credit protocol")
     loop.validate_online_learning()
     clock, replays, phases = int(chem.tick), life.replay_events, len(chem.phase_events)
@@ -117,8 +119,20 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 score_hash = data_sha256(scores) if predicted is not None else None
                 gain = core._language_learning_gain()
                 control = credit_controller.control(target,pos,core.eos_token_id,gain) if credit_controller is not None else None
-                applied_gain = control["applied_gain"] if control is not None else gain
-                update = loop.learn(out, target, ids, task_modulation=applied_gain, modulators=core.modulator_bundle()) if teach else None
+                transition = (transition_controller.control(key,prefix,target,pos,core.eos_token_id,gain,predicted)
+                              if transition_controller is not None else None)
+                applied_gain = (transition["applied_gain"] if transition is not None else
+                                control["applied_gain"] if control is not None else gain)
+                target_rank, target_margin = None,None
+                if transition is not None and predicted is not None:
+                    col = ids.index(target)
+                    target_score = scores[col]
+                    target_rank = 1+int((scores > target_score).sum())+int((scores[:col] == target_score).sum())
+                    target_margin = float(target_score-scores.max())
+                kwargs = ({"contrastive_fraction":transition["requested_fraction"]}
+                          if transition is not None and transition["requested_fraction"] else {})
+                update = loop.learn(out, target, ids, task_modulation=applied_gain,
+                                    modulators=core.modulator_bundle(),**kwargs) if teach else None
                 cue,receipt = core._language_credit_receipt(core._training_pair_id(pair), prefix, target, q, out,
                     update, address=getattr(pair,"event_address",None), episode_end=pos == len(targets)-1)
                 if receipt["loss_status"] == "scored":
@@ -128,8 +142,11 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 # presentation provenance. No effect on replay priority/selection.
                 credit = credit_controller.consume(control,receipt) if control is not None else None
                 receipt[f"{presentation_namespace}_presentation_id"] = f"{presentation_namespace}/{key}/{epoch}/{pos}"
-                if presentation_namespace == "wave55":
-                    receipt["wave55_admitted_tick"] = int(chem.tick)
+                if presentation_namespace in ("wave55","wave56"):
+                    receipt[f"{presentation_namespace}_admitted_tick"] = int(chem.tick)
+                if transition is not None:
+                    transition = transition_controller.consume(transition,receipt,update)
+                    receipt["wave56_transition_kind"] = transition["kind"]
                 previous = tuple(life.replay)
                 if teach:
                     stored = life.record_credit(core, cue, out, receipt["loss"],
@@ -150,6 +167,8 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                     "mesh_update_norm": (update or {}).get("mesh_update_norm")})
                 if credit is not None:
                     positions[-1]["position_credit"] = credit
+                if transition is not None:
+                    positions[-1].update(transition_credit=transition,target_rank=target_rank,target_margin=target_margin)
             query, = scope.query_rows
             result = {"key": key, "round": epoch, "targets": targets, "positions": positions,
                       "query": query, "query_ticks": prep_ticks, "ticks": scope.executed_ticks,

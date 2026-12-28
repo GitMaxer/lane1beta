@@ -1,0 +1,151 @@
+"""Wave56: matched native transition credit and specific replay coverage."""
+from collections import Counter
+from statistics import mean
+from tools.probes.causal_context_atlas import _require
+from tools.probes.contextual_sequence import (
+    native_sequence_lesson, continuation_evidence, sequence_summary, _queue_snapshot, _queue_delta)
+from tools.probes.read_first_consolidation import _branch, _retention_wait, retention_delta
+from ziwago.organism.transition_credit import TransitionPlan, TransitionCredit, KINDS, MODES
+from ziwago.scco.fresh_replay import pin_fresh, fresh_replay_scope, SPECIFIC_MODE
+from ziwago.scco.replay_specificity import pin_specificity
+
+WAITS = ("awake_hold","fresh_balanced",SPECIFIC_MODE)
+
+
+def transition_summary(lessons):
+    rows = {k:[] for k in KINDS}
+    for l in lessons:
+        for i,p in enumerate(l["positions"]):
+            c,r = p["transition_credit"],p["receipt"]
+            _require(c["target"]==r["target_token_id"]==l["targets"][i] and c["position"]==i
+                     and c["kind"]==r["wave56_transition_kind"] and r["prefix_ids"]==l["targets"][:i]
+                     and .25<=c["gain_factor"]<=1 and 0<=c["applied_gain"]<=c["native_gain"]<=2.2
+                     and c["scored"]==(r["loss_status"]=="scored"), "Misaddressed transition credit")
+            rows[c["kind"]].append(p)
+    result = {}
+    for kind,rs in rows.items():
+        scored = [p for p in rs if p["receipt"]["loss_status"]=="scored"]
+        counts = Counter(p["receipt"]["loss_status"] for p in rs)
+        result[kind] = {"planned":len(rs),"scored":len(scored),"statuses":dict(counts),
+            "correct_before_update":sum(p["predicted_id"]==p["receipt"]["target_token_id"] for p in scored),
+            "mean_nll":mean(p["receipt"]["loss"] for p in scored) if scored else None,
+            "mean_target_rank":mean(p["target_rank"] for p in scored) if scored else None,
+            "mean_target_margin":mean(p["target_margin"] for p in scored) if scored else None,
+            "gain_sum":sum(p["gain"] for p in rs),
+            "contrast_requested":sum(p["transition_credit"]["requested_fraction"]>0 for p in rs),
+            "contrast_applied":sum(bool(p["transition_credit"]["native_contrast"])
+                                   and p["transition_credit"]["native_contrast"]["applied_fraction"]>0 for p in rs)}
+    return result
+
+
+def evaluated_panel(panel,plan):
+    """Call only AFTER native prompt-only evaluation; never send references back."""
+    for k,r in panel.items():
+        evidence = continuation_evidence(r)
+        r["wave56_continuation"] = evidence
+        if r["split"]!="train":
+            continue
+        key = k.removeprefix("train/")
+        seq = plan.sequences[key]
+        _require(tuple(tuple(t) for t in r["expected_ids"])==(seq[:-1],),
+                 "Evaluation target differs from training plan")
+        kinds = [plan.kind(key,seq[:pos],t,pos,plan.eos) for pos,t in enumerate(seq)]
+        distinct = [pos for pos,kind in enumerate(kinds) if kind=="distinct_transition"]
+        prefix = evidence["prefix_length"]
+        r["wave56_distinct_transition"] = {"available":evidence["available"],"planned":len(distinct),
+            "committed_with_correct_prefix":sum(pos<prefix for pos in distinct) if prefix is not None else None,
+            "positions":distinct}
+    return panel
+
+
+def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
+                          rounds=3, cycles=4, retention_ticks=8):
+    from ziwago.organism.native_slot_bundle import export_native_bundle
+    _require(len(pairs)==len(keys)>=2 and len(set(keys))==len(keys)
+             and type(rounds) is int and 1<=rounds<=4 and type(cycles) is int and 1<=cycles<=4
+             and type(retention_ticks) is int and 1<=retention_ticks<=4096
+             and type(max_ticks) is int and max_ticks>0, "Invalid Wave56 schedule")
+    plan = TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
+    kinds = {key:[plan.kind(key,seq[:pos],t,pos,plan.eos) for pos,t in enumerate(seq)]
+             for key,seq in plan.sequences.items()}
+    _require(any("distinct_transition" in k for k in kinds.values()), "No supervised distinct transition")
+    learned = export_native_bundle(core)["export_sha256"]
+    spent = 0
+    def remaining():
+        check_time()
+        _require(spent < max_ticks,"Wave56 physical budget exhausted")
+        return max_ticks-spent
+    def observe():
+        return evaluated_panel(measure("role_address_theta"),plan)
+    def snapshot():
+        return _queue_snapshot(core,"wave56_presentation_id")
+    arms = {}
+    for mode in MODES:
+        with _branch(core) as start:
+            controller = TransitionCredit(plan,mode)
+            first_tick = int(core.chemistry.tick)
+            lessons,evaluations = [],[]
+            _require(all(pid is None for _,pid in snapshot()),"Wave56 source already has current cohort")
+            for epoch in range(rounds):
+                for key,pair in zip(keys,pairs,strict=True):
+                    row = native_sequence_lesson(core,pair,key,epoch,full_sequence=True,
+                        physiology="calcium_feedback",max_ticks=remaining(),
+                        transition_controller=controller,presentation_namespace="wave56")
+                    spent += row["ticks"]
+                    lessons.append(row)
+                recall = observe()
+                evaluations.append({"round":epoch,"recall":recall,"delta":retention_delta(baseline,recall)})
+            fresh = pin_fresh(core.life.replay,first_tick=first_tick,final_tick=int(core.chemistry.tick),
+                              namespace="wave56")
+            admitted = {p["receipt"]["wave56_presentation_id"]:p["receipt"]
+                        for l in lessons for p in l["positions"] if p["replay_admitted"]}
+            specificity = pin_specificity(core.life.replay,fresh,admitted)
+            trained = evaluations[-1]["recall"]
+            retention = {}
+            for wait in WAITS:
+                with _branch(core) as wait_start:
+                    cfg = core.life.cfg
+                    cfg.replay_qualification_enabled = True
+                    cfg.replay_audit_enabled = True
+                    _require(not (cfg.replay_balanced_enabled or cfg.replay_resilience_enabled
+                                  or cfg.replay_homeostasis_enabled),"Conflicting Wave56 replay policy")
+                    with fresh_replay_scope(core,"fresh_balanced" if wait=="awake_hold" else wait,
+                            fresh,namespace="wave56",specificity=specificity) as scope:
+                        waits = []
+                        for cycle in range(cycles):
+                            if not core.chemistry.is_awake:
+                                break
+                            _require(remaining()>=retention_ticks,"Wave56 retention budget exhausted")
+                            before = snapshot()
+                            a,b,c = len(scope.captures),len(scope.scans),len(scope.energy)
+                            row = _retention_wait(core,sleep=wait!="awake_hold",ticks=retention_ticks,check_time=check_time)
+                            spent += retention_ticks
+                            captures=scope.captures[a:]
+                            delta=_queue_delta(before,snapshot(),row["replay_attempts"])
+                            _require(len(captures)==row["replay_attempts"] and delta["removal_reconciled_with_attempts"]
+                                and sorted(r["presentation_id"] for r in captures if r["selected"]=="fresh")
+                                    == delta["new_presentation_ids_removed"],"Unreconciled Wave56 physical replay")
+                            recall=observe() if row["end_phase"]=="awake" else None
+                            waits.append({**row,"cycle":cycle+1,"queue_provenance":delta,
+                                "native_captures":captures,"native_scans":scope.scans[b:],"energy":scope.energy[c:],
+                                "recall":recall,"delta_from_trained":retention_delta(trained,recall) if recall else None})
+                        retention[wait] = {"start_sha256":wait_start,"cycles":waits,
+                            "positive_by_cohort":dict(scope.positives),
+                            **scope.specificity.summary()}
+            _require(len({r["start_sha256"] for r in retention.values()})==1,"Unmatched specific replay branches")
+            arms[mode] = {"start_sha256":start,"lessons":lessons,"rounds":evaluations,"retention":retention,
+                          "fresh_cohort":fresh,"specificity":specificity,"admitted_presentations":len(admitted),
+                          "training_ticks":sum(r["ticks"] for r in lessons),
+                          "credit":sequence_summary(lessons,core.eos_token_id),
+                          "transition_credit":transition_summary(lessons)}
+    schedules = [[(r["key"],r["round"],r["targets"],r["ticks"]) for r in a["lessons"]] for a in arms.values()]
+    _require(all(s==schedules[0] for s in schedules) and all(a["start_sha256"]==learned for a in arms.values()),
+             "Unmatched transition training schedules")
+    _require(export_native_bundle(core)["export_sha256"]==learned,"Wave56 learned source changed")
+    return {"protocol":"native_content_transition_credit_specific_replay","source_restored":True,
+            "initial_learned_sha256":learned,"total_physical_ticks":spent,"arms":arms,
+            "train_transition_kinds":kinds,"matched_training_ticks":True,
+            "matched_retention_cycles":all(len(r["cycles"])==cycles and all(
+                w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in r["cycles"])
+                for a in arms.values() for name,r in a["retention"].items()),
+            "release_permitted":False}

@@ -10,23 +10,27 @@ import math
 
 _SCOPE = ContextVar("native_fresh_replay", default=None)
 MODES = ("qualified_priority", "fresh_balanced")
+SPECIFIC_MODE = "fresh_specific"
+NAMESPACES = ("wave55","wave56")
 
 
-def identity(record):
+def identity(record, namespace="wave55"):
+    if namespace not in NAMESPACES:
+        raise ValueError("Invalid fresh presentation namespace")
     receipt = record.get("learning_receipt") or {}
-    return receipt.get("wave55_presentation_id"), receipt.get("wave55_admitted_tick")
+    return receipt.get(f"{namespace}_presentation_id"), receipt.get(f"{namespace}_admitted_tick")
 
 
-def pin_fresh(queue, *, first_tick, final_tick):
+def pin_fresh(queue, *, first_tick, final_tick, namespace="wave55"):
     if (type(first_tick) is not int or type(final_tick) is not int
-            or not 0 <= first_tick < final_tick):
+            or not 0 <= first_tick < final_tick or namespace not in NAMESPACES):
         raise ValueError("Invalid fresh replay cohort clock")
     fresh = {}
     for row in queue:
-        pid, tick = identity(row)
+        pid, tick = identity(row,namespace)
         if pid is None and tick is None:
             continue
-        if (not isinstance(pid,str) or not pid.startswith("wave55/") or pid in fresh
+        if (not isinstance(pid,str) or not pid.startswith(namespace+"/") or pid in fresh
                 or type(tick) is not int or not first_tick < tick <= final_tick
                 or row["learning_receipt"].get("loss_status") != "scored"):
             raise ValueError("Invalid fresh presentation provenance")
@@ -34,12 +38,12 @@ def pin_fresh(queue, *, first_tick, final_tick):
     return fresh
 
 
-def cohort_order(queue, fresh, positives, mode):
-    if mode not in MODES:
+def cohort_order(queue, fresh, positives, mode, namespace="wave55"):
+    if mode not in MODES or namespace not in NAMESPACES:
         raise ValueError("Invalid cohort ordering mode")
     cohorts = []
     for row in queue:
-        pid, tick = identity(row)
+        pid, tick = identity(row,namespace)
         if pid is None and tick is None:
             cohorts.append("carried")
         elif pid in fresh and fresh[pid] == tick:
@@ -62,10 +66,19 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh):
-        if mode not in MODES:
-            raise ValueError("Invalid fresh replay mode")
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None):
+        if (mode not in (*MODES,SPECIFIC_MODE) or namespace not in NAMESPACES
+                or (namespace=="wave56") != (specificity is not None)
+                or mode==SPECIFIC_MODE and namespace!="wave56"):
+            raise ValueError("Invalid fresh replay mode or specificity")
         self.core, self.mode, self.fresh = core, mode, dict(fresh)
+        self.namespace = namespace
+        self.specificity = None
+        if specificity is not None:
+            from .replay_specificity import ReplaySpecificity
+            if set(specificity) != set(fresh):
+                raise ValueError("Incomplete fresh specificity")
+            self.specificity = ReplaySpecificity(specificity)
         self.positives = Counter()
         self.scans, self.captures, self.energy = [], [], []
         self.pending = None
@@ -81,17 +94,22 @@ class FreshReplay:
         from .replay_qualification import _select_capture_ordered
         if self.pending is not None:
             raise RuntimeError("Unconsumed replay candidate")
-        order, cohorts, preferred = cohort_order(queue,self.fresh,self.positives,self.mode)
+        mode = "fresh_balanced" if self.mode==SPECIFIC_MODE else self.mode
+        order, cohorts, preferred = cohort_order(queue,self.fresh,self.positives,mode,self.namespace)
+        if self.mode==SPECIFIC_MODE:
+            order = self.specificity.order(queue,order,cohorts)
         index, stats = _select_capture_ordered(columns,queue,factor,order)
-        row = {"tick": int(tick), "preferred": preferred if self.mode == "fresh_balanced" else None,
+        row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
                "available": dict(Counter(cohorts)), "prior_positive": dict(self.positives),
                "selected": cohorts[index] if index is not None else None, **stats}
         if index is not None:
-            pid, admitted = identity(queue[index])
+            pid, admitted = identity(queue[index],self.namespace)
             row.update(presentation_id=pid, admitted_tick=admitted,
                        age_ticks=tick-admitted if admitted is not None else None)
             if admitted is not None and admitted >= tick:
                 raise RuntimeError("Fresh replay cannot precede admission")
+            if self.specificity is not None:
+                row["specificity"] = self.specificity.row(queue[index])
             self.pending = (queue[index],row)
         self.scans.append(row)
         return index,stats
@@ -105,6 +123,8 @@ class FreshReplay:
             raise ValueError("Invalid actual replay transfer")
         if applied > 0:
             self.positives[row["selected"]] += 1
+        if self.specificity is not None:
+            self.specificity.observe(row["specificity"],applied>0)
         self.captures.append({**row,"transfer": dict(stats),"audit": dict(audit),"positive": applied>0})
         self.pending = None
 
@@ -123,11 +143,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)
