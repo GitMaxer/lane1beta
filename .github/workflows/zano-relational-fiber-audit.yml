@@ -25,9 +25,11 @@ jobs:
       - run: python -m unittest discover -s experiments/relational_fiber -p 'test_*.py' -v
       - run: python experiments/relational_fiber/audit.py --out rfc-audit.json
       - run: python experiments/relational_fiber/role_audit.py --out rfc02-audit.json
+      - run: python experiments/relational_fiber/manifold_audit.py --out rfc03-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: rfc-audit
           path: |
             rfc-audit.json
             rfc02-audit.json
+            rfc03-audit.json

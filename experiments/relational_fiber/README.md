@@ -105,3 +105,10 @@ activity, and native paired evidence before promotion to main.
 predictive projection, local role-bank plasticity, independently confirmed
 append-only role birth, and a continuous role-fibre kernel. Its dedicated
 audit is `role_audit.py`; the original RFC-01 audit remains a regression gate.
+
+## RFC-03
+
+[Dynamic Contextual Manifolds](RFC03.md) adds positive-definite context
+charts, low-rank metric interpolation, independent confidence and novelty
+gates, reversible access/energy modulation, and replay-protected local
+metric revisions. Run `manifold_audit.py` in addition to RFC-01/02.
