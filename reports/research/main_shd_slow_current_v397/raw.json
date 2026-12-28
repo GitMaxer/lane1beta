@@ -1,0 +1,2196 @@
+{
+  "asset_hashes": {
+    "train": {
+      "official_archive_md5": "d47c9825dee33347913e8ce0f2be08b0",
+      "hdf5_sha256": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1"
+    },
+    "test": {
+      "official_archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+      "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3"
+    }
+  },
+  "matched_inventory": "/tmp/lane1beta-audit/reports/research/shd_latent_stats_revision_v250/inventory.json",
+  "runs": [
+    {
+      "seed": 3709,
+      "frozen": {
+        "native": 0.0,
+        "lmu": 0.5,
+        "ema": 0.5,
+        "instant": 0.5
+      },
+      "source_validation_count": 20,
+      "validation_grid": [
+        {
+          "mode": "lmu",
+          "gain": 0.5,
+          "correct": 7,
+          "mse": 0.04829714819788933,
+          "spikes": 5191
+        },
+        {
+          "mode": "lmu",
+          "gain": 2.0,
+          "correct": 4,
+          "mse": 0.04932974651455879,
+          "spikes": 5203
+        },
+        {
+          "mode": "lmu",
+          "gain": 6.0,
+          "correct": 2,
+          "mse": 0.0509064756333828,
+          "spikes": 5259
+        },
+        {
+          "mode": "ema",
+          "gain": 0.5,
+          "correct": 8,
+          "mse": 0.04706050455570221,
+          "spikes": 5182
+        },
+        {
+          "mode": "ema",
+          "gain": 2.0,
+          "correct": 5,
+          "mse": 0.04854828491806984,
+          "spikes": 5149
+        },
+        {
+          "mode": "ema",
+          "gain": 6.0,
+          "correct": 7,
+          "mse": 0.04798957705497742,
+          "spikes": 5091
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 6,
+          "mse": 0.04724157974123955,
+          "spikes": 5180
+        },
+        {
+          "mode": "instant",
+          "gain": 2.0,
+          "correct": 4,
+          "mse": 0.051338184624910355,
+          "spikes": 5180
+        },
+        {
+          "mode": "instant",
+          "gain": 6.0,
+          "correct": 5,
+          "mse": 0.0487622395157814,
+          "spikes": 5409
+        }
+      ],
+      "actual_native_runs": 960,
+      "actual_native_ticks": 115200,
+      "records": [
+        {
+          "mode": "native",
+          "gain": 0.0,
+          "correct": 14,
+          "n": 40,
+          "mse": 0.05160648375749588,
+          "spikes": 2754,
+          "physical_ticks": 4800,
+          "silent_injection": 0,
+          "current_rms": 0.0,
+          "peak": 0.0,
+          "elapsed_ns": 3616495601,
+          "memory": null,
+          "rows": [
+            {
+              "index": 1010,
+              "label": 0,
+              "prediction": 1,
+              "native_raster_sha256": "b75d08b455c7c4a473e6f9bd26c9b242854f53c5e23ba0d6922a6bd450dae322"
+            },
+            {
+              "index": 14,
+              "label": 0,
+              "prediction": 17,
+              "native_raster_sha256": "7094bd25ad7b0488ca177e8ddab1924a11e8ed4afca6e5a343eb638f95625511"
+            },
+            {
+              "index": 923,
+              "label": 1,
+              "prediction": 14,
+              "native_raster_sha256": "6e9d156b4f03d31f5fba6f25ab336d4d19667c4fc33f970b3cacc679abaf0ff6"
+            },
+            {
+              "index": 120,
+              "label": 1,
+              "prediction": 3,
+              "native_raster_sha256": "f23410fd701b76275036bf422f30ee45c3b478f6f2e84f9b882ba8ac9f42decc"
+            },
+            {
+              "index": 485,
+              "label": 2,
+              "prediction": 17,
+              "native_raster_sha256": "b4d80c8267d141384382d629e4ce646d2d5675efec12acd031bc26500ed0adcb"
+            },
+            {
+              "index": 1992,
+              "label": 2,
+              "prediction": 4,
+              "native_raster_sha256": "efc85f1b898068275f36e194d7e71414f9bca4e67e0b04594514d22a5e6600c6"
+            },
+            {
+              "index": 1253,
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "8c2be9ca39d5862bc694c15d7bb97dde52f74225dbe4150bfce4bfb4e9ed3826"
+            },
+            {
+              "index": 1448,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "f50310d29145f27a1c57e805f9de5d71caaa993d92f98596eb27513065cc7a6e"
+            },
+            {
+              "index": 189,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "6630a7fdb5e553459e0dcfb2ab0d597dd4962355f5b87e27b2948b4f1b9175a2"
+            },
+            {
+              "index": 1498,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "97694acb59f67aff46a7e5c2a3f0b180c72db1fa6e50a67b6c166586b3f3001b"
+            },
+            {
+              "index": 1589,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "5fa7463cda95224dc6949912b32a2caa0426b261ef0e2f7297ddbd57edea5eab"
+            },
+            {
+              "index": 727,
+              "label": 5,
+              "prediction": 7,
+              "native_raster_sha256": "d1d3685e3982fe46cd8137199932f080c303b9e483cd5e75ed9ada88e1f6bebb"
+            },
+            {
+              "index": 2113,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "2fc6a3a7aeb5855fa0db6aa7d93110962a08900fefe12aac3d118df5ffd4e6b0"
+            },
+            {
+              "index": 1164,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "bf96e4229d6cce852422836ee6a50cc8a7616278f70ee73143d43107f3fc182f"
+            },
+            {
+              "index": 1328,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "27f97c5ce2d436a62a45ed13f71834759a6f446c37f8717b3b95da853123db97"
+            },
+            {
+              "index": 784,
+              "label": 7,
+              "prediction": 6,
+              "native_raster_sha256": "96af81d9460753e23e71336b7bc220ce5299c9032296403e62684ddfd171ff74"
+            },
+            {
+              "index": 1527,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "e08763d6d5a2b32f9fdcc44983ae48f8afcde4596240f18b35850cfacb32b9c1"
+            },
+            {
+              "index": 1155,
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "d31e31c2aea5b2838bb050479fe1b7949161c46e83226fff958fa311d6bfcb86"
+            },
+            {
+              "index": 1202,
+              "label": 9,
+              "prediction": 17,
+              "native_raster_sha256": "de76f369cf9f984972e4272ee21e801f7f8183af0d2e4345a5b110e5470ff582"
+            },
+            {
+              "index": 1125,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "3cb2b8ea02bcd54cabfef9fc491ca1aff0e752953bd24666d61a5b230fd5ce8a"
+            },
+            {
+              "index": 1514,
+              "label": 10,
+              "prediction": 16,
+              "native_raster_sha256": "15db0fd7cc343e1bd6a63d5dedef67eefdcbd16b43b0270e996463c23293d356"
+            },
+            {
+              "index": 342,
+              "label": 10,
+              "prediction": 14,
+              "native_raster_sha256": "852ebe9d1e814ec75229c65a7108e90030265da1b3062c381551352423d682b5"
+            },
+            {
+              "index": 1412,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "998cc55304c56fe4de1c307bd1604a4d13501caa0efbcaa810c90a7058cc8cce"
+            },
+            {
+              "index": 2003,
+              "label": 11,
+              "prediction": 1,
+              "native_raster_sha256": "0a48033af57c0fedf05ab636e7703d5bbb3ee7a6cd280bd7740a04e8342c2c5b"
+            },
+            {
+              "index": 901,
+              "label": 12,
+              "prediction": 15,
+              "native_raster_sha256": "da41463ceb7dc149b778defa5e4b1a257b8998d55c7174541b530704af21c243"
+            },
+            {
+              "index": 364,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "156ff8b3819e0474ffe336c1629084ba244252ff43475189ec05e493ea718539"
+            },
+            {
+              "index": 105,
+              "label": 13,
+              "prediction": 13,
+              "native_raster_sha256": "155800f1d8719a72207070fabe47dc2a5de6a8b04f574772a2c2ae44d2314229"
+            },
+            {
+              "index": 1946,
+              "label": 13,
+              "prediction": 7,
+              "native_raster_sha256": "870f4ea5467ec3adb138e9a59c6b356fb5f6939787f10685d4aaeb876e11b54b"
+            },
+            {
+              "index": 68,
+              "label": 14,
+              "prediction": 6,
+              "native_raster_sha256": "9d440f6e69716aafd9809316f6577e9c9c0575030953b031a8488c23432c3c63"
+            },
+            {
+              "index": 2022,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "281c29394e43b968f710149e30d98dbfb995ba5025f9bd8ad9cc0081997acf9b"
+            },
+            {
+              "index": 1720,
+              "label": 15,
+              "prediction": 12,
+              "native_raster_sha256": "b5ac732e8054a9f70a49bc3a958906d17303d37af56ca2fff73983ba7c9acf6f"
+            },
+            {
+              "index": 1313,
+              "label": 15,
+              "prediction": 4,
+              "native_raster_sha256": "317fc05252668cbbb39b23af52891471cc180cfbeac320a023b8cf24fda56e11"
+            },
+            {
+              "index": 2146,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "24eb47107a579d7525b1fc2bdedbc74b43591c77381192d47e9f57bb34ac8f51"
+            },
+            {
+              "index": 1900,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "0f9a57d4b3a74d28557f5dd9dac6e8d2358f8d8e566d663fd235f667f956aa72"
+            },
+            {
+              "index": 1989,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "ab95c725e56dc31d72d154b29cd4317bf3275299f38753e8653407d66d08e5ee"
+            },
+            {
+              "index": 2091,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "e24aa058714c0cf98ffbe863fe79d27dd863d00187f8e7b4b68e763636e2e700"
+            },
+            {
+              "index": 1165,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "fa3a4ad85a5819073a48893cdc2cc642290388da3e8a1489b7ea186be352fe84"
+            },
+            {
+              "index": 1760,
+              "label": 18,
+              "prediction": 18,
+              "native_raster_sha256": "c458cd56ebce2e04e0aa306c372a2248e7caa3e6b23d7580133cc552aa02424b"
+            },
+            {
+              "index": 2102,
+              "label": 19,
+              "prediction": 1,
+              "native_raster_sha256": "bc9fbd04e31fbdb4a71c60802bcc9a7e6d5b923d22475cfec8e2e26ced7726cd"
+            },
+            {
+              "index": 360,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "952d4f1bbb4db3faecfc79bd105c3dd36478d0bcafbc164246fcb83de389e479"
+            }
+          ]
+        },
+        {
+          "mode": "lmu",
+          "gain": 0.5,
+          "correct": 13,
+          "n": 40,
+          "mse": 0.05132075399160385,
+          "spikes": 2749,
+          "physical_ticks": 4800,
+          "silent_injection": 1870,
+          "current_rms": 0.0320279330752674,
+          "peak": 0.17504791915416718,
+          "elapsed_ns": 3961404142,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 80,
+            "mode": "lmu",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 1010,
+              "label": 0,
+              "prediction": 1,
+              "native_raster_sha256": "1a7047225bc849d09ba8a03867b4586139dd1382c8d45cac6c0a33e028f3ef32"
+            },
+            {
+              "index": 14,
+              "label": 0,
+              "prediction": 17,
+              "native_raster_sha256": "e692827a8b6839743a464b7f123d7d5237c3f151f163caebcefff8a4e8a1b020"
+            },
+            {
+              "index": 923,
+              "label": 1,
+              "prediction": 14,
+              "native_raster_sha256": "20e1914406d16017e49aad5c91143caf2174025d0b26b2a7f4777586c131c36e"
+            },
+            {
+              "index": 120,
+              "label": 1,
+              "prediction": 3,
+              "native_raster_sha256": "a41ead478b1db5333a848ae5405a94992cc2cc42ae3e7a0145e6547887c186d2"
+            },
+            {
+              "index": 485,
+              "label": 2,
+              "prediction": 17,
+              "native_raster_sha256": "107f7b5921875bd4c9da0bac50eeaf325acafd8ddfc19e6c3b6912085ce678ac"
+            },
+            {
+              "index": 1992,
+              "label": 2,
+              "prediction": 4,
+              "native_raster_sha256": "2df3927b8796b83535d8410b99fa3f716a0d3bea376ec7227b196d5bfe0a75d6"
+            },
+            {
+              "index": 1253,
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "f44102f975804ea2f5b873fef6deaa0cf36d52f746cdb7e77f5732c6292ffdf1"
+            },
+            {
+              "index": 1448,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "50ef44f13004942fe91c7aa29bd60197bf9589bf17204c3e51a9faf98054f9c9"
+            },
+            {
+              "index": 189,
+              "label": 4,
+              "prediction": 7,
+              "native_raster_sha256": "f0384f24c324fc62f8a5025cdc3afe43f8e1dff6f72d5dfa5cc286fe68ff990f"
+            },
+            {
+              "index": 1498,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "7a8952ef995f48df4aeca9a40eea083560b05e5fb9433f470e60b844660e6342"
+            },
+            {
+              "index": 1589,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "4f8ec701e7c4da89208659983503ec7274fbc6a88a735eabcb3609e8c36b96a0"
+            },
+            {
+              "index": 727,
+              "label": 5,
+              "prediction": 7,
+              "native_raster_sha256": "5343b6ed9e51511a4512bb9f71bc9931c3ae8528f070ef736ef48dc3238db260"
+            },
+            {
+              "index": 2113,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "e3c56e71961ee0701d69af3937740b6dd25c8fa105819a050bc1217d07800903"
+            },
+            {
+              "index": 1164,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "6b7606d723f2e5352debba225eedab7756a51864ae1118677eb7b78b6e0b671b"
+            },
+            {
+              "index": 1328,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "e9f76e594961b676fb4807b304b453122c0737f637e1b3656254afcf3862ff97"
+            },
+            {
+              "index": 784,
+              "label": 7,
+              "prediction": 6,
+              "native_raster_sha256": "0970ee984fdc7bde79d7b55902d5a96241c667400e422b4a62ba0bcd433fa667"
+            },
+            {
+              "index": 1527,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "276a34d989c09cfd262f19ea2816ce08c95a1ec32098cf2941f628d6c0290a9f"
+            },
+            {
+              "index": 1155,
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "f7887b879dde999b061ee1fb766f191e62affe3d1959b914daac79252282ea02"
+            },
+            {
+              "index": 1202,
+              "label": 9,
+              "prediction": 17,
+              "native_raster_sha256": "55f6a5d3f7a04b432ed4d9171cab37f95367385cf6a45705e4983c63d7a1d619"
+            },
+            {
+              "index": 1125,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "86b63ceb2cd76bd5ba40f8334842a3f198d88854fe1b22f333726ba16c843dba"
+            },
+            {
+              "index": 1514,
+              "label": 10,
+              "prediction": 16,
+              "native_raster_sha256": "e4dea180599a17a1b6ceaee4517763cb1f99aa7e6c0caae77bf3099a51b03226"
+            },
+            {
+              "index": 342,
+              "label": 10,
+              "prediction": 14,
+              "native_raster_sha256": "46a4f9e1d71601ea06ef2d784c4872fc72727a7aa8da04391f383f303e291b6d"
+            },
+            {
+              "index": 1412,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "7ff6c9abaf4251f366cd280410f72ccc30d5acb4e5f752754dd36d5d5f1441b5"
+            },
+            {
+              "index": 2003,
+              "label": 11,
+              "prediction": 1,
+              "native_raster_sha256": "6dc9aff7925a704fcc361ff87868ff2899254f13bb44204fbece0204b6c521bc"
+            },
+            {
+              "index": 901,
+              "label": 12,
+              "prediction": 15,
+              "native_raster_sha256": "044acc7afa91728b52f84c638e7d5e158f9e4f0b3bcf5a0e1e6428a5fb5eed7c"
+            },
+            {
+              "index": 364,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "eb722502547bf7fc002f75a7f2c17ec8252061ffc055534a07d252dc79039b89"
+            },
+            {
+              "index": 105,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "3ccecb62b8a7b406752799b4cd43a226790626570a067d5c016624de3bec8c92"
+            },
+            {
+              "index": 1946,
+              "label": 13,
+              "prediction": 7,
+              "native_raster_sha256": "7e32f0025a717324872010219ad3925bb5f5915d0ec03f8e8cfd13b6a19ba5c5"
+            },
+            {
+              "index": 68,
+              "label": 14,
+              "prediction": 6,
+              "native_raster_sha256": "9484290327a274bf3856f99ebd5079e8b644af3da21310177a546e40a4c0dc0d"
+            },
+            {
+              "index": 2022,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "1a9dfcce608c17663b8ad025c0e4151dc959c1bead87fd9c0e02de048b135f03"
+            },
+            {
+              "index": 1720,
+              "label": 15,
+              "prediction": 12,
+              "native_raster_sha256": "1ee8b7846ca3db435ffc82fd32b24893b87bf7db81546cf87da36b9d1efd97bd"
+            },
+            {
+              "index": 1313,
+              "label": 15,
+              "prediction": 15,
+              "native_raster_sha256": "7b365851718419556c33d5065ab1eeaaf87becd0179651302e6d0883eb91df9c"
+            },
+            {
+              "index": 2146,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "9ebec60b5bb0a90725d135363d582668dba996e44595d974abf69e60be7b69e7"
+            },
+            {
+              "index": 1900,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "5817902f9e8e9a382d9a895b43ae32049cea32bb5bb533b6bf6c24fdea959452"
+            },
+            {
+              "index": 1989,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "a488e29447a8ea9f05347137f597bf90082a49af8f9e8101e0b560ad5a3dc618"
+            },
+            {
+              "index": 2091,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "86dbc0922ec550e3a4c770b914b4fcae06b84a1e75301767e1f07571b4a07e95"
+            },
+            {
+              "index": 1165,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "ac386a713350b059a2ed359d2e1360ce12a829a4aced61eab26af39085cf8563"
+            },
+            {
+              "index": 1760,
+              "label": 18,
+              "prediction": 18,
+              "native_raster_sha256": "6b3b419c07cbd2adee59a0af703e9d57a1e0bf3aef94dd63b892b354bc4f3268"
+            },
+            {
+              "index": 2102,
+              "label": 19,
+              "prediction": 8,
+              "native_raster_sha256": "c502479ec9c3f10029df6c370c00858473ab8b0a795dd986b5e771f0a63fae67"
+            },
+            {
+              "index": 360,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "8d0edb7cc47e92f0de0fca9e4be677bfa99d720be7b71c7050e649767e264662"
+            }
+          ]
+        },
+        {
+          "mode": "ema",
+          "gain": 0.5,
+          "correct": 13,
+          "n": 40,
+          "mse": 0.052125606685876846,
+          "spikes": 2744,
+          "physical_ticks": 4800,
+          "silent_injection": 1870,
+          "current_rms": 0.03796809417084708,
+          "peak": 0.2631610035896301,
+          "elapsed_ns": 4212207839,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "ema",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 1010,
+              "label": 0,
+              "prediction": 1,
+              "native_raster_sha256": "77376b493b251749fbe95ec844edae17165c89b5a914861d5b909b8c82e91cd0"
+            },
+            {
+              "index": 14,
+              "label": 0,
+              "prediction": 17,
+              "native_raster_sha256": "ecc295987dd0fd72be316d2658af536e26b24456392c4dc8ec71a664ee69e7aa"
+            },
+            {
+              "index": 923,
+              "label": 1,
+              "prediction": 14,
+              "native_raster_sha256": "3ab9d2bfd0a4efd4e3894fc1dd2a6790d6e8797d312c07c55508a6c76c1be3ab"
+            },
+            {
+              "index": 120,
+              "label": 1,
+              "prediction": 4,
+              "native_raster_sha256": "cec6793b52b9341d635906167a45766d070c37ef4eb9bf04d228f75235ee784b"
+            },
+            {
+              "index": 485,
+              "label": 2,
+              "prediction": 17,
+              "native_raster_sha256": "55fcd5e256d270db4c7a6f0ed933f62a83434b93c0d547621c3e11ae5dd8aad9"
+            },
+            {
+              "index": 1992,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "629c631c22f92d2c0fbdefff6fb81e2fef69e6056a090361b82ea2478e05f462"
+            },
+            {
+              "index": 1253,
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "d6f0014fa0c80d048b9925cfb7bd9788bb9ecb23c1b903f1893e06f4ac71fe51"
+            },
+            {
+              "index": 1448,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "157f5700de7e10b8731b34de1789b6929db14bf1804348a2fb50e1efbdd05043"
+            },
+            {
+              "index": 189,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "bd74eec3597da5d55dfab3cc8fea8f279b4b359b0b88bd6f644d0637bb6f0cb7"
+            },
+            {
+              "index": 1498,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "7f74c41b586b0af8925be59b790e4f6646425df65b52d513a3308229f6c37242"
+            },
+            {
+              "index": 1589,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "435120dff2e06bed323728dc19afb4efdc68ad696265df177818c3e862b06f09"
+            },
+            {
+              "index": 727,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "d1d3685e3982fe46cd8137199932f080c303b9e483cd5e75ed9ada88e1f6bebb"
+            },
+            {
+              "index": 2113,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "364fe3d712c62e50072072a76bef634fdebe298c9db8845375f95c896321ff81"
+            },
+            {
+              "index": 1164,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "ffe3e085888ade447968ab8f18e271d5be772d9295ee6516ddced9bb186a0a1b"
+            },
+            {
+              "index": 1328,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "53eb11b3818e9031ade351d2a30d95a8e6e122681f00edd8125b112b2f2520e5"
+            },
+            {
+              "index": 784,
+              "label": 7,
+              "prediction": 6,
+              "native_raster_sha256": "c1132712d11efd56613869790492202c027a472d31fe089c9b9f40d880e5155e"
+            },
+            {
+              "index": 1527,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "89220841259960cb0d4db853d7d18ab202c58cf0096099d332d5c89bd56c08ac"
+            },
+            {
+              "index": 1155,
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "7643c9ea25cae40d28bf4e1d66fedecb6f559f04f38fcecf8f3e7484cb3be27f"
+            },
+            {
+              "index": 1202,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "1872d39bd82136470afdac4b7ae32d59a409b3d311551029c50c264ec7de915b"
+            },
+            {
+              "index": 1125,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "ee5e3dd1f6d3cc0fff6a2c9d0e2fa62990120a91735d5788e9cc4f1ca6197711"
+            },
+            {
+              "index": 1514,
+              "label": 10,
+              "prediction": 16,
+              "native_raster_sha256": "56a81ac6dc736c92afa1a0933954593a834e15b7fcc94307ba9eba1e59eceebb"
+            },
+            {
+              "index": 342,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "3c510dfd550d2aff3322112afcfa40c5cc27cfa55a5aeed8592508f0e567b398"
+            },
+            {
+              "index": 1412,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "d05238503412b973a7b4e9185ce34486c46eb387568cbf51e58e0eefd7048ed9"
+            },
+            {
+              "index": 2003,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "8c9109fd4defbf97561e393cdff0445df5e8b0c79849694d593988dc09bc1c24"
+            },
+            {
+              "index": 901,
+              "label": 12,
+              "prediction": 15,
+              "native_raster_sha256": "ac4f4e7aeb528f4cdbabe2fe1dbe461da6093bd58cdf215b585a2c5419a106a2"
+            },
+            {
+              "index": 364,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "127d837ed984b62874dd97cd7ded8547921d9eefb41c3d7bbad8f0908f15067e"
+            },
+            {
+              "index": 105,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "3234cce0512eb8c3ccfba79aa3794a7b824c561714f625495a934ff2d397c23a"
+            },
+            {
+              "index": 1946,
+              "label": 13,
+              "prediction": 7,
+              "native_raster_sha256": "5388cee1538b5a382c6e9c0b0371c33e30f908c783a3625d32de869ea7891fb5"
+            },
+            {
+              "index": 68,
+              "label": 14,
+              "prediction": 6,
+              "native_raster_sha256": "6f0ca266bc4f60e7f3d55a07afd48721669ab69c88c8703c5396581ff625834f"
+            },
+            {
+              "index": 2022,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "643a81a1aaeffe1d0dccffcf07fd3aeecfbb896adcd0efc1cf2e05ce8a4ecc46"
+            },
+            {
+              "index": 1720,
+              "label": 15,
+              "prediction": 12,
+              "native_raster_sha256": "806b90bf55c3c8bb8cbfd57982d9acc96889a7a06b408be2ad10f537d15896d3"
+            },
+            {
+              "index": 1313,
+              "label": 15,
+              "prediction": 4,
+              "native_raster_sha256": "383395fe72b603e2db915f8fc1ce103149b900c2ebe2d4e98ab7d85600791125"
+            },
+            {
+              "index": 2146,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "14cb631769b0566cb3fccc6c6da63aac65ec14db4b8b81bf330c208cd5d175d0"
+            },
+            {
+              "index": 1900,
+              "label": 16,
+              "prediction": 6,
+              "native_raster_sha256": "fb7a8665daaacd09d423fb41dde1ebf4d4cd8ca430d4fed480e14c683477bfe1"
+            },
+            {
+              "index": 1989,
+              "label": 17,
+              "prediction": 16,
+              "native_raster_sha256": "a92d23d0afade45bac27cc01fb75dba0c9319a0f573aff70142ea90464028661"
+            },
+            {
+              "index": 2091,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "f0b7bd09626abdfd5be6e26879477d0869ae238449b18d273db5140098d16aa2"
+            },
+            {
+              "index": 1165,
+              "label": 18,
+              "prediction": 11,
+              "native_raster_sha256": "232b30f0ef494cd18f7d65069c218148ea768f718085832327cc4dd13f299dbd"
+            },
+            {
+              "index": 1760,
+              "label": 18,
+              "prediction": 18,
+              "native_raster_sha256": "f5b7ec9bd99f8603a76891fdd53b44b05bc7b85a15fe55a6fc6e0141c672947d"
+            },
+            {
+              "index": 2102,
+              "label": 19,
+              "prediction": 8,
+              "native_raster_sha256": "802b7887dfc81ab65b24be670ee1b53ba40c6581cc8d52d64da2a3da6f44a7d9"
+            },
+            {
+              "index": 360,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "6ae7e29d9052c0d26461f2ea0be9de25b3033ec9af6d616495a40a9731faed1c"
+            }
+          ]
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 13,
+          "n": 40,
+          "mse": 0.051943108439445496,
+          "spikes": 2746,
+          "physical_ticks": 4800,
+          "silent_injection": 0,
+          "current_rms": 0.05975317605816969,
+          "peak": 0.39017921686172485,
+          "elapsed_ns": 4632472438,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "instant",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 1010,
+              "label": 0,
+              "prediction": 1,
+              "native_raster_sha256": "7907c2d868ac7cb1bfdf1b5acd8f6f70c9ec5ec4e140c5aa20eaa927a99636bb"
+            },
+            {
+              "index": 14,
+              "label": 0,
+              "prediction": 17,
+              "native_raster_sha256": "3bc28db013a509853ab8d69a10acbc23f401fdd62ccd9d534643b781d552bd9d"
+            },
+            {
+              "index": 923,
+              "label": 1,
+              "prediction": 14,
+              "native_raster_sha256": "f02537d668cffd330280d3d8056fe6da221a15fcb73fdfb88e9b02e7d51e03b7"
+            },
+            {
+              "index": 120,
+              "label": 1,
+              "prediction": 3,
+              "native_raster_sha256": "56fbf2e1b5085a4c7d16778ef3d5caa91012c912d7bec2f2fde673f3e74ecc7f"
+            },
+            {
+              "index": 485,
+              "label": 2,
+              "prediction": 17,
+              "native_raster_sha256": "bdc201fb0c899903649cbac22dd9bdbd8cefe1e78ac146141f3b8804c43ed19e"
+            },
+            {
+              "index": 1992,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "cb39db4bb97247934df677b613c451301462cfa2c73119be455d4cc1183d9b78"
+            },
+            {
+              "index": 1253,
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "eb6873ea5b69f31a53f690a923b94c91099ff4e0c15a70480af194825314ed9b"
+            },
+            {
+              "index": 1448,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "4468f9a97255bb7cfcbc16b357dc151c9cdc7686f34c12bdd0533017df25e113"
+            },
+            {
+              "index": 189,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "7dd85ed432c1864bfa0a165c036e5b48637084ab3e66ca623ed53f4ee89ee852"
+            },
+            {
+              "index": 1498,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "aee71b265eca0a7414bd1fc3edb0fe687e01f1781fa341bbdf92bd33ccc80752"
+            },
+            {
+              "index": 1589,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "1317baab1b2e3aa91c5c14689bc1f814f8a9330ed743bd888a7909b8751afd08"
+            },
+            {
+              "index": 727,
+              "label": 5,
+              "prediction": 11,
+              "native_raster_sha256": "86bd4ded5ff7f9f081460da1bd5980e37cb465961e7945744f63bb348da9373f"
+            },
+            {
+              "index": 2113,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "693ae2d579f329113de2003302204b3eb61e340a7a578eed446f5b9e11be7fbc"
+            },
+            {
+              "index": 1164,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "048227dbc8a86f6fa90aca3cc120cd41f8b62580c76eb566ec299ccb6d49437d"
+            },
+            {
+              "index": 1328,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "39753729d762d33ddd51d542bfc10ac2bd1757333af92f08b2df3fcc73d1f8e5"
+            },
+            {
+              "index": 784,
+              "label": 7,
+              "prediction": 6,
+              "native_raster_sha256": "d4eaa7f0b4f3267ed960117853ca35911db19b03f5dbe045e7f90802362bca7f"
+            },
+            {
+              "index": 1527,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "99816c9e6b470e2e1fa29526cb99ced9529a98b335dd5d3f3f62fb4a654a4cf1"
+            },
+            {
+              "index": 1155,
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "4ad6ad5b316f043cdb06f077e967cff083a1bea18f7b7ca13c6ef991b4285104"
+            },
+            {
+              "index": 1202,
+              "label": 9,
+              "prediction": 17,
+              "native_raster_sha256": "ce0e685e96be110e7e9bc45084c4b2918042e46dc25fb15abd0f4e425b61c2ab"
+            },
+            {
+              "index": 1125,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "9bf06fc6944e93bfb2535eec1f74e1b72ba5d59a0ccb2b66e50498d21ef6c85a"
+            },
+            {
+              "index": 1514,
+              "label": 10,
+              "prediction": 16,
+              "native_raster_sha256": "ed2da79621373d758e53aebc0604ed0c117e2ed4975bd9e8323d7ac6f213a220"
+            },
+            {
+              "index": 342,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "8b8f686129d37be9b27850393040660a5851976339d3fbc54dc27f3d31479766"
+            },
+            {
+              "index": 1412,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "2127a59d85be20ca7563db68c73a2940defa38002b7899e7e6de62642797dd9c"
+            },
+            {
+              "index": 2003,
+              "label": 11,
+              "prediction": 1,
+              "native_raster_sha256": "b3d1499dfdcfcbad0f2b27fbd3136e4522b4aee1e6f1624067f2682f5e07c8bd"
+            },
+            {
+              "index": 901,
+              "label": 12,
+              "prediction": 11,
+              "native_raster_sha256": "fc39f86dbb0f43acd2c194eddc7e968639fae33bfa691572ee78c44b108bac56"
+            },
+            {
+              "index": 364,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "b25c63001a8cf02aa517c6508272ac4c5824383e73a4a6b9c4264da4d49bd13b"
+            },
+            {
+              "index": 105,
+              "label": 13,
+              "prediction": 13,
+              "native_raster_sha256": "5a80691c8af917b11a31099323a153c8122aa9889ce697d7b6cd1e9727575bcb"
+            },
+            {
+              "index": 1946,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "6cf226cdd637ef02b86c8cc05d642198a41dd82b7065fc0962109d125304c9aa"
+            },
+            {
+              "index": 68,
+              "label": 14,
+              "prediction": 6,
+              "native_raster_sha256": "016aebb6eda1582fbd6f91fe6fac1edf08240bd0bce00da9b89c32dc917857f8"
+            },
+            {
+              "index": 2022,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "50ff9d72d8e66c4d0f10679637792b1f81a9ec28d772ee8b708320f71ff48b53"
+            },
+            {
+              "index": 1720,
+              "label": 15,
+              "prediction": 12,
+              "native_raster_sha256": "35dfad567e4483717fbe020a0c2f1b061fde8b16d8e3a8426da0b926a68f885f"
+            },
+            {
+              "index": 1313,
+              "label": 15,
+              "prediction": 4,
+              "native_raster_sha256": "ca2877163f3a3878f78bca2bbe19081ee613193ef55d97b3e2fb022dfe15ac57"
+            },
+            {
+              "index": 2146,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "2af815b2eb7f8dac2c77fe03d04e7012ff125bf64b0c79109ae7952f886ab27b"
+            },
+            {
+              "index": 1900,
+              "label": 16,
+              "prediction": 16,
+              "native_raster_sha256": "3a0cff3596599f1db7b1eaa4b0ee3e55054da85bcecbec6690c488e88087b66a"
+            },
+            {
+              "index": 1989,
+              "label": 17,
+              "prediction": 16,
+              "native_raster_sha256": "1eba75da2461ca3a1ec34b3255f8428f058a3220fb5ed11afee29283d6ef85ad"
+            },
+            {
+              "index": 2091,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "0b45077ad03fa05e1a3f0e9aad6a98bc4ed469f095d6faa00ea6fabffcffeaa2"
+            },
+            {
+              "index": 1165,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "963f452f075c13b9694d400e951b6cb12fa4924d48251f207346c57a4508116e"
+            },
+            {
+              "index": 1760,
+              "label": 18,
+              "prediction": 18,
+              "native_raster_sha256": "1cf33be7ff3b3995deae88acac1e213d1ab22b48a522ebd1cf64e8e0688a604a"
+            },
+            {
+              "index": 2102,
+              "label": 19,
+              "prediction": 1,
+              "native_raster_sha256": "a265ee2c72f25696824445926b7b8d2ad05e67e5d3c89c413c845cfb638a8a24"
+            },
+            {
+              "index": 360,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "bdbe24a88b1469970654e8980959c6c701100fe93705e9c6b268e9abcdb0823d"
+            }
+          ]
+        }
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 3719,
+      "frozen": {
+        "native": 0.0,
+        "lmu": 0.5,
+        "ema": 0.5,
+        "instant": 0.5
+      },
+      "source_validation_count": 20,
+      "validation_grid": [],
+      "actual_native_runs": 480,
+      "actual_native_ticks": 57600,
+      "records": [
+        {
+          "mode": "native",
+          "gain": 0.0,
+          "correct": 14,
+          "n": 40,
+          "mse": 0.052361030131578445,
+          "spikes": 2783,
+          "physical_ticks": 4800,
+          "silent_injection": 0,
+          "current_rms": 0.0,
+          "peak": 0.0,
+          "elapsed_ns": 3429871004,
+          "memory": null,
+          "rows": [
+            {
+              "index": 209,
+              "label": 0,
+              "prediction": 12,
+              "native_raster_sha256": "19eb51d858836c3a436dc469714e705920828ac92cdcf4c1c6966cc037980b1e"
+            },
+            {
+              "index": 1793,
+              "label": 0,
+              "prediction": 2,
+              "native_raster_sha256": "deb6331bcee4f6f0fcd24f801f130bbb3a4d56316b39e2597f0119cb67b199fa"
+            },
+            {
+              "index": 477,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "d45405f52bcabb92ae18cec3f75e6ccf2de2f72deb178eb7dedb0021f83f2116"
+            },
+            {
+              "index": 839,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "57146caed31e14436578cb0a76ef5914425e9fbdc9c767e81230dc45363c99ab"
+            },
+            {
+              "index": 826,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "c69cc05d9e99b4e8774c351cdaa6c51ab5bc182ac0d44d5037604874914cd9ab"
+            },
+            {
+              "index": 608,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "8f4473f0e4d4dead7df6ebda89b1a06346ce8c9d20e0be74c2b29fa1b9f90453"
+            },
+            {
+              "index": 1400,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "9b986811a946bfc2215f8e571d68fb623e25045d857b981dcc9e9c292e466541"
+            },
+            {
+              "index": 1220,
+              "label": 3,
+              "prediction": 19,
+              "native_raster_sha256": "9dd57420b29624104366fd537935a56570a485efa467ffb4a446a06e4466b653"
+            },
+            {
+              "index": 1844,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "056d3544368c04161f727c410e5286d8160394eae051b800fbc6caf1a9420b58"
+            },
+            {
+              "index": 1098,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "9d80702a2193cbcfd55afe8bd4c58e2cf6295f17410a5411c3054a1ab7cf898e"
+            },
+            {
+              "index": 1229,
+              "label": 5,
+              "prediction": 18,
+              "native_raster_sha256": "65f8186920cc95dbd61ac0a0ca5abea7acf50539bf75f85d1eab640fbd5e46fa"
+            },
+            {
+              "index": 1191,
+              "label": 5,
+              "prediction": 9,
+              "native_raster_sha256": "71bb5a71a006cd496e836abf5888c57d4d0e7c0b9338970d213ccc83f76e995e"
+            },
+            {
+              "index": 2032,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "4280ecb60dfd9ea2258a8c7dbe3c44cbff5cdb08697a172e777b8e39fbf22fae"
+            },
+            {
+              "index": 1696,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "fc357c836c973ec355d2fcd3bc37c3e13f0fa349dfb1996bf8b916af62bbfb2b"
+            },
+            {
+              "index": 786,
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "8e979cb8b776036bef2dedccb5be26b4b32fc78979c42730da57bf854017f15d"
+            },
+            {
+              "index": 156,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "3e5f31431b42a486035b4ecd8bfc552c935dacb4b223f63f1365253b37df296c"
+            },
+            {
+              "index": 2169,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "a992f5c00ea243431ae904331103f166fc4de197d5659717a571cda93071394d"
+            },
+            {
+              "index": 547,
+              "label": 8,
+              "prediction": 3,
+              "native_raster_sha256": "dc4aad3f6ba9cc06032d3a524b0b552b575f7ba4f354ee2bbfb6c7bd52fbbb38"
+            },
+            {
+              "index": 1590,
+              "label": 9,
+              "prediction": 19,
+              "native_raster_sha256": "534ce5b6e86d9ec80d4d8a8519db051ce07bd7f0cc056b28a049a44a0c2cd7e9"
+            },
+            {
+              "index": 676,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "faa294f041fdbac25f83cc8718140ff9e0fc28203b49a1cd31b970e3b0391f5f"
+            },
+            {
+              "index": 840,
+              "label": 10,
+              "prediction": 19,
+              "native_raster_sha256": "c817b9627c8347502b731f2de9ec22683685a8f2f47cf26d0343aebaf6ef5230"
+            },
+            {
+              "index": 1298,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "ba31e16e07812f61495d25cb0a1db7afcd314fabb210b8e5361249f238450051"
+            },
+            {
+              "index": 1431,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "7a998330baaf5bdca607a3fa03e5a089543fc4584c8da68261ac0c94fee0aa61"
+            },
+            {
+              "index": 2215,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "9b986417d995f91e8899b4e2041c4fda38f052d83348ded7cb314d38c9e265f2"
+            },
+            {
+              "index": 560,
+              "label": 12,
+              "prediction": 12,
+              "native_raster_sha256": "54e4e2388e24076bd80a8e05a010c9ba168502513c18abdd8d1efaf18206d018"
+            },
+            {
+              "index": 1721,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "603ee00e35c3e2192424665d354eb96a3e0d3b24cd2db4f731f01d0eb0eb2cc7"
+            },
+            {
+              "index": 256,
+              "label": 13,
+              "prediction": 17,
+              "native_raster_sha256": "fa31ed235d967a3e18325a179f35c8772e35ce765fd8169ede9626ea29d3c875"
+            },
+            {
+              "index": 302,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "fd703b2ce4b0ba5d77b4aa9282460d8f8c9e043453e10e0814b015d6c3730276"
+            },
+            {
+              "index": 2180,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "3586b10a1294eea6b597688475a39994b4d3ea1fd435a6c7f932d121b08ecaad"
+            },
+            {
+              "index": 215,
+              "label": 14,
+              "prediction": 10,
+              "native_raster_sha256": "49d444d854c0f8b6fb6399e18c525226cd4383673a8f564449502a03fc7b3c91"
+            },
+            {
+              "index": 88,
+              "label": 15,
+              "prediction": 2,
+              "native_raster_sha256": "79290b0b8452dc580b44690ecb103b0874cb5d141d8e0e7cddfa7c41c5086581"
+            },
+            {
+              "index": 146,
+              "label": 15,
+              "prediction": 10,
+              "native_raster_sha256": "a1a18930cc082fa4e84dfc5e18b5110c29606396ee1c0b2d0af9c33928fb39dc"
+            },
+            {
+              "index": 1467,
+              "label": 16,
+              "prediction": 19,
+              "native_raster_sha256": "7b40db477c9464054ff75dd79f2d3b93ba52b9a0670c6908ed3243d6e66f5c9f"
+            },
+            {
+              "index": 1622,
+              "label": 16,
+              "prediction": 6,
+              "native_raster_sha256": "d43321e15369d69ba484021a2dd181db424c71b82d5596fab3543c20082a3ddc"
+            },
+            {
+              "index": 1342,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "806cb4b55dba68fb1dbc6c3f48af52fa1f2c746896655acee671010ae766a6e2"
+            },
+            {
+              "index": 353,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "119f2d7e47b00c925507dccfcd64bd477f721ceab3627b31ca97d17e10ac1ae4"
+            },
+            {
+              "index": 61,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "c0107f0e5a89b9f0c771f93bf0d730721a2dd24646b3c2f34a950ea365d14fd2"
+            },
+            {
+              "index": 2143,
+              "label": 18,
+              "prediction": 9,
+              "native_raster_sha256": "6e17ece4f6e37f03c66f1682fa063d531434be50893fbc8a46a5de09f5879bc2"
+            },
+            {
+              "index": 320,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "9721cb3ef7fbc422cb06d14143a4dd051febebb31a002c63fc5942b516ced427"
+            },
+            {
+              "index": 614,
+              "label": 19,
+              "prediction": 2,
+              "native_raster_sha256": "7468b45eca844a0a1ce1df330c87f4d6eb546102c49d7ce58d17b00d1c0b3baa"
+            }
+          ]
+        },
+        {
+          "mode": "lmu",
+          "gain": 0.5,
+          "correct": 15,
+          "n": 40,
+          "mse": 0.05096924677491188,
+          "spikes": 2787,
+          "physical_ticks": 4800,
+          "silent_injection": 1960,
+          "current_rms": 0.06224350091876602,
+          "peak": 0.2560702860355377,
+          "elapsed_ns": 4778519973,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 80,
+            "mode": "lmu",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 209,
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "07270567c9963b395efd3a39ed7c46244a106782b066248d4f3fd52d82c5f732"
+            },
+            {
+              "index": 1793,
+              "label": 0,
+              "prediction": 2,
+              "native_raster_sha256": "11d5dd43bc20fa9b7ba839ea4f0bf208993bcda9bffabf07bcf7de0b4dea7c2e"
+            },
+            {
+              "index": 477,
+              "label": 1,
+              "prediction": 16,
+              "native_raster_sha256": "a32b47b38336960fbc7d73c4e54589a4ffd8366af1aeaa625af096cd11c61b0a"
+            },
+            {
+              "index": 839,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "88f02ea016e2f635021754a8b4973fa92d83b03beb01dbb8f62fe4f4448f3309"
+            },
+            {
+              "index": 826,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "cbb91dd545a86123f62761b6dc7737aea78342410eb1bd77ab5b11fe8a01a774"
+            },
+            {
+              "index": 608,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "a10bed0b17371db057f19ec5669b1e240200bc93f8ab1bd94fc995073fa333eb"
+            },
+            {
+              "index": 1400,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "32fa1dc20f3c47c5186fe9826aa1d283da1fcfc90c7e94f795834bcd3ed4902e"
+            },
+            {
+              "index": 1220,
+              "label": 3,
+              "prediction": 19,
+              "native_raster_sha256": "d29215a02cac9349cc763198208ad1b00d2ae363dc4aa197b44e5c449cbcd6d5"
+            },
+            {
+              "index": 1844,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "67e9a673969507ca633bbe1c670c0d11791052436b54030b679af149d061a058"
+            },
+            {
+              "index": 1098,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "3965187d985364b3d56e22b374cfffc29402b1fdd8d3dbef0d031765159c2ab7"
+            },
+            {
+              "index": 1229,
+              "label": 5,
+              "prediction": 18,
+              "native_raster_sha256": "86480d6ac23a6b74870b6519c0ee2ff36e48315b44d40232c7bcbd12509d3ba6"
+            },
+            {
+              "index": 1191,
+              "label": 5,
+              "prediction": 9,
+              "native_raster_sha256": "f7b44e6b16652a03aef29b3d412bd6421ba0b8223ff23e03fd7f5b408ced0ed0"
+            },
+            {
+              "index": 2032,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "50734f712b823af57a3331bc33de9047b9898626624704d66f9d830341461dbb"
+            },
+            {
+              "index": 1696,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "7aad5d05674fdb634ed1a0dba3502c6c3d7df4ee3a31fc157fe4fe1f603ac10f"
+            },
+            {
+              "index": 786,
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "13393d97f0e21d9ea029c1e67989f5d5623813520d6ec47ae91d05cee2797c98"
+            },
+            {
+              "index": 156,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "f7fd0e721da28d08e135028bfb7755300983b950914c12394352aa05b5bdc243"
+            },
+            {
+              "index": 2169,
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "f2c53ef663612671d37a67f0ae9fb1a7947efcd3bda5ba26c1b8d70a4ea193f1"
+            },
+            {
+              "index": 547,
+              "label": 8,
+              "prediction": 3,
+              "native_raster_sha256": "5c8298e2899a078d220bf86c7485d15718f95f2d9c41300956b6fbf5e13ad7ff"
+            },
+            {
+              "index": 1590,
+              "label": 9,
+              "prediction": 19,
+              "native_raster_sha256": "8f73c2967112df7df61bcb42a55122130764671004e9d81b1704d17fcf6cfc9a"
+            },
+            {
+              "index": 676,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "98e385d5ebdda0a3650ee3d7384103f5653dd475acdaa9126efe40cd5d289f65"
+            },
+            {
+              "index": 840,
+              "label": 10,
+              "prediction": 19,
+              "native_raster_sha256": "b1361663bde6fe891a13b90cd8a0ff807d06416ef1efa4feb19de6d95ab4a17f"
+            },
+            {
+              "index": 1298,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "9bba0f3df8be1a9af3084fcdfcbcf22957d19064faff8f79aa98a7140eb8f33a"
+            },
+            {
+              "index": 1431,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "724876ed13dd5694a4959586227608585d0abc1ccf0cd5b5e2f48c1d9b37833e"
+            },
+            {
+              "index": 2215,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "781da43d1ea817fefae9dece570bf9a33f8a99e5b88ba52bbf06bf89a7550f1c"
+            },
+            {
+              "index": 560,
+              "label": 12,
+              "prediction": 12,
+              "native_raster_sha256": "6309d135fe1bb24bfc8c0decc403adf6480a506ffea02c5fb455c96629a17e3d"
+            },
+            {
+              "index": 1721,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "9f399697135525364094f68bf840ef6ea09ada6be66f499d6139b1aab8bff951"
+            },
+            {
+              "index": 256,
+              "label": 13,
+              "prediction": 12,
+              "native_raster_sha256": "ba134b7cf5009482113edc03eb3675a3f63168b4aa52d26acbefc50f6c67bf67"
+            },
+            {
+              "index": 302,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "481f03a6d9d8328edfe0726474e81d5e11f763952ed8d78f2a2050065124cf45"
+            },
+            {
+              "index": 2180,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "9f0ace396f1d85098898ca371d5bebf957b21781a0f96e97b2ee892092b9984d"
+            },
+            {
+              "index": 215,
+              "label": 14,
+              "prediction": 10,
+              "native_raster_sha256": "c0490ec17bcf4082275542006c9702dd3e89b5a69bf073c8832641e1d39d910f"
+            },
+            {
+              "index": 88,
+              "label": 15,
+              "prediction": 2,
+              "native_raster_sha256": "ea7f12c4364c46e74c29edf27854dffa3c9edb8c3a1ac3e8276342ec6b580cae"
+            },
+            {
+              "index": 146,
+              "label": 15,
+              "prediction": 10,
+              "native_raster_sha256": "27fadfe7f2e28521c95ee1e4523026818fa0d997558cc09ac28c50ad069f0021"
+            },
+            {
+              "index": 1467,
+              "label": 16,
+              "prediction": 19,
+              "native_raster_sha256": "e59c1b08077f83dc26e04af2fbb86c750e59130278a2e4cf662d50650555f11f"
+            },
+            {
+              "index": 1622,
+              "label": 16,
+              "prediction": 2,
+              "native_raster_sha256": "312a916e4c6752473bff3417e44161adc7dc9f52f29983455bc74d75b50199da"
+            },
+            {
+              "index": 1342,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "1d411dd7ca474ddebd8d3765e58e1536c31f6b58cb4eb5f26532ef5588390aa7"
+            },
+            {
+              "index": 353,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "ba4dd672239b7cdab38de913fc104427ab9e5afbd1d0065e936d1712ac8b505a"
+            },
+            {
+              "index": 61,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "f66c8ffdc40e79544b9921c665370d888c18893a6b781d3a2c994ae0f6f40f1c"
+            },
+            {
+              "index": 2143,
+              "label": 18,
+              "prediction": 9,
+              "native_raster_sha256": "75521ebd05a4d4b2fefaa4db4a059222fbc628f08c0c2f1462e2bc40630a2b54"
+            },
+            {
+              "index": 320,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "47c0cd7a0340de6ce4cd3e7f95a239c0dbf5f6348bc479b7f44ade48dd5952a3"
+            },
+            {
+              "index": 614,
+              "label": 19,
+              "prediction": 2,
+              "native_raster_sha256": "a26937db923a67a7adaa0fb37f28ca8c9b3581e64030b001fbde8359a6760851"
+            }
+          ]
+        },
+        {
+          "mode": "ema",
+          "gain": 0.5,
+          "correct": 14,
+          "n": 40,
+          "mse": 0.05071935057640076,
+          "spikes": 2779,
+          "physical_ticks": 4800,
+          "silent_injection": 1960,
+          "current_rms": 0.07038252435487519,
+          "peak": 0.3325580954551697,
+          "elapsed_ns": 4270446507,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "ema",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 209,
+              "label": 0,
+              "prediction": 12,
+              "native_raster_sha256": "f74cab15bee343f4708956e18f709b08cfff6627a80c3761df6ab8f9564e4065"
+            },
+            {
+              "index": 1793,
+              "label": 0,
+              "prediction": 2,
+              "native_raster_sha256": "731b868e182f2c6d406de0305b4dbb99fffcfdef1c074012653b7b8df9d670cc"
+            },
+            {
+              "index": 477,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "20804e77197ffc6942b709880e96801ed153e39406f6d25d2d463c484069830d"
+            },
+            {
+              "index": 839,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "d7c5cd5d9c0597835fae14df9a3c2d65a7c0d858fbefb62865862f6521db8a53"
+            },
+            {
+              "index": 826,
+              "label": 2,
+              "prediction": 15,
+              "native_raster_sha256": "936fdd70000f2318c136fd68d0ccae24355216cdc5ceed632548c69b5348de3f"
+            },
+            {
+              "index": 608,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "7388c28921fb0d1a866959955b4c227275314c326cac3d62149b130178beac1b"
+            },
+            {
+              "index": 1400,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "962d55b266a5a36214ffaf6a7c5b5602cf7396958e63afa74682fc52e66e23d1"
+            },
+            {
+              "index": 1220,
+              "label": 3,
+              "prediction": 19,
+              "native_raster_sha256": "b23fafa7507c461f58ea748ad264396a327f511490907567080dd0fac720032b"
+            },
+            {
+              "index": 1844,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "65747295971fd9ba27e93a19e9f95c779df0fb3e99f5c55a25891592bfd4966a"
+            },
+            {
+              "index": 1098,
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "78a76062dae6f267f37dd5dbe2b5529dabf2bff3751e7c31cbacf2a139cc90ce"
+            },
+            {
+              "index": 1229,
+              "label": 5,
+              "prediction": 13,
+              "native_raster_sha256": "9765dfb992ffb8c8c1a08e88ba4dedb84e7fd63eecb214dfe8356726eaadff1f"
+            },
+            {
+              "index": 1191,
+              "label": 5,
+              "prediction": 9,
+              "native_raster_sha256": "3e20a7a0581170b97d59f88baa9e96f461517f72b9a9ce97c61acc93e83c928d"
+            },
+            {
+              "index": 2032,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "f74a3a678e6eab683eeb26e228469dc84a2e74352a16be5a2c17388e910bbeff"
+            },
+            {
+              "index": 1696,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "d4a6433b43f9c7c06faa4ef228f3dd8a0b7883a713dd123d7385ba06b08fba53"
+            },
+            {
+              "index": 786,
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "9b2d6c5af358f632b867342956f78b9ae55e870af73baf62b6a0aba777dcaa71"
+            },
+            {
+              "index": 156,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "7ac0d991ba6e0554aaff03bb342674452731d1083e4c66e5d3ddd31cbb165899"
+            },
+            {
+              "index": 2169,
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "3f05f2c2a63502a72aadec17dc6401e30edaa89833bfd79f1aa1855404ebc5e9"
+            },
+            {
+              "index": 547,
+              "label": 8,
+              "prediction": 3,
+              "native_raster_sha256": "6a7cb520721eb90db3e5b054e1c018c94a3fae45831e44b6bb7d8e9501271bb1"
+            },
+            {
+              "index": 1590,
+              "label": 9,
+              "prediction": 19,
+              "native_raster_sha256": "e5964b2852a59fab89868e90fb0346608161b10b812cda533af97de244c1a502"
+            },
+            {
+              "index": 676,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "7919ad1fb663093e8e71766bd6f030a5c4e4917ab1753333b5a5f4c96dee4b9f"
+            },
+            {
+              "index": 840,
+              "label": 10,
+              "prediction": 17,
+              "native_raster_sha256": "79cb2000b83bb5037321ce1744d6eefc3880ba5b6588acef8b518eba370d8cd8"
+            },
+            {
+              "index": 1298,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "c9e1592c582fb8b5934cc01f7c3b0bd979834991f1ee0633f379ad611d6855c4"
+            },
+            {
+              "index": 1431,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "a1ce1d9bc5799c5256efe85669cc2da1a40395afa1ead020fb6064d4003c786d"
+            },
+            {
+              "index": 2215,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "481049ac981077ae50d23a3e8729c4fc884e836eccae9bb19d06240afbc3b552"
+            },
+            {
+              "index": 560,
+              "label": 12,
+              "prediction": 12,
+              "native_raster_sha256": "0881a091337cd5c316cee0e4e8532509c52df1eea0e05957d5c02eb4bdd79646"
+            },
+            {
+              "index": 1721,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "4ce64d732d2ea95f2d919164d2c2b301a5f82da2704f1360fdfa10fd152abc00"
+            },
+            {
+              "index": 256,
+              "label": 13,
+              "prediction": 17,
+              "native_raster_sha256": "ba28fe41eeab223e87cba7e458d99bc46d60b718185faffd9dcaf89d10bdb648"
+            },
+            {
+              "index": 302,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "23b6fc6fffceab8de7a5d8f0c8c894c2a96a0a940753c832147a61bf2a724190"
+            },
+            {
+              "index": 2180,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "25cfa1a88f4e5be46ae74c31ec5f8c70de5990b5e9d3a2f3235887fd508e8715"
+            },
+            {
+              "index": 215,
+              "label": 14,
+              "prediction": 10,
+              "native_raster_sha256": "7d19186e9b35621032b3ea52ad9f8bbd5e45c23bcb97a39bd877bee7b868af88"
+            },
+            {
+              "index": 88,
+              "label": 15,
+              "prediction": 2,
+              "native_raster_sha256": "d45ffc7ab5abb1c872e88f099b98b6858b535ee4bf399795bef021777e904d9b"
+            },
+            {
+              "index": 146,
+              "label": 15,
+              "prediction": 4,
+              "native_raster_sha256": "720345169398610084ccf55e35d7ef5be771ee2ec32d772cf0c157c4e0757713"
+            },
+            {
+              "index": 1467,
+              "label": 16,
+              "prediction": 19,
+              "native_raster_sha256": "1c844952dbf6d0b0481a6879ef9af42395b2f3316f8e9c0b9b52ae864cfd2c93"
+            },
+            {
+              "index": 1622,
+              "label": 16,
+              "prediction": 9,
+              "native_raster_sha256": "12016cdd43318ead0720ba6b163641f1183cefae494402c63a8e6b861cea043d"
+            },
+            {
+              "index": 1342,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "8da402d4a67ae5467d37bbb434ed6d17649087abb5a2cb84c4f3bc5d03aa5118"
+            },
+            {
+              "index": 353,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "a370447405aff43d8106dbb37b1750b966d729c266414f8a8a136c18b8b3ead4"
+            },
+            {
+              "index": 61,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "700e60d87c6bdd89c309574ba7c34f66c00e49013bfc158b9727c7a8374e3e4d"
+            },
+            {
+              "index": 2143,
+              "label": 18,
+              "prediction": 9,
+              "native_raster_sha256": "92d5e13a869e77b66d17b63097e69699fe3e9ae7bdfb08b683b7857216ba313f"
+            },
+            {
+              "index": 320,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "c8033f82c6fe26013827ae5ff790584373c19c8535bb447902645685e1776b4d"
+            },
+            {
+              "index": 614,
+              "label": 19,
+              "prediction": 2,
+              "native_raster_sha256": "8d3885e3f9b55e214e16f64eee7117081fae9177b5cdada8db62a705621fdd12"
+            }
+          ]
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 14,
+          "n": 40,
+          "mse": 0.050228964537382126,
+          "spikes": 2784,
+          "physical_ticks": 4800,
+          "silent_injection": 0,
+          "current_rms": 0.09202917936087303,
+          "peak": 0.43631425499916077,
+          "elapsed_ns": 5019945364,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "instant",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": 209,
+              "label": 0,
+              "prediction": 12,
+              "native_raster_sha256": "dc461014e6fe15049a243b78a40be66c6a6ea383eb0941ac9e2db9bdbf8e9e17"
+            },
+            {
+              "index": 1793,
+              "label": 0,
+              "prediction": 2,
+              "native_raster_sha256": "19c96ce039f287e9a89e1f1808665263580de24e85f7d42d3336c64d2f5a8ffd"
+            },
+            {
+              "index": 477,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "08426ea9784c946e64b59586c83253ce3fc2db5a6656b8d709d181b21d634bdd"
+            },
+            {
+              "index": 839,
+              "label": 1,
+              "prediction": 9,
+              "native_raster_sha256": "fe9503da034b2ede97f44397f27ffa10a4099c1fd2dbf984f64991498a7a1d20"
+            },
+            {
+              "index": 826,
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "6b6297d4f5cdcb5bef5178ffe894b6b245d0cc46565e5d52dee142a9275ad3ea"
+            },
+            {
+              "index": 608,
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "c659ea6653c1fb39ad1523549403e761422d438d8505f2e4a197479acbceed4c"
+            },
+            {
+              "index": 1400,
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "b866d8d0d7da6978e3ba2e37a1ade6f4e975fa554c5cef93c896f37dba562a54"
+            },
+            {
+              "index": 1220,
+              "label": 3,
+              "prediction": 19,
+              "native_raster_sha256": "5c6a1f5bf1e6f8504c3c3f93fe4837c374730e6446a0096f814a699a744304c0"
+            },
+            {
+              "index": 1844,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "1f8914c39b383b070b68ffcd6385f0fec8fa9d4b0f626df5895d4fd7609905d4"
+            },
+            {
+              "index": 1098,
+              "label": 4,
+              "prediction": 15,
+              "native_raster_sha256": "3e72b6798de20925569dd19bfacd2585a70fc38f8b1655a06e16ac8de3104fff"
+            },
+            {
+              "index": 1229,
+              "label": 5,
+              "prediction": 13,
+              "native_raster_sha256": "2ebf99963825a717511d3c1189e3ea6ea01eeffac12d53db3fbb8b4dcd65e726"
+            },
+            {
+              "index": 1191,
+              "label": 5,
+              "prediction": 9,
+              "native_raster_sha256": "b484fcf1f5858bb716e1edd5b8c9d54b87b3ed441f5e8514f98e3a26174c9126"
+            },
+            {
+              "index": 2032,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "6eb03eeaf85ddf10c6da5612261941e432dabff81d179fb16db8b204b3d2fdbf"
+            },
+            {
+              "index": 1696,
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "7837d262e73b5af9eaf794e1c278937c4235be7b7c62255b0f2e1932d993679c"
+            },
+            {
+              "index": 786,
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "735fe301bd0ea6dffe4a2cb3d18f8157b8804c68a262a649d04e6f9c3ed7033a"
+            },
+            {
+              "index": 156,
+              "label": 7,
+              "prediction": 12,
+              "native_raster_sha256": "88251807fc4fddfc784129a30621465968db011429add3443c721522ab5dbb6f"
+            },
+            {
+              "index": 2169,
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "609ac20d87bb3ccb5c6e03e535a54d3913bb07c4fcd6e0cbad4de5ffeacf0caa"
+            },
+            {
+              "index": 547,
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "c2be43d23f9e94f89adc8d3df8783a93e669c6d331b5d705533fd65fca9e6e0c"
+            },
+            {
+              "index": 1590,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "c8ac2a8849867219ba255fe2081d45e69ba3b87abc604db1b6355ff3a672e40d"
+            },
+            {
+              "index": 676,
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "10e9f21c75d6b25615ad3445365e30ea368056bd88f8cf16a4d2536dfdf1874b"
+            },
+            {
+              "index": 840,
+              "label": 10,
+              "prediction": 17,
+              "native_raster_sha256": "2463bc2f7a96cb9ba51a9717b3bfca34ca4ffca055fe1517d9c5300d430c356e"
+            },
+            {
+              "index": 1298,
+              "label": 10,
+              "prediction": 2,
+              "native_raster_sha256": "335a87c64c98552333390b09e6b051b73274ac72c512bf35630961510f83eeb5"
+            },
+            {
+              "index": 1431,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "4a80e65e86b057afc4dc7106bbb9672ca990c517b25bba9972a6c078a3990671"
+            },
+            {
+              "index": 2215,
+              "label": 11,
+              "prediction": 11,
+              "native_raster_sha256": "45a13947ce8b3783c9c56a1c11edfc927eda3d3b2d18c54f9abb3aaff99b464b"
+            },
+            {
+              "index": 560,
+              "label": 12,
+              "prediction": 12,
+              "native_raster_sha256": "501efd9a0faf54b03b61253c66a1cd49aec1487c9d2f0cc2ef2a8559231c5477"
+            },
+            {
+              "index": 1721,
+              "label": 12,
+              "prediction": 6,
+              "native_raster_sha256": "397129756b1a393c73dc618bc8935131652818e5ca19f61a2e31b851c015b4a1"
+            },
+            {
+              "index": 256,
+              "label": 13,
+              "prediction": 17,
+              "native_raster_sha256": "d97ec6d5108b8dfc269e17e98a9848695e01e792c286958056fe601c4d748a57"
+            },
+            {
+              "index": 302,
+              "label": 13,
+              "prediction": 16,
+              "native_raster_sha256": "32009e18b71b1e4d7a3d2225e846a23430110a6d669906545fc0f26eff856cee"
+            },
+            {
+              "index": 2180,
+              "label": 14,
+              "prediction": 14,
+              "native_raster_sha256": "1b06c0c7dac0f5635857b685ea4a5dcd283dd34c54ef334952bc93ad7a7b9e4c"
+            },
+            {
+              "index": 215,
+              "label": 14,
+              "prediction": 10,
+              "native_raster_sha256": "de5f2cc6d348aba37bd06404664ca2b654257bfcaa7aac7f165d4cc3c3d7813e"
+            },
+            {
+              "index": 88,
+              "label": 15,
+              "prediction": 2,
+              "native_raster_sha256": "e92d707b84671197d90ed9c01fb8b3d2d07e2a9a9dac743ca1cd40e624a04ad6"
+            },
+            {
+              "index": 146,
+              "label": 15,
+              "prediction": 4,
+              "native_raster_sha256": "b3c9ba62bb7224ac005f9fac46197b677bceac93f35e121d4e4b73a8d75a0ea9"
+            },
+            {
+              "index": 1467,
+              "label": 16,
+              "prediction": 19,
+              "native_raster_sha256": "6d44a2c2c433ace09e9db0f27bf5f9ba2435534a0079c9d74ae9fab9517a2b57"
+            },
+            {
+              "index": 1622,
+              "label": 16,
+              "prediction": 2,
+              "native_raster_sha256": "9440d718e898b494e122ee704c95d5c23dd9afde7cc4d3badaaf2bb017acd5ac"
+            },
+            {
+              "index": 1342,
+              "label": 17,
+              "prediction": 17,
+              "native_raster_sha256": "a282835fa24d18dc76d98fe5b9239276eaef0e77d700a80378524b879e612d91"
+            },
+            {
+              "index": 353,
+              "label": 17,
+              "prediction": 2,
+              "native_raster_sha256": "19ad40bf3c87b0927fe8a2e2408298ae508658ebc5b2f3e55e609bf6ae65f485"
+            },
+            {
+              "index": 61,
+              "label": 18,
+              "prediction": 8,
+              "native_raster_sha256": "7bf2897c902f3473bd0d40af7c1f8f09ed4b83061d04d650d2680fab506d2543"
+            },
+            {
+              "index": 2143,
+              "label": 18,
+              "prediction": 9,
+              "native_raster_sha256": "9a77fe67629123e96e624bc9fa79db70343aad27bc16bf7bde0e14760cfb9421"
+            },
+            {
+              "index": 320,
+              "label": 19,
+              "prediction": 19,
+              "native_raster_sha256": "a197e4fe1a3c4af8d3898dfa7830a2e15c22ef9e5b00e65b8794656b2b613bf2"
+            },
+            {
+              "index": 614,
+              "label": 19,
+              "prediction": 2,
+              "native_raster_sha256": "5a6748d1a983c2d7f7d8696a7889aaecc4878136b2f399096b3e1e81d185e46a"
+            }
+          ]
+        }
+      ],
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}

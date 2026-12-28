@@ -1,0 +1,2196 @@
+{
+  "asset_hashes": {
+    "Train": {
+      "md5": "20959b8e626244a1b502305a9e6e2031",
+      "sha256": "1a54ee392a5e5082a0bef52911cd9211f63b950a4905ccd8890553804d3335f9"
+    },
+    "Test": {
+      "md5": "69ca8762b2fe404d9b9bad1103e97832",
+      "sha256": "6ecfd5d85dbb49a631961d8dc3101871c5be53e645004ee34064f6557d169f09"
+    }
+  },
+  "matched_inventory": "reports/research/latent_stats_revision_v249/inventory.json",
+  "runs": [
+    {
+      "seed": 3697,
+      "frozen": {
+        "native": 0.0,
+        "lmu": 6.0,
+        "ema": 2.0,
+        "instant": 0.5
+      },
+      "source_validation_count": 10,
+      "validation_grid": [
+        {
+          "mode": "lmu",
+          "gain": 0.5,
+          "correct": 4,
+          "mse": 0.10473192483186722,
+          "spikes": 2508
+        },
+        {
+          "mode": "lmu",
+          "gain": 2.0,
+          "correct": 3,
+          "mse": 0.12713482975959778,
+          "spikes": 2534
+        },
+        {
+          "mode": "lmu",
+          "gain": 6.0,
+          "correct": 5,
+          "mse": 0.08998236060142517,
+          "spikes": 2772
+        },
+        {
+          "mode": "ema",
+          "gain": 0.5,
+          "correct": 4,
+          "mse": 0.10105081647634506,
+          "spikes": 2531
+        },
+        {
+          "mode": "ema",
+          "gain": 2.0,
+          "correct": 6,
+          "mse": 0.11692289263010025,
+          "spikes": 2528
+        },
+        {
+          "mode": "ema",
+          "gain": 6.0,
+          "correct": 3,
+          "mse": 0.12894858419895172,
+          "spikes": 2609
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 5,
+          "mse": 0.09289512783288956,
+          "spikes": 2547
+        },
+        {
+          "mode": "instant",
+          "gain": 2.0,
+          "correct": 4,
+          "mse": 0.14183160662651062,
+          "spikes": 2644
+        },
+        {
+          "mode": "instant",
+          "gain": 6.0,
+          "correct": 4,
+          "mse": 0.10777673125267029,
+          "spikes": 3029
+        }
+      ],
+      "actual_native_runs": 760,
+      "actual_native_ticks": 54720,
+      "records": [
+        {
+          "mode": "native",
+          "gain": 0.0,
+          "correct": 21,
+          "n": 40,
+          "mse": 0.11507527530193329,
+          "spikes": 1705,
+          "physical_ticks": 2880,
+          "silent_injection": 0,
+          "current_rms": 0.0,
+          "peak": 0.0,
+          "elapsed_ns": 3016475832,
+          "memory": null,
+          "rows": [
+            {
+              "index": "Test/0/05431.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "0e29d7021e03b00803ed5e6b70846cd73165701ac9ae643802a7b4ba925ddec3"
+            },
+            {
+              "index": "Test/0/06202.bin",
+              "label": 0,
+              "prediction": 4,
+              "native_raster_sha256": "37e57b3558a37ff71d638087c7382ffe0aa8fd44994e0c5ce18f338e9efdec0f"
+            },
+            {
+              "index": "Test/0/09819.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "5c0c378ab22c29a186df1e4ec7c11581530d40b0b3382decfb9bc13e7bdfe43f"
+            },
+            {
+              "index": "Test/0/01095.bin",
+              "label": 0,
+              "prediction": 9,
+              "native_raster_sha256": "e06c7a6cedcd4014c05f9dddca2d434e9f8d7cddbbbbcda8e62a09a4938541fd"
+            },
+            {
+              "index": "Test/1/05700.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "c6fc5799a247f47e091406b5613630a292226612705b63a12abfdd15f907273a"
+            },
+            {
+              "index": "Test/1/03256.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "22dafbb29335d2c9d27af46a0d01a260df2983cd9c7cb16cf38bc8df9e089961"
+            },
+            {
+              "index": "Test/1/06111.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "22624782ad81e16360add32b4acc799f0c8e9cce22715c5d36296c53feb82a2b"
+            },
+            {
+              "index": "Test/1/01781.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "714a1647926d1f0e8885523a33507784db30300297760ee062ababb1904f1d7c"
+            },
+            {
+              "index": "Test/2/09596.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "08faa42fcdfb60541c32fccc85dc58238703dd36d8cc60676531a6261bca8e53"
+            },
+            {
+              "index": "Test/2/06358.bin",
+              "label": 2,
+              "prediction": 5,
+              "native_raster_sha256": "e265440fc10ad0e0ad531b0065279748d229dcde1f3c2e2877a3c86b1bf2ebc2"
+            },
+            {
+              "index": "Test/2/00925.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "eb189a87970e34fb0cda4f1ca0ace501c0e0597fa4e5ce9b6a1bbd0eaaff7e17"
+            },
+            {
+              "index": "Test/2/09856.bin",
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "794dc8bbf8a9d845a52a2e689d7bc58fcdbcf930e9a3df2671802d3a0d52696f"
+            },
+            {
+              "index": "Test/3/01481.bin",
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "3985aee8d065cd1df8368a5bbdfaaa5af023c06732fdd2e6c5f44d07ff81d60e"
+            },
+            {
+              "index": "Test/3/00232.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "926397bd8148edd3d23827aac5e848859c885d897df0e66804ea05d158f20249"
+            },
+            {
+              "index": "Test/3/06433.bin",
+              "label": 3,
+              "prediction": 0,
+              "native_raster_sha256": "835f6ac641c919b8b670c4fbeccb9a5f9038f1fb1eb57aef799a540ccce62fd5"
+            },
+            {
+              "index": "Test/3/08519.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "d20f92de4a6a7c75b8da5f0c63eca8eeca1585c3a57e594fa17ada7443d6444d"
+            },
+            {
+              "index": "Test/4/07670.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "b7580d96909788a725dd310a3365587b589b9fbc25e01ad31a169dd1f380e710"
+            },
+            {
+              "index": "Test/4/09616.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "9ee4981fb2ebcce9a4c03dfba030be744cad48fbda72897fea2712292089909b"
+            },
+            {
+              "index": "Test/4/08584.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "2922861d349d2a6910f170489770d88cb6d23c1910f86ee1b2009f7ecd391ad8"
+            },
+            {
+              "index": "Test/4/03115.bin",
+              "label": 4,
+              "prediction": 1,
+              "native_raster_sha256": "99afe3ec10990dac04035f572a3e286ed593b3f7314086bcc1dcc1dbf1865cd3"
+            },
+            {
+              "index": "Test/5/04845.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "e4fec65745c58c2c09f80168dae19070169644267606bfe2d3f6d98f9bbccb98"
+            },
+            {
+              "index": "Test/5/08762.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "7ab2321cd4e6faaf42dc44db8fefd90113e96f7a841b73682a4ea9c342b7754d"
+            },
+            {
+              "index": "Test/5/03755.bin",
+              "label": 5,
+              "prediction": 6,
+              "native_raster_sha256": "6c073337530ce74d4a5d03212443dbbdafcb8c37fc76f888362c3929d56c1d60"
+            },
+            {
+              "index": "Test/5/09815.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "7d891f291634f7c08945f4e6039dd6e0add2ac5778daf97500549449e874ddda"
+            },
+            {
+              "index": "Test/6/00440.bin",
+              "label": 6,
+              "prediction": 7,
+              "native_raster_sha256": "c46aa2db475095243c2b0c88f70a2ea9f6a2c68bfb3da0d45dab7b08c07c017e"
+            },
+            {
+              "index": "Test/6/01922.bin",
+              "label": 6,
+              "prediction": 4,
+              "native_raster_sha256": "ecfbfe794ab50b8e6c54298d03c0f2e2d23d28ec5db80ecbdb5b8e004af5e68f"
+            },
+            {
+              "index": "Test/6/04389.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "b8a978d7600bd526ca02a1333e2e029577b52ff2ad00ddd3685b3657df6b0eb3"
+            },
+            {
+              "index": "Test/6/07788.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "225b16ad54e66644a993e6a2c0ff2e788eb1a086a73046e86e2320b8b9b6200a"
+            },
+            {
+              "index": "Test/7/06875.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "e8d775d396bd55604b6fd9610e8315b692b88681cab1a8e0831b739464492a4f"
+            },
+            {
+              "index": "Test/7/03185.bin",
+              "label": 7,
+              "prediction": 5,
+              "native_raster_sha256": "06e6ee571e0d0bed30c168e4755753beb73bf879ba3e932d8496d3e472f091b5"
+            },
+            {
+              "index": "Test/7/09328.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "bd73d04295b25db391c3ab4e94ca8843b42966eb0ba53d77a2b3163431717024"
+            },
+            {
+              "index": "Test/7/06347.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "4e626a7e8fdc22a64dc56077db0258d2a48e164e9b1d4c971331b55c60ca9f4c"
+            },
+            {
+              "index": "Test/8/08224.bin",
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "68a6f92b0ec459c64cc877fa28ee2f6fab7544d31cc223df7be8b7002719d430"
+            },
+            {
+              "index": "Test/8/08959.bin",
+              "label": 8,
+              "prediction": 7,
+              "native_raster_sha256": "8713bc58211097b711a993110fbd45becd626c3fa0076761797a63fecbeaed64"
+            },
+            {
+              "index": "Test/8/01150.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "1da48b7c799a3bfda5667e2734e5af78c1016482d5630d287ea588067796cc46"
+            },
+            {
+              "index": "Test/8/08457.bin",
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "497d03b51be71d69a751dd5323ce3e896d554c5ae9a95d30fdf0fc14891baecf"
+            },
+            {
+              "index": "Test/9/04079.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "a19875053de33114212f0de2339a47b2621479ed62e82efded72905bb29625fd"
+            },
+            {
+              "index": "Test/9/01049.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "1f8449f1f0abb482f71666afa1dd898e0fbd62c247a29c57b2498ac6a634eefb"
+            },
+            {
+              "index": "Test/9/08231.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "eca7e192b47dfba566450419bd33fcd14532996f0bd479276ec9fec9b2e875da"
+            },
+            {
+              "index": "Test/9/05706.bin",
+              "label": 9,
+              "prediction": 5,
+              "native_raster_sha256": "fa6c67b573fcece19a0b8003d04ccb5d3a2079ea1d69b9556bb8b5bc2e79e7ee"
+            }
+          ]
+        },
+        {
+          "mode": "lmu",
+          "gain": 6.0,
+          "correct": 22,
+          "n": 40,
+          "mse": 0.10405180603265762,
+          "spikes": 1855,
+          "physical_ticks": 2880,
+          "silent_injection": 404,
+          "current_rms": 0.7872548210395254,
+          "peak": 3.3276278972625732,
+          "elapsed_ns": 2809711687,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 80,
+            "mode": "lmu",
+            "gain": 6.0
+          },
+          "rows": [
+            {
+              "index": "Test/0/05431.bin",
+              "label": 0,
+              "prediction": 8,
+              "native_raster_sha256": "4bcfa40befecd8e4e159d26ee2c47e8b78e6c6285cd542eec4875c75b0cdeee6"
+            },
+            {
+              "index": "Test/0/06202.bin",
+              "label": 0,
+              "prediction": 8,
+              "native_raster_sha256": "8b64e9a29790beae62044b57b08da40ba67261c9ce66ae374f3e8ec2932c5d42"
+            },
+            {
+              "index": "Test/0/09819.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "ff3c2b7454a85b42569e6bca7e88541e4aee8b1475f86d6a8d5cffe5c5243a3f"
+            },
+            {
+              "index": "Test/0/01095.bin",
+              "label": 0,
+              "prediction": 2,
+              "native_raster_sha256": "96a98daef977cdedf3605493b3481bed5c3a5e6d95000ea2784299f622f1a92c"
+            },
+            {
+              "index": "Test/1/05700.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "3716f1cf78e9285bdce0d84677c4bf1c2019afca57ceb0ca6b27c043beafeb47"
+            },
+            {
+              "index": "Test/1/03256.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "31826fafc2c22b930e646fbe92459126bb9e6e6b59b37880ca69991977488dd1"
+            },
+            {
+              "index": "Test/1/06111.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "3afc5bb6f09f6d69995ed0193bbea080ca85b41c45f24fb259486ce01c551ed0"
+            },
+            {
+              "index": "Test/1/01781.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "13b80ec96a56b4d4f739624e5936a1ad0e2bf8d5ad4d348e842f25cb788e35d2"
+            },
+            {
+              "index": "Test/2/09596.bin",
+              "label": 2,
+              "prediction": 4,
+              "native_raster_sha256": "5288bbf3a8c65e53dd0ba0912565617d3b480daabc11d1fda4c714d6eb86787a"
+            },
+            {
+              "index": "Test/2/06358.bin",
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "b84dec2ec9abfc91d1986ac7d1c2e73c5c94a21f19319ea887f140d585205f4e"
+            },
+            {
+              "index": "Test/2/00925.bin",
+              "label": 2,
+              "prediction": 8,
+              "native_raster_sha256": "9c0f6ab4b88fbc992d2299e75b49a032a59d3400e0ef2c3b0f88c42115dc0a24"
+            },
+            {
+              "index": "Test/2/09856.bin",
+              "label": 2,
+              "prediction": 7,
+              "native_raster_sha256": "7d60359bb83650b4c9dce3b560d80afa0800b0c01334e9ae781865c5753c52a0"
+            },
+            {
+              "index": "Test/3/01481.bin",
+              "label": 3,
+              "prediction": 7,
+              "native_raster_sha256": "ccfba8cbe9065e06526c16f9785a65455cd450d5007a9888e18b7dc7c264ada4"
+            },
+            {
+              "index": "Test/3/00232.bin",
+              "label": 3,
+              "prediction": 8,
+              "native_raster_sha256": "6adb69c6ec8535a489ae1a3332b5ea2289dd36acbe1b235a7b6fe99f9f366482"
+            },
+            {
+              "index": "Test/3/06433.bin",
+              "label": 3,
+              "prediction": 5,
+              "native_raster_sha256": "675a06fddaa31b9e155320c6e0bb7a99c248a3a6605623de743e2c04b3fb1f9b"
+            },
+            {
+              "index": "Test/3/08519.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "181b9d7d355131c80e805d8ebc41d298b07c78ea84d9638a5536e679b37c2de3"
+            },
+            {
+              "index": "Test/4/07670.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "917604bf87a3c70e677128e831b70c184fd68a0ee1f371459694c9cc31846465"
+            },
+            {
+              "index": "Test/4/09616.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "9dd79e652672306438ec6e54f9ad64b9909beb78060248fc947db212b302fefa"
+            },
+            {
+              "index": "Test/4/08584.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "acd0c4745c282eb687c8563621b75431c7680d9a840414c146b72296051a54f0"
+            },
+            {
+              "index": "Test/4/03115.bin",
+              "label": 4,
+              "prediction": 0,
+              "native_raster_sha256": "e56e01f9c9dcaee2bc3287124541e6a0c739116bd3df6de4f66442edaaf2d6d7"
+            },
+            {
+              "index": "Test/5/04845.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "f641f05731c1a17b48cf7faffb74006abb958e05842238ac099429f590a1f9ca"
+            },
+            {
+              "index": "Test/5/08762.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "ef412ce74cf149ca177ef13bfcd92450489a1a265203e8bf4fcc410137afa028"
+            },
+            {
+              "index": "Test/5/03755.bin",
+              "label": 5,
+              "prediction": 6,
+              "native_raster_sha256": "24cb57e4e165205fe7683797aaaa0882196885bcfac490b18c13ef849d3808c3"
+            },
+            {
+              "index": "Test/5/09815.bin",
+              "label": 5,
+              "prediction": 1,
+              "native_raster_sha256": "77acf614374fcfc9c4eb279fc3568f80394229176a96bca397b0c3e9eeaed1fa"
+            },
+            {
+              "index": "Test/6/00440.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "cb75167b55ed10e88a21702fa4898de3609e9fe331ca8e7fbb8b877bf25f6831"
+            },
+            {
+              "index": "Test/6/01922.bin",
+              "label": 6,
+              "prediction": 3,
+              "native_raster_sha256": "8a99a822849224e112474b045bbd755ce3eb366c78fb5ea525a814319a2512c9"
+            },
+            {
+              "index": "Test/6/04389.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "4cccb039bf11aa7d4ae5f881eccc470caa601a74cef1fd958e01376e32111632"
+            },
+            {
+              "index": "Test/6/07788.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "32c13b39aa75b6d86e56e1e53c3c79176ff7cba966ecf5f3a35c76cc73630263"
+            },
+            {
+              "index": "Test/7/06875.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "525f052f7a20e931b77edcad05a6d7b5adc60a4d9af658965cade96613ff42d1"
+            },
+            {
+              "index": "Test/7/03185.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "03acec5c58b150f41bcd388259fc35f61f3fbc9aeef9615fe021486fb0a2b722"
+            },
+            {
+              "index": "Test/7/09328.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "88ec2d0221141c21398ad72c25e17f7b3554db856635e429bac748f44ad83742"
+            },
+            {
+              "index": "Test/7/06347.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "d341564d983830a3ec6bbf91f9a155e9d89dd72d891b5be8dd0193e4a6a7b323"
+            },
+            {
+              "index": "Test/8/08224.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "105d0530a90a5a6e98a798fbb671bb1ac4325920c1573040d0f673db50f7193b"
+            },
+            {
+              "index": "Test/8/08959.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "70510c8dfc3623f5e0866485a23bb6000440f818192700f4cc47b249e921403e"
+            },
+            {
+              "index": "Test/8/01150.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "b8995687343954592eb4fce6acd79791dbca4e52c302354926a0616e0a071896"
+            },
+            {
+              "index": "Test/8/08457.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "9c332c337bb87066fb8631fc939e14619c9bddd965a072402868925148b6d4aa"
+            },
+            {
+              "index": "Test/9/04079.bin",
+              "label": 9,
+              "prediction": 2,
+              "native_raster_sha256": "b5bb4170ec4c1b3368a86d7530943b02680ae03f2062a7aededfefba0965018d"
+            },
+            {
+              "index": "Test/9/01049.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "4f229e8d237edf108326ff4bc6db67d52ed7f017c3eb931e7f1f2a502a65119b"
+            },
+            {
+              "index": "Test/9/08231.bin",
+              "label": 9,
+              "prediction": 6,
+              "native_raster_sha256": "e41d31fe1251b8b3de13da2f7a31815b2d24945ee062391d1016c67840a77840"
+            },
+            {
+              "index": "Test/9/05706.bin",
+              "label": 9,
+              "prediction": 6,
+              "native_raster_sha256": "265e9ff07311fc7a0ffef54b88021902e2f0265613f34f6ef4b0fb6bd3c23793"
+            }
+          ]
+        },
+        {
+          "mode": "ema",
+          "gain": 2.0,
+          "correct": 16,
+          "n": 40,
+          "mse": 0.1278306245803833,
+          "spikes": 1709,
+          "physical_ticks": 2880,
+          "silent_injection": 404,
+          "current_rms": 0.3528194099075487,
+          "peak": 1.4257142543792725,
+          "elapsed_ns": 2970658030,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "ema",
+            "gain": 2.0
+          },
+          "rows": [
+            {
+              "index": "Test/0/05431.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "98db34e0d6fa52b0b4a35dbf936d4864bb4a01fdd71c32dca5b854898f2f8758"
+            },
+            {
+              "index": "Test/0/06202.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "b16e590c3ee7d7f772b9c26fd566ad05b50c7d44e7266ae3353923cef782523e"
+            },
+            {
+              "index": "Test/0/09819.bin",
+              "label": 0,
+              "prediction": 3,
+              "native_raster_sha256": "e6d73c02853a798e434ba9b4935fa2e5a13a8bb0a6ec3d16c1d9eff778cfed39"
+            },
+            {
+              "index": "Test/0/01095.bin",
+              "label": 0,
+              "prediction": 6,
+              "native_raster_sha256": "e397673554a4a55cef4dc711bf59aae115d3144b81a9b933ed80436b8484674e"
+            },
+            {
+              "index": "Test/1/05700.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "d53334ca5e0683059b2debc8b89ec7ff2182772473d71d93ae04f7cd1c244feb"
+            },
+            {
+              "index": "Test/1/03256.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "eee0efde53bbbdbf2b71471832b80b15d52857565245bb64526fb2cca66d9bfe"
+            },
+            {
+              "index": "Test/1/06111.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "1ad33196b1a721d197470999c79f42293165f995c13d04470750f69d4528eb77"
+            },
+            {
+              "index": "Test/1/01781.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "6225467397e7c5d453bf5ba1142b38d49b8b864741e833df23cb0687fb8fd268"
+            },
+            {
+              "index": "Test/2/09596.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "3ee111c28fa43760f61414f556b39e83792df3a474079a02be58589efd38127b"
+            },
+            {
+              "index": "Test/2/06358.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "3e4bbac5adc6ca79f2f92435459a556009f58afe12d542917816cef4713cca97"
+            },
+            {
+              "index": "Test/2/00925.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "af2517b2e30d402679dc630b82413aaa0fceb09e89eafcc5b9b0a15cbfe637a1"
+            },
+            {
+              "index": "Test/2/09856.bin",
+              "label": 2,
+              "prediction": 0,
+              "native_raster_sha256": "57bb6dbde1233ea18ea8009dd2c6cd73353e81edf281dabb0bb1ea2b0ad98831"
+            },
+            {
+              "index": "Test/3/01481.bin",
+              "label": 3,
+              "prediction": 6,
+              "native_raster_sha256": "cc0651c5fefbf4e6497aec9cc76f847e826e889b98d300646496149be9b93a92"
+            },
+            {
+              "index": "Test/3/00232.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "074338ed9ad7001b7925e09ebbf2d5ccc5b7aaeebb0238895879552be2d3faf2"
+            },
+            {
+              "index": "Test/3/06433.bin",
+              "label": 3,
+              "prediction": 9,
+              "native_raster_sha256": "e3181ea46f67ff3976105a2989f976ee6dd6c359c85085f7bcf6c2d21fb656b7"
+            },
+            {
+              "index": "Test/3/08519.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "c9fb71849231cdae75bac0a5c9992fae68a8f50d78cca30e635b709e77d4c259"
+            },
+            {
+              "index": "Test/4/07670.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "497a307bbeeac82dc29a85803dd20f49ecb9ddd14d88a941fdfc84f47086b7fc"
+            },
+            {
+              "index": "Test/4/09616.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "ce75d94b49e1e17ac614493bafeede2a5cdd4cc37b9e343d44e57210e9ab9269"
+            },
+            {
+              "index": "Test/4/08584.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "1dba06de913d4df2d4ef31b252d994526c4d6761b431fadbc2701fe8aecc54c3"
+            },
+            {
+              "index": "Test/4/03115.bin",
+              "label": 4,
+              "prediction": 6,
+              "native_raster_sha256": "f3eeaa0f1479ed43d1b81678d591e1ecccafa6c65cd514ec7a1d044aefbd31b9"
+            },
+            {
+              "index": "Test/5/04845.bin",
+              "label": 5,
+              "prediction": 0,
+              "native_raster_sha256": "d263253afd4624bcb53950da3a3071486d61dda530145e855fb1e95854ce2d47"
+            },
+            {
+              "index": "Test/5/08762.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "3311448d20fef85f69041d1da510a16ddf2124715964c28f01ce303c957cb358"
+            },
+            {
+              "index": "Test/5/03755.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "757adf4da14e7f0f855612e8729b4ed86b3f3099f1e793836184d5350bf86f4c"
+            },
+            {
+              "index": "Test/5/09815.bin",
+              "label": 5,
+              "prediction": 2,
+              "native_raster_sha256": "bc45e23eb7aca4a05b70ac2d0e1ca06910b8651bd49690929461b227fabb3fe6"
+            },
+            {
+              "index": "Test/6/00440.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "484544bf2edeb52c3169533f6112fc7ec2e25320d8e4b9a4277c7858fbf552e8"
+            },
+            {
+              "index": "Test/6/01922.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "1e08f7e1f19360cd3f02648c88e6f9178442858c0f7f7a81b8c2edb154e34742"
+            },
+            {
+              "index": "Test/6/04389.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "022e63236ca26d745fdceef2bdad34eba97cf74d9ffc549e1bb0b6f43dccbc84"
+            },
+            {
+              "index": "Test/6/07788.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "79e9e9fe884674ee98d7b53b968bb26f67ca7483e46af7b03d33fd75354ff303"
+            },
+            {
+              "index": "Test/7/06875.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "65b34d11420d7fef9fd38f506193d73d09b1509f5a52bbd9dcf8482504804367"
+            },
+            {
+              "index": "Test/7/03185.bin",
+              "label": 7,
+              "prediction": 9,
+              "native_raster_sha256": "f4a249e2fc38ddb3dce76335776a4c09f35d97acea5867a25a31b650adf0ed93"
+            },
+            {
+              "index": "Test/7/09328.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "7466306cc7b819da211f67b2676b94c732190fce1e547bbcae6525d86262c86a"
+            },
+            {
+              "index": "Test/7/06347.bin",
+              "label": 7,
+              "prediction": 3,
+              "native_raster_sha256": "262dd868d23a1c6235625ab54bf500502656aa9f4428e28a541c0a8568868883"
+            },
+            {
+              "index": "Test/8/08224.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "9c7a32f5599136eaadec7824be9cb8df87e136bb49ebc13e2d100389cc39a890"
+            },
+            {
+              "index": "Test/8/08959.bin",
+              "label": 8,
+              "prediction": 7,
+              "native_raster_sha256": "c99a0bd80555e16f84da857861a83e2d73773b981184e6aa229f566fa3be609b"
+            },
+            {
+              "index": "Test/8/01150.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "83618983d5dde8eb41c081b843e56df98fb4db54f5aa2ac315f15accce16b879"
+            },
+            {
+              "index": "Test/8/08457.bin",
+              "label": 8,
+              "prediction": 6,
+              "native_raster_sha256": "1352816e1f3f27ed5fdb52135754ddbf2ada1fdc662fbe1061c5fdc33c853f06"
+            },
+            {
+              "index": "Test/9/04079.bin",
+              "label": 9,
+              "prediction": 6,
+              "native_raster_sha256": "73edead79ea2ff6934d90a38a64c11ec2ac39ae3005e6870233a63dc4119a642"
+            },
+            {
+              "index": "Test/9/01049.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "334b6d5b1992d907132e2ed314575829202d7660e30bdc6e6b085d665d6d2f91"
+            },
+            {
+              "index": "Test/9/08231.bin",
+              "label": 9,
+              "prediction": 5,
+              "native_raster_sha256": "2c0a0bfdab9efa544b8e0e7930a7a442c8f7982634a02dec2eef83ab58ad3892"
+            },
+            {
+              "index": "Test/9/05706.bin",
+              "label": 9,
+              "prediction": 5,
+              "native_raster_sha256": "301d63876b597fe6c44615d1b5df6e62465b67170c2e95a9ce83c0be1dcc09b1"
+            }
+          ]
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 21,
+          "n": 40,
+          "mse": 0.13303157687187195,
+          "spikes": 1724,
+          "physical_ticks": 2880,
+          "silent_injection": 0,
+          "current_rms": 0.11654790232265902,
+          "peak": 0.45937997102737427,
+          "elapsed_ns": 2629986179,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "instant",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": "Test/0/05431.bin",
+              "label": 0,
+              "prediction": 1,
+              "native_raster_sha256": "37f79292456dcf949ea774dd6a65fc6ec5d0c4d148ab6e1308048eadee9f8474"
+            },
+            {
+              "index": "Test/0/06202.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "423dcec9ca54ef1618a1d9a3ed84dcbcee61e3978edeadf6cd841153e735c66a"
+            },
+            {
+              "index": "Test/0/09819.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "178d5e7c7382bd604f30df2d20683a71d395e9cd467eeb8a27232755d9cd05b9"
+            },
+            {
+              "index": "Test/0/01095.bin",
+              "label": 0,
+              "prediction": 9,
+              "native_raster_sha256": "89c44d5d5f5a80d0bbfc60751702af8cffa79b0d320aa52bbc462748345cfc37"
+            },
+            {
+              "index": "Test/1/05700.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "c63ffb7dc46319b6d19ec2bda5efbc3662a6ea7e307c30a709ba53cd1678a92e"
+            },
+            {
+              "index": "Test/1/03256.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "23b0152babde9b395f7de715acbe44f84c21cfdc1c429b1771c726efb7f66932"
+            },
+            {
+              "index": "Test/1/06111.bin",
+              "label": 1,
+              "prediction": 8,
+              "native_raster_sha256": "7470d5bd707433f5eeb9878f37042c4808008f7556ceaa5d42ed707f6e3fa0fe"
+            },
+            {
+              "index": "Test/1/01781.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "08049414e7af5b103c84aca67171597a1873c00cd0c24adba7b8a9781fb6b189"
+            },
+            {
+              "index": "Test/2/09596.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "5c872b4857cf7e79be7598efe2e31c8f1fa94eb80c826bd4fb6ed56d1c82e977"
+            },
+            {
+              "index": "Test/2/06358.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "edcbc9c491ab4695caa97f31f0f22530bd465442350909b517f16cb599b1291e"
+            },
+            {
+              "index": "Test/2/00925.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "7895280253f31ae4f3dedafda2198921a0cc6840dfa7e56ea5aade08d30fa1b3"
+            },
+            {
+              "index": "Test/2/09856.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "da5f1e2e8821020c4bbc54052842a589d0546f05cbbd5a8d9349f2e2f1059850"
+            },
+            {
+              "index": "Test/3/01481.bin",
+              "label": 3,
+              "prediction": 6,
+              "native_raster_sha256": "5d1e4386d28ba34f5d2fcc169a2be4e06bd9581bf03b543a20c72929cf76387a"
+            },
+            {
+              "index": "Test/3/00232.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "481097b1c17502e7eb98adfa90e29ed5809e92dd300cadf1ec1d7588e3925c6e"
+            },
+            {
+              "index": "Test/3/06433.bin",
+              "label": 3,
+              "prediction": 9,
+              "native_raster_sha256": "f13ee4ad8736608948827fec8728c39ac802a5e092daf818696301e0ea2208e1"
+            },
+            {
+              "index": "Test/3/08519.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "cb278f8455d08afb0b09c5a664e41665de08b228c8abcff54f797b0bc3d74c59"
+            },
+            {
+              "index": "Test/4/07670.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "053380f0cf32075d2ea680d8372f2a0113cc6586e7a4df313aeb1f0e0449fbc5"
+            },
+            {
+              "index": "Test/4/09616.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "e69254bfdb7a928bf7f39c7f517c691d29dab43779b9604cc235dc536dc097a3"
+            },
+            {
+              "index": "Test/4/08584.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "0bd147cdf21ada157b9151d79c9471a5800573cb371df38ae1e924e011bb3d67"
+            },
+            {
+              "index": "Test/4/03115.bin",
+              "label": 4,
+              "prediction": 1,
+              "native_raster_sha256": "7f54074fbbb9f64b484dd09f90ad2c0c1fad0610a01b6c851d8834febfbfa46b"
+            },
+            {
+              "index": "Test/5/04845.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "1169b61c626828332685a1bca2b0e122fa30586378e00f88a2a24e39051a3944"
+            },
+            {
+              "index": "Test/5/08762.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "55b1dbbfcf362ef5e5bd55db31badaf50caed1c4eb8c4683132d06fc45b1d42c"
+            },
+            {
+              "index": "Test/5/03755.bin",
+              "label": 5,
+              "prediction": 6,
+              "native_raster_sha256": "e27bfc48e0dfbcb1a2c5b2e17117b4029036b8d5408b55812f045e6a9594fea1"
+            },
+            {
+              "index": "Test/5/09815.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "2d9c04e78134c05d2c2bf246b69fe567e9787262a9646ce28d6d23f839d5c894"
+            },
+            {
+              "index": "Test/6/00440.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "2d3a08b6096b31b6dad29c194646ec2b5506e6e53d65c61e38f7d94884a2a163"
+            },
+            {
+              "index": "Test/6/01922.bin",
+              "label": 6,
+              "prediction": 1,
+              "native_raster_sha256": "a6a9a6ab0dba7687bfb23815f7c0555174232bb3ec61b5b91e9d9eddf8f828bf"
+            },
+            {
+              "index": "Test/6/04389.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "c2b75d7ffc49808a154962ab5b61cf7fd3ae8273ac0a4004211dfa41a7b57b94"
+            },
+            {
+              "index": "Test/6/07788.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "f0d51cf9cde00bcefdf384abcc2007f476a416ef3b6e0a87303330f63c2a43f2"
+            },
+            {
+              "index": "Test/7/06875.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "7f216415707fd7edb0a1c1bc3edb2ac6605ba85bef41601b45a6e19db893519d"
+            },
+            {
+              "index": "Test/7/03185.bin",
+              "label": 7,
+              "prediction": 5,
+              "native_raster_sha256": "bb8e4b61fd9da4b5f9eb3579d2de32ebc24ffa11e0b998f5d7c945c38f39f47b"
+            },
+            {
+              "index": "Test/7/09328.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "c17abd141f895d9388f010c2fd1cea3a512a08ef6184f074622316c0e7b56367"
+            },
+            {
+              "index": "Test/7/06347.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "ef1419e790afbca818f27c8e2463e58c4affaf63b36b4b2f883645561684ef90"
+            },
+            {
+              "index": "Test/8/08224.bin",
+              "label": 8,
+              "prediction": 4,
+              "native_raster_sha256": "2429ee884bcc73118c82cffd55593a72d2f6bc3cac98207aa27d873ccf9a4514"
+            },
+            {
+              "index": "Test/8/08959.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "3f4b13af0c5366a172ba0d89fc7f1b9a8c5d88606c60a9532fc7057291941fe0"
+            },
+            {
+              "index": "Test/8/01150.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "a23a67275c547ac0a1fad36a83aad9f78fa31d66bbe30bad89b209269cec7bb2"
+            },
+            {
+              "index": "Test/8/08457.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "3f137ee212a971a8e39f60efd551f13eea4e5435ebf749e510a1f56d85640ffd"
+            },
+            {
+              "index": "Test/9/04079.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "be3bfb4345026f612de511bd5bd1e0dda12c18041c13ce34d1808078c9491661"
+            },
+            {
+              "index": "Test/9/01049.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "96ec81ee116c7834af71468f5e6e3748a1d857acedf2b48eed276421583bd4a9"
+            },
+            {
+              "index": "Test/9/08231.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "6406140d86f40af4391131926c9608b89b982ba98b724d4f04ee0265781ce3dd"
+            },
+            {
+              "index": "Test/9/05706.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "53960fec30361baa20ccf54a30d8042d920ed7ab0e529edc137ba424008edf2e"
+            }
+          ]
+        }
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 3701,
+      "frozen": {
+        "native": 0.0,
+        "lmu": 6.0,
+        "ema": 2.0,
+        "instant": 0.5
+      },
+      "source_validation_count": 10,
+      "validation_grid": [],
+      "actual_native_runs": 400,
+      "actual_native_ticks": 28800,
+      "records": [
+        {
+          "mode": "native",
+          "gain": 0.0,
+          "correct": 20,
+          "n": 40,
+          "mse": 0.11474046856164932,
+          "spikes": 1632,
+          "physical_ticks": 2880,
+          "silent_injection": 0,
+          "current_rms": 0.0,
+          "peak": 0.0,
+          "elapsed_ns": 2226564194,
+          "memory": null,
+          "rows": [
+            {
+              "index": "Test/0/08274.bin",
+              "label": 0,
+              "prediction": 9,
+              "native_raster_sha256": "a4ba4ea0692db2c2f20910505d48f528b8792a0033e455b8e433ebbf4f16ce31"
+            },
+            {
+              "index": "Test/0/02708.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "2b81fe71d72829810c54caca7824a771b59ce02358dcfc497cd47858cf833ff6"
+            },
+            {
+              "index": "Test/0/00846.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "d5a4a32fae01212dd46bd52680574a48fff89b4ae409a081537aabf67a46ee08"
+            },
+            {
+              "index": "Test/0/02319.bin",
+              "label": 0,
+              "prediction": 6,
+              "native_raster_sha256": "bf46230da19598889f16ce34b8fc0d9a584c2c96661f2604073cd388a517e0c8"
+            },
+            {
+              "index": "Test/1/05747.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "fb8201c13af3cd134da14a8a534793ad9ccca4b00c9da12f59c081095971acb3"
+            },
+            {
+              "index": "Test/1/02419.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "2eea2f28a764bc636cccfb7c09361e4fc3c16e64b78ac7695bd20e2b8881c3c8"
+            },
+            {
+              "index": "Test/1/00825.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "0065aa85b8f95ea10f8f1c84dc8037d0ab7d0e2fac7ece8d316067f0071b7038"
+            },
+            {
+              "index": "Test/1/01836.bin",
+              "label": 1,
+              "prediction": 4,
+              "native_raster_sha256": "f0e47050fae8daef33fd9a7f706f994f2b2a8ffb66ad39f10b5dc411f7766ffa"
+            },
+            {
+              "index": "Test/2/03579.bin",
+              "label": 2,
+              "prediction": 6,
+              "native_raster_sha256": "8fe23fc77d3c68f84168d0ca5b6189f3799fd5d8a4186f9c465ef02c5c629917"
+            },
+            {
+              "index": "Test/2/05428.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "c30343108bd4688add8ec8e5140c899cf19b99eff8aca5fb2207c2c29b6d0e3e"
+            },
+            {
+              "index": "Test/2/08570.bin",
+              "label": 2,
+              "prediction": 9,
+              "native_raster_sha256": "aff4848f209641bb9725438f0467313124746a98e0de333cf4efc15891d1eb2d"
+            },
+            {
+              "index": "Test/2/09210.bin",
+              "label": 2,
+              "prediction": 0,
+              "native_raster_sha256": "4e5d4f7cd25a0ef7fd756bc31d476e35531c780aa1408e8babc3a84fa147354c"
+            },
+            {
+              "index": "Test/3/04438.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "7439b79e30e535dbe41dc4e0d47d627cd9453da08b92b296c97e8e51b53f2d3b"
+            },
+            {
+              "index": "Test/3/04394.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "abc825604518ab495a7022099eefe27478d90b63e56bd010226fd940dd8b9ae9"
+            },
+            {
+              "index": "Test/3/03327.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "3a1b22580de5348c8a8d0f92c53b5f1e8257a55ad06ccf65a03845b32752eb66"
+            },
+            {
+              "index": "Test/3/02451.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "2c4f4b6a12adaa3607b0750b9450baa8ace82c418646034f96ef16a806f0830b"
+            },
+            {
+              "index": "Test/4/00777.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "fccf80b0a789efed870fcc0b67f18c764177dfdd894def59e88721e8f77dad2e"
+            },
+            {
+              "index": "Test/4/02918.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "ac3c14e423c9763920fb9a7e19c53d83c1c87193d71fb9ff2a72ea9234075dac"
+            },
+            {
+              "index": "Test/4/09806.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "d67172d8e95cd7769aa56e136600ff86def68436a6340637370bfe1580172913"
+            },
+            {
+              "index": "Test/4/08221.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "9865c26628ddf7735c4adc2d55471f9d56f224e97ec6d4aa3d61b2d97c53cc63"
+            },
+            {
+              "index": "Test/5/02830.bin",
+              "label": 5,
+              "prediction": 3,
+              "native_raster_sha256": "d2430832cd823a676ddb94f9cef1b370effc88e1f0374458a6225e7cfda0ac2d"
+            },
+            {
+              "index": "Test/5/06729.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "c567ce669e44319212f6251045531f8a461c404824650166bb712c7982768689"
+            },
+            {
+              "index": "Test/5/02160.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "fbd37c99f93d8d4a71c2e7fd6c8e946ad12436fee108a81ff780051770ce952c"
+            },
+            {
+              "index": "Test/5/01968.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "1f64497cc77ddf8fe154df53772bf5758e8405007f96b86a7ad7609cabe12489"
+            },
+            {
+              "index": "Test/6/02543.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "400d16c9ce12efb75a884f8960246c11a29c42c2a843f70cf6d7895289e733d6"
+            },
+            {
+              "index": "Test/6/06135.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "200da457473baa1f27bea9e3f2fccdb22f215345f7d8ca06c8214cca257ed5ff"
+            },
+            {
+              "index": "Test/6/07114.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "75a1d49bfeb3836d7642649cc91ea1fd7040a9df622562cd9a70ecd7ce4bf0af"
+            },
+            {
+              "index": "Test/6/06188.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "bb98e57ec918c2ed1805c6b934dffbdf2ad0587a3a83024cf838df936025bef2"
+            },
+            {
+              "index": "Test/7/09574.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "6c2f87a4cfdd66b51a09c651ac62271025c5e180e265b8f907e9e04d7a6e648b"
+            },
+            {
+              "index": "Test/7/06709.bin",
+              "label": 7,
+              "prediction": 4,
+              "native_raster_sha256": "03a01d856855e0b5802443752f9ebdd377940214dc91b200a507ee4d80e9201e"
+            },
+            {
+              "index": "Test/7/03293.bin",
+              "label": 7,
+              "prediction": 9,
+              "native_raster_sha256": "2e65f70a449c490dbfb94f7c8600ce3c4e9c20bb6a4e329cfbc612766b24b17a"
+            },
+            {
+              "index": "Test/7/02969.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "78786805c82ab7cdf678a0eeb2eb3babf11b4077c0543fedb65a23632e91cbac"
+            },
+            {
+              "index": "Test/8/04381.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "299edb61a55b0f00aa891342650be2955e9a0d9153c9e7adff79f21f7f506609"
+            },
+            {
+              "index": "Test/8/02363.bin",
+              "label": 8,
+              "prediction": 1,
+              "native_raster_sha256": "6339f2da6181ced5bc1a30584261cacaa79cf39a2c678a91125b6b0c9df15537"
+            },
+            {
+              "index": "Test/8/04821.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "990892a2b5e1389ab2079ab261492a2e91daffd8cdc8034d21b4b5ff9e8043cd"
+            },
+            {
+              "index": "Test/8/04430.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "017e8ab8be83e0eeafd275d8228ad7634f9a6adf3126ba9880c5c9cc8e9bf69f"
+            },
+            {
+              "index": "Test/9/09058.bin",
+              "label": 9,
+              "prediction": 5,
+              "native_raster_sha256": "88ca9897aa198a11993b530cf561f1e553dbd109fd8f8d04d96b47dc38f142c6"
+            },
+            {
+              "index": "Test/9/01381.bin",
+              "label": 9,
+              "prediction": 4,
+              "native_raster_sha256": "f6a6bf3cc119162b2d169a3de6fdea384bced9cd898d138b66a237fe4408b8b0"
+            },
+            {
+              "index": "Test/9/09621.bin",
+              "label": 9,
+              "prediction": 8,
+              "native_raster_sha256": "b0bdc29260cb45282fdd54543baa1753bb461a9991cf996edd36b3032f7b831a"
+            },
+            {
+              "index": "Test/9/05018.bin",
+              "label": 9,
+              "prediction": 8,
+              "native_raster_sha256": "f79e77f8a9a82a245fab4e6777c76629f973736001545db08b02fa3a8568f88a"
+            }
+          ]
+        },
+        {
+          "mode": "lmu",
+          "gain": 6.0,
+          "correct": 17,
+          "n": 40,
+          "mse": 0.12379303574562073,
+          "spikes": 1797,
+          "physical_ticks": 2880,
+          "silent_injection": 403,
+          "current_rms": 0.7363259396537362,
+          "peak": 3.4245972633361816,
+          "elapsed_ns": 2438238623,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 80,
+            "mode": "lmu",
+            "gain": 6.0
+          },
+          "rows": [
+            {
+              "index": "Test/0/08274.bin",
+              "label": 0,
+              "prediction": 5,
+              "native_raster_sha256": "e59a3377d8cbff8c9bd27310819116fb91856d87c17f8b71bf55bfcb2ef1bf9c"
+            },
+            {
+              "index": "Test/0/02708.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "8462842e372c5417f5fa27b8c5080d99beaf6f3a103f677ffccd2772eadcc191"
+            },
+            {
+              "index": "Test/0/00846.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "9c5654edfc6236a2af096c6082936018b6e4d65d7e64671a9b6ed7cbaf83178a"
+            },
+            {
+              "index": "Test/0/02319.bin",
+              "label": 0,
+              "prediction": 6,
+              "native_raster_sha256": "af62335099b526edc030b16bc5edc77bbbf851829b0598957e6da4275ab9d3c5"
+            },
+            {
+              "index": "Test/1/05747.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "de2a9d3ad085555142687d0f637979088f731584119e93beea757eedaee509db"
+            },
+            {
+              "index": "Test/1/02419.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "4bd0dae8d82c043fd5a4d989ab039582f7ee7130b079b5b90258807fdabc2af7"
+            },
+            {
+              "index": "Test/1/00825.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "9fcc103ad38ee4cb1df7d7933c588d88a476f4eec60f6aae4f29af1516395086"
+            },
+            {
+              "index": "Test/1/01836.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "6252907731efc92522d2535e96b254570d98ae0cc6ad21dbcee7daf8242b77d0"
+            },
+            {
+              "index": "Test/2/03579.bin",
+              "label": 2,
+              "prediction": 7,
+              "native_raster_sha256": "1f3d1a82943317af63926276e681eaf680441b4f4c88bcc2733d7fd82b2a9f3d"
+            },
+            {
+              "index": "Test/2/05428.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "aed56ebfbb35c3fbad2ca336555d89138a53ebdf75049237beec3649a1e9c0cb"
+            },
+            {
+              "index": "Test/2/08570.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "29e98f8cee953de3634e9acdd0fcf4a769d2a68223bb8f8f89f3b50023c81c66"
+            },
+            {
+              "index": "Test/2/09210.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "4845627fe960260b7f1ba7545ae9bd89c40235af07e8cfe14dec05798fdbd4d7"
+            },
+            {
+              "index": "Test/3/04438.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "beec1cf750472edd652a8557d752371a372e47482c971608136f2744ebc5f099"
+            },
+            {
+              "index": "Test/3/04394.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "832f7608c459792c03b4731ed3068eb3f229b8979bd6c9d76827e967416fca40"
+            },
+            {
+              "index": "Test/3/03327.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "63c611fc4b2c9fc25e49311798e05d15283cceccd5c625232e42688a8a1d3d47"
+            },
+            {
+              "index": "Test/3/02451.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "8d61c5951b69affe3638c06e9c86272e507139a7cfc2aea02b8c7326fd967a1a"
+            },
+            {
+              "index": "Test/4/00777.bin",
+              "label": 4,
+              "prediction": 6,
+              "native_raster_sha256": "bb94ef801980d6dd19eec7bb5230cd76a3fc8272707fe1367f0b890de8afd5a7"
+            },
+            {
+              "index": "Test/4/02918.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "93b5bdcf635774c7c45b3fdc7a551f7e741aa3c9d9f157d030ff790e92fef1ca"
+            },
+            {
+              "index": "Test/4/09806.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "752c469269b57829d0d7dddeb16e8e9a390e87b91ac3db0c253501d221cdef3e"
+            },
+            {
+              "index": "Test/4/08221.bin",
+              "label": 4,
+              "prediction": 8,
+              "native_raster_sha256": "a1d8954fe9a010633d07c41c8169509dda07e8065f6a0dc9ab6344b13b1b6b88"
+            },
+            {
+              "index": "Test/5/02830.bin",
+              "label": 5,
+              "prediction": 3,
+              "native_raster_sha256": "f5f868862789d2b21ead94ae67d04842f9cec4d4548eddaa45e027ff966f7585"
+            },
+            {
+              "index": "Test/5/06729.bin",
+              "label": 5,
+              "prediction": 0,
+              "native_raster_sha256": "b40a8e2fc8364038ca997b2d88f1c4e7c18b86f5ab02ea2cbd889215a407a757"
+            },
+            {
+              "index": "Test/5/02160.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "1a81297cad2cb89b206c765a96ed4e672ea389572beb4ea1ce056c5d39ca67bc"
+            },
+            {
+              "index": "Test/5/01968.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "4a809608c0cb3e320a46922376f1123e4ab5885e12c13bd87903d6a58a47e4db"
+            },
+            {
+              "index": "Test/6/02543.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "79e787c75ef6a1ad03166d74d86905eabd917f2e1349bce480a5b9fcbefdc999"
+            },
+            {
+              "index": "Test/6/06135.bin",
+              "label": 6,
+              "prediction": 8,
+              "native_raster_sha256": "8ef5cbb079b8e1cfb8e2c222145bac98412084cfd822e71924a5de2959ae5027"
+            },
+            {
+              "index": "Test/6/07114.bin",
+              "label": 6,
+              "prediction": 8,
+              "native_raster_sha256": "fc645c75cea449338a224abd11c6466192ca48a2a219134afb5296ef9e60e41f"
+            },
+            {
+              "index": "Test/6/06188.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "378c1fb2aa162bfcfd0c02dfde20cdc21cbbc381c8521f7cd3a202a62cfb598e"
+            },
+            {
+              "index": "Test/7/09574.bin",
+              "label": 7,
+              "prediction": 9,
+              "native_raster_sha256": "5d6cb5b966b15b53b21c74be764c43341f72b5c1429942dff64469e5ea74309f"
+            },
+            {
+              "index": "Test/7/06709.bin",
+              "label": 7,
+              "prediction": 0,
+              "native_raster_sha256": "c12c8fa1dbadf95b8c6281edce08cd77cb6cfb38cf0c5e6a722107f02cda599f"
+            },
+            {
+              "index": "Test/7/03293.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "de67f9e3ed6b28bfb70366ed388d747ccfcfd96876cd92b8767ebb147ea87ac9"
+            },
+            {
+              "index": "Test/7/02969.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "f160ef5e9f83309b88c09ac60c59477edce07d3db4e99b542edd31755ef940e0"
+            },
+            {
+              "index": "Test/8/04381.bin",
+              "label": 8,
+              "prediction": 3,
+              "native_raster_sha256": "843fb6ef9f2fd21ef4a7f40dc0fb2b692c2043f2d37d0454c6ea03dc6ac533b2"
+            },
+            {
+              "index": "Test/8/02363.bin",
+              "label": 8,
+              "prediction": 8,
+              "native_raster_sha256": "a316b8edcc0752631bc9c98937bd5b8e20568fdb54f5d59479494c26358c3a4c"
+            },
+            {
+              "index": "Test/8/04821.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "05d6a23d6b9ca676b91bfef0b12c78b7655f3cb62431b5a852d1d2d1d7c732fb"
+            },
+            {
+              "index": "Test/8/04430.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "497285a33e16741d3002b432bba79e27fb5a5908a19158e32162559f84777f37"
+            },
+            {
+              "index": "Test/9/09058.bin",
+              "label": 9,
+              "prediction": 9,
+              "native_raster_sha256": "842ac2b48673a87c78e9dd527a0f6a6462a8e13abe4b4b8381a51b1d5e05ef5f"
+            },
+            {
+              "index": "Test/9/01381.bin",
+              "label": 9,
+              "prediction": 0,
+              "native_raster_sha256": "5e62f0059806ab8460120a5d240a574434c86a8dd2478f74d0f49e17d64dae60"
+            },
+            {
+              "index": "Test/9/09621.bin",
+              "label": 9,
+              "prediction": 0,
+              "native_raster_sha256": "3efa612b0e48db1b024fe2d47d5a4e3ad6cfb084b796288f2ce3c52c40ade35c"
+            },
+            {
+              "index": "Test/9/05018.bin",
+              "label": 9,
+              "prediction": 5,
+              "native_raster_sha256": "31fc517537e4df4fa089c87c88266da2cf99208b39629c43ed406434276b7624"
+            }
+          ]
+        },
+        {
+          "mode": "ema",
+          "gain": 2.0,
+          "correct": 19,
+          "n": 40,
+          "mse": 0.11897290498018265,
+          "spikes": 1606,
+          "physical_ticks": 2880,
+          "silent_injection": 403,
+          "current_rms": 0.3306717193709516,
+          "peak": 1.3124268054962158,
+          "elapsed_ns": 2435088661,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "ema",
+            "gain": 2.0
+          },
+          "rows": [
+            {
+              "index": "Test/0/08274.bin",
+              "label": 0,
+              "prediction": 4,
+              "native_raster_sha256": "cd67cefadce0e635ab60f5a5fd9b48f37ef537531913b12f145766daeb2b35f3"
+            },
+            {
+              "index": "Test/0/02708.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "d9ffd8c34eee793eb8eaf5aed310448a4544c27ae2968241d20fa6f4d645dfad"
+            },
+            {
+              "index": "Test/0/00846.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "810f36f547876b3061b82b16ba2297735341ea26593503052a5cb4d3bcdd8313"
+            },
+            {
+              "index": "Test/0/02319.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "c6b276f9eb70a6fc20f3fca0a3e0b2bf641c9533a7d1d711fa1dcb3d6c90bc89"
+            },
+            {
+              "index": "Test/1/05747.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "5c91915f1ba870d675b6e49d9ebc84673e62bec250a465bbc87acf9fe29930e3"
+            },
+            {
+              "index": "Test/1/02419.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "aa194e7c0e6cea277e582bd37b5f70e6c1e9f2bbae59fbececf58febe81f0639"
+            },
+            {
+              "index": "Test/1/00825.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "bea6ae0bfc8bc9046a380a7c5b6353263df36cbd3d4d669c9794f0d5229be5a5"
+            },
+            {
+              "index": "Test/1/01836.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "d247e06a195b3d5b527aead800d43d9bb9910475e4b678fb388dbadc04b475d9"
+            },
+            {
+              "index": "Test/2/03579.bin",
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "a9036e510894c98b15c6bb495ea9321fb6e07f384e5180127889a5570125d17a"
+            },
+            {
+              "index": "Test/2/05428.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "86bc4596b5601db4aabcf9df6de517f4322a8b3a4701714aca17d788d9ce0e52"
+            },
+            {
+              "index": "Test/2/08570.bin",
+              "label": 2,
+              "prediction": 2,
+              "native_raster_sha256": "07d879aab678b0b4340769ca08eb15182d44043cb383b46c942dbea8813bc7ba"
+            },
+            {
+              "index": "Test/2/09210.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "3c4ad7b3528bc7dca3876148d1e3b1837673c9944882b727ebdadd2e023d0829"
+            },
+            {
+              "index": "Test/3/04438.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "ec0113dd3b419886698130a00fed9cf4a6477c31ed23ee47cb92808cc4781310"
+            },
+            {
+              "index": "Test/3/04394.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "1a4f3a4005d9e7ab221ae9a7b641d750aec72634d7d5cdbcacd14159ba174402"
+            },
+            {
+              "index": "Test/3/03327.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "3d0cdf88c9be294fd3dc7ed813fbb1eefa4fe59377764d044765dddb7ef6f997"
+            },
+            {
+              "index": "Test/3/02451.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "4f7761076d17c1c4244cd40f9bc9b32f4a9e5960744b9ce92183b5b529f64410"
+            },
+            {
+              "index": "Test/4/00777.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "a32887c2e484a91815e544a5164693dea6d54f85d7c44edade9a234de6a2decb"
+            },
+            {
+              "index": "Test/4/02918.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "be7b43976936a857fc3db47ad5fadc85afe175aef9e4d7f33fe34bbb4537b9ef"
+            },
+            {
+              "index": "Test/4/09806.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "1309af0e7aff1b765fcc53700d29a3902bcd1677d7aea9c5840e7d9e016a3f90"
+            },
+            {
+              "index": "Test/4/08221.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "b8766a965149f320f6e8ed96b8810b610ea1d5a7ef29e64f3d6317cf2c8d1271"
+            },
+            {
+              "index": "Test/5/02830.bin",
+              "label": 5,
+              "prediction": 3,
+              "native_raster_sha256": "24ad92dee6be6cab6a5beb4eacd8ce35fde1e75f3ed25704708b1cecadbcf872"
+            },
+            {
+              "index": "Test/5/06729.bin",
+              "label": 5,
+              "prediction": 8,
+              "native_raster_sha256": "3ffffa8da9770c4413eafab1ac4e28bb3e5ffcd264d2f17f410981ce00f14dcd"
+            },
+            {
+              "index": "Test/5/02160.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "6f5d7e5c326e46741a8cc9165a6ac4283d22de629516ace93abec16154da839e"
+            },
+            {
+              "index": "Test/5/01968.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "263144af08338a699fd505a930889cfbd145c198db4f64a827005c01886e6d20"
+            },
+            {
+              "index": "Test/6/02543.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "d8448d761cf8d0ba0573c6efd90675ce26dd76e50d59589fdf8b1e3ed550cca3"
+            },
+            {
+              "index": "Test/6/06135.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "0eb69f71a7874bf033ec17e55c6fa58a88a41028b063c102f94f672a9f943f55"
+            },
+            {
+              "index": "Test/6/07114.bin",
+              "label": 6,
+              "prediction": 4,
+              "native_raster_sha256": "9210b2c873c535784543af9eb2b1b6edb2912a93c84b51469531fe198c2ec574"
+            },
+            {
+              "index": "Test/6/06188.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "3d8cf93de214cc898e17d0053645bd2b1474e616c9dd2d39eef2041593488a80"
+            },
+            {
+              "index": "Test/7/09574.bin",
+              "label": 7,
+              "prediction": 8,
+              "native_raster_sha256": "25954c71bfda0a8d45fe0843bc3867e433b00f56d45ae707ae2857c49ef3a986"
+            },
+            {
+              "index": "Test/7/06709.bin",
+              "label": 7,
+              "prediction": 8,
+              "native_raster_sha256": "35f22504027f4573d05a9c05dec9f0a6ee161df28ad7830f4307436fe333c2f7"
+            },
+            {
+              "index": "Test/7/03293.bin",
+              "label": 7,
+              "prediction": 9,
+              "native_raster_sha256": "40192bf428768588a1a59f4ce5120606db9bff3851d0434e7b88ea26a74f981e"
+            },
+            {
+              "index": "Test/7/02969.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "e7715adacd17e18d20d2ea816b385a1abbdf0917c3548948f41ad1474722bb11"
+            },
+            {
+              "index": "Test/8/04381.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "8752e72f70d0cca4ab780e706845cc4cf56ff48af83c55a3e49b9181c7a3ac8f"
+            },
+            {
+              "index": "Test/8/02363.bin",
+              "label": 8,
+              "prediction": 1,
+              "native_raster_sha256": "423af8b5370df0db63fde1e761e0ccf648cd3416c82bc6c9521d5e36280bd701"
+            },
+            {
+              "index": "Test/8/04821.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "0268ef642cb82af1963ea1ac970f8ad6c6fb6036c3ff1dce8b67df4307e71522"
+            },
+            {
+              "index": "Test/8/04430.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "e8b50a420360c45fac539e1487d341978b7dcbd9f71326e93c2d0bcfc814fcf0"
+            },
+            {
+              "index": "Test/9/09058.bin",
+              "label": 9,
+              "prediction": 2,
+              "native_raster_sha256": "1f52dbf24264dddc5f3c0d29f4c9a3511128d65928b9a77ec4bfa9f04a9da260"
+            },
+            {
+              "index": "Test/9/01381.bin",
+              "label": 9,
+              "prediction": 4,
+              "native_raster_sha256": "8def91551c04a9f1acef77501caea9621696b1fe2a34212068a34ed3a531322a"
+            },
+            {
+              "index": "Test/9/09621.bin",
+              "label": 9,
+              "prediction": 8,
+              "native_raster_sha256": "68fba3912fd1eb11e1b118f02fbd35fd7938fb7ef44260f41551e2350dde4b38"
+            },
+            {
+              "index": "Test/9/05018.bin",
+              "label": 9,
+              "prediction": 6,
+              "native_raster_sha256": "5c35266e99e3c849e54edda382436d093ab268e90e4588b88b2c7a3de0612c0d"
+            }
+          ]
+        },
+        {
+          "mode": "instant",
+          "gain": 0.5,
+          "correct": 16,
+          "n": 40,
+          "mse": 0.1096533015370369,
+          "spikes": 1619,
+          "physical_ticks": 2880,
+          "silent_injection": 0,
+          "current_rms": 0.10904089386027649,
+          "peak": 0.4318617284297943,
+          "elapsed_ns": 2463757914,
+          "memory": {
+            "state_bytes": 64,
+            "input_output_bytes": 4608,
+            "dynamics_bytes": 16,
+            "mode": "instant",
+            "gain": 0.5
+          },
+          "rows": [
+            {
+              "index": "Test/0/08274.bin",
+              "label": 0,
+              "prediction": 4,
+              "native_raster_sha256": "6bd569751603ac19c2da9d14fa3870e941106fe9c3f1204da60b6a2cb7922111"
+            },
+            {
+              "index": "Test/0/02708.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "1f5621d90ec9da7684904c39b9033ba405f5b3a6d7b06e613333135333b01ab9"
+            },
+            {
+              "index": "Test/0/00846.bin",
+              "label": 0,
+              "prediction": 0,
+              "native_raster_sha256": "c66aaeace0e40256eb5d0d3e46747c5b986b17085b570eaa442efde08c095746"
+            },
+            {
+              "index": "Test/0/02319.bin",
+              "label": 0,
+              "prediction": 8,
+              "native_raster_sha256": "27376fd1634c01b5d11b8e0d9249db0bc99164400e2867458bbbe921801f778e"
+            },
+            {
+              "index": "Test/1/05747.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "633755411d58d67ce102dc4d3636e84bb0edb45c2172a07fdcec978bce86e6b3"
+            },
+            {
+              "index": "Test/1/02419.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "682a64a2b2f2000e409249c2c7d4a1bb816dc4a94515c91daeb7559bec66a337"
+            },
+            {
+              "index": "Test/1/00825.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "940b1ba05c8cf195f1640a1941110341df2937309c9f652d47ba4aa404dfb04c"
+            },
+            {
+              "index": "Test/1/01836.bin",
+              "label": 1,
+              "prediction": 1,
+              "native_raster_sha256": "90b43c47a3d32636fafbf07a1e9022673b1a55c24c5767c4d8224cc0a91ec327"
+            },
+            {
+              "index": "Test/2/03579.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "a63b5b420b8bbb883b6e7591c61a82de8a0e7681bb04d20ef10311137c451f51"
+            },
+            {
+              "index": "Test/2/05428.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "0c919a955a4ea5ea990ed1023568a513a33c93aa53dfc68125689442633d54aa"
+            },
+            {
+              "index": "Test/2/08570.bin",
+              "label": 2,
+              "prediction": 9,
+              "native_raster_sha256": "b76eb93cccd9baa79db62ad138f9723222c5f2ec7d618c12c90c4d257c0fbe8a"
+            },
+            {
+              "index": "Test/2/09210.bin",
+              "label": 2,
+              "prediction": 3,
+              "native_raster_sha256": "24c4449b05b260ec1f3e617a94cc5dd2dfe166af7406ab242a27919bf07a494c"
+            },
+            {
+              "index": "Test/3/04438.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "903c0341e1653b42c1577ef3551d55791dd1cf0c948d61a04b3a847384547e85"
+            },
+            {
+              "index": "Test/3/04394.bin",
+              "label": 3,
+              "prediction": 3,
+              "native_raster_sha256": "002580c471abbb7bb3f55a4c91ff011674e0c38411e2fbed287d70c35b1adf3d"
+            },
+            {
+              "index": "Test/3/03327.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "caef4d9bf00bba1a4084dc0499edb1a88c336aac60741218b59a91ac48c363b1"
+            },
+            {
+              "index": "Test/3/02451.bin",
+              "label": 3,
+              "prediction": 2,
+              "native_raster_sha256": "3f4288a77f37fa014bf38f35ccfdf8a643eac0665db0863706acdad9a1231e5b"
+            },
+            {
+              "index": "Test/4/00777.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "b71d037d0ef7882510fe8f2e3b20712f635c8be34a92d9ce4ed95ec66a1dd53a"
+            },
+            {
+              "index": "Test/4/02918.bin",
+              "label": 4,
+              "prediction": 4,
+              "native_raster_sha256": "bceaaac263485295f415eb802ed9a3801cdadb976976899ee36a9d2baced5ced"
+            },
+            {
+              "index": "Test/4/09806.bin",
+              "label": 4,
+              "prediction": 0,
+              "native_raster_sha256": "3a6864e5b9ba2b5fcd8b1a56205b4808159e799b6ffff31628bd4d74bc8418c1"
+            },
+            {
+              "index": "Test/4/08221.bin",
+              "label": 4,
+              "prediction": 9,
+              "native_raster_sha256": "4830eabc687acc05ae7e294b036640b51eac26dab476cd56c4550b379eceb43d"
+            },
+            {
+              "index": "Test/5/02830.bin",
+              "label": 5,
+              "prediction": 3,
+              "native_raster_sha256": "dc3c283ae7d2d53926a2e090fe1a70046497d9f5654716607d20ed81ee6ea69e"
+            },
+            {
+              "index": "Test/5/06729.bin",
+              "label": 5,
+              "prediction": 3,
+              "native_raster_sha256": "8e436711fa99158ffca4ea7756501389da82f05c385d204086814c2126592d79"
+            },
+            {
+              "index": "Test/5/02160.bin",
+              "label": 5,
+              "prediction": 9,
+              "native_raster_sha256": "f950cc2794b6e1f78849c029811113c85c7e91f02b02989bddcdd00565dd5350"
+            },
+            {
+              "index": "Test/5/01968.bin",
+              "label": 5,
+              "prediction": 5,
+              "native_raster_sha256": "1b3e25b9e3688de117a449de5da21f0b1a149971714fee1f11fe92ee37a0ae65"
+            },
+            {
+              "index": "Test/6/02543.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "b6f467506ffd6454ada1b84b71f285161b4d2d91f9a5a2ea6eb29e3dd5077cc7"
+            },
+            {
+              "index": "Test/6/06135.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "b847f6eceb16eace454620268037a6863ee4eaf4b3a9f0f16d53464cffd8b109"
+            },
+            {
+              "index": "Test/6/07114.bin",
+              "label": 6,
+              "prediction": 6,
+              "native_raster_sha256": "2f39a3b2de92a78b0fbdafdb828af10912b06562f897575b21c39eb273d07655"
+            },
+            {
+              "index": "Test/6/06188.bin",
+              "label": 6,
+              "prediction": 0,
+              "native_raster_sha256": "d9a42310847962364ae26e6c16e0afadc38f6e88a9f78cadbee1238475565896"
+            },
+            {
+              "index": "Test/7/09574.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "36bdbdec40bf0dc07fcb9557dc51e926f8acd158ba17c2711fef5de890b1baad"
+            },
+            {
+              "index": "Test/7/06709.bin",
+              "label": 7,
+              "prediction": 2,
+              "native_raster_sha256": "353c3431eecfeb20a8a5dd1d7994a53150cbf79a943116ceefa57042fd0e9438"
+            },
+            {
+              "index": "Test/7/03293.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "10183e08f4cb1b4260fe51675d6c5e70e9be6e5391dc3bdc7d2fc8749622e554"
+            },
+            {
+              "index": "Test/7/02969.bin",
+              "label": 7,
+              "prediction": 7,
+              "native_raster_sha256": "f11dd910bae7e8cbbde29f01ca30b7c1c48ef9bcdd216937656696289118bfbe"
+            },
+            {
+              "index": "Test/8/04381.bin",
+              "label": 8,
+              "prediction": 2,
+              "native_raster_sha256": "8e065ad73bcd5add189bab98354f89154f12b3d5ffcdc8bbb3291fa2c4313eb5"
+            },
+            {
+              "index": "Test/8/02363.bin",
+              "label": 8,
+              "prediction": 1,
+              "native_raster_sha256": "a8c158c0979b03640bbe0a866158056782b29f11faf27f8e1a28fc763231e951"
+            },
+            {
+              "index": "Test/8/04821.bin",
+              "label": 8,
+              "prediction": 5,
+              "native_raster_sha256": "a0ac8806283f0ca7864623763be3118acb08e6bf9904e8ef05499e34c9c6af08"
+            },
+            {
+              "index": "Test/8/04430.bin",
+              "label": 8,
+              "prediction": 9,
+              "native_raster_sha256": "4ab71af5da2d068f4eeb2efb562f6058adbe330d9945344f1201a5d593e9b8b3"
+            },
+            {
+              "index": "Test/9/09058.bin",
+              "label": 9,
+              "prediction": 4,
+              "native_raster_sha256": "98ff2103e319e040d4832690e38d3990dbcf1c56111faed5b4e3334e3becf16c"
+            },
+            {
+              "index": "Test/9/01381.bin",
+              "label": 9,
+              "prediction": 4,
+              "native_raster_sha256": "7f461e64b5e6174cf9bf50dd6a79cc2794e099d07b6a4c5c299d98ce744acc6f"
+            },
+            {
+              "index": "Test/9/09621.bin",
+              "label": 9,
+              "prediction": 7,
+              "native_raster_sha256": "14688972bb5b3025285b49c0b8c332410b44e921c93203f1f53b15d0f625cf35"
+            },
+            {
+              "index": "Test/9/05018.bin",
+              "label": 9,
+              "prediction": 6,
+              "native_raster_sha256": "618bed5a81f0b9958d8bf29104276ac23212672e57df59fd15f0e319a753cf96"
+            }
+          ]
+        }
+      ],
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}
