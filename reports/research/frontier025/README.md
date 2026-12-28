@@ -126,3 +126,42 @@ not produce a full-vocabulary result. Construct the same physical
 fixture and stand-in codec with a predeclared single omitted readout
 address (ID 30) **before** any A training; Mesh still holds all 32 IDs.
 No full-run seed, panel, anchor, thresholds or target changed.
+
+
+## Completed native evidence
+
+[Run 52384444378](https://github.com/GitMaxer/lane1beta/actions/runs/52384444378)
+([aggregate evidence artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52384444378/artifacts/18086079330))
+completed at source commit `51e3b51d141ba7de242596d06ca0a119d4badf37`. All 46 contracts (14 subtests)
+and the corrected native seam passed. Seam stock/joint ratios 5.183884/0;
+full run 458.34 s, peak 1003.6 MiB, seed 1885, A acquisition 8/8 with
+all four heldouts newly exact. All four zero-tick arms and two actual B
+waves completed with exact origin restoration.
+
+| Zero-tick control | Fixed-anchor ratio | Violations | Free A |
+|---|---:|---:|---:|
+| Counter only | 0 | 0 | not measured |
+| Native registration | 4.697223 | 145 | 8/8 |
+| Registration + readout cue filter | 3.927005 | 72 | not measured |
+| Registration + both cue/TDR filters | 0 | 0 | 8/8 |
+
+Registration alone was sufficient to cause the fixed-anchor breach:
+three existing readout matrices and the full Mesh projector unchanged,
+new column zero, clock unchanged; counters alone did not reproduce it.
+Joint context admission eliminated the measured zero-tick drift.
+
+| Physical one-pair endpoint | Old ratio | A | B | Physical credit CONTINUE/STOP |
+|---|---:|---:|---:|---|
+| Stock | 8.791286 | 7/8 | 0/8 | yes/no |
+| Joint quarantined | unavailable (old CONTINUE eventless) | 7/8 | 0/8 | yes/no |
+| Joint released, same terminal owner | 5.359487 | 7/8 | 0/8 | yes/no |
+
+Both actual training waves used 10 physical ticks, one SLL update, two
+dendritic updates, one hippocampal episode, and a real target writer
+(64 nonzero target entries). Neither candidate had complete physical
+credit; all new CONTINUE teacher reads were eventless. All three
+endpoint admissions rejected, address release stayed quarantined, no
+candidate installed. An unavailable old measurement is not a reduction
+in drift. Zero-tick success does not establish physical consolidation.
+Next: bounded native learning-gain adaptation under the same address
+quarantine and immutable old/new role gates (Frontier 02.6).
