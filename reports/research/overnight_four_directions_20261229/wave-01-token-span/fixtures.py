@@ -1,0 +1,21 @@
+PAIRS=(
+ ('latin-short','AB','AC',False),
+ ('bulgarian','да','не',False),
+ ('russian','кот','кит',False),
+ ('greek','α','β',False),
+ ('chinese','猫','狗',False),
+ ('japanese','猫','犬',False),
+ ('korean','고양이','강아지',False),
+ ('arabic','نعم','لا',False),
+ ('hebrew','כן','לא',False),
+ ('hindi','हाँ','नहीं',False),
+ ('bengali','হ্যাঁ','না',False),
+ ('thai','ใช่','ไม่',False),
+ ('vietnamese','có','không',False),
+ ('signed-number','-7','+7',False),
+ ('short-decimal','0.1','0.2',False),
+ ('emoji','🟢','🔴',False),
+ ('emoji-zwj','👩‍🔬','👨‍🔬',False),
+ ('nfc-nfd','café','cafe\u0301',True),
+)
+PREFIXES=('', 'archive identifier ', 'archive identifier reference record project object catalog label report entry ')

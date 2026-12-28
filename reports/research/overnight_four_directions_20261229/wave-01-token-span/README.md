@@ -1,0 +1,45 @@
+# Wave 01 — source-byte identity and grapheme-aware span perception
+Area: specialized tokenization / early sensory representation. 29 Dec 2026, first iteration of the ten-hour cycle.
+
+## Localized failure
+Native GPT2 BPE itself is reversible across complete token sequences (existing [tokenizer](https://github.com/GitMaxer/lane1beta/blob/4aa429014f4a06ddc96b5140081389e98d477b6b/ziwago/app/tokenizer.py), and [Flat decode_tokens](https://github.com/GitMaxer/lane1beta/blob/4aa429014f4a06ddc96b5140081389e98d477b6b/ziwago/organism/flat.py#L2204-L2231)). It intentionally normalizes outer whitespace via `strip()` plus leading space in `encode_text`. **Do not replace decoder vocabulary or conflate this normalization with a byte-exact ingress record.** The problem tested here is subsequent perception: [clause_content_ids](https://github.com/GitMaxer/lane1beta/blob/4aa429014f4a06ddc96b5140081389e98d477b6b/ziwago/organism/flat.py#L5403-L5414) filters individual decoded token fragments by character length and stop words. For multibyte fragments, single-token decode can contain replacement characters although sequence decode is lossless. The native [stimulus cue](https://github.com/GitMaxer/lane1beta/blob/4aa429014f4a06ddc96b5140081389e98d477b6b/ziwago/organism/flat.py#L2245-L2275) weights each BPE fragment independently by a static length/stop-word heuristic (3.5× vs .25× plus position), not actual current biochemical ACh. A short meaningful code/symbol/name can be completely filtered, and many common tokens overwhelm low-weight differences. Existing [word_addresses](https://github.com/GitMaxer/lane1beta/blob/4aa429014f4a06ddc96b5140081389e98d477b6b/ziwago/cognition/language/word_address.py) is distinct, NFC-normalized whole-word SDR fallback; not a lossless address or an order-sensitive cue.
+
+## Detached prototype and controlled matrix
+[Prespecified plan](PLAN.md) and [fixture](fixtures.py): 17 intentionally short distinct byte-string contrast families including Bulgarian, Russian, Greek, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Bengali, Thai, Vietnamese, signed numbers, decimal and emoji; plus a canonically equivalent Unicode NFC/NFD pair (separate control). 3 surrounding prefixes, 2 seeds = 108 paired native component cases, 102 contrast and 6 canonical-equivalence controls. Synthetic identifier strings rather than a representative natural-language corpus. No meaning labels taken from an answer model. Artificial target tokens are distinct for contrast, same for NFC control; only used for controlled native trace registration, not sensory features.
+
+`span.py`: strict reconstruct observed UTF-8 bytes from existing BPE IDs, reject invalid/unknown/EOS IDs and invalid UTF-8; retain byte digest plus complete span offsets, no silent replacement or NFC collapse. Use Unicode extended grapheme clusters, group coarse lexical runs / whitespace, retain each nonlexical grapheme, encode each span EXACTLY with the existing BPE primitive (no new whitespace injection). Normalize actual native vector pooling per span; weight 1 per nonspace group and .25 per whitespace group, temporal transmission remains native. This is a label-free sensitivity ablation, **not** linguistically correct word segmentation or learned attention. Preserve exact original source bytes independently from the dense view. A particular noncanonical valid BPE segmentation (expanded to the 256 available base byte symbols for the test) is a counterfactual stress, not something the regular deterministic tokenizer randomly emits.
+
+| 34 contrast cases per prefix | Stock full raw query shares | Stock filtered clause query shares | Span-balanced shares |
+|---|---:|---:|---:|
+| label alone | 0 | 0 (fallback to full) | 0 |
+| short shared English prefix | 31 | 34 | 0 |
+| long shared English prefix | 34 | 34 | 12 |
+| Total /102 | 65 | 68 | **12** |
+
+In all 68 prefixed contrast cases the nonempty content ID sequences are **exactly equal**, and actual filtered 64D vectors are identical despite distinct source bytes. E.g. "archive identifier -7" vs "+7", short labels, and Chinese/Arabic/Hindi/emoji identifiers. The 34 isolated contrast cases have empty content on both sides, so fallback retains raw IDs; no incorrect claim that the fallback collapses them. Across 216 source instances, single-token decoded replacement fragments occur 636 times (including repetitions across prefix/seed). Whole sequence text/bytes are intact. The actual native full query differs for 214/216 same-byte counterfactual alternate segmentations; cosine range -.216..1.0; complete span view is exactly invariant for 216/216 by construction from strict source bytes. This doesn't imply raw tokenization is unstable under ordinary deterministic encoding, but changing tokenization/stream chunking without a stable sensory convention can change the physical cue.
+
+In actual isolated CA3 native writer and cleanup, span-balanced distinct admitted contrast pairs retrieve own rows in 90/102 vs full raw 37/102 and filtered 34/102. Span-balanced still merges 12 contrasts in long-context case; no claim that equal span weighting proves semantic identity. Byte-level NFC/NFD remain distinct; ordinary normalized-language equivalence needs separate learned/appropriate normalization view and context-dependent proof rather than silent source collapse.
+
+## Follow-up: safe source identity and native physical path
+Reused previous detached admission guard, now keyed by exact recovered byte sequence (not answer), with canonical exact BPE IDs in native writer to keep output vocab untouched. 102 contrast cases: **0 false shared poles, 90 distinct writes, 12 deferred, 102/102 original traces intact**. 108 same-byte original vs base-byte-tokenized input repeats share the same pole and preserve trace. This is a control for source identity, not a proposal to replace learned semantic identity with a literal-byte dictionary.
+
+Post-matrix physical follow-up: 4 fixed prefixed examples (Chinese cat, sign, Hindi, emoji ZWJ) × 2 seeds × 4 fresh native arms (original BPE / byte expansion; full native q / span q), two actual physical ticks each in Flat, learning disabled. 64 real ticks, no SLL credit. Native raw alternative segmentation differs in input, router, EC and CA3 hashes for both ticks in 8/8 pairs; mesh/spike hashes remain unchanged at these sampled ticks. Span view gives exact same captured input/router/EC/CA3/mesh/spike trajectories for all 8/8 same-byte comparisons. This is a causal sensory control, not generated language or physically acquired A/B.
+
+## Research and next decision
+- [Unicode UAX #29](https://www.unicode.org/reports/tr29/) motivates preserving extended grapheme clusters. It expressly requires tailored lexical segmentation for several scripts; this reference is only a coarse structural view.
+- [Petrov et al., NeurIPS 2023](https://proceedings.nips.cc/paper_files/paper/2023/hash/74bb24dca8334adce292883b4b651eda-Abstract-Conference.html): tokenization disparities across languages motivate multilingual sensitivity tests; not a result about Ziwago.
+- [Xue et al., ByT5](https://aclanthology.org/2022.tacl-1.17/) demonstrates byte-based models' language and noise benefits, alongside sequence-length costs. Replacing the complete Ziwago decoder or its learning mechanism is not justified by this small native experiment.
+
+Rank next **neuromodulation of sensory attention**: the static lexical length heuristic was directly causal in the observed dilution. Test actual ACh/NE/DA context effects on query preparation and physical route separately from stable source identity; distinguish controlled chemistry intervention from merely reweighting the static input. Secondary: after independent role and temporal evidence, evaluate true held-out equivalence and scope, and compare adaptive span weighting to the constant-span baseline. No runtime activation until tests on real acquired/retained states, native read admission and long-context distractors. Preserve all original input bytes independently at ingress, including outer whitespace if task-sensitive (already lost by stock encode).
+
+## Reproducibility
+Actual source pin 4aa429014f4a06ddc96b5140081389e98d477b6b, runtime source SHA256 87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71, public GPT2 assets SHA verified, torch 2.16.0+cpu, 1 thread. 8 focused detached tests, 9 original native tokenizer tests (fixture ROOT redirected to public verified asset directory without modifying native code), 5 native word-address tests: 22 total pass. No full CI/GPU. `summary.json` includes aggregate counts and uncompressed SHA256; XZ receipts contain per-source IDs/byte spans and actual native output/physical hashes.
+
+```bash
+export PYTHONPATH=/path/to/pinned/checkout
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python probe.py --source /path/to/pinned/checkout --assets /path/to/assets --out new_receipt.json
+python followup.py --source /path/to/pinned/checkout --assets /path/to/assets --out new_followup.json
+python -m unittest -v test_span.py
+```
+Native code unchanged, main untouched; report-only experimental branch.

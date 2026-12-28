@@ -25,3 +25,5 @@ Window: 01:46:33–11:46:33 EET (28 Dec 23:46:33 UTC–29 Dec 09:46:33 UTC). Use
 
 ## Wave index
 Initial plan (this commit). Each wave adds a uniquely named report and reproducibility receipts.
+
+- **Wave 01 — [Source bytes and grapheme-aware span perception](wave-01-token-span/README.md)** | Area 1, tokenizer. Native pin 4aa4290; 108 paired cases, 102 contrast, 64 actual physical ticks, 22/22 focused/native tests. In 68/68 prefixed cases stock content filter collapsed distinct labels; raw native false shares 65/102 vs balanced span 12/102, exact byte guard 0/102 (12 deferred). Same-byte alternative segmentations gave exact invariant span cue 216/216 and physical trace 8/8; actual native raw alternative traces differ. No natural-language quality claim. Next priority: Area 2, actual neuromodulation/physical attention and stable identity separation; the stock lexical ACh weight is static.
