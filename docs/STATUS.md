@@ -2255,3 +2255,22 @@ edges,60 heldout. Noisy-fit clean reserve strict0/12→calibrated12/12
 exact/verified; noisy reserve still abstains; reserve shift strict12
 wrong proposals→0, majority abstain. No false native confirmation,
 explicit paid reserve; six focused tests. No production activation.
+
+## Deep Research V.36 — actual ordered public BPE pole comparator
+
+[Report](../reports/research/ordered_public_pole_v36/README.md).
+Native vs existing consistent and angle modes, 2 full native owners,
+48 free rollouts/969 total acquisition+free ticks. Both ordered arms
+actual query and event features change; exact 1/16→5/16 both,
+EOS 2→13/14; no both-order role success, no consistent-specific
+advantage. No default activation.
+
+## Deep Research V.37 — native idle FP32 component bound
+
+[Report](../reports/research/idle_roundoff_v37/README.md). 90 actual
+matched synapse clone pairs with 3078 unit local idle ticks,
+450/450 scalar roundoff bounds passed; native full owner parity
+only24/90 (1-tick and floor split2), next spikes90/90.
+Max post-teaching weight difference1.55e-6; HetSyn trace1.79e-6.
+Existing advance_idle not changed; no exact durable state or
+physical organism skip claim. Two focused tests.
