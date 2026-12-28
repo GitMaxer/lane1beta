@@ -1,0 +1,28 @@
+import torch,hashlib,pytest
+from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.research.tensor_tree_history import TensorTreeHistory,TensorTreeHistoryReader
+def test_exact_alias_and_equal_value_distinction_across_frames():
+    x=torch.tensor([1.,-0.,.5]);y=x.clone();a={"x":x,"alias":x,"distinct":y,2:[b"abc",torch.empty(0,dtype=torch.int64)]}
+    h=TensorTreeHistory();h.append(a);b={"x":x.clone(),"other":torch.ones(3)};h.append(b)
+    blob=h.pack();digest=hashlib.sha256(blob).hexdigest();r=TensorTreeHistoryReader(blob,digest)
+    z=r.frame(0);assert data_sha256(z)==data_sha256(a) and z["x"] is z["alias"] and z["x"] is not z["distinct"]
+    assert data_sha256(r.frame(1))==data_sha256(b)
+    assert len(h.records)==3
+    with pytest.raises(ValueError):TensorTreeHistoryReader(blob+b"x",digest)
+    with pytest.raises(ValueError):TensorTreeHistoryReader(blob,digest,max_decoded_bytes=1)
+
+def test_compressed_metadata_exact_and_bounded():
+    from ziwago.research.tensor_tree_history import MAGIC_Z
+    h=TensorTreeHistory(compress_metadata=True);tree={f"long_repeated_metadata_key_{i}":[1,2,3,"repeated"] for i in range(100)}
+    h.append(tree);blob=h.pack();digest=hashlib.sha256(blob).hexdigest();assert blob[:8]==MAGIC_Z
+    r=TensorTreeHistoryReader(blob,digest);assert r.frame(0)==tree
+    with pytest.raises(ValueError):TensorTreeHistoryReader(blob,digest,max_metadata_bytes=10)
+
+def test_preserve_nonoverlapping_transpose_stride_and_refuse_offset():
+    x=torch.arange(12,dtype=torch.float32).reshape(3,4).T;y=x.contiguous()
+    h=TensorTreeHistory(compress_metadata=True);h.append({"transposed":x,"dense":y})
+    b=h.pack();r=TensorTreeHistoryReader(b,hashlib.sha256(b).hexdigest()).frame(0)
+    assert torch.equal(r["transposed"],x) and r["transposed"].stride()==x.stride()
+    assert r["dense"].stride()==y.stride() and r["transposed"] is not r["dense"]
+    assert len(h.records)==1
+    with pytest.raises(ValueError):h.append({"offset":torch.arange(10)[1:]})

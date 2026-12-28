@@ -1,0 +1,5 @@
+# V453 Owner-scoped actual native teacher issuance registry
+
+Actual independent native source owners with same seed and same feature coordinates (True); separately attested scope from run identity and pretrain native digest. Real source capture receipt and weight bytes issued by source session started after initial native learn. Foreign capture refused atomically (True); exact historical own append (True) and original retraction (True). Original scope, snapshot anchor, issuance registry checked; no claim that caller-attested identity is external authentication. Actual foreign acquisition {'training_ticks': 32, 'teacher_ticks': 44}, old cost {'training_ticks': 32, 'teacher_ticks': 44}, new cost {'training_ticks': 16, 'teacher_ticks': 22}; history 25060B. Independent free raw query {'n': 4, 'exact': 2, 'ticks': 32}. Ledger exactness is not behavioral retention. [Panini](https://proceedings.mlr.press/v306/rajesh26a.html), [Divergence Decoding](https://proceedings.mlr.press/v306/merchant26a.html).
+
+Machine-readable [summary](summary.json), [native receipts](raw.json). Research-only, no execution permission or default/native main change.

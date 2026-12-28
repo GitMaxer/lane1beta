@@ -1,0 +1,127 @@
+{
+  "seed": 4577,
+  "contexts": [
+    "cafe",
+    "market",
+    "school",
+    "hotel"
+  ],
+  "training_ticks": 64,
+  "rule": [
+    4,
+    0.0
+  ],
+  "policy": [
+    1.0,
+    1.0,
+    0.01,
+    1
+  ],
+  "extra": 1,
+  "teacher_ticks": 88,
+  "teacher_rows": 16,
+  "negative_cost": {
+    "base": {
+      "n": 12,
+      "ticks": 60,
+      "eventful": 12
+    },
+    "easy": {
+      "n": 4,
+      "ticks": 20,
+      "eventful": 4
+    },
+    "hard": {
+      "n": 4,
+      "ticks": 20,
+      "eventful": 4
+    }
+  },
+  "groups": {
+    "easy_extra:exact": {
+      "n": 8,
+      "exact": 8,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 64
+    },
+    "easy_extra:para": {
+      "n": 8,
+      "exact": 8,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 64
+    },
+    "easy_extra:missing_pair": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 26
+    },
+    "easy_extra:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 20
+    },
+    "easy_extra:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 20
+    },
+    "easy_extra:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 26
+    },
+    "hard_missing_extra:exact": {
+      "n": 8,
+      "exact": 8,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 64
+    },
+    "hard_missing_extra:para": {
+      "n": 8,
+      "exact": 8,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 64
+    },
+    "hard_missing_extra:missing_pair": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 23
+    },
+    "hard_missing_extra:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 20
+    },
+    "hard_missing_extra:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 20
+    },
+    "hard_missing_extra:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 26
+    }
+  },
+  "release_permitted": false
+}

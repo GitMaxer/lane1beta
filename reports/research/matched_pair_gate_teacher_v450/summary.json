@@ -1,0 +1,205 @@
+{
+  "seed": 4541,
+  "contexts": [
+    "museum",
+    "gallery",
+    "archive"
+  ],
+  "training_ticks": 48,
+  "rule": [
+    4,
+    0.0
+  ],
+  "policy": [
+    1.0,
+    1.0,
+    0.01,
+    1
+  ],
+  "extra": 1,
+  "groups": {
+    "stock:stock:exact": {
+      "n": 6,
+      "exact": 6,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "stock:stock:para": {
+      "n": 6,
+      "exact": 5,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 45
+    },
+    "stock:stock:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 16
+    },
+    "stock:stock:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "stock:stock:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "stock:stock:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 21
+    },
+    "stock:gated:exact": {
+      "n": 6,
+      "exact": 3,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "stock:gated:para": {
+      "n": 6,
+      "exact": 2,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 45
+    },
+    "stock:gated:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 16
+    },
+    "stock:gated:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 21
+    },
+    "stock:gated:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "stock:gated:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 21
+    },
+    "matched:stock:exact": {
+      "n": 6,
+      "exact": 1,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "matched:stock:para": {
+      "n": 6,
+      "exact": 1,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "matched:stock:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 16
+    },
+    "matched:stock:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 24
+    },
+    "matched:stock:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 24
+    },
+    "matched:stock:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 24
+    },
+    "matched:gated:exact": {
+      "n": 6,
+      "exact": 6,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "matched:gated:para": {
+      "n": 6,
+      "exact": 5,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 48
+    },
+    "matched:gated:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 13
+    },
+    "matched:gated:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "matched:gated:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "matched:gated:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 18
+    }
+  },
+  "release_permitted": false,
+  "acquisition": {
+    "stock": {
+      "rows": 22,
+      "teacher_ticks": 66,
+      "negative_ticks": 50,
+      "negative_eventful": 10
+    },
+    "matched": {
+      "rows": 22,
+      "teacher_ticks": 66,
+      "negative_ticks": 50,
+      "negative_eventful": 10
+    }
+  }
+}

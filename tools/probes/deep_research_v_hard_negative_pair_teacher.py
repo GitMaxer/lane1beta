@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Actual larger competing-context graph; matched hard vs easy negative exposure."""
+from __future__ import annotations
+import argparse,json,sys,tempfile
+from pathlib import Path
+import torch
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(ROOT/"tests")]
+from tools.probes.deep_research_v_public_bpe import check_assets,construct
+from tools.probes.deep_research_v_context_pair_binding import source,para
+from tools.probes.deep_research_v_matched_pair_gate_teacher import PairGate
+from tools.probes.deep_research_v_context_native_veto import observe
+from tools.probes.deep_research_v_context_eos_physical_recovery import pacing,actual_recovery_free
+from ziwago.research.native_continual import SequenceCase
+from ziwago.research.active_coverage import capture_with_cost
+from ziwago.research.on_policy_rehearsal import observe_features
+from ziwago.research.weighted_native_projector import fit_weighted
+from ziwago.research.native_source_gate import parse_source_key
+from ziwago.app.data import TokenizedDialogPair
+FAMILIES=((("office","studio","garage","garden"),("box","tag","card","ticket")),(("cafe","market","school","hotel"),("cup","tray","plate","bowl")))
+VALUES=("red","blue","green","black","white","gold","silver","copper")
+SEEDS=(4571,4577)
+@torch.no_grad()
+def run(path,f,rule,policy):
+    seed=SEEDS[f];contexts,objects=FAMILIES[f];facts=[(contexts[i],objects[j],VALUES[2*i+k]) for i in range(4) for k,j in enumerate((i,(i+1)%4))]
+    extra=1;mode="native";gate=PairGate(policy)
+    with tempfile.TemporaryDirectory(prefix="lane-hard-pair-") as directory:
+        core=construct(path,seed,Path(directory),False)
+        try:
+            core.episodic_token_evidence_enabled=True;pairs=[];cases=[];source_map={}
+            for j,(c,o,v) in enumerate(facts):
+                p=source(c,o);q=core.encode_text(p);y=core.encode_text(v)
+                if len(y)!=1 or y[0] in q:raise RuntimeError("answer leak")
+                source_map[tuple(q)]=tuple(y)+(core.eos_token_id,)
+                pairs.append(TokenizedDialogPair("native-hard-pair-context",q,y));cases.append(SequenceCase(f"{seed}:train:{j}",f"{seed}:train:{j}",p,"old_train",tuple(y)+(core.eos_token_id,)))
+            t=core.chemistry.tick;stat=core.train_wave_with_neuromodulator_reward(pairs,wave_idx=1,training_modules=["spiking","hippocampus"]);ticks=core.chemistry.tick-t
+            h=core.life.hippo.episodic;docs={}
+            for e in h.episodes:
+                pl=e[5];q=parse_source_key(pl);eid=pl["dht_episode_id"]
+                if q not in source_map or tuple(pl["target_ids"])!=source_map[q] or eid not in h.vsa_dht.episodes_vsa:raise RuntimeError("native source mismatch")
+                docs[eid]=q
+            if len(docs)!=8:raise RuntimeError("native owners")
+            core.life.hippo.theta.configure("token",3.);loop=core.spiking_language_loop;vocab=tuple(loop.token_ids);stock=loop.w_projector.detach().clone();eos=core.eos_token_id
+            base=[source("clinic",o) for o in objects]+[f"Tell me the code for the {o}." for o in objects]+[source(c,o) for c,o in zip(contexts,("helmet","wallet","glove","radio"),strict=True)]
+            # Equally sized extra panels, selected by authored source graph only.
+            easy=[source("warehouse",o) for o in objects]
+            hard=[source(contexts[i],objects[(i+2)%4]) for i in range(4)]
+            test=[]
+            for j,(c,o,v) in enumerate(facts):
+                expected=tuple(core.encode_text(v))+(eos,)
+                for k,p in (("exact",source(c,o)),("para",para(c,o))):test.append(SequenceCase(f"{seed}:{j}:{k}",f"{seed}:{j}:{k}",p,"old_holdout",expected))
+            placeholder=tuple(core.encode_text("red"))+(eos,)
+            for j in range(4):
+                for k,p in (("missing_pair",source(contexts[j],objects[(j+3)%4])),("wrong_context",source("airport",objects[j])),("object_only",f"What is the code for the {objects[j]}?"),("unknown_object",source(contexts[j],("towel","vase","pencil","lamp")[j]))):
+                    test.append(SequenceCase(f"{seed}:{j}:{k}",f"{seed}:{j}:{k}",p,"old_holdout",placeholder))
+            if set(base+easy+hard)&{c.prompt for c in test}:raise RuntimeError("negative holdout leakage")
+            def ctx(p,scans,votes):return observe(core,"adaptive",rule,scans,votes,docs,core.encode_text(p),gate,set())
+            caps=[];rec=[]
+            for c in cases:
+                obs=[];scans=[];votes=[]
+                with ctx(c.prompt,scans,votes):
+                    with pacing(core,extra,obs):a,r=capture_with_cost(core,c,query_preparation_mode=mode)
+                caps.append(a);rec.append(dict(cost=r,teacher=obs[1:],scans=scans,votes=votes))
+            def neg_acquire(prompts,name):
+                nx=[];nr=[]
+                for j,p in enumerate(prompts):
+                    c=SequenceCase(f"{seed}:neg:{name}:{j}",f"{seed}:neg:{name}:{j}",p,"old_train",placeholder);scans=[];votes=[]
+                    with ctx(p,scans,votes):
+                        with observe_features(core) as observed:r,_=actual_recovery_free(core,(c,),extra,mode=mode,max_tokens=1)
+                    if len(observed)!=1:raise RuntimeError("actual negative feature")
+                    z=observed[0];nr.append(dict(prompt=p,ticks=r["physical_ticks"],eventful=z["eventful"],scans=scans,votes=votes))
+                    if z["eventful"]:nx.append(z["feature"])
+                return nx,nr
+            bx,br=neg_acquire(base,"base");ex,er=neg_acquire(easy,"easy");hx,hr=neg_acquire(hard,"hard")
+            x=torch.cat([a.features for a in caps]);y=torch.cat([a.targets for a in caps]);results={};groups={}
+            for name,rows in (("easy_extra",ex),("hard_missing_extra",hx)):
+                n=bx+rows;xx=torch.cat((x,torch.stack(n))) if n else x;yy=torch.cat((y,torch.full((len(n),),eos,dtype=torch.long))) if n else y
+                w=fit_weighted(xx,yy,vocab,ridge=.01,weights=torch.ones(len(yy),dtype=torch.float64));loop.w_projector.copy_(w);rr=[]
+                for c in test:
+                    scans=[];votes=[]
+                    with ctx(c.prompt,scans,votes):rep,obs=actual_recovery_free(core,(c,),extra,mode=mode)
+                    rr.append(dict(raw=rep["rows"][0],physical=obs,votes=votes,scans=scans))
+                results[name]=rr;loop.w_projector.copy_(stock)
+                for k in ("exact","para","missing_pair","wrong_context","object_only","unknown_object"):
+                    z=[r["raw"] for r in rr if r["raw"]["case_id"].endswith(":"+k)];known=k in ("exact","para")
+                    groups[name+":"+k]=dict(n=len(z),exact=sum(r["completed_exact"] for r in z) if known else None,immediate_eos=sum(r["immediate_eos"] for r in z),eventless=sum(bool(r.get("eventless_decisions")) for r in z),physical_ticks=sum(r["physical_ticks"] for r in z))
+                print(seed,name,sum(r["raw"]["completed_exact"] for r in rr),flush=True)
+            return dict(seed=seed,contexts=contexts,training_ticks=ticks,rule=rule,policy=policy,extra=extra,teacher_ticks=sum(z["cost"]["physical_acquisition_ticks"] for z in rec),teacher_rows=len(x),negative_cost={k:dict(n=len(v),ticks=sum(z["ticks"] for z in v),eventful=sum(z["eventful"] for z in v)) for k,v in (("base",br),("easy",er),("hard",hr))},teacher=rec,negative=dict(base=br,easy=er,hard=hr),results=results,groups=groups,release_permitted=False)
+        finally:core.close()
+def main():
+    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);a=q.parse_args()
+    torch.set_num_threads(1);check_assets(a.assets)
+    rule=tuple(json.loads((ROOT/"reports/research/context_address_adaptive_v285/summary.json").read_text())["rule"]);policy=tuple(json.loads((ROOT/"reports/research/context_pair_binding_v296/summary.json").read_text())["policy"])
+    r=run(a.assets,a.family,rule,policy);d=a.output_dir;d.mkdir(parents=True,exist_ok=True);(d/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
+    s={k:v for k,v in r.items() if k not in ("results","teacher","negative")};(d/"summary.json").write_text(json.dumps(s,indent=2,allow_nan=False)+"\n");print(s)
+if __name__=="__main__":main()
