@@ -13,6 +13,9 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +24,10 @@ jobs:
       - run: python -m pip install numpy==2.3.5
       - run: python -m unittest discover -s experiments/relational_fiber -p 'test_*.py' -v
       - run: python experiments/relational_fiber/audit.py --out rfc-audit.json
+      - run: python experiments/relational_fiber/role_audit.py --out rfc02-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: rfc-audit
-          path: rfc-audit.json
+          path: |
+            rfc-audit.json
+            rfc02-audit.json

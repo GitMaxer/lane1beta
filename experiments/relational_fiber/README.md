@@ -98,3 +98,10 @@ activity, and native paired evidence before promotion to main.
 - Sun et al., RotatE (2019), https://arxiv.org/abs/1902.10197 —
   relations as geometric transforms. RFC-01 is a ZIWAGO-specific engineering
   combination of known principles, not a claim of first discovery.
+
+## RFC-02
+
+[Emergent Multidimensional Role Geometry](RFC02.md) adds an unlabeled
+predictive projection, local role-bank plasticity, independently confirmed
+append-only role birth, and a continuous role-fibre kernel. Its dedicated
+audit is `role_audit.py`; the original RFC-01 audit remains a regression gate.
