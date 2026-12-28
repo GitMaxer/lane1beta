@@ -1,0 +1,3 @@
+# V232 — Frozen acoustic native compact-only resource owner
+
+Fresh24 SHD actual recordings, same V231 strict isolated frozen CPU owner scope; dense u_syn absent between actual native clock and drive. Actual17,280 advances17,280 drives all matched bitwise, native resource restored exact on close; subsequent morphology cannot use closed scope. Persistent resource 32×/128×/256× fewer bytes width64/256/512, excludes mask/effective W/all other state. Actual native clock121/131/139ms vs compact225/224/233ms; drive109/129/150 vs149/164/185ms. Conversion open34–52ms. Negative runtime benefit, actual persistent resource reduction only, no default.
