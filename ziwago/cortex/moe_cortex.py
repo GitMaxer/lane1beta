@@ -210,6 +210,10 @@ def export_runtime_tree(value, exclude=(), _tensor_memo=None,
     if isinstance(value, dict):
         return {k: export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for k, v in value.items() if not callable(v)}
     if isinstance(value, list):
+        if type(value) is not list:
+            from ..research.cam_packed_episode import PackedEpisodeBank
+            if type(value) is PackedEpisodeBank:
+                raise RuntimeError("Unpack disposable episode bank before runtime export")
         return [export_runtime_tree(v, _tensor_memo=_tensor_memo, reuse_tensors=reuse_tensors, _versions=_versions) for v in value]
     if isinstance(value, (tuple, set)):
         values = sorted(value, key=repr) if isinstance(value, set) else value

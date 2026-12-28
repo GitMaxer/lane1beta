@@ -835,6 +835,8 @@ class Hippocampus:
             del self.episode_epochs[n:]
 
     def _validate_rem_bank(self) -> None:
+        from ..research.cam_packed_episode import assert_writable_episode_bank
+        assert_writable_episode_bank(self)
         # Legacy checkpoints may contain rank-one populations. Reject a bad
         # bank before aging it or writing semantic/CA3 bridges, and accept a
         # one-sample legacy vector through the same leading-batch convention
@@ -1275,6 +1277,8 @@ class Hippocampus:
                       language_payload: Optional[Dict[str, object]] = None,
                       context: Optional[torch.Tensor] = None, *,
                       chronology: Optional[Dict[str, object]] = None) -> bool:
+        from ..research.cam_packed_episode import assert_writable_episode_bank
+        assert_writable_episode_bank(self)
         ec = self._episode_population(ec, "EC", self.cfg.n_ec)
         dg = self._episode_population(dg, "DG", self.cfg.n_dg)
         ca3 = self._episode_population(ca3, "CA3", self.cfg.n_ca3)
@@ -1497,6 +1501,8 @@ class Hippocampus:
         Valid explicit ownership is reserved first. Contested IDs and capacity
         limits leave unresolved links reported rather than silently evicting.
         """
+        from ..research.cam_packed_episode import assert_writable_episode_bank
+        assert_writable_episode_bank(self)
         dht = getattr(self, "vsa_dht", None)
         if dht is None:
             return {"status": "unavailable", "reason": "missing_vsa_dht"}

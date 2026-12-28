@@ -137,6 +137,10 @@ def data_sha256(value: Any, *, omit_paths=()) -> str:
                 tensor_hashes[id(child)] = digest
             put(h, b"t", str((str(child.dtype), tuple(child.shape))).encode("ascii") + b"\0" + digest)
         elif isinstance(child, tuple) or (not key and isinstance(child, list)):
+            if isinstance(child, list) and type(child) is not list:
+                from ..research.cam_packed_episode import PackedEpisodeBank
+                if type(child) is PackedEpisodeBank:
+                    raise HandoffError("Explicitly decode packed episode bank before logical fingerprint")
             put(h, b"q" if isinstance(child, tuple) else b"l", struct.pack(">Q", len(child)))
             for i, element in enumerate(child):
                 visit(h, element, path + (i,), key=key)
