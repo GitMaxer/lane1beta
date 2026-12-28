@@ -16,8 +16,8 @@ CONTEXT_GAIN = 0.12
 
 
 @torch.no_grad()
-def recall_successor(vectors: torch.Tensor, *, shift_values: bool = False):
-    """Recursive ridge prediction with one content-event eligibility.
+def recall_successor(vectors: torch.Tensor, *, shift_values: bool = False, lag: int = 1):
+    """Recursive ridge prediction over a delayed content-event pair.
 
     P is the regularized inverse key covariance. M maps a presynaptic
     direction to the following vector. A cyclic shift of *values alone*
@@ -27,12 +27,14 @@ def recall_successor(vectors: torch.Tensor, *, shift_values: bool = False):
             or vectors.ndim != 2 or vectors.shape[1] != 64
             or not 3 <= len(vectors) <= WINDOW or not vectors.isfinite().all()):
         raise ValueError("Expected 3..64 finite 64D floating-point vectors")
+    if type(lag) is not int or not 1 <= lag <= len(vectors)-2:
+        raise ValueError("Lag must leave a completed write before the cue")
     x = vectors.double()
     norms = x.norm(dim=1, keepdim=True)
     if not norms.isfinite().all() or (norms <= 1e-12).any():
         raise ValueError("Invalid sensory vector norm")
     x = x / norms
-    keys, values, cue = x[:-2], x[1:-1], x[-1]
+    keys, values, cue = x[:-(lag+1)], x[lag:-1], x[-1]
     if shift_values:
         values = values.roll(-1, 0)
 
@@ -68,6 +70,11 @@ def successor_query(core, prompt_ids, native, *, shift_values=False):
     report.update(details)
     if recalled is None:
         return native, report
+    return transmit_successor(core, recalled, native, report)
+
+
+def transmit_successor(core, recalled, native, report):
+    """One temporal transmission after selection, never one per attempted lag."""
     transmitted = core._transmit_temporal_vector(recalled.to(native))
     if not transmitted.isfinite().all() or transmitted.shape != native.shape:
         raise ValueError("Invalid successor transmission")

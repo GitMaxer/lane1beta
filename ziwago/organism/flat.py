@@ -1042,8 +1042,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired",
-                                         "successor", "successor_shift"))
+    SUCCESSOR_MODES = frozenset(("successor", "successor_shift", "multiscale", "multiscale_rotated"))
+    QUERY_PREPARATION_MODES = SUCCESSOR_MODES | frozenset((
+        "native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
 
     eos_token_id = 50256
 
@@ -2483,8 +2484,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
-        successor = query_preparation_mode in {"successor", "successor_shift"}
-        shift_values = query_preparation_mode == "successor_shift"
+        successor = query_preparation_mode in ZiwagoPureSynapticDialogueOrganismV14.SUCCESSOR_MODES
+        trace_mode = query_preparation_mode
         if successor:
             # Preserve CA3/contrast routing. Only a single sensory pole may change.
             query_preparation_mode = "native"
@@ -2526,9 +2527,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if len(poles) != 1 or use_ngrams:
                     details = dict(status="multiple_poles" if len(poles) != 1 else "ngram_route")
                 else:
-                    from ..cognition.language.successor_trace import successor_query
-                    q_vec, details = successor_query(
-                        self, prompt_ids, q_vec, shift_values=shift_values)
+                    if trace_mode in {"multiscale", "multiscale_rotated"}:
+                        from ..cognition.language.multiscale import multiscale_query
+                        q_vec, details = multiscale_query(
+                            self, prompt_ids, q_vec, rotate=trace_mode == "multiscale_rotated")
+                    else:
+                        from ..cognition.language.successor_trace import successor_query
+                        q_vec, details = successor_query(
+                            self, prompt_ids, q_vec, shift_values=trace_mode == "successor_shift")
                     poles = [q_vec]
                 if successor_report is not None:
                     successor_report.update(details)
@@ -6209,7 +6215,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             enable_multi_hop=enable_multi_hop, role_filler_bindings=slot_bindings, fast=True,
             query_preparation_mode=query_preparation_mode,
             **({"successor_report": successor_report}
-               if query_preparation_mode in {"successor", "successor_shift"} else {}))
+               if query_preparation_mode in ZiwagoPureSynapticDialogueOrganismV14.SUCCESSOR_MODES else {}))
 
         if imprinted > 0:
             self.last_identity_profile_used = True

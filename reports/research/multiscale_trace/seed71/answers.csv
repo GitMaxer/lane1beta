@@ -1,0 +1,181 @@
+stage,case,family,gap,selected_lag,prompt,expected,output,decision_ids,finish,exact_eos,ticks,gate
+A,A-heldout-0-green,A,,,A green ribbon flutters. State its color.,green,green,"[4077, 50256]",learned_eos,True,4,unfamiliar
+A,A-heldout-0-yellow,A,,,A yellow ribbon flutters. State its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,unfamiliar
+A,B-heldout-0-orange,B,,,A orange kite flies. State its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,unfamiliar
+A,B-heldout-0-purple,B,,,A purple kite flies. State its color.,purple,purple,"[14032, 50256]",learned_eos,True,4,unfamiliar
+A,R-heldout-0-0-0,R,0,1,The blanket is green and the window is yellow. State the color of the blanket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,R-heldout-0-0-1,R,0,1,The blanket is green and the window is yellow. State the color of the window.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,R-heldout-0-1-0,R,0,1,The blanket is yellow and the window is green. State the color of the blanket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,R-heldout-0-1-1,R,0,1,The blanket is yellow and the window is green. State the color of the window.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,new-0-0-0,new,0,1,The ticket is green and the jacket is yellow. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,new-0-0-1,new,0,1,The ticket is green and the jacket is yellow. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,new-0-1-0,new,0,1,The ticket is yellow and the jacket is green. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,new-0-1-1,new,0,1,The ticket is yellow and the jacket is green. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,delay-0-0-0,delay,0,1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,delay-0-0-1,delay,0,1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,delay-0-1-0,delay,0,1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,delay-0-1-1,delay,0,1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,gap-0-0-0,gap,1,1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the ticket.,green,,[50256],learned_eos,False,3,recalled
+A,gap-0-0-1,gap,1,1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the jacket.,yellow,,[50256],learned_eos,False,3,recalled
+A,gap-0-1-0,gap,1,1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the ticket.,yellow,,[50256],learned_eos,False,3,recalled
+A,gap-0-1-1,gap,1,1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the jacket.,green,,[50256],learned_eos,False,3,recalled
+A,new-1-0-0,new,0,1,The mirror is green and the garden is yellow. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,new-1-0-1,new,0,1,The mirror is green and the garden is yellow. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,new-1-1-0,new,0,1,The mirror is yellow and the garden is green. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,new-1-1-1,new,0,1,The mirror is yellow and the garden is green. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,delay-1-0-0,delay,0,1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,delay-1-0-1,delay,0,1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,delay-1-1-0,delay,0,1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,delay-1-1-1,delay,0,1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,gap-1-0-0,gap,1,1,The mirror is clearly green and the garden is clearly yellow. Give the color of the mirror.,green,,[50256],learned_eos,False,3,recalled
+A,gap-1-0-1,gap,1,1,The mirror is clearly green and the garden is clearly yellow. Give the color of the garden.,yellow,green green,"[4077, 4077, 50256]",learned_eos,False,5,recalled
+A,gap-1-1-0,gap,1,1,The mirror is clearly yellow and the garden is clearly green. Give the color of the mirror.,yellow,,[50256],learned_eos,False,3,recalled
+A,gap-1-1-1,gap,1,1,The mirror is clearly yellow and the garden is clearly green. Give the color of the garden.,green,green green,"[4077, 4077, 50256]",learned_eos,False,5,recalled
+A,equal-00-0-0,distance,0,1,The painting is green and the clock is yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,equal-00-0-1,distance,0,1,The painting is green and the clock is yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,equal-00-1-0,distance,0,1,The painting is yellow and the clock is green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,equal-00-1-1,distance,0,1,The painting is yellow and the clock is green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,equal-11-0-0,distance,1,1,The painting is visibly green and the clock is obviously yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,equal-11-0-1,distance,1,1,The painting is visibly green and the clock is obviously yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-11-1-0,distance,1,1,The painting is visibly yellow and the clock is obviously green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-11-1-1,distance,1,1,The painting is visibly yellow and the clock is obviously green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,equal-22-0-0,distance,2,1,The painting is a rather deep green and the clock is a rather deep yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,equal-22-0-1,distance,2,1,The painting is a rather deep green and the clock is a rather deep yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-22-1-0,distance,2,1,The painting is a rather deep yellow and the clock is a rather deep green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-22-1-1,distance,2,1,The painting is a rather deep yellow and the clock is a rather deep green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,equal-33-0-0,distance,3,1,The painting is still a bright shade of green and the clock is still a bright shade of yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,equal-33-0-1,distance,3,1,The painting is still a bright shade of green and the clock is still a bright shade of yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-33-1-0,distance,3,1,The painting is still a bright shade of yellow and the clock is still a bright shade of green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-33-1-1,distance,3,1,The painting is still a bright shade of yellow and the clock is still a bright shade of green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,equal-44-0-0,distance,4,1,The painting is still a very bright shade of green and the clock is still a very bright shade of yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,equal-44-0-1,distance,4,1,The painting is still a very bright shade of green and the clock is still a very bright shade of yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-44-1-0,distance,4,1,The painting is still a very bright shade of yellow and the clock is still a very bright shade of green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-44-1-1,distance,4,1,The painting is still a very bright shade of yellow and the clock is still a very bright shade of green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,equal-77-0-0,distance,7,1,The painting is what most people would call a very bright shade of green and the clock is what most people would call a very bright shade of yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,equal-77-0-1,distance,7,1,The painting is what most people would call a very bright shade of green and the clock is what most people would call a very bright shade of yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-77-1-0,distance,7,1,The painting is what most people would call a very bright shade of yellow and the clock is what most people would call a very bright shade of green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,equal-77-1-1,distance,7,1,The painting is what most people would call a very bright shade of yellow and the clock is what most people would call a very bright shade of green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-03-0-0,mixed,0,1,The bowl is green and the pillow is still a bright shade of yellow. Give the color of the bowl.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+A,mixed-03-0-1,mixed,3,1,The bowl is green and the pillow is still a bright shade of yellow. Give the color of the pillow.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-03-1-0,mixed,0,1,The bowl is yellow and the pillow is still a bright shade of green. Give the color of the bowl.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+A,mixed-03-1-1,mixed,3,1,The bowl is yellow and the pillow is still a bright shade of green. Give the color of the pillow.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-42-0-0,mixed,4,1,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the bowl.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-42-0-1,mixed,2,1,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the pillow.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-42-1-0,mixed,4,1,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the bowl.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-42-1-1,mixed,2,1,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the pillow.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-17-0-0,mixed,1,1,The bowl is visibly green and the pillow is what most people would call a very bright shade of yellow. Give the color of the bowl.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-17-0-1,mixed,7,1,The bowl is visibly green and the pillow is what most people would call a very bright shade of yellow. Give the color of the pillow.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-17-1-0,mixed,1,1,The bowl is visibly yellow and the pillow is what most people would call a very bright shade of green. Give the color of the bowl.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-17-1-1,mixed,7,1,The bowl is visibly yellow and the pillow is what most people would call a very bright shade of green. Give the color of the pillow.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-65-0-0,mixed,6,1,The bowl is what most people would call a bright shade of green and the pillow is still a surprisingly deep dark shade of yellow. Give the color of the bowl.,green,,[50256],learned_eos,False,3,recalled
+A,mixed-65-0-1,mixed,5,1,The bowl is what most people would call a bright shade of green and the pillow is still a surprisingly deep dark shade of yellow. Give the color of the pillow.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-65-1-0,mixed,6,1,The bowl is what most people would call a bright shade of yellow and the pillow is still a surprisingly deep dark shade of green. Give the color of the bowl.,yellow,,[50256],learned_eos,False,3,recalled
+A,mixed-65-1-1,mixed,5,1,The bowl is what most people would call a bright shade of yellow and the pillow is still a surprisingly deep dark shade of green. Give the color of the pillow.,green,,[50256],learned_eos,False,3,recalled
+A,limit-88-0-0,limit,8,1,The painting is what most people would probably call a very bright shade of green and the clock is what most people would probably call a very bright shade of yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,recalled
+A,limit-88-0-1,limit,8,1,The painting is what most people would probably call a very bright shade of green and the clock is what most people would probably call a very bright shade of yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,recalled
+A,limit-88-1-0,limit,8,1,The painting is what most people would probably call a very bright shade of yellow and the clock is what most people would probably call a very bright shade of green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,recalled
+A,limit-88-1-1,limit,8,1,The painting is what most people would probably call a very bright shade of yellow and the clock is what most people would probably call a very bright shade of green. Give the color of the clock.,green,,[50256],learned_eos,False,3,recalled
+A,lure-00-0-0,lure,4,1,The painting is beside the yellow bench but clearly green and the clock is beside the green bench but clearly yellow. Give the color of the painting.,green,orange orange,"[10912, 10912, 50256]",learned_eos,False,5,recalled
+A,lure-00-0-1,lure,4,1,The painting is beside the yellow bench but clearly green and the clock is beside the green bench but clearly yellow. Give the color of the clock.,yellow,orange orange,"[10912, 10912, 50256]",learned_eos,False,5,recalled
+A,lure-00-1-0,lure,4,1,The painting is beside the green bench but clearly yellow and the clock is beside the yellow bench but clearly green. Give the color of the painting.,yellow,orange orange,"[10912, 10912, 50256]",learned_eos,False,5,recalled
+A,lure-00-1-1,lure,4,1,The painting is beside the green bench but clearly yellow and the clock is beside the yellow bench but clearly green. Give the color of the clock.,green,orange orange,"[10912, 10912, 50256]",learned_eos,False,5,recalled
+A,palette-23-0-0,palette,2,1,The painting is a rather deep orange and the clock is still a bright shade of purple. Give the color of the painting.,orange,,[50256],learned_eos,False,3,recalled
+A,palette-23-0-1,palette,3,1,The painting is a rather deep orange and the clock is still a bright shade of purple. Give the color of the clock.,purple,,[50256],learned_eos,False,3,recalled
+A,palette-23-1-0,palette,2,1,The painting is a rather deep purple and the clock is still a bright shade of orange. Give the color of the painting.,purple,,[50256],learned_eos,False,3,recalled
+A,palette-23-1-1,palette,3,1,The painting is a rather deep purple and the clock is still a bright shade of orange. Give the color of the clock.,orange,,[50256],learned_eos,False,3,recalled
+B,A-heldout-0-green,A,,,A green ribbon flutters. State its color.,green,green,"[4077, 50256]",learned_eos,True,4,fallback
+B,A-heldout-0-yellow,A,,,A yellow ribbon flutters. State its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,fallback
+B,B-heldout-0-orange,B,,,A orange kite flies. State its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,fallback
+B,B-heldout-0-purple,B,,,A purple kite flies. State its color.,purple,purple,"[14032, 50256]",learned_eos,True,4,fallback
+B,R-heldout-0-0-0,R,0,1,The blanket is green and the window is yellow. State the color of the blanket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,R-heldout-0-0-1,R,0,1,The blanket is green and the window is yellow. State the color of the window.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,R-heldout-0-1-0,R,0,1,The blanket is yellow and the window is green. State the color of the blanket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,R-heldout-0-1-1,R,0,1,The blanket is yellow and the window is green. State the color of the window.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,new-0-0-0,new,0,1,The ticket is green and the jacket is yellow. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,new-0-0-1,new,0,1,The ticket is green and the jacket is yellow. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,new-0-1-0,new,0,1,The ticket is yellow and the jacket is green. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,new-0-1-1,new,0,1,The ticket is yellow and the jacket is green. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,delay-0-0-0,delay,0,1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,delay-0-0-1,delay,0,1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,delay-0-1-0,delay,0,1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,delay-0-1-1,delay,0,1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,gap-0-0-0,gap,1,2,The ticket is clearly green and the jacket is clearly yellow. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,gap-0-0-1,gap,1,2,The ticket is clearly green and the jacket is clearly yellow. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,gap-0-1-0,gap,1,2,The ticket is clearly yellow and the jacket is clearly green. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,gap-0-1-1,gap,1,2,The ticket is clearly yellow and the jacket is clearly green. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,new-1-0-0,new,0,1,The mirror is green and the garden is yellow. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,new-1-0-1,new,0,1,The mirror is green and the garden is yellow. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,new-1-1-0,new,0,1,The mirror is yellow and the garden is green. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,new-1-1-1,new,0,1,The mirror is yellow and the garden is green. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,delay-1-0-0,delay,0,1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,delay-1-0-1,delay,0,1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,delay-1-1-0,delay,0,1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,delay-1-1-1,delay,0,1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,gap-1-0-0,gap,1,2,The mirror is clearly green and the garden is clearly yellow. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,gap-1-0-1,gap,1,2,The mirror is clearly green and the garden is clearly yellow. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,gap-1-1-0,gap,1,2,The mirror is clearly yellow and the garden is clearly green. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,gap-1-1-1,gap,1,2,The mirror is clearly yellow and the garden is clearly green. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-00-0-0,distance,0,1,The painting is green and the clock is yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-00-0-1,distance,0,1,The painting is green and the clock is yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-00-1-0,distance,0,1,The painting is yellow and the clock is green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-00-1-1,distance,0,1,The painting is yellow and the clock is green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-11-0-0,distance,1,2,The painting is visibly green and the clock is obviously yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-11-0-1,distance,1,2,The painting is visibly green and the clock is obviously yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-11-1-0,distance,1,2,The painting is visibly yellow and the clock is obviously green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-11-1-1,distance,1,2,The painting is visibly yellow and the clock is obviously green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-22-0-0,distance,2,3,The painting is a rather deep green and the clock is a rather deep yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-22-0-1,distance,2,3,The painting is a rather deep green and the clock is a rather deep yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-22-1-0,distance,2,3,The painting is a rather deep yellow and the clock is a rather deep green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-22-1-1,distance,2,3,The painting is a rather deep yellow and the clock is a rather deep green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-33-0-0,distance,3,4,The painting is still a bright shade of green and the clock is still a bright shade of yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-33-0-1,distance,3,4,The painting is still a bright shade of green and the clock is still a bright shade of yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-33-1-0,distance,3,4,The painting is still a bright shade of yellow and the clock is still a bright shade of green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-33-1-1,distance,3,4,The painting is still a bright shade of yellow and the clock is still a bright shade of green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-44-0-0,distance,4,5,The painting is still a very bright shade of green and the clock is still a very bright shade of yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-44-0-1,distance,4,5,The painting is still a very bright shade of green and the clock is still a very bright shade of yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-44-1-0,distance,4,5,The painting is still a very bright shade of yellow and the clock is still a very bright shade of green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-44-1-1,distance,4,5,The painting is still a very bright shade of yellow and the clock is still a very bright shade of green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-77-0-0,distance,7,8,The painting is what most people would call a very bright shade of green and the clock is what most people would call a very bright shade of yellow. Give the color of the painting.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,equal-77-0-1,distance,7,8,The painting is what most people would call a very bright shade of green and the clock is what most people would call a very bright shade of yellow. Give the color of the clock.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-77-1-0,distance,7,8,The painting is what most people would call a very bright shade of yellow and the clock is what most people would call a very bright shade of green. Give the color of the painting.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,equal-77-1-1,distance,7,8,The painting is what most people would call a very bright shade of yellow and the clock is what most people would call a very bright shade of green. Give the color of the clock.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-03-0-0,mixed,0,1,The bowl is green and the pillow is still a bright shade of yellow. Give the color of the bowl.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-03-0-1,mixed,3,4,The bowl is green and the pillow is still a bright shade of yellow. Give the color of the pillow.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-03-1-0,mixed,0,1,The bowl is yellow and the pillow is still a bright shade of green. Give the color of the bowl.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-03-1-1,mixed,3,4,The bowl is yellow and the pillow is still a bright shade of green. Give the color of the pillow.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-42-0-0,mixed,4,5,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the bowl.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-42-0-1,mixed,2,3,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the pillow.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-42-1-0,mixed,4,5,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the bowl.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-42-1-1,mixed,2,3,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the pillow.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-17-0-0,mixed,1,2,The bowl is visibly green and the pillow is what most people would call a very bright shade of yellow. Give the color of the bowl.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-17-0-1,mixed,7,8,The bowl is visibly green and the pillow is what most people would call a very bright shade of yellow. Give the color of the pillow.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-17-1-0,mixed,1,2,The bowl is visibly yellow and the pillow is what most people would call a very bright shade of green. Give the color of the bowl.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-17-1-1,mixed,7,8,The bowl is visibly yellow and the pillow is what most people would call a very bright shade of green. Give the color of the pillow.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-65-0-0,mixed,6,7,The bowl is what most people would call a bright shade of green and the pillow is still a surprisingly deep dark shade of yellow. Give the color of the bowl.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,mixed-65-0-1,mixed,5,6,The bowl is what most people would call a bright shade of green and the pillow is still a surprisingly deep dark shade of yellow. Give the color of the pillow.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-65-1-0,mixed,6,7,The bowl is what most people would call a bright shade of yellow and the pillow is still a surprisingly deep dark shade of green. Give the color of the bowl.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,contrast
+B,mixed-65-1-1,mixed,5,6,The bowl is what most people would call a bright shade of yellow and the pillow is still a surprisingly deep dark shade of green. Give the color of the pillow.,green,green,"[4077, 50256]",learned_eos,True,4,contrast
+B,limit-88-0-0,limit,8,1,The painting is what most people would probably call a very bright shade of green and the clock is what most people would probably call a very bright shade of yellow. Give the color of the painting.,green,,[50256],learned_eos,False,3,fallback
+B,limit-88-0-1,limit,8,1,The painting is what most people would probably call a very bright shade of green and the clock is what most people would probably call a very bright shade of yellow. Give the color of the clock.,yellow,,[50256],learned_eos,False,3,fallback
+B,limit-88-1-0,limit,8,1,The painting is what most people would probably call a very bright shade of yellow and the clock is what most people would probably call a very bright shade of green. Give the color of the painting.,yellow,,[50256],learned_eos,False,3,fallback
+B,limit-88-1-1,limit,8,1,The painting is what most people would probably call a very bright shade of yellow and the clock is what most people would probably call a very bright shade of green. Give the color of the clock.,green,,[50256],learned_eos,False,3,fallback
+B,lure-00-0-0,lure,4,2,The painting is beside the yellow bench but clearly green and the clock is beside the green bench but clearly yellow. Give the color of the painting.,green,yellow,"[7872, 50256]",learned_eos,False,4,contrast
+B,lure-00-0-1,lure,4,2,The painting is beside the yellow bench but clearly green and the clock is beside the green bench but clearly yellow. Give the color of the clock.,yellow,green,"[4077, 50256]",learned_eos,False,4,contrast
+B,lure-00-1-0,lure,4,2,The painting is beside the green bench but clearly yellow and the clock is beside the yellow bench but clearly green. Give the color of the painting.,yellow,green,"[4077, 50256]",learned_eos,False,4,contrast
+B,lure-00-1-1,lure,4,2,The painting is beside the green bench but clearly yellow and the clock is beside the yellow bench but clearly green. Give the color of the clock.,green,yellow,"[7872, 50256]",learned_eos,False,4,contrast
+B,palette-23-0-0,palette,2,3,The painting is a rather deep orange and the clock is still a bright shade of purple. Give the color of the painting.,orange,,[50256],learned_eos,False,3,contrast
+B,palette-23-0-1,palette,3,4,The painting is a rather deep orange and the clock is still a bright shade of purple. Give the color of the clock.,purple,purple,"[14032, 50256]",learned_eos,True,4,contrast
+B,palette-23-1-0,palette,2,3,The painting is a rather deep purple and the clock is still a bright shade of orange. Give the color of the painting.,purple,purple,"[14032, 50256]",learned_eos,True,4,contrast
+B,palette-23-1-1,palette,3,4,The painting is a rather deep purple and the clock is still a bright shade of orange. Give the color of the clock.,orange,,[50256],learned_eos,False,3,contrast
+C,gap-0-0-0,gap,1,1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the ticket.,green,,[50256],learned_eos,False,3,fallback
+C,gap-0-0-1,gap,1,1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the jacket.,yellow,,[50256],learned_eos,False,3,fallback
+C,gap-0-1-0,gap,1,1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the ticket.,yellow,,[50256],learned_eos,False,3,fallback
+C,gap-0-1-1,gap,1,1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the jacket.,green,,[50256],learned_eos,False,3,fallback
+C,gap-1-0-0,gap,1,1,The mirror is clearly green and the garden is clearly yellow. Give the color of the mirror.,green,,[50256],learned_eos,False,3,fallback
+C,gap-1-0-1,gap,1,1,The mirror is clearly green and the garden is clearly yellow. Give the color of the garden.,yellow,green green,"[4077, 4077, 50256]",learned_eos,False,5,fallback
+C,gap-1-1-0,gap,1,1,The mirror is clearly yellow and the garden is clearly green. Give the color of the mirror.,yellow,,[50256],learned_eos,False,3,fallback
+C,gap-1-1-1,gap,1,1,The mirror is clearly yellow and the garden is clearly green. Give the color of the garden.,green,green green,"[4077, 4077, 50256]",learned_eos,False,5,fallback
+C,mixed-42-0-0,mixed,4,1,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the bowl.,green,,[50256],learned_eos,False,3,fallback
+C,mixed-42-0-1,mixed,2,1,The bowl is still a very bright shade of green and the pillow is a rather deep yellow. Give the color of the pillow.,yellow,,[50256],learned_eos,False,3,fallback
+C,mixed-42-1-0,mixed,4,1,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the bowl.,yellow,,[50256],learned_eos,False,3,fallback
+C,mixed-42-1-1,mixed,2,1,The bowl is still a very bright shade of yellow and the pillow is a rather deep green. Give the color of the pillow.,green,,[50256],learned_eos,False,3,fallback
