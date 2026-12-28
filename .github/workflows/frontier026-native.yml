@@ -1,0 +1,88 @@
+name: Frontier 02.6 adaptive synaptic consolidation
+
+on:
+  push:
+    branches:
+      - research/frontier-026-adaptive-consolidation
+    paths:
+      - tools/probes/frontier_consolidation_native.py
+      - tools/probes/frontier_consolidation.py
+      - tests/test_frontier_consolidation.py
+      - .github/workflows/frontier026-native.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: tests:.
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -m pip install psutil
+      - name: Prepare explicit reviewed source qualification
+        run: python -m tools.probes.prepare_wave42_stepguard_source_qualification --record wave42-stepguard-736774d
+      - name: Frontier consolidation, address, causal and native footprint contracts
+        run: python -m pytest -q tests/test_frontier_native_readout_trial.py tests/test_frontier_causal_stability.py tests/test_frontier_causal_audit.py tests/test_frontier_address_admission.py tests/test_frontier_consolidation.py
+      - name: Prepare isolated resource guard
+        run: |
+          mkdir -p frontier026-evidence
+          cat > "$RUNNER_TEMP/frontier026_guard.py" <<'PY'
+          import subprocess,time,psutil,sys
+          p=subprocess.Popen(sys.argv[2:])
+          start=time.monotonic();peak=0;limit=int(sys.argv[1])
+          while p.poll() is None:
+              try:
+                  q=psutil.Process(p.pid)
+                  rss=sum(x.memory_info().rss for x in [q]+q.children(recursive=True) if x.is_running())
+                  peak=max(peak,rss)
+                  if rss>3.5*1024**3 or time.monotonic()-start>limit:
+                      print("FRONTIER026_GUARD stop: RSS or wall limit",flush=True)
+                      p.terminate()
+                      try:p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:p.kill()
+                      break
+              except psutil.NoSuchProcess:
+                  break
+              time.sleep(.2)
+          rc=p.wait()
+          print("FRONTIER026_GUARD peak_RSS_MiB",round(peak/2**20,1),"seconds",round(time.monotonic()-start,2),"exit",rc,flush=True)
+          sys.exit(rc)
+          PY
+      - name: Obtain public GPT-2 BPE assets only; verify historical SHA-256
+        run: |
+          mkdir -p "$RUNNER_TEMP/frontier026-assets/data/gpt2"
+          cd "$RUNNER_TEMP/frontier026-assets/data/gpt2"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/vocab.json -o vocab.json
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/merges.txt -o merges.txt
+          printf '%s\n' '196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json' '1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt' | sha256sum --check
+      - name: Real native 32-ID gain transmission seam (not retention)
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier026_guard.py" 180 python -m tools.probes.frontier_consolidation_native --fixture 2>&1 | tee frontier026-evidence/fixture.log
+      - name: Fresh native full-vocab bounded adaptive consolidation
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier026_guard.py" 1200 python -m tools.probes.frontier_consolidation_native --assets "$RUNNER_TEMP/frontier026-assets" 2>&1 | tee frontier026-evidence/consolidation.log
+      - name: Upload aggregate evidence including negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier026-consolidation-native-evidence
+          path: frontier026-evidence/
+          if-no-files-found: warn
