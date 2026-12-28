@@ -45,6 +45,18 @@ class Wave54Contract(unittest.TestCase):
         self.assertEqual(row["reason"],"native_already_relaxed")
         self.assertEqual(ctx["ahp_block"],.9)
 
+    def test_costed_pump_replaces_ahp_not_spikes_or_energy(self):
+        ctx = {"ahp_block":.2}
+        p = PhysiologicalStabilizer("calcium_feedback")
+        row = p.apply(ctx, **physical(spike_count=64.))
+        self.assertTrue(row["applied_pump"] and not row["applied_ahp"])
+        self.assertEqual(ctx,{"ahp_block":.2,"scco_ca_scale":8.,"scco_ca_cost":4.})
+        ctx = {"ahp_block":.2}
+        self.assertEqual(p.apply(ctx, **physical(tick=9,source_tick=8,atp_min=.74))["reason"],"energy_hold")
+        self.assertEqual(ctx,{"ahp_block":.2})
+        with self.assertRaises(ValueError):
+            p.apply({"scco_ca_scale":2.}, **physical(tick=10,source_tick=9))
+
     def test_invalid_real_observations(self):
         for bad in ({"calcium":float("nan")}, {"cell_count":0}, {"spike_count":257.}, {"spike_count":True}):
             with self.assertRaises(ValueError):
@@ -76,4 +88,4 @@ class Wave54Contract(unittest.TestCase):
         self.assertFalse(_queue_delta(before,after,1)["removal_reconciled_with_attempts"])
 
     def test_factorial_independence(self):
-        self.assertEqual(set(ARMS.values()),{(True,"observe"),(False,"observe"),(True,"ahp_feedback"),(False,"ahp_feedback")})
+        self.assertEqual(set(ARMS.values()),{(True,"observe"),(False,"observe"),(True,"ahp_feedback"),(False,"ahp_feedback"),(True,"calcium_feedback"),(False,"calcium_feedback")})

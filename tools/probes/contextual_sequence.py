@@ -16,7 +16,8 @@ from ziwago.organism.token_balance import token_training_scope
 from ziwago.organism.recall_probe import physical_receipt
 
 ARMS = {"onset_native": (False, "observe"), "sequence_native": (True, "observe"),
-        "onset_feedback": (False, "ahp_feedback"), "sequence_feedback": (True, "ahp_feedback")}
+        "onset_feedback": (False, "ahp_feedback"), "sequence_feedback": (True, "ahp_feedback"),
+        "onset_calcium": (False, "calcium_feedback"), "sequence_calcium": (True, "calcium_feedback")}
 
 
 def continuation_evidence(row):
@@ -68,11 +69,13 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
     life, chem, loop = core.life, core.chemistry, core.spiking_language_loop
-    _require(type(full_sequence) is bool and physiology in ("observe", "ahp_feedback")
+    _require(type(full_sequence) is bool and physiology in ("observe", "ahp_feedback", "calcium_feedback")
              and chem.is_awake and chem.phase == "awake" and not life.training_active
              and life.cfg.language_full_window and getattr(pair, "is_final", True)
              and not getattr(pair, "is_continuation", False), "Invalid native sequence lesson admission")
     _require(core.eos_token_id not in pair.response_ids and bool(pair.response_ids), "Invalid EOS sequence")
+    _require(physiology != "calcium_feedback" or getattr(core,"scco_metabolic_mode","off") == "off",
+             "Costed awake calcium probe cannot stack a competing native metabolic policy")
     loop.validate_online_learning()
     clock, replays, phases = int(chem.tick), life.replay_events, len(chem.phase_events)
     hippo_before = data_sha256(life.hippo.episodic.w_dg_ca3)
@@ -241,7 +244,11 @@ def run_contextual_sequence(core, pairs, keys, baseline, *, measure, check_time,
                           "lessons":lessons,"rounds":evaluations,"retention":retention,
                           "training_ticks":sum(r["ticks"] for r in lessons),
                           "credit":sequence_summary(lessons,core.eos_token_id),
-                          "applied_ticks":sum(p["applied"] for l in lessons for r in l["positions"] for p in r["physiology"])}
+                          "applied_ticks":sum(p["applied"] for l in lessons for r in l["positions"] for p in r["physiology"]),
+                          "pump_extra_ca_removed":sum(z["extra_ca_removed"] for l in lessons for r in l["positions"]
+                                  for p in r["physiology"] if p["applied_pump"] for z in p["outcomes"]),
+                          "pump_load":sum(z["pump_load"] for l in lessons for r in l["positions"]
+                                  for p in r["physiology"] if p["applied_pump"] for z in p["outcomes"])}
     schedules = [[(r["key"],r["round"],r["targets"],r["ticks"]) for r in arm["lessons"]] for arm in arms.values()]
     _require(all(s == schedules[0] for s in schedules) and all(a["start_sha256"] == learned for a in arms.values()),
              "Unmatched native sequence schedules or initial state")

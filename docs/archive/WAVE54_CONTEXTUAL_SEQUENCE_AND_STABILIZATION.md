@@ -91,3 +91,69 @@ shortened phase durations. CI uploads `wave54-native-contextual-sequence` JSON.
 No checkpoint promotion, automatic live actuator policy, protected fit or
 surrogate claim. Full organism checkpoint transfer, more independent seeds,
 a genuinely known protected panel and long-duration retention remain gates.
+
+## Observed first-stage result (2026-12-28)
+
+[Source ca66245](https://github.com/GitMaxer/lane1beta/commit/ca6624588f730440870d1365d06fb9c9d25e8482),
+[Tests #548](https://github.com/GitMaxer/lane1beta/actions/runs/52297267142),
+[raw artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52297267142/artifacts/18049289891).
+Dedicated native test passed; 72 base + 42 silent-state reproduction + 384
+matched learning + 128 matched retention = 626 physical ticks, another 1794
+executed evaluation ticks. Exact rollback verified. The unchanged unactuated
+silent state had 0/4 first events. AHP 0.80 restored 4/4 (297 emitted
+suprathreshold events, 302 refractory-blocked of 599 suprathreshold events),
+with observed conductance 0.12451–0.12920 instead of 0.28061–0.28723.
+0.75× tonic GABA restored 0/4. The restored AHP responses were incorrect:
+`Agent Agent`, `Person Person.`, `Agent Agent Agent Agent`, `Person Person Person`.
+This causally implicates AHP in the silence on this state, not all failure
+modes; the AHP challenge also produced a large burst/refractory cost.
+
+| Arm | Scored onset /6 | Scored continuation /12 | Scored EOS /6 | Training AHP pulses | Final train full exact /2 |
+|---|---:|---:|---:|---:|---:|
+| onset_native | 3 | not taught | not taught | 0 | 0 (one unavailable) |
+| sequence_native | 3 | 9 | 5 | 0 | 0 |
+| onset_feedback | 6 | not taught | not taught | 23 | unavailable both |
+| sequence_feedback | 6 | 10 | 4 | 23 | unavailable both |
+
+Training budgets exactly 96 ticks/arm. In full sequence the number of scored
+positions rose 17/24 → 20/24, but final free native sequence emitted `.` for
+both trained questions; feedback sequence was completely silent after every
+round without the actuator. Round 1 feedback training emitted 749 vs 104
+suprathreshold events (full sequence), 82 blocked refractory vs zero; final
+unactuated Ca range 9.621–10.296 and min ATP 0.8811, compared with Ca
+6.763–6.941 and min ATP 0.89596 in the native full-sequence control. This is
+consistent with an AHP relief / calcium rebound loop, not stabilization.
+Neither native full-sequence credit nor AHP feedback restored full answers;
+additional EOS/period credit can dominate early content. Correct onset after
+onset-native is not acquisition of continuation. Both protected cases were
+never exactly correct; retention denominator remains undefined.
+
+All 8 sleep cycles and corresponding awake holds completed (2 NREM, 2 REM,
+4 awake ticks per sleep cycle). 16 real replay attempts across sleep arms,
+zero on holds. All 16 removed entries reconciled by actual queue hashes;
+all were OLD base entries, zero new Wave54 presentation IDs consumed in
+these short cycles. All 16 captures had positive transfer; audit recorded
+zero consumed-without-transfer and zero changes outside the cue. No new
+training cohort consolidation can be inferred from these captures. This
+reveals a separate replay scheduling/age bottleneck.
+
+## Follow-up — costed calcium feedback (Wave54.1)
+
+The initial negative result warrants a separate factor level, not a promotion
+of AHP forcing. Extend the factorial by `onset_calcium` and `sequence_calcium`
+under exactly the same schedule and exact source. The controller now has
+three modes: observe, AHP pulse, calcium clearance. The new mode uses
+**only** the existing calcium clearance effector (`scco_ca_scale=8.0`) with
+actual positive pump cost (`scco_ca_cost=4.0`, matching the pre-existing
+costly sensitivity setting). It never changes AHP directly. Use prior Ca ≥5
+and identical awake, plastic, fresh-evidence and post-advance energy/adenosine
+holds, irrespective of spike occupancy. No competing native metabolic policy
+may be stacked. The native neuron handles clearance; `_observe_cortical_load`
+charges actual extra removed trace, not a constant fabricated cost. Record
+per-active-zone actual applied scale, measured removal, pump load and native
+total load at the same physical tick; enforce charged load reconciliation.
+The original four arms remain unchanged, with the same diagnostic receipts.
+The follow-up re-tests native free generation without the actuator, both full
+sequence and onset-only, and the same two short sleep/awake cycles. This is a
+new preregistered mechanism hypothesis after an observed failure, not a claim
+that pump feedback succeeded. No tuning on expected protected responses.

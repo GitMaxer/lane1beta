@@ -67,11 +67,19 @@ def test_native_contextual_sequence_and_bounded_ahp_feedback(tiny,tmp_path):
                     assert pos["receipt"]["loss"] is None and not pos["replay_admitted"]
                 for p in pos["physiology"]:
                     if p["applied"]:
-                        assert mode == "ahp_feedback" and p["reason"] == "eligible"
-                        assert p["source_tick"] == p["tick"]-1 and p["plastic"]
-                        assert p["applied_ahp_block"] == .8 and p["atp_min"] >= .75
+                        assert mode != "observe" and p["reason"] == "eligible"
+                        assert p["source_tick"] == p["tick"]-1 and p["plastic"] and p["atp_min"] >= .75
+                        if mode == "ahp_feedback":
+                            assert p["applied_ahp"] and not p["applied_pump"] and p["applied_ahp_block"] == .8
+                        else:
+                            assert p["applied_pump"] and not p["applied_ahp"]
+                            assert all(z["actual_ca_scale"] == 8. and z["unit_cost"] == 4.
+                                and z["pump_load"] == 4.*z["extra_ca_removed"] for z in p["outcomes"])
         if mode == "observe":
             assert a["applied_ticks"] == 0
+        if mode == "calcium_feedback":
+            assert a["applied_ticks"] > 0 and a["pump_extra_ca_removed"] > 0
+            assert a["pump_load"] > 0
         for label in ("awake_hold","sleep"):
             waits = a["retention"][label]["cycles"]
             assert 0 < len(waits) <= 2
@@ -84,7 +92,7 @@ def test_native_contextual_sequence_and_bounded_ahp_feedback(tiny,tmp_path):
                     assert w["replay_audit"]["events"] == w["replay_attempts"]
         assert a["retention"]["sleep"]["start_sha256"] == a["retention"]["awake_hold"]["start_sha256"]
     # Before position zero, the extent of future credit has no influence.
-    for a,b in (("onset_native","sequence_native"),("onset_feedback","sequence_feedback")):
+    for a,b in (("onset_native","sequence_native"),("onset_feedback","sequence_feedback"),("onset_calcium","sequence_calcium")):
         x,y = (exp["arms"][n]["lessons"][0]["positions"][0] for n in (a,b))
         for field in ("score_sha256","input_sha256","receipt","physiology","ticks"):
             assert x[field] == y[field]

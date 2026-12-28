@@ -1627,6 +1627,8 @@ class IntegratedOrganism:
         if not out.active_expert_ids:
             raise RuntimeError("MoE router returned no active expert for an organism tick")
         load, counts = self._observe_cortical_load(core, out)
+        if training_scope is not None and training_scope.physiology is not None:
+            training_scope.physiology.record_outcome(core, out, load)
         l6 = []
         for cid in out.active_expert_ids:
             column = core.moe_cortex.columns[cid]
