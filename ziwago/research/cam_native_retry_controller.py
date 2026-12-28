@@ -27,12 +27,14 @@ class NativeRetryPolicy:
     first_events:bool=True
     recovery_windows:int=0
     availability:AvailabilityPolicy=AvailabilityPolicy("epistemic_simplex",1.)
+    retry_dwell:str="fixed"
 
     def __post_init__(self):
         if (self.mode not in ("none","learned","eligible","always")
                 or type(self.first_events) is not bool
                 or type(self.recovery_windows) is not int or self.recovery_windows not in (0,1)
-                or type(self.availability) is not AvailabilityPolicy):
+                or type(self.availability) is not AvailabilityPolicy
+                or self.retry_dwell not in ("fixed","first_hit")):
             raise ValueError("Bounded native retry policy required")
 
 
@@ -76,6 +78,16 @@ def _choose(first,policy,next_id,eos_id):
              "missing_learned_action" if eligible else "no_eligible_action")
     return dict(raw_exact_action=bool(action),eligible_incomplete=bool(eligible),admitted=bool(admit),
                 reason=why,false_trip=bool(action and not eligible),missed_action=bool(eligible and not action))
+
+
+def _fresh_recall_hit(ids,allowed,receipts,cursor):
+    """Only direct native candidate rows appended in the current tick."""
+    if type(cursor) is not int or not 0<=cursor<=len(receipts):
+        raise ValueError("Invalid current-tick receipt cursor")
+    current=set(ids)&set(allowed)
+    indices=[i for i in range(cursor,len(receipts))
+             if "actual_ids" in receipts[i] and set(receipts[i]["actual_ids"])&current]
+    return sorted({eid for i in indices for eid in receipts[i]["actual_ids"] if eid in current}),indices
 
 
 def _raw_generation(core,prompt,recovery_windows):
@@ -131,18 +143,28 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
         raise ValueError("Explicit finite query scope required")
     query_identity=data_sha256([prompt,key.entity,key.relation,key.context,valid_at,known_at])
     start=core.chemistry.tick
-    def stage(mode,n,events):
+    def stage(mode,n,events,dwell="fixed"):
         stage_anchor=_identity(core)
         q=core.compute_stimulus_vec64(core.encode_text(prompt));qsha=data_sha256(q)
         with eligible_bucket_trial(index,key,valid_at=valid_at,known_at=known_at,mode=mode,disposable=True) as (dec,receipts,exp),source_availability_trial(core,policy.availability,disposable=True,observe_states=True) as cues:
-            warm=[]
+            warm=[];stop_reason="fixed_budget" if dwell=="fixed" else "budget_no_hit"
             for _ in range(n):
                 t=int(core.chemistry.tick);theta=core.life.hippo.theta;before=theta._token_index
+                receipt_cursor=len(receipts)
                 out=core.life.tick(core,q.clone(),hippocampal_learning_override=False,token_event=events)
                 if (int(core.chemistry.tick)!=t+1 or theta._token_index!=before+int(events)
                         or len(out.zone_event_frames)!=1 or out.zone_event_frames[0].tick_id!=t+1):
                     raise RuntimeError("Retry presentation is not an actual contiguous physical tick")
-                warm.append(dict(tick=t+1,q_sha=qsha,token_index=theta._token_index,ids=list(core.life._last_hippo.recalled_episode_ids)))
+                ids=list(core.life._last_hippo.recalled_episode_ids)
+                # Only a NEW actual native direct row in this physical tick
+                # can witness a hit. Neither historical retained IDs nor
+                # eligible metadata alone is sufficient.
+                hit,indices=_fresh_recall_hit(ids,dec["allowed_ids"],receipts,receipt_cursor)
+                warm.append(dict(tick=t+1,q_sha=qsha,token_index=theta._token_index,ids=ids,
+                                 receipt_cursor_before=receipt_cursor,receipt_cursor_after=len(receipts),
+                                 hit_ids=hit,hit_receipt_indices=indices))
+                if dwell=="first_hit" and hit:
+                    stop_reason="native_recall_hit";break
             prep=_identity(core)
             free=_raw_generation(core,prompt,policy.recovery_windows)
             if prep!=_identity(core) or len(cues)!=len(free["raw_decisions"]):
@@ -150,7 +172,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
             for c,r in zip(cues,free["raw_decisions"],strict=True):
                 if c["position"]!=r["position"] or not set(c["source_ids"])<=set(dec["allowed_ids"]):
                     raise RuntimeError("Action receipt source/prefix mismatch")
-        return dict(mode=mode,query_identity=query_identity,anchor_before=stage_anchor,anchor_after=prep,warm=warm,
+        return dict(mode=mode,query_identity=query_identity,anchor_before=stage_anchor,anchor_after=prep,warm=warm,stop_reason=stop_reason,
                     cues=cues,decision=dec,receipts=receipts,expansions=exp,free=free)
     first=None;second=None
     with core.evaluation_context(strict_content=True):
@@ -159,7 +181,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
         if _identity(core)!=first["anchor_after"] or first["query_identity"]!=query_identity or index.owner is not core.life.hippo.episodic:
             raise RuntimeError("Stale or foreign learned action")
         if disposition["admitted"]:
-            second=stage("expand",8,True)
+            second=stage("expand",8,True,policy.retry_dwell)
             if (second["anchor_before"]!=first["anchor_after"] or second["query_identity"]!=query_identity
                     or second["decision"]!=first["decision"] or second["warm"][0]["q_sha"]!=first["warm"][0]["q_sha"]
                     or second["warm"][0]["tick"]!=first["warm"][-1]["tick"]+1):
@@ -171,9 +193,9 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
                      finish_reason=final["free"]["finish_reason"])
     if _identity(core)!=anchor_sha256 or core.chemistry.tick!=start:
         raise RuntimeError("Controller changed disposable receiver")
-    return dict(policy=policy.mode,first_events=policy.first_events,recovery_windows=policy.recovery_windows,
+    return dict(policy=policy.mode,first_events=policy.first_events,recovery_windows=policy.recovery_windows,retry_dwell=policy.retry_dwell,
                 next_token_id=next_token_id,eos_id=core.eos_token_id,query_identity=query_identity,
                 anchor=anchor_sha256,source_sha256=source_sha256,first=first,second=second,disposition=disposition,
                 outcome=outcome,actual_retry_count=int(second is not None),
-                physical_ticks=4+first["free"]["physical_ticks"]+(8+second["free"]["physical_ticks"] if second is not None else 0),
+                physical_ticks=len(first["warm"])+first["free"]["physical_ticks"]+(len(second["warm"])+second["free"]["physical_ticks"] if second is not None else 0),
                 state_restored=True,staged_decoder_rollback=True,execution_permitted=False)
