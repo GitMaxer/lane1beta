@@ -30,6 +30,22 @@ from typing import Deque, Dict, List, Optional
 import torch
 
 
+def _nonnegative_mean(values) -> float:
+    """Preserve the ordinary sum/denominator; avoid overflow of a finite mean."""
+    n = len(values)
+    total = sum(values)
+    if math.isfinite(total) or n == 0:
+        return total / max(1, n)
+    # Only for a finite nonnegative history whose sum overflowed. The mean
+    # remains representable, unlike an unrepresentable cumulative avalanche.
+    if all(math.isfinite(v) and v >= 0.0 for v in values):
+        scale = max(values)
+        if scale > 0.0:
+            return scale * (math.fsum(v / scale for v in values) / n)
+    # Do not silently repair malformed pre-existing history.
+    return total / n
+
+
 @dataclass
 class Avalanche:
     size: float
@@ -94,7 +110,7 @@ class CriticalityMonitor:
             if history.maxlen != window_size:
                 retained = deque(history, maxlen=window_size)
                 self.zone_activity[name] = retained
-                self.zone_activity_mean[name] = sum(retained) / max(1, len(retained))
+                self.zone_activity_mean[name] = _nonnegative_mean(retained)
                 estimate = (self._mr_estimate(retained)
                             if len(retained) > self.k_max + 2 else None)
                 self.zone_sigma_ready[name] = estimate is not None
@@ -137,6 +153,13 @@ class CriticalityMonitor:
         # Validate both inputs before the history or avalanche state is touched.
         a_t1 = self._validated_activity_total(spikes_now, "spikes_now")
         self._validated_activity_total(spikes_prev, "spikes_prev")
+        # A finite new sample can still overflow the represented cumulative
+        # size. Reject before history/readiness/avalanche mutation, as for an
+        # invalid input total. Do not clamp or reset the represented state.
+        if a_t1 > self.theta_aval:
+            next_size = (self._cur_size if self._in_avalanche else 0.0) + a_t1
+            if not math.isfinite(next_size):
+                raise ValueError("accumulated avalanche size must be finite")
         self.activity.append(a_t1)
         if len(self.activity) > self.k_max + 2:
             estimate = self._mr_estimate(self.activity)
@@ -148,7 +171,7 @@ class CriticalityMonitor:
         if a_t1 > self.theta_aval:
             if not self._in_avalanche:
                 self._in_avalanche, self._cur_size, self._cur_dur = True, 0.0, 0
-            self._cur_size += a_t1
+            self._cur_size = next_size
             self._cur_dur += 1
         elif self._in_avalanche:
             self._in_avalanche = False
@@ -188,7 +211,7 @@ class CriticalityMonitor:
             q = self.zone_activity[name]
             # ЕДИНИЦА: сумма спайков зоны за тик (не среднее по нейронам!)
             q.append(act_total)
-            self.zone_activity_mean[name] = sum(q) / max(1, len(q))
+            self.zone_activity_mean[name] = _nonnegative_mean(q)
             if len(q) > self.k_max + 2:
                 # МЕРКА: MR-оценка автокорреляции, без клампа к «~1»
                 estimate = self._mr_estimate(q)
@@ -233,18 +256,33 @@ class CriticalityMonitor:
     def _validated_activity_total(activity: torch.Tensor, name: str) -> float:
         if not isinstance(activity, torch.Tensor):
             raise TypeError(f"{name} must be a torch.Tensor")
-        if activity.numel() == 0:
+        n = activity.numel()
+        if n == 0:
             return 0.0
+        # The default integral tensor reduction accumulates into int64.
+        # Prove a safe upper bound before using it, or use an exact integer
+        # fallback when the represented nonnegative total could wrap.
+        limit = (1 << 63) - 1
+        integral = activity.dtype in (
+            torch.uint8, torch.int8, torch.int16, torch.int32, torch.int64)
+        integer_risk = integral and torch.iinfo(activity.dtype).max > limit // n
+        integer_max = None
         # On ordinary CPU floating tensors a single extrema reduction proves
         # both properties (aminmax propagates NaN). The original sum and
         # error ordering are retained; uncommon dtypes/layouts/devices stay
         # on the explicit reference validation path.
         if (type(activity) is torch.Tensor and activity.device.type == "cpu"
                 and activity.layout == torch.strided and activity.is_contiguous()
-                and activity.dtype in (torch.float32, torch.float64)):
+                and (activity.dtype in (torch.float32, torch.float64) or integer_risk)):
             lo, hi = torch.aminmax(activity.detach())
-            lo, hi = float(lo.item()), float(hi.item())
-            finite, negative = math.isfinite(lo) and math.isfinite(hi), lo < 0.0
+            if integer_risk:
+                # The exact base integral tensor cannot contain NaN/Inf.
+                # Preserve integer extrema without a float round-trip.
+                integer_max = int(hi.item())
+                finite, negative = True, int(lo.item()) < 0
+            else:
+                lo, hi = float(lo.item()), float(hi.item())
+                finite, negative = math.isfinite(lo) and math.isfinite(hi), lo < 0.0
         else:
             finite = bool(torch.isfinite(activity).all())
             negative = bool((activity < 0).any()) if finite else False
@@ -252,7 +290,19 @@ class CriticalityMonitor:
             raise ValueError(f"{name} must contain only finite values")
         if negative:
             raise ValueError(f"{name} must contain non-negative spike counts")
-        total = float(activity.detach().sum().item())
+        if integer_risk:
+            if integer_max is None:
+                integer_max = int(activity.detach().max().item())
+            if integer_max > limit // n:
+                # No undocumented int64 cap: the public result is float and
+                # all admitted integer values are nonnegative. Accumulate
+                # exact Python integers before the single existing float cast.
+                values = activity.detach().reshape(-1)
+                total = float(sum(sum(chunk.tolist()) for chunk in values.split(65536)))
+            else:
+                total = float(activity.detach().sum().item())
+        else:
+            total = float(activity.detach().sum().item())
         if not math.isfinite(total) or total < 0.0:
             raise ValueError(f"{name} total must be finite and non-negative")
         return total
@@ -367,7 +417,12 @@ class CriticalityMonitor:
         input_90 = float(np.interp(response_90, r, x))
         if input_10 <= 0.0 or input_90 <= 0.0:
             raise ValueError("dynamic range is undefined when I10 or I90 is zero")
-        return float(10.0 * np.log10(input_90 / input_10))
+        ratio = input_90 / input_10
+        if not math.isfinite(ratio) and math.isfinite(input_90) and math.isfinite(input_10):
+            # The positive finite intensities have a defined finite logarithmic
+            # ratio even if their represented ordinary quotient overflows.
+            return float(10.0 * (np.log10(input_90) - np.log10(input_10)))
+        return float(10.0 * np.log10(ratio))
 
     def stats(self) -> Dict[str, float]:
         return {"sigma_hat": self.sigma_hat,
@@ -376,7 +431,6 @@ class CriticalityMonitor:
                 "sigma_error": float(self.sigma_hat - float(self.target)),
                 "n_zones_measured": float(sum(1 for v in self.zone_sigma_ready.values() if v)),
                 "n_avalanches": len(self.aval_sizes),
-                "aval_mean_size": (sum(self.aval_sizes)
-                                   / max(1, len(self.aval_sizes))),
+                "aval_mean_size": _nonnegative_mean(self.aval_sizes),
                 "aval_mean_dur": (sum(self.aval_durs)
                                   / max(1, len(self.aval_durs)))}

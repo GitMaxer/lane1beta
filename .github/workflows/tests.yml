@@ -23,8 +23,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e ".[dev]"
-      - name: Prepare explicit reviewed STEPGUARD Wave42 source qualification
-        run: python -m tools.probes.prepare_wave42_stepguard_source_qualification --record wave42-stepguard-736774d
+      - name: Prepare explicit reviewed CRITICALITY Wave42 source qualification
+        run: python -m tools.probes.prepare_wave42_criticality_source_qualification --record wave42-criticality-b0481df
       - name: Compile source and tests
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
@@ -99,6 +99,8 @@ jobs:
           tests/test_v20_local_chemistry_i09_regressions.py
           tests/test_v20_metabolic_i07_regressions.py
           tests/test_v20_criticality_i10_regressions.py
+          tests/test_criticality_finite_extremes.py
+          tests/test_criticality_integral_aggregate.py
           tests/test_homeostasis_pathology_admission.py
           tests/test_volume_chemistry.py
           tests/test_zano_promoted_references.py
@@ -148,8 +150,13 @@ jobs:
           tests/test_frontier_tdr_ablation.py
           tests/test_frontier_dynamic_trust_region.py
           tests/test_frontier_dynamic_trust_region_admission.py
+          tests/test_cam_measured_source_sphere_bound.py
+          tests/test_cam_joint_ball_support.py
+          tests/test_cam_radius_endpoint_reference.py
           tests/test_weighted_source_rows.py
           tests/test_deep_research_native_count_latency_row.py
+          tests/test_deep_research_historical_exact_dht.py
+          tests/test_deep_research_paired_teacher_diagnostics.py
           tests/test_immutable_resource_history.py
           tests/test_zano_recorded_projection.py
           tests/test_zano_delayed_credit.py
@@ -416,8 +423,8 @@ jobs:
           python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
           python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
           python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
-          python -m tools.probes.zano_research_stepguard_736774d.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
-          python -m tools.probes.zano_research_stepguard_736774d.audit_factorized_settlement > zano-wave42-factorized-settlement.json
+          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
+          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_settlement > zano-wave42-factorized-settlement.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes

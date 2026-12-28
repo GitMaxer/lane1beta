@@ -1,0 +1,382 @@
+{
+  "method": "pure synthetic fixed immutable rows; direct scalar has no receipt hashing, packed includes query validation+receipt hashes; 3 alternating repetitions; no native/LSH/owner/asset",
+  "rows": [
+    {
+      "capacity": 32,
+      "workload": "distinct12",
+      "queries": 12,
+      "unique": 12,
+      "logical_index_estimate_bytes": 22016,
+      "build_ms": 0.385214,
+      "median_ms": {
+        "scalar": 2.011897,
+        "scalar_dedup": 2.003405,
+        "packed": 0.840983,
+        "packed_dedup": 0.818069
+      },
+      "raw_ns": {
+        "scalar": [
+          1902394,
+          2011897,
+          2167039
+        ],
+        "scalar_dedup": [
+          2171185,
+          1919159,
+          2003405
+        ],
+        "packed": [
+          918278,
+          840983,
+          838399
+        ],
+        "packed_dedup": [
+          818069,
+          1215842,
+          762035
+        ]
+      },
+      "exact_query_comparisons": 144,
+      "work": {
+        "packed": {
+          "scored_residents": 384,
+          "score_work": 9216
+        },
+        "packed_dedup": {
+          "scored_residents": 384,
+          "score_work": 9216
+        }
+      }
+    },
+    {
+      "capacity": 32,
+      "workload": "repeated24_unique6",
+      "queries": 24,
+      "unique": 6,
+      "logical_index_estimate_bytes": 22016,
+      "build_ms": 0.385214,
+      "median_ms": {
+        "scalar": 4.045937,
+        "scalar_dedup": 0.993891,
+        "packed": 1.768375,
+        "packed_dedup": 0.527126
+      },
+      "raw_ns": {
+        "scalar": [
+          4732119,
+          4045937,
+          3832660
+        ],
+        "scalar_dedup": [
+          993891,
+          1097194,
+          930947
+        ],
+        "packed": [
+          1768375,
+          1667314,
+          1848504
+        ],
+        "packed_dedup": [
+          527126,
+          513135,
+          543329
+        ]
+      },
+      "exact_query_comparisons": 288,
+      "work": {
+        "packed": {
+          "scored_residents": 768,
+          "score_work": 18432
+        },
+        "packed_dedup": {
+          "scored_residents": 192,
+          "score_work": 4608
+        }
+      }
+    },
+    {
+      "capacity": 64,
+      "workload": "distinct12",
+      "queries": 12,
+      "unique": 12,
+      "logical_index_estimate_bytes": 39936,
+      "build_ms": 0.700514,
+      "median_ms": {
+        "scalar": 3.868473,
+        "scalar_dedup": 3.902915,
+        "packed": 1.502638,
+        "packed_dedup": 1.634705
+      },
+      "raw_ns": {
+        "scalar": [
+          4015913,
+          3718690,
+          3868473
+        ],
+        "scalar_dedup": [
+          4295419,
+          3840792,
+          3902915
+        ],
+        "packed": [
+          1722576,
+          1502638,
+          1499414
+        ],
+        "packed_dedup": [
+          1601195,
+          1679132,
+          1634705
+        ]
+      },
+      "exact_query_comparisons": 144,
+      "work": {
+        "packed": {
+          "scored_residents": 768,
+          "score_work": 18432
+        },
+        "packed_dedup": {
+          "scored_residents": 768,
+          "score_work": 18432
+        }
+      }
+    },
+    {
+      "capacity": 64,
+      "workload": "repeated24_unique6",
+      "queries": 24,
+      "unique": 6,
+      "logical_index_estimate_bytes": 39936,
+      "build_ms": 0.700514,
+      "median_ms": {
+        "scalar": 8.367636,
+        "scalar_dedup": 1.978217,
+        "packed": 3.101611,
+        "packed_dedup": 0.909675
+      },
+      "raw_ns": {
+        "scalar": [
+          8446924,
+          7575086,
+          8367636
+        ],
+        "scalar_dedup": [
+          2262351,
+          1978217,
+          1922344
+        ],
+        "packed": [
+          3242831,
+          3101611,
+          2900912
+        ],
+        "packed_dedup": [
+          1108802,
+          909675,
+          894943
+        ]
+      },
+      "exact_query_comparisons": 288,
+      "work": {
+        "packed": {
+          "scored_residents": 1536,
+          "score_work": 36864
+        },
+        "packed_dedup": {
+          "scored_residents": 384,
+          "score_work": 9216
+        }
+      }
+    },
+    {
+      "capacity": 512,
+      "workload": "distinct12",
+      "queries": 12,
+      "unique": 12,
+      "logical_index_estimate_bytes": 290816,
+      "build_ms": 6.424311,
+      "median_ms": {
+        "scalar": 37.429348,
+        "scalar_dedup": 35.312068,
+        "packed": 16.502035,
+        "packed_dedup": 11.032075
+      },
+      "raw_ns": {
+        "scalar": [
+          34079182,
+          37429348,
+          39531114
+        ],
+        "scalar_dedup": [
+          35312068,
+          34031410,
+          36651144
+        ],
+        "packed": [
+          17964684,
+          10684569,
+          16502035
+        ],
+        "packed_dedup": [
+          11032075,
+          11451961,
+          10613592
+        ]
+      },
+      "exact_query_comparisons": 144,
+      "work": {
+        "packed": {
+          "scored_residents": 6144,
+          "score_work": 147456
+        },
+        "packed_dedup": {
+          "scored_residents": 6144,
+          "score_work": 147456
+        }
+      }
+    },
+    {
+      "capacity": 512,
+      "workload": "repeated24_unique6",
+      "queries": 24,
+      "unique": 6,
+      "logical_index_estimate_bytes": 290816,
+      "build_ms": 6.424311,
+      "median_ms": {
+        "scalar": 69.985214,
+        "scalar_dedup": 18.581863,
+        "packed": 25.245276,
+        "packed_dedup": 6.26942
+      },
+      "raw_ns": {
+        "scalar": [
+          69985214,
+          82429614,
+          68561314
+        ],
+        "scalar_dedup": [
+          29150754,
+          18581863,
+          15941971
+        ],
+        "packed": [
+          23216698,
+          28334198,
+          25245276
+        ],
+        "packed_dedup": [
+          7341568,
+          6209271,
+          6269420
+        ]
+      },
+      "exact_query_comparisons": 288,
+      "work": {
+        "packed": {
+          "scored_residents": 12288,
+          "score_work": 294912
+        },
+        "packed_dedup": {
+          "scored_residents": 3072,
+          "score_work": 73728
+        }
+      }
+    },
+    {
+      "capacity": 1024,
+      "workload": "distinct12",
+      "queries": 12,
+      "unique": 12,
+      "logical_index_estimate_bytes": 577536,
+      "build_ms": 13.292043,
+      "median_ms": {
+        "scalar": 74.66062,
+        "scalar_dedup": 67.59274,
+        "packed": 22.154206,
+        "packed_dedup": 24.157499
+      },
+      "raw_ns": {
+        "scalar": [
+          74660620,
+          72465148,
+          79364818
+        ],
+        "scalar_dedup": [
+          101457002,
+          67592740,
+          66029786
+        ],
+        "packed": [
+          22154206,
+          22555964,
+          21063951
+        ],
+        "packed_dedup": [
+          24157499,
+          22586760,
+          24950206
+        ]
+      },
+      "exact_query_comparisons": 144,
+      "work": {
+        "packed": {
+          "scored_residents": 12288,
+          "score_work": 294912
+        },
+        "packed_dedup": {
+          "scored_residents": 12288,
+          "score_work": 294912
+        }
+      }
+    },
+    {
+      "capacity": 1024,
+      "workload": "repeated24_unique6",
+      "queries": 24,
+      "unique": 6,
+      "logical_index_estimate_bytes": 577536,
+      "build_ms": 13.292043,
+      "median_ms": {
+        "scalar": 148.69696,
+        "scalar_dedup": 39.419497,
+        "packed": 42.165017,
+        "packed_dedup": 10.855332
+      },
+      "raw_ns": {
+        "scalar": [
+          147350272,
+          148696960,
+          159569402
+        ],
+        "scalar_dedup": [
+          34857831,
+          39419497,
+          40264340
+        ],
+        "packed": [
+          43012400,
+          42165017,
+          41378155
+        ],
+        "packed_dedup": [
+          10855332,
+          11429969,
+          10580593
+        ]
+      },
+      "exact_query_comparisons": 288,
+      "work": {
+        "packed": {
+          "scored_residents": 24576,
+          "score_work": 589824
+        },
+        "packed_dedup": {
+          "scored_residents": 6144,
+          "score_work": 147456
+        }
+      }
+    }
+  ],
+  "peak_rss_kib": 15232
+}

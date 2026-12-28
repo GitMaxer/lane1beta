@@ -5,7 +5,7 @@ from random import Random
 import pytest
 import torch
 
-from tools.probes.zano_research_stepguard_736774d.matched_delayed_learning import (
+from tools.probes.zano_research_criticality_b0481df.matched_delayed_learning import (
     GRID, PRICE, MATCH, _apportion, _schedule, qualify)
 
 
