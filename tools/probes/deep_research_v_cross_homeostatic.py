@@ -13,28 +13,28 @@ ARMS=("fixed","native_istdp","self","cross")
 E_TARGET=.03;I_TARGET=.05;WINDOW=30;TRAIN_WINDOWS=30;TEST_WINDOWS=12
 
 @torch.no_grad()
-def run(seed,arm,mismatch):
+def run(seed,arm,mismatch,*,drive=.22,test_drive=.35,rec_scale=1.,train_windows=TRAIN_WINDOWS,test_windows=TEST_WINDOWS):
     g=torch.Generator().manual_seed(seed)
     e=USNeuronPool(24,USNeuronCfg(stochastic=False,target_spike_rate=E_TARGET))
     i=USNeuronPool(8,USNeuronCfg(stochastic=False,target_spike_rate=I_TARGET))
     e.reset_state(1);i.reset_state(1)
     syn={}
     for j,(name,npre,npost,sign,scale) in enumerate((("ee",24,24,"exc",.16),("ei",8,24,"inh",.32),("ie",24,8,"exc",.20),("ii",8,8,"inh",.24))):
-        s=GenesisSynapse(npre,npost,USSynapseCfg(density=.75,sign=sign,istdp_eta=.025),seed=seed+j,init_scale=scale)
+        s=GenesisSynapse(npre,npost,USSynapseCfg(density=.75,sign=sign,istdp_eta=.025),seed=seed+j,init_scale=scale*rec_scale)
         if mismatch:
             factor=.5+torch.rand(s.w_slow.shape,generator=g)
             s.w_slow.mul_(factor)
         syn[name]=s
     # Match the exact delivered source random sequence across arms.
-    stimulus=torch.rand((TRAIN_WINDOWS+TEST_WINDOWS)*WINDOW,32,generator=g)
+    stimulus=torch.rand((train_windows+test_windows)*WINDOW,32,generator=g)
     se=torch.zeros(1,24);si=torch.zeros(1,8);rows=[];updates=0;native_steps=0;syn_ticks=0
-    for win in range(TRAIN_WINDOWS+TEST_WINDOWS):
+    for win in range(train_windows+test_windows):
         es=[];is_=[]
         for t in range(WINDOW):
             k=win*WINDOW+t;u=stimulus[k]
             # Test first half increases sensory drive; second half removes
             # external drive (native intrinsic dynamics still active).
-            level=.22 if win<TRAIN_WINDOWS else (.35 if win<TRAIN_WINDOWS+TEST_WINDOWS//2 else 0.)
+            level=drive if win<train_windows else (test_drive if win<train_windows+test_windows//2 else 0.)
             exte=(u[:24]<.20).float()[None]*level;exti=(u[24:]<.20).float()[None]*level
             ge=syn["ee"].drive(se).clamp_min(0)+exte;gi=(-syn["ei"].drive(si)).clamp_min(0)
             he=syn["ie"].drive(se).clamp_min(0)+exti;hi=(-syn["ii"].drive(si)).clamp_min(0)
@@ -43,14 +43,14 @@ def run(seed,arm,mismatch):
                 syn[name].advance_time(s_pre=pre,s_post=post,decay_weights=False,plasticity_enabled=False,spend_resource=False);syn_ticks+=1
             se=eo.s.clone();si=io.s.clone();es.append(se[0]);is_.append(si[0])
         ev=torch.stack(es);iv=torch.stack(is_);er=float(ev.mean());ir=float(iv.mean());changed=0
-        if win<TRAIN_WINDOWS:
+        if win<train_windows:
             if arm=="native_istdp":
                 for name,pre,post in (("ei",iv,ev),("ii",iv,iv)):
                     b=syn[name].w_slow.clone();syn[name].istdp_vogels(pre,post);changed+=int((b!=syn[name].w_slow).sum())
             elif arm in ("self","cross"):
                 for name,delta in rate_changes(er,ir,E_TARGET,I_TARGET,4.,arm).items():changed+=apply_native_magnitude(syn[name],delta)
         updates+=changed
-        rows.append(dict(seed=seed,arm=arm,mismatch=mismatch,window=win,phase="train" if win<TRAIN_WINDOWS else "drive_shift" if win<TRAIN_WINDOWS+TEST_WINDOWS//2 else "silence",e_rate=er,i_rate=ir,
+        rows.append(dict(seed=seed,arm=arm,mismatch=mismatch,window=win,phase="train" if win<train_windows else "drive_shift" if win<train_windows+test_windows//2 else "silence",e_rate=er,i_rate=ir,
                          rate_error=abs(er-E_TARGET)+abs(ir-I_TARGET),weight_updates=changed,weights={name:float(s.w_slow.abs().mean()) for name,s in syn.items()},e_spikes=int(ev.sum()),i_spikes=int(iv.sum())))
     return dict(seed=seed,arm=arm,mismatch=mismatch,native_pool_steps=native_steps,native_synaptic_ticks=syn_ticks,updates=updates,rows=rows)
 def main():
