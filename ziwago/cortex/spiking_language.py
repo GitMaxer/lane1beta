@@ -960,6 +960,9 @@ class SpikingLanguageLoop:
             elif credit_indices:
                 eligible_credit = (population_credit_by_tick if len(credit_indices) == len(event_frames)
                                    else population_credit_by_tick[credit_indices])
+                from ziwago.research.cam_mesh_ternary import mesh_ternary_before_if_scoped, mesh_ternary_finish_if_scoped
+                eligible_credit = mesh_ternary_before_if_scoped(
+                    self, eligible_credit, event_frames, credit_indices, zonal_traces, recurrent_traces, plasticity_samples, mod)
                 mesh_update_norm = self.moe_cortex.synaptic_mesh.learn(
                     eligible_credit, dopamine=dopamine,
                     eligibility_by_tick=zonal_traces,
@@ -967,6 +970,7 @@ class SpikingLanguageLoop:
                     plasticity_by_tick=plasticity_samples or None,
                     temporal_credit_denominator=self.temporal_bins,
                     task_modulation=mod)
+                mesh_ternary_finish_if_scoped(self, mesh_update_norm)
             elif clocked:
                 mesh_update_norm = 0.0
             else:
