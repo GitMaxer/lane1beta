@@ -1,0 +1,3 @@
+# V237 — Frozen visual-timed compact drive dispatch on actual acoustic input
+
+Apply first V235 visual width/active-bin policy unchanged to fresh24 SHD actual wide512-channel recordings, no acoustic fitting. Actual17,280 native clocks, all selected and alternative raw drive/resource parity. Width64 compact full211.0ms→dispatch130.9,256 416.0→202.1,512 744.4→312.4; always-active121.7/198.7/318.5ms. Frozen policy competitive and saves vs compact full, but always active often slightly faster; no whole-runtime or direct dense baseline speed claim. Actual dispatch includes bin check; original full path fallback when native density condition not admitted. No default.
