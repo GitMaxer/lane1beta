@@ -23,11 +23,14 @@ class SensoryPolicy:
     threshold:float=.8
     margin:float=.1
     fallback:str="centered"
+    projection_fraction:float=.5
     def __post_init__(self):
-        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw")
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only")
             or self.fallback not in ("centered","native")
             or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
-            or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2):
+            or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2
+            or type(self.projection_fraction) not in (int,float) or not math.isfinite(self.projection_fraction)
+            or not .1<=self.projection_fraction<=.9):
             raise ValueError("Invalid sensory completion policy")
 
 
@@ -91,8 +94,13 @@ def sensory_read_trial(owner,policy,*,disposable=False):
     if (type(owner) is not Hippocampus or type(policy) is not SensoryPolicy or not _unstacked() or disposable is not True):
         raise ValueError("Explicit disposable sensory read scope required")
     active,rejected=_eligible(owner)
+    index=None
+    if policy.mode=="certified_raw" and active:
+        from .cam_certified_anchor import CertifiedAnchorIndex
+        index=CertifiedAnchorIndex({eid:entry["input"] for eid,(_,entry,_) in active.items()},
+                                   fraction=policy.projection_fraction)
     report=[];s=dict(owner=owner,mode="read",policy=policy,report=report,active=active,rejected=rejected,
-                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors))
+                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors),certified_index=index)
     token=_SCOPE.set(s)
     try:yield report
     finally:_SCOPE.reset(token)
@@ -172,18 +180,43 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     from .cam_context import capture_dht_address
     s=scope[0];policy=s["policy"];active=s["active"]
     raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
-    raw_scores={};grid_scores={}
-    for eid,(i,entry,_) in active.items():
-        raw_scores[eid]=_cos(raw_input,entry["input"])
-        grid_scores[eid]=_cos(ec,owner.episodes[i][0])
-    # Actual native DHT retrieval on native current observed modalities; not a
-    # target injection. Fixed mismatch probe setting avoids feedback leakage.
-    nxt_context=.7*owner._context_ema+.3*ec.detach().mean(0)
-    codes=owner.modality_codes(ec,dg,ca3,context=nxt_context)
-    dht=owner.vsa_dht.retrieve_multiprobe(codes,ca1_mismatch=.25,top_k=8)
-    dht_ids=[eid for eid in dht["top_episode_ids"] if eid in active]
-    ranks=dict(raw_scan=_rank(raw_scores,active),grid_scan=_rank(grid_scores,active),dht_raw=_rank(raw_scores,dht_ids))
-    chosen=select_ranked(ranks[policy.mode],policy) if policy.mode in ranks else None
+    certificate=None
+    if policy.mode=="certified_raw":
+        # The certified path actually bypasses the exhaustive raw/grid and
+        # native DHT diagnostic scans. It evaluates exact cosine only for
+        # candidates the conservative decision bounds do not exclude.
+        index=s["certified_index"];dht=None;chosen=None
+        if index is None:
+            certificate=dict(reason="no_eligible_anchors",eligible=0,exact_evaluations=0,bound_evaluations=0)
+        else:
+            try:
+                if any(owner.cam_sensory_anchors.get(eid) is not active[eid][1]
+                       or active[eid][1].get("input") is not ref
+                       for eid,ref in zip(index.ids,index.vectors)):
+                    raise RuntimeError("Raw anchor owner replaced")
+                chosen,certificate=index.search(raw_input,threshold=policy.threshold,margin=policy.margin)
+            except RuntimeError as exc:
+                certificate=dict(reason="stale_index_abstention",detail=str(exc),eligible=len(active),
+                                 exact_evaluations=0,bound_evaluations=0)
+        ranks=dict(certified_raw=certificate.get("evaluated_scores",[]))
+    elif policy.mode=="raw_scan_only":
+        # Fair exact full raw scan control; no unrelated grid/DHT diagnostics.
+        raw_scores={eid:_cos(raw_input,entry["input"]) for eid,(_,entry,_) in active.items()}
+        ranks=dict(raw_scan_only=_rank(raw_scores,active));dht=None
+        chosen=select_ranked(ranks[policy.mode],policy)
+    else:
+        raw_scores={};grid_scores={}
+        for eid,(i,entry,_) in active.items():
+            raw_scores[eid]=_cos(raw_input,entry["input"])
+            grid_scores[eid]=_cos(ec,owner.episodes[i][0])
+        # Actual native DHT retrieval on native current observed modalities; not a
+        # target injection. Fixed mismatch probe setting avoids feedback leakage.
+        nxt_context=.7*owner._context_ema+.3*ec.detach().mean(0)
+        codes=owner.modality_codes(ec,dg,ca3,context=nxt_context)
+        dht=owner.vsa_dht.retrieve_multiprobe(codes,ca1_mismatch=.25,top_k=8)
+        dht_ids=[eid for eid in dht["top_episode_ids"] if eid in active]
+        ranks=dict(raw_scan=_rank(raw_scores,active),grid_scan=_rank(grid_scores,active),dht_raw=_rank(raw_scores,dht_ids))
+        chosen=select_ranked(ranks[policy.mode],policy) if policy.mode in ranks else None
     output=native_output if policy.mode in ("native","observe") or policy.fallback=="native" else raw_bits
     source="native" if output is native_output else "centered_cue"
     if policy.mode=="centered":output=raw_bits;source="centered_cue"
@@ -195,9 +228,11 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
             chosen=None
         else:
             output=(owner._binarize(row[2])>0).float().reshape(native_output.shape);source="attested_sensory_episode"
-    s["report"].append(dict(tick=int(owner.tick_n),source=source,chosen_eid=chosen,
+    row=dict(tick=int(owner.tick_n),source=source,chosen_eid=chosen,
         eligible_ids=sorted(active),rejected=s["rejected"],ranks=ranks,dht=dht,
         input_sha256=data_sha256(raw_input.detach().flatten()),native_bits=native_output.flatten().int().tolist(),
         raw_bits=raw_bits.flatten().int().tolist(),returned_bits=output.flatten().int().tolist(),
-        output_sha256=data_sha256(output),target_blind=True))
+        output_sha256=data_sha256(output),target_blind=True)
+    if certificate is not None:row["certificate"]=certificate
+    s["report"].append(row)
     return output
