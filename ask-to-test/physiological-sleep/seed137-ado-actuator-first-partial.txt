@@ -1,0 +1,83 @@
+Traceback (most recent call last):
+  File "[runtime-path] line 80, in <module>
+    try:r=free(c,case,ids,cache,recovery=1,release=True,max_tokens=3)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 370, in free
+    gen=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=max_tokens)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 160, in generation
+    return core.pure_neural_generate_response(prompt,max_tokens=max_tokens,use_ngrams=False,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 6024, in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 6180, in _pure_neural_generate_response_impl
+    q_vec, ca3_clause_poles, moe_out = self._prepare_language_query(
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 2513, in _prepare_language_query
+    first = self._prepare_language_sequence(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 2441, in _prepare_language_sequence
+    first = step(q_vec)
+            ^^^^^^^^^^^
+  File "[runtime-path] line 2428, in <lambda>
+    step = lambda x: self._single_tick_cortical_step(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 2353, in _single_tick_cortical_step
+    return life.present_fast(
+           ^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 894, in present_fast
+    out = self.tick(core, x, concepts=concepts,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1219, in tick
+    return self._tick_impl(core, x, concepts=concepts,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1503, in _tick_impl
+    out = core.moe_cortex.step(relay, learn=plastic, organism_context=ctx,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1912, in no_learning_call
+    return _method(*bound.args, **bound.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 3478, in step
+    col_out: ColumnOut = col.step(
+                         ^^^^^^^^^
+  File "[runtime-path] line 1912, in no_learning_call
+    return _method(*bound.args, **bound.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 74, in cstep
+    try:return c_orig(self,*args,**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1065, in step
+    out = self.pyr.step(basal, g_nmda, g_gaba_pv, i_ext,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1912, in no_learning_call
+    return _method(*bound.args, **bound.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 1880, in read_only_step
+    return _original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 58, in nstep
+    cid=pyr_ids[id(self)];bound=nsig.bind(self,*args,**kwargs);bound.apply_defaults();v=bound.arguments
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 3280, in bind
+    return self._bind(args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 3269, in _bind
+    raise TypeError(
+TypeError: got an unexpected keyword argument 'learn'
+GUARD peak RSS MiB 939.7 exit 1

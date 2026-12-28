@@ -1,0 +1,272 @@
+{
+  "config": {
+    "stage": "start",
+    "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+    "runtime_source_sha": "ba151fefaf358d163ac48210134d3de54ee6be99ccc4cec94e3b61bd4ccf87b1",
+    "seed": 137,
+    "baseline_owner_sha": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+    "fixed_components": {
+      "W": "5a3c9756454e55dc4aaaf4236a0d936954a05c5a070b93153f8b98b12d9f575e",
+      "E": "d29cf6234441adb020b668a95b4b5a559ff166fd1fb33b836baa8e3feec56353",
+      "T": "c77a563f4640580f6e5c86763c0fcc30db64f24ff388435638b8fc3fdfe737eb",
+      "mesh": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+      "core_weights": "71148ffb8f3eb3343d8da804b1e2cd91a83cbeb3a9fd289bb30301015e39be6b",
+      "bank": "5c1a8bd8f2d51690ec48d4cd345b2201535989a223198f67e606eea62ad00fce"
+    },
+    "baseline_zone_ado": [
+      0.052502368384640064,
+      0.05423712904853768,
+      0.05429158099892103,
+      0.05275288112120158
+    ],
+    "baseline_ach": 0.5229890123972758,
+    "baseline_process": 0.0005776812890837428,
+    "baseline_global_ado": 0.0005776812890837428,
+    "high_values": {
+      "zone_ado": 0.7,
+      "process_s": 0.6,
+      "global_ado": 0.6,
+      "ach": 0.41
+    },
+    "arms": [
+      "restore_A1_gain/restore_neuron_ado_i bits"
+    ],
+    "condition": "zone_ado only high throughout, original global pressure and ACh unchanged; local diagnostic fixed original starting low-zone actuator values"
+  },
+  "arms": {
+    "00": {
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "actual_physical_ticks": 60,
+      "native_pyr_neuron_step_receipts": 120,
+      "actual_pyr_spikes": 0,
+      "actual_raw_threshold_supra": 0,
+      "native_input_g_ampa_mean_across_receipts": 1.446259089310964,
+      "native_effective_theta_mean_across_receipts": -46.82583703994751,
+      "actual_used_A1_gain_mean": 0.20016572008539127,
+      "actual_used_local_ado_mean": 0.6996377473076184,
+      "actual_high_zone_ado_mean": 0.6996377518923735,
+      "actual_first_eventful_windows": 0,
+      "actual_first_windows": 12,
+      "case_decisions": [
+        {
+          "case": "A-train-0-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-0-yellow",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-1-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-1-yellow",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-heldout-0-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-heldout-0-yellow",
+          "ids": [],
+          "exact": false
+        }
+      ]
+    },
+    "01": {
+      "actual_cases": 6,
+      "exact_A": 4,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.3699134389559428,
+      "actual_physical_ticks": 84,
+      "native_pyr_neuron_step_receipts": 168,
+      "actual_pyr_spikes": 448,
+      "actual_raw_threshold_supra": 448,
+      "native_input_g_ampa_mean_across_receipts": 1.4539543752159392,
+      "native_effective_theta_mean_across_receipts": -50.579669679914204,
+      "actual_used_A1_gain_mean": 0.20015624888563,
+      "actual_used_local_ado_mean": 0.05384272336959839,
+      "actual_high_zone_ado_mean": 0.6996585253848996,
+      "actual_first_eventful_windows": 6,
+      "actual_first_windows": 9,
+      "case_decisions": [
+        {
+          "case": "A-train-0-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-train-0-yellow",
+          "ids": [
+            7872
+          ],
+          "exact": false
+        },
+        {
+          "case": "A-train-1-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-train-1-yellow",
+          "ids": [
+            7872,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-heldout-0-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-heldout-0-yellow",
+          "ids": [
+            7872
+          ],
+          "exact": false
+        }
+      ]
+    },
+    "10": {
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "actual_physical_ticks": 60,
+      "native_pyr_neuron_step_receipts": 120,
+      "actual_pyr_spikes": 0,
+      "actual_raw_threshold_supra": 0,
+      "native_input_g_ampa_mean_across_receipts": 7.0582125624020895,
+      "native_effective_theta_mean_across_receipts": -46.794520155588785,
+      "actual_used_A1_gain_mean": 0.976873754124263,
+      "actual_used_local_ado_mean": 0.6997284263372421,
+      "actual_high_zone_ado_mean": 0.6997284415965912,
+      "actual_first_eventful_windows": 0,
+      "actual_first_windows": 12,
+      "case_decisions": [
+        {
+          "case": "A-train-0-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-0-yellow",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-1-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-train-1-yellow",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-heldout-0-green",
+          "ids": [],
+          "exact": false
+        },
+        {
+          "case": "A-heldout-0-yellow",
+          "ids": [],
+          "exact": false
+        }
+      ]
+    },
+    "11": {
+      "actual_cases": 6,
+      "exact_A": 6,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.3734751542409261,
+      "actual_physical_ticks": 60,
+      "native_pyr_neuron_step_receipts": 120,
+      "actual_pyr_spikes": 1880,
+      "actual_raw_threshold_supra": 1897,
+      "native_input_g_ampa_mean_across_receipts": 7.2922269940376285,
+      "native_effective_theta_mean_across_receipts": -50.53415660858154,
+      "actual_used_A1_gain_mean": 0.976873754124263,
+      "actual_used_local_ado_mean": 0.05384754724800587,
+      "actual_high_zone_ado_mean": 0.7001808893353919,
+      "actual_first_eventful_windows": 6,
+      "actual_first_windows": 6,
+      "case_decisions": [
+        {
+          "case": "A-train-0-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-train-0-yellow",
+          "ids": [
+            7872,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-train-1-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-train-1-yellow",
+          "ids": [
+            7872,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-heldout-0-green",
+          "ids": [
+            4077,
+            50256
+          ],
+          "exact": true
+        },
+        {
+          "case": "A-heldout-0-yellow",
+          "ids": [
+            7872,
+            50256
+          ],
+          "exact": true
+        }
+      ]
+    }
+  }
+}
