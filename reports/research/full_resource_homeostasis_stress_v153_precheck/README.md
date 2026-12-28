@@ -1,0 +1,2 @@
+# V153 precheck — incorrect owner of target configuration
+Direct edits to controller.cfg.target_sigma were overwritten by integrated native _measure_criticality from IntegrationConfig.criticality_target. Actual observed controller target remained .97 and all66 controller-resource calls held. No successful stress intervention; retain raw audit, do not count as separate phase. Final V153 corrects configuration at actual owner and uses fresh seed.
