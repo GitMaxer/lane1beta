@@ -46,3 +46,23 @@ class HybridResourceState:
             p=fast_pack(self.dense,new)
             if len(p.indices)/old.numel()<=self.threshold:self.packed=p;self.dense=None
         self.mask_sha=digest(new)
+
+class OneWayResourceState(HybridResourceState):
+    """Use validated uniform native initializer, switch packed→dense at most once."""
+    def __init__(self,u,mask,threshold=.005):
+        if not 0<=threshold<=1 or u.shape!=mask.shape or u.dtype!=torch.float32 or mask.dtype!=torch.bool or not torch.isfinite(u).all():raise ValueError("invalid native resource")
+        self.threshold=threshold;self.mask_sha=digest(mask);self.shape=tuple(u.shape)
+        v=u.flatten()[0]
+        if bool((u.view(torch.int32)==v.view(torch.int32)).all()):
+            p=PackedResourceState.__new__(PackedResourceState);p.active=v.expand(u.shape[1]).clone();p.inactive=p.active.clone();p.indices=torch.empty(0,dtype=torch.int64);p.values=torch.empty(0,dtype=torch.float32);p.shape=self.shape;p.mask_sha=self.mask_sha
+        else:p=fast_pack(u,mask)
+        self.packed=p if len(p.indices)/u.numel()<=threshold else None;self.dense=None if self.packed is not None else u.clone()
+    def rebind(self,old,new,indices):
+        if digest(old)!=self.mask_sha or old.shape!=self.shape or new.shape!=self.shape or new.dtype!=torch.bool or not len(indices) or int(indices.min())<0 or int(indices.max())>=old.numel():raise ValueError("invalid native topology receipt")
+        ix=torch.unique(indices,sorted=True);changed=(old!=new).flatten().nonzero().flatten()
+        if len(changed) and not torch.isin(changed,ix).all():raise ValueError("unreceipted topology mutation")
+        if self.packed is not None:
+            rebind_after_resets(self.packed,old,new,ix)
+            if len(self.packed.indices)/old.numel()>self.threshold:self.dense=self.packed.materialize(new);self.packed=None
+        else:self.dense.flatten()[ix]=1.
+        self.mask_sha=digest(new)
