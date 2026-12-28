@@ -62,11 +62,87 @@ and committed prefix/EOS/retention evidence, cohort removal reconciliation,
 physical clock, energy admissions and replay audits.
  
 Local policy contracts and pure Waves41–55 regression: **109 passed**.
-Native tiny fixture and all CPU CI gates must be evaluated separately.
-Until actual native measurements confirm it, improved sequence accuracy,
-retention and cohort coverage are hypotheses, not claimed outcomes.
+Native tiny fixture passed separately; remaining CPU CI gates were still
+running when these measurements were recorded.
 
 Implementation: `ziwago/organism/position_credit.py`,
 `ziwago/scco/fresh_replay.py`, `tools/probes/position_credit_replay.py`,
 `ziwago/organism/integrated.py`; test and report in the Wave55 Actions step.
 Existing default policies stay unchanged.
+
+
+## Native measurements (source commit 2d70ab8)
+
+[CI run #555](https://github.com/GitMaxer/lane1beta/actions/runs/52300111030),
+[JSON artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52300111030/artifacts/18052695845).
+The Wave55 native gate and artifact upload succeeded. The experiment
+restored both its learned and initial source hashes. Real training/wait
+ticks: 288 for Wave55 (192 matched lesson ticks + 96 matched wait ticks),
+plus 72 base training ticks; 1,120 executed evaluation ticks. Eight
+natural sleep cycles each had 2 NREM, 2 REM and 4 awake ticks; four
+awake controls each had 8 awake ticks and no replay.
+
+| Teacher evidence | Native | Position-aware |
+|---|---:|---:|
+| Scored/all opportunities | 23/24 | 23/24 |
+| Onset predicted correctly | 0/6 | 0/6 |
+| Continuation predicted correctly | 4/12 | 5/12 |
+| EOS predicted correctly | 6/6 | 6/6 |
+| Summed onset gain | 9.89958 | 9.87801 |
+| Summed continuation gain | 20.04957 | 15.76283 |
+| Summed EOS gain | 10.14734 | 5.19810 |
+| Calcium pump ticks | 48 | 48 |
+| Summed pump load | 38.60729 | 38.60729 |
+
+The position-aware factors ranged approximately 0.987–1 onset,
+0.467–1 continuation and 0.354–1 EOS. Correct teacher predictions are
+pre-update native argmax, not prompt-only recall. Onset NLL decreased
+from 2.5730 to 2.5243; EOS NLL rose from 1.5472 to 1.7628 but its
+teacher argmax stayed correct for all six presentations.
+
+| Prompt-only, correct first token / 2 trained cases | Native | Position-aware |
+|---|---:|---:|
+| After round 1 | 0/2 | 0/2 |
+| After round 2 | 0/2 | 0/2 |
+| After round 3 | 0/2 | 1/2 |
+| Awake hold cycle 1 / 2 | 0/2, 0/2 | 2/2, 1/2 |
+| Qualified priority sleep cycle 1 / 2 | 0/2, 0/2 | 2/2, 1/2 |
+| Fresh balanced sleep cycle 1 / 2 | 0/2, 0/2 | 2/2, 1/2 |
+
+The position-aware third-round responses were punctuation repetitions
+and Person..; after the first wait they were Agent.. and Person..
+in all three wait branches. At the second wait the first onset was
+again incorrect. Exact prompt-only response accuracy remained 0/2 in
+every arm and protected cases were 0/2 at baseline and throughout.
+The exact-recall retention denominator is zero. No fresh-replay-specific
+behavioral improvement is established; transient recall onset improvement
+also occurred with awake hold.
+
+| Training / replay policy | Positive fresh / carried | Actual transfer L1 | Fresh-row transfer L1 |
+|---|---:|---:|---:|
+| Native / qualified priority | 0 / 4 | 0.04754012 | 0 |
+| Native / fresh balanced | 2 / 2 | 0.04754012 | 0.03374653 |
+| Position-aware / qualified priority | 0 / 4 | 0.01133526 | 0 |
+| Position-aware / fresh balanced | 2 / 2 | 0.01133526 | 0.00773974 |
+
+There were 23 admitted fresh rows in each trained queue. Qualified
+priority removed only carried rows. Fresh balanced removed two fresh and
+two carried rows in each arm, with fresh admission ages of 85 and 79
+physical ticks (one continuation and one onset). All 16 actual capture
+attempts had positive physical transfer and exact queue-removal
+reconciliation. Every audit had zero changes outside the cue, zero
+tag consumption without transfer, and zero maximum sum error. Minimum
+paired-zone release was 0.752696 (floor 0.2); no extra sleep or scan
+opportunities were added. Total capture mass was essentially identical
+within each trained arm; it was substantially lower in the position-aware
+than native-credit arm. These different training states are not evidence
+of a replay efficiency improvement. Cue overlap remains insufficient to
+attribute individual weights to the episode.
+
+Outcome: **native fresh cohort access confirmed; partial onset
+improvement; full sequence and persistent retention not demonstrated.**
+Keep both mechanisms experimental and default-off. Next useful question:
+whether repetition-specific continuation credit and position-aware
+capture inside the fresh cohort improve committed prefixes without
+sacrificing native EOS, transfer mass or physiology. A wider held-out
+panel and longer matched waits are required before promotion.
