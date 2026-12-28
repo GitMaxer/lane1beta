@@ -23,3 +23,15 @@ Fresh seeds1579/1583, 24/.03 and8/.05 as above, fixed matched p=.2 actual pulse 
 |8/4|.01425/.9220|.04344/.6756 (.9)|.04688/.5415|
 
 Actual dose response monotone in these aggregate curves; 12/48 trials meet target band in tail500 and12/48 in tail1000. Only3/48 tail500 and4/48 tail1000 meet **both** target and mean ATP. Four qualifying tail1000 trials all n24 at exact preselected amplitude/attenuation pairs (1/.9,4/.75) across both seeds. Even these consume energy continuously: final mean ATP≈.813–.814, minimum cell ATP≈.7978–.8059; 23/24 cells≥.8 in both amplitude1 arms,24/24 in amplitude4. Actual mean Ca~10.04–10.14 vs stock2.77/4.24 (2.37–3.67×), and final100tick rates not uniformly in band. No n8 arm meets both criteria. Thus no claim therapeutic/production setting, energy equilibrium or sustained active E/I calibration. Fresh long 12,000 tick candidate/fixed comparison tests persistence rather than selecting on same data. [Actual graded source](native_graded_ahp.py), [raw](native-graded-ahp.jsonl.gz), [independent summary](graded-summary.json), [analyzer](analyze_graded_ahp.py), [guard](graded-guard.txt).
+
+## Fresh 12,000-tick persistence falsification (05:08)
+The two short-horizon candidate pairs (level1 attenuation.9 and level4 attenuation.75) were fixed from the preceding actual grade; new independent seeds1597/1601, n24 target.03, actual matched pulse tape vs stock0, fully endogenous ATP. Eight actual native 12,000-tick trials =96,000 physical local pool steps,2,304,000 cell-step equivalent. Native source guard exit0 peak231.4MiB. Four candidate and four matched stock trials, no new fitting. Tail1000 rates/ATP actual:
+
+| Condition (mean across2 fresh seeds) | end3000 | end6000 | end9000 | end12000 |
+|---|---:|---:|---:|---:|
+| level1 stock rate/ATP |.00721/.9606|.01110/.9212|.01481/.8826|.01769/.8477|
+| level1 atten.9 |.02450/.8268|.02563/.7702|.02706/.7446|.02823/.7270|
+| level4 stock |.01102/.9347|.01479/.8866|.01808/.8469|.02073/.8135|
+| level4 atten.75 |.02483/.8297|.02625/.7660|.02750/.7367|.02881/.7175|
+
+At 3000 all4 candidate trials meet target band and mean ATP criterion, reproducing preceding short panel. At6000–12000 all4 still meet target-band rate yet **all fail ATP**, final mean .715–.724 and **0/96 individual candidate cells** remain≥.8 (while all96 stock cells do). No individual candidate or stock cell meets both final per-cell ATP≥.8 and tail1000 rate .024–.036. Stock mean ATP remains higher but rate still below band after12000, gradual intrinsic adaptation raises rates. Candidate Ca tail1000≈10.95–11.54 vs stock6.88–8.18 (earlier bigger relative separation shrinks as stock adapts). Strong actual falsification of using early partial AHP attenuation as a sustained local active-energy setting. User should not infer physiological thresholds for full organism from isolated local model; do not activate. Actual native per-cell spike totals cross-checked from 100tick receipts. [Long source](native_long_ahp.py), [raw](native-long-ahp.jsonl.gz), [independent summary](long-summary.json), [analyzer](analyze_long_ahp.py), [guard](long-guard.txt).
