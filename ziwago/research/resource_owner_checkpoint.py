@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import hashlib,re
 import torch
 from ziwago.core.synapse import GenesisSynapse
-from ziwago.cortex.moe_cortex import export_runtime_tree,load_runtime_tree
+from ziwago.cortex.moe_cortex import export_runtime_tree
 from ziwago.organism.trainer_handoff import data_sha256
 from .resource_column_archive import pack,unpack
 def sha(x):return hashlib.sha256(x).hexdigest()
@@ -55,19 +55,7 @@ def reconstruct(checkpoint,scope,expected_sha256):
     if data_sha256(full)!=z.full_sha256:raise ValueError("exact native full tree mismatch")
     return full
 
-@torch.no_grad()
-def restore_into(syn,z,scope,expected_sha256):
-    if type(syn) is not GenesisSynapse:raise ValueError("isolated native receiver required")
-    full=reconstruct(z,scope,expected_sha256)
-    if syn.mask.shape!=full["attributes"]["mask"].shape:raise ValueError("wrong native receiver shape")
-    before=export_runtime_tree(syn);before_sha=data_sha256(before)
-    try:
-        # Keep original attribute order deterministic by full native serializer,
-        # exact digest and actual future native state are checked.
-        restored=load_runtime_tree(syn,full,_reuse_current_tensors=True,_remove_missing_attributes=True)
-        if restored is not syn or data_sha256(export_runtime_tree(syn))!=z.full_sha256:raise RuntimeError("native resource restore mismatch")
-    except BaseException:
-        restored=load_runtime_tree(syn,before,_reuse_current_tensors=True,_remove_missing_attributes=True)
-        if restored is not syn or data_sha256(export_runtime_tree(syn))!=before_sha:raise RuntimeError("native resource restore rollback failed")
-        raise
-    return syn
+def restore_into(syn,z,scope,expected_sha256,*,binding=None):
+    """Explicitly bound isolated restore. Legacy unbound mutation is refused."""
+    from .owner_restore_contract import restore_checkpoint_into
+    return restore_checkpoint_into(syn,z,scope,expected_sha256,binding=binding)
