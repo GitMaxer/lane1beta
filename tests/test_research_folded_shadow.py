@@ -1,13 +1,14 @@
 import torch
+import hashlib
 import pytest
 from ziwago.research.native_continual import TrainingCapture
 from ziwago.research.weighted_teacher_ledger import WeightedTeacherLedger,receipt
 from ziwago.research.folded_shadow import FoldedShadowPlan
 
 def test_shadow_ledger_revision_and_actual_fallback():
-    l=WeightedTeacherLedger((0,1,2,3),"coord",2)
+    l=WeightedTeacherLedger((0,1,2,3),"c"*64,2)
     def cap(key,x,y):
-        c=TrainingCapture(key,key,"old_train",key,(0,1,2,3),"coord",torch.tensor(x,dtype=torch.float32),torch.tensor(y),len(x),len(x),0)
+        c=TrainingCapture(key,key,"old_train",hashlib.sha256(key.encode()).hexdigest(),(0,1,2,3),"c"*64,torch.tensor(x,dtype=torch.float32),torch.tensor(y),len(x),len(x),0)
         w=torch.ones(len(x),dtype=torch.float64);return c,w,receipt(c,w)
     a=cap("a",[[1,0]],[1]);b=cap("b",[[0,1]],[2]);l.revise(add=(a,),expected_sha256=l.sha256())
     p=FoldedShadowPlan(l);x=torch.tensor([[1.,0.],[0.,1.]]);raw=(x@p.folded.materialize()).argmax(1).tolist()
