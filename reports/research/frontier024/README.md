@@ -129,6 +129,54 @@ at `4e5791bf745e788c75aff72fcc2afa4ef2552716` passed source qualification,
 public tokenizer SHA verification, 24 CPU contracts (21 engine + 3 prior
 native footprint), and the controlled native fixture, including all 23
 quiescent boundaries and exact terminal restoration. The 25-second
-fixture step used a 32-ID stand-in codec. The full-vocabulary diagnostic
-continues in this same workflow; do not infer its outcome from the
-fixture or green setup steps.
+fixture step used a 32-ID stand-in codec. The full-vocabulary diagnostic completed later; results below.
+
+## Completed qualification: Actions run 52379218126
+
+[Original aggregate artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52379218126/artifacts/18086881038).
+The full experiment finished successfully (874.33 s, peak 1261.3 MiB RSS).
+It reproduced A 8/8, including four newly exact lexical heldouts, and
+verified all 23/23 actual cuts with available eventful old reads.
+Private snapshot total 4,190,993,267 bytes; none published. The separate
+aggregate auditor verified the complete log and all three trial verdicts.
+The 32-ID fixture had both physical credit roles and exact restore
+(25.29 s, 464.2 MiB). This is not a full B schedule.
+
+The flags-only control at fixed pre-B state produced ratio 3.658313605
+(old STOP Mesh L2), so mode is a real confound. Under uniform pre-B
+inference flags, the earliest stock crossing was **registered_before_reward**
+at tick 360, the same tick as pre-B: ratio 4.697222503, 145 violated
+constraints, driven by old STOP readout L2 0.4697222503. Old CONTINUE
+readout/TDR/Mesh L2 were 0.202367497/0.369017605/0.224464104; STOP
+0.469722250/0.286049718/0.463145809. Both old target ranks stayed 1.
+Reward exit was identical; query exit 6.268167131, first physical exit
+5.116234870, STOP physical exit 7.091333388, STOP credit exit 8.791285540;
+every subsequent writer/bank cut and terminal stock had the same ratio
+8.791285540. The first interval includes registration and bookkeeping,
+not yet an isolated causal writer.
+
+| Actual arm | Ticks | Old ratio | A exact | B exact | Physical credit | Admission |
+|---|---:|---:|---:|---:|---|---|
+| Stock | 10 | 8.791285540 | 7/8 | 0/8 | CONTINUE only | rejected |
+| Hippocampus off | 10 | 8.921155930 | 7/8 | 0/8 | CONTINUE only | rejected |
+| Recovery +1 | 14 | 11.257638931 | 7/8 | 0/8 | CONTINUE only | rejected |
+
+All three restored the pre-B owner exactly, no candidate installed.
+The same A-train-0-white free case emitted ` black<|endoftext|>` in
+all three arms, rather than its expected color. Recovery +1 spent four
+additional ticks but recovered zero physical training tokens; STOP
+remained eventless. Its new teacher gain was 0.711693336 summed across
+roles, but the STOP role regressed 0.167740988 -> 0.837970573, so this is
+not an admissible gain. The two other arms had eventless new CONTINUE
+teacher observations; missing loss is not zero. Scope-off and recovery
+have endpoint-only coverage, not a fully traced path. One seed, single
+B pair, known A panel: no independent generalized retention claim.
+
+**Next direction:** isolate the zero-physical-tick registration interval.
+In the pinned source, `_ensure_token_col` allocates zero-filled columns
+and immediately extends the address registry; TDR ranks that registry
+and readout context normalizes candidate scores, so an untrained address
+can perturb the old context without a learned synaptic change. This is
+a mechanistic hypothesis to test, not an already demonstrated
+isolated cause. Frontier 02.5 should separate write allocation from
+contextual eligibility while preserving the full Mesh vocabulary.
