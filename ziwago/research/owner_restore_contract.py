@@ -234,3 +234,14 @@ def restore_archive_into(receiver,blob,index,*,binding):
     reader=DurableOwnerHistoryReader(blob,binding.scope,binding.artifact_sha256,max_bytes=binding.max_owner_bytes,max_decoded_bytes=binding.max_owner_bytes)
     full=reader.frame(index)
     return _commit(receiver,binding,prior,full,reader.frames[index]['full_sha256'])
+
+
+def restore_prepared_archive_into(receiver,prepared,index,*,binding):
+    """Reuse a verified immutable index, never reuse receiver or frame state."""
+    from .prepared_owner_archive import PreparedOwnerArchive
+    if type(binding) is not ReceiverRestoreBinding or type(prepared) is not PreparedOwnerArchive or type(index) is not int:raise ValueError('owner restore prepared archive binding')
+    prior=_prior(receiver,binding,prepared.scope,prepared.archive_sha256,index)
+    if (prepared.max_bytes>binding.max_owner_bytes or prepared.max_decoded_bytes>binding.max_owner_bytes
+        or prepared.raw_index_bytes>binding.max_owner_bytes):raise ValueError('owner restore prepared archive budget mismatch')
+    full=prepared.frame(index)
+    return _commit(receiver,binding,prior,full,prepared.frames[index]['full_sha256'])

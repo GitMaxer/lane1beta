@@ -6,6 +6,7 @@ retain the same local tensor identity. No pickle or runtime code execution.
 """
 from __future__ import annotations
 import hashlib,json,math,struct,zlib
+from types import MappingProxyType
 import torch
 from ziwago.organism.trainer_handoff import data_sha256
 from .checkpoint_series import decompress,xor
@@ -167,10 +168,15 @@ class TensorTreeHistoryReader:
         self.frames=m["frames"]
     def frame(self,index):
         if type(index) is not int or not 0<=index<len(self.frames):raise ValueError("history frame index")
+        # Only the explicit frozen index uses the immutable counterparts of
+        # validated JSON dict/list objects; ordinary readers are unchanged.
+        frozen=getattr(self,"_frozen_index",False)
+        mapping_type=MappingProxyType if frozen else dict
+        sequence_type=tuple if frozen else list
         f=self.frames[index]
-        if type(f) is not dict or not {"local_keys","tree","sha256"}<=set(f):raise ValueError("invalid tensor frame schema")
+        if type(f) is not mapping_type or not {"local_keys","tree","sha256"}<=set(f):raise ValueError("invalid tensor frame schema")
         local=f["local_keys"];cache={};decoded=0;work=0;nodes=0
-        if type(local) is not list or len(local)>self.max_nodes:raise ValueError("local tensor inventory")
+        if type(local) is not sequence_type or len(local)>self.max_nodes:raise ValueError("local tensor inventory")
         def payload(key):
             nonlocal work
             r,pos=self.records[key];n=r["raw_bytes"];item=torch.empty((),dtype=TYPES[r["dtype"]]).element_size()
@@ -184,17 +190,17 @@ class TensorTreeHistoryReader:
         def decode(z,depth=0):
             nonlocal decoded,nodes
             nodes+=1
-            if nodes>self.max_nodes or depth>self.max_tree_depth or type(z) is not list or len(z)!=2:raise ValueError("tensor tree decoded structure budget")
+            if nodes>self.max_nodes or depth>self.max_tree_depth or type(z) is not sequence_type or len(z)!=2:raise ValueError("tensor tree decoded structure budget")
             kind,v=z
             if kind=="t":
                 if type(v) is not int or not 0<=v<len(local):raise ValueError("invalid local tensor reference")
                 if v not in cache:
                     entry=local[v]
                     if type(entry) is str:key=entry;stride=None # compatibility with logical-contiguous historical format
-                    elif type(entry) is list and len(entry)==2:key,stride=entry
+                    elif type(entry) is sequence_type and len(entry)==2:key,stride=entry
                     else:raise ValueError("invalid tensor layout ref")
                     r,pos=self.records[key];n=r["raw_bytes"];shape=r["shape"];item=torch.empty((),dtype=TYPES[r["dtype"]]).element_size()
-                    if stride is not None and (type(stride) is not list or len(stride)!=len(shape) or any(type(i) is not int or i<0 for i in stride)):raise ValueError("invalid tensor stride")
+                    if stride is not None and (type(stride) is not sequence_type or len(stride)!=len(shape) or any(type(i) is not int or i<0 for i in stride)):raise ValueError("invalid tensor stride")
                     span=(1+sum((m-1)*s for m,s in zip(shape,stride,strict=True)))*item if stride is not None and math.prod(shape)>0 else n
                     decoded+=max(n,span)
                     if decoded>self.max_decoded_bytes:raise ValueError("frame tensor decode budget")
