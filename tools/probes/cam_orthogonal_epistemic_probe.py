@@ -23,7 +23,11 @@ from ziwago.research.cam_source_availability import AvailabilityPolicy
 from ziwago.research.cam_sparse_terminal_margin import SparseTerminalPolicy,apply_sparse_terminal_margin
 from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
 
-def run(seed):
+MODES=("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source")
+REPLICATION_MODES=("epistemic_simplex","epistemic_split_source")
+
+def run(seed,modes=MODES):
+    if modes not in (MODES,REPLICATION_MODES):raise ValueError("Exact preregistered comparative mode set")
     c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed)
     assert (len(c.moe_cortex.columns),c.moe_cortex.neurons_per_column,c.moe_cortex.top_k_active)==(4,256,2)
     origin=c.export_runtime_state();init=data_sha256(origin);source=runtime_source_sha256();manifest=training_manifest(pairs,MODULES,1,MODE)
@@ -34,7 +38,7 @@ def run(seed):
         index=bind_native_versions(c,pairs,dec,chrono,anchor_sha256=anchor,source_sha256=source,namespace=data_sha256(["native-retry-controller",seed,manifest]),disposable=True)
         W0=c.spiking_language_loop.w_projector.detach().clone();next_id=c.encode_text("next")[0]
         arms={}
-        for mode in ("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source"):
+        for mode in modes:
             availability=AvailabilityPolicy(mode,1.)
             fit=collect_split(c,index,keys,TRAIN_KEYS,end,availability)
             bank,admission=fit_bank(c,fit);selected=[];protected=[];update=None;elapsed=0.
@@ -49,7 +53,7 @@ def run(seed):
             rows=eval_arm(c,index,keys,end,availability,trained,next_id)
             arms[mode]=dict(anchor=trained,update=update,projector=W1.tolist(),rows=rows,fit=fit,admission=admission,selected=selected,protected=protected,solver_seconds=elapsed)
             c.load_runtime_state(state,remove_missing_attributes=True);assert _identity(c)==anchor
-        for arm in ("epistemic_split","epistemic_split_permuted","epistemic_split_source"):
+        for arm in modes[1:]:
             for a,b in zip(arms["epistemic_simplex"]["rows"],arms[arm]["rows"],strict=True):
                 x=a["arms"]["none_fixed"]["first"];y=b["arms"]["none_fixed"]["first"]
                 assert x["warm"]==y["warm"] and x["decision"]==y["decision"]

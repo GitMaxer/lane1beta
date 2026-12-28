@@ -46,11 +46,13 @@ def observed_geometry(fit):
                 within_cosine=float(np.mean(within)) if within else None,between_cosine=float(np.mean(between)) if between else None,
                 class_gap=float(np.mean(within)-np.mean(between)) if within and between else None)
 
-def audit(raw):
+def audit(raw,modes=("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source")):
+    if modes not in (("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source"),("epistemic_simplex","epistemic_split_source")):
+        raise ValueError("Exact preregistered comparative mode set")
     results=[]
     for f in raw["fixtures"]:
         assert f["initial_restored"] and f["record_count"]==24 and set(f["train_keys"]).isdisjoint(f["held_keys"])
-        assert set(f["arms"])=={"epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source"}
+        assert set(f["arms"])==set(modes)
         base=f["arms"]["epistemic_simplex"];summaries={};carrier={}
         for mode,arm in f["arms"].items():
             cues=[c for r in arm["fit"] for c in r["cues"]]
