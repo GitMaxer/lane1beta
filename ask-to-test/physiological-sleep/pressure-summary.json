@@ -1,0 +1,310 @@
+{
+  "source": {
+    "stage": "start",
+    "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+    "runtime_source_sha": "ba151fefaf358d163ac48210134d3de54ee6be99ccc4cec94e3b61bd4ccf87b1",
+    "seed": 137,
+    "baseline_owner_sha": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+    "fixed_components": {
+      "W": "5a3c9756454e55dc4aaaf4236a0d936954a05c5a070b93153f8b98b12d9f575e",
+      "E": "d29cf6234441adb020b668a95b4b5a559ff166fd1fb33b836baa8e3feec56353",
+      "T": "c77a563f4640580f6e5c86763c0fcc30db64f24ff388435638b8fc3fdfe737eb",
+      "mesh": "22434e2599c72d3897f983231f273c629d9189638e8d913fe86684c0bb03d58d",
+      "core_weights": "71148ffb8f3eb3343d8da804b1e2cd91a83cbeb3a9fd289bb30301015e39be6b",
+      "bank": "5c1a8bd8f2d51690ec48d4cd345b2201535989a223198f67e606eea62ad00fce"
+    },
+    "baseline_zone_ado": [
+      0.052502368384640064,
+      0.05423712904853768,
+      0.05429158099892103,
+      0.05275288112120158
+    ],
+    "baseline_ach": 0.5229890123972758,
+    "baseline_process": 0.0005776812890837428,
+    "baseline_global_ado": 0.0005776812890837428,
+    "high_values": {
+      "zone_ado": 0.7,
+      "process_s": 0.6,
+      "global_ado": 0.6,
+      "ach": 0.41
+    },
+    "arms": [
+      "zone/process/ach bits"
+    ]
+  },
+  "arms": {
+    "000": {
+      "condition": {
+        "stage": "condition",
+        "arm": "000",
+        "owner_sha": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.052502368384640064,
+          0.05423712904853768,
+          0.05429158099892103,
+          0.05275288112120158
+        ],
+        "actual_ACh": 0.5229890123972758,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428
+      },
+      "actual_cases": 6,
+      "exact_A": 6,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.42133323351542157,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 1781,
+      "actual_zone_ado_range": [
+        0.053659961683729926,
+        0.05801614418051754
+      ],
+      "actual_min_ATP": 0.9682388409955826,
+      "actual_first_windows": 6,
+      "actual_first_eventful_windows": 6
+    },
+    "001": {
+      "condition": {
+        "stage": "condition",
+        "arm": "001",
+        "owner_sha": "4e631bf1de2b9b955338d622aef2daa61bb79d94451e4de0fddfab0117285ee0",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.052502368384640064,
+          0.05423712904853768,
+          0.05429158099892103,
+          0.05275288112120158
+        ],
+        "actual_ACh": 0.41,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428
+      },
+      "actual_cases": 6,
+      "exact_A": 6,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.4092232584953308,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 1850,
+      "actual_zone_ado_range": [
+        0.053659961683729926,
+        0.05857188477185279
+      ],
+      "actual_min_ATP": 0.9683154956988376,
+      "actual_first_windows": 6,
+      "actual_first_eventful_windows": 6
+    },
+    "010": {
+      "condition": {
+        "stage": "condition",
+        "arm": "010",
+        "owner_sha": "0697afe1258b6b2f1718b32a728cb12d9a8ee4f195e76e84aa09ec2c4a165c00",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.052502368384640064,
+          0.05423712904853768,
+          0.05429158099892103,
+          0.05275288112120158
+        ],
+        "actual_ACh": 0.5229890123972758,
+        "process_s": 0.6,
+        "global_ado": 0.6
+      },
+      "actual_cases": 6,
+      "exact_A": 6,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.42132967710494995,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 1775,
+      "actual_zone_ado_range": [
+        0.053659961683729926,
+        0.05802007963858133
+      ],
+      "actual_min_ATP": 0.9682413461630578,
+      "actual_first_windows": 6,
+      "actual_first_eventful_windows": 6
+    },
+    "011": {
+      "condition": {
+        "stage": "condition",
+        "arm": "011",
+        "owner_sha": "2deca40f347942aae642964bb285c817bc1963b59644b915c7a826aba5bc37f2",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.052502368384640064,
+          0.05423712904853768,
+          0.05429158099892103,
+          0.05275288112120158
+        ],
+        "actual_ACh": 0.41,
+        "process_s": 0.6,
+        "global_ado": 0.6
+      },
+      "actual_cases": 6,
+      "exact_A": 6,
+      "first_eventful": 6,
+      "no_token": 0,
+      "first_target_margin_mean": 0.4092562198638916,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 1848,
+      "actual_zone_ado_range": [
+        0.053659961683729926,
+        0.05857193897501373
+      ],
+      "actual_min_ATP": 0.9683153752852081,
+      "actual_first_windows": 6,
+      "actual_first_eventful_windows": 6
+    },
+    "100": {
+      "condition": {
+        "stage": "condition",
+        "arm": "100",
+        "owner_sha": "f320a0084f58cd9b1eeb59d65c3ead3b1492c5ce476d36fdad0df2e0587f8ae7",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "actual_ACh": 0.5229890123972758,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428
+      },
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 498,
+      "actual_zone_ado_range": [
+        0.6992516999107021,
+        0.6999539408444883
+      ],
+      "actual_min_ATP": 0.9715196366535175,
+      "actual_first_windows": 12,
+      "actual_first_eventful_windows": 0
+    },
+    "101": {
+      "condition": {
+        "stage": "condition",
+        "arm": "101",
+        "owner_sha": "c4f6fd40e2038b9002ff054b0590d767fa4a416bfe54ef3a21bd3d59eb20cba5",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "actual_ACh": 0.41,
+        "process_s": 0.0005776812890837428,
+        "global_ado": 0.0005776812890837428
+      },
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 426,
+      "actual_zone_ado_range": [
+        0.6992531506576656,
+        0.6999539408444883
+      ],
+      "actual_min_ATP": 0.9715152163563927,
+      "actual_first_windows": 12,
+      "actual_first_eventful_windows": 0
+    },
+    "110": {
+      "condition": {
+        "stage": "condition",
+        "arm": "110",
+        "owner_sha": "140e6c9494677cfd7f6b6bf30f4165b9b53acd60393ff8a3bd3dcaa2589127aa",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "actual_ACh": 0.5229890123972758,
+        "process_s": 0.6,
+        "global_ado": 0.6
+      },
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 498,
+      "actual_zone_ado_range": [
+        0.6992517104248954,
+        0.6999539408444883
+      ],
+      "actual_min_ATP": 0.9715195977941561,
+      "actual_first_windows": 12,
+      "actual_first_eventful_windows": 0
+    },
+    "111": {
+      "condition": {
+        "stage": "condition",
+        "arm": "111",
+        "owner_sha": "05d3d177942d34c3a604fde9b28030293a9a142d38f3606e67267eb7560e4a9d",
+        "fixed_components_exact": true,
+        "actual_zone_ado": [
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "actual_ACh": 0.41,
+        "process_s": 0.6,
+        "global_ado": 0.6
+      },
+      "actual_cases": 6,
+      "exact_A": 0,
+      "first_eventful": 0,
+      "no_token": 6,
+      "first_target_margin_mean": null,
+      "phase_counts": {
+        "awake": 60
+      },
+      "actual_physical_ticks": 60,
+      "actual_combined_spikes": 426,
+      "actual_zone_ado_range": [
+        0.6992531646298021,
+        0.6999539408444883
+      ],
+      "actual_min_ATP": 0.971515166860357,
+      "actual_first_windows": 12,
+      "actual_first_eventful_windows": 0
+    }
+  },
+  "actual_physical_ticks": 480
+}
