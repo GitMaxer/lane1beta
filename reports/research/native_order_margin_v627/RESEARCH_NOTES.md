@@ -1,7 +1,7 @@
 # V627: independent-source curriculum crossover and dynamic role-margin guard
 
 Primary sources:
-- [IUPAC periodic table (4 May 2022 release)](https://iupac.org/what-we-do/periodic-table-of-elements/), [IUPAC historical element table](https://media.iupac.org/reports/periodic_table/): six fresh B identities Mg/12, Al/13, S/16, Ni/28, Zn/30, Sn/50, disjoint from V613–626 B and A/U source sets; still same official provenance/domain rather than unrelated subject. No protected music or external model.
+- [IUPAC periodic table (4 May 2022 release)](https://iupac.org/what-we-do/periodic-table-of-elements/), [IUPAC historical element table](https://media.iupac.org/reports/periodic_table/): six fresh B identities Mg/12, Al/13, S/16, Ni/28, Zn/30, Sn/50, disjoint from V613–626 B and A/U source sets; still same official provenance/domain rather than unrelated subject.
 - [Lopez-Paz & Ranzato, Gradient Episodic Memory (NeurIPS 2017)](https://proceedings.neurips.cc/paper/2017/hash/f87522788a2be2d171666752f97ddebb-Abstract.html): constrain new learning so old task loss does not increase; V627 uses actual finite linear raw-score margin inequalities rather than importing a generic gradient model.
 - [Saha, Garg, Roy, Gradient Projection Memory (ICLR 2021)](https://openreview.net/forum?id=3AOj0RCNC2): protected representation span. The earlier exact source X still remains protected, the dynamic constraints are additional.
 
