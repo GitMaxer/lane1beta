@@ -33,14 +33,19 @@ def expanded(path,seed,n,state,old_rows):
             if len(loop.token_ids)!=n or loop.token_ids[:len(existing)]!=existing:raise RuntimeError("native append-only vocabulary refused")
             cases,_=inventory(core,seed);codec=verify_codec(core,path,cases);initial=core.export_runtime_state();base=data_sha256(initial)
             caps,rows=acquire(core,cases["old"][0]);matching=sum(a["feature_sha256"]==b["feature_sha256"] for a,b in zip(rows,old_rows,strict=True))
-            clean=compute_projector_proposal(loop,caps)["candidate"]
+            if n>4096:
+                native=projector_statistics(loop,caps)
+                clean_owner=SimpleNamespace(token_ids=list(loop.token_ids),w_projector=loop.w_projector.detach().clone())
+                native.commit(clean_owner,block_size=1024,require_full_support=False);clean=clean_owner.w_projector
+                del native,clean_owner
+            else:clean=compute_projector_proposal(loop,caps)["candidate"]
             result=dict(seed=seed,vocab=n,codec=codec,actual_receipts=rows,feature_matches=matching,expected_matches=len(rows),release_permitted=False)
             if matching!=len(rows):
                 result["status"]="independent_expanded_features_differ";return result
             # Existing explicit append-only statistics API, not relabelled old
             # TrainingCapture objects; independent actual expanded readout reference.
             fit=LocalProjector.resume(loop,state,pending=True);d=SimpleNamespace(token_ids=list(loop.token_ids),w_projector=loop.w_projector.clone())
-            fit.commit(d,require_full_support=False);w=d.w_projector
+            fit.commit(d,block_size=1024 if n>4096 else None,require_full_support=False);w=d.w_projector;del fit,d
             raw,h,s=encode(loop,w);v=decode(loop,raw,expected_sha256=h,expected_weight_sha256=data_sha256(w))
             result.update(status="completed",weight_bit_exact=torch.equal(w,clean),weight_max_abs=float((w-clean).abs().max()),archive=s,reports={})
             for arm,weight in ("independent_dense",clean),("resumed_dictionary",v):
@@ -51,7 +56,7 @@ def expanded(path,seed,n,state,old_rows):
             return result
         finally:core.close()
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--assets",type=Path,required=True);p.add_argument("--output-dir",type=Path,required=True);p.add_argument("--seed",type=int,default=1451);p.add_argument("--sizes",type=int,nargs="+",choices=(1024,4096),default=[1024,4096]);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--assets",type=Path,required=True);p.add_argument("--output-dir",type=Path,required=True);p.add_argument("--seed",type=int,default=1451);p.add_argument("--sizes",type=int,nargs="+",choices=(1024,4096,16384,50257),default=[1024,4096]);a=p.parse_args()
     check_assets(a.assets);d=a.output_dir;d.mkdir(parents=True,exist_ok=True);state,rows=small(a.assets,a.seed)
     result=[]
     for n in a.sizes:

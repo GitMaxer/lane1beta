@@ -1,0 +1,3236 @@
+{
+  "small_receipts": [
+    {
+      "case": "1451:old:train:0:0",
+      "feature_sha256": "3ca347c7a3ce1d3602d8853202dd07d3423b03e49841c70d1ebdbb11abbfa190",
+      "prefill_sha256": "e781e5a0de06c12df40ddcfe9c3ba61e6d19871454cc0e40eba877e4ba9c78aa",
+      "receipt_sha256": "e816f40a09c0b13158bac9a87eff7886f1b30528d44e659103f54062af15a70e",
+      "actual_ticks": 14
+    },
+    {
+      "case": "1451:old:train:0:1",
+      "feature_sha256": "8cba338bacbcc747c620bfcf5688483a32d50576fd2343e3fd0ca7f3da54854b",
+      "prefill_sha256": "964540bde5b0d4aa2d5955b0032c44662ffcb100b383c00c324b181acf19de79",
+      "receipt_sha256": "aea84e3b23acf799f3ca541cdfc391a0e972564c80f7d9e377631f46eb6aaaec",
+      "actual_ticks": 14
+    },
+    {
+      "case": "1451:old:train:1:0",
+      "feature_sha256": "2222010d7e8e0200698fbe1d68457d18944e9c4fb448b2e8000c837621998e56",
+      "prefill_sha256": "624616e9d086931891fd0f7af6f64fb79f27740fa0cf13f3ff18fa95daf68f05",
+      "receipt_sha256": "da456768da67f439ef5f90ae00d1b796f7df98c1030b5d1a6ea122451d670dad",
+      "actual_ticks": 14
+    },
+    {
+      "case": "1451:old:train:1:1",
+      "feature_sha256": "892a388fb2a4c50bc62e0b61799387ae1f031ea3c43639e61b1b872d981ff6da",
+      "prefill_sha256": "978217c54383bfe525a27d976f0bbe1177eaaa66c3767a1b162574d87661a56f",
+      "receipt_sha256": "25ac0b46d18f3f876b3fbbbb2f7553d8f3539503cc850e1b12a17ac8e454a213",
+      "actual_ticks": 14
+    },
+    {
+      "case": "1451:old:train:2:0",
+      "feature_sha256": "e8967910b1606be9f2c0f827a8d8693e1b4efea240ccfad0f24257c73adc320f",
+      "prefill_sha256": "efba726bfe6001025bde376f77de6afd4594774d07cebdc1bfd2b0abc66f0076",
+      "receipt_sha256": "6a2b37dab01ae8770cc456caeb2910c20a3dab3593aa3a56216bd3320eb3ff62",
+      "actual_ticks": 14
+    },
+    {
+      "case": "1451:old:train:2:1",
+      "feature_sha256": "743107f8675eda4e4326d98589251247405a8ac32d0173087ebe8f0989c6fa4d",
+      "prefill_sha256": "d2a6addfbe4f5bc5c60b01680c3cfe31f2321bf83d06b8a6c299e9ec096b79c2",
+      "receipt_sha256": "1e17ac5a859c5031cc757839c6d80e24a28ae4085304e765166677ea2f43676c",
+      "actual_ticks": 14
+    }
+  ],
+  "runs": [
+    {
+      "seed": 1451,
+      "vocab": 16384,
+      "codec": [
+        {
+          "text": "The outer layer is copper; the inner layer is silver. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            15317,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            8465,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is silver; the inner layer is copper. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            8465,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            15317,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is copper, the second sample is silver. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            15317,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            8465,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is silver, the second sample is copper. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            8465,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            15317,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains copper followed by silver. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            15317,
+            3940,
+            416,
+            8465,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains silver followed by copper. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            8465,
+            3940,
+            416,
+            15317,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has copper outside and silver inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            15317,
+            2354,
+            290,
+            8465,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has silver outside and copper inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            8465,
+            2354,
+            290,
+            15317,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect copper before silver. Repeat the first and second material.",
+          "ids": [
+            20904,
+            15317,
+            878,
+            8465,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect silver before copper. Repeat the first and second material.",
+          "ids": [
+            20904,
+            8465,
+            878,
+            15317,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is gold; the inner layer is stone. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            3869,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            7815,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is stone; the inner layer is gold. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            7815,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            3869,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is gold, the second sample is stone. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            3869,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            7815,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is stone, the second sample is gold. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            7815,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            3869,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains gold followed by stone. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            3869,
+            3940,
+            416,
+            7815,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains stone followed by gold. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            7815,
+            3940,
+            416,
+            3869,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has gold outside and stone inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            3869,
+            2354,
+            290,
+            7815,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has stone outside and gold inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            7815,
+            2354,
+            290,
+            3869,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect gold before stone. Repeat the first and second material.",
+          "ids": [
+            20904,
+            3869,
+            878,
+            7815,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect stone before gold. Repeat the first and second material.",
+          "ids": [
+            20904,
+            7815,
+            878,
+            3869,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Hello, world!",
+          "ids": [
+            18435,
+            11,
+            995,
+            0
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Caf\u00e9 d\u00e9j\u00e0 vu.",
+          "ids": [
+            42151,
+            39073,
+            73,
+            24247,
+            410,
+            84,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "\u0421\u0438\u043d\u044f\u044f \u0447\u0430\u0448\u043a\u0430.",
+          "ids": [
+            12466,
+            94,
+            18849,
+            22177,
+            40623,
+            40623,
+            220,
+            141,
+            229,
+            16142,
+            141,
+            230,
+            31583,
+            16142,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "\u4f60\u597d\u4e16\u754c\u3002",
+          "ids": [
+            220,
+            19526,
+            254,
+            25001,
+            121,
+            10310,
+            244,
+            45911,
+            234,
+            16764
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A na\u00efve test \u2014 with emoji \ud83e\udde0.",
+          "ids": [
+            317,
+            41492,
+            1332,
+            851,
+            351,
+            44805,
+            12520,
+            100,
+            254,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        }
+      ],
+      "actual_receipts": [
+        {
+          "case": "1451:old:train:0:0",
+          "feature_sha256": "3ca347c7a3ce1d3602d8853202dd07d3423b03e49841c70d1ebdbb11abbfa190",
+          "prefill_sha256": "b907ca6c3dbce35f1cd80ef87232462c66eeeb3a3f121e194e9bd98aa6905a6b",
+          "receipt_sha256": "8a2ab6a5e22b294e155104f750708f2a4351539d1936999939345af2c94f3673",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:0:1",
+          "feature_sha256": "8cba338bacbcc747c620bfcf5688483a32d50576fd2343e3fd0ca7f3da54854b",
+          "prefill_sha256": "ffcbc196eafe6985decb2a5dcb8773117be2f57c76f5ead1d020b301eeea51ee",
+          "receipt_sha256": "14647e35ef648ce38f96531d0c00ef3877b774cc5c25bb2f844c4898d32aa66f",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:1:0",
+          "feature_sha256": "2222010d7e8e0200698fbe1d68457d18944e9c4fb448b2e8000c837621998e56",
+          "prefill_sha256": "796ecf849292482c1d8b34e7c5f554d1a892d0bbd6a1e106fc8c2f8afd018702",
+          "receipt_sha256": "5065a98ce68b0be25198cf61a92dce96809ddf85cee10320f5439c776f181923",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:1:1",
+          "feature_sha256": "892a388fb2a4c50bc62e0b61799387ae1f031ea3c43639e61b1b872d981ff6da",
+          "prefill_sha256": "3d421d4cf178931ccc2f769656d44d287dbd9d819c4735212d70bead2f8300e8",
+          "receipt_sha256": "d691fafdc37a339fd7397e73a4aa98fbb87efa9f26fec6f43e02715f0edee20a",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:2:0",
+          "feature_sha256": "e8967910b1606be9f2c0f827a8d8693e1b4efea240ccfad0f24257c73adc320f",
+          "prefill_sha256": "f0622a41442aa7684f5a81ad0fb00bbaa7c4b517f355447c58f8c4b2abf9e2f0",
+          "receipt_sha256": "46ab036c2c318d6b02bd2786814cf44d4ecd26085d2510e4e1af6f22a8dfdb51",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:2:1",
+          "feature_sha256": "743107f8675eda4e4326d98589251247405a8ac32d0173087ebe8f0989c6fa4d",
+          "prefill_sha256": "75f2af967ca24190801f339ab0db7765e1c9d1fdc3f59125e666124590427cc6",
+          "receipt_sha256": "20ef25156f70134f2146681df0487d5c7346ff80e16e5b95f3f0ad8ade13a570",
+          "actual_ticks": 14
+        }
+      ],
+      "feature_matches": 6,
+      "expected_matches": 6,
+      "release_permitted": false,
+      "status": "completed",
+      "weight_bit_exact": true,
+      "weight_max_abs": 0.0,
+      "archive": {
+        "unique_columns": 4,
+        "columns": 16384,
+        "dense_bytes": 33816576,
+        "archive_bytes": 128478,
+        "dictionary_payload_bytes": 8256
+      },
+      "reports": {
+        "independent_dense": {
+          "rows": [
+            {
+              "case_id": "1451:old:holdout:0:0",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 3,
+              "position_correct": 3,
+              "first_correct": true,
+              "completed_exact": true,
+              "learned_eos": true,
+              "immediate_eos": false,
+              "finish_reason": "learned_eos",
+              "physical_ticks": 11,
+              "eventless_decisions": 0,
+              "observed_output": "copper silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.734001024393365e-05,
+                    "eos_margin": -1.008431077003479
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.3697876865044236e-05,
+                    "eos_margin": -0.6668530702590942
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 50256,
+                  "selected": 50256,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 50256,
+                    "eos_rank": 1,
+                    "eos_probability": 0.00011127721518278122,
+                    "eos_margin": 0.24218454957008362
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:0:1",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                15317,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "copper copper silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.7145174650941044e-05,
+                    "eos_margin": -0.9599136114120483
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.300687553244643e-05,
+                    "eos_margin": -0.7199375629425049
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00010796265269163996,
+                    "eos_margin": -1.319303274154663
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 9.358218812849373e-05,
+                    "eos_margin": -0.43779635429382324
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:0",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 7.872073183534667e-05,
+                    "eos_margin": -4.927051544189453
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 8.45027097966522e-05,
+                    "eos_margin": -2.0714144706726074
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00012718804646283388,
+                    "eos_margin": -1.05589759349823
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00013386634236667305,
+                    "eos_margin": -1.050645112991333
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:1",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": true,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 7.783996989019215e-05,
+                    "eos_margin": -4.799724102020264
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 8.400934166274965e-05,
+                    "eos_margin": -2.064113140106201
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00012653606245294213,
+                    "eos_margin": -1.132495403289795
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00013387054787017405,
+                    "eos_margin": -1.0806872844696045
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "learned_eos": 1,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "position_correct": 6,
+          "compared_tokens": 15,
+          "physical_ticks": 53,
+          "release_permitted": false
+        },
+        "resumed_dictionary": {
+          "rows": [
+            {
+              "case_id": "1451:old:holdout:0:0",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 3,
+              "position_correct": 3,
+              "first_correct": true,
+              "completed_exact": true,
+              "learned_eos": true,
+              "immediate_eos": false,
+              "finish_reason": "learned_eos",
+              "physical_ticks": 11,
+              "eventless_decisions": 0,
+              "observed_output": "copper silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.734001024393365e-05,
+                    "eos_margin": -1.008431077003479
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.3697876865044236e-05,
+                    "eos_margin": -0.6668530702590942
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 50256,
+                  "selected": 50256,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 50256,
+                    "eos_rank": 1,
+                    "eos_probability": 0.00011127721518278122,
+                    "eos_margin": 0.24218454957008362
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:0:1",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                15317,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "copper copper silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.7145174650941044e-05,
+                    "eos_margin": -0.9599136114120483
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 16384,
+                    "eos_probability": 5.300687553244643e-05,
+                    "eos_margin": -0.7199375629425049
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00010796265269163996,
+                    "eos_margin": -1.319303274154663
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 9.358218812849373e-05,
+                    "eos_margin": -0.43779635429382324
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:0",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 7.872073183534667e-05,
+                    "eos_margin": -4.927051544189453
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 8.45027097966522e-05,
+                    "eos_margin": -2.0714144706726074
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00012718804646283388,
+                    "eos_margin": -1.05589759349823
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00013386634236667305,
+                    "eos_margin": -1.050645112991333
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:1",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": true,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 7.783996989019215e-05,
+                    "eos_margin": -4.799724102020264
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 8.400934166274965e-05,
+                    "eos_margin": -2.064113140106201
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00012653606245294213,
+                    "eos_margin": -1.132495403289795
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 16384,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 0.00013387054787017405,
+                    "eos_margin": -1.0806872844696045
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "learned_eos": 1,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "position_correct": 6,
+          "compared_tokens": 15,
+          "physical_ticks": 53,
+          "release_permitted": false
+        }
+      }
+    },
+    {
+      "seed": 1451,
+      "vocab": 50257,
+      "codec": [
+        {
+          "text": "The outer layer is copper; the inner layer is silver. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            15317,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            8465,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is silver; the inner layer is copper. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            8465,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            15317,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is copper, the second sample is silver. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            15317,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            8465,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is silver, the second sample is copper. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            8465,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            15317,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains copper followed by silver. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            15317,
+            3940,
+            416,
+            8465,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains silver followed by copper. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            8465,
+            3940,
+            416,
+            15317,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has copper outside and silver inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            15317,
+            2354,
+            290,
+            8465,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has silver outside and copper inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            8465,
+            2354,
+            290,
+            15317,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect copper before silver. Repeat the first and second material.",
+          "ids": [
+            20904,
+            15317,
+            878,
+            8465,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect silver before copper. Repeat the first and second material.",
+          "ids": [
+            20904,
+            8465,
+            878,
+            15317,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is gold; the inner layer is stone. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            3869,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            7815,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The outer layer is stone; the inner layer is gold. State outer then inner.",
+          "ids": [
+            383,
+            12076,
+            7679,
+            318,
+            7815,
+            26,
+            262,
+            8434,
+            7679,
+            318,
+            3869,
+            13,
+            1812,
+            12076,
+            788,
+            8434,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is gold, the second sample is stone. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            3869,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            7815,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The first sample is stone, the second sample is gold. List the materials in order.",
+          "ids": [
+            383,
+            717,
+            6291,
+            318,
+            7815,
+            11,
+            262,
+            1218,
+            6291,
+            318,
+            3869,
+            13,
+            7343,
+            262,
+            5696,
+            287,
+            1502,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains gold followed by stone. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            3869,
+            3940,
+            416,
+            7815,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A tray contains stone followed by gold. Say their ordered names.",
+          "ids": [
+            317,
+            26473,
+            4909,
+            7815,
+            3940,
+            416,
+            3869,
+            13,
+            13816,
+            511,
+            6149,
+            3891,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has gold outside and stone inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            3869,
+            2354,
+            290,
+            7815,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "The cabinet has stone outside and gold inside. Which materials in that order?",
+          "ids": [
+            383,
+            13447,
+            468,
+            7815,
+            2354,
+            290,
+            3869,
+            2641,
+            13,
+            9022,
+            5696,
+            287,
+            326,
+            1502,
+            30
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect gold before stone. Repeat the first and second material.",
+          "ids": [
+            20904,
+            3869,
+            878,
+            7815,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Inspect stone before gold. Repeat the first and second material.",
+          "ids": [
+            20904,
+            7815,
+            878,
+            3869,
+            13,
+            30021,
+            262,
+            717,
+            290,
+            1218,
+            2587,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Hello, world!",
+          "ids": [
+            18435,
+            11,
+            995,
+            0
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "Caf\u00e9 d\u00e9j\u00e0 vu.",
+          "ids": [
+            42151,
+            39073,
+            73,
+            24247,
+            410,
+            84,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "\u0421\u0438\u043d\u044f\u044f \u0447\u0430\u0448\u043a\u0430.",
+          "ids": [
+            12466,
+            94,
+            18849,
+            22177,
+            40623,
+            40623,
+            220,
+            141,
+            229,
+            16142,
+            141,
+            230,
+            31583,
+            16142,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "\u4f60\u597d\u4e16\u754c\u3002",
+          "ids": [
+            220,
+            19526,
+            254,
+            25001,
+            121,
+            10310,
+            244,
+            45911,
+            234,
+            16764
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        },
+        {
+          "text": "A na\u00efve test \u2014 with emoji \ud83e\udde0.",
+          "ids": [
+            317,
+            41492,
+            1332,
+            851,
+            351,
+            44805,
+            12520,
+            100,
+            254,
+            13
+          ],
+          "oracle_exact": true,
+          "roundtrip": true
+        }
+      ],
+      "actual_receipts": [
+        {
+          "case": "1451:old:train:0:0",
+          "feature_sha256": "3ca347c7a3ce1d3602d8853202dd07d3423b03e49841c70d1ebdbb11abbfa190",
+          "prefill_sha256": "10433c7e67ccc3fc4532a717fe982dc22d7db73a1f85cd57aab14538c5e8ab8a",
+          "receipt_sha256": "331ffd17d4b98daeb9f35d0a22222c6ca05e155ab9c7434a8d3bfea608cf2c6e",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:0:1",
+          "feature_sha256": "8cba338bacbcc747c620bfcf5688483a32d50576fd2343e3fd0ca7f3da54854b",
+          "prefill_sha256": "4553fcabd6b6c50392a869e85653398dd8d7dd4ef51bc5b3c4ab9c34e0713fe6",
+          "receipt_sha256": "71efd3d4e79725a4dce4c66c873a22c4f4d504c080768d219e64509fa4c9e4a0",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:1:0",
+          "feature_sha256": "2222010d7e8e0200698fbe1d68457d18944e9c4fb448b2e8000c837621998e56",
+          "prefill_sha256": "7a28564b845aaf0627dfacae30b759d523481d009abfdf1ee571620e1262fce8",
+          "receipt_sha256": "6317ac9c71a6fdd5914ff517863fa1ac6c08ec1bcb9ff358a54be7d4412e2802",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:1:1",
+          "feature_sha256": "892a388fb2a4c50bc62e0b61799387ae1f031ea3c43639e61b1b872d981ff6da",
+          "prefill_sha256": "16f63a47871ded54a5add7f32d2896f6139a74b5386c1d202e39c5c557fcafc1",
+          "receipt_sha256": "9ef4fff8271d37350da92ac43d656b38b58bf649fe0df737e0eff13477d2b061",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:2:0",
+          "feature_sha256": "e8967910b1606be9f2c0f827a8d8693e1b4efea240ccfad0f24257c73adc320f",
+          "prefill_sha256": "2ede4af18e149661280cced4a2ae4d2da38659cb390bfd3ff3607af87e883ae5",
+          "receipt_sha256": "9b89c26f2f0b40fe77e71ca897067aae45bb3080a5ab9f5bf10aec424dff787e",
+          "actual_ticks": 14
+        },
+        {
+          "case": "1451:old:train:2:1",
+          "feature_sha256": "743107f8675eda4e4326d98589251247405a8ac32d0173087ebe8f0989c6fa4d",
+          "prefill_sha256": "48fbc341607033cf528efdac4cff4dfc48208d6455939587e596a9f8b2658487",
+          "receipt_sha256": "1b10b856888e90c1ab8da556285e403dd10a052f847e9993129dc03da30bf3bc",
+          "actual_ticks": 14
+        }
+      ],
+      "feature_matches": 6,
+      "expected_matches": 6,
+      "release_permitted": false,
+      "status": "completed",
+      "weight_bit_exact": true,
+      "weight_max_abs": 0.0,
+      "archive": {
+        "unique_columns": 4,
+        "columns": 50257,
+        "dense_bytes": 103730448,
+        "archive_bytes": 399462,
+        "dictionary_payload_bytes": 8256
+      },
+      "reports": {
+        "independent_dense": {
+          "rows": [
+            {
+              "case_id": "1451:old:holdout:0:0",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 3,
+              "position_correct": 3,
+              "first_correct": true,
+              "completed_exact": true,
+              "learned_eos": true,
+              "immediate_eos": false,
+              "finish_reason": "learned_eos",
+              "physical_ticks": 11,
+              "eventless_decisions": 0,
+              "observed_output": "copper silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.8694210666581057e-05,
+                    "eos_margin": -1.0084309577941895
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.7506621588836424e-05,
+                    "eos_margin": -0.6668529510498047
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 50256,
+                  "selected": 50256,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 50256,
+                    "eos_rank": 1,
+                    "eos_probability": 3.627867772593163e-05,
+                    "eos_margin": 0.2421853244304657
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:0:1",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                15317,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "copper copper silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.8630618797033094e-05,
+                    "eos_margin": -0.9599137902259827
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.72813561221119e-05,
+                    "eos_margin": -0.7199377417564392
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 3.5204408050049096e-05,
+                    "eos_margin": -1.3193037509918213
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 3.051017120014876e-05,
+                    "eos_margin": -0.43779534101486206
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:0",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.585078800620977e-05,
+                    "eos_margin": -4.927050590515137
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.7559042791835964e-05,
+                    "eos_margin": -2.0714151859283447
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.147278377786279e-05,
+                    "eos_margin": -1.0558967590332031
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.3651194573612884e-05,
+                    "eos_margin": -1.050645351409912
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:1",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": true,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.5537168767186813e-05,
+                    "eos_margin": -4.799719333648682
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.7397984013077803e-05,
+                    "eos_margin": -2.064115285873413
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.1260973375756294e-05,
+                    "eos_margin": -1.1324948072433472
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.3652857129927725e-05,
+                    "eos_margin": -1.0806878805160522
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "learned_eos": 1,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "position_correct": 6,
+          "compared_tokens": 15,
+          "physical_ticks": 53,
+          "release_permitted": false
+        },
+        "resumed_dictionary": {
+          "rows": [
+            {
+              "case_id": "1451:old:holdout:0:0",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 3,
+              "position_correct": 3,
+              "first_correct": true,
+              "completed_exact": true,
+              "learned_eos": true,
+              "immediate_eos": false,
+              "finish_reason": "learned_eos",
+              "physical_ticks": 11,
+              "eventless_decisions": 0,
+              "observed_output": "copper silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.8694210666581057e-05,
+                    "eos_margin": -1.0084309577941895
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.7506621588836424e-05,
+                    "eos_margin": -0.6668529510498047
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 50256,
+                  "selected": 50256,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 50256,
+                    "eos_rank": 1,
+                    "eos_probability": 3.627867772593163e-05,
+                    "eos_margin": 0.2421853244304657
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:0:1",
+              "family_id": "1451:old:holdout:0",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                15317,
+                15317,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "copper copper silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.8630618797033094e-05,
+                    "eos_margin": -0.9599137902259827
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 15317,
+                  "selected": 15317,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 15317,
+                    "eos_rank": 50257,
+                    "eos_probability": 1.72813561221119e-05,
+                    "eos_margin": -0.7199377417564392
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 3.5204408050049096e-05,
+                    "eos_margin": -1.3193037509918213
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 3.051017120014876e-05,
+                    "eos_margin": -0.43779534101486206
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:0",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                15317,
+                8465,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": false,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.585078800620977e-05,
+                    "eos_margin": -4.927050590515137
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.7559042791835964e-05,
+                    "eos_margin": -2.0714151859283447
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.147278377786279e-05,
+                    "eos_margin": -1.0558967590332031
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.3651194573612884e-05,
+                    "eos_margin": -1.050645351409912
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "case_id": "1451:old:holdout:1:1",
+              "family_id": "1451:old:holdout:1",
+              "split": "old_holdout",
+              "expected_ids": [
+                8465,
+                15317,
+                50256
+              ],
+              "decision_ids": [
+                8465,
+                8465,
+                8465,
+                8465
+              ],
+              "expected_tokens": 3,
+              "compared_tokens": 4,
+              "position_correct": 1,
+              "first_correct": true,
+              "completed_exact": false,
+              "learned_eos": false,
+              "immediate_eos": false,
+              "finish_reason": "token_budget",
+              "physical_ticks": 14,
+              "eventless_decisions": 0,
+              "observed_output": "silver silver silver silver",
+              "raw_decisions": [
+                {
+                  "position": 0,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.5537168767186813e-05,
+                    "eos_margin": -4.799719333648682
+                  },
+                  "physical_observation": {
+                    "tick_before": 2,
+                    "tick_after": 5,
+                    "frame_ticks": [
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                },
+                {
+                  "position": 1,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 2.7397984013077803e-05,
+                    "eos_margin": -2.064115285873413
+                  },
+                  "physical_observation": {
+                    "tick_before": 5,
+                    "tick_after": 8,
+                    "frame_ticks": [
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "position": 2,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.1260973375756294e-05,
+                    "eos_margin": -1.1324948072433472
+                  },
+                  "physical_observation": {
+                    "tick_before": 8,
+                    "tick_after": 11,
+                    "frame_ticks": [
+                      9,
+                      10,
+                      11
+                    ]
+                  }
+                },
+                {
+                  "position": 3,
+                  "eventful": true,
+                  "argmax": 8465,
+                  "selected": 8465,
+                  "status": "selected_by_search",
+                  "vocabulary": 50257,
+                  "raw_eos": {
+                    "available": true,
+                    "eos_token_id": 50256,
+                    "winner_token_id": 8465,
+                    "eos_rank": 2,
+                    "eos_probability": 4.3652857129927725e-05,
+                    "eos_margin": -1.0806878805160522
+                  },
+                  "physical_observation": {
+                    "tick_before": 11,
+                    "tick_after": 14,
+                    "frame_ticks": [
+                      12,
+                      13,
+                      14
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "learned_eos": 1,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "position_correct": 6,
+          "compared_tokens": 15,
+          "physical_ticks": 53,
+          "release_permitted": false
+        }
+      }
+    }
+  ]
+}
