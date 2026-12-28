@@ -1,0 +1,2 @@
+# V320: independent matched actual bakery native strict rank certificate
+Actual full516×50,257 W10 unique,64 training88 teacher96 physical free ticks24 observed features. 96 real-feature layout/batch/single comparisons,96 certified true, all actual native scores within conservative interval (max error5.68e−7 bound1.70e−4), deliberate repeated-winning-column tie refused. Detached rank-only0.563ms vs dense24.052ms, compile747.7ms; compare only rank, no logit/probability parity or inference replacement. No active runtime.
