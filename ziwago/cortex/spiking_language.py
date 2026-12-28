@@ -981,10 +981,15 @@ class SpikingLanguageLoop:
                     rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
                                             device=self.w_projector.device)
                     self._projector_rms_state = rms_state
+                from ziwago.research.cam_mistake_projector import mistake_update_if_scoped
                 from ziwago.research.cam_meta_projector import meta_update_if_scoped
-                scoped_axis_update = meta_update_if_scoped(
+                scoped_axis_update = mistake_update_if_scoped(
                     self, read, device_error, logits, cortical_out, self.learning_rate * mod,
                     optimizer=opt, weight_decay=float(getattr(self, "projector_weight_decay", 0.0)))
+                if scoped_axis_update is None:
+                    scoped_axis_update = meta_update_if_scoped(
+                        self, read, device_error, logits, cortical_out, self.learning_rate * mod,
+                        optimizer=opt, weight_decay=float(getattr(self, "projector_weight_decay", 0.0)))
                 if scoped_axis_update is None:
                     scoped_axis_update = axis_update_if_scoped(
                         self, read, device_error, logits, cortical_out, self.learning_rate * mod,
