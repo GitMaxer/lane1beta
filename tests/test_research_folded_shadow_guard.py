@@ -10,6 +10,9 @@ def test_fast_guard_refuses_equal_replacement_and_mutation():
     l.revise(add=((c,w,receipt(c,w)),),expected_sha256=l.sha256())
     p=FoldedShadowPlan(l,fast_owner_guard=True)
     assert p.guard.fast and p.current(l)
+    p.certificate.gamma=0.
+    assert not p.current(l)
+    p=FoldedShadowPlan(l,fast_owner_guard=True)
     h,x,y,w=l.active["a"];l.active["a"]=(h,x.clone(),y,w)
     assert not p.current(l)
     p=FoldedShadowPlan(l,fast_owner_guard=True);l.active["a"][1].add_(.01)

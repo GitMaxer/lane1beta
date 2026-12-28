@@ -20,6 +20,7 @@ class FoldedShadowGuard:
             raise ValueError("unbound source guard")
         self.vocab=ledger.vocab;self.coordinates=ledger.coordinates;self.ridge=ledger.ridge;self.width=ledger.width;self.max_rows=ledger.max_rows;self.used=frozenset(ledger.used)
         self.rows=tuple((key,h,(x,y,w),tuple(token(z) for z in (x,y,w))) for key,(h,x,y,w) in ledger.active.items())
+        self.certificate=certificate;self.certificate_meta=(certificate.snapshot_sha,certificate.folded_sha256,certificate.source_sha256,certificate.vocab_length,certificate.width,certificate.gamma,certificate.gamma64)
         self.folded=folded;self.folded_tokens=tuple(token(z) for z in (folded.support,folded.values,folded.common))
         self.fast=all(x is not None for _,_,_,ts in self.rows for x in ts) and all(t is not None for t in self.folded_tokens)
     def current(self,ledger,folded,certificate):
@@ -30,4 +31,4 @@ class FoldedShadowGuard:
             return False
         for (key,h,tensors,ts),(k,(hh,x,y,w)) in zip(self.rows,ledger.active.items(),strict=True):
             if key!=k or h!=hh or any(a is not b for a,b in zip(tensors,(x,y,w))) or tuple(token(z) for z in (x,y,w))!=ts:return False
-        return certificate.snapshot_sha==data_sha256((certificate.columns,certificate.abs,certificate.counts,certificate.indices))
+        return certificate is self.certificate and self.certificate_meta==(certificate.snapshot_sha,certificate.folded_sha256,certificate.source_sha256,certificate.vocab_length,certificate.width,certificate.gamma,certificate.gamma64) and certificate.snapshot_sha==data_sha256((certificate.columns,certificate.abs,certificate.counts,certificate.indices))
