@@ -18,8 +18,9 @@ ARMS=("raw","channel_fast")
 KINDS=("base","late_switch","fluctuating_gain","channel_dropout")
 
 @torch.no_grad()
-def run(path,ex,seed,split_seed,excluded_hashes,*,stored_n=40,novel_n=20):
+def run(path,ex,seed,split_seed,excluded_hashes,*,stored_n=40,novel_n=20,gain_amplitude=.1,drop_count=2):
     if type(stored_n) is not int or type(novel_n) is not int or not 1<=stored_n<=80 or not 1<=novel_n<=80:raise ValueError("invalid bounded identity panel")
+    if not 0<gain_amplitude<=.5 or type(drop_count) is not int or not 1<=drop_count<=8:raise ValueError("invalid bounded perturbation")
     total_n=stored_n+novel_n
     g=torch.Generator().manual_seed(seed+7);cfg=HippocampusCfg(n_ec=DIM,n_dg=96,n_ca3=64)
     owner=DualHippocampus(cfg,input_dim=DIM,seed=seed);owner.laplace.reset_state();snapshot=export_runtime_tree(owner);base=data_sha256(snapshot)
@@ -36,11 +37,11 @@ def run(path,ex,seed,split_seed,excluded_hashes,*,stored_n=40,novel_n=20):
             if cropped:r.update(role="duration_exclusion",cropped=cropped);inventory.append(r);continue
             first,k,t=capture(owner,snapshot,base,stream,"baseline",None,g);ticks+=t;events+=total
             if first is None:r["role"]="no_eligible_event";inventory.append(r);continue
-            gain=1.+.1*torch.where(torch.rand(DIM,generator=g)>.5,1.,-1.)
+            gain=1.+gain_amplitude*torch.where(torch.rand(DIM,generator=g)>.5,1.,-1.)
             switch_at=max(0,k-1)
             switch=torch.cat((stream[:switch_at]*gain,stream[switch_at:]*(2-gain)))
-            fluct=1.+.1*torch.where(torch.rand(stream.shape,generator=g)>.5,1.,-1.)
-            drop=torch.randperm(DIM,generator=g)[:2]
+            fluct=1.+gain_amplitude*torch.where(torch.rand(stream.shape,generator=g)>.5,1.,-1.)
+            drop=torch.randperm(DIM,generator=g)[:drop_count]
             dropped=stream.clone();dropped[:,drop]=0.
             x,y,p,t,_=decode_events(raw);channels=((y*4//34)*4+x*4//34)*2+p
             removed=int(np.isin(channels,drop.numpy()).sum())
