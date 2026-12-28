@@ -128,20 +128,46 @@ def frozen_digest(core):
                         core.moe_cortex.w_router))
 
 
-def train(core, cases, policy, family, wave, second, emit):
+def idle_control(core, ticks=360):
+    """Advance the actual awake clock without presentations or training lessons."""
+    if type(ticks) is not int or ticks < 1:
+        raise ValueError("invalid idle duration")
+    life, loop = core.life, core.spiking_language_loop
+    if not core.chemistry.is_awake:
+        raise RuntimeError("idle control needs an awake start")
+    before = int(core.chemistry.tick)
+    weights = (frozen_digest(core), data_sha256(loop.w_projector))
+    clocks = []
+    with patch.object(core, "learning_enabled", False), \
+         patch.object(life, "learning_enabled", False), \
+         patch.object(loop, "learning_enabled", False):
+        for i in range(ticks):
+            life.tick(core, torch.zeros(life.n_input), token_event=False,
+                      hippocampal_learning_override=False)
+            clocks.append(int(core.chemistry.tick))
+            if clocks[-1] != before + i + 1 or not core.chemistry.is_awake:
+                raise RuntimeError(f"idle control diverged at {clocks[-1]} in {core.chemistry.phase}")
+    after = (frozen_digest(core), data_sha256(loop.w_projector))
+    if after != weights:
+        raise RuntimeError("monitored weights changed during idle control")
+    return dict(clocks=clocks, before=weights, after=after, phase=core.chemistry.phase)
+
+
+def train(core, cases, policy, family, wave, second, emit, *, idle_first=False):
     lessons = schedule(cases, family, wave)
     pairs = [TokenizedDialogPair("ask_to_test_ca3_source", core.encode_text(c.prompt),
                                  [c.target], 1., split="train") for c in lessons]
     before = int(core.chemistry.tick)
     frozen = frozen_digest(core) if second and policy.name != "stock" else None
+    wave_idx = wave + 3 * (second or idle_first)
     with training_window(core, policy, second):
         result = core.train_wave_with_neuromodulator_reward(
-            pairs, wave_idx=wave + 3*second, training_modules=("spiking", "dendritic", "hippocampus"),
+            pairs, wave_idx=wave_idx, training_modules=("spiking", "dendritic", "hippocampus"),
             query_preparation_mode="consistent", mesh_recovery_extra_windows=0)
     ticks = int(core.chemistry.tick) - before
     if frozen is not None and frozen_digest(core) != frozen:
         raise RuntimeError("frozen encoder, Mesh or router changed")
-    emit("train", family=family, wave=wave, ticks=ticks, schedule=[c.key for c in lessons],
+    emit("train", family=family, wave=wave, wave_idx=wave_idx, ticks=ticks, schedule=[c.key for c in lessons],
          frozen_sha256=frozen,
          credits=policy.take_receipts(), updated=result["spiking_token_updates"],
          eventless=result["spiking_eventless_tokens"], awake=bool(core.chemistry.is_awake))
@@ -196,12 +222,12 @@ def experiment(args, emit, control=None):
         prefix = shared_prefix(emit, control)
         prefix("start", schema=1, source=initial_source, assets=assets, torch=str(torch.__version__),
                order=args.order, policy=args.policy, seed=args.seed, eos=core.eos_token_id,
-               transfer=args.transfer, shared_first_stage=control is not None,
+               transfer=args.transfer, idle_first=args.idle_first, shared_first_stage=control is not None,
                cases=[asdict(c) for c in cases], owner=owner(core))
 
         def stage(family, active, second, sink):
             for wave in range(1, 4):
-                ticks = train(core, cases, active, family, wave, second, sink)
+                ticks = train(core, cases, active, family, wave, second, sink, idle_first=args.idle_first)
                 if ticks != 120 or not core.chemistry.is_awake:
                     sink("abstain", reason="dose_or_phase", ticks=ticks, phase=core.chemistry.phase)
                     raise RuntimeError("unexpected physical dose or non-awake phase")
@@ -225,6 +251,9 @@ def experiment(args, emit, control=None):
             sink("complete", owner=owner(core), source=initial_source)
 
         evaluate(core, cases, ids, prefix, "initial")
+        if args.idle_first:
+            prefix("idle", **idle_control(core))
+            evaluate(core, cases, ids, prefix, "idle360")
         stage(args.order[0], policy, False, prefix)
         if len(args.order) == 1:
             finish(emit)
@@ -256,6 +285,8 @@ def main():
     parser.add_argument("--order", choices=("A", "B", "AB", "BA"), required=True)
     parser.add_argument("--policy", choices=POLICIES, default="stock")
     parser.add_argument("--seed", type=int, default=1877)
+    parser.add_argument("--idle-first", action="store_true",
+                        help="advance 360 awake zero-input ticks before an A-only or B-only control")
     parser.add_argument("--stock-out", type=Path,
                         help="also measure stock from the exact same first-stage runtime in memory")
     parser.add_argument("--transfer", action="store_true",
@@ -265,6 +296,8 @@ def main():
         parser.error("single-family controls use stock")
     if not 0 <= args.seed < 2**32:
         parser.error("seed must be an unsigned 32-bit integer")
+    if args.idle_first and len(args.order) != 1:
+        parser.error("--idle-first requires a single family")
     if args.stock_out and (args.policy == "stock" or len(args.order) != 2):
         parser.error("--stock-out requires AB or BA and a protected policy")
     started = time.monotonic()

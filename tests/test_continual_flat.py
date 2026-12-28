@@ -363,3 +363,45 @@ def test_table_displays_all_doses_and_silences():
     assert "| AB | stock | initial | 0 | 0 | 0 | 0 | 0 | 16 |" in text
     assert "| AB | stock | A360 | 8 | 4 | 0 | 0 | 0 | 8 |" in text
     assert "| AB | stock | B360 | 8 | 4 | 8 | 4 | 0 | 0 |" in text
+
+
+def test_age_control_uses_real_ticks_and_restores_learning_flags():
+    from test_scco_integration import reduced
+    from tools.probes.continual.run import idle_control
+    core = reduced()
+    loop = core.spiking_language_loop
+    loop.ensure_tokens([0, 1, 2])
+    trace = idle_control(core, 4)
+    assert trace["clocks"] == [1, 2, 3, 4] and core.chemistry.tick == 4
+    assert trace["before"] == trace["after"]
+    assert core.learning_enabled and core.life.learning_enabled and loop.learning_enabled
+    with patch.object(core.life, "tick", return_value=None):
+        with pytest.raises(RuntimeError, match="idle control diverged"):
+            idle_control(core, 1)
+    assert core.learning_enabled and core.life.learning_enabled and loop.learning_enabled
+
+
+def test_audit_separates_idle_time_from_training_dose():
+    source = records()
+    log = source[:18]  # start, 16 free decisions, initial restore
+    log[0].update(idle_first=True, order="B")
+    log[0]["owner"]["projector"] = "W"
+    log[-1]["before"]["projector"] = log[-1]["after"]["projector"] = "W"
+    log.append(dict(stage="idle", before=["frozen", "W"], after=["frozen", "W"],
+                    phase="awake", clocks=list(range(1, 361))))
+    for item in source[18:]:
+        if item.get("label") == "A360":
+            item["label"] = "idle360"
+            if item["stage"] == "restore":
+                item["before"]["projector"] = item["after"]["projector"] = "W"
+        elif item.get("family") == "B":
+            item["wave_idx"] = item["wave"] + 3
+        elif not (item.get("label", "").startswith("B") or item["stage"] == "complete"):
+            continue
+        log.append(item)
+    report = summarize(log)
+    assert report["idle_ticks"] == report["train_ticks"] == 360
+    assert "idle360" in report["panels"] and not report["comparisons"]
+    log[18]["clocks"].pop()
+    with pytest.raises(ValueError, match="idle control"):
+        summarize(log)

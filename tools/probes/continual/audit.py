@@ -161,6 +161,17 @@ def summarize(records):
         panels[label] = {"families": by_family, "rows": measured, "owner": restore["after"]}
 
     panel("initial")
+    idle_ticks = 0
+    if start.get("idle_first"):
+        idle = consume("idle")
+        require(len(order) == 1 and start["policy"] == "stock" and idle["phase"] == "awake"
+                and idle["clocks"] == list(range(1, 361))
+                and idle["before"] == idle["after"]
+                and idle["after"][1] == start["owner"]["projector"], "invalid idle control")
+        ticks = idle_ticks = 360
+        panel("idle360")
+        require(panels["idle360"]["owner"]["projector"] == start["owner"]["projector"],
+                "idle projector mismatch")
     protection = None
     for i, family in enumerate(order):
         if i:
@@ -179,6 +190,8 @@ def summarize(records):
             training = consume("train")
             require(training["family"] == family and training["wave"] == wave
                     and training["awake"] and training["ticks"] == 120, "unexpected physical dose")
+            if idle_ticks or "wave_idx" in training:
+                require(training["wave_idx"] == ticks // 120 + 1, "wrong global wave")
             plan = lesson_plan(cases, family, wave)
             require(training["schedule"] == plan, "mismatched or heldout training schedule")
             credits = training["credits"]
@@ -277,7 +290,8 @@ def summarize(records):
             "shared_first_stage": start.get("shared_first_stage", False),
             "first_stage_sha256": digest(prefix), "panel_sha256": digest(start["cases"]),
             "assets": start.get("assets"), "torch": start.get("torch"),
-            "source": start["source"], "protection": protection, "train_ticks": ticks,
+            "source": start["source"], "protection": protection,
+            "train_ticks": ticks - idle_ticks, "idle_ticks": idle_ticks,
             "waves": waves, "panels": panels, "comparisons": comparisons,
             "transfer": transfer,
             "eval_ticks": (sum(r["ticks"] for p in panels.values() for r in p["rows"].values())
@@ -326,7 +340,8 @@ def table(reports):
             for family in "AB":
                 scores.extend((sum(k.startswith(family + "-") for k in correct),
                                sum(k.startswith(family + "-heldout-") for k in correct)))
-            cells = [report["order"], report["policy"], label, *scores,
+            order = ("idle+" if report["idle_ticks"] else "") + report["order"]
+            cells = [order, report["policy"], label, *scores,
                      outcomes["immediate_eos"], outcomes["silent_onset"]]
             lines.append("| " + " | ".join(map(str, cells)) + " |")
         for label, panel in report["panels"].items():
@@ -344,7 +359,8 @@ def table(reports):
                 original = {k for k, v in rows.items() if v["original"] == "exact"}
                 kept = f"{len(correct & original)}/{len(original)}" if original else "n/a"
                 scores = [sum(k.startswith(f + "-") for k in correct) for f in "AB"]
-                cells = [r["order"], r["policy"], variant, *scores, kept]
+                order = ("idle+" if r["idle_ticks"] else "") + r["order"]
+                cells = [order, r["policy"], variant, *scores, kept]
                 lines.append("| " + " | ".join(map(str, cells)) + " |")
     return "\n".join(lines)
 

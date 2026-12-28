@@ -113,3 +113,21 @@ ordered vocabulary and physical trace. The JSON report lists the old cases
 whose first decoder input changed since the end of stage one. A feature hash
 detects a change but gives neither its magnitude nor its cause. See the
 [measured trajectories and raw logs](../../../reports/research/native_continual_margin/README.md).
+
+## Age control
+
+For a single family, `--idle-first` advances the real integrated organism by
+360 awake ticks with zero external input before the first lesson. The probe
+checks each clock transition, disables learning in the core, life and SLL,
+turns off hippocampal learning and checks E/T, Mesh connections, router and
+projector hashes across the interval. Any phase change, missed tick or
+monitored weight change invalidates the run. There is a separate idle360
+panel, then three ordinary training waves numbered 4–6. Compare against
+the same family trained first and second. Zero input can still cause native
+activity and adaptation. This controls elapsed ticks and lesson exposure,
+without assuming identical physiological histories or synapse-wide stasis.
+
+```bash
+python -m tools.probes.continual.run --assets ROOT --order B --idle-first --out idle-b.jsonl
+python -m tools.probes.continual.audit --table idle-b.jsonl
+```
