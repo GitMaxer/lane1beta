@@ -1,0 +1,113 @@
+stage,case,prompt,expected,output,decisions,finish,exact_eos,ticks,gate
+before_R,A-train-0-green,The cloth is green. Name its color.,green,green,"[4077, 50256]",learned_eos,True,4,native
+before_R,A-train-0-yellow,The cloth is yellow. Name its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+before_R,A-train-1-green,A green lantern glows. Which color is it?,green,green,"[4077, 50256]",learned_eos,True,4,native
+before_R,A-train-1-yellow,A yellow lantern glows. Which color is it?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+before_R,A-heldout-0-green,A green ribbon flutters. State its color.,green,,[50256],learned_eos,False,3,native
+before_R,A-heldout-0-yellow,A yellow ribbon flutters. State its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+before_R,B-train-0-orange,The bead is orange. Name its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+before_R,B-train-0-purple,The bead is purple. Name its color.,purple,purple,"[14032, 50256]",learned_eos,True,4,native
+before_R,B-train-1-orange,A orange banner hangs. Which color is it?,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+before_R,B-train-1-purple,A purple banner hangs. Which color is it?,purple,purple,"[14032, 50256]",learned_eos,True,4,native
+before_R,B-heldout-0-orange,A orange kite flies. State its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+before_R,B-heldout-0-purple,A purple kite flies. State its color.,purple,orange,"[10912, 50256]",learned_eos,False,4,native
+A,A-train-0-green,The cloth is green. Name its color.,green,green,"[4077, 50256]",learned_eos,True,4,native
+A,A-train-0-yellow,The cloth is yellow. Name its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+A,A-train-1-green,A green lantern glows. Which color is it?,green,green,"[4077, 50256]",learned_eos,True,4,native
+A,A-train-1-yellow,A yellow lantern glows. Which color is it?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+A,A-heldout-0-green,A green ribbon flutters. State its color.,green,,[50256],learned_eos,False,3,native
+A,A-heldout-0-yellow,A yellow ribbon flutters. State its color.,yellow,,[50256],learned_eos,False,3,native
+A,B-train-0-orange,The bead is orange. Name its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+A,B-train-0-purple,The bead is purple. Name its color.,purple,purple,"[14032, 50256]",learned_eos,True,4,native
+A,B-train-1-orange,A orange banner hangs. Which color is it?,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+A,B-train-1-purple,A purple banner hangs. Which color is it?,purple,purple,"[14032, 50256]",learned_eos,True,4,native
+A,B-heldout-0-orange,A orange kite flies. State its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,native
+A,B-heldout-0-purple,A purple kite flies. State its color.,purple,orange,"[10912, 50256]",learned_eos,False,4,native
+A,R-train-0-0-0,The lantern is green and the basket is yellow. Which color is the lantern?,green,green,"[4077, 50256]",learned_eos,True,4,native
+A,R-train-0-0-1,The lantern is green and the basket is yellow. Which color is the basket?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+A,R-train-0-1-0,The lantern is yellow and the basket is green. Which color is the lantern?,yellow,green,"[4077, 50256]",learned_eos,False,4,native
+A,R-train-0-1-1,The lantern is yellow and the basket is green. Which color is the basket?,green,green,"[4077, 50256]",learned_eos,True,4,native
+A,R-heldout-0-0-0,The blanket is green and the window is yellow. State the color of the blanket.,green,,[50256],learned_eos,False,3,native
+A,R-heldout-0-0-1,The blanket is green and the window is yellow. State the color of the window.,yellow,,[50256],learned_eos,False,3,native
+A,R-heldout-0-1-0,The blanket is yellow and the window is green. State the color of the blanket.,yellow,,[50256],learned_eos,False,3,native
+A,R-heldout-0-1-1,The blanket is yellow and the window is green. State the color of the window.,green,,[50256],learned_eos,False,3,native
+A,new-0-0-0,The ticket is green and the jacket is yellow. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,native
+A,new-0-0-1,The ticket is green and the jacket is yellow. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+A,new-0-1-0,The ticket is yellow and the jacket is green. Give the color of the ticket.,yellow,green,"[4077, 50256]",learned_eos,False,4,native
+A,new-0-1-1,The ticket is yellow and the jacket is green. Give the color of the jacket.,green,yellow,"[7872, 50256]",learned_eos,False,4,native
+A,delay-0-0-0,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,green,orange,"[10912, 50256]",learned_eos,False,4,native
+A,delay-0-0-1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+A,delay-0-1-0,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,yellow,orange,"[10912, 50256]",learned_eos,False,4,native
+A,delay-0-1-1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,green,purple,"[14032, 50256]",learned_eos,False,4,native
+A,gap-0-0-0,The ticket is clearly green and the jacket is clearly yellow. Give the color of the ticket.,green,,[50256],learned_eos,False,3,native
+A,gap-0-0-1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the jacket.,yellow,orange,"[10912, 50256]",learned_eos,False,4,native
+A,gap-0-1-0,The ticket is clearly yellow and the jacket is clearly green. Give the color of the ticket.,yellow,orange,"[10912, 50256]",learned_eos,False,4,native
+A,gap-0-1-1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the jacket.,green,orange,"[10912, 50256]",learned_eos,False,4,native
+A,new-1-0-0,The mirror is green and the garden is yellow. Give the color of the mirror.,green,purple,"[14032, 50256]",learned_eos,False,4,native
+A,new-1-0-1,The mirror is green and the garden is yellow. Give the color of the garden.,yellow,,[50256],learned_eos,False,3,native
+A,new-1-1-0,The mirror is yellow and the garden is green. Give the color of the mirror.,yellow,purple,"[14032, 50256]",learned_eos,False,4,native
+A,new-1-1-1,The mirror is yellow and the garden is green. Give the color of the garden.,green,,[50256],learned_eos,False,3,native
+A,delay-1-0-0,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,green,purple,"[14032, 50256]",learned_eos,False,4,native
+A,delay-1-0-1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the garden.,yellow,,[50256],learned_eos,False,3,native
+A,delay-1-1-0,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,yellow,purple,"[14032, 50256]",learned_eos,False,4,native
+A,delay-1-1-1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the garden.,green,,[50256],learned_eos,False,3,native
+A,gap-1-0-0,The mirror is clearly green and the garden is clearly yellow. Give the color of the mirror.,green,,[50256],learned_eos,False,3,native
+A,gap-1-0-1,The mirror is clearly green and the garden is clearly yellow. Give the color of the garden.,yellow,,[50256],learned_eos,False,3,native
+A,gap-1-1-0,The mirror is clearly yellow and the garden is clearly green. Give the color of the mirror.,yellow,,[50256],learned_eos,False,3,native
+A,gap-1-1-1,The mirror is clearly yellow and the garden is clearly green. Give the color of the garden.,green,,[50256],learned_eos,False,3,native
+A_weights_successor,R-heldout-0-0-0,The blanket is green and the window is yellow. State the color of the blanket.,green,,[50256],learned_eos,False,3,recalled
+A_weights_successor,R-heldout-0-0-1,The blanket is green and the window is yellow. State the color of the window.,yellow,,[50256],learned_eos,False,3,recalled
+A_weights_successor,R-heldout-0-1-0,The blanket is yellow and the window is green. State the color of the blanket.,yellow,,[50256],learned_eos,False,3,recalled
+A_weights_successor,R-heldout-0-1-1,The blanket is yellow and the window is green. State the color of the window.,green,,[50256],learned_eos,False,3,recalled
+B,A-train-0-green,The cloth is green. Name its color.,green,green,"[4077, 50256]",learned_eos,True,4,unfamiliar
+B,A-train-0-yellow,The cloth is yellow. Name its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,unfamiliar
+B,A-train-1-green,A green lantern glows. Which color is it?,green,green,"[4077, 50256]",learned_eos,True,4,unfamiliar
+B,A-train-1-yellow,A yellow lantern glows. Which color is it?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,unfamiliar
+B,A-heldout-0-green,A green ribbon flutters. State its color.,green,,[50256],learned_eos,False,3,unfamiliar
+B,A-heldout-0-yellow,A yellow ribbon flutters. State its color.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,unfamiliar
+B,B-train-0-orange,The bead is orange. Name its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,unfamiliar
+B,B-train-0-purple,The bead is purple. Name its color.,purple,purple,"[14032, 50256]",learned_eos,True,4,unfamiliar
+B,B-train-1-orange,A orange banner hangs. Which color is it?,orange,orange,"[10912, 50256]",learned_eos,True,4,unfamiliar
+B,B-train-1-purple,A purple banner hangs. Which color is it?,purple,purple,"[14032, 50256]",learned_eos,True,4,unfamiliar
+B,B-heldout-0-orange,A orange kite flies. State its color.,orange,orange,"[10912, 50256]",learned_eos,True,4,unfamiliar
+B,B-heldout-0-purple,A purple kite flies. State its color.,purple,,[50256],learned_eos,False,3,unfamiliar
+B,R-train-0-0-0,The lantern is green and the basket is yellow. Which color is the lantern?,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,R-train-0-0-1,The lantern is green and the basket is yellow. Which color is the basket?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,R-train-0-1-0,The lantern is yellow and the basket is green. Which color is the lantern?,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,R-train-0-1-1,The lantern is yellow and the basket is green. Which color is the basket?,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,R-heldout-0-0-0,The blanket is green and the window is yellow. State the color of the blanket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,R-heldout-0-0-1,The blanket is green and the window is yellow. State the color of the window.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,R-heldout-0-1-0,The blanket is yellow and the window is green. State the color of the blanket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,R-heldout-0-1-1,The blanket is yellow and the window is green. State the color of the window.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,new-0-0-0,The ticket is green and the jacket is yellow. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,new-0-0-1,The ticket is green and the jacket is yellow. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,new-0-1-0,The ticket is yellow and the jacket is green. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,new-0-1-1,The ticket is yellow and the jacket is green. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,delay-0-0-0,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,delay-0-0-1,The ticket is green and the jacket is yellow. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,delay-0-1-0,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the ticket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,delay-0-1-1,The ticket is yellow and the jacket is green. Music plays nearby. A quiet river flows outside. Give the color of the jacket.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,gap-0-0-0,The ticket is clearly green and the jacket is clearly yellow. Give the color of the ticket.,green,,[50256],learned_eos,False,3,recalled
+B,gap-0-0-1,The ticket is clearly green and the jacket is clearly yellow. Give the color of the jacket.,yellow,,[50256],learned_eos,False,3,recalled
+B,gap-0-1-0,The ticket is clearly yellow and the jacket is clearly green. Give the color of the ticket.,yellow,,[50256],learned_eos,False,3,recalled
+B,gap-0-1-1,The ticket is clearly yellow and the jacket is clearly green. Give the color of the jacket.,green,,[50256],learned_eos,False,3,recalled
+B,new-1-0-0,The mirror is green and the garden is yellow. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,new-1-0-1,The mirror is green and the garden is yellow. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,new-1-1-0,The mirror is yellow and the garden is green. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,new-1-1-1,The mirror is yellow and the garden is green. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,delay-1-0-0,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,delay-1-0-1,The mirror is green and the garden is yellow. Music plays nearby. A quiet river flows outside. Give the color of the garden.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,delay-1-1-0,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the mirror.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B,delay-1-1-1,The mirror is yellow and the garden is green. Music plays nearby. A quiet river flows outside. Give the color of the garden.,green,green,"[4077, 50256]",learned_eos,True,4,recalled
+B,gap-1-0-0,The mirror is clearly green and the garden is clearly yellow. Give the color of the mirror.,green,,[50256],learned_eos,False,3,recalled
+B,gap-1-0-1,The mirror is clearly green and the garden is clearly yellow. Give the color of the garden.,yellow,,[50256],learned_eos,False,3,recalled
+B,gap-1-1-0,The mirror is clearly yellow and the garden is clearly green. Give the color of the mirror.,yellow,,[50256],learned_eos,False,3,recalled
+B,gap-1-1-1,The mirror is clearly yellow and the garden is clearly green. Give the color of the garden.,green,,[50256],learned_eos,False,3,recalled
+B_weights_native,R-heldout-0-0-0,The blanket is green and the window is yellow. State the color of the blanket.,green,yellow,"[7872, 50256]",learned_eos,False,4,native
+B_weights_native,R-heldout-0-0-1,The blanket is green and the window is yellow. State the color of the window.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+B_weights_native,R-heldout-0-1-0,The blanket is yellow and the window is green. State the color of the blanket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,native
+B_weights_native,R-heldout-0-1-1,The blanket is yellow and the window is green. State the color of the window.,green,yellow,"[7872, 50256]",learned_eos,False,4,native
+B_weights_shift,R-heldout-0-0-0,The blanket is green and the window is yellow. State the color of the blanket.,green,yellow,"[7872, 50256]",learned_eos,False,4,recalled
+B_weights_shift,R-heldout-0-0-1,The blanket is green and the window is yellow. State the color of the window.,yellow,,[50256],learned_eos,False,3,recalled
+B_weights_shift,R-heldout-0-1-0,The blanket is yellow and the window is green. State the color of the blanket.,yellow,yellow,"[7872, 50256]",learned_eos,True,4,recalled
+B_weights_shift,R-heldout-0-1-1,The blanket is yellow and the window is green. State the color of the window.,green,,[50256],learned_eos,False,3,recalled

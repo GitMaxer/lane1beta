@@ -1,0 +1,511 @@
+{
+  "captures": 16,
+  "free_answers": 112,
+  "metrics": {
+    "A": {
+      "A_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 1,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 1,
+        "gate": {
+          "native": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "A_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "native": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      },
+      "B_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 2,
+        "gate": {
+          "native": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "B_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "native": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      },
+      "R_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 2,
+        "gate": {
+          "native": 4
+        },
+        "groups": 1,
+        "immediate_eos": 0,
+        "n": 4,
+        "paired": 0,
+        "pairs": 2,
+        "question_cosine": 0.832058,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.998797,
+        "ticks": 16
+      },
+      "R_train": {
+        "adjacent_repeat": 0,
+        "complete": 1,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "native": 4
+        },
+        "groups": 1,
+        "immediate_eos": 0,
+        "n": 4,
+        "paired": 2,
+        "pairs": 2,
+        "question_cosine": 0.891344,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999184,
+        "ticks": 16
+      },
+      "delay_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 0,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 0,
+        "gate": {
+          "native": 8
+        },
+        "groups": 2,
+        "immediate_eos": 8,
+        "n": 8,
+        "paired": 0,
+        "pairs": 4,
+        "question_cosine": 0.936022,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999805,
+        "ticks": 24
+      },
+      "gap_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 1,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 1,
+        "gate": {
+          "native": 8
+        },
+        "groups": 2,
+        "immediate_eos": 6,
+        "n": 8,
+        "paired": 0,
+        "pairs": 4,
+        "question_cosine": 0.919384,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999015,
+        "ticks": 26
+      },
+      "new_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 1,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 1,
+        "gate": {
+          "native": 8
+        },
+        "groups": 2,
+        "immediate_eos": 6,
+        "n": 8,
+        "paired": 0,
+        "pairs": 4,
+        "question_cosine": 0.892425,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999133,
+        "ticks": 26
+      }
+    },
+    "A_weights_successor": {
+      "R_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 0,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 0,
+        "gate": {
+          "recalled": 4
+        },
+        "groups": 1,
+        "immediate_eos": 4,
+        "n": 4,
+        "paired": 0,
+        "pairs": 2,
+        "question_cosine": -0.017342,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": -0.015206,
+        "ticks": 12
+      }
+    },
+    "B": {
+      "A_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 2,
+        "gate": {
+          "unfamiliar": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "A_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "unfamiliar": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      },
+      "B_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 2,
+        "gate": {
+          "unfamiliar": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "B_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "unfamiliar": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      },
+      "R_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 1,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "recalled": 4
+        },
+        "groups": 1,
+        "immediate_eos": 0,
+        "n": 4,
+        "paired": 2,
+        "pairs": 2,
+        "question_cosine": -0.017342,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": -0.015206,
+        "ticks": 16
+      },
+      "R_train": {
+        "adjacent_repeat": 0,
+        "complete": 1,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "recalled": 4
+        },
+        "groups": 1,
+        "immediate_eos": 0,
+        "n": 4,
+        "paired": 2,
+        "pairs": 2,
+        "question_cosine": -0.021057,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": -0.01964,
+        "ticks": 16
+      },
+      "delay_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 2,
+        "exact_eos": 8,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 8,
+        "gate": {
+          "recalled": 8
+        },
+        "groups": 2,
+        "immediate_eos": 0,
+        "n": 8,
+        "paired": 4,
+        "pairs": 4,
+        "question_cosine": -0.036059,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": -0.035153,
+        "ticks": 32
+      },
+      "gap_heldout": {
+        "adjacent_repeat": 2,
+        "complete": 0,
+        "exact_eos": 0,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 1,
+        "gate": {
+          "recalled": 8
+        },
+        "groups": 2,
+        "immediate_eos": 6,
+        "n": 8,
+        "paired": 0,
+        "pairs": 4,
+        "question_cosine": 0.998905,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999953,
+        "ticks": 28
+      },
+      "new_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 2,
+        "exact_eos": 8,
+        "finish": {
+          "learned_eos": 8
+        },
+        "first_correct": 8,
+        "gate": {
+          "recalled": 8
+        },
+        "groups": 2,
+        "immediate_eos": 0,
+        "n": 8,
+        "paired": 4,
+        "pairs": 4,
+        "question_cosine": -0.016582,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": -0.015134,
+        "ticks": 32
+      }
+    },
+    "B_weights_native": {
+      "R_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 2,
+        "gate": {
+          "native": 4
+        },
+        "groups": 1,
+        "immediate_eos": 0,
+        "n": 4,
+        "paired": 0,
+        "pairs": 2,
+        "question_cosine": 0.832058,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.998797,
+        "ticks": 16
+      }
+    },
+    "B_weights_shift": {
+      "R_heldout": {
+        "adjacent_repeat": 0,
+        "complete": 0,
+        "exact_eos": 1,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 1,
+        "gate": {
+          "recalled": 4
+        },
+        "groups": 1,
+        "immediate_eos": 2,
+        "n": 4,
+        "paired": 0,
+        "pairs": 2,
+        "question_cosine": 0.041839,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "swap_cosine": 0.999733,
+        "ticks": 14
+      }
+    },
+    "before_R": {
+      "A_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 1,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 1,
+        "gate": {
+          "native": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "A_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "native": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      },
+      "B_heldout": {
+        "adjacent_repeat": 0,
+        "exact_eos": 2,
+        "finish": {
+          "learned_eos": 2
+        },
+        "first_correct": 2,
+        "gate": {
+          "native": 2
+        },
+        "immediate_eos": 0,
+        "n": 2,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 8
+      },
+      "B_train": {
+        "adjacent_repeat": 0,
+        "exact_eos": 4,
+        "finish": {
+          "learned_eos": 4
+        },
+        "first_correct": 4,
+        "gate": {
+          "native": 4
+        },
+        "immediate_eos": 0,
+        "n": 4,
+        "recovery_windows": 0,
+        "silent_decisions": 0,
+        "ticks": 16
+      }
+    }
+  },
+  "restored": "589ad2e68e70f0311802b96ca2c958d9af5fe8b9b7046f3a58a938e20041e0ab",
+  "retention": {
+    "A": {
+      "previously_correct": 11,
+      "retained": 11
+    },
+    "B": {
+      "previously_correct": 11,
+      "retained": 11
+    }
+  },
+  "seed": 71,
+  "silent_teaching_positions": 0,
+  "ticks": 530,
+  "trace_sha256": "6d83f67373d63579ac1840057c865875e811658a57c91296f2c79ce83734a843"
+}
