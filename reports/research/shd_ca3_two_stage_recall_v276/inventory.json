@@ -1,0 +1,2244 @@
+{
+  "asset_hashes": {
+    "train": {
+      "official_archive_md5": "d47c9825dee33347913e8ce0f2be08b0",
+      "hdf5_sha256": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1"
+    },
+    "test": {
+      "official_archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+      "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3"
+    }
+  },
+  "prior_files": [
+    "reports/research/adaptive_key_archive_v123/inventory.json",
+    "reports/research/anchor_clock_consensus_v107/inventory.json",
+    "reports/research/causal_delay_motif_v125/inventory.json",
+    "reports/research/certified_assoc_quant_v114/inventory.json",
+    "reports/research/certified_ca3_weights_v131/inventory.json",
+    "reports/research/group_certified_keys_v116/inventory.json",
+    "reports/research/hybrid_resource_state_v170/inventory.json",
+    "reports/research/idle_legendre_v77/raw.json",
+    "reports/research/morph_resource_archive_v141/inventory.json",
+    "reports/research/native_ca3_sequence_v128/inventory.json",
+    "reports/research/novel_evidence_clock_v106/inventory.json",
+    "reports/research/oneway_resource_state_v172/inventory.json",
+    "reports/research/orthogonal_cue_index_v138/inventory.json",
+    "reports/research/packed_resource_checkpoint_v158/inventory.json",
+    "reports/research/packed_resource_eligibility_v163/inventory.json",
+    "reports/research/packed_resource_rebase_v162/inventory.json",
+    "reports/research/packed_resource_scaling_v167/inventory.json",
+    "reports/research/packed_resource_state_v145/inventory.json",
+    "reports/research/packed_resource_topology_v161/inventory.json",
+    "reports/research/resource_dispatch_v168/inventory.json",
+    "reports/research/resource_drive_plan_v143/inventory.json",
+    "reports/research/rotated_certified_keys_v121/inventory.json",
+    "reports/research/shd_active_drive_borrow_v264/inventory.json",
+    "reports/research/shd_adaptive_compact_morph_v269/inventory.json",
+    "reports/research/shd_affine_eligibility_window_v203/inventory.json",
+    "reports/research/shd_affine_task_clock_v204/inventory.json",
+    "reports/research/shd_ca3_assoc_inhibition_v259/inventory.json",
+    "reports/research/shd_ca3_capacity_scale_v117/inventory.json",
+    "reports/research/shd_ca3_inhibitory_calibration_v238/inventory.json",
+    "reports/research/shd_ca3_native_veto_v120/inventory.json",
+    "reports/research/shd_ca3_partial_scale_v194/inventory.json",
+    "reports/research/shd_ca3_retention_v47/inventory.json",
+    "reports/research/shd_causal_anchor_clock_v97/inventory.json",
+    "reports/research/shd_centered_prefix_identity_v180/inventory.json",
+    "reports/research/shd_compact_morph_checkpoint_v262/inventory.json",
+    "reports/research/shd_compact_morph_lifecycle_v254/inventory.json",
+    "reports/research/shd_compact_only_synapse_v232/inventory.json",
+    "reports/research/shd_compact_prune_rebirth_lifecycle_v257/inventory.json",
+    "reports/research/shd_count_bitset_gram_v214/inventory.json",
+    "reports/research/shd_count_latency_replay_v222/inventory.json",
+    "reports/research/shd_cusum_onset_v101/inventory.json",
+    "reports/research/shd_dg_ca3_joint_control_v242/inventory.json",
+    "reports/research/shd_dg_threshold_homeostasis_v226/inventory.json",
+    "reports/research/shd_dual_clock_v41/raw.json",
+    "reports/research/shd_exact_count_replay_v196/inventory.json",
+    "reports/research/shd_fast_active_drive_borrow_v267/inventory.json",
+    "reports/research/shd_future_assoc_v111/inventory.json",
+    "reports/research/shd_gain_identity_v50/inventory.json",
+    "reports/research/shd_group_readout_v197/inventory.json",
+    "reports/research/shd_hard_gain_identity_v55/inventory.json",
+    "reports/research/shd_joint_resource_eligibility_v154/inventory.json",
+    "reports/research/shd_latent_stats_revision_v250/inventory.json",
+    "reports/research/shd_leaky_gain_identity_v52/inventory.json",
+    "reports/research/shd_legendre_memory_v74/raw.json",
+    "reports/research/shd_local_packed_resource_buffer_v230/inventory.json",
+    "reports/research/shd_local_resource_soma_v188/inventory.json",
+    "reports/research/shd_mesh_projection_plan_v245/inventory.json",
+    "reports/research/shd_multimodal_identity_v48/inventory.json",
+    "reports/research/shd_native_memory_v39/raw.json",
+    "reports/research/shd_native_memory_v39_reserve/raw.json",
+    "reports/research/shd_native_prefix_identity_v178/inventory.json",
+    "reports/research/shd_native_ttfs_v159/inventory.json",
+    "reports/research/shd_onebit_replay_v195/inventory.json",
+    "reports/research/shd_progressive_certified_keys_v126/inventory.json",
+    "reports/research/shd_progressive_certified_keys_v126_precheck/inventory.json",
+    "reports/research/shd_resource_eligibility_v135/inventory.json",
+    "reports/research/shd_resource_model_selection_v156/inventory.json",
+    "reports/research/shd_resource_rate_eligibility_v144/inventory.json",
+    "reports/research/shd_selective_identity_v49/inventory.json",
+    "reports/research/shd_sign_feedback_v251/inventory.json",
+    "reports/research/shd_slow_resource_gate_v223/inventory.json",
+    "reports/research/shd_soft_transfer_v56/inventory.json",
+    "reports/research/shd_sparse_eligibility_receipt_v218/inventory.json",
+    "reports/research/shd_sparse_latency_replay_v248/inventory.json",
+    "reports/research/shd_spike_set_identity_v183/inventory.json",
+    "reports/research/shd_stp_operating_point_v174/inventory.json",
+    "reports/research/shd_streaming_count_dual_v211/inventory.json",
+    "reports/research/shd_streaming_count_ridge_v207/inventory.json",
+    "reports/research/shd_temporal_robustness_v40/raw.json",
+    "reports/research/shd_wide_active_dispatch_v237/inventory.json",
+    "reports/research/shd_wide_compact_active_drive_v234/inventory.json",
+    "reports/research/shd_wide_pdsr_contacts_v274/inventory.json",
+    "reports/research/spatial_evidence_clock_v103/inventory.json"
+  ],
+  "runs": [
+    {
+      "seed": 4283,
+      "inventory": [
+        {
+          "index": 2750,
+          "split": "train",
+          "input_sha256": "35f982978db3f7eec1e95c8e2dad14ef3055fa9f601d8a144fa0f01bb1f919a8",
+          "events": 8218,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 2454,
+          "split": "train",
+          "input_sha256": "566cb02272f8de229feac9d03642158df53bc8b9b1ce4c958d8a0e3f5d042f69",
+          "events": 12827,
+          "speaker": 7,
+          "role": "calibration"
+        },
+        {
+          "index": 4324,
+          "split": "train",
+          "input_sha256": "2f32855219a92800cf6cd624fc21054ead2d9b9ee7aeccc3807e590334341e4a",
+          "events": 7933,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 2886,
+          "split": "train",
+          "input_sha256": "dfb68db1f263e9f07319b0cf4aaed52e21846d6fdb1433c5a02bce8bf2b16db0",
+          "events": 12014,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 7224,
+          "split": "train",
+          "input_sha256": "769ce9333066bb7ffcf06adc900abc1c2ed27c249d6953e14097e24c48b072f1",
+          "events": 8113,
+          "speaker": 10,
+          "role": "calibration"
+        },
+        {
+          "index": 4603,
+          "split": "train",
+          "input_sha256": "b71eccfe17d38a8877069234c35a1f00302757fa4034df462601dfb5feee1337",
+          "events": 10641,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 6302,
+          "split": "train",
+          "input_sha256": "ec31cbfcb524803ee448d85f608f3198662b034eab59850f61790b961ea808ce",
+          "events": 7384,
+          "speaker": 8,
+          "role": "calibration"
+        },
+        {
+          "index": 7254,
+          "split": "train",
+          "input_sha256": "fa3acd6de3d2cac2eabda18a943e2f47bc90ea10b55ced781991b8a92bb85288",
+          "events": 7062,
+          "speaker": 8,
+          "role": "calibration"
+        },
+        {
+          "index": 6217,
+          "split": "train",
+          "input_sha256": "23c586a5f8196ac0229b7f3aed1f77b60a000605c16a093a8952ff550a0d46d0",
+          "events": 10134,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 7506,
+          "split": "train",
+          "input_sha256": "3217eccfe4d55bf7763ea6404be0ce95171ceb7c66ec338227545c5111b8d315",
+          "events": 12197,
+          "speaker": 9,
+          "role": "calibration"
+        },
+        {
+          "index": 198,
+          "split": "train",
+          "input_sha256": "e87d5c9b32484548a48beab217be1143ed48b2b9f2e0b0ad18760ee05aa25450",
+          "events": 5206,
+          "speaker": 10,
+          "role": "calibration"
+        },
+        {
+          "index": 256,
+          "split": "train",
+          "input_sha256": "68559d1cb31ced4df58c1fa29cde93f1265a5c5c7878355654691c94084569f6",
+          "events": 9744,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 2793,
+          "split": "train",
+          "input_sha256": "7ab93b0d02810e74b7788698f50da756e18c438e2f5bb8bff7d1140498161f04",
+          "events": 10568,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 6985,
+          "split": "train",
+          "input_sha256": "1c534d68af7e4791ff657ce826e0d02e0f847dc6b99a3f4f35545028f1762b3c",
+          "events": 12659,
+          "speaker": 7,
+          "role": "stored"
+        },
+        {
+          "index": 7315,
+          "split": "train",
+          "input_sha256": "c4db7d1270053f7974a124a7531e72b4f20f0e3ce07846ee0b78b564aed45b88",
+          "events": 9524,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 2927,
+          "split": "train",
+          "input_sha256": "0bb80a6498865bc89cb0754440f59f73fabd9e62ae943727f1c14afd455cc30f",
+          "events": 12534,
+          "speaker": 9,
+          "role": "stored"
+        },
+        {
+          "index": 2559,
+          "split": "train",
+          "input_sha256": "28f27764d689c4cb4022449da44d706c8482003c3091de2e242487ec789783f6",
+          "events": 9502,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 6193,
+          "split": "train",
+          "input_sha256": "5884d752eecc948cb29379941b15351b6dac26ac99018d363221853ae89f0358",
+          "events": 9006,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 5671,
+          "split": "train",
+          "input_sha256": "594a91079825264a327e93fea1fa2d19003a1b4f5ebdc9c9e7058d390cd7f595",
+          "events": 7117,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 4901,
+          "split": "train",
+          "input_sha256": "86904fe84613d032e7c0301ee2d88ab1c008bb675a7f2f40aa3d01ef03e55d5a",
+          "events": 4794,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 2569,
+          "split": "train",
+          "input_sha256": "dbaa9953f6c26ec9931579860f593b5e8dfe4844f751decf583cea9f357dfa87",
+          "events": 10292,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 2341,
+          "split": "train",
+          "input_sha256": "2af9dc7bd50051dc83f90521567df83426a245134bee084d476dc985a278d9c8",
+          "events": 7109,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 3704,
+          "split": "train",
+          "input_sha256": "d4fdbad0ce99b490ee87d8288cb6209abb6cfb7524dbbf4614b15cfa419937b6",
+          "events": 5887,
+          "speaker": 10,
+          "role": "stored"
+        },
+        {
+          "index": 2674,
+          "split": "train",
+          "input_sha256": "01711fc66d067f1e904bda7464eacf5b439ddb49ea406127d71430316e92fa5b",
+          "events": 5671,
+          "speaker": 10,
+          "role": "stored"
+        },
+        {
+          "index": 7619,
+          "split": "train",
+          "input_sha256": "62102295f0cc19479ea41952d00b5e6b2f298b84184e842794e6be992c115b9a",
+          "events": 6062,
+          "speaker": 10,
+          "role": "novel"
+        },
+        {
+          "index": 6093,
+          "split": "train",
+          "input_sha256": "afb6ee8a4614dac23fb32044616fd7091778994a98771f971e5db0d30a1dd91e",
+          "events": 6675,
+          "speaker": 8,
+          "role": "novel"
+        },
+        {
+          "index": 2813,
+          "split": "train",
+          "input_sha256": "8a7485b0af6e827c1ece42640ce22cd94bc96b17f392870d7251d4e85535aeed",
+          "events": 10981,
+          "speaker": 9,
+          "role": "novel"
+        },
+        {
+          "index": 3963,
+          "split": "train",
+          "input_sha256": "1124756c963e2471e5749dd47a9c448a311a4e5f489e134d80e958c6bcc8d2b7",
+          "events": 6172,
+          "speaker": 3,
+          "role": "novel"
+        },
+        {
+          "index": 2411,
+          "split": "train",
+          "input_sha256": "49060e6c8fecf74c2602f0d377a613bd5d5c66fa1ae75c7ead37d1688df49dcc",
+          "events": 9475,
+          "speaker": 1,
+          "role": "novel"
+        },
+        {
+          "index": 180,
+          "split": "train",
+          "input_sha256": "a56dbc89898dedc5d4928c0d53423dc0948e205ea58be4c8da7329e0862bd6cf",
+          "events": 6262,
+          "speaker": 3,
+          "role": "novel"
+        },
+        {
+          "index": 3028,
+          "split": "train",
+          "input_sha256": "48752a5e0e9436bffd80aa6f6d1314a2822832b717bbe5a22f025106bfe34b3d",
+          "events": 9435,
+          "speaker": 8,
+          "role": "novel"
+        },
+        {
+          "index": 3358,
+          "split": "train",
+          "input_sha256": "fce04fddf601800c93bc759bfd30682e045002cd29116e6da85c05311390b5ea",
+          "events": 9416,
+          "speaker": 7,
+          "role": "novel"
+        }
+      ],
+      "actual_native_ticks": 7680,
+      "actual_native_writes": 48,
+      "actual_native_retrievals": 3160,
+      "grid": [
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 18
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 81,
+          "missed": 153,
+          "early_exact": 18
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 166,
+          "missed": 120,
+          "early_exact": 18
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 325,
+          "missed": 108,
+          "early_exact": 18
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1150,
+          "missed": 119,
+          "early_exact": 18
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 79,
+          "missed": 152,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 140,
+          "missed": 115,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 300,
+          "missed": 106,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1122,
+          "missed": 124,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 73,
+          "missed": 157,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 16,
+          "outside": 139,
+          "missed": 128,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 333,
+          "missed": 109,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1160,
+          "missed": 119,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 84,
+          "missed": 149,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 182,
+          "missed": 110,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 348,
+          "missed": 95,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1155,
+          "missed": 107,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 83,
+          "missed": 149,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 158,
+          "missed": 111,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 324,
+          "missed": 100,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1143,
+          "missed": 111,
+          "early_exact": 17
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 83,
+          "missed": 157,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 16,
+          "outside": 153,
+          "missed": 118,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 373,
+          "missed": 111,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1174,
+          "missed": 121,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 15
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 87,
+          "missed": 142,
+          "early_exact": 15
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 202,
+          "missed": 98,
+          "early_exact": 15
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 383,
+          "missed": 79,
+          "early_exact": 15
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1165,
+          "missed": 110,
+          "early_exact": 15
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 88,
+          "missed": 147,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 178,
+          "missed": 106,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 327,
+          "missed": 87,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1153,
+          "missed": 113,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 83,
+          "missed": 156,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 16,
+          "outside": 165,
+          "missed": 121,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 394,
+          "missed": 112,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1186,
+          "missed": 125,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 93,
+          "missed": 141,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 17,
+          "outside": 263,
+          "missed": 90,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 14,
+          "outside": 495,
+          "missed": 84,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1225,
+          "missed": 111,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 89,
+          "missed": 145,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 16,
+          "outside": 195,
+          "missed": 97,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 408,
+          "missed": 85,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1169,
+          "missed": 113,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 16,
+          "outside": 70,
+          "missed": 179,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 16,
+          "outside": 85,
+          "missed": 155,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 16,
+          "outside": 182,
+          "missed": 110,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 16,
+          "outside": 435,
+          "missed": 91,
+          "early_exact": 16
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1193,
+          "missed": 122,
+          "early_exact": 16
+        }
+      ],
+      "selected": {
+        "inhibition": 0.0,
+        "cue_gain": 0.5,
+        "mix": 0.5,
+        "exact": 17,
+        "outside": 140,
+        "missed": 115,
+        "early_exact": 17
+      }
+    },
+    {
+      "seed": 4289,
+      "inventory": [
+        {
+          "index": 3118,
+          "split": "train",
+          "input_sha256": "5cfbedcf12976217bc5a9baa2d68ed1acc07683af851847c75f36b8c5da5eff3",
+          "events": 6023,
+          "speaker": 10,
+          "role": "calibration"
+        },
+        {
+          "index": 7690,
+          "split": "train",
+          "input_sha256": "d3e11ae6cb56a33464bbecdd87f90b8330af8688eaf0c03483c516abbf7082df",
+          "events": 8259,
+          "speaker": 8,
+          "role": "calibration"
+        },
+        {
+          "index": 163,
+          "split": "train",
+          "input_sha256": "4561c63a0bdeb822132c1a126973dd7e5fd5484152f3493b89a96d42f47b97e0",
+          "events": 9050,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 4629,
+          "split": "train",
+          "input_sha256": "417c7eefceb6d4a9b04b85b0422ca9c1023516c43b74bcf8a19fb33b13e433ab",
+          "events": 5152,
+          "speaker": 2,
+          "role": "calibration"
+        },
+        {
+          "index": 2251,
+          "split": "train",
+          "input_sha256": "92b137d76f5ba00df909e90435730645815b32737fd2215b9bdc05b918a85682",
+          "events": 9788,
+          "speaker": 7,
+          "role": "calibration"
+        },
+        {
+          "index": 6349,
+          "split": "train",
+          "input_sha256": "cab34443e84cf67c4324e1d8be40bf6ed3f91916dabd6c5eca2087be07c1db10",
+          "events": 8092,
+          "speaker": 7,
+          "role": "calibration"
+        },
+        {
+          "index": 6199,
+          "split": "train",
+          "input_sha256": "b08a5bbe881cac01124af7adafcd43311983a6ac9e619e315b22bf35be94e157",
+          "events": 10031,
+          "speaker": 9,
+          "role": "calibration"
+        },
+        {
+          "index": 115,
+          "split": "train",
+          "input_sha256": "1c111f4cbe932700819348775a569e8f63fe13b9477999e3c086589027699a48",
+          "events": 10414,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 3670,
+          "split": "train",
+          "input_sha256": "6abc47dfa727b230f2ae5fb46c14b882964649234b8e8a687610bc340f53f5ad",
+          "events": 10877,
+          "speaker": 7,
+          "role": "calibration"
+        },
+        {
+          "index": 1293,
+          "split": "train",
+          "input_sha256": "3f02ea76d7f9a27fb5b743f1fc9bb208e9dcc9e246ed46b4d05c180ca4eb99c6",
+          "events": 9091,
+          "speaker": 11,
+          "role": "calibration"
+        },
+        {
+          "index": 6526,
+          "split": "train",
+          "input_sha256": "4d109c811426b407d40a2de4b866357fb03a6ae22b3b39da2deff8345011fd2e",
+          "events": 4137,
+          "speaker": 0,
+          "role": "calibration"
+        },
+        {
+          "index": 887,
+          "split": "train",
+          "input_sha256": "8d978d1f05a4706f237cb62a60dc27a9808f85397969c3f1b4b27902d3c03a71",
+          "events": 10434,
+          "speaker": 1,
+          "role": "calibration"
+        },
+        {
+          "index": 7313,
+          "split": "train",
+          "input_sha256": "f4a36ac15beb3b6003f0cadfb3a885fcfeb8ae34283c71475602f517abd3358f",
+          "events": 8520,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 4274,
+          "split": "train",
+          "input_sha256": "e9e0ae62f32b31660d1a28830aca612e2e3bc970dc0af7d2ce1795510643aeaf",
+          "events": 6339,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 7496,
+          "split": "train",
+          "input_sha256": "fff83cf2325d35dbf2095326919924a308789d1c9a9ddc83d645487260affbec",
+          "events": 11789,
+          "speaker": 7,
+          "role": "stored"
+        },
+        {
+          "index": 3327,
+          "split": "train",
+          "input_sha256": "ecdf0c2948f6fa05e0d74dc39b2335ed7e101ae83c18b01ae76ba58daee3cadb",
+          "events": 12488,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 2889,
+          "split": "train",
+          "input_sha256": "7dcf23749a8eaf963c15d215e1b64381b442a36d57ab17045e79f7526be4ed76",
+          "events": 7138,
+          "speaker": 10,
+          "role": "stored"
+        },
+        {
+          "index": 1770,
+          "split": "train",
+          "input_sha256": "93acc68377dbf766152816cccf34ca404f4761d9d3224d28664ad10ea95c1ee6",
+          "events": 7866,
+          "speaker": 2,
+          "role": "stored"
+        },
+        {
+          "index": 5063,
+          "split": "train",
+          "input_sha256": "d8acfb31e2bc3f543f32d46cf27e479d0d939a2d13aeb619db8c0b431e7e9d82",
+          "events": 11619,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 20,
+          "split": "train",
+          "input_sha256": "ede7f6b3c1eb0acf735b1929c5539a764f68ec0776a2d53e7a6ccc0758af32a6",
+          "events": 11299,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 2482,
+          "split": "train",
+          "input_sha256": "1e044d9796137e4279cc21740e6233950c1486702807c084bad61bfede1bbc21",
+          "events": 8534,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 4380,
+          "split": "train",
+          "input_sha256": "3bf55317cd43b32e84f5ee06a780848210b4dee557950d08274818644a4a8b70",
+          "events": 3754,
+          "speaker": 3,
+          "role": "stored"
+        },
+        {
+          "index": 5467,
+          "split": "train",
+          "input_sha256": "4fb8280922521885a9d47d5197683b8b87a77550de325af306e2e42107510ec3",
+          "events": 6967,
+          "speaker": 11,
+          "role": "stored"
+        },
+        {
+          "index": 4007,
+          "split": "train",
+          "input_sha256": "a1f269652ed8e3c900e5dcceb1b6459ed3a09d6732511261d79edc04ea9a1e7e",
+          "events": 9211,
+          "speaker": 8,
+          "role": "stored"
+        },
+        {
+          "index": 7590,
+          "split": "train",
+          "input_sha256": "3a6ac86d5917895ac87f3e8814aff1e4361182eeee1a667e8cb7aaf76544b46b",
+          "events": 9231,
+          "speaker": 8,
+          "role": "novel"
+        },
+        {
+          "index": 3551,
+          "split": "train",
+          "input_sha256": "28783fc0b830f1c4d5c8108e86d660ab4181aa08fa2764cf611a460f811906b4",
+          "events": 11756,
+          "speaker": 9,
+          "role": "novel"
+        },
+        {
+          "index": 3767,
+          "split": "train",
+          "input_sha256": "d34cd5d5b110c9d3d1929580ba6c298ead5661db80bde3c7d4913ce9fa6f0f32",
+          "events": 9298,
+          "speaker": 8,
+          "role": "novel"
+        },
+        {
+          "index": 7415,
+          "split": "train",
+          "input_sha256": "94f5270dcc4ecbe15d7da67559fb923590f4ff8af5a270fd99b6f6d9ce770a28",
+          "events": 6991,
+          "speaker": 8,
+          "role": "novel"
+        },
+        {
+          "index": 7267,
+          "split": "train",
+          "input_sha256": "161c88c751cdcecadae1e06ce631127f2770c9569649f79b1926bdc69917e5ce",
+          "events": 8163,
+          "speaker": 11,
+          "role": "novel"
+        },
+        {
+          "index": 5064,
+          "split": "train",
+          "input_sha256": "3591d3ee070bcdc289c053f799dec0bfef3bae7e281d17d6cda6cfa6fb7a1878",
+          "events": 6379,
+          "speaker": 0,
+          "role": "novel"
+        },
+        {
+          "index": 1360,
+          "split": "train",
+          "input_sha256": "193ff16fa910637edccf1a3203ad34fa9ec51190d8f92ea4e7d5b2301f8f6120",
+          "events": 6070,
+          "speaker": 10,
+          "role": "novel"
+        },
+        {
+          "index": 1290,
+          "split": "train",
+          "input_sha256": "cb62b73f9985e7d798d9b742c936033e9241b445f5674ef3a9bd9e8a1bd48f41",
+          "events": 6427,
+          "speaker": 10,
+          "role": "novel"
+        }
+      ],
+      "actual_native_ticks": 7680,
+      "actual_native_writes": 48,
+      "actual_native_retrievals": 3160,
+      "grid": [
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 198,
+          "missed": 215,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 14,
+          "outside": 237,
+          "missed": 176,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 297,
+          "missed": 162,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 908,
+          "missed": 128,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 194,
+          "missed": 220,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 222,
+          "missed": 178,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 308,
+          "missed": 168,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 894,
+          "missed": 125,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 206,
+          "missed": 245,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 258,
+          "missed": 210,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 374,
+          "missed": 162,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.0,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1017,
+          "missed": 118,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 195,
+          "missed": 204,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 245,
+          "missed": 168,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 12,
+          "outside": 362,
+          "missed": 158,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 945,
+          "missed": 128,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 198,
+          "missed": 213,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 235,
+          "missed": 177,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 342,
+          "missed": 157,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 925,
+          "missed": 123,
+          "early_exact": 14
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 203,
+          "missed": 237,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 255,
+          "missed": 198,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 436,
+          "missed": 139,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.25,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1018,
+          "missed": 109,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 202,
+          "missed": 209,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 290,
+          "missed": 173,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 12,
+          "outside": 447,
+          "missed": 156,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 982,
+          "missed": 129,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 200,
+          "missed": 210,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 249,
+          "missed": 170,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 403,
+          "missed": 147,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 952,
+          "missed": 115,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 206,
+          "missed": 230,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 267,
+          "missed": 186,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 496,
+          "missed": 134,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 0.5,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1045,
+          "missed": 110,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 11
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 205,
+          "missed": 214,
+          "early_exact": 11
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 330,
+          "missed": 159,
+          "early_exact": 11
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 0.75,
+          "exact": 12,
+          "outside": 534,
+          "missed": 126,
+          "early_exact": 11
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.1,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1035,
+          "missed": 107,
+          "early_exact": 11
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 200,
+          "missed": 213,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 283,
+          "missed": 164,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 487,
+          "missed": 130,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 0.5,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 998,
+          "missed": 104,
+          "early_exact": 12
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.0,
+          "exact": 13,
+          "outside": 154,
+          "missed": 275,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.25,
+          "exact": 13,
+          "outside": 203,
+          "missed": 221,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.5,
+          "exact": 13,
+          "outside": 285,
+          "missed": 177,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 0.75,
+          "exact": 13,
+          "outside": 531,
+          "missed": 127,
+          "early_exact": 13
+        },
+        {
+          "inhibition": 1.0,
+          "cue_gain": 1.0,
+          "mix": 1.0,
+          "exact": 0,
+          "outside": 1041,
+          "missed": 109,
+          "early_exact": 13
+        }
+      ],
+      "selected": {
+        "inhibition": 0.0,
+        "cue_gain": 0.1,
+        "mix": 0.5,
+        "exact": 14,
+        "outside": 237,
+        "missed": 176,
+        "early_exact": 14
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "index": 2750,
+      "split": "train",
+      "input_sha256": "35f982978db3f7eec1e95c8e2dad14ef3055fa9f601d8a144fa0f01bb1f919a8",
+      "events": 8218,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 2454,
+      "split": "train",
+      "input_sha256": "566cb02272f8de229feac9d03642158df53bc8b9b1ce4c958d8a0e3f5d042f69",
+      "events": 12827,
+      "speaker": 7,
+      "role": "calibration"
+    },
+    {
+      "index": 4324,
+      "split": "train",
+      "input_sha256": "2f32855219a92800cf6cd624fc21054ead2d9b9ee7aeccc3807e590334341e4a",
+      "events": 7933,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 2886,
+      "split": "train",
+      "input_sha256": "dfb68db1f263e9f07319b0cf4aaed52e21846d6fdb1433c5a02bce8bf2b16db0",
+      "events": 12014,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 7224,
+      "split": "train",
+      "input_sha256": "769ce9333066bb7ffcf06adc900abc1c2ed27c249d6953e14097e24c48b072f1",
+      "events": 8113,
+      "speaker": 10,
+      "role": "calibration"
+    },
+    {
+      "index": 4603,
+      "split": "train",
+      "input_sha256": "b71eccfe17d38a8877069234c35a1f00302757fa4034df462601dfb5feee1337",
+      "events": 10641,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 6302,
+      "split": "train",
+      "input_sha256": "ec31cbfcb524803ee448d85f608f3198662b034eab59850f61790b961ea808ce",
+      "events": 7384,
+      "speaker": 8,
+      "role": "calibration"
+    },
+    {
+      "index": 7254,
+      "split": "train",
+      "input_sha256": "fa3acd6de3d2cac2eabda18a943e2f47bc90ea10b55ced781991b8a92bb85288",
+      "events": 7062,
+      "speaker": 8,
+      "role": "calibration"
+    },
+    {
+      "index": 6217,
+      "split": "train",
+      "input_sha256": "23c586a5f8196ac0229b7f3aed1f77b60a000605c16a093a8952ff550a0d46d0",
+      "events": 10134,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 7506,
+      "split": "train",
+      "input_sha256": "3217eccfe4d55bf7763ea6404be0ce95171ceb7c66ec338227545c5111b8d315",
+      "events": 12197,
+      "speaker": 9,
+      "role": "calibration"
+    },
+    {
+      "index": 198,
+      "split": "train",
+      "input_sha256": "e87d5c9b32484548a48beab217be1143ed48b2b9f2e0b0ad18760ee05aa25450",
+      "events": 5206,
+      "speaker": 10,
+      "role": "calibration"
+    },
+    {
+      "index": 256,
+      "split": "train",
+      "input_sha256": "68559d1cb31ced4df58c1fa29cde93f1265a5c5c7878355654691c94084569f6",
+      "events": 9744,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 2793,
+      "split": "train",
+      "input_sha256": "7ab93b0d02810e74b7788698f50da756e18c438e2f5bb8bff7d1140498161f04",
+      "events": 10568,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 6985,
+      "split": "train",
+      "input_sha256": "1c534d68af7e4791ff657ce826e0d02e0f847dc6b99a3f4f35545028f1762b3c",
+      "events": 12659,
+      "speaker": 7,
+      "role": "stored"
+    },
+    {
+      "index": 7315,
+      "split": "train",
+      "input_sha256": "c4db7d1270053f7974a124a7531e72b4f20f0e3ce07846ee0b78b564aed45b88",
+      "events": 9524,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 2927,
+      "split": "train",
+      "input_sha256": "0bb80a6498865bc89cb0754440f59f73fabd9e62ae943727f1c14afd455cc30f",
+      "events": 12534,
+      "speaker": 9,
+      "role": "stored"
+    },
+    {
+      "index": 2559,
+      "split": "train",
+      "input_sha256": "28f27764d689c4cb4022449da44d706c8482003c3091de2e242487ec789783f6",
+      "events": 9502,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 6193,
+      "split": "train",
+      "input_sha256": "5884d752eecc948cb29379941b15351b6dac26ac99018d363221853ae89f0358",
+      "events": 9006,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 5671,
+      "split": "train",
+      "input_sha256": "594a91079825264a327e93fea1fa2d19003a1b4f5ebdc9c9e7058d390cd7f595",
+      "events": 7117,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 4901,
+      "split": "train",
+      "input_sha256": "86904fe84613d032e7c0301ee2d88ab1c008bb675a7f2f40aa3d01ef03e55d5a",
+      "events": 4794,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 2569,
+      "split": "train",
+      "input_sha256": "dbaa9953f6c26ec9931579860f593b5e8dfe4844f751decf583cea9f357dfa87",
+      "events": 10292,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 2341,
+      "split": "train",
+      "input_sha256": "2af9dc7bd50051dc83f90521567df83426a245134bee084d476dc985a278d9c8",
+      "events": 7109,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 3704,
+      "split": "train",
+      "input_sha256": "d4fdbad0ce99b490ee87d8288cb6209abb6cfb7524dbbf4614b15cfa419937b6",
+      "events": 5887,
+      "speaker": 10,
+      "role": "stored"
+    },
+    {
+      "index": 2674,
+      "split": "train",
+      "input_sha256": "01711fc66d067f1e904bda7464eacf5b439ddb49ea406127d71430316e92fa5b",
+      "events": 5671,
+      "speaker": 10,
+      "role": "stored"
+    },
+    {
+      "index": 7619,
+      "split": "train",
+      "input_sha256": "62102295f0cc19479ea41952d00b5e6b2f298b84184e842794e6be992c115b9a",
+      "events": 6062,
+      "speaker": 10,
+      "role": "novel"
+    },
+    {
+      "index": 6093,
+      "split": "train",
+      "input_sha256": "afb6ee8a4614dac23fb32044616fd7091778994a98771f971e5db0d30a1dd91e",
+      "events": 6675,
+      "speaker": 8,
+      "role": "novel"
+    },
+    {
+      "index": 2813,
+      "split": "train",
+      "input_sha256": "8a7485b0af6e827c1ece42640ce22cd94bc96b17f392870d7251d4e85535aeed",
+      "events": 10981,
+      "speaker": 9,
+      "role": "novel"
+    },
+    {
+      "index": 3963,
+      "split": "train",
+      "input_sha256": "1124756c963e2471e5749dd47a9c448a311a4e5f489e134d80e958c6bcc8d2b7",
+      "events": 6172,
+      "speaker": 3,
+      "role": "novel"
+    },
+    {
+      "index": 2411,
+      "split": "train",
+      "input_sha256": "49060e6c8fecf74c2602f0d377a613bd5d5c66fa1ae75c7ead37d1688df49dcc",
+      "events": 9475,
+      "speaker": 1,
+      "role": "novel"
+    },
+    {
+      "index": 180,
+      "split": "train",
+      "input_sha256": "a56dbc89898dedc5d4928c0d53423dc0948e205ea58be4c8da7329e0862bd6cf",
+      "events": 6262,
+      "speaker": 3,
+      "role": "novel"
+    },
+    {
+      "index": 3028,
+      "split": "train",
+      "input_sha256": "48752a5e0e9436bffd80aa6f6d1314a2822832b717bbe5a22f025106bfe34b3d",
+      "events": 9435,
+      "speaker": 8,
+      "role": "novel"
+    },
+    {
+      "index": 3358,
+      "split": "train",
+      "input_sha256": "fce04fddf601800c93bc759bfd30682e045002cd29116e6da85c05311390b5ea",
+      "events": 9416,
+      "speaker": 7,
+      "role": "novel"
+    },
+    {
+      "index": 3118,
+      "split": "train",
+      "input_sha256": "5cfbedcf12976217bc5a9baa2d68ed1acc07683af851847c75f36b8c5da5eff3",
+      "events": 6023,
+      "speaker": 10,
+      "role": "calibration"
+    },
+    {
+      "index": 7690,
+      "split": "train",
+      "input_sha256": "d3e11ae6cb56a33464bbecdd87f90b8330af8688eaf0c03483c516abbf7082df",
+      "events": 8259,
+      "speaker": 8,
+      "role": "calibration"
+    },
+    {
+      "index": 163,
+      "split": "train",
+      "input_sha256": "4561c63a0bdeb822132c1a126973dd7e5fd5484152f3493b89a96d42f47b97e0",
+      "events": 9050,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 4629,
+      "split": "train",
+      "input_sha256": "417c7eefceb6d4a9b04b85b0422ca9c1023516c43b74bcf8a19fb33b13e433ab",
+      "events": 5152,
+      "speaker": 2,
+      "role": "calibration"
+    },
+    {
+      "index": 2251,
+      "split": "train",
+      "input_sha256": "92b137d76f5ba00df909e90435730645815b32737fd2215b9bdc05b918a85682",
+      "events": 9788,
+      "speaker": 7,
+      "role": "calibration"
+    },
+    {
+      "index": 6349,
+      "split": "train",
+      "input_sha256": "cab34443e84cf67c4324e1d8be40bf6ed3f91916dabd6c5eca2087be07c1db10",
+      "events": 8092,
+      "speaker": 7,
+      "role": "calibration"
+    },
+    {
+      "index": 6199,
+      "split": "train",
+      "input_sha256": "b08a5bbe881cac01124af7adafcd43311983a6ac9e619e315b22bf35be94e157",
+      "events": 10031,
+      "speaker": 9,
+      "role": "calibration"
+    },
+    {
+      "index": 115,
+      "split": "train",
+      "input_sha256": "1c111f4cbe932700819348775a569e8f63fe13b9477999e3c086589027699a48",
+      "events": 10414,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 3670,
+      "split": "train",
+      "input_sha256": "6abc47dfa727b230f2ae5fb46c14b882964649234b8e8a687610bc340f53f5ad",
+      "events": 10877,
+      "speaker": 7,
+      "role": "calibration"
+    },
+    {
+      "index": 1293,
+      "split": "train",
+      "input_sha256": "3f02ea76d7f9a27fb5b743f1fc9bb208e9dcc9e246ed46b4d05c180ca4eb99c6",
+      "events": 9091,
+      "speaker": 11,
+      "role": "calibration"
+    },
+    {
+      "index": 6526,
+      "split": "train",
+      "input_sha256": "4d109c811426b407d40a2de4b866357fb03a6ae22b3b39da2deff8345011fd2e",
+      "events": 4137,
+      "speaker": 0,
+      "role": "calibration"
+    },
+    {
+      "index": 887,
+      "split": "train",
+      "input_sha256": "8d978d1f05a4706f237cb62a60dc27a9808f85397969c3f1b4b27902d3c03a71",
+      "events": 10434,
+      "speaker": 1,
+      "role": "calibration"
+    },
+    {
+      "index": 7313,
+      "split": "train",
+      "input_sha256": "f4a36ac15beb3b6003f0cadfb3a885fcfeb8ae34283c71475602f517abd3358f",
+      "events": 8520,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 4274,
+      "split": "train",
+      "input_sha256": "e9e0ae62f32b31660d1a28830aca612e2e3bc970dc0af7d2ce1795510643aeaf",
+      "events": 6339,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 7496,
+      "split": "train",
+      "input_sha256": "fff83cf2325d35dbf2095326919924a308789d1c9a9ddc83d645487260affbec",
+      "events": 11789,
+      "speaker": 7,
+      "role": "stored"
+    },
+    {
+      "index": 3327,
+      "split": "train",
+      "input_sha256": "ecdf0c2948f6fa05e0d74dc39b2335ed7e101ae83c18b01ae76ba58daee3cadb",
+      "events": 12488,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 2889,
+      "split": "train",
+      "input_sha256": "7dcf23749a8eaf963c15d215e1b64381b442a36d57ab17045e79f7526be4ed76",
+      "events": 7138,
+      "speaker": 10,
+      "role": "stored"
+    },
+    {
+      "index": 1770,
+      "split": "train",
+      "input_sha256": "93acc68377dbf766152816cccf34ca404f4761d9d3224d28664ad10ea95c1ee6",
+      "events": 7866,
+      "speaker": 2,
+      "role": "stored"
+    },
+    {
+      "index": 5063,
+      "split": "train",
+      "input_sha256": "d8acfb31e2bc3f543f32d46cf27e479d0d939a2d13aeb619db8c0b431e7e9d82",
+      "events": 11619,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 20,
+      "split": "train",
+      "input_sha256": "ede7f6b3c1eb0acf735b1929c5539a764f68ec0776a2d53e7a6ccc0758af32a6",
+      "events": 11299,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 2482,
+      "split": "train",
+      "input_sha256": "1e044d9796137e4279cc21740e6233950c1486702807c084bad61bfede1bbc21",
+      "events": 8534,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 4380,
+      "split": "train",
+      "input_sha256": "3bf55317cd43b32e84f5ee06a780848210b4dee557950d08274818644a4a8b70",
+      "events": 3754,
+      "speaker": 3,
+      "role": "stored"
+    },
+    {
+      "index": 5467,
+      "split": "train",
+      "input_sha256": "4fb8280922521885a9d47d5197683b8b87a77550de325af306e2e42107510ec3",
+      "events": 6967,
+      "speaker": 11,
+      "role": "stored"
+    },
+    {
+      "index": 4007,
+      "split": "train",
+      "input_sha256": "a1f269652ed8e3c900e5dcceb1b6459ed3a09d6732511261d79edc04ea9a1e7e",
+      "events": 9211,
+      "speaker": 8,
+      "role": "stored"
+    },
+    {
+      "index": 7590,
+      "split": "train",
+      "input_sha256": "3a6ac86d5917895ac87f3e8814aff1e4361182eeee1a667e8cb7aaf76544b46b",
+      "events": 9231,
+      "speaker": 8,
+      "role": "novel"
+    },
+    {
+      "index": 3551,
+      "split": "train",
+      "input_sha256": "28783fc0b830f1c4d5c8108e86d660ab4181aa08fa2764cf611a460f811906b4",
+      "events": 11756,
+      "speaker": 9,
+      "role": "novel"
+    },
+    {
+      "index": 3767,
+      "split": "train",
+      "input_sha256": "d34cd5d5b110c9d3d1929580ba6c298ead5661db80bde3c7d4913ce9fa6f0f32",
+      "events": 9298,
+      "speaker": 8,
+      "role": "novel"
+    },
+    {
+      "index": 7415,
+      "split": "train",
+      "input_sha256": "94f5270dcc4ecbe15d7da67559fb923590f4ff8af5a270fd99b6f6d9ce770a28",
+      "events": 6991,
+      "speaker": 8,
+      "role": "novel"
+    },
+    {
+      "index": 7267,
+      "split": "train",
+      "input_sha256": "161c88c751cdcecadae1e06ce631127f2770c9569649f79b1926bdc69917e5ce",
+      "events": 8163,
+      "speaker": 11,
+      "role": "novel"
+    },
+    {
+      "index": 5064,
+      "split": "train",
+      "input_sha256": "3591d3ee070bcdc289c053f799dec0bfef3bae7e281d17d6cda6cfa6fb7a1878",
+      "events": 6379,
+      "speaker": 0,
+      "role": "novel"
+    },
+    {
+      "index": 1360,
+      "split": "train",
+      "input_sha256": "193ff16fa910637edccf1a3203ad34fa9ec51190d8f92ea4e7d5b2301f8f6120",
+      "events": 6070,
+      "speaker": 10,
+      "role": "novel"
+    },
+    {
+      "index": 1290,
+      "split": "train",
+      "input_sha256": "cb62b73f9985e7d798d9b742c936033e9241b445f5674ef3a9bd9e8a1bd48f41",
+      "events": 6427,
+      "speaker": 10,
+      "role": "novel"
+    }
+  ],
+  "release_permitted": false
+}
