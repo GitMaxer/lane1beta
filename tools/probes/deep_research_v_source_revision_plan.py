@@ -21,6 +21,7 @@ from ziwago.research.anchored_folded_revision import anchored_revision,soft_anch
 from ziwago.research.interference_anchor_selection import folded_source_drift,folded_source_loss_increase
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.research.native_acceptance_contracts import require_vote_ancestry_contract
 FAMILIES=((("gallery","depot","workshop"),("badge","card","tag")),(("clinic","airport","bank"),("box","label","ticket")),(("market","station","library"),("stamp","card","tag")),(("office","garage","school"),("badge","label","card")))
 VALUES=("red","blue","green","black")
 @torch.no_grad()
@@ -31,6 +32,7 @@ def run(path,f,rule,policy,anchor=False,soft=False,budget=False,loss_budget=Fals
     with tempfile.TemporaryDirectory(prefix="lane-source-revision-plan-") as directory:
         core=construct(path,seed,Path(directory),False)
         try:
+            require_vote_ancestry_contract(core)
             core.episodic_token_evidence_enabled=True;scope=data_sha256((seed,data_sha256(core.export_runtime_state())));docs={};eos=core.eos_token_id
             def train(facts,wave):
                 pairs=[]

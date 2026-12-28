@@ -20,6 +20,7 @@ from ziwago.research.weighted_teacher_archive import pack,restore
 from ziwago.research.weighted_teacher_history import WeightedTeacherHistory,WeightedTeacherHistoryReader
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.research.native_acceptance_contracts import require_vote_ancestry_contract
 FAMILIES=((("station","theater","studio"),("badge","card","tag")),(("garden","office","museum"),("box","label","ticket")))
 SEEDS=(4613,4619)
 VALUES=("red","blue","green","black","white","gold")
@@ -33,6 +34,7 @@ def run(path,f,rule,policy):
     with tempfile.TemporaryDirectory(prefix="lane-negative-revision-") as directory:
         core=construct(path,seed,Path(directory),False)
         try:
+            require_vote_ancestry_contract(core)
             core.episodic_token_evidence_enabled=True;scope=data_sha256(core.export_runtime_state());docs={};eos=core.eos_token_id;loop=core.spiking_language_loop;vocab=tuple(loop.token_ids)
             def train(facts,wave):
                 pairs=[]

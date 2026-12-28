@@ -16,6 +16,7 @@ from ziwago.research.conjunctive_source_gate import ConjunctiveSourceGate
 from ziwago.research.packed_dht_scan import build,retrieve,scalar_oracle
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.research.native_acceptance_contracts import require_vote_ancestry_contract
 
 FAMILIES=(
     ("greenhouse",("fern","cactus","orchid","ivy","moss","aloe","rose","lily")),
@@ -32,6 +33,7 @@ def condition(primary,rule):
 
 @contextmanager
 def observe(core,mode,rule,scans,votes,source_docs,query_ids,gate,invariant):
+    require_vote_ancestry_contract(core)
     dht=core.life.hippo.episodic.vsa_dht;snapshot=build(dht);cls=type(dht);native=cls.retrieve_multiprobe;budget=cls.adaptive_num_probes
     flat=type(core);native_votes=flat._episodic_language_votes
     @wraps(native)
@@ -80,6 +82,7 @@ def run(path,f,mode,rule,gate,invariant):
     with tempfile.TemporaryDirectory(prefix="lane-context-address-") as directory:
         core=construct(path,seed,Path(directory),False)
         try:
+            require_vote_ancestry_contract(core)
             core.episodic_token_evidence_enabled=True;initial=core.export_runtime_state();anchor=data_sha256(initial)
             def encode(p):
                 ids=core.encode_text(p)

@@ -18,6 +18,7 @@ from ziwago.research.native_source_gate import parse_source_key
 from ziwago.research.conjunctive_pair_gate import select
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.research.native_acceptance_contracts import require_vote_ancestry_contract
 FAMILIES=FAMILIES+((("museum","gallery","archive"),("frame","card","label")),)
 SEEDS=(4349,4357,4541)
 class PairGate:
@@ -30,6 +31,7 @@ def run(path,f,rule,policy):
     with tempfile.TemporaryDirectory(prefix="lane-matched-pair-teacher-") as directory:
         core=construct(path,seed,Path(directory),False)
         try:
+            require_vote_ancestry_contract(core)
             core.episodic_token_evidence_enabled=True;pairs=[];cases=[];source_map={}
             for j,(c,o,v) in enumerate(facts):
                 p=source(c,o);q=core.encode_text(p);y=core.encode_text(v)

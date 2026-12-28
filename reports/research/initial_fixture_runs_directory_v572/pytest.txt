@@ -1,0 +1,53 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ UnifiedContourTests.test_save_candidate_uses_the_v20_envelope _________
+
+self = <test_v20_organism_composition.UnifiedContourTests testMethod=test_save_candidate_uses_the_v20_envelope>
+
+    def test_save_candidate_uses_the_v20_envelope(self):
+        import tempfile
+        from train_ziwago_v14_pure_synaptic_dialogue import TokenizedDialogPair
+        flat = build_flat(integrated=False)
+        # export_checkpoint_payload требует непустой col_to_tok; обучим пару.
+>       flat.core_organism.train_wave_with_neuromodulator_reward(
+            [TokenizedDialogPair("lab", [1, 3], [1, 2, 3, 4, 5, 6, 7])])
+
+tests/test_v20_organism_composition.py:301:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_v20_organism_composition.py::UnifiedContourTests::test_save_candidate_uses_the_v20_envelope
+1 failed in 2.20s
