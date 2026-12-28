@@ -2417,7 +2417,9 @@ class SBCVSAShardedHippocampus:
         parent_map: Dict[int, int] = {k: k for k in p0_ep}
         # Session-local canonical adjacency; the graph is read-only throughout
         # recall, so no persistent index or invalidation contract is needed.
-        canonical_neighbors = {}
+        from ..research.cam_compiled_ppr import compiled_neighbors_if_scoped
+        cam_neighbors = compiled_neighbors_if_scoped(self, cam_allowed, cam_temporal)
+        canonical_neighbors = {} if cam_neighbors is None else cam_neighbors
 
         for _ in range(n_iters):
             p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
@@ -2455,7 +2457,9 @@ class SBCVSAShardedHippocampus:
                 c_p0 = {c: 1.0 / len(c_seeds) for c in c_seeds}
                 c_curr = dict(c_p0)
                 c_parent: Dict[str, str] = {c: c for c in c_seeds}
-                canonical_concept_neighbors = {}
+                from ..research.cam_compiled_ppr import compiled_concept_neighbors_if_scoped
+                cam_concept_neighbors = compiled_concept_neighbors_if_scoped(self)
+                canonical_concept_neighbors = {} if cam_concept_neighbors is None else cam_concept_neighbors
                 for _ in range(n_iters):
                     c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
                     for cu, p_cu in sorted(c_curr.items()):
