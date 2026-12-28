@@ -1,0 +1,95 @@
+{
+  "seed": 4493,
+  "baseline_acquisition_ticks": 7200,
+  "source_frozen_policy": {
+    "native": 0.0,
+    "causal": 2.0,
+    "shuffled": 6.0
+  },
+  "run": {
+    "seed": 4493,
+    "frozen": {
+      "native": 0.0,
+      "causal": 2.0,
+      "shuffled": 6.0
+    },
+    "source_validation_count": 10,
+    "prediction_mse": {
+      "causal": 0.023368485271930695,
+      "shuffled": 0.0469430647790432,
+      "mean": 0.04679938778281212
+    },
+    "source_observed_drive_rows": 3600,
+    "validation_grid": [],
+    "actual_native_runs": 300,
+    "actual_native_ticks": 21600,
+    "records": [
+      {
+        "mode": "native",
+        "gain": 0.0,
+        "correct": 18,
+        "n": 40,
+        "mse": 0.12081878632307053,
+        "spikes": 1641,
+        "physical_ticks": 2880,
+        "silent_injection": 0,
+        "current_rms": 0.0,
+        "peak": 0.0,
+        "elapsed_ns": 2160773947,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9146217588488701,
+          "input_projection_bytes": 512,
+          "model": null
+        }
+      },
+      {
+        "mode": "causal",
+        "gain": 2.0,
+        "correct": 16,
+        "n": 40,
+        "mse": 0.1296204924583435,
+        "spikes": 2172,
+        "physical_ticks": 2880,
+        "silent_injection": 406,
+        "current_rms": 0.9298287145698142,
+        "peak": 1.9837030172348022,
+        "elapsed_ns": 2602810668,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9146217588488701,
+          "input_projection_bytes": 512,
+          "model": {
+            "decoder_bytes": 4864
+          }
+        }
+      },
+      {
+        "mode": "shuffled",
+        "gain": 6.0,
+        "correct": 18,
+        "n": 40,
+        "mse": 0.13435740768909454,
+        "spikes": 1746,
+        "physical_ticks": 2880,
+        "silent_injection": 406,
+        "current_rms": 0.36255383162768834,
+        "peak": 1.9423649311065674,
+        "elapsed_ns": 2992781414,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9146217588488701,
+          "input_projection_bytes": 512,
+          "model": {
+            "decoder_bytes": 4864
+          }
+        }
+      }
+    ],
+    "release_permitted": false
+  },
+  "release_permitted": false
+}
