@@ -27,6 +27,7 @@ class SparseTerminalPolicy:
     outer_rounds:int=8
     inner_iterations:int=1024
     block_size:int=256
+    fit_cap:int=32
 
     def __post_init__(self):
         if (any(type(x) not in (int,float) or not math.isfinite(x) for x in (self.radius,self.margin,self.terminal_fraction,self.terminal_drift_cap))
@@ -34,14 +35,15 @@ class SparseTerminalPolicy:
                 or not 0<self.terminal_drift_cap<=1.5 or type(self.active_cap) is not int or not 8<=self.active_cap<=512
                 or type(self.outer_rounds) is not int or not 1<=self.outer_rounds<=16
                 or type(self.inner_iterations) is not int or not 1<=self.inner_iterations<=8192
-                or type(self.block_size) is not int or not 1<=self.block_size<=512):
+                or type(self.block_size) is not int or not 1<=self.block_size<=512
+                or type(self.fit_cap) is not int or self.fit_cap not in (32,48)):
             raise ValueError("Bounded sparse terminal-margin policy required")
 
 def _validate(W,X,Y,T,eos,p):
     if (type(p) is not SparseTerminalPolicy or any(type(q) is not torch.Tensor for q in (W,X,Y,T))
             or W.ndim!=2 or X.ndim!=2 or T.ndim!=2 or Y.ndim!=1 or W.shape[0]!=X.shape[1] or T.shape[1]!=W.shape[0]
             or not 1<=W.shape[0]<=1024 or not 3<=W.shape[1]<=_MAX_VOCAB or W.numel()*W.element_size()>_MAX_BYTES
-            or not 2<=len(X)<=32 or not 1<=len(T)<=8 or len(Y)!=len(X)
+            or not 2<=len(X)<=p.fit_cap or not 1<=len(T)<=8 or len(Y)!=len(X)
             or any(q.device.type!="cpu" for q in (W,X,Y,T)) or any(q.dtype!=torch.float32 for q in (W,X,T)) or Y.dtype!=torch.long
             or any(q.requires_grad for q in (W,X,T)) or any(not bool(torch.isfinite(q).all()) for q in (W,X,T))
             or not 0<=int(Y.min())<=int(Y.max())<W.shape[1] or type(eos) is not int or not 0<=eos<W.shape[1]
@@ -197,7 +199,7 @@ def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
     before=_scan(W,W,X,Y,T,eos,floors,p,nt0)
     common=dict(certificate_kind="active_set_full_rival_terminal_margin_v1",radius=float(p.radius),margin=float(p.margin),
                 terminal_fraction=float(p.terminal_fraction),terminal_drift_cap=float(p.terminal_drift_cap),vocab_size=W.shape[1],
-                fit_rows=n,terminal_rows=k,total_constraints=(n+k)*(W.shape[1]-1)+2*k*W.shape[1],
+                fit_rows=n,fit_cap=p.fit_cap,terminal_rows=k,total_constraints=(n+k)*(W.shape[1]-1)+2*k*W.shape[1],
                 configured_active_cap=p.active_cap,outer_budget=p.outer_rounds,inner_budget=p.inner_iterations,block_size=p.block_size,
                 original_min_slack=before["raw_lower"],original_native_fp32_min_slack=before["native_fp32_primal_lower"],
                 terminal_original_margins=terminal64.tolist(),native_original_terminal_margins=terminal32.tolist(),
