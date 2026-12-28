@@ -28,6 +28,8 @@ class SparseTerminalPolicy:
     inner_iterations:int=1024
     block_size:int=256
     fit_cap:int=32
+    polish_rounds:int=0
+    polish_gap:float=1e-4
 
     def __post_init__(self):
         if (any(type(x) not in (int,float) or not math.isfinite(x) for x in (self.radius,self.margin,self.terminal_fraction,self.terminal_drift_cap))
@@ -36,7 +38,10 @@ class SparseTerminalPolicy:
                 or type(self.outer_rounds) is not int or not 1<=self.outer_rounds<=16
                 or type(self.inner_iterations) is not int or not 1<=self.inner_iterations<=8192
                 or type(self.block_size) is not int or not 1<=self.block_size<=512
-                or type(self.fit_cap) is not int or self.fit_cap not in (32,48)):
+                or type(self.fit_cap) is not int or self.fit_cap not in (32,48)
+                or type(self.polish_rounds) is not int or not 0<=self.polish_rounds<=8
+                or self.polish_rounds>=self.outer_rounds
+                or type(self.polish_gap) not in (int,float) or not math.isfinite(self.polish_gap) or not 1e-7<=self.polish_gap<=.01):
             raise ValueError("Bounded sparse terminal-margin policy required")
 
 def _validate(W,X,Y,T,eos,p):
@@ -126,7 +131,7 @@ def _literal(c,targets):
     if kind==2:return ((col,sign),)
     return ((int(targets[row]),1),(col,-1))
 
-def _workset(W,allx,targets,active,floors,p):
+def _workset(W,allx,targets,active,floors,p,initial=None):
     # Rank-one Gram over active constraints only. No vocabulary-width U.
     n=len(targets)-len(floors);q=len(active)
     rows=torch.tensor([c[1] for c in active],dtype=torch.long)
@@ -152,7 +157,7 @@ def _workset(W,allx,targets,active,floors,p):
         vals.append(val);scales.append(scale)
     g=torch.tensor(vals,dtype=torch.float64)
     if not bool(torch.isfinite(gram).all() and torch.isfinite(g).all()):raise RuntimeError("Nonfinite sparse dual")
-    lam,it,reason=_dual_search(gram,g,float(p.radius),p.inner_iterations)
+    lam,it,reason=_dual_search(gram,g,float(p.radius),p.inner_iterations,initial=initial)
     # Only unique dual columns are materialized. Sparse extension to the full
     # constraint simplex gives a legitimate mathematical upper bound.
     cols=sorted(set(col for l in lits for col,_ in l));ind={col:i for i,col in enumerate(cols)}
@@ -170,8 +175,10 @@ def _workset(W,allx,targets,active,floors,p):
         C[:,idx]=(W[:,idx].double()+dual*(float(p.radius)*(1.-1e-6)/norm)).float()
     if not bool(torch.isfinite(C).all()) or not math.isfinite(upper):raise RuntimeError("Nonfinite sparse witness")
     witness=[dict(kind=c[0],row=c[1],column=c[2],sign=c[3],weight=float(wi)) for c,wi in zip(active,lam,strict=True) if wi>0]
+    initial_witness=[] if initial is None else [dict(kind=c[0],row=c[1],column=c[2],sign=c[3],weight=float(wi)) for c,wi in zip(active,initial,strict=True) if wi>0]
     return C,dict(dual_upper=upper,dual_a=a0,dual_b=norm,dual_numeric_pad=pad,iterations=it,search_reason=reason,
-                  active_constraints=q,active_gram_entries=q*q,dual_columns=len(cols),simplex_weights=witness)
+                  active_constraints=q,active_gram_entries=q*q,dual_columns=len(cols),simplex_weights=witness,
+                  warm_started=initial is not None,initial_simplex_weights=initial_witness),lam
 
 def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
     """Bounded monotonic constraint generation plus full primal verification.
@@ -201,6 +208,7 @@ def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
                 terminal_fraction=float(p.terminal_fraction),terminal_drift_cap=float(p.terminal_drift_cap),vocab_size=W.shape[1],
                 fit_rows=n,fit_cap=p.fit_cap,terminal_rows=k,total_constraints=(n+k)*(W.shape[1]-1)+2*k*W.shape[1],
                 configured_active_cap=p.active_cap,outer_budget=p.outer_rounds,inner_budget=p.inner_iterations,block_size=p.block_size,
+                polish_rounds=p.polish_rounds,polish_gap=p.polish_gap,
                 original_min_slack=before["raw_lower"],original_native_fp32_min_slack=before["native_fp32_primal_lower"],
                 terminal_original_margins=terminal64.tolist(),native_original_terminal_margins=terminal32.tolist(),
                 terminal_required_margins=floors.tolist(),certificate_conditional_on_frozen_features=True,
@@ -209,28 +217,48 @@ def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
         return None,dict(**common,status="already_satisfied",stop_reason="original_full_witness",rounds=[],scan=before)
     active=[c for _,c in before["worst_by_family"]];seen=set(active);rounds=[]
     best_upper=math.inf;best_dual=None;last=None
-    for _ in range(p.outer_rounds):
-        C,dual=_workset(W,allx,targets,active,floors,p)
+    best=None;best_slack=-math.inf;first_admitted=None;initial=None
+    stop="round_budget"
+    for outer in range(p.outer_rounds):
+        C,dual,lam=_workset(W,allx,targets,active,floors,p,initial)
         scan=_scan(W,C,X,Y,T,eos,floors,p,nt0)
         if scan["rounded_primal_lower"]>dual["dual_upper"]+1e-5 and dual["dual_b"]>1e-14:
             raise RuntimeError("Numerical sparse primal-dual inconsistency")
-        admitted=(min(scan["rounded_primal_lower"],scan["native_fp32_primal_lower"])>=_TOL
-                  and scan["rounded_candidate_norm_upper"]<=p.radius
+        slack=min(scan["rounded_primal_lower"],scan["native_fp32_primal_lower"])
+        admitted=(slack>=_TOL and scan["rounded_candidate_norm_upper"]<=p.radius
                   and scan["protected_terminal_max_logit_drift"]<=p.terminal_drift_cap
                   and scan["native_fp32_terminal_max_logit_drift"]<=p.terminal_drift_cap)
         if dual["dual_upper"]<best_upper:best_upper=dual["dual_upper"];best_dual=dual
         roundrow=dict(**dual,scan=scan,admitted=bool(admitted))
         rounds.append(roundrow);last=scan
         if admitted:
-            return C,dict(**common,status="certified_feasible",stop_reason="full_primal_witness",rounds=rounds,scan=scan,dual=dual)
-        if best_upper<-1e-5:
+            if first_admitted is None:first_admitted=outer
+            if slack>best_slack:
+                best=(C,scan,dual,outer);best_slack=slack
+            if not p.polish_rounds:
+                return C,dict(**common,status="certified_feasible",stop_reason="full_primal_witness",rounds=rounds,scan=scan,dual=dual,
+                              selected_round=outer,first_admitted_round=outer,best_dual_upper=best_upper,certified_gap_upper=max(0.,best_upper-best_slack))
+        if best is not None:
+            if best_slack>best_upper+1e-5:raise RuntimeError("Polished sparse bound contradicts feasible witness")
+            if best_upper-best_slack<=p.polish_gap:stop="polish_gap";break
+            if outer-first_admitted>=p.polish_rounds:stop="polish_budget";break
+        elif best_upper<-1e-5:
             return None,dict(**common,status="certified_infeasible",stop_reason="sparse_dual_bound",rounds=rounds,scan=scan,dual=best_dual)
         fresh=[c for _,c in scan["worst_by_family"] if c not in seen]
         spare=p.active_cap-len(active)
-        if not fresh or spare<=0:
-            stop="active_stationary" if not fresh else "active_cap";break
-        added=fresh[:spare];active.extend(added);seen.update(added)
-    else:stop="round_budget"
+        added=fresh[:spare]
+        # Prior to first feasible witness retain the exact default search.
+        # Only polishing continues a feasible simplex by zero-extension.
+        if not added:
+            if best is None or not p.polish_rounds or dual["search_reason"]!="budget":
+                stop="active_stationary" if not fresh else "active_cap";break
+        active.extend(added);seen.update(added)
+        initial=(torch.cat((lam,torch.zeros(len(added),dtype=lam.dtype))) if best is not None and p.polish_rounds else None)
+    if best is not None:
+        C,scan,dual,chosen=best
+        return C,dict(**common,status="certified_feasible",stop_reason=stop,rounds=rounds,scan=scan,dual=dual,
+                      selected_round=chosen,first_admitted_round=first_admitted,best_dual_upper=best_upper,
+                      certified_gap_upper=max(0.,best_upper-best_slack))
     return None,dict(**common,status="unresolved_no_candidate",stop_reason=stop,rounds=rounds,scan=last,dual=best_dual)
 
 

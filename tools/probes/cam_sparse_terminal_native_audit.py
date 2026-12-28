@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from tools.probes.cam_native_retry_phase_audit import audit as audit_native
-from tools.probes.cam_sparse_terminal_margin_audit import _floors,_dual,_scan,_native
+from tools.probes.cam_sparse_terminal_margin_audit import _floors,_dual,_scan,_native,_check_selected_round
 from ziwago.organism.trainer_handoff import data_sha256
 
 ARMS=("none_fixed","learned_phase_aligned","eligible_phase_aligned")
@@ -26,14 +26,19 @@ def audit_sparse_owner(W0,W1,X,Y,T,eos,u,*,expected_terminal_logits):
     n=len(X);k=len(T);v=W0.shape[1];assert r["total_constraints"]==(n+k)*(v-1)+2*k*v
     prev=0
     bounds=[]
-    for d in r["rounds"]:
+    for ri,d in enumerate(r["rounds"]):
+        if d.get("warm_started"):
+            assert ri>0 and d["initial_simplex_weights"]==r["rounds"][ri-1]["simplex_weights"]
+            assert any(q["admitted"] for q in r["rounds"][:ri])
+        elif "initial_simplex_weights" in d:assert d["initial_simplex_weights"]==[]
         assert prev<=d["active_constraints"]<=r["configured_active_cap"] and d["iterations"]<=r["inner_budget"]
         prev=d["active_constraints"]
         ub,_,_=_dual(W0,X,Y,T,eos,floors,r,d);bounds.append(ub)
         assert d["scan"]["checked_fit_rivals"]==n*(v-1) and d["scan"]["checked_terminal_rivals"]==k*(v-1) and d["scan"]["checked_signed_terminal_drift"]==2*k*v
     C=W1
     if status=="certified_feasible":
-        assert r["rounds"][-1]["admitted"] and not np.array_equal(W0,W1)
+        _check_selected_round(r)
+        assert not np.array_equal(W0,W1)
     else:
         assert np.array_equal(W0,W1) and not any(d["admitted"] for d in r["rounds"])
         if r["rounds"]:

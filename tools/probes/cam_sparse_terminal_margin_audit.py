@@ -110,6 +110,21 @@ def _scan(W,C,X,Y,T,eos,floors,nt0,r,block=127):
                 rounded_candidate_norm=norm,protected_terminal_max_logit_drift=drift,native_fp32_terminal_max_logit_drift=nd,
                 fit_rivals=len(X)*(W.shape[1]-1),terminal_rivals=len(T)*(W.shape[1]-1),signed_drift=2*len(T)*W.shape[1])
 
+def _check_selected_round(r):
+    i=r.get("selected_round",len(r["rounds"])-1)
+    assert type(i) is int and 0<=i<len(r["rounds"])
+    assert r["rounds"][i]["admitted"] and r["rounds"][i]["scan"]==r["scan"]
+    if "selected_round" in r:
+        admitted=[k for k,q in enumerate(r["rounds"]) if q["admitted"]]
+        score=lambda q:min(q["scan"]["rounded_primal_lower"],q["scan"]["native_fp32_primal_lower"])
+        assert r["first_admitted_round"]==admitted[0] and i==max(admitted,key=lambda k:score(r["rounds"][k]))
+        assert i<=r["first_admitted_round"]+r["polish_rounds"]
+        upper=min(q["dual_upper"] for q in r["rounds"])
+        assert r["best_dual_upper"]==upper
+        assert abs(r["certified_gap_upper"]-max(0.,upper-score(r["rounds"][i])))<1e-10
+        assert r["dual"]["simplex_weights"]==r["rounds"][i]["simplex_weights"]
+    return i
+
 def audit(raw,archive_dir):
     assert not raw["G3_tested"] and not raw["release_permitted"]
     assert raw["actual_native_owner_writes"]==raw["actual_native_training_ticks"]==0
@@ -143,7 +158,11 @@ def audit(raw,archive_dir):
             assert len(r["rounds"])<=r["outer_budget"]
             previous=0
             bounds=[]
-            for d in r["rounds"]:
+            for ri,d in enumerate(r["rounds"]):
+                if d.get("warm_started"):
+                    assert ri>0 and d["initial_simplex_weights"]==r["rounds"][ri-1]["simplex_weights"]
+                    assert any(q["admitted"] for q in r["rounds"][:ri])
+                elif "initial_simplex_weights" in d:assert d["initial_simplex_weights"]==[]
                 assert previous<=d["active_constraints"]<=r["configured_active_cap"]
                 previous=d["active_constraints"];assert 0<=d["iterations"]<=r["inner_budget"]
                 bound,_,_=_dual(W,X,Y,T,eos,floors,r,d);bounds.append(bound)
@@ -158,7 +177,7 @@ def audit(raw,archive_dir):
                 C[:,cols]=patch
                 assert data_sha256(torch.from_numpy(C))==case["candidate_sha256"]
                 assert all(np.any(C[:,j]!=W[:,j]) for j in cols)
-                assert r["rounds"][-1]["admitted"]
+                _check_selected_round(r)
             elif status=="already_satisfied":
                 assert not r["rounds"] and case["candidate_sha256"] is None and not case["changed_columns"] and not case["candidate_patch"]
             else:

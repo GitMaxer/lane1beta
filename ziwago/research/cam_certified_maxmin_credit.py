@@ -38,13 +38,20 @@ def _validate(W,X,Y,T,policy):
         or bool((X.norm(dim=1)<=1e-8).any() or (T.norm(dim=1)<=1e-8).any())):
         raise ValueError("Exact bounded paired native fit and terminal rows required")
 
-def _dual_search(G,g,R,steps):
+def _dual_search(G,g,R,steps,*,initial=None):
     """Minimize g·λ+R sqrt(λᵀGλ) over simplex using pairwise exact 1-D search.
 
     Recompute Gλ at each step. A finite feasible simplex vector is an upper
     bound even when search is interrupted or not converged; no convergence claim.
     """
-    n=len(g);lam=torch.full((n,),1./n,dtype=torch.float64)
+    n=len(g)
+    if initial is None:lam=torch.full((n,),1./n,dtype=torch.float64)
+    else:
+        if (type(initial) is not torch.Tensor or initial.device.type!="cpu" or initial.dtype!=torch.float64
+                or initial.shape!=(n,) or not bool(torch.isfinite(initial).all()) or bool((initial<0).any())
+                or abs(float(initial.sum())-1)>1e-10):
+            raise ValueError("Exact feasible dual simplex warm start required")
+        lam=initial.detach().clone()
     reason="budget";done=0
     for it in range(steps):
         gl=G@lam;nn2=max(0.,float(lam@gl));nn=math.sqrt(nn2)
