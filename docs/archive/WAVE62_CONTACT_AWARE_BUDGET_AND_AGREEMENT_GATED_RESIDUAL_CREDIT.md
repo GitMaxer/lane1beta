@@ -13,4 +13,110 @@ Wave61 demonstrated native residual credit but reduced immediate free recall in 
 
 ## Verification
 
-Local pure contracts 4/4 plus Wave61 5/5, compilation passed. Native CI pending on initial publication; do not infer quality from local contracts. `.github/workflows/wave62.yml` runs two independent native fixtures and real union/orthogonal-residual kernel tests.
+Local pure contracts 4/4 plus Wave61 5/5 and Wave60 4/4, compilation passed. `.github/workflows/wave62.yml` runs two independent native fixtures and real union/orthogonal-residual kernel tests. Both native jobs **passed**.
+
+## Native measured results (2026-12-29)
+
+Source [`accec93cc0e3ab36783a03fe257efa547f64e478`](https://github.com/GitMaxer/lane1beta/commit/accec93cc0e3ab36783a03fe257efa547f64e478), run [52398755117](https://github.com/GitMaxer/lane1beta/actions/runs/52398755117). ZIP SHA-256 verified against GitHub metadata: primary `1f81ae6bb1c6d282686a42df4bd7921027cf02ecce41e0e198f714c3880f53a2` (artifact 18092063429), replication `9e75edfc83e75f22661de6a041f6bd88682b04e18b0121af2616a8b3b9009453` (artifact 18092629737). Each field below is under `arms.fixed.contact_budget.experiment` unless noted. 608 physical experimental ticks per seed; 7686/8448 evaluation ticks (top-level `eval_executed_ticks`); matched clocks, bank provenance and exact source restoration passed both. No release permitted.
+
+### Contact union and native pacing
+
+| Seed | Policy | Actual transferred L1 | Captures | Positive cycles | Distinct fresh events | Final train exact |
+|---|---|---:|---:|---:|---:|---:|
+| 19/20 | Equal | 0.199999994598 | 6 | 6/6 | 3 | 2/4 |
+| 19/20 | Fixed lead | 0.199999998324 | 8 | 6/6 | 4 | 2/4 |
+| 19/20 | Adaptive lead | 0.199999998324 | 6 | 6/6 | 3 | 2/4 |
+| 29/30 | Equal | 0.191077248193 | 8 | 6/6 | 4 | 2/4 |
+| 29/30 | Fixed lead | 0.199999994133 | 7 | 6/6 | 4 | 2/4 |
+| 29/30 | Adaptive lead | 0.199999994133 | 7 | 6/6 | 4 | 2/4 |
+
+`capacity.by_branch`, `capacity_branches.*.cycles.*.native_captures`, `recall`. All protected exact = 0/6 at all cycles. Primary equal/lead mass matched within 1e-6; all three exact recall trajectories identical (2,3,3,2,2,2 /4). Replication gain +0.008922745939 L1 (95.5386% -> ~100% cap), equal/lead actual mass **unmatched**; exact trajectories still identical (0,2,2,2,2,2 /4). Both leads reached cap on both seeds; adaptive matched fixed actual volume while avoiding two extra captures primary and matching capture count replication. Relative to equal baseline, adaptive achieved the same cap on primary with same capture count, improved actual mass and reduced captures by one on replication. Fixed had a higher distinct event count than adaptive on primary (4 vs 3), so **no universal dominance or measured speech-quality gain**. No more physical ticks, no cap increase; do not infer energy savings from capture count without measured energy costs. Adaptive CPU computation overhead not benchmarked.
+
+| Last baseline capture | Records | Unique mutable contacts | Tagged | Tagged-fast | Positive | Union L1 | Sum of candidate L1 | Sum / union |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 19/20 tick 375 | 73 | 7426 | 6257 | 89 | 85 | 0.038493517786 | 2.790229341015 | 72.4857x |
+| 29/30 tick 382 | 69 | 7396 | 6183 | 17 | 16 | 0.005565370433 | 0.383377725258 | 68.8863x |
+
+`capacity.by_branch.paced_persistent.last_contact_union`. At **every recorded capture in all six pacing branches** max individual cue preview / unique union preview = 1.0; this is direct evidence of opportunity overlap for existing native candidate cues on this fixture, not evidence that episodes are semantically identical. Seed 29/30 baseline positive contact count falls 292 -> 16, union 0.196406327188 -> 0.005565370433. The same seed lead's final union 0.022848651744, positive contacts 42. The capped half-slice changes when physical capture happens, yielding different contact histories. Primary adaptive cycle 5 released only 0.013184801054 early rather than forced 0.016666666667, with release 0.179851467721 and cap attained in cycle 6. This is actual capacity-conditioned control, not a fixed schedule under a different name. Primary fixed lead captures four distinct fresh events vs adaptive three, even at matched mass.
+
+### Agreement-gated residual credit
+
+| Seed | Teacher | Applied positions / scored / credited physical ticks | Alpha sum | Passive exact after training -> after awake hold |
+|---|---|---|---:|---|
+| 19/20 | Observe | 0 / 0 / 0 | 0 | 3/4 -> 2/4 |
+| 19/20 | Stored | 12 / 12 / 24 | 3.0 | 2/4 -> 3/4 |
+| 19/20 | Agreement | 10 / 9 / 18 | 0.523291609692 | 1/4 -> 1/4 |
+| 29/30 | Observe | 0 / 0 / 0 | 0 | 2/4 -> 2/4 |
+| 29/30 | Stored | 11 / 10 / 20 | 2.75 | 1/4 -> 1/4 |
+| 29/30 | Agreement | 12 / 11 / 22 | 0.833134568839 | 2/4 -> 2/4 |
+
+`learning_arms.*.training.counts`, `residual_dose`, `trained.panels.residual_observe`, `awake_hold.final_residual.panels.residual_observe`. Counts in table reflect only residual-applied windows, not all native teacher credit; passive teacher credited 32 ticks per seed. Gated unqualified dose sums 2.75 and 3.0, with 1 and 0 agreement abstentions; actual gated alpha sums reduced to ~19.0% and 27.8% of those respective bounds. All protected exact 0/6 at both endpoints, all three read-only probes agree on exact counts. No reliable benefit: gate harmed primary relative to passive stored or observe, replicated recovery to passive baseline only on second seed. No automatic promotion.
+
+Causal qualification: the first primary gated `applied` at position 1 had alpha 0.002407888907, cosine 0.009631555626; **input, score, eligibility and native update were identical** to passive. The next position 2 (alpha 0.073077517474) differed in all four, with preceding positions equal on the logged fields. Replication first gated intervention at position 1 differed on all four, after matched onset. Total gated-applied input differences vs passive: 9/10 primary and 8/12 replication; later histories may diverge, so count is descriptive, not isolated causal evidence. `teacher_comparison` and `learning_arms.*.lessons.*.positions.*.wave61_residual_learning`. Do not equate continuous cue `applied` with a physically distinct Mesh input. `flat.py:2047-2069` transmits the analog mesh state through temporal encode/decode; exact disappearance of a small dose motivates a codec-aware pre/post-event fingerprint and bounded qualification (not a proven quantization diagnosis yet). Cross-run passive inputs and predicted IDs match 48/48 both seeds; primary score hashes match only 1/48 and paired lesson hashes 0/12 vs Wave61, replication all 48 positions and 12 paired hashes match. Within-run anchor rollback exact; no asserted deterministic cross-run primary numerical state.
+
+### Verbatim passive recall after awake hold
+
+JSON `response` values serialized as quoted strings, case IDs abbreviated. No rescoring.
+
+
+primary teacher:
+
+| Case | Observe | Stored | Agreement |
+|---|---|---|---|
+| protected/a | `""` | `""` | `""` |
+| protected/b | `""` | `""` | `""` |
+| protected/dev-48ea09fa73b… | `"Person 4."` | `"Agent 3."` | `"Person.."` |
+| protected/dev-a8106e554b6… | `"Person.."` | `"Person"` | `"Person.."` |
+| protected/reserve-15d2e72… | `"."` | `"."` | `"."` |
+| protected/reserve-b2b1891… | `"Agent.."` | `"Agent.."` | `"."` |
+| train/2c5cb9b1f9d380116e5… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/e7a9835b861d80e3276… | `"Person 2."` | `"Person 2."` | `"Person 2."` |
+| train/2ec9a94d210e1cfdabd… | `"Agent.."` | `"Agent 3."` | `"Agent.."` |
+| train/7ff277304bbaaf33029… | `"Person 4."` | `"Person 4."` | `"Person.."` |
+
+primary final sleep:
+
+| Case | Equal | Fixed | Adaptive |
+|---|---|---|---|
+| protected/a | `""` | `""` | `""` |
+| protected/b | `""` | `""` | `""` |
+| protected/dev-48ea09fa73b… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| protected/dev-a8106e554b6… | `"Person.."` | `"Person.."` | `"Person.."` |
+| protected/reserve-15d2e72… | `""` | `""` | `""` |
+| protected/reserve-b2b1891… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/2c5cb9b1f9d380116e5… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/e7a9835b861d80e3276… | `"Person 2."` | `"Person 2."` | `"Person 2."` |
+| train/2ec9a94d210e1cfdabd… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/7ff277304bbaaf33029… | `"Person 4."` | `"Person 4."` | `"Person 4."` |
+
+
+replication teacher:
+
+| Case | Observe | Stored | Agreement |
+|---|---|---|---|
+| protected/a | `"."` | `"."` | `"."` |
+| protected/b | `"."` | `"."` | `"."` |
+| protected/dev-48ea09fa73b… | `"Person."` | `"Agent."` | `"Agent.."` |
+| protected/dev-a8106e554b6… | `"Person.."` | `"."` | `"Person.."` |
+| protected/reserve-15d2e72… | `"Person.."` | `"."` | `"Person.."` |
+| protected/reserve-b2b1891… | `"Agent.."` | `"Agent."` | `"Agent.."` |
+| train/2c5cb9b1f9d380116e5… | `"Agent."` | `"Agent."` | `"Agent."` |
+| train/e7a9835b861d80e3276… | `"Person 2."` | `"Person"` | `"Person 2."` |
+| train/2ec9a94d210e1cfdabd… | `"Agent.."` | `"Agent."` | `"Agent.."` |
+| train/7ff277304bbaaf33029… | `"Person 4."` | `"Person 4."` | `"Person 4."` |
+
+replication final sleep:
+
+| Case | Equal | Fixed | Adaptive |
+|---|---|---|---|
+| protected/a | `"."` | `"."` | `"."` |
+| protected/b | `"."` | `"."` | `"."` |
+| protected/dev-48ea09fa73b… | `"Agent."` | `"Person."` | `"Person."` |
+| protected/dev-a8106e554b6… | `"Person.."` | `"Person.."` | `"Person.."` |
+| protected/reserve-15d2e72… | `"Person.."` | `"Person.."` | `"Person.."` |
+| protected/reserve-b2b1891… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/2c5cb9b1f9d380116e5… | `"Agent."` | `"Agent."` | `"Agent."` |
+| train/e7a9835b861d80e3276… | `"Person 2."` | `"Person 2."` | `"Person 2."` |
+| train/2ec9a94d210e1cfdabd… | `"Agent.."` | `"Agent.."` | `"Agent.."` |
+| train/7ff277304bbaaf33029… | `"Person 4."` | `"Person 4."` | `"Person 4."` |
+
