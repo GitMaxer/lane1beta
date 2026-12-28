@@ -1,0 +1,4314 @@
+{
+  "start": {
+    "stage": "start",
+    "source": {
+      "source_schema": "lane1.native_checkout_identity.v2",
+      "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+      "source_checkout_sha": "4aa429014f4a06ddc96b5140081389e98d477b6b",
+      "source_checkout_tracked_dirty": false,
+      "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+      "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a"
+    },
+    "files": {
+      "native_probe.py": "b5d6ef6149e8fe2d33c00096ba5682cb7ad352385cc599524678ff6d6e4ee118",
+      "procrustes.py": "1916fa315b9f7e19dfeedccda785303288fd3670f66dbcca04cbeccc743365af"
+    },
+    "assets": {
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    "fit_seed": 71,
+    "seeds": [
+      71,
+      72
+    ],
+    "rank_rel_tol": 1e-10,
+    "rank_abs_tol": 1e-12,
+    "sign_tol": 1e-10,
+    "geometry": [
+      4,
+      256
+    ],
+    "vocabulary": 50257,
+    "torch": "2.16.0+cpu",
+    "fit_split": "seed71 train cloth+lantern first free reads only",
+    "heldout_split": "seed71 ribbon entire family; seed72 all A families",
+    "release_permitted": false
+  },
+  "fit": {
+    "stage": "fit",
+    "seed": 71,
+    "rows": 4,
+    "groups": 2,
+    "rank": 3,
+    "dimension": 516,
+    "cutoff": 5.4159039560083745e-11,
+    "missing_fit_rows": [],
+    "fit_identified_component_residual_fro": 0.03215501918902001,
+    "train_centered_pre_norm": 0.9220556509937115,
+    "train_centered_post_norm": 0.9519985998482217,
+    "top_singular_values": [
+      0.5415903956008374,
+      0.30757396243533486,
+      0.028562648155510743,
+      7.197161572734278e-16,
+      5.212026307836315e-16,
+      4.970099502572022e-16,
+      4.55703110075899e-16,
+      3.627726876834192e-16
+    ]
+  },
+  "raw_geometry_panels": [
+    {
+      "stage": "raw_geometry_panel",
+      "seed": 71,
+      "split": "fit",
+      "keys": [
+        "A-train-0-green",
+        "A-train-0-yellow",
+        "A-train-1-green",
+        "A-train-1-yellow"
+      ],
+      "metrics": {
+        "pre_norm": [
+          2.003881751115786,
+          2.003893010379215,
+          2.0039200292986967,
+          2.0039247478272406
+        ],
+        "post_norm": [
+          2.0033819621247146,
+          2.0033582904833116,
+          2.0033114461990773,
+          2.003341254705769
+        ],
+        "paired_l2": [
+          0.4044148201963953,
+          0.4017703694383849,
+          0.39641634666663994,
+          0.39327295627433734
+        ],
+        "paired_cosine": [
+          0.9796301600658226,
+          0.9798955643871318,
+          0.9804276383524927,
+          0.9807371354535163
+        ],
+        "pre_gram": [
+          [
+            4.015542072454869,
+            3.415850624450835,
+            2.9594673570270285,
+            2.454748748636556
+          ],
+          [
+            3.415850624450835,
+            4.015587197046672,
+            2.2856804671838,
+            2.8694366931218207
+          ],
+          [
+            2.9594673570270285,
+            2.2856804671838,
+            4.015695483824491,
+            3.3071318437652124
+          ],
+          [
+            2.454748748636556,
+            2.8694366931218207,
+            3.3071318437652124,
+            4.015714394954469
+          ]
+        ],
+        "post_gram": [
+          [
+            4.01353928616667,
+            3.388016475760714,
+            2.881099640870586,
+            2.3707455718106716
+          ],
+          [
+            3.388016475760714,
+            4.013444440048215,
+            2.1602737555415343,
+            2.794665882666739
+          ],
+          [
+            2.881099640870586,
+            2.1602737555415343,
+            4.013256750472237,
+            3.2352129896857758
+          ],
+          [
+            2.3707455718106716,
+            2.794665882666739,
+            3.2352129896857758,
+            4.013376182806082
+          ]
+        ],
+        "gram_fro_delta": 0.2845087699432097,
+        "gram_relative_fro": 0.022069132553346364
+      }
+    },
+    {
+      "stage": "raw_geometry_panel",
+      "seed": 71,
+      "split": "heldout",
+      "keys": [
+        "A-heldout-0-green",
+        "A-heldout-0-yellow"
+      ],
+      "metrics": {
+        "pre_norm": [
+          2.003900856556823,
+          2.0039015658650645
+        ],
+        "post_norm": [
+          2.0033306265040753,
+          2.0033531705901484
+        ],
+        "paired_l2": [
+          0.39366130514552183,
+          0.3997227148664334
+        ],
+        "paired_cosine": [
+          0.98069873881277,
+          0.9801000061859328
+        ],
+        "pre_gram": [
+          [
+            4.0156186429091685,
+            3.382599582350148
+          ],
+          [
+            3.382599582350148,
+            4.015621485676454
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013333599089209,
+            3.3974481878606673
+          ],
+          [
+            3.3974481878606673,
+            4.013423926113596
+          ]
+        ],
+        "gram_fro_delta": 0.021237063462387885,
+        "gram_relative_fro": 0.00286011345512361
+      }
+    },
+    {
+      "stage": "raw_geometry_panel",
+      "seed": 72,
+      "split": "heldout",
+      "keys": [
+        "A-train-0-green",
+        "A-train-0-yellow",
+        "A-train-1-green",
+        "A-train-1-yellow",
+        "A-heldout-0-green",
+        "A-heldout-0-yellow"
+      ],
+      "metrics": {
+        "pre_norm": [
+          2.003326011679568,
+          2.003346761412527,
+          2.0033233786297524,
+          2.0033183964331527,
+          2.003279670963353,
+          2.00327999721632
+        ],
+        "post_norm": [
+          2.0038898503082745,
+          2.003861283698304,
+          2.0066547729043607,
+          2.006602711661436,
+          2.003848723952602,
+          2.003848381305646
+        ],
+        "paired_l2": [
+          0.3958838715802249,
+          0.3967578621739467,
+          0.36740747023030473,
+          0.37237477656815254,
+          0.398135014105565,
+          0.3994129092136012
+        ],
+        "paired_cosine": [
+          0.9804800246270656,
+          0.9803936579830871,
+          0.9832117070154045,
+          0.9827541201479867,
+          0.9802565362022436,
+          0.9801295909796454
+        ],
+        "pre_gram": [
+          [
+            4.0133151090719625,
+            3.6110184914462007,
+            2.961714521910966,
+            2.636250895995908,
+            2.7057725935921315,
+            2.1721671626291057
+          ],
+          [
+            3.6110184914462007,
+            4.01339824646206,
+            2.6119988149622326,
+            2.8500973776603944,
+            2.572142212733775,
+            2.622063687499015
+          ],
+          [
+            2.961714521910966,
+            2.6119988149622326,
+            4.013304559364526,
+            3.7277965920098186,
+            2.48417834613669,
+            2.038924559011102
+          ],
+          [
+            2.636250895995908,
+            2.8500973776603944,
+            3.7277965920098186,
+            4.013284597487498,
+            2.4012381714408852,
+            2.4462175712810392
+          ],
+          [
+            2.7057725935921315,
+            2.572142212733775,
+            2.48417834613669,
+            2.4012381714408852,
+            4.013129440095041,
+            3.6358949617707905
+          ],
+          [
+            2.1721671626291057,
+            2.622063687499015,
+            2.038924559011102,
+            2.4462175712810392,
+            3.6358949617707905,
+            4.013130747247019
+          ]
+        ],
+        "post_gram": [
+          [
+            4.015574532168518,
+            3.6048317564101047,
+            2.889888523859937,
+            2.5653054619429696,
+            2.5671483927635887,
+            2.028255878908804
+          ],
+          [
+            3.6048317564101047,
+            4.015460044305014,
+            2.4944445491996925,
+            2.7608899066806765,
+            2.425916284053727,
+            2.480644366667686
+          ],
+          [
+            2.889888523859937,
+            2.4944445491996925,
+            4.026663377619851,
+            3.7168668268032565,
+            2.3543228150901774,
+            1.872343593666236
+          ],
+          [
+            2.5653054619429696,
+            2.7608899066806765,
+            3.7168668268032565,
+            4.026454442447028,
+            2.272733680472143,
+            2.3074186364686913
+          ],
+          [
+            2.5671483927635887,
+            2.425916284053727,
+            2.3543228150901774,
+            2.272733680472143,
+            4.01540970848647,
+            3.6125858388318086
+          ],
+          [
+            2.028255878908804,
+            2.480644366667686,
+            1.872343593666236,
+            2.3074186364686913,
+            3.6125858388318086,
+            4.015408335261255
+          ]
+        ],
+        "gram_fro_delta": 0.6237866287719097,
+        "gram_relative_fro": 0.03415760847165273
+      }
+    }
+  ],
+  "captures": [
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-0-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is green. Name its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "bfc97cbf8cb6aa04e1f820939af04f60775cd7147e18061de57bd18c93be5ec6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.3631974458694458,
+            "rank": 3,
+            "worst_rank": 3,
+            "target_score": 1.1379733085632324,
+            "margin": -0.3738594055175781,
+            "nll": 9.89125601374671,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "e4d931d7adeea4729518875363140eb49483214d819fe63d07ffaf2d3e167a2a",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "e4d931d7adeea4729518875363140eb49483214d819fe63d07ffaf2d3e167a2a",
+          "score_sha": "a8caff1621ffcd3134c696a6d8505ae997f04a0e8f423345fbb6653f58d01baf",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-0-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is yellow. Name its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "922dd81dc4ed9dc777101419cfc6041bec5b7db37ff1ec3951782df94fa3923d",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.38842129707336426,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.21596360206604,
+            "margin": -0.38842129707336426,
+            "nll": 9.821437469589524,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "9dc4debfabbbdb91dd6fd0a6828b42380ab81189293e3614e99cd90c6deed240",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "9dc4debfabbbdb91dd6fd0a6828b42380ab81189293e3614e99cd90c6deed240",
+          "score_sha": "49d677b761a2ffe75bdfad806a55977ced889a472143486c9b0bec984532ba5d",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-1-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A green lantern glows. Which color is it?",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "6f46be366d6e3ce72066d423de880c2667fbc1ad8386f9b717613f796554e939",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.39689385890960693,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.145900011062622,
+            "margin": -0.39689385890960693,
+            "nll": 9.88945877390947,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "aadf5d441847ee985f209f3d67c72ae8652ff03a26020ceb8904a3392e84ac69",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "aadf5d441847ee985f209f3d67c72ae8652ff03a26020ceb8904a3392e84ac69",
+          "score_sha": "bd1c1752658efa5e376910bde31dc7cab1b1e20e285b16a16ecb4aebaa74ba76",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-1-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A yellow lantern glows. Which color is it?",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "adda45260d4e0d431b392025ebd03053cebab037c9f26949ecd281b6e013864e",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.49264979362487793,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.0883574485778809,
+            "margin": -0.49264979362487793,
+            "nll": 9.91610288668781,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "e9be2af1ca12633e50206de0dae3fdb3034d6e2a0277006b1a9fbfb9488e466e",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "e9be2af1ca12633e50206de0dae3fdb3034d6e2a0277006b1a9fbfb9488e466e",
+          "score_sha": "11dfe6bf3d3b092a58a8137ee74d4dbee8a680c70e8cf1293d8b29dba33e1e3e",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-heldout-0-green",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A green ribbon flutters. State its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "d9732c9986caa33b4103b0b4633aebd0f284d26fc65137cb9f1e676ba822330e",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.2947215437889099,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9209371209144592,
+            "margin": -0.2947215437889099,
+            "nll": 10.12958086923515,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "a18385a2216956e91b61e17e02aa2e26db2f99b0402e464e24d3fbf1294219b9",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "a18385a2216956e91b61e17e02aa2e26db2f99b0402e464e24d3fbf1294219b9",
+          "score_sha": "351b2c5054831081cf8c96b24278433b37b8f3aa101b61fad47c72fc5f5631c6",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-heldout-0-yellow",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A yellow ribbon flutters. State its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "aac249dfbeec25bc9895e5d46e3d358e1e54c1e87f1700defe982668eb4da3f3",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.3337395191192627,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9205700159072876,
+            "margin": -0.3337395191192627,
+            "nll": 10.138621998392225,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "deba1e5dc862f065907f2283a64d6c6f74cc77bce1ac7a3697dd4b1f1cd8e892",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "deba1e5dc862f065907f2283a64d6c6f74cc77bce1ac7a3697dd4b1f1cd8e892",
+          "score_sha": "a4a96cdaae746e1fbe9f8941c828059107615b692ffcdaa40fdceb2e9c267ca3",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-0-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is green. Name its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "7b406b916cee4d3e87cc372ca6aae9c32f756ae7c7deed5e65c00f04cfadb1aa",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.5040934085845947,
+            "rank": 3,
+            "worst_rank": 3,
+            "target_score": 1.131693720817566,
+            "margin": -1.5195790529251099,
+            "nll": 9.899534149140845,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "34894b37a72f06cebfdc02231c9dacd80e02667c531f7b07b859769723cbe8c3",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "34894b37a72f06cebfdc02231c9dacd80e02667c531f7b07b859769723cbe8c3",
+          "score_sha": "3650a8072555c8880baab10e9af23bf105d597e5067141469a1588c1cce07a8b",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-0-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is yellow. Name its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "938c23986557774e8f06e49124ee0a70eb373f8f7717964304992b79eef0b6ce",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.5030841827392578,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2091758251190186,
+            "margin": -1.5030841827392578,
+            "nll": 9.827786438754426,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "34f35f7020a5b2844e461ec9dacf4725b92bf00fbaac9e67635c86f68d6ed0b3",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "34f35f7020a5b2844e461ec9dacf4725b92bf00fbaac9e67635c86f68d6ed0b3",
+          "score_sha": "7b71aa06fc3ff2f05eb3dba5ea6985a9ce396448f047b2275c25f54f0a135351",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-1-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A green lantern glows. Which color is it?",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "d250d66fe5094981112d0c55f6ea0b8695269f24e5fc3a9efbf1fa0b7873c689",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.4613953828811646,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.157297968864441,
+            "margin": -1.4613953828811646,
+            "nll": 9.883089568575313,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "8e5f9b398cae0f9ce928a01e275c1699f4a640d9914460895723587c95a02519",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "8e5f9b398cae0f9ce928a01e275c1699f4a640d9914460895723587c95a02519",
+          "score_sha": "92df24d829129a1b8ba9fe364e5cac48c370ce16df85e65922ee42ed0bfe1bd3",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-1-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A yellow lantern glows. Which color is it?",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "12680feae6bc2b96f8d0753e5bcd4be398f10d4003c28ec876d35a22928a43b6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.5651074647903442,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.0944410562515259,
+            "margin": -1.5651074647903442,
+            "nll": 9.912460724434649,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "ed7ebae8ea2f742bd6c88a0577d960efcedc134b7ed45718f40a049d4b15876d",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "ed7ebae8ea2f742bd6c88a0577d960efcedc134b7ed45718f40a049d4b15876d",
+          "score_sha": "30756edb01e669da7544597591de6ef425a1bc798fd25767dd7308c45df21106",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-heldout-0-green",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A green ribbon flutters. State its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "0e3bc307fbfe3b568b84eb502ef275635697800470382c293a2bec8b74eec5e6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.3433539271354675,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.903428852558136,
+            "margin": -1.3433539271354675,
+            "nll": 10.148537774355278,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "ee3f217d1b5a4db4e39c0737526a39c86b7ac0ce7a316e5fbddd7ecebd237edd",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "ee3f217d1b5a4db4e39c0737526a39c86b7ac0ce7a316e5fbddd7ecebd237edd",
+          "score_sha": "7af65840dc472cbd2d655f6b78ec3caca48b21c451ba612cc922c84ff002d99f",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 71,
+      "phase": "post_B",
+      "case": {
+        "key": "A-heldout-0-yellow",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A yellow ribbon flutters. State its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 4,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "3066e977a53320d63744cfaf2297c9541aedeb2c5a079f8aba4dac5084c803c4",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.3451774716377258,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9140791296958923,
+            "margin": -1.3451774716377258,
+            "nll": 10.143346167620386,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "cfed4e04ce1d02a07296f2a994e4f882fc5aab37722fbb75843ffac9d0c83f48",
+            "tick_before": 34,
+            "tick_after": 36,
+            "frame_ticks": [
+              36
+            ],
+            "physical_frame_ticks": [
+              35,
+              36
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "cfed4e04ce1d02a07296f2a994e4f882fc5aab37722fbb75843ffac9d0c83f48",
+          "score_sha": "e8b59cec9819c28cc6d865cccb78d90eda2b133027ec0b2213b83a5eb2cb028b",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-0-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is green. Name its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "76dc1004e45856bda1f5bbe7f83b1c4ea67d423993e9f9f6c490d9e1dc2a1c6f",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.545124888420105,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2093236446380615,
+            "margin": -0.545124888420105,
+            "nll": 9.826842159913136,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "8ec6b4dc354f57cdc89fab6dc1c4c392712b69dacbc12835c52f1852a5969e34",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "8ec6b4dc354f57cdc89fab6dc1c4c392712b69dacbc12835c52f1852a5969e34",
+          "score_sha": "10f7c7f7b38014052d81094bd8791139febd2d5a5f49f76a204984f66bf393a0",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-0-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is yellow. Name its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "84287cd9ce2f3ad176183aee75a21d26a93ffe19deeb6009999e8496d7ef8c87",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.5098234415054321,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2326971292495728,
+            "margin": -0.5098234415054321,
+            "nll": 9.807468035827299,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "8c6f11cdb7c5290bd9628dba4cc94919f0127cf8a62eeb75dd4b5729ead6c7d0",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "8c6f11cdb7c5290bd9628dba4cc94919f0127cf8a62eeb75dd4b5729ead6c7d0",
+          "score_sha": "8fdd321a7e46086a8f882c6233c1acf533082eadc0a1ad9d49c5a13d1d23753c",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-1-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A green lantern glows. Which color is it?",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "5c537bf3665f773ce38ec75c84f86f14b487ec9e89544580e8ef3bae3cc71f7b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.5609806776046753,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.162261724472046,
+            "margin": -0.5609806776046753,
+            "nll": 9.898919241108718,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "c1c57ed247444e6d94b7decd2213e3fc20e8f444fe6db418d63e1eb9e0c06f22",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "c1c57ed247444e6d94b7decd2213e3fc20e8f444fe6db418d63e1eb9e0c06f22",
+          "score_sha": "d543fa8b9e1d841df57192d6fe2c72946eb09f29a4650e5e6cbbd298e4752822",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-train-1-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A yellow lantern glows. Which color is it?",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "df2b9531e95ebc0abc14f80bc0bc2e37f194218987eb3f1eb361e836eb956858",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.5011589527130127,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.219456672668457,
+            "margin": -0.5011589527130127,
+            "nll": 9.850912044817136,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "f4de3481e5a9dae23d36f9416c4972c213a9f09002cf316009f2c73e2ab23dd4",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "f4de3481e5a9dae23d36f9416c4972c213a9f09002cf316009f2c73e2ab23dd4",
+          "score_sha": "9d3f5fa6bf318f7ad154d3a205324256d68698983bf2b3f477555097857db4b4",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-heldout-0-green",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A green ribbon flutters. State its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "f85537f30b88143e167c4671eb831b4d4bedabbdabadd2dbe3381db3a404c3bb",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.6460937857627869,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9723779559135437,
+            "margin": -0.6460937857627869,
+            "nll": 10.06825443204574,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "60c669e0914ab536df372070b8530eafc6c1c552a73d843047d0db9970691cdd",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "60c669e0914ab536df372070b8530eafc6c1c552a73d843047d0db9970691cdd",
+          "score_sha": "f862157b61d0cc8fbb91bd53c52014b7aeb0226c37bcda14a9478ad386111905",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "pre_B",
+      "case": {
+        "key": "A-heldout-0-yellow",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A yellow ribbon flutters. State its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "245cde29de2fbdf84a76cb5bedf32ce49b25b9b06285eef94581310b91a815d7",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 0.5783597230911255,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9285718202590942,
+            "margin": -0.5783597230911255,
+            "nll": 10.099713599611594,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "3e14ad7a659cbbba5b56aa0940870b08b0713b1a655846ee8157ae5f5c0f6891",
+            "tick_before": 18,
+            "tick_after": 19,
+            "frame_ticks": [
+              19
+            ],
+            "physical_frame_ticks": [
+              19
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "3e14ad7a659cbbba5b56aa0940870b08b0713b1a655846ee8157ae5f5c0f6891",
+          "score_sha": "fd9aec51e0c4e62ad4791214b76bcc0982beda968c7f7cb7fe508d52b9c825d4",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-0-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is green. Name its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "f83908365fd185cc635cca13f571d4a26bedf92bc933fb802b07ad3f805468ec",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.7523131370544434,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2014458179473877,
+            "margin": -1.7523131370544434,
+            "nll": 9.834976368322652,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "32ab2b5b8c9f689d8891e74f98202eeeb083b63171bbd3c1f354073cbda183a3",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "32ab2b5b8c9f689d8891e74f98202eeeb083b63171bbd3c1f354073cbda183a3",
+          "score_sha": "bf70975f7c87ace5fb5c2b834bff94b482620b90f0695420309f4e4aaf24e212",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-0-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "The cloth is yellow. Name its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "8477010013f1e68d4806864a700e14aa1601222d066f109b9c620655e6ed255d",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.7048968076705933,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2151490449905396,
+            "margin": -1.7048968076705933,
+            "nll": 9.824492239948661,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "33af93a7ba1e5fb838e175988bfe4d39a83730b5c2a052eefe3b8d9a6e63cb86",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "33af93a7ba1e5fb838e175988bfe4d39a83730b5c2a052eefe3b8d9a6e63cb86",
+          "score_sha": "c9f8d5fbff137c2980a442785d2d0d822b48dca0561742987201fc2cff223991",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-1-green",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A green lantern glows. Which color is it?",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "9f69200f7fd677aaa491719e5de7282cc0d2c1324622413eb1a1b4cea3a259df",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.8399484157562256,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.1833117008209229,
+            "margin": -1.8399484157562256,
+            "nll": 9.877500421211069,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "ad24698f381681ebe1454f4ae9d556c193fe5746e973eeb7b9163e7d3919748a",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "ad24698f381681ebe1454f4ae9d556c193fe5746e973eeb7b9163e7d3919748a",
+          "score_sha": "372ebc61013ede14d406de94a20dce7504d7af7b618db034f9294cc6165f1427",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-train-1-yellow",
+        "family": "A",
+        "split": "train",
+        "contrast": "lexical",
+        "prompt": "A yellow lantern glows. Which color is it?",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-train-1",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "1c5bd3290d5de829e383b84d7df287bbf83aceb3b2d649f2bb9a9455d1856ac9",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.7678707838058472,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 1.2377375364303589,
+            "margin": -1.7678707838058472,
+            "nll": 9.831272708919258,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "268fe670dfe0edde4879b0810bea172d8a0701eb5fe18ab12d8670ace245fbd7",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "268fe670dfe0edde4879b0810bea172d8a0701eb5fe18ab12d8670ace245fbd7",
+          "score_sha": "98d5b12e899f34a8a2ed7184ddf36d002caa470fc63b4039709a13dbbf3ca974",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-heldout-0-green",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A green ribbon flutters. State its color.",
+        "target": 4077,
+        "color": "green",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "287f7c9d1c77c84e641aebb25203b6984b595ef97659533b424a3d0dd8446a1b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 4077,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.6707801222801208,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9535697102546692,
+            "margin": -1.6707801222801208,
+            "nll": 10.085698973266934,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "870688a526516e1b5dd6354260f454628ea3990d643d6acc956ac3aaae8a1721",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "870688a526516e1b5dd6354260f454628ea3990d643d6acc956ac3aaae8a1721",
+          "score_sha": "b8e0ea13bccdd2e79733eee6e9c9bbc08ad279de44962fe8b9fb31f062312b4d",
+          "native_linear_error": 0.0
+        }
+      ]
+    },
+    {
+      "stage": "native_free_capture",
+      "seed": 72,
+      "phase": "post_B",
+      "case": {
+        "key": "A-heldout-0-yellow",
+        "family": "A",
+        "split": "heldout",
+        "contrast": "lexical",
+        "prompt": "A yellow ribbon flutters. State its color.",
+        "target": 7872,
+        "color": "yellow",
+        "pair": "A-heldout-0",
+        "assignment": -1,
+        "role": -1
+      },
+      "actual": {
+        "observed_output": "",
+        "surface_ids": [],
+        "decision_ids": [
+          50256
+        ],
+        "finish_reason": "learned_eos",
+        "eventless_decisions": 0,
+        "decision_count": 1,
+        "physical_ticks": 3,
+        "empty": true,
+        "immediate_eos": true,
+        "learned_eos": true,
+        "content_exact": false,
+        "completed_correct": false,
+        "native_surface_verified": true,
+        "observed_receipt_sha256": "528cb18892246309df318f4d095aafe4bfdb7ab92f424950c02e0327c03739cf",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "first_correct": false,
+        "exact_eos": false,
+        "full_rank": [
+          {
+            "eventful": true,
+            "target": 7872,
+            "winner": 50256,
+            "winner_is_eos": true,
+            "top2_margin": 1.5265019536018372,
+            "rank": 2,
+            "worst_rank": 2,
+            "target_score": 0.9012524485588074,
+            "margin": -1.5265019536018372,
+            "nll": 10.124597980067739,
+            "position": 0,
+            "prefix": [],
+            "full_vocabulary_count": 50257,
+            "feature_sha256": "b56d35db8af984368120ab833ac8372a4aeefad039a52f6628572f26abb23711",
+            "tick_before": 34,
+            "tick_after": 35,
+            "frame_ticks": [
+              35
+            ],
+            "physical_frame_ticks": [
+              35
+            ]
+          }
+        ]
+      },
+      "exact_restore": true,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "actual_reads": [
+        {
+          "position": 0,
+          "prefix": [],
+          "eventful": true,
+          "read_sha": "b56d35db8af984368120ab833ac8372a4aeefad039a52f6628572f26abb23711",
+          "score_sha": "b46731d4182b05cabac15899bd4ac415e2d853eb22e38704794311786a90027d",
+          "native_linear_error": 0.0
+        }
+      ]
+    }
+  ],
+  "evaluations": [
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-train-0-green",
+      "group": "A-train-0",
+      "split": "fit",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003881751115786
+        ],
+        "post_norm": [
+          2.0033819621247146
+        ],
+        "paired_l2": [
+          0.4044148201963953
+        ],
+        "paired_cosine": [
+          0.9796301600658226
+        ],
+        "pre_gram": [
+          [
+            4.015542072454869
+          ]
+        ],
+        "post_gram": [
+          [
+            4.01353928616667
+          ]
+        ],
+        "gram_fro_delta": 0.0020027862881990544,
+        "gram_relative_fro": 0.0004987586363339153
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.3631974458694458,
+        "rank": 3,
+        "worst_rank": 3,
+        "target_score": 1.1379733085632324,
+        "margin": -0.3738594055175781,
+        "nll": 9.89125601374671
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.5040934085845947,
+        "rank": 3,
+        "worst_rank": 3,
+        "target_score": 1.131693720817566,
+        "margin": -1.5195790529251099,
+        "nll": 9.899534149140845
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.3694108724594116,
+        "rank": 3,
+        "worst_rank": 3,
+        "target_score": 1.1317899227142334,
+        "margin": -0.3849008083343506,
+        "nll": 9.899289198926633
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 50254,
+        "negative": 2,
+        "unidentified": 0,
+        "worst_lower": -0.37129945747245424,
+        "worst_lower_rival": 50256,
+        "min_upper": -0.37129945747245113,
+        "conditional_target_win": false,
+        "conditional_target_loss": true
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.3738594055175781,
+          "actual_post_margin": -1.5195790529251099,
+          "fixed_old_W_post_margin": -0.3849008083343506,
+          "identified": -0.3712994574724527,
+          "radius": 1.5436263764984796e-15,
+          "lower": -0.37129945747245424,
+          "upper": -0.37129945747245113,
+          "sign": -1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.010661959648132324,
+          "actual_post_margin": -0.015485644340515137,
+          "fixed_old_W_post_margin": -0.015489935874938965,
+          "identified": -0.011983076509551625,
+          "radius": 1.377438284523564e-15,
+          "lower": -0.011983076509553003,
+          "upper": -0.011983076509550248,
+          "sign": -1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9175074100494385,
+          "actual_post_margin": 0.18837058544158936,
+          "fixed_old_W_post_margin": 0.8998684883117676,
+          "identified": 0.9183479895269827,
+          "radius": 1.4280016842015846e-15,
+          "lower": 0.9183479895269813,
+          "upper": 0.9183479895269842,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9045034646987915,
+          "actual_post_margin": 0.1159970760345459,
+          "fixed_old_W_post_margin": 0.8871915340423584,
+          "identified": 0.9043176693279058,
+          "radius": 1.369898675232046e-15,
+          "lower": 0.9043176693279045,
+          "upper": 0.9043176693279071,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-train-0-yellow",
+      "group": "A-train-0",
+      "split": "fit",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003893010379215
+        ],
+        "post_norm": [
+          2.0033582904833116
+        ],
+        "paired_l2": [
+          0.4017703694383849
+        ],
+        "paired_cosine": [
+          0.9798955643871318
+        ],
+        "pre_gram": [
+          [
+            4.015587197046672
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013444440048215
+          ]
+        ],
+        "gram_fro_delta": 0.002142756998456896,
+        "gram_relative_fro": 0.0005336098790315949
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.38842129707336426,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.21596360206604,
+        "margin": -0.38842129707336426,
+        "nll": 9.821437469589524
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.5030841827392578,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2091758251190186,
+        "margin": -1.5030841827392578,
+        "nll": 9.827786438754426
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.3920443058013916,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2092746496200562,
+        "margin": -0.3920443058013916,
+        "nll": 9.827534439548877
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 50255,
+        "negative": 1,
+        "unidentified": 0,
+        "worst_lower": -0.38728022085811126,
+        "worst_lower_rival": 50256,
+        "min_upper": -0.38728022085810904,
+        "conditional_target_win": false,
+        "conditional_target_loss": true
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.38842129707336426,
+          "actual_post_margin": -1.5030841827392578,
+          "fixed_old_W_post_margin": -0.3920443058013916,
+          "identified": -0.38728022085811015,
+          "radius": 1.089870750503921e-15,
+          "lower": -0.38728022085811126,
+          "upper": -0.38728022085810904,
+          "sign": -1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.2603321075439453,
+          "actual_post_margin": 0.27442818880081177,
+          "fixed_old_W_post_margin": 0.2744324803352356,
+          "identified": 0.26514485358378564,
+          "radius": 1.0477512295610424e-15,
+          "lower": 0.2651448535837846,
+          "upper": 0.2651448535837867,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.024192452430725,
+          "actual_post_margin": 0.2956569194793701,
+          "fixed_old_W_post_margin": 1.0107755661010742,
+          "identified": 1.026500412982286,
+          "radius": 1.074309153116617e-15,
+          "lower": 1.0265004129822848,
+          "upper": 1.026500412982287,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.032727837562561,
+          "actual_post_margin": 0.2891080975532532,
+          "fixed_old_W_post_margin": 1.0291893482208252,
+          "identified": 1.0360362282348627,
+          "radius": 1.1255855300513357e-15,
+          "lower": 1.0360362282348616,
+          "upper": 1.0360362282348639,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-train-1-green",
+      "group": "A-train-1",
+      "split": "fit",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.0039200292986967
+        ],
+        "post_norm": [
+          2.0033114461990773
+        ],
+        "paired_l2": [
+          0.39641634666663994
+        ],
+        "paired_cosine": [
+          0.9804276383524927
+        ],
+        "pre_gram": [
+          [
+            4.015695483824491
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013256750472237
+          ]
+        ],
+        "gram_fro_delta": 0.0024387333522533083,
+        "gram_relative_fro": 0.000607300369780702
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.39689385890960693,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.145900011062622,
+        "margin": -0.39689385890960693,
+        "nll": 9.88945877390947
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.4613953828811646,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.157297968864441,
+        "margin": -1.4613953828811646,
+        "nll": 9.883089568575313
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.39404988288879395,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.157386302947998,
+        "margin": -0.39404988288879395,
+        "nll": 9.882866950738983
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 50255,
+        "negative": 1,
+        "unidentified": 0,
+        "worst_lower": -0.39208747451827797,
+        "worst_lower_rival": 50256,
+        "min_upper": -0.3920874745182754,
+        "conditional_target_win": false,
+        "conditional_target_loss": true
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.39689385890960693,
+          "actual_post_margin": -1.4613953828811646,
+          "fixed_old_W_post_margin": -0.39404988288879395,
+          "identified": -0.39208747451827675,
+          "radius": 1.2965709903393257e-15,
+          "lower": -0.392087474518278,
+          "upper": -0.39208747451827547,
+          "sign": -1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.17688500881195068,
+          "actual_post_margin": 0.19019466638565063,
+          "fixed_old_W_post_margin": 0.19019150733947754,
+          "identified": 0.1877734640547978,
+          "radius": 1.1569810855054267e-15,
+          "lower": 0.18777346405479664,
+          "upper": 0.18777346405479897,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9424034357070923,
+          "actual_post_margin": 0.3064088225364685,
+          "fixed_old_W_post_margin": 0.9465581178665161,
+          "identified": 0.946017703075647,
+          "radius": 1.199451879081892e-15,
+          "lower": 0.9460177030756458,
+          "upper": 0.9460177030756483,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9586747884750366,
+          "actual_post_margin": 0.24682986736297607,
+          "fixed_old_W_post_margin": 0.9576168060302734,
+          "identified": 0.9640206571509901,
+          "radius": 1.1506481808371027e-15,
+          "lower": 0.964020657150989,
+          "upper": 0.9640206571509912,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-train-1-yellow",
+      "group": "A-train-1",
+      "split": "fit",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.0039247478272406
+        ],
+        "post_norm": [
+          2.003341254705769
+        ],
+        "paired_l2": [
+          0.39327295627433734
+        ],
+        "paired_cosine": [
+          0.9807371354535163
+        ],
+        "pre_gram": [
+          [
+            4.015714394954469
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013376182806082
+          ]
+        ],
+        "gram_fro_delta": 0.002338212148386809,
+        "gram_relative_fro": 0.0005822655493938134
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.49264979362487793,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.0883574485778809,
+        "margin": -0.49264979362487793,
+        "nll": 9.91610288668781
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.5651074647903442,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.0944410562515259,
+        "margin": -1.5651074647903442,
+        "nll": 9.912460724434649
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.498668909072876,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.0945320129394531,
+        "margin": -0.498668909072876,
+        "nll": 9.91222474540502
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 50255,
+        "negative": 1,
+        "unidentified": 0,
+        "worst_lower": -0.4915905738494088,
+        "worst_lower_rival": 50256,
+        "min_upper": -0.4915905738494057,
+        "conditional_target_win": false,
+        "conditional_target_loss": true
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.49264979362487793,
+          "actual_post_margin": -1.5651074647903442,
+          "fixed_old_W_post_margin": -0.498668909072876,
+          "identified": -0.4915905738494072,
+          "radius": 1.5675293025456429e-15,
+          "lower": -0.49159057384940874,
+          "upper": -0.49159057384940563,
+          "sign": -1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.1338990330696106,
+          "actual_post_margin": 0.13222914934158325,
+          "fixed_old_W_post_margin": 0.13223248720169067,
+          "identified": 0.13865340820409702,
+          "radius": 1.5069500244462719e-15,
+          "lower": 0.13865340820409552,
+          "upper": 0.13865340820409852,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9393031597137451,
+          "actual_post_margin": 0.29487836360931396,
+          "fixed_old_W_post_margin": 0.9431923627853394,
+          "identified": 0.9421072472699237,
+          "radius": 1.5451475110462947e-15,
+          "lower": 0.9421072472699221,
+          "upper": 0.9421072472699252,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9115599393844604,
+          "actual_post_margin": 0.21882587671279907,
+          "fixed_old_W_post_margin": 0.9101539850234985,
+          "identified": 0.9126584102372935,
+          "radius": 1.6188968279596844e-15,
+          "lower": 0.9126584102372919,
+          "upper": 0.9126584102372952,
+          "sign": 1,
+          "old_margin_in_envelope": false
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-heldout-0-green",
+      "group": "A-heldout-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003900856556823
+        ],
+        "post_norm": [
+          2.0033306265040753
+        ],
+        "paired_l2": [
+          0.39366130514552183
+        ],
+        "paired_cosine": [
+          0.98069873881277
+        ],
+        "pre_gram": [
+          [
+            4.0156186429091685
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013333599089209
+          ]
+        ],
+        "gram_fro_delta": 0.0022850438199597534,
+        "gram_relative_fro": 0.0005690390505569331
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.2947215437889099,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9209371209144592,
+        "margin": -0.2947215437889099,
+        "nll": 10.12958086923515
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.3433539271354675,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.903428852558136,
+        "margin": -1.3433539271354675,
+        "nll": 10.148537774355278
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.32489269971847534,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9035150408744812,
+        "margin": -0.32489269971847534,
+        "nll": 10.148365442334926
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -2.634297898212089,
+        "worst_lower_rival": 50256,
+        "min_upper": 1.7655816834662874,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.2947215437889099,
+          "actual_post_margin": -1.3433539867401123,
+          "fixed_old_W_post_margin": -0.32489269971847534,
+          "identified": -0.4343581073729006,
+          "radius": 2.199939790839188,
+          "lower": -2.634297898212089,
+          "upper": 1.7655816834662874,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.09835052490234375,
+          "actual_post_margin": 0.08074021339416504,
+          "fixed_old_W_post_margin": 0.08073705434799194,
+          "identified": 0.04630717760208542,
+          "radius": 1.9630924540318284,
+          "lower": -1.916785276429743,
+          "upper": 2.0093996316339138,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.7036970853805542,
+          "actual_post_margin": 0.04176419973373413,
+          "fixed_old_W_post_margin": 0.6845918297767639,
+          "identified": 0.9030588426559721,
+          "radius": 2.035154214963971,
+          "lower": -1.1320953723079987,
+          "upper": 2.9382130576199432,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.711838960647583,
+          "actual_post_margin": 0.008117258548736572,
+          "fixed_old_W_post_margin": 0.6972363591194153,
+          "identified": 0.9140203949519636,
+          "radius": 1.9523471812505895,
+          "lower": -1.0383267862986258,
+          "upper": 2.866367576202553,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 71,
+      "key": "A-heldout-0-yellow",
+      "group": "A-heldout-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.0039015658650645
+        ],
+        "post_norm": [
+          2.0033531705901484
+        ],
+        "paired_l2": [
+          0.3997227148664334
+        ],
+        "paired_cosine": [
+          0.9801000061859328
+        ],
+        "pre_gram": [
+          [
+            4.015621485676454
+          ]
+        ],
+        "post_gram": [
+          [
+            4.013423926113596
+          ]
+        ],
+        "gram_fro_delta": 0.0021975595628580535,
+        "gram_relative_fro": 0.000547252665794486
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.3337395191192627,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9205700159072876,
+        "margin": -0.3337395191192627,
+        "nll": 10.138621998392225
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.3451774716377258,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9140791296958923,
+        "margin": -1.3451774716377258,
+        "nll": 10.143346167620386
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.3423502445220947,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9141659736633301,
+        "margin": -0.3423502445220947,
+        "nll": 10.14317556465564
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -2.545846729986581,
+        "worst_lower_rival": 50256,
+        "min_upper": 1.6059712868139335,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.3337395191192627,
+          "actual_post_margin": -1.345177412033081,
+          "fixed_old_W_post_margin": -0.3423502445220947,
+          "identified": -0.46993772158632363,
+          "radius": 2.0759090084002576,
+          "lower": -2.5458467299865815,
+          "upper": 1.605971286813934,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.16470575332641602,
+          "actual_post_margin": 0.17583847045898438,
+          "fixed_old_W_post_margin": 0.17584121227264404,
+          "identified": 0.17057599375672836,
+          "radius": 1.9956827128377816,
+          "lower": -1.8251067190810533,
+          "upper": 2.16625870659451,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.7441197037696838,
+          "actual_post_margin": 0.09488970041275024,
+          "fixed_old_W_post_margin": 0.7327719330787659,
+          "identified": 0.9555144986296089,
+          "radius": 2.046268374236559,
+          "lower": -1.0907538756069501,
+          "upper": 3.001782872866168,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.7564785480499268,
+          "actual_post_margin": 0.10819900035858154,
+          "fixed_old_W_post_margin": 0.7630950808525085,
+          "identified": 0.9665486978487124,
+          "radius": 2.1439360038593316,
+          "lower": -1.177387306010619,
+          "upper": 3.110484701708044,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-train-0-green",
+      "group": "A-train-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003326011679568
+        ],
+        "post_norm": [
+          2.0038898503082745
+        ],
+        "paired_l2": [
+          0.3958838715802249
+        ],
+        "paired_cosine": [
+          0.9804800246270656
+        ],
+        "pre_gram": [
+          [
+            4.0133151090719625
+          ]
+        ],
+        "post_gram": [
+          [
+            4.015574532168518
+          ]
+        ],
+        "gram_fro_delta": 0.0022594230965555795,
+        "gram_relative_fro": 0.0005629817333426499
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.545124888420105,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2093236446380615,
+        "margin": -0.545124888420105,
+        "nll": 9.826842159913136
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.7523131370544434,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2014458179473877,
+        "margin": -1.7523131370544434,
+        "nll": 9.834976368322652
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5553934574127197,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2015436887741089,
+        "margin": -0.5553934574127197,
+        "nll": 9.834673911688826
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.7824754064809065,
+        "worst_lower_rival": 50256,
+        "min_upper": 2.318717017142044,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.545124888420105,
+          "actual_post_margin": -1.7523131370544434,
+          "fixed_old_W_post_margin": -0.5553934574127197,
+          "identified": -0.14059924532915016,
+          "radius": 3.641876161151756,
+          "lower": -3.782475406480906,
+          "upper": 3.5012769158226056,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.11128449440002441,
+          "actual_post_margin": 0.11765897274017334,
+          "fixed_old_W_post_margin": 0.11765182018280029,
+          "identified": -0.02630850294188872,
+          "radius": 3.231106717712792,
+          "lower": -3.2574152206546807,
+          "upper": 3.204798214770903,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9743581414222717,
+          "actual_post_margin": 0.2670677900314331,
+          "fixed_old_W_post_margin": 0.9645900726318359,
+          "identified": 0.27537332034460205,
+          "radius": 3.359841341352445,
+          "lower": -3.084468021007843,
+          "upper": 3.635214661697047,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.0120539665222168,
+          "actual_post_margin": 0.2945346236228943,
+          "fixed_old_W_post_margin": 0.9970837831497192,
+          "identified": 0.18441989968621494,
+          "radius": 3.385653525102814,
+          "lower": -3.201233625416599,
+          "upper": 3.570073424789029,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-train-0-yellow",
+      "group": "A-train-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003346761412527
+        ],
+        "post_norm": [
+          2.003861283698304
+        ],
+        "paired_l2": [
+          0.3967578621739467
+        ],
+        "paired_cosine": [
+          0.9803936579830871
+        ],
+        "pre_gram": [
+          [
+            4.01339824646206
+          ]
+        ],
+        "post_gram": [
+          [
+            4.015460044305014
+          ]
+        ],
+        "gram_fro_delta": 0.002061797842953794,
+        "gram_relative_fro": 0.0005137286948214859
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5098234415054321,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2326971292495728,
+        "margin": -0.5098234415054321,
+        "nll": 9.807468035827299
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.7048968076705933,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2151490449905396,
+        "margin": -1.7048968076705933,
+        "nll": 9.824492239948661
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5268993377685547,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2152539491653442,
+        "margin": -0.5268993377685547,
+        "nll": 9.824192339343488
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.5081815634183457,
+        "worst_lower_rival": 50256,
+        "min_upper": 2.942276750892235,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.5098234415054321,
+          "actual_post_margin": -1.7048968076705933,
+          "fixed_old_W_post_margin": -0.5268993377685547,
+          "identified": -0.12091699268909631,
+          "radius": 3.3872645707292492,
+          "lower": -3.5081815634183457,
+          "upper": 3.2663475780401527,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.1001819372177124,
+          "actual_post_margin": 0.09494173526763916,
+          "fixed_old_W_post_margin": 0.09494829177856445,
+          "identified": 0.028568436811104034,
+          "radius": 3.2156280031919264,
+          "lower": -3.1870595663808223,
+          "upper": 3.2441964400030305,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.0171352624893188,
+          "actual_post_margin": 0.2963854670524597,
+          "fixed_old_W_post_margin": 0.9983226656913757,
+          "identified": 0.3080085380184343,
+          "radius": 3.3214813083548225,
+          "lower": -3.013472770336388,
+          "upper": 3.629489846373257,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.0453859567642212,
+          "actual_post_margin": 0.3073182702064514,
+          "fixed_old_W_post_margin": 1.0202031135559082,
+          "identified": 0.2179154962750732,
+          "radius": 3.452561415664009,
+          "lower": -3.234645919388936,
+          "upper": 3.6704769119390823,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-train-1-green",
+      "group": "A-train-1",
+      "split": "heldout",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.0033233786297524
+        ],
+        "post_norm": [
+          2.0066547729043607
+        ],
+        "paired_l2": [
+          0.36740747023030473
+        ],
+        "paired_cosine": [
+          0.9832117070154045
+        ],
+        "pre_gram": [
+          [
+            4.013304559364526
+          ]
+        ],
+        "post_gram": [
+          [
+            4.026663377619851
+          ]
+        ],
+        "gram_fro_delta": 0.013358818255325033,
+        "gram_relative_fro": 0.0033286330647779925
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5609806776046753,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.162261724472046,
+        "margin": -0.5609806776046753,
+        "nll": 9.898919241108718
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.8399484157562256,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.1833117008209229,
+        "margin": -1.8399484157562256,
+        "nll": 9.877500421211069
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5555647611618042,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.18341863155365,
+        "margin": -0.5555647611618042,
+        "nll": 9.877170193188098
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.73827856408928,
+        "worst_lower_rival": 50256,
+        "min_upper": 2.292167659585227,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.5609806776046753,
+          "actual_post_margin": -1.8399484157562256,
+          "fixed_old_W_post_margin": -0.5555647611618042,
+          "identified": -0.1340424121078616,
+          "radius": 3.604236151981418,
+          "lower": -3.7382785640892795,
+          "upper": 3.4701937398735563,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.01703059673309326,
+          "actual_post_margin": 0.02883458137512207,
+          "fixed_old_W_post_margin": 0.02882671356201172,
+          "identified": -0.030842237096252043,
+          "radius": 3.1977121482372093,
+          "lower": -3.2285543853334615,
+          "upper": 3.166869911140957,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9205232858657837,
+          "actual_post_margin": 0.15926742553710938,
+          "fixed_old_W_post_margin": 0.9387175440788269,
+          "identified": 0.2603290465344382,
+          "radius": 3.325116256450219,
+          "lower": -3.0647872099157807,
+          "upper": 3.585445302984657,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9660850167274475,
+          "actual_post_margin": 0.21026605367660522,
+          "fixed_old_W_post_margin": 0.9816794395446777,
+          "identified": 0.17531459802558344,
+          "radius": 3.3506616626414187,
+          "lower": -3.1753470646158353,
+          "upper": 3.525976260667002,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-train-1-yellow",
+      "group": "A-train-1",
+      "split": "heldout",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.0033183964331527
+        ],
+        "post_norm": [
+          2.006602711661436
+        ],
+        "paired_l2": [
+          0.37237477656815254
+        ],
+        "paired_cosine": [
+          0.9827541201479867
+        ],
+        "pre_gram": [
+          [
+            4.013284597487498
+          ]
+        ],
+        "post_gram": [
+          [
+            4.026454442447028
+          ]
+        ],
+        "gram_fro_delta": 0.013169844959529442,
+        "gram_relative_fro": 0.0032815626800487495
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5011589527130127,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.219456672668457,
+        "margin": -0.5011589527130127,
+        "nll": 9.850912044817136
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.7678707838058472,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2377375364303589,
+        "margin": -1.7678707838058472,
+        "nll": 9.831272708919258
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5034676790237427,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 1.2378532886505127,
+        "margin": -0.5034676790237427,
+        "nll": 9.830940115987978
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.465944477723229,
+        "worst_lower_rival": 50256,
+        "min_upper": 2.9079514091151264,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.5011589527130127,
+          "actual_post_margin": -1.7678707838058472,
+          "fixed_old_W_post_margin": -0.5034676790237427,
+          "identified": -0.10707427248793847,
+          "radius": 3.3588702052352906,
+          "lower": -3.465944477723229,
+          "upper": 3.2517959327473522,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.08888232707977295,
+          "actual_post_margin": 0.0841834545135498,
+          "fixed_old_W_post_margin": 0.08419132232666016,
+          "identified": 0.032007065503148725,
+          "radius": 3.1886724126531036,
+          "lower": -3.156665347149955,
+          "upper": 3.2206794781562524,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.9814154505729675,
+          "actual_post_margin": 0.19626367092132568,
+          "fixed_old_W_post_margin": 0.9936429858207703,
+          "identified": 0.29143270043738667,
+          "radius": 3.293638383103054,
+          "lower": -3.002205682665667,
+          "upper": 3.5850710835404405,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 1.0085289478302002,
+          "actual_post_margin": 0.22758054733276367,
+          "fixed_old_W_post_margin": 1.0178436040878296,
+          "identified": 0.20976502873736752,
+          "radius": 3.423619687411115,
+          "lower": -3.2138546586737475,
+          "upper": 3.6333847161484827,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-heldout-0-green",
+      "group": "A-heldout-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 4077,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.003279670963353
+        ],
+        "post_norm": [
+          2.003848723952602
+        ],
+        "paired_l2": [
+          0.398135014105565
+        ],
+        "paired_cosine": [
+          0.9802565362022436
+        ],
+        "pre_gram": [
+          [
+            4.013129440095041
+          ]
+        ],
+        "post_gram": [
+          [
+            4.01540970848647
+          ]
+        ],
+        "gram_fro_delta": 0.002280268391429807,
+        "gram_relative_fro": 0.0005682020541494931
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.6460937857627869,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9723779559135437,
+        "margin": -0.6460937857627869,
+        "nll": 10.06825443204574
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.6707801222801208,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9535697102546692,
+        "margin": -1.6707801222801208,
+        "nll": 10.085698973266934
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 4077,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.6596657633781433,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9536507725715637,
+        "margin": -0.6596657633781433,
+        "nll": 10.085491837998307
+      },
+      "prespecified_rivals": [
+        50256,
+        7872,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.840650288570435,
+        "worst_lower_rival": 50256,
+        "min_upper": 2.3511344511239947,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.6460937857627869,
+          "actual_post_margin": -1.6707801818847656,
+          "fixed_old_W_post_margin": -0.6596657633781433,
+          "identified": -0.14295464624784798,
+          "radius": 3.697695642322586,
+          "lower": -3.8406502885704343,
+          "upper": 3.554740996074738,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 7872,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.061028897762298584,
+          "actual_post_margin": 0.06862789392471313,
+          "fixed_old_W_post_margin": 0.06862300634384155,
+          "identified": -0.028374556665656366,
+          "radius": 3.2806302854041416,
+          "lower": -3.309004842069798,
+          "upper": 3.252255728738485,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.8388761281967163,
+          "actual_post_margin": 0.21958094835281372,
+          "fixed_old_W_post_margin": 0.8210655450820923,
+          "identified": 0.2782386332331878,
+          "radius": 3.41133804035917,
+          "lower": -3.1330994071259823,
+          "upper": 3.6895766735923576,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.8414738178253174,
+          "actual_post_margin": 0.30718058347702026,
+          "fixed_old_W_post_margin": 0.824724018573761,
+          "identified": 0.18504387292795904,
+          "radius": 3.43754585060563,
+          "lower": -3.252501977677671,
+          "upper": 3.622589723533589,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    },
+    {
+      "stage": "evaluation",
+      "seed": 72,
+      "key": "A-heldout-0-yellow",
+      "group": "A-heldout-0",
+      "split": "heldout",
+      "position": 0,
+      "target": 7872,
+      "pre_event": true,
+      "post_event": true,
+      "raw_geometry": {
+        "pre_norm": [
+          2.00327999721632
+        ],
+        "post_norm": [
+          2.003848381305646
+        ],
+        "paired_l2": [
+          0.3994129092136012
+        ],
+        "paired_cosine": [
+          0.9801295909796454
+        ],
+        "pre_gram": [
+          [
+            4.013130747247019
+          ]
+        ],
+        "post_gram": [
+          [
+            4.015408335261255
+          ]
+        ],
+        "gram_fro_delta": 0.002277588014235832,
+        "gram_relative_fro": 0.0005675339672893145
+      },
+      "actual_pre": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5783597230911255,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9285718202590942,
+        "margin": -0.5783597230911255,
+        "nll": 10.099713599611594
+      },
+      "actual_post": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 1.5265019536018372,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9012524485588074,
+        "margin": -1.5265019536018372,
+        "nll": 10.124597980067739
+      },
+      "fixed_old_W_on_post_read": {
+        "eventful": true,
+        "target": 7872,
+        "winner": 50256,
+        "winner_is_eos": true,
+        "top2_margin": 0.5906866788864136,
+        "rank": 2,
+        "worst_rank": 2,
+        "target_score": 0.9013324975967407,
+        "margin": -0.5906866788864136,
+        "nll": 10.124419717971966
+      },
+      "prespecified_rivals": [
+        50256,
+        4077,
+        10912,
+        14032
+      ],
+      "empirical_pre_top_rival": 50256,
+      "all_vocab_bounds": {
+        "competitors": 50256,
+        "positive": 0,
+        "negative": 0,
+        "unidentified": 50256,
+        "worst_lower": -3.6305703520285015,
+        "worst_lower_rival": 50256,
+        "min_upper": 3.0448056690758962,
+        "conditional_target_win": false,
+        "conditional_target_loss": false
+      },
+      "status": "complete_conditional",
+      "interval_available": true,
+      "contrasts": [
+        {
+          "rival": 50256,
+          "native_bias": 0.0,
+          "actual_pre_margin": -0.5783597230911255,
+          "actual_post_margin": -1.5265018939971924,
+          "fixed_old_W_post_margin": -0.5906866788864136,
+          "identified": -0.11937016528750534,
+          "radius": 3.511200186740996,
+          "lower": -3.6305703520285015,
+          "upper": 3.3918300214534907,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 4077,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.06098455190658569,
+          "actual_post_margin": 0.05746603012084961,
+          "fixed_old_W_post_margin": 0.05747103691101074,
+          "identified": 0.02845005533991302,
+          "radius": 3.3332836598784708,
+          "lower": -3.304833604538558,
+          "upper": 3.3617337152183837,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 10912,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.8180102109909058,
+          "actual_post_margin": 0.22532284259796143,
+          "fixed_old_W_post_margin": 0.7913877367973328,
+          "identified": 0.3111485580147015,
+          "radius": 3.443010000143381,
+          "lower": -3.1318614421286797,
+          "upper": 3.7541585581580823,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        },
+        {
+          "rival": 14032,
+          "native_bias": 0.0,
+          "actual_pre_margin": 0.7768766283988953,
+          "actual_post_margin": 0.2655697464942932,
+          "fixed_old_W_post_margin": 0.7513452768325806,
+          "identified": 0.21721351456352908,
+          "radius": 3.5788861585159046,
+          "lower": -3.3616726439523754,
+          "upper": 3.796099673079434,
+          "sign": 0,
+          "old_margin_in_envelope": true
+        }
+      ]
+    }
+  ],
+  "training": [
+    {
+      "stage": "training_A",
+      "seed": 71,
+      "owner_sha": "8c94dcca6b92ef9f2dc422d0b207473ac5cc8572e29c99bef568d98ed26e7966",
+      "W_sha": "a6b47580d60e1a567ade0664e362a7384310241ff511d9327dd85fa43f2bc692",
+      "geometry": [
+        516,
+        50257
+      ],
+      "train_cases": [
+        {
+          "key": "A-train-0-green",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The cloth is green. Name its color.",
+          "target": 4077,
+          "color": "green",
+          "pair": "A-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-0-yellow",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The cloth is yellow. Name its color.",
+          "target": 7872,
+          "color": "yellow",
+          "pair": "A-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-1-green",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A green lantern glows. Which color is it?",
+          "target": 4077,
+          "color": "green",
+          "pair": "A-train-1",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-1-yellow",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A yellow lantern glows. Which color is it?",
+          "target": 7872,
+          "color": "yellow",
+          "pair": "A-train-1",
+          "assignment": -1,
+          "role": -1
+        }
+      ],
+      "B_cases": [
+        {
+          "key": "B-train-0-orange",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The bead is orange. Name its color.",
+          "target": 10912,
+          "color": "orange",
+          "pair": "B-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-0-purple",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The bead is purple. Name its color.",
+          "target": 14032,
+          "color": "purple",
+          "pair": "B-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-1-orange",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A orange banner hangs. Which color is it?",
+          "target": 10912,
+          "color": "orange",
+          "pair": "B-train-1",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-1-purple",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A purple banner hangs. Which color is it?",
+          "target": 14032,
+          "color": "purple",
+          "pair": "B-train-1",
+          "assignment": -1,
+          "role": -1
+        }
+      ],
+      "report_counters": {
+        "pairs": 4,
+        "tokens": 44,
+        "training_modules": [
+          "spiking"
+        ],
+        "spiking_token_updates": 8,
+        "spiking_feature_nonzero_tokens": 8,
+        "spiking_neural_spike_tokens": 8,
+        "spiking_zonal_event_tokens": 8
+      }
+    },
+    {
+      "stage": "training_B",
+      "seed": 71,
+      "owner_sha": "dcd4c9234012975b47fcdf13f25fadde7e7844b381f9bda0fed13a8d632e4bac",
+      "W_sha": "2769f5e3e138122293e456d5f8cdb8cbb43f6b4b92dc533c2877b46f33fb4a44",
+      "W_drift_fro": 1.227614938797599,
+      "W_before_fro": 224.18407379510455,
+      "report_counters": {
+        "pairs": 4,
+        "tokens": 42,
+        "training_modules": [
+          "spiking"
+        ],
+        "spiking_token_updates": 8,
+        "spiking_feature_nonzero_tokens": 8,
+        "spiking_neural_spike_tokens": 8,
+        "spiking_zonal_event_tokens": 8
+      }
+    },
+    {
+      "stage": "training_A",
+      "seed": 72,
+      "owner_sha": "d210b1dbf18a1acd52880c1e0100e924a86da0d1dd8cae9beaa404dfdb73522a",
+      "W_sha": "f89e50b02e271711f7418bb516b6bb724379a75b6596f32e46066002de4664ae",
+      "geometry": [
+        516,
+        50257
+      ],
+      "train_cases": [
+        {
+          "key": "A-train-0-green",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The cloth is green. Name its color.",
+          "target": 4077,
+          "color": "green",
+          "pair": "A-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-0-yellow",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The cloth is yellow. Name its color.",
+          "target": 7872,
+          "color": "yellow",
+          "pair": "A-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-1-green",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A green lantern glows. Which color is it?",
+          "target": 4077,
+          "color": "green",
+          "pair": "A-train-1",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "A-train-1-yellow",
+          "family": "A",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A yellow lantern glows. Which color is it?",
+          "target": 7872,
+          "color": "yellow",
+          "pair": "A-train-1",
+          "assignment": -1,
+          "role": -1
+        }
+      ],
+      "B_cases": [
+        {
+          "key": "B-train-0-orange",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The bead is orange. Name its color.",
+          "target": 10912,
+          "color": "orange",
+          "pair": "B-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-0-purple",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "The bead is purple. Name its color.",
+          "target": 14032,
+          "color": "purple",
+          "pair": "B-train-0",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-1-orange",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A orange banner hangs. Which color is it?",
+          "target": 10912,
+          "color": "orange",
+          "pair": "B-train-1",
+          "assignment": -1,
+          "role": -1
+        },
+        {
+          "key": "B-train-1-purple",
+          "family": "B",
+          "split": "train",
+          "contrast": "lexical",
+          "prompt": "A purple banner hangs. Which color is it?",
+          "target": 14032,
+          "color": "purple",
+          "pair": "B-train-1",
+          "assignment": -1,
+          "role": -1
+        }
+      ],
+      "report_counters": {
+        "pairs": 4,
+        "tokens": 44,
+        "training_modules": [
+          "spiking"
+        ],
+        "spiking_token_updates": 8,
+        "spiking_feature_nonzero_tokens": 8,
+        "spiking_neural_spike_tokens": 8,
+        "spiking_zonal_event_tokens": 8
+      }
+    },
+    {
+      "stage": "training_B",
+      "seed": 72,
+      "owner_sha": "505fc7006b778486b60d7285efc2bbe49573dcda4efe20fc6718f4fb7ae2c6bb",
+      "W_sha": "4eab03c03beb8be030a08e29215a2d53cb03a959ae757ef54e0c4f2fda500613",
+      "W_drift_fro": 1.2276491188723746,
+      "W_before_fro": 224.18431360282523,
+      "report_counters": {
+        "pairs": 4,
+        "tokens": 42,
+        "training_modules": [
+          "spiking"
+        ],
+        "spiking_token_updates": 8,
+        "spiking_feature_nonzero_tokens": 8,
+        "spiking_neural_spike_tokens": 8,
+        "spiking_zonal_event_tokens": 8
+      }
+    }
+  ],
+  "seed_terminals": [
+    {
+      "stage": "seed_terminal",
+      "seed": 71,
+      "actual_A_updates": 8,
+      "actual_B_updates": 8,
+      "acquired_exact_eos": [],
+      "post_exact_eos": [],
+      "acquired_denominator": 0,
+      "retained_count": 0,
+      "retention_defined": false,
+      "paired_first_events": 6,
+      "unpaired_first_events": 0,
+      "initial_exact_restore": true,
+      "release_permitted": false
+    },
+    {
+      "stage": "seed_terminal",
+      "seed": 72,
+      "actual_A_updates": 8,
+      "actual_B_updates": 8,
+      "acquired_exact_eos": [],
+      "post_exact_eos": [],
+      "acquired_denominator": 0,
+      "retained_count": 0,
+      "retention_defined": false,
+      "paired_first_events": 6,
+      "unpaired_first_events": 0,
+      "initial_exact_restore": true,
+      "release_permitted": false
+    }
+  ],
+  "terminal": {
+    "stage": "terminal",
+    "status": "complete",
+    "elapsed_s": 189.603238015,
+    "release_permitted": false
+  },
+  "tests": {
+    "passed": 9,
+    "elapsed_s": 1.47
+  },
+  "heldout_total_comparisons": {
+    "competitors": 402048,
+    "positive": 0,
+    "negative": 0,
+    "unidentified": 402048
+  },
+  "actual_free_total_ticks": 78,
+  "actual_free_total_calls": 24,
+  "max_native_linear_score_abs_error": 0.0,
+  "raw_receipt_sha256": "15b2d036b9c7ef4debbed37a7df25e7d4719e23dcacb394a70376ebe12bdf564",
+  "receipts_ordered": [
+    {
+      "name": "receipts-01-seed71-native.jsonl.gz",
+      "rows": 15,
+      "bytes": 75983,
+      "sha256": "e8e2fe04166d9ed347b6a0c2d3923e4e5746582aa0cfb88f925a8f351ebb0a42",
+      "raw_sha256": "348eaf6c798176a73d61feffd4986c6f2ab6e72e6573594465cf1799c3d76274"
+    },
+    {
+      "name": "receipts-02-seed71-fit-eval.jsonl.gz",
+      "rows": 10,
+      "bytes": 162079,
+      "sha256": "ee2e6f8ff1e6f5ba7dce3fbcd50f23a9b1076c23235b80b51ed8218c56f2e737",
+      "raw_sha256": "5ef88e2e9b9be9caca9e9dbe128216a6788216371b742404f1baaf1a1871811b"
+    },
+    {
+      "name": "receipts-03-seed72-native.jsonl.gz",
+      "rows": 14,
+      "bytes": 74710,
+      "sha256": "324690606b5bd8c967d23497c135ee2d6cc7bd2fd09651cadf187161db980ec4",
+      "raw_sha256": "c9d619ee3ed04ac3492f9241cdd1d62449a6441194c3c16baf394d3ae8ed2799"
+    },
+    {
+      "name": "receipts-04-seed72-eval.jsonl.gz",
+      "rows": 9,
+      "bytes": 123246,
+      "sha256": "26b3bf455dcdf7af5b2b28c021336b023d74462a7e8720b89f430409bcc03963",
+      "raw_sha256": "a50b48ba19e6071639b494a86f8cde2143919138049059f6ea7b4d0fbc5f1d74"
+    }
+  ]
+}
