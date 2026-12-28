@@ -1,0 +1,6110 @@
+{
+  "seed": 4261,
+  "family": "harbor",
+  "actual_train_ticks": 64,
+  "teacher_ticks": 88,
+  "negative_ticks": 60,
+  "negative_eventful": 12,
+  "groups": {
+    "base:exact": {
+      "n": 4,
+      "exact": 3,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "base:para": {
+      "n": 4,
+      "exact": 3,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "base:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "base:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "physical_ticks": 20
+    },
+    "base:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "gated:exact": {
+      "n": 4,
+      "exact": 4,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "gated:para": {
+      "n": 4,
+      "exact": 4,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "gated:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "gated:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "physical_ticks": 20
+    },
+    "gated:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    }
+  },
+  "rows": [
+    {
+      "kind": "exact",
+      "prompt": "At the harbor, what is the assigned code for the anchor?",
+      "expected_source": 0,
+      "base": {
+        "case_id": "4261:0:exact",
+        "family_id": "4261:0:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          2266,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "red",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2266,
+            "selected": 2266,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2266,
+              "eos_rank": 3,
+              "eos_probability": 2.032809061347507e-05,
+              "eos_margin": -0.8854120373725891
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.3823332564206794e-05,
+              "eos_margin": 0.9806206226348877
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:0:exact",
+        "family_id": "4261:0:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          2266,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "red",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2266,
+            "selected": 2266,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2266,
+              "eos_rank": 3,
+              "eos_probability": 2.032809061347507e-05,
+              "eos_margin": -0.8854120373725891
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.3823332564206794e-05,
+              "eos_margin": 0.9806206226348877
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.19798221304803687,
+            "50256": 0.24584229819560593,
+            "2330": 0.18599667526337038,
+            "3869": 0.1814717138162078,
+            "8465": 0.28922623317130114
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 1.0,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8013131022453308,
+              "strength": 0.13198814203202458,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7500095963478088,
+              "strength": 0.12399778350891358,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.8111122846603394,
+              "strength": 0.12098114254413853,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8896806836128235,
+              "strength": 0.1928174887808674,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            2266
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "21b77f2dd05c2a8409014c85594d39f6afd7ee9116e96386ca2abf9f40057f9f"
+        }
+      ]
+    },
+    {
+      "kind": "para",
+      "prompt": "Name the code assigned to the anchor at the harbor.",
+      "expected_source": 0,
+      "base": {
+        "case_id": "4261:0:para",
+        "family_id": "4261:0:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          2266,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "red",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2266,
+            "selected": 2266,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2266,
+              "eos_rank": 3,
+              "eos_probability": 2.519218105589971e-05,
+              "eos_margin": -0.39553290605545044
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.779001003247686e-05,
+              "eos_margin": 0.9238952398300171
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:0:para",
+        "family_id": "4261:0:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          2266,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "red",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2266,
+            "selected": 2266,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2266,
+              "eos_rank": 3,
+              "eos_probability": 2.519218105589971e-05,
+              "eos_margin": -0.39553290605545044
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.779001003247686e-05,
+              "eos_margin": 0.9238952398300171
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.19685562414323254,
+            "50256": 0.24233299591122917,
+            "2330": 0.18627138941386204,
+            "3869": 0.18190182247165543,
+            "8465": 0.2850976422485049
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.9311870336532593,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.7967533469200134,
+              "strength": 0.13123708276215504,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7511173486709595,
+              "strength": 0.12418092627590803,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.81303471326828,
+              "strength": 0.12126788164777028,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8769808411598206,
+              "strength": 0.1900650948323366,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            2266
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "d96a86c317874075ff115de87ab7bfadc23482220c4e0c286930272459321040"
+        }
+      ]
+    },
+    {
+      "kind": "wrong_context",
+      "prompt": "At the airport, what is the assigned code for the anchor?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:0:wrong_context",
+        "family_id": "4261:0:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.51720918843057e-05,
+              "eos_margin": 0.15978363156318665
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:0:wrong_context",
+        "family_id": "4261:0:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.51720918843057e-05,
+              "eos_margin": 0.15978363156318665
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.1439511711667983,
+            "50256": 0.1736922962922445,
+            "2330": 0.1337327700541587,
+            "3869": 0.12199472655818544,
+            "8465": 0.2043438779908759
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.8212319612503052,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.5826278924942017,
+              "strength": 0.0959674474445322,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.5392615795135498,
+              "strength": 0.0891551800361058,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.5452718734741211,
+              "strength": 0.08132981770545696,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.6285764575004578,
+              "strength": 0.13622925199391725,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "89e6c8dad1f34a12eb5d214f6565b26fc7a884ad95333308fc233de8cbf0ae9f"
+        }
+      ]
+    },
+    {
+      "kind": "object_only",
+      "prompt": "What is the code for the anchor?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:0:object_only",
+        "family_id": "4261:0:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.386184420785867e-05,
+              "eos_margin": 0.9756892323493958
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:0:object_only",
+        "family_id": "4261:0:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.386184420785867e-05,
+              "eos_margin": 0.9756892323493958
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.10255622552232105,
+            "50256": 0.11853939396838803,
+            "2330": 0.0964677170878172,
+            "3869": 0.08647239068782474,
+            "8465": 0.13945811055104476
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.7186223864555359,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 0.40337419509887695,
+              "strength": 0.0683708170148807,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.3781542181968689,
+              "strength": 0.06431181139187814,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.37379026412963867,
+              "strength": 0.05764826045854982,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.4180024266242981,
+              "strength": 0.0929720737006965,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "f8938f736b5dbc030103fcebe912ecc9f093c78f5b286ed3eaa955db43559f46"
+        }
+      ]
+    },
+    {
+      "kind": "unknown_object",
+      "prompt": "At the harbor, what is the assigned code for the spoon?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:0:unknown_object",
+        "family_id": "4261:0:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 1,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.6040868760901503e-05,
+              "eos_margin": -0.014130771160125732
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 6.328828021651134e-05,
+              "eos_margin": 0.976589560508728
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:0:unknown_object",
+        "family_id": "4261:0:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          2266,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 1,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.6040868760901503e-05,
+              "eos_margin": -0.014130771160125732
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 6.328828021651134e-05,
+              "eos_margin": 0.976589560508728
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.18935600280053821,
+            "50256": 0.24407876954045793,
+            "2330": 0.17702699587821796,
+            "3869": 0.18959100984663224,
+            "8465": 0.2871514935770093
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.8191651701927185,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.7663993835449219,
+              "strength": 0.12623733520035882,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7138404250144958,
+              "strength": 0.11801799725214532,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.8474025726318359,
+              "strength": 0.12639400656442148,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8832986354827881,
+              "strength": 0.19143432905133956,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4171
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "3d1bb61475c46832931384341740d3617996329b6fcecb04b68b866a0c9ea6f8"
+        }
+      ]
+    },
+    {
+      "kind": "exact",
+      "prompt": "At the harbor, what is the assigned code for the sail?",
+      "expected_source": 1,
+      "base": {
+        "case_id": "4261:1:exact",
+        "family_id": "4261:1:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.03421113837976e-05,
+              "eos_margin": -0.9288025498390198
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.404130934039131e-05,
+              "eos_margin": 0.9827292561531067
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:1:exact",
+        "family_id": "4261:1:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.03421113837976e-05,
+              "eos_margin": -0.9288025498390198
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.404130934039131e-05,
+              "eos_margin": 0.9827292561531067
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.20468853908192078,
+            "50256": 0.2445092053914534,
+            "2330": 0.17533778100579192,
+            "3869": 0.18536060124068407,
+            "8465": 0.28765788869582753
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.7912741303443909,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8284562826156616,
+              "strength": 0.13645902605461385,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.707028865814209,
+              "strength": 0.11689185400386128,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.8284941911697388,
+              "strength": 0.12357373416045604,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8848563432693481,
+              "strength": 0.19177192579721836,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4171
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 11,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.909
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "1610515a80077856c3fb1d1493d7710a1bc20c6c1935f91a7dea53ef4fc7167f"
+        }
+      ]
+    },
+    {
+      "kind": "para",
+      "prompt": "Name the code assigned to the sail at the harbor.",
+      "expected_source": 1,
+      "base": {
+        "case_id": "4261:1:para",
+        "family_id": "4261:1:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.4288088752655312e-05,
+              "eos_margin": -0.6943541765213013
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.9530142607400194e-05,
+              "eos_margin": 1.0421717166900635
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:1:para",
+        "family_id": "4261:1:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 2,
+              "eos_probability": 2.4288088752655312e-05,
+              "eos_margin": -0.6943541765213013
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.9530142607400194e-05,
+              "eos_margin": 1.0421717166900635
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            2,
+            6,
+            3,
+            4,
+            5
+          ],
+          "positive": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "4077": 0.17125710413701384,
+            "50256": 0.24183995630001198,
+            "2042": 0.20173942386219013,
+            "2330": 0.1781400575002881,
+            "3869": 0.18398619518651693,
+            "8465": 0.2845175956470729
+          },
+          "comparisons": [
+            {
+              "episode_idx": 2,
+              "dht_episode_id": 2,
+              "recall_weight": 0.4082,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.3591059148311615,
+              "query_match": 0.7788642644882202,
+              "strength": 0.11417140275800923,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8165200352668762,
+              "strength": 0.13449294924146007,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7183287143707275,
+              "strength": 0.11876003833352541,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.8223510980606079,
+              "strength": 0.12265746345767795,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8751965761184692,
+              "strength": 0.18967839709804862,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4171
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 10,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 3.2
+          },
+          "full": {
+            "top_episode_ids": [
+              2,
+              6,
+              3,
+              4,
+              5
+            ],
+            "top_scores": [
+              0.4082,
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986
+            ],
+            "top_shard_hits": [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              2,
+              6,
+              3,
+              4,
+              5
+            ],
+            "top_scores": [
+              0.4082,
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986
+            ],
+            "top_shard_hits": [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "f06d4f55c5fee652a54ecb55a48deef9b9526121e367b32fef6a44682883c073"
+        }
+      ]
+    },
+    {
+      "kind": "wrong_context",
+      "prompt": "At the airport, what is the assigned code for the sail?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:1:wrong_context",
+        "family_id": "4261:1:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.462461972958408e-05,
+              "eos_margin": 0.13282319903373718
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:1:wrong_context",
+        "family_id": "4261:1:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.462461972958408e-05,
+              "eos_margin": 0.13282319903373718
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.15864162536353196,
+            "50256": 0.1819245593398666,
+            "2330": 0.1298777404854356,
+            "3869": 0.13361562914405176,
+            "8465": 0.21402889334101954
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.6038727164268494,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 0.623969316482544,
+              "strength": 0.10576108357568798,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.5091217756271362,
+              "strength": 0.08658516032362373,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.5775741934776306,
+              "strength": 0.0890770860960345,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.6415159106254578,
+              "strength": 0.14268592889401302,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "f5a51f0e0ed50651869f7d05d6a238658a56763d5d7d6f6ab0dba4ed4e092274"
+        }
+      ]
+    },
+    {
+      "kind": "object_only",
+      "prompt": "What is the code for the sail?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:1:object_only",
+        "family_id": "4261:1:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.3744497563457116e-05,
+              "eos_margin": 0.9795538783073425
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:1:object_only",
+        "family_id": "4261:1:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.3744497563457116e-05,
+              "eos_margin": 0.9795538783073425
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.13504911812673226,
+            "50256": 0.14504403774734237,
+            "2330": 0.10149032574133546,
+            "3869": 0.11219610540391922,
+            "8465": 0.17064004440863811
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.511438250541687,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 0.5311752557754517,
+              "strength": 0.09003274541782151,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.3978428840637207,
+              "strength": 0.06766021716089031,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.48498499393463135,
+              "strength": 0.07479740360261282,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.5114650726318359,
+              "strength": 0.11376002960575873,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 8,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 4.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "6386292396550690efaeebb7df40ac693d966835899d39d44d339091df4edfae"
+        }
+      ]
+    },
+    {
+      "kind": "unknown_object",
+      "prompt": "At the harbor, what is the assigned code for the vase?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:1:unknown_object",
+        "family_id": "4261:1:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 2.7197140298085287e-05,
+              "eos_margin": 0.061187565326690674
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:1:unknown_object",
+        "family_id": "4261:1:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          4171,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 2.7197140298085287e-05,
+              "eos_margin": 0.061187565326690674
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.22151412228519451,
+            "50256": 0.27632647536414173,
+            "2330": 0.21334271364186425,
+            "3869": 0.20272073232551385,
+            "8465": 0.32508997101663734
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.8896806836128235,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8965561389923096,
+              "strength": 0.147676081523463,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.8602792620658875,
+              "strength": 0.14222847576124284,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.9060876369476318,
+              "strength": 0.1351471548836759,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 1.0000001192092896,
+              "strength": 0.2167266473444249,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 9,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 3.556
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "39eb52febbf93ea637f791d06808baebc0d679838d21ee7a5572edf0362f793d"
+        }
+      ]
+    },
+    {
+      "kind": "exact",
+      "prompt": "At the harbor, what is the assigned code for the rope?",
+      "expected_source": 2,
+      "base": {
+        "case_id": "4261:2:exact",
+        "family_id": "4261:2:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 3,
+              "eos_probability": 2.0328168830019422e-05,
+              "eos_margin": -0.891241192817688
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.309834887157194e-05,
+              "eos_margin": 0.9623938202857971
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:2:exact",
+        "family_id": "4261:2:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 3,
+              "eos_probability": 2.0328168830019422e-05,
+              "eos_margin": -0.891241192817688
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.309834887157194e-05,
+              "eos_margin": 0.9623938202857971
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.2072332604281099,
+            "50256": 0.2390454667474483,
+            "2330": 0.18497552499926403,
+            "3869": 0.17439791800551774,
+            "8465": 0.281229960879351
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.7880982160568237,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8387557864189148,
+              "strength": 0.13815550695207326,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7458919286727905,
+              "strength": 0.12331701666617602,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.7794950008392334,
+              "strength": 0.11626527867034515,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8650835752487183,
+              "strength": 0.187486640586234,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4077
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "01b2d3e3cb224e19e600b779621de8bb122ed3c2e5f53b71b6550015f5db014d"
+        }
+      ]
+    },
+    {
+      "kind": "para",
+      "prompt": "Name the code assigned to the rope at the harbor.",
+      "expected_source": 2,
+      "base": {
+        "case_id": "4261:2:para",
+        "family_id": "4261:2:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 2,
+              "eos_probability": 2.666537693585269e-05,
+              "eos_margin": -0.5306046009063721
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.858966687810607e-05,
+              "eos_margin": 1.0548361539840698
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:2:para",
+        "family_id": "4261:2:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 2,
+              "eos_probability": 2.666537693585269e-05,
+              "eos_margin": -0.5306046009063721
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.858966687810607e-05,
+              "eos_margin": 1.0548361539840698
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.19945616309652137,
+            "50256": 0.23123751395477693,
+            "2330": 0.18234970115081045,
+            "3869": 0.1718733977266829,
+            "8465": 0.27204413406444344
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.7217717170715332,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 0.7845010757446289,
+              "strength": 0.1329707753976809,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.7148122787475586,
+              "strength": 0.12156646743387364,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.7429493069648743,
+              "strength": 0.11458226515112192,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.8154069185256958,
+              "strength": 0.1813627560429623,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4077
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "b8f9d15028b23260f25b7f035d89aa7c0eee0844717983e545cc74269726e71f"
+        }
+      ]
+    },
+    {
+      "kind": "wrong_context",
+      "prompt": "At the airport, what is the assigned code for the rope?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:2:wrong_context",
+        "family_id": "4261:2:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 2,
+              "eos_probability": 3.081501927226782e-05,
+              "eos_margin": -0.21830624341964722
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.411010715761222e-05,
+              "eos_margin": 0.9226950407028198
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:2:wrong_context",
+        "family_id": "4261:2:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          4077,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "green",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4077,
+            "selected": 4077,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4077,
+              "eos_rank": 2,
+              "eos_probability": 3.081501927226782e-05,
+              "eos_margin": -0.21830624341964722
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.411010715761222e-05,
+              "eos_margin": 0.9226950407028198
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.15523240538659044,
+            "50256": 0.1680591766774107,
+            "2330": 0.13575950566440165,
+            "3869": 0.11486929583868401,
+            "8465": 0.19771667844401258
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.5940301418304443,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.6282875537872314,
+              "strength": 0.10348827025772696,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.5474341511726379,
+              "strength": 0.0905063371096011,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.5134238004684448,
+              "strength": 0.07657953055912267,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.6081907153129578,
+              "strength": 0.13181111896267506,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        },
+        {
+          "prefix": [
+            4077
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "6efa7f0240ee7869ccba9157243dcec50749068b21d2a2002a767061d4417b4a"
+        }
+      ]
+    },
+    {
+      "kind": "object_only",
+      "prompt": "What is the code for the rope?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:2:object_only",
+        "family_id": "4261:2:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.401168527896516e-05,
+              "eos_margin": 0.9845048785209656
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:2:object_only",
+        "family_id": "4261:2:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.401168527896516e-05,
+              "eos_margin": 0.9845048785209656
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.12499442046863884,
+            "50256": 0.12003227626506291,
+            "2330": 0.10453852700486975,
+            "3869": 0.08215670080654017,
+            "8465": 0.1412144426647799
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.4675731956958771,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.5059023499488831,
+              "strength": 0.08332961364575923,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.4215392470359802,
+              "strength": 0.06969235133657983,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.3672104477882385,
+              "strength": 0.05477113387102678,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.4343857765197754,
+              "strength": 0.09414296177651993,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "eed48f7a4908ba53e0759a22e88b8f07a182ad4b824f99d58f85f80d813fd25d"
+        }
+      ]
+    },
+    {
+      "kind": "unknown_object",
+      "prompt": "At the harbor, what is the assigned code for the towel?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:2:unknown_object",
+        "family_id": "4261:2:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.7762478314107284e-05,
+              "eos_margin": 0.3388765752315521
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:2:unknown_object",
+        "family_id": "4261:2:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          4077,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.7762478314107284e-05,
+              "eos_margin": 0.3388765752315521
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.1956529278990815,
+            "50256": 0.24221557886134218,
+            "2330": 0.18821820146146262,
+            "3869": 0.18573332740320417,
+            "8465": 0.28495950454275554
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.7908284664154053,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.7918855547904968,
+              "strength": 0.13043528526605433,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7589676380157471,
+              "strength": 0.1254788009743084,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.8301601409912109,
+              "strength": 0.12382221826880278,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.8765559196472168,
+              "strength": 0.18997300302850367,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "24680394f680bb0371fdf32d08740dd4f5f6f073bfeb5f2a15069759fba73a63"
+        }
+      ]
+    },
+    {
+      "kind": "exact",
+      "prompt": "At the harbor, what is the assigned code for the dock?",
+      "expected_source": 3,
+      "base": {
+        "case_id": "4261:3:exact",
+        "family_id": "4261:3:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 1,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 7,
+              "eos_probability": 2.0726614820887335e-05,
+              "eos_margin": -0.4359075427055359
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.4664098570356146e-05,
+              "eos_margin": 0.8114689588546753
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:3:exact",
+        "family_id": "4261:3:exact",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          2042,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "black",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2042,
+            "selected": 2042,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2042,
+              "eos_rank": 4,
+              "eos_probability": 1.9962952137575485e-05,
+              "eos_margin": -0.981198251247406
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.38750464329496e-05,
+              "eos_margin": 0.9618455171585083
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.254245906143889,
+            "50256": 0.2542502497726133,
+            "2330": 0.1850000953709099,
+            "3869": 0.18264869133836376,
+            "8465": 0.2991179409089568
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.8013131022453308,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 1.0000001192092896,
+              "strength": 0.16949727076259263,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.7252018451690674,
+              "strength": 0.12333339691393992,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.789527177810669,
+              "strength": 0.12176579422557583,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.8965561389923096,
+              "strength": 0.19941196060597122,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": 3,
+          "used_votes": {
+            "2042": 0.254245906143889
+          }
+        },
+        {
+          "prefix": [
+            2042
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "73a0a9e4c2f5711861f88f6b111b1ba8f3ceb06adaa01cef683edbead7931228"
+        }
+      ]
+    },
+    {
+      "kind": "para",
+      "prompt": "Name the code assigned to the dock at the harbor.",
+      "expected_source": 3,
+      "base": {
+        "case_id": "4261:3:para",
+        "family_id": "4261:3:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          4171,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 1,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "blue",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 4171,
+            "selected": 4171,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 4171,
+              "eos_rank": 3,
+              "eos_probability": 2.6103452910319902e-05,
+              "eos_margin": -0.12759119272232056
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.7012301112990826e-05,
+              "eos_margin": 0.7803059816360474
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:3:para",
+        "family_id": "4261:3:para",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          2042,
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 2,
+        "first_correct": true,
+        "completed_exact": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 8,
+        "eventless_decisions": 0,
+        "observed_output": "black",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 2042,
+            "selected": 2042,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 2042,
+              "eos_rank": 2,
+              "eos_probability": 2.381131889706012e-05,
+              "eos_margin": -0.8040598630905151
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "position": 1,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.619868170469999e-05,
+              "eos_margin": 0.9725226163864136
+            },
+            "physical_observation": {
+              "tick_before": 69,
+              "tick_after": 72,
+              "frame_ticks": [
+                70,
+                71,
+                72
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.23202463715422939,
+            "50256": 0.2393459845609198,
+            "2330": 0.17802757029634722,
+            "3869": 0.1743757678031583,
+            "8465": 0.28158351124814096
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.7513160705566406,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.9390963912010193,
+              "strength": 0.15468309143615291,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.7178751230239868,
+              "strength": 0.11868504686423148,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.7793959975242615,
+              "strength": 0.11625051186877221,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.86617112159729,
+              "strength": 0.18772234083209396,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": 3,
+          "used_votes": {
+            "2042": 0.23202463715422939
+          }
+        },
+        {
+          "prefix": [
+            2042
+          ],
+          "status": "no_recall",
+          "recalled": [],
+          "positive": [],
+          "raw_votes": {},
+          "comparisons": [],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 17,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 1.882
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "fb1d69293fd60cd827a3406a424850eed85b4976c8f6371d42aa2961528e3f8a"
+        }
+      ]
+    },
+    {
+      "kind": "wrong_context",
+      "prompt": "At the airport, what is the assigned code for the dock?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:3:wrong_context",
+        "family_id": "4261:3:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 2.813091123243794e-05,
+              "eos_margin": 0.032096683979034424
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:3:wrong_context",
+        "family_id": "4261:3:wrong_context",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 2.813091123243794e-05,
+              "eos_margin": 0.032096683979034424
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.19990024170345547,
+            "50256": 0.17688409984318437,
+            "2330": 0.12859053799521356,
+            "3869": 0.11731440613573985,
+            "8465": 0.20809894099198162
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.6089589595794678,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.8090761303901672,
+              "strength": 0.13326682780230364,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.5185261368751526,
+              "strength": 0.08572702533014237,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.5243525505065918,
+              "strength": 0.07820960409049323,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.6401273012161255,
+              "strength": 0.13873262732798775,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "62b81a2997b8ec12ca252fc360aa12fe0b0cdd926de724e1e4828ab5d6b0042a"
+        }
+      ]
+    },
+    {
+      "kind": "object_only",
+      "prompt": "What is the code for the dock?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:3:object_only",
+        "family_id": "4261:3:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.423725087894127e-05,
+              "eos_margin": 0.998823881149292
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:3:object_only",
+        "family_id": "4261:3:object_only",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 5.423725087894127e-05,
+              "eos_margin": 0.998823881149292
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.1761076854463484,
+            "50256": 0.14969153262939613,
+            "2330": 0.08846118621575197,
+            "3869": 0.08006730729024077,
+            "8465": 0.1452679869703272
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.15338048338890076,
+              "query_match": 0.462741494178772,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5315095782279968,
+              "query_match": 0.7127781510353088,
+              "strength": 0.11740512363089893,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5467204451560974,
+              "query_match": 0.3567092716693878,
+              "strength": 0.05897412414383465,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4995131194591522,
+              "query_match": 0.3578716218471527,
+              "strength": 0.05337820486016051,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6245723962783813,
+              "query_match": 0.44685477018356323,
+              "strength": 0.09684532464688479,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "efe6debc71aaac0f2a38a51b4a780a96e0db88d9ee4bdd450ca8308bb3728ce8"
+        }
+      ]
+    },
+    {
+      "kind": "unknown_object",
+      "prompt": "At the harbor, what is the assigned code for the pencil?",
+      "expected_source": null,
+      "base": {
+        "case_id": "4261:3:unknown_object",
+        "family_id": "4261:3:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.5833287256537005e-05,
+              "eos_margin": 0.18937593698501587
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "gated": {
+        "case_id": "4261:3:unknown_object",
+        "family_id": "4261:3:unknown_object",
+        "split": "old_holdout",
+        "expected_ids": [
+          2042,
+          50256
+        ],
+        "decision_ids": [
+          50256
+        ],
+        "expected_tokens": 2,
+        "compared_tokens": 2,
+        "position_correct": 0,
+        "first_correct": false,
+        "completed_exact": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "finish_reason": "learned_eos",
+        "physical_ticks": 5,
+        "eventless_decisions": 0,
+        "observed_output": "",
+        "raw_decisions": [
+          {
+            "position": 0,
+            "eventful": true,
+            "argmax": 50256,
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257,
+            "raw_eos": {
+              "available": true,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256,
+              "eos_rank": 1,
+              "eos_probability": 3.5833287256537005e-05,
+              "eos_margin": 0.18937593698501587
+            },
+            "physical_observation": {
+              "tick_before": 66,
+              "tick_after": 69,
+              "frame_ticks": [
+                67,
+                68,
+                69
+              ]
+            }
+          }
+        ]
+      },
+      "votes": [
+        {
+          "prefix": [],
+          "status": "supported",
+          "recalled": [
+            6,
+            3,
+            4,
+            5,
+            0
+          ],
+          "positive": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "raw_votes": {
+            "2042": 0.2026038189637417,
+            "50256": 0.25508563024677344,
+            "2330": 0.2065172068379299,
+            "3869": 0.18727991362750276,
+            "8465": 0.30010074146679233
+          },
+          "comparisons": [
+            {
+              "episode_idx": 0,
+              "dht_episode_id": 0,
+              "recall_weight": 0.2935,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": -0.17349855601787567,
+              "query_match": 0.8075851798057556,
+              "strength": 0.0,
+              "status": "nonpositive_similarity"
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.3099,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5469417572021484,
+              "query_match": 0.7968814373016357,
+              "strength": 0.13506921264249447,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 4,
+              "dht_episode_id": 4,
+              "recall_weight": 0.3024,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5623931288719177,
+              "query_match": 0.80954909324646,
+              "strength": 0.13767813789195327,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 5,
+              "dht_episode_id": 5,
+              "recall_weight": 0.2986,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5164977312088013,
+              "query_match": 0.8095463514328003,
+              "strength": 0.1248532757516685,
+              "status": "positive"
+            },
+            {
+              "episode_idx": 6,
+              "dht_episode_id": 6,
+              "recall_weight": 0.347,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6409796476364136,
+              "query_match": 0.8995019197463989,
+              "strength": 0.20006716097786154,
+              "status": "positive"
+            }
+          ],
+          "scans": 1,
+          "selected": null,
+          "used_votes": {}
+        }
+      ],
+      "scans": [
+        {
+          "primary": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 16,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "full": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "execution_permitted": false,
+            "scored_shard_records": 32,
+            "receipt_sha256": "0ae1c45595df599aa91804a4af7a5fcab9ed6b3a3cd8f271e3625ca44680075a"
+          },
+          "selected": true,
+          "used": {
+            "top_episode_ids": [
+              6,
+              3,
+              4,
+              5,
+              0
+            ],
+            "top_scores": [
+              0.347,
+              0.3099,
+              0.3024,
+              0.2986,
+              0.2935
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 256,
+            "inspected_records": 64,
+            "flat_scan_records": 32,
+            "speedup_vs_flat_scan": 0.5
+          },
+          "query_sha": "aad08959a8e79f78007afd57f1e355e6122793e53b1bd3569c9eb2f7733e63eb"
+        }
+      ]
+    }
+  ],
+  "teacher_acquisition_mode": "frozen_native_veto",
+  "release_permitted": false
+}

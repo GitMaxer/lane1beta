@@ -14,6 +14,10 @@ from ziwago.research.native_source_gate import parse_source_key
 from ziwago.research.conjunctive_source_gate import ConjunctiveSourceGate
 from ziwago.research.weighted_native_projector import fit_weighted
 from ziwago.app.data import TokenizedDialogPair
+
+# Independent lexical reserve family not present in the V294 source policy.
+FAMILIES=FAMILIES+(("museum",("statue","frame","painting","ticket","lamp","bench","glass","canvas")),)
+SEEDS=SEEDS+(4283,)
 @torch.no_grad()
 def run(path,f,rule,gate,invariant):
     seed=SEEDS[f];context,objects=FAMILIES[f];facts=list(zip(objects,VALUES))

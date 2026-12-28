@@ -1,0 +1,72 @@
+{
+  "seed": 4261,
+  "family": "harbor",
+  "actual_train_ticks": 64,
+  "teacher_ticks": 88,
+  "negative_ticks": 60,
+  "negative_eventful": 12,
+  "groups": {
+    "base:exact": {
+      "n": 4,
+      "exact": 3,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "base:para": {
+      "n": 4,
+      "exact": 3,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "base:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "base:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "physical_ticks": 20
+    },
+    "base:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "gated:exact": {
+      "n": 4,
+      "exact": 4,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "gated:para": {
+      "n": 4,
+      "exact": 4,
+      "immediate_eos": 0,
+      "physical_ticks": 32
+    },
+    "gated:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    },
+    "gated:object_only": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 4,
+      "physical_ticks": 20
+    },
+    "gated:unknown_object": {
+      "n": 4,
+      "exact": null,
+      "immediate_eos": 3,
+      "physical_ticks": 23
+    }
+  },
+  "teacher_acquisition_mode": "frozen_native_veto",
+  "release_permitted": false
+}
