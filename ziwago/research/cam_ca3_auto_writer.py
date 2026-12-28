@@ -93,6 +93,10 @@ def auto_delta_if_scoped(owner,xi,native_delta):
     subspace_delta = subspace_delta_if_scoped(owner, xi, delta)
     if subspace_delta is not None:
         delta = subspace_delta
+    from .cam_ca3_information import information_delta_if_scoped
+    information_delta = information_delta_if_scoped(owner, xi, delta)
+    if information_delta is not None:
+        delta = information_delta
     p.update(code_sha256=data_sha256(xi),writer_code=xi.int().tolist(),decayed_auto_sha256=data_sha256(owner.w_ca3),
              delta_sha256=data_sha256(delta),delta_norm=float(delta.norm()))
     return native_delta if s["policy"].mode=="native" and subspace_delta is None else delta
