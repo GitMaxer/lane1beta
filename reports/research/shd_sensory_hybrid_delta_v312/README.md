@@ -1,0 +1,2 @@
+# V312: matched acoustic actual native dynamic hybrid postings
+Matched V308 3755 native clocks816 writes,48 native capacity evictions2 genuine retractions,600 exact query checks52 refusal controls. Width512 dynamic hybrid logical79642B exact full rebuild payload vs dense118152B; median refresh6.04 vs32.29ms rebuild(~5.35x), actual12-query checked4.56 vs3.93ms. No default, retains full native current membership proof.
