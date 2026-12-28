@@ -38,10 +38,10 @@ def read_reference(seed):
     buf=gzip.decompress(p.read_bytes());f=next(x for x in json.loads(buf)["fixtures"] if x["seed"]==seed)
     return dict(sha256=hashlib.sha256(buf).hexdigest(),W0=f["start_projector"],W1=f["projector"],rows=f["arms"]["cap2"]["rows"],cap=f["chosen_train_cap"])
 
-def capture_rows(c,index,keys,end,availability,anchor,which,*,train_only=False):
+def capture_rows(c,index,keys,end,availability,anchor,which,*,train_only=False,worlds=WORLDS):
     rows=[];next_id=c.encode_text("next")[0];W=c.spiking_language_loop.w_projector.detach().clone()
     for j in which:
-        for world,v,events in WORLDS:
+        for world,v,events in worlds:
             cutoff=0 if world=="future" else end
             prompt=f"cuefam{j} corge";res=index.ledger.query(keys[j],valid_at=v,known_at=cutoff)
             arms={};observed={}

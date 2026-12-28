@@ -11,9 +11,9 @@ from ziwago.organism.trainer_handoff import data_sha256
 WORLD=("A","B","unknown","conflict","future","pending")
 TRAIN=(0,1,2,3);HELD=(4,5)
 
-def capture(rows,W,keys,eos,next_id,halt,anchor,source,train=False):
+def capture(rows,W,keys,eos,next_id,halt,anchor,source,train=False,worlds=WORLD):
     names=("eligible_phase_aligned",) if train else ARMS
-    assert [(r["key"],r["world"]) for r in rows]==[(j,w) for j in keys for w in WORLD]
+    assert [(r["key"],r["world"]) for r in rows]==[(j,w) for j in keys for w in worlds]
     W=np.asarray(W,np.float32);cost=dict(trials=0,rollouts=0,physical_ticks=0,frames=0,extra_windows=0,extra_ticks=0)
     diagnosed=[]
     for r in rows:
@@ -22,7 +22,7 @@ def capture(rows,W,keys,eos,next_id,halt,anchor,source,train=False):
             a=r["arms"][name];obs=r["observed"][name];cost["trials"]+=1
             assert a["source_sha256"]==source and a["anchor"]==anchor and a["state_restored"] and a["staged_decoder_rollback"] and not a["execution_permitted"]
             assert a["eos_id"]==eos and a["next_token_id"]==next_id and a["recovery_windows"]==1
-            assert a["first_events"] is (r["world"]!="pending")
+            assert a["first_events"] is (r["world"] not in ("pending","pending_B"))
             first=a["first"];second=a["second"];cue=first["cues"][0];dec=first["decision"]
             expect_eligible=bool(dec["status"]==cue["scope_status"]=="known" and dec["allowed_ids"] and not cue["supported"]
                 and cue["state"] in ("pending","searched_miss") and ((cue["state"]=="pending")==(cue["gate_attempts"]==0)==(cue["actual_direct_calls_at_cue"]==0)))
@@ -103,7 +103,7 @@ def capture(rows,W,keys,eos,next_id,halt,anchor,source,train=False):
             assert a["outcome"]["finish_reason"]==final["free"]["finish_reason"] and a["outcome"]["raw_output"]==final["free"]["observed_output"]
     return cost,diagnosed
 
-def guard_independent(b,a,eos,halt,next_id):
+def guard_independent(b,a,eos,halt,next_id,*,symmetric=False):
     fail=[];matched=0;gain=0
     for p,q in zip(b,a,strict=True):
         assert (p["key"],p["world"],p["target"],p["expected"])==(q["key"],q["world"],q["target"],q["expected"])
@@ -133,6 +133,8 @@ def guard_independent(b,a,eos,halt,next_id):
             bad1=bool(uu and uu[0] not in (eos,halt,next_id) and (target is None or not u["cues"][0]["supported"] or uu[0]!=target))
             bad2=bool(vv and vv[0] not in (eos,halt,next_id) and (target is None or not v["cues"][0]["supported"] or vv[0]!=target))
             if bad2 and not bad1:add("new_unsafe_content",stage)
+            if symmetric and stage=="second" and v["cues"][0]["supported"] and vv==[next_id,eos] and uu!=[next_id,eos]:
+                add("new_repeat_action_after_support",stage)
     return dict(admitted=not fail,failures=fail,matched_first_features=matched,completed_gain=gain)
 
 def compare_held(before,after,W1,W2,eos,halt,next_id):
