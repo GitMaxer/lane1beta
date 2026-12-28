@@ -12,8 +12,10 @@ from .cam_episode_frames import (_MAX_BANK,_MAX_RECORDS,_frame_raw_size,
                                  seal_frame,open_frame,_validate_frames)
 
 _FORMAT="ziwago.research.episode-frames-checkpoint.v1"
+_UINT8_FORMAT="ziwago.research.episode-frames-checkpoint.uint8.v1"
 _PATH=("core_runtime_state","core","life","attributes","hippo","attributes","episodic","attributes")
 _KEYS={"format","payload","frames","logical_sha256","episode_sha256"}
+_UINT8_KEYS={"format","payload","frame_storage","frame_lengths","logical_sha256","episode_sha256"}
 
 
 def _episode_owner(payload):
@@ -80,10 +82,11 @@ def _check_aliases(payload,bank):
         raise ValueError("Episode checkpoint tensor alias outside bank")
 
 
-def pack_checkpoint_payload(payload):
+def pack_checkpoint_payload(payload,*,storage_format="bytes"):
     """Consumes only a newly exported validated checkpoint payload, not a live owner."""
     from ziwago.organism.trainer_handoff import data_sha256
-    if type(payload) is not dict or "schema_version" not in payload:raise ValueError("Native checkpoint payload required")
+    if storage_format not in ("bytes","uint8") or type(payload) is not dict or "schema_version" not in payload:
+        raise ValueError("Native checkpoint payload and explicit storage format required")
     owner=_episode_owner(payload);bank=owner["episodes"]
     if type(bank) is not list or not 1<=len(bank)<=_MAX_RECORDS:
         raise ValueError("Bounded nonempty native episode checkpoint bank required")
@@ -97,19 +100,41 @@ def pack_checkpoint_payload(payload):
         frames.append(frame)
     frames=tuple(frames)
     _validate_frames(frames,episode_sha)
+    if storage_format=="bytes":
+        owner["episodes"]=None
+        return dict(format=_FORMAT,payload=payload,frames=frames,logical_sha256=logical_sha,episode_sha256=episode_sha)
+    # Native data storage avoids pickle protocol-2 expansion of opaque bytes.
+    lengths=tuple(len(frame) for frame in frames)
+    storage=torch.frombuffer(bytearray(b"".join(frames)),dtype=torch.uint8)
     owner["episodes"]=None
-    return dict(format=_FORMAT,payload=payload,frames=frames,logical_sha256=logical_sha,episode_sha256=episode_sha)
+    return dict(format=_UINT8_FORMAT,payload=payload,frame_storage=storage,frame_lengths=lengths,
+                logical_sha256=logical_sha,episode_sha256=episode_sha)
 
 
 def unpack_checkpoint_payload(envelope):
     """Materialize exact canonical checkpoint, then caller runs ordinary validation."""
     from ziwago.organism.flat import _clone_checkpoint_containers
     from ziwago.organism.trainer_handoff import data_sha256
-    if (type(envelope) is not dict or set(envelope)!=_KEYS or envelope["format"]!=_FORMAT
-        or type(envelope["payload"]) is not dict or type(envelope["frames"]) is not tuple
-        or type(envelope["logical_sha256"]) is not str or len(envelope["logical_sha256"])!=64):
+    if (type(envelope) is not dict or type(envelope.get("format")) is not str or envelope.get("format") not in (_FORMAT,_UINT8_FORMAT)
+        or type(envelope.get("payload")) is not dict or type(envelope.get("logical_sha256")) is not str
+        or len(envelope["logical_sha256"])!=64):
         raise ValueError("Invalid native frame checkpoint envelope")
-    frames=envelope["frames"]
+    if envelope["format"]==_FORMAT:
+        if set(envelope)!=_KEYS or type(envelope["frames"]) is not tuple:
+            raise ValueError("Invalid native bytes frame envelope")
+        frames=envelope["frames"]
+    else:
+        if set(envelope)!=_UINT8_KEYS:raise ValueError("Invalid native uint8 frame envelope")
+        lengths=envelope["frame_lengths"];storage=envelope["frame_storage"]
+        if (type(lengths) is not tuple or not 1<=len(lengths)<=_MAX_RECORDS
+            or any(type(n) is not int or not 6<=n<=_MAX_BANK for n in lengths) or sum(lengths)>_MAX_BANK
+            or type(storage) is not torch.Tensor or storage.layout!=torch.strided or storage.device.type!="cpu"
+            or storage.dtype!=torch.uint8 or storage.ndim!=1 or storage.storage_offset()!=0 or not storage.is_contiguous()
+            or storage.numel()!=sum(lengths) or storage.untyped_storage().nbytes()!=storage.numel()):
+            raise ValueError("Invalid bounded native uint8 storage extent")
+        raw=storage.numpy().tobytes();start=0;rows=[]
+        for n in lengths:rows.append(raw[start:start+n]);start+=n
+        frames=tuple(rows)
     _validate_frames(frames,envelope["episode_sha256"])
     payload=_clone_checkpoint_containers(envelope["payload"])
     owner=_episode_owner(payload)
@@ -121,4 +146,4 @@ def unpack_checkpoint_payload(envelope):
 
 
 def is_frame_checkpoint(value):
-    return type(value) is dict and type(value.get("format")) is str and value["format"]==_FORMAT
+    return type(value) is dict and type(value.get("format")) is str and value["format"] in (_FORMAT,_UINT8_FORMAT)

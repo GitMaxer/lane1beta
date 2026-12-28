@@ -6657,10 +6657,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         reuse_tensors: bool = True,
         *,
         episode_frames: bool = False,
+        episode_frame_storage: str = "bytes",
     ) -> Dict[str, object]:
         if int(getattr(self, "_evaluation_depth", 0)) > 0:
             raise RuntimeError("Checkpoint saving is forbidden during evaluation.")
-        if type(episode_frames) is not bool or (episode_frames and use_fp16):
+        if (type(episode_frames) is not bool or type(episode_frame_storage) is not str
+                or episode_frame_storage not in ("bytes", "uint8")
+                or (not episode_frames and episode_frame_storage != "bytes") or (episode_frames and use_fp16)):
             raise ValueError("Exact experimental episode-frame checkpoint requires lossless mode")
         ckpt_path = Path(ckpt_path)
         ckpt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -6668,7 +6671,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                                            reuse_tensors=reuse_tensors)
         if episode_frames:
             from ziwago.research.cam_checkpoint_frames import pack_checkpoint_payload
-            payload = pack_checkpoint_payload(payload)
+            payload = pack_checkpoint_payload(payload, storage_format=episode_frame_storage)
         fd, tmp_name = tempfile.mkstemp(
             prefix=f".{ckpt_path.name}.", suffix=".tmp", dir=str(ckpt_path.parent))
         os.close(fd)

@@ -1,0 +1,204 @@
+{
+  "status": "AUDITED_NATIVE_EXACT_UINT8_FRAME_CHECKPOINT",
+  "source_sha256": "590e044d382a318ea71f36f982e789febb07d883f451f152ed450f3d2af899c5",
+  "fixtures": 6,
+  "actual_native_records": 120,
+  "actual_matched_physical_ticks": 864,
+  "native_graph_reads": 360,
+  "actual_isolated_swr_calls": 18,
+  "rejected_without_mutation": 54,
+  "by_count": {
+    "8": {
+      "dense_bytes": 19719397,
+      "legacy_bytes": 19620325,
+      "uint8_bytes": 19600582,
+      "frame_bytes": 35736,
+      "legacy_saving": 0.0050240887183314875,
+      "uint8_saving": 0.0060252856616254125,
+      "additional_whole_file_saving": 0.0010062524448498644
+    },
+    "32": {
+      "dense_bytes": 21961751,
+      "legacy_bytes": 21563105,
+      "uint8_bytes": 21487932,
+      "frame_bytes": 142525,
+      "legacy_saving": 0.018151831336217228,
+      "uint8_saving": 0.021574736914192316,
+      "additional_whole_file_saving": 0.0034861862426585066
+    }
+  },
+  "legacy": {
+    "status": "AUDITED_NATIVE_FRAME_CHECKPOINT",
+    "source_sha256": "590e044d382a318ea71f36f982e789febb07d883f451f152ed450f3d2af899c5",
+    "fixtures": 6,
+    "totals": {
+      "records": 120,
+      "native_file_bytes": 41681148,
+      "packed_file_bytes": 41183430,
+      "frame_bytes": 178261,
+      "rejected_attempts": 30,
+      "actual_physical_ticks": 576,
+      "actual_graph_reads": 240,
+      "actual_isolated_swr_calls": 12,
+      "actual_apical_updates": 112,
+      "actual_accepted_transitions": 32
+    },
+    "whole_file_saving": 0.011941081853119817,
+    "by_count": {
+      "8": {
+        "fixtures": 3,
+        "native_file_bytes": 19719397,
+        "packed_file_bytes": 19620325,
+        "frame_bytes": 35736,
+        "whole_file_saving": 0.0050240887183314875
+      },
+      "32": {
+        "fixtures": 3,
+        "native_file_bytes": 21961751,
+        "packed_file_bytes": 21563105,
+        "frame_bytes": 142525,
+        "whole_file_saving": 0.018151831336217228
+      }
+    },
+    "timings": [
+      {
+        "seed": 181,
+        "count": 8,
+        "native_save_seconds": 0.07559552600287134,
+        "packed_save_seconds": 0.12541706399497343,
+        "native_load_seconds": 0.28055695099465083,
+        "packed_load_seconds": 0.36304884499986656
+      },
+      {
+        "seed": 181,
+        "count": 32,
+        "native_save_seconds": 0.08398606400442077,
+        "packed_save_seconds": 0.2861779239974567,
+        "native_load_seconds": 0.556320534000406,
+        "packed_load_seconds": 0.696189215996128
+      },
+      {
+        "seed": 191,
+        "count": 8,
+        "native_save_seconds": 0.049162331997649744,
+        "packed_save_seconds": 0.1188620569955674,
+        "native_load_seconds": 0.3286279250023654,
+        "packed_load_seconds": 0.4412210600057733
+      },
+      {
+        "seed": 191,
+        "count": 32,
+        "native_save_seconds": 0.07051112299814122,
+        "packed_save_seconds": 0.2862029509997228,
+        "native_load_seconds": 0.4642404810001608,
+        "packed_load_seconds": 0.6902082160013379
+      },
+      {
+        "seed": 193,
+        "count": 8,
+        "native_save_seconds": 0.03883395499724429,
+        "packed_save_seconds": 0.112818055000389,
+        "native_load_seconds": 0.3397385479984223,
+        "packed_load_seconds": 0.406042829999933
+      },
+      {
+        "seed": 193,
+        "count": 32,
+        "native_save_seconds": 0.07801033099531196,
+        "packed_save_seconds": 0.2722688409994589,
+        "native_load_seconds": 0.473850094997033,
+        "packed_load_seconds": 0.7398060760024237
+      }
+    ],
+    "G3_tested": false,
+    "release_permitted": false
+  },
+  "uint8": {
+    "status": "AUDITED_NATIVE_FRAME_CHECKPOINT",
+    "source_sha256": "590e044d382a318ea71f36f982e789febb07d883f451f152ed450f3d2af899c5",
+    "fixtures": 6,
+    "totals": {
+      "records": 120,
+      "native_file_bytes": 41681148,
+      "packed_file_bytes": 41088514,
+      "frame_bytes": 178261,
+      "rejected_attempts": 30,
+      "actual_physical_ticks": 576,
+      "actual_graph_reads": 240,
+      "actual_isolated_swr_calls": 12,
+      "actual_apical_updates": 112,
+      "actual_accepted_transitions": 32
+    },
+    "whole_file_saving": 0.014218274410292109,
+    "by_count": {
+      "8": {
+        "fixtures": 3,
+        "native_file_bytes": 19719397,
+        "packed_file_bytes": 19600582,
+        "frame_bytes": 35736,
+        "whole_file_saving": 0.0060252856616254125
+      },
+      "32": {
+        "fixtures": 3,
+        "native_file_bytes": 21961751,
+        "packed_file_bytes": 21487932,
+        "frame_bytes": 142525,
+        "whole_file_saving": 0.021574736914192316
+      }
+    },
+    "timings": [
+      {
+        "seed": 181,
+        "count": 8,
+        "native_save_seconds": 0.07559552600287134,
+        "packed_save_seconds": 0.12450189999799477,
+        "native_load_seconds": 0.28055695099465083,
+        "packed_load_seconds": 0.37845334699522937
+      },
+      {
+        "seed": 181,
+        "count": 32,
+        "native_save_seconds": 0.08398606400442077,
+        "packed_save_seconds": 0.28893057700042846,
+        "native_load_seconds": 0.556320534000406,
+        "packed_load_seconds": 0.6834865109995008
+      },
+      {
+        "seed": 191,
+        "count": 8,
+        "native_save_seconds": 0.049162331997649744,
+        "packed_save_seconds": 0.11736097899847664,
+        "native_load_seconds": 0.3286279250023654,
+        "packed_load_seconds": 0.39198257100360934
+      },
+      {
+        "seed": 191,
+        "count": 32,
+        "native_save_seconds": 0.07051112299814122,
+        "packed_save_seconds": 0.27170693300286075,
+        "native_load_seconds": 0.4642404810001608,
+        "packed_load_seconds": 0.6766178679972654
+      },
+      {
+        "seed": 193,
+        "count": 8,
+        "native_save_seconds": 0.03883395499724429,
+        "packed_save_seconds": 0.11934302000008756,
+        "native_load_seconds": 0.3397385479984223,
+        "packed_load_seconds": 0.3849363600020297
+      },
+      {
+        "seed": 193,
+        "count": 32,
+        "native_save_seconds": 0.07801033099531196,
+        "packed_save_seconds": 0.2792312800011132,
+        "native_load_seconds": 0.473850094997033,
+        "packed_load_seconds": 0.6556945010015625
+      }
+    ],
+    "G3_tested": false,
+    "release_permitted": false
+  },
+  "G3_tested": false,
+  "release_permitted": false
+}
