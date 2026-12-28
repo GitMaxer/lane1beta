@@ -13,10 +13,10 @@ import torch
 from ziwago.cortex import spiking_language as sl
 
 @torch.no_grad()
-def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None):
+def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None,mode="both"):
     if (weights.ndim!=2 or read.ndim!=1 or scores.ndim!=1 or weights.shape!=(len(read),len(scores))
         or type(target) is not int or type(eos) is not int or not 0<=target<len(scores) or not 0<=eos<len(scores)
-        or len(scores)<3 or not 0<gain<=2.5 or not 1<=cap<=2
+        or mode not in ("both","content_only","termination_only") or len(scores)<3 or not 0<gain<=2.5 or not 1<=cap<=2
         or not 0<=content_margin<=1 or not 0<=stop_margin<=1 or anchor_norms.shape!=(len(scores),)
         or not bool(torch.isfinite(read).all() and torch.isfinite(scores).all() and torch.isfinite(anchor_norms).all())):
         raise ValueError("invalid bounded local split geometry")
@@ -46,34 +46,35 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
     if target==eos:
         others=s.clone();others[eos]=-torch.inf
         gap=float(s[eos]-others.max())
-        a=min(gain,max(0.,stop_margin-gap)/x2)
+        a=0. if mode=="content_only" else min(gain,max(0.,stop_margin-gap)/x2)
         if a:change(eos,a)
         receipt=dict(role="STOP",target=target,eos=eos,role_margin_before=gap,
                      content_step=0.,eos_step=a)
     else:
         others=s.clone();others[eos]=-torch.inf;others[target]=-torch.inf
         gap=float(s[target]-others.max())
-        a=min(gain,max(0.,content_margin-gap)/x2)
+        a=0. if mode=="termination_only" else min(gain,max(0.,content_margin-gap)/x2)
         new_target=change(target,a) if a else float(s[target])
         e_gap=new_target-float(s[eos])
-        b=min(gain,max(0.,stop_margin-e_gap)/x2)
+        b=0. if mode=="content_only" else min(gain,max(0.,stop_margin-e_gap)/x2)
         if b:change(eos,-b)
         receipt=dict(role="CONTINUE",target=target,eos=eos,role_margin_before=e_gap,
                      content_margin_before=gap,content_step=a,eos_step=-b)
-    receipt.update(actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
+    receipt.update(mode=mode,actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
                    requested_delta_norm=math.sqrt(x2*(receipt["content_step"]**2+receipt["eos_step"]**2)),
                    guard_rows=guard_rows)
     return receipt
 
 @contextmanager
-def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None):
+def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None):
     """Native credit validation remains stock; only actual projector call patched."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("full vocabulary and EOS must be registered")
     if loop.projector_optimizer!="sgd" or loop.projector_weight_decay!=0.:
         raise ValueError("pilot admits only stock SGD/no decay")
     original_learn=sl.SpikingLanguageLoop.learn;original_update=sl._update_projector
-    norms=loop.w_projector.detach().double().norm(dim=0).cpu()
+    norms=(loop.w_projector.detach().double().norm(dim=0).cpu() if source_norms is None else source_norms.detach().clone().cpu())
+    if norms.shape!=(len(loop.token_ids),):raise ValueError("fixed source norm budget mismatch")
     eos=loop.token_to_col[eos_token_id];ids=tuple(loop.token_ids);rows=[];active=None;guard=None
     if protected_features is not None:
         from .native_guarded_local_projector import TraceGuard
@@ -106,7 +107,7 @@ def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_m
             raise RuntimeError("current local readout not actual native score receipt")
         active["call_count"]+=1
         r=local_split_delta(weights,features,active["scores"],active["target"],eos,gain=float(gain),
-                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard)
+                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard,mode=mode)
         active["local"]=r
         return r["requested_delta_norm"],r["actual_delta_norm"]
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update

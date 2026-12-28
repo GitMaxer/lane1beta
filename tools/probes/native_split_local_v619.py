@@ -28,7 +28,7 @@ def memory_pin(core):
     h=core.life.hippo.episodic;d=h.vsa_dht
     return data_sha256((h.episodes,d.episode_slot_codes,d.episodes_vsa,d.next_ep_id))
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,guarded_only=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,guarded_only=False,staged_only=False):
     loop=core.spiking_language_loop
     # Encode training prompts first; tokenizer cache is part of native state.
     # This operation is identical and outside the arm admission.
@@ -56,8 +56,9 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         state["guard_actual_A_trace"]=dict(rows=len(y),feature_sha256=data_sha256(protected),target_sha256=data_sha256(protected_targets),
             capture_ticks=sum(r[2]["physical_ticks"] for r in captures),receipts=[r[2] for r in captures],training_only=True);save()
     snapshot=core.export_runtime_state();pin=data_sha256(snapshot);anchor=digest(core);mem=memory_pin(core)
-    arms=("split","guarded") if guarded_only else ("stock","split")
+    arms=("staged",) if staged_only else (("split","guarded") if guarded_only else ("stock","split"))
     state["local_protocol"]=dict(arms=list(arms),B_replay_doses=[1,4],mixed_replay_after_B=1,
+          staged_plan=["content_only","content_only","content_only","termination_only","both"] if staged_only else None,
           B_pairs=len(Bpairs),A_pairs=len(Apairs),refusal_pairs=len(Upairs),refusal_text=REFUSAL,
           refusal_training_prompts=U_TRAIN,refusal_heldout=[dict(case_id=c.case_id,prompt=c.prompt,accepted=c.accepted) for c in U_HELD],
           stock_projection_flags=dict(representation=False,mesh_synapse=False,projector=True),same_owner_anchor=anchor,source_memory_sha=mem)
@@ -81,21 +82,30 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         loop=core.spiking_language_loop
         W_before=loop.w_projector.detach().clone()
         all_rows=[];state["local_arms"][arm]=dict(stages={});save()
+        source_norms=loop.w_projector.detach().double().norm(dim=0).cpu() if arm=="staged" else None
         manager=(scoped_split_projector(loop,core.eos_token_id,protected_features=protected if arm=="guarded" else None,
                   protected_targets=protected_targets if arm=="guarded" else None) if arm in ("split","guarded") else contextlib.nullcontext([]))
         with manager as receipts:
+            def teach(pairs,mode="both"):
+                learn(True)
+                if arm=="staged":
+                    with scoped_split_projector(loop,core.eos_token_id,mode=mode,source_norms=source_norms) as observed:
+                        w=wave(pairs)
+                    receipts.extend(observed)
+                else:w=wave(pairs)
+                learn(False);all_rows.append(w)
             for n in range(1,5):
-                learn(True);all_rows.append(wave(Bpairs));learn(False)
+                teach(Bpairs,("content_only" if n<=3 else "termination_only") if arm=="staged" else "both")
                 if n in (1,4):
                     state["local_arms"][arm]["stages"][f"B{n}"]=dict(result=evaluate_all(),replay=list(all_rows),
                              local_receipts=list(receipts));save()
             # Fixed balanced source replay + supervised refusals; never use
             # target/heldout examples from a prior evaluation to tune dose.
             mixed=[p for pair2 in zip(Apairs,Bpairs,strict=True) for p in pair2]+Upairs
-            learn(True);all_rows.append(wave(mixed));learn(False)
+            teach(mixed)
             state["local_arms"][arm]["stages"]["mixed_refusal"]=dict(result=evaluate_all(),
                        replay=list(all_rows),local_receipts=list(receipts));save()
-        if arm in ("split","guarded"):
+        if arm in ("split","guarded","staged"):
             # The only columns permitted: actual teacher tokens (incl EOS),
             # not a whitelist for inference, validated over the entire W.
             supported={loop.token_to_col[t] for p in Bpairs+Apairs+Upairs for t in p.response_ids}
@@ -116,10 +126,10 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     state["local_matched_anchor_restored"]=True;save()
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seeds",type=int,nargs="+",default=[6091]);p.add_argument("--guarded",action="store_true")
+    p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seeds",type=int,nargs="+",default=[6091]);p.add_argument("--guarded",action="store_true");p.add_argument("--staged",action="store_true")
     a=p.parse_args();torch.set_num_threads(1);a.out.mkdir(parents=True,exist_ok=True)
     for seed in a.seeds:
         path=a.out/f"seed-{seed}.json";from functools import partial
-        run(seed,a.assets,path,b_hippocampus_only=True,local_protocol=partial(protocol,guarded_only=a.guarded))
+        run(seed,a.assets,path,b_hippocampus_only=True,local_protocol=partial(protocol,guarded_only=a.guarded,staged_only=a.staged))
         d=json.loads(path.read_text());print(seed,d["status"],{k:{n:{x:v["completed_correct"] for x,v in s["result"].items()} for n,s in a["stages"].items()} for k,a in d.get("local_arms",{}).items()},flush=True)
 if __name__=="__main__":main()

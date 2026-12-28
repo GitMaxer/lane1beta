@@ -42,3 +42,12 @@ def test_actual_native_teacher_consumes_credit_and_changes_only_supported_column
     mask=torch.tensor([i not in active for i in range(len(loop.token_ids))])
     assert torch.equal(loop.w_projector[:,mask],old[:,mask])
     assert all(r["ticks"] for r in rows)
+
+def test_fixed_local_content_and_termination_modes_disjoint_writes():
+    w,x,n=fixture();base=w.clone()
+    r=local_split_delta(w,x,x@w,0,2,gain=.2,anchor_norms=n,mode="content_only")
+    assert set(r["actual_columns"])<={0} and torch.equal(w[:,2],base[:,2])
+    prior=w.clone();r=local_split_delta(w,x,x@w,2,2,gain=.2,anchor_norms=n,stop_margin=.5,mode="content_only")
+    assert not r["actual_columns"] and torch.equal(prior,w)
+    r=local_split_delta(w,x,x@w,0,2,gain=.2,anchor_norms=n,stop_margin=.5,mode="termination_only")
+    assert set(r["actual_columns"])<={2} and torch.equal(w[:,:2],prior[:,:2])
