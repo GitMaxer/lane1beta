@@ -3661,6 +3661,9 @@ class SparselyGatedCorticalMoE:
                 "bio_rwkv": bio_rwkv_telemetry,
                 "synaptic_mesh": dict(mesh_pattern.telemetry),
             }
+        from ziwago.research.cam_eligibility_frames import capture_eligibility_if_scoped
+        cam_zonal_eligibility, cam_recurrent_eligibility = capture_eligibility_if_scoped(
+            self, self.global_clock_tick, mesh_pattern.zonal_eligibility, mesh_pattern.recurrent_eligibility)
         zone_event_frame = ZoneEventFrame(
             tick_id=self.global_clock_tick,
             active_zone_ids=tuple(active_ids),
@@ -3676,8 +3679,8 @@ class SparselyGatedCorticalMoE:
             mesh_activity=mesh_pattern.activity.detach(),
             mesh_winner_zones=mesh_pattern.winner_zone.detach(),
             mesh_final_source=mesh_pattern.final_source.detach(),
-            mesh_zonal_eligibility=mesh_pattern.zonal_eligibility,
-            mesh_recurrent_eligibility=mesh_pattern.recurrent_eligibility,
+            mesh_zonal_eligibility=cam_zonal_eligibility,
+            mesh_recurrent_eligibility=cam_recurrent_eligibility,
             refractory_dwell_by_zone=(
                 refractory_dwell_by_zone if capture_refractory_dwell else None),
             recurrent_telemetry=recurrent_telemetry,

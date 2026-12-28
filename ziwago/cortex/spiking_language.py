@@ -144,12 +144,19 @@ def _frame_credit_stamp(loop, frame, fallback_ids):
             _receipt_version(state.get("da_phasic")),
             _receipt_version(state.get("nmda_gain", 1.0)),
         )
-    return (id(frame), frame.tick_id, ids, slots, chemical,
-            tuple((name, _stamp(t)) for name in (
-                "mesh_activity", "mesh_final_source", "mesh_winner_zones",
-                "zone_afferents", "spikes_by_zone", "mesh_zonal_eligibility",
-                "mesh_recurrent_eligibility", "zone_weights", "router_input")
-                if torch.is_tensor(t := getattr(frame, name, None))))
+    payload_stamps = []
+    for name in ("mesh_activity", "mesh_final_source", "mesh_winner_zones",
+                 "zone_afferents", "spikes_by_zone", "mesh_zonal_eligibility",
+                 "mesh_recurrent_eligibility", "zone_weights", "router_input"):
+        value = getattr(frame, name, None)
+        if torch.is_tensor(value):
+            payload_stamps.append((name, _stamp(value)))
+        elif value is not None and name in ("mesh_zonal_eligibility", "mesh_recurrent_eligibility"):
+            from ziwago.research.cam_eligibility_frames import eligibility_stamp_if_packed
+            stamp = eligibility_stamp_if_packed(value)
+            if stamp is not None:
+                payload_stamps.append((name, stamp))
+    return (id(frame), frame.tick_id, ids, slots, chemical, tuple(payload_stamps))
 
 
 def _credit_stamp(loop, out, scores):
@@ -724,6 +731,8 @@ class SpikingLanguageLoop:
                 raise ValueError("Mesh credit requires ordered tick IDs and one population per frame")
             zonal = frame.mesh_zonal_eligibility
             recurrent = frame.mesh_recurrent_eligibility
+            from ziwago.research.cam_eligibility_frames import resolve_eligibility_if_scoped
+            zonal, recurrent = resolve_eligibility_if_scoped(self, frame, zonal, recurrent)
             if zonal is None and recurrent is None:
                 continue
             if not isinstance(zonal, torch.Tensor) or not isinstance(recurrent, torch.Tensor):
