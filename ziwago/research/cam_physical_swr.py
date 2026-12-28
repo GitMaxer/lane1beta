@@ -11,7 +11,7 @@ _SCOPE = ContextVar("cam_physical_swr", default=None)
 
 
 @contextmanager
-def physical_swr_trial(wrapper, *, mode, anchor_sha256, source_sha256, disposable=False):
+def physical_swr_trial(wrapper, *, mode, anchor_sha256, source_sha256, disposable=False, max_bouts=1):
     from .cam_stepwise import _identity
     from ziwago.organism.trainer_handoff import data_sha256, runtime_source_sha256
     from ziwago.organism_core import ZiwagoOrganism
@@ -23,6 +23,7 @@ def physical_swr_trial(wrapper, *, mode, anchor_sha256, source_sha256, disposabl
     if (type(wrapper) is not ZiwagoOrganism or type(hippo) is not DualHippocampus
             or type(hippo.episodic) is not Hippocampus
             or mode not in ("native", "chronological", "balanced", "utility")
+            or type(max_bouts) is not int or not 1 <= max_bouts <= 4
             or disposable is not True or _SCOPE.get() is not None
             or wrapper.evaluation_depth or core._evaluation_depth or life.training_active
             or not core.learning_enabled or not life.learning_enabled
@@ -34,7 +35,7 @@ def physical_swr_trial(wrapper, *, mode, anchor_sha256, source_sha256, disposabl
         raise ValueError("Exact bounded disposable physiological SWR owner required")
     state = dict(wrapper=wrapper, core=core, hippo=hippo,
                  owner=hippo.episodic, bank=data_sha256(hippo.episodic.episodes),
-                 mode=mode, start_tick=int(core.chemistry.tick), rows=[])
+                 mode=mode, max_bouts=max_bouts, start_tick=int(core.chemistry.tick), rows=[])
     t = _SCOPE.set(state)
     try:
         yield state["rows"]
@@ -56,8 +57,14 @@ def physical_swr_call_if_scoped(wrapper, sample):
     c = wrapper.core_organism
     h = c.life.hippo
     ch = c.chemistry
+    onset = wrapper._last_nrem_transition(ch)
+    bout_tick = onset[1] if onset else None
+    report_onset = c.life.sleep_report.get("started_tick")
     if (c is not s["core"] or h is not s["hippo"] or h.episodic is not s["owner"]
-            or s["rows"] or ch.phase != "nrem" or wrapper.evaluation_depth
+            or len(s["rows"]) >= s["max_bouts"] or ch.phase != "nrem" or wrapper.evaluation_depth
+            or type(bout_tick) is not int or bout_tick != report_onset
+            or bout_tick < s["start_tick"] or int(ch.tick) < bout_tick
+            or (s["rows"] and bout_tick <= s["rows"][-1]["bout_tick"])
             or c._evaluation_depth or c.life.training_active
             or not c.learning_enabled or not c.life.learning_enabled
             or sample["sample_source"] != "physical_tick"
@@ -68,7 +75,8 @@ def physical_swr_call_if_scoped(wrapper, sample):
             or data_sha256(h.episodic.episodes) != s["bank"]):
         raise RuntimeError("Missing physical NREM or exact resident SWR provenance")
     before = h.episodic.w_ca3_seq.clone()
-    row = dict(mode=s["mode"], physical_tick=int(ch.tick), elapsed_nrem_ms=sample["elapsed_nrem_ms"],
+    row = dict(mode=s["mode"], physical_tick=int(ch.tick), bout_tick=bout_tick,
+               bout_number=len(s["rows"])+1, elapsed_nrem_ms=sample["elapsed_nrem_ms"],
                zone_ado=sample["zone_ado_mean"], ach=sample["ach"],
                zone_atp_mean=float(ch.zone_atp.mean()), bank_sha256=s["bank"])
     report = {}

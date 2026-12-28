@@ -29,3 +29,21 @@ def test_real_sleep_closed_and_attested_chronological_callbacks():
         assert row["apical_delta_norm"]>0
     assert len(arms["chronological"]["proved_edges"])==3
     assert len(arms["native"]["proved_edges"])==0
+
+
+def test_multibout_bound_and_exact_anchor_fail_before_mutation():
+    from tools.probes.cam_native_phase6 import _build_forks
+    from ziwago.organism_core import ZiwagoOrganism
+    from ziwago.research.cam_stepwise import _identity
+    from ziwago.organism.trainer_handoff import runtime_source_sha256
+    c,*_=_build_forks(17)
+    w=ZiwagoOrganism.__new__(ZiwagoOrganism)
+    w.core_organism=c;w.evaluation_depth=0;c.external_sleep_phase_fn=w._on_sleep_phase
+    before=_identity(c)
+    source=runtime_source_sha256()
+    for bound in (0,5,True,1.5):
+        with pytest.raises(ValueError,match="Exact bounded"):
+            with physical_swr_trial(w,mode="chronological",anchor_sha256=before,
+                                    source_sha256=source,disposable=True,max_bouts=bound):
+                pytest.fail("Invalid scope admitted")
+        assert _identity(c)==before
