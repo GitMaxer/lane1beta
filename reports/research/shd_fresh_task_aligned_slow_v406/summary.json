@@ -1,0 +1,116 @@
+{
+  "seed": 4511,
+  "baseline_acquisition_ticks": 14400,
+  "source_frozen_policy": {
+    "native": 0.0,
+    "readout_only": 0.0,
+    "task": 0.5,
+    "shuffled_label": 6.0
+  },
+  "run": {
+    "seed": 4511,
+    "frozen": {
+      "native": 0.0,
+      "readout_only": 0.0,
+      "task": 0.5,
+      "shuffled_label": 6.0
+    },
+    "source_validation_count": 20,
+    "source_fit": {
+      "source_training_recordings": 60,
+      "memory_dimension": 16
+    },
+    "source_observed_recordings": 60,
+    "validation_grid": [],
+    "actual_native_runs": 400,
+    "actual_native_ticks": 48000,
+    "records": [
+      {
+        "mode": "native",
+        "gain": 0.0,
+        "correct": 5,
+        "n": 40,
+        "mse": 0.06234779208898544,
+        "spikes": 2773,
+        "physical_ticks": 4800,
+        "silent_injection": 0,
+        "current_rms": 0.0,
+        "peak": 0.0,
+        "elapsed_ns": 3481204205,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9478616153491246,
+          "input_projection_bytes": 512,
+          "model": null
+        }
+      },
+      {
+        "mode": "readout_only",
+        "gain": 0.0,
+        "correct": 7,
+        "n": 40,
+        "mse": 0.060508716851472855,
+        "spikes": 2773,
+        "physical_ticks": 4800,
+        "silent_injection": 0,
+        "current_rms": 0.0,
+        "peak": 0.0,
+        "elapsed_ns": 3559416587,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9478616153491246,
+          "input_projection_bytes": 512,
+          "model": null
+        }
+      },
+      {
+        "mode": "task",
+        "gain": 0.5,
+        "correct": 5,
+        "n": 40,
+        "mse": 0.06180771440267563,
+        "spikes": 2831,
+        "physical_ticks": 4800,
+        "silent_injection": 1854,
+        "current_rms": 0.29437217813337785,
+        "peak": 0.4999856650829315,
+        "elapsed_ns": 4542924544,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9478616153491246,
+          "input_projection_bytes": 512,
+          "model": {
+            "decoder_bytes": 4864
+          }
+        }
+      },
+      {
+        "mode": "shuffled_label",
+        "gain": 6.0,
+        "correct": 9,
+        "n": 40,
+        "mse": 0.06663060933351517,
+        "spikes": 4143,
+        "physical_ticks": 4800,
+        "silent_injection": 1854,
+        "current_rms": 2.8146126203746547,
+        "peak": 5.999678134918213,
+        "elapsed_ns": 4528962955,
+        "memory": {
+          "state_bytes": 64,
+          "parameter_bytes": 80,
+          "spectral_radius": 0.9478616153491246,
+          "input_projection_bytes": 512,
+          "model": {
+            "decoder_bytes": 4864
+          }
+        }
+      }
+    ],
+    "release_permitted": false
+  },
+  "release_permitted": false
+}
