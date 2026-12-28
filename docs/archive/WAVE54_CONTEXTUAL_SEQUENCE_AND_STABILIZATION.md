@@ -157,3 +157,63 @@ The follow-up re-tests native free generation without the actuator, both full
 sequence and onset-only, and the same two short sleep/awake cycles. This is a
 new preregistered mechanism hypothesis after an observed failure, not a claim
 that pump feedback succeeded. No tuning on expected protected responses.
+
+## Observed costed-calcium follow-up (2026-12-28)
+
+[Source 348fdb2](https://github.com/GitMaxer/lane1beta/commit/348fdb20acc1a1dd03a1da611e8164606ea1479c),
+[Tests #549](https://github.com/GitMaxer/lane1beta/actions/runs/52298253909),
+[raw native artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52298253909/artifacts/18049259652).
+Native test passed (scope restoration and actual cost checks included),
+source remained intact. All six schedules were 96 physical training ticks,
+with 72 base + 42 localization + 576 lessons + 192 waits = 882 ticks; 2624
+additional executed free-recall ticks. Original four-arm measurements
+reproduced. Two cycles per arm naturally completed; all controls stayed awake.
+
+| Full sequence arm | Scored onset /6 | Scored continuation /12 | Scored EOS /6 | Scored total /24 | Final free first events /4 | Final exact train answer /2 |
+|---|---:|---:|---:|---:|---:|---:|
+| native | 3 | 9 | 5 | 17 | 4 | 0 |
+| AHP pulse | 6 | 10 | 4 | 20 | 0 | both unavailable |
+| costed calcium | 6 | 11 | 6 | 23 | 4 | 0 |
+
+* The costed full-sequence arm applied the native pump at all 48 plastic
+  teacher ticks (not query ticks). Across active zone-tick observations,
+  measured EXTRA calcium removal totaled 9.6518222913 trace units; native
+  pump load 38.6072891653 (4× removal), charged by the native metabolic load
+  owner. The onset-only pump arm removed 9.7990284115, load 39.1961136460.
+* At the final unactuated free recall, calcium range full sequence was
+  5.4387–5.4684 with costed clearance, 6.7630–6.9411 native and
+  9.6210–10.2961 with AHP pulses. Corresponding AHP conductance ranges
+  0.21745–0.21864, 0.27039–0.27751, 0.38467–0.41167; min ATP 0.88006,
+  0.89596, 0.88112. This is measured stabilization at an energy cost on
+  this small fixture, not a proof of safety or benefit at real scale.
+* In onset-calcium, scored onset credit 5/6 (native 3/6), no refractory
+  blocked suprathreshold events in the three training rounds. Both trained
+  onsets correct after round 3 (`Agent Agent Agent Agent`,
+  `Person Person Person Person`) and retained after both natural sleep
+  cycles (`Agent Agent Agent Agent`, `Person Person Agent` at cycle 2) and
+  matched awake controls (2/2). Onset-native retained 1/2. All full answers
+  remained incorrect. Neither protected baseline answer was exactly known.
+* Full-sequence-calcium reached 23/24 scored positions with only one missing
+  continuation, and native pre-update EOS correct 6/6. However onset
+  teacher argmax correct was 0/6; final free answers both `.` followed by
+  learned EOS. More event availability/teacher loss improvement is not
+  enough to overcome position imbalance or ensure full sequence recall.
+* All 12 sleep cycles (24 real replay attempts, zero control attempts)
+  completed with positive located transfers and no consumed-without-transfer
+  or changes-outside-cue audit violations. Queue accounting reconciled all
+  24 removals as OLD base entries; **none** of the new Wave54 presentation
+  cohort was replayed in the bounded test. Sleep benefit for new learned
+  sequences is therefore unestablished. Onset-calcium sleep/awake
+  differences in later tokens are not exact-answer retention or a sleep
+  advantage.
+
+### Next research gates
+
+Costed Ca clearance is now a qualified physiological candidate, NOT a live
+policy. Separate the next two bottlenecks: (1) position-aware native CE
+balance (onset / continuation / natural EOS), context discrimination and
+post-acquisition full answer tests; never mask EOS or fit protected prompts;
+(2) age/cohort-aware native replay allocation with verified positive transfer
+for old and newly acquired events, equal physical budgets, known protected
+baseline and multiple cycles. Require independent seeds, calibrated cost
+sweep and actual checkpoint transfer before any live change.
