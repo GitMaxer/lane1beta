@@ -1715,3 +1715,54 @@ No external executable, mutable cache, callback, or live owner mutation.
   dedicated CPU Actions workflow; no changes to main, trainer, core, speech,
   new neuron count or biological claims. This is a controlled-prefix
   laboratory test, not a fully autonomous speech context boundary detector.
+
+## Wave 53 — Adaptive Connectome Consolidation (research only)
+
+* Wave52's row overlays were effective relative to dense images, but no
+  cross-bank whole-row deduplication occurred in the native cohort. Split
+  structural identity (target + generation) from weight, signed credit
+  and importance into four independent immutable exact component pools.
+  Reconstruct all five native fields bitwise; no shared mutable learner
+  state, averaging, or change to frozen prefix. UID quarantine and expiry
+  inherit Wave52. Report portable numeric/index payload; compare also
+  against Wave52 normalized to compact uint32 row/uint32 pool index
+  (8 bytes/reference rather than 36). Factorized portable index: uint32
+  row, uint8 group mask, uint32 ID per changed component; actual binary
+  payload length checked, outer metadata and Python allocation excluded.
+* Causal motif consensus: a (source,target) direction must have >=2 distinct
+  other active UID witnesses, each from an actually accepted native
+  intervention with generation, nomination cutoff, later validation
+  episode ID and gain, and each still occupying the matching current
+  positive contact. Bounded registry; replaced/expired and quarantined
+  witnesses cannot count incorrectly. Registry cost reported separately.
+  Reuse only prioritizes a locally nominated candidate after 4 instead of
+  8 delivered observations, max 3 fast attempts per UID. No initial graft,
+  donor weight/credit copy, reduced energy charges or unconditional
+  admission. Separate later 4-episode native off/on causal verification
+  with original gain, harm veto, generation, cap and rollback contract.
+  Recheck donor consensus before validation; if lost, abandon fast attempt.
+  This is shared structural storage plus a causal structural prior, not
+  execution of a consolidated common learned graph.
+* Four paired arms: unmodified Wave52 scheduling/storage, exact factorized
+  storage with unchanged scheduling (bitwise parity required), unconditional
+  rapid 4+4 growth (short-window control), and consensus-gated adaptive
+  4+4/8+8. All use one private native mesh, same physical tape and native
+  credit policy, same global edit/probe energy limits. Fresh six seeds
+  5303/5309/5311/5323/5333/5347; five regimes (reuse, partial, conflict,
+  ordered identical marker set, blind absent marker). Two 96-trial donor
+  stages with shared teacher associations but different physical prefix
+  context; one 96-trial previously unseen recipient stage with same,
+  partially shared or contradictory associations. Random native recurrent
+  targets with one vacant slot, deliberately controlled sensory identity
+  encoder. 120 runs/34,560 planned training episodes. No teacher IDs
+  enter routing, selection or consolidation. Ten held-out checkpoints
+  including recipient at +8/+16/+32/+48/+96, three same-waveform context
+  evaluations per cue, physically identical no-marker negative triplets.
+* Per-episode graph/credit/route receipts, live motif witnesses, fast
+  nomination and later validation IDs, budget, component payload, activity
+  and checkpoint hashes, seed-specific deltas and actual timing saved.
+  Exact baseline/factorized parity, not a quality assumption for adaptive
+  mode. Prioritization tested against unconditional short window; no
+  claim of universal transfer, speedup, speech or production GPU value.
+  Four pure and three native tests, smoke and full dedicated CPU workflow.
+  No modification to main, core, trainer or Wave52 implementation.
