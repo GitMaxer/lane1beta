@@ -3,6 +3,7 @@ import torch
 from .fresh_replay import identity
 from .replay_qualification import opportunity_profile, qualified_capture
 from .replay_mass import MASS_TOL
+from .contact_allocation import SUPPORT_SHARE
 from ..organism.trainer_handoff import data_sha256
 
 
@@ -39,12 +40,13 @@ def record_contacts(core, out, record, evidence):
 
 class ContactPolicy:
     def __init__(self, core, fresh, evidence, mode):
-        if mode not in ("observe","strict","fallback") or not set(fresh)<=set(evidence):
+        if mode not in ("observe","strict","fallback",*SUPPORT_SHARE) or not set(fresh)<=set(evidence):
             raise ValueError("Missing or invalid specialization evidence")
         self.core=core
         self.fresh=dict(fresh)
         self.evidence={pid:evidence[pid] for pid in fresh}
         self.mode=mode
+        self.support_share=SUPPORT_SHARE.get(mode)
 
     def masks(self, columns, record):
         pid,tick=identity(record,"wave57")
@@ -70,13 +72,17 @@ class ContactPolicy:
     def scan(self, columns, queue, factor, full):
         masks=[self.masks(columns,r) for r in queue]
         restricted=opportunity_profile(columns,queue,factor,contact_masks=masks)
-        effective=[]; effective_masks=[]; policies=[]
+        effective=[]; effective_masks=[]; selection_masks=[]; policies=[]
         for r,base,post,mask in zip(queue,full,restricted,masks,strict=True):
             pid,_=identity(r,"wave57")
-            strict=pid is not None and self.mode!="observe" and (self.mode=="strict" or post["positive"]>0)
+            allocation=pid is not None and self.support_share is not None
+            strict=pid is not None and self.mode!="observe" and (
+                self.mode=="strict" or self.mode=="capacity_post" or self.mode=="fallback" and post["positive"]>0)
             effective.append({**base,**post} if strict else base)
             effective_masks.append(mask if strict else {})
-            policies.append("post" if strict else "carried" if pid is None else "observe" if self.mode=="observe" else "fallback")
+            selection_masks.append(mask if strict or allocation else {})
+            policies.append(self.mode if allocation else "post" if strict else "carried" if pid is None
+                            else "observe" if self.mode=="observe" else "fallback")
             if post["predicted_l1"]>base["predicted_l1"]+MASS_TOL:
                 raise RuntimeError("Restricted contact opportunity exceeded full cue")
         def union(indices, masks, profiles):
@@ -104,7 +110,15 @@ class ContactPolicy:
                 "fresh_positive_full":sum(full[i]["positive"]>0 for i in fresh),
                 "fresh_positive_post":sum(restricted[i]["positive"]>0 for i in fresh),
                 "policies":policies}
-        return effective,effective_masks,report
+        if self.support_share is not None:
+            # Effective union denotes the physically eligible support set, not
+            # simultaneous transfer under the later released allowance.
+            report.update(support_share=self.support_share,
+                candidate_post_l1=[post["predicted_l1"] if identity(r,"wave57")[0] is not None else None
+                                   for r,post in zip(queue,restricted,strict=True)],
+                candidate_full_l1=[r["predicted_l1"] for r in full],
+                effective_union_semantics="eligible_native_factor_before_budget")
+        return effective,selection_masks,report
 
 
 def guarded_capture(syn,cue,factor,mask,reserve):

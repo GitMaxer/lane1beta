@@ -103,6 +103,8 @@ class FreshReplay:
             raise ValueError("Contact specialization requires matched adaptive replay")
         self.contact_policy=contact_policy
         self.selected_masks={}
+        self.allocation_actual=[]
+        self.allocation_seen=set()
         self.lead_mode=lead_mode
         self.contact_audit=contact_audit
         self._lead_decided=False
@@ -178,7 +180,8 @@ class FreshReplay:
             if self.pace_cycles is not None:
                 self.energy[-1].update(cycle=self.cycle,released_cap=self.released_cap,
                                        applied_mass=self.applied_mass)
-            if permitted and mass_permitted and self.capacity_mode is not None:
+            if permitted and mass_permitted and (self.capacity_mode is not None or
+                    self.contact_policy is not None and self.contact_policy.support_share is not None):
                 from .replay_capacity import nominal_slots
                 if chem.phase!="nrem":
                     raise RuntimeError("Capacity clock requires native NREM")
@@ -236,17 +239,37 @@ class FreshReplay:
         specialization=None
         if self.contact_policy is not None:
             opportunity,masks,specialization=self.contact_policy.scan(columns,queue,factor,full_opportunity)
+        allocation_rank=None
+        allocation_rows=None
+        if self.contact_policy is not None and self.contact_policy.support_share is not None:
+            from .contact_allocation import rank_capacity
+            from .replay_budget import LEAD_FRACTION
+            admission=self.energy[-1]
+            if admission["tick"]!=tick or "capacity_clock" not in admission:
+                raise RuntimeError("Contact allocation lacks physical NREM clock")
+            remaining=max(0.,self.released_cap-self.applied_mass)
+            headroom=0. if self._lead_decided else LEAD_FRACTION*self.mass_cap/self.pace_cycles
+            order,allocation_rank,allocation_rows=rank_capacity(order,full_opportunity,
+                specialization["candidate_post_l1"],allowance=remaining+headroom,
+                slots=admission["capacity_clock"]["estimated_slots"],positives=self.positives,
+                distinct_counts=self.specificity.distinct_by_event,share=self.contact_policy.support_share)
+            allocation_rank.update(current_remaining_l1=remaining,possible_lead_l1=headroom)
         if self.contact_policy is None or self.contact_policy.mode=="observe":
             index, stats = _select_capture_ordered(columns,queue,factor,order)
         else:
-            index=next((i for i in order if opportunity[i]["positive"]),None)
+            ranking=allocation_rows if allocation_rows is not None else opportunity
+            index=next((i for i in order if ranking[i]["status"]=="positive"),None)
             checked=len(order) if index is None else order.index(index)+1
             # The dense physical profiles were already evaluated across the queue.
             cids={item["id"] for r in queue for item in r["columns"]}
             stats={"records_checked":checked,"synapse_checks":len(cids),
                    "dense_cells":sum(columns[cid].w_ff.mask.numel() for cid in cids),
                    "cue_checks":sum(len(r["columns"]) for r in queue),
-                   "predicted_l1":opportunity[index]["predicted_l1"] if index is not None else 0.}
+                   "predicted_l1":ranking[index]["predicted_l1"] if index is not None else 0.}
+        if allocation_rank is not None:
+            if index!=allocation_rank["selected_index"]:
+                raise RuntimeError("Capacity-aware contact selection disagrees with preview")
+            specialization["allocation_ranking"]=allocation_rank
         if specialization is not None:
             self.selected_masks=({id(columns[cid].w_ff):mask for cid,mask in masks[index].items()}
                                  if index is not None else {})
@@ -316,6 +339,22 @@ class FreshReplay:
         if len({item["id"] for item in items})!=len(items):
             raise ValueError("Duplicate replay columns")
         remaining=max(0.,self.released_cap-self.applied_mass)
+        if self.contact_policy is not None and self.contact_policy.support_share is not None and identity(record,self.namespace)[0] is not None:
+            from .contact_allocation import plan_split
+            synapses=[(columns[item["id"]].w_ff,item["pre"]) for item in items]
+            if {id(syn) for syn,_ in synapses}!=set(self.selected_masks) or self.allocation_actual or self.allocation_seen:
+                raise RuntimeError("Missing exact fresh post masks at prewrite")
+            def preview_partition(f,post):
+                return sum(preview_capture(syn,cue,f,contact_mask=self.selected_masks[id(syn)] if post
+                           else ~self.selected_masks[id(syn)])[1] for syn,cue in synapses)
+            plan=plan_split(lambda f:preview_partition(f,True),lambda f:preview_partition(f,False),
+                native_factor,remaining,self.contact_policy.support_share)
+            self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":plan["factor"],
+                            "native_factor":native_factor,"predicted_l1":plan["predicted_l1"],
+                            "cycle":self.cycle,"released_cap":self.released_cap,
+                            "factor_semantics":"max_of_disjoint_partition_factors",
+                            "allocation":{**plan,"expected_columns":len(synapses)}}
+            return plan["factor"]
         def preview(f):
             return sum(preview_capture(columns[item["id"]].w_ff,item["pre"],f,
                 contact_mask=self.selected_masks.get(id(columns[item["id"]].w_ff)))[1] for item in items)
@@ -333,6 +372,25 @@ class FreshReplay:
         if self.pending is None or self.pending[0] is not record:
             raise RuntimeError("Tag reserve lacks selected admission")
         reserve=self.pending[1]["tag_reserve"]
+        allocation=self.mass_plan.get("allocation") if self.mass_plan is not None else None
+        if allocation is not None:
+            from .contact_specialization import guarded_capture
+            def split_capture(syn,cue,factor,return_stats=True):
+                sid=id(syn)
+                if factor!=allocation["factor"] or sid not in self.selected_masks or sid in self.allocation_seen:
+                    raise RuntimeError("Invalid allocated capture write")
+                mask=self.selected_masks[sid]
+                p=guarded_capture(syn,cue,allocation["post_factor"],mask,reserve)
+                s=guarded_capture(syn,cue,allocation["support_factor"],~mask,reserve)
+                result={k:p[k]+s[k] for k in p}
+                self.allocation_seen.add(sid)
+                self.allocation_actual.append({"post_l1":p["applied_transfer_l1"],"support_l1":s["applied_transfer_l1"],
+                    "post_contacts":p["matching_synapses"],"support_contacts":s["matching_synapses"]})
+                if reserve:
+                    self.reserve_receipts.append({k:result[k] for k in
+                        ("reserved_contacts","reserved_tag_l1","tag_before_l1","tag_after_l1","applied_transfer_l1")})
+                return result if return_stats else result["matching_synapses"]
+            return split_capture
         if not reserve and not self.selected_masks:
             return qualified_capture
         def capture(syn,cue,factor,return_stats=True):
@@ -359,6 +417,18 @@ class FreshReplay:
             if (self.mass_plan is None or abs(applied-self.mass_plan["predicted_l1"])>MASS_TOL
                     or self.applied_mass+applied>self.released_cap+MASS_TOL):
                 raise RuntimeError("Actual replay transfer violated prewrite bound")
+            allocation=self.mass_plan.get("allocation")
+            if allocation is not None:
+                rows=self.allocation_actual
+                p=sum(r["post_l1"] for r in rows); s=sum(r["support_l1"] for r in rows)
+                if (len(rows)!=allocation["expected_columns"] or abs(p-allocation["post_predicted_l1"])>MASS_TOL
+                        or abs(s-allocation["support_predicted_l1"])>MASS_TOL or abs(p+s-applied)>MASS_TOL
+                        or s>allocation["support_cap_l1"]+MASS_TOL):
+                    raise RuntimeError("Actual partition transfer disagrees with authorized split")
+                self.mass_plan["allocation"]={**allocation,"actual_post_l1":p,"actual_support_l1":s,
+                                               "actual_by_column":list(rows)}
+                self.allocation_actual.clear()
+                self.allocation_seen.clear()
             self.applied_mass+=applied
             row={**row,"mass_receipt":{**self.mass_plan,"after":self.applied_mass}}
             self.mass_plan=None

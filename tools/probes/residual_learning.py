@@ -23,6 +23,7 @@ LEAD_CAPACITY=("paced_persistent","paced_fixed_lead","paced_adaptive_lead")
 AGREEMENT_ARMS=("residual_observe","residual_stored","residual_stored_agreement")
 CONTACT_CAPACITY=("paced_adaptive_lead","paced_post_strict","paced_post_fallback")
 CODEC_ARMS=("residual_observe","residual_stored_agreement","residual_stored_codec")
+ALLOCATION_CAPACITY=("paced_adaptive_lead","paced_post_fallback","paced_post_capacity","paced_post_adaptive")
 
 
 def training_summary(lessons):
@@ -99,6 +100,12 @@ def capacity_summary(branches):
                 last_contact_union=contact[-1] if contact else None,
                 contact_union_l1_by_capture=[c["union"]["predicted_l1"] for c in contact],
                 max_fraction_of_union_by_capture=[c["max_fraction_of_union"] for c in contact])
+        allocation=[c["mass_receipt"]["allocation"] for c in rows if "allocation" in c.get("mass_receipt",{})]
+        if allocation:
+            result[name]["allocation"]={"fresh_partitioned_captures":len(allocation),
+                "actual_post_l1":sum(r["actual_post_l1"] for r in allocation),
+                "actual_support_l1":sum(r["actual_support_l1"] for r in allocation),
+                "positive_support_captures":sum(r["actual_support_l1"]>0 for r in allocation)}
     baseline_name=next(iter(result))
     baseline=result[baseline_name]
     return {"by_branch":result,"comparisons":{name:{"mass_delta":r["total_l1"]-baseline["total_l1"],
@@ -108,15 +115,15 @@ def capacity_summary(branches):
 
 
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False):
+                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool and type(wave63) is bool and type(wave63b) is bool and sum((wave62,wave63,wave63b))<=1,"Invalid residual learning schedule")
-    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63) else ARMS
-    capacity_arms=CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
-    lead_audit=wave62 or wave63 or wave63b
-    contact_audit=wave63 or wave63b
+             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool and type(wave63) is bool and type(wave63b) is bool and type(wave64) is bool and sum((wave62,wave63,wave63b,wave64))<=1,"Invalid residual learning schedule")
+    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63 or wave64) else ARMS
+    capacity_arms=ALLOCATION_CAPACITY if wave64 else CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
+    lead_audit=wave62 or wave63 or wave63b or wave64
+    contact_audit=wave63 or wave63b or wave64
     acquisition_contacts={} if contact_audit else None
     plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     bank=ResidualBank(core)
@@ -165,7 +172,9 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 if contact_audit and paced:
                     from ziwago.scco.contact_specialization import ContactPolicy
                     lead="adaptive_lead"
-                    contact_policy=ContactPolicy(core,fresh,contact_evidence,{CONTACT_CAPACITY[0]:"observe",CONTACT_CAPACITY[1]:"strict",CONTACT_CAPACITY[2]:"fallback"}[name])
+                    contact_policy=ContactPolicy(core,fresh,contact_evidence,{
+                        "paced_adaptive_lead":"observe","paced_post_strict":"strict","paced_post_fallback":"fallback",
+                        "paced_post_capacity":"capacity_post","paced_post_adaptive":"adaptive_post"}[name])
                 with fresh_replay_scope(core,PERSISTENT_MODE if paced else "fresh_balanced",fresh,
                     namespace="wave57",specificity=specificity,wave58=True,mass_cap=MASS_CAP if paced else None,
                     pace_cycles=cycles if paced else None,pace_cycle_ticks=retention_ticks if paced else None,
@@ -254,11 +263,12 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 "capacity":capacity_summary(capacity)}
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":("native_codec_qualified_credit_contact_specialization" if wave63b else
+    return {"protocol":("native_capacity_aware_contact_allocation" if wave64 else
+                        "native_codec_qualified_credit_contact_specialization" if wave63b else
                         "native_contact_specialization_codec_kernel_only" if wave63 else
                         "native_contact_budget_agreement_gated_credit" if wave62 else
                         "native_capacity_replay_residual_eligibility_learning"),"source_restored":True,
-            "release_permitted":False,**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
+            "release_permitted":False,**({"contact_allocation":"native_post_first_disjoint_partitions"} if wave64 else {}),**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
             "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
                 w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])
                 for name,b in waits),"experiment":result}
