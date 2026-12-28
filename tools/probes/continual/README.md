@@ -32,8 +32,9 @@ from AGENTS.md around each native run. Each log must be a new path.
 ```bash
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m tools.probes.continual.run --assets ROOT --order BA --policy stock --out ba.jsonl
-python -m tools.probes.continual.run --assets ROOT --order AB --policy compensated --out ab.jsonl
-python -m tools.probes.continual.audit ba.jsonl ab.jsonl
+python -m tools.probes.continual.run --assets ROOT --order AB --policy compensated --transfer --out ab.jsonl --stock-out ab-stock.jsonl
+python -m tools.probes.continual.audit ba.jsonl
+python -m tools.probes.continual.audit --paired ab-stock.jsonl ab.jsonl
 python -m pytest -q tests/test_continual_flat.py
 ```
 
@@ -41,6 +42,31 @@ For direct policy comparisons, repeat each order with the same seed across
 policies. Comparing BA stock against AB compensated alone confounds the order
 and the update rule. Compare an individual family at 120/240/360 ticks against
 the same family trained first. The clock age differs across stages.
+
+## Exact comparison and wording transfer
+
+Use `--stock-out` with a protected policy for a common first stage. This costs
+one extra full in-memory runtime snapshot. Both exclusive output files record
+the **same** initial panel, first three waves and evaluations. Count this prefix
+only once for compute or sample size. The protected continuation runs first.
+Native transactional restore then returns to the shared boundary. Its complete
+runtime digest, clock, projector and vocabulary must all match before stock
+can continue. No model file is saved. Elapsed time in either log starts at
+process launch, so the second log includes time spent in the first branch.
+
+`audit --paired` checks both complete logs plus the seed, order, assets, Torch
+version, panel, source, full first-stage decisions, credit targets, frames,
+update norms and restored runtime digests. It rejects different runtime
+hashes, even if every visible answer matches. Independent processes can
+include different wall-clock metadata in the full export. Content IDs in
+`changes` identify gains and losses at each equal training dose.
+
+`--transfer` adds a final 16 generations for the eight heldout items. For
+each, keep the same object and color and swap the two known templates or use
+one previously unseen question. Check BPE distinctness without warming the
+owner's tokenizer cache. The original, swapped and new responses remain
+separate. No transfer prompt enters training or reference selection. This
+is a narrow test of wording sensitivity on explicit color copying.
 
 ## Projector-only experiment within the protected training scope
 

@@ -247,3 +247,71 @@ def test_abstain_before_projector_write_on_wrong_optimizer():
     with pytest.raises(ValueError, match="SGD"):
         policy.wrap(loop, True)
     assert loop in _PREDICTIONS and not getattr(out, "_credit_used", False)
+
+
+def test_paired_comparison_requires_same_initial_and_first_stage_trajectory():
+    from tools.probes.continual.audit import paired
+    log = records()
+    log[0]["source"] = {"runtime_source_sha256": "runtime", "diagnostic_source_sha256": "free"}
+    baseline = summarize(log)
+    alternative = copy.deepcopy(baseline)
+    alternative["policy"] = "adaptive"
+    assert paired(baseline, alternative)["changes"]["120"]["old_retained"]["lost"] == []
+    log[1]["row"]["observed_output"] = "changed"
+    with pytest.raises(ValueError, match="first_stage_sha256"):
+        paired(summarize(log), alternative)
+    alternative["seed"] += 1
+    with pytest.raises(ValueError, match="seed"):
+        paired(baseline, alternative)
+
+
+def test_transfer_changes_wording_without_changing_label_or_training():
+    from tools.probes.continual.run import transfer_panel
+    primary = panel()
+    extra = transfer_panel(primary)
+    assert len({c.prompt for c in primary + extra}) == 32
+    assert {c.split for c in extra} == {"heldout"}
+    assert all(c.color in c.prompt for c in extra)
+    assert all(schedule(primary + extra, f, 1) == schedule(primary, f, 1) for f in "AB")
+    log = records()
+    log[0]["transfer"] = True
+    terminal = log.pop()
+    log.append(dict(stage="transfer", cases=[vars(c) for c in extra]))
+    for c in extra:
+        log.append(dict(stage="free", label="transfer", row=result(c, [c.target, 50256])))
+    log.append(dict(stage="restore", label="transfer", count=16, before={"clock": 720}, after={"clock": 720}))
+    log.append(terminal)
+    report = summarize(log)
+    assert len(report["transfer"]) == 16 and report["eval_ticks"] == 6*128
+    log[-2]["after"]["clock"] += 1
+    with pytest.raises(ValueError, match="transfer panel changed owner"):
+        summarize(log)
+
+
+def test_paired_entry_is_full_runtime_and_logged_once_per_output():
+    from tools.probes.continual.run import shared_prefix
+    protected, stock = [], []
+    emit = shared_prefix(lambda s, **row: protected.append((s, row)),
+                         lambda s, **row: stock.append((s, row)))
+    emit("start", policy="adaptive", seed=5)
+    emit("restore", after={"state": "same"})
+    assert protected[0][1]["policy"] == "adaptive" and stock[0][1]["policy"] == "stock"
+    assert protected[1] == stock[1]
+    log = records()
+    log[0]["shared_first_stage"] = True
+    receipt = next(r for r in log if r["stage"] == "protection")
+    receipt["entry"] = {"clock": 360}
+    assert summarize(log)["shared_first_stage"]
+    receipt["entry"]["state"] = "alien"
+    with pytest.raises(ValueError, match="branch entry"):
+        summarize(log)
+
+
+def test_native_restore_fails_closed_even_when_clock_matches():
+    from tools.probes.continual.run import restore_branch
+    captured = []
+    core = SimpleNamespace(load_runtime_state=lambda snap, **kw: captured.append((snap, kw)))
+    with patch("tools.probes.continual.run.owner", return_value={"clock": 360, "state": "changed"}):
+        with pytest.raises(RuntimeError, match="not restored"):
+            restore_branch(core, "snapshot", {"clock": 360, "state": "old"})
+    assert captured == [("snapshot", {"remove_missing_attributes": True})]
