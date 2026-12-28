@@ -1,0 +1,3 @@
+# V250 — Acoustic exact archived native rate+latency statistic revision
+
+Matched V222 native SHD source/raster digests, actual28,800 acquisition ticks15,948 spikes. Same V249 row-offset conditional archive and version-bound signed G/H receipt updates, 40→80→66 active records per owner. 28 retractions,4 atomic wrong/replayed receipt refusals. Independent full ridge refit raw weight/logit delta0 and predictions exact for all three stages. Joint old/new12/16 then after retraction5/15 (expected evidence loss, not preservation). Per-owner original81,920 FP32→5,673/6,147 B archive incl offsets +128 digest bytes; full Gram remains. No default. Cross-modal exact update/retraction.
