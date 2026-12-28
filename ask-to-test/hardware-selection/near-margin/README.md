@@ -27,3 +27,14 @@ for seed in 71 83; do
  python ask-to-test/baseline/linux_guard.py python ask-to-test/hardware-selection/near-margin/native_near_margin_panel.py --assets "$PUBLIC_BPE" --seed "$seed"
 done
 ```
+
+## Exact near-margin CPU tape follow-up (04:26 Sofia)
+The two smallest distinct score states per seed selected above, fixed before this run. Reconstruct the *exact* screen initial/fitted owner and W hashes (both seeds match), actual unmodified stock native first event/feature and committed winner (4/4 match screen), then stable-PV tie-order control. Stock/stable native full-rank receipts exact **4/4**; margins unchanged .008305311/.011433125/.001074791/.003376484. Actual realized Bernoulli plus OU draws and separate common-uniform U<p plus OU replay on same selected native stable-PV path. Each candidate/kind records 12 semantic draw calls (6 basal/6 OU) and 6 actual physical neuron steps. CPU/CPU exact repeated actual selected draws96/96 and all48 neuron steps match in the eight candidate × tape-kind comparisons; all eight reproduced actual stable native full-rank/decision receipts and restore original owner exactly. Independently recomputed actual realized binary basal events equal actual U<p over **6,144/6,144 elements** (1,536 per candidate); no stochastic-free inference. Minimum raw native voltage-to-threshold margins across the observed physical local steps .000233/.002625/.002865/.000706 mV. No extrapolation to GPU or other states. 
+   
+[Actual matched-draw script](native_near_margin_tape.py), [seed71 raw](tape71.jsonl.gz), [seed83 raw](tape83.jsonl.gz), [independently computed numeric summary](tape-summary.json) and [analyzer](analyze_tape.py). Realized replay selected draws are an intervention; uniform comparison keeps each arm's own native p. GPU boundary access remains unavailable; collaborator 8136648272 independently reports actual two-factor CPU replay based on prior T4/CPU tapes. These new CPU-only near-margin exactness gates do not replicate that device contrast. 
+
+```bash
+for seed in 71 83; do
+ python ask-to-test/baseline/linux_guard.py python ask-to-test/hardware-selection/near-margin/native_near_margin_tape.py --assets "$PUBLIC_BPE" --seed "$seed" --panel-receipt "ask-to-test/hardware-selection/near-margin/seed$seed.jsonl.gz"
+done
+```
