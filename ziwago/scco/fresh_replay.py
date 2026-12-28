@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -89,6 +89,12 @@ class FreshReplay:
                 or pace_cycle_ticks is not None and (type(pace_cycle_ticks) is not int or pace_cycle_ticks<1)
                 or event_mass_fair and (pace_cycles is None or mode!=PERSISTENT_MODE)):
             raise ValueError("Invalid budget-paced replay policy")
+        from .replay_capacity import MODES as CAPACITY_MODES
+        if capacity_mode is not None and (capacity_mode not in CAPACITY_MODES or pace_cycles is None
+                                          or mode!=PERSISTENT_MODE or event_mass_fair):
+            raise ValueError("Invalid capacity-aware replay policy")
+        self.capacity_mode=capacity_mode
+        self.capacity_debt=0
         self.pace_cycles=pace_cycles
         self.pace_cycle_ticks=pace_cycle_ticks
         self.event_mass_fair=event_mass_fair
@@ -148,6 +154,15 @@ class FreshReplay:
             if self.pace_cycles is not None:
                 self.energy[-1].update(cycle=self.cycle,released_cap=self.released_cap,
                                        applied_mass=self.applied_mass)
+            if permitted and mass_permitted and self.capacity_mode is not None:
+                from .replay_capacity import nominal_slots
+                if chem.phase!="nrem":
+                    raise RuntimeError("Capacity clock requires native NREM")
+                clock={"elapsed_ms":float(chem.phase_elapsed_ms),
+                       "min_ms":float(chem.physiology_cfg.nrem_min_ms),
+                       "interval_ms":float(self.core.life.cfg.replay_interval_ms),
+                       "cycle_ticks_left":self.cycle_receipts[-1]["tick"]+self.pace_cycle_ticks-int(chem.tick)}
+                self.energy[-1]["capacity_clock"]={**clock,"estimated_slots":nominal_slots(**clock)}
             return permitted and mass_permitted
         return permitted
 
@@ -184,10 +199,23 @@ class FreshReplay:
         if self.event_mass_fair:
             from .replay_pacing import event_mass_order
             order=event_mass_order(order,opportunity,self.distinct_mass)
+        capacity=None
+        if self.capacity_mode is not None:
+            from .replay_capacity import capacity_order
+            admission=self.energy[-1]
+            if admission["tick"]!=tick or "capacity_clock" not in admission:
+                raise RuntimeError("Capacity selection lacks physical admission")
+            order,capacity=capacity_order(order,opportunity,self.positives,self.specificity.distinct_by_event,
+                remaining=max(0.,self.released_cap-self.applied_mass),
+                slots=admission["capacity_clock"]["estimated_slots"],mode=self.capacity_mode,debt=self.capacity_debt)
         index, stats = _select_capture_ordered(columns,queue,factor,order)
+        if capacity is not None and index!=capacity["selected_index"]:
+            raise RuntimeError("Capacity prediction disagrees with native selection")
         row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
                "available": dict(Counter(cohorts)), "prior_positive": dict(self.positives),
                "selected": cohorts[index] if index is not None else None, **stats}
+        if capacity is not None:
+            row["capacity"]=capacity
         if opportunity is not None:
             row["opportunity"]=opportunity
             if self.pace_cycles is not None:
@@ -266,6 +294,10 @@ class FreshReplay:
             self.applied_mass+=applied
             row={**row,"mass_receipt":{**self.mass_plan,"after":self.applied_mass}}
             self.mass_plan=None
+        if self.capacity_mode is not None:
+            from .replay_capacity import settle_debt
+            self.capacity_debt=settle_debt(self.capacity_debt,row["capacity"],row["selected"],applied)
+            row={**row,"capacity":{**row["capacity"],"debt_after":self.capacity_debt}}
         if applied > 0:
             self.positives[row["selected"]] += 1
         if self.specificity is not None:
@@ -293,11 +325,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)

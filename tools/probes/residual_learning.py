@@ -1,0 +1,215 @@
+"""Wave61: separate causal residual learning and native capacity-replay controls."""
+from collections import Counter
+from copy import deepcopy
+from tools.probes.causal_context_atlas import _require
+from tools.probes.contextual_sequence import native_sequence_lesson,_queue_snapshot,_queue_delta
+from tools.probes.transition_replay import evaluated_panel,transition_summary
+from tools.probes.sequence_closure import annotate_closure,boundary_summary
+from tools.probes.episodic_competition import annotate_competition,opportunity_summary
+from tools.probes.read_first_consolidation import _branch,_retention_wait,retention_delta
+from tools.probes.residual_replay import residual_comparison
+from ziwago.organism.transition_credit import TransitionPlan
+from ziwago.organism.closure_credit import ClosureCredit
+from ziwago.organism.episodic_residual import ResidualBank,ARMS
+from ziwago.organism.residual_learning import ResidualLearningSession
+from ziwago.scco.fresh_replay import pin_fresh,fresh_replay_scope
+from ziwago.scco.closure_specificity import pin_closure
+from ziwago.scco.episodic_replay import PERSISTENT_MODE
+from ziwago.scco.replay_mass import MASS_CAP,MASS_TOL
+from ziwago.scco.replay_pacing import released_mass
+
+CAPACITY=("paced_persistent","paced_capacity_strict","paced_capacity_borrow")
+
+
+def training_summary(lessons):
+    counts=Counter(); fields=Counter()
+    for lesson in lessons:
+        for p in lesson["positions"]:
+            r=p["wave61_residual_learning"]
+            counts[r["residual"]["status"]]+=1
+            counts["loss_"+r["loss_status"]]+=1
+            counts["physical_eligibility_ticks"]+=len(r["eligibility"])
+            counts["credited_ticks"]+=r["credited_ticks"]
+            if r["residual"]["status"]=="applied":
+                counts["applied_scored"]+=int(r["loss_status"]=="scored")
+                counts["applied_credited_ticks"]+=r["credited_ticks"]
+                for key,value in r["native_update"].items():
+                    if value is not None:
+                        fields[key]+=value
+    return {"counts":dict(counts),"native_update_sums_on_applied":dict(fields)}
+
+
+def teacher_comparison(arms):
+    result={}
+    for a,b in ((ARMS[0],ARMS[1]),(ARMS[0],ARMS[2]),(ARMS[1],ARMS[2])):
+        counts=Counter(); first=None; first_onset=True
+        for l,m in zip(arms[a]["lessons"],arms[b]["lessons"],strict=True):
+            _require(l["key"]==m["key"] and l["targets"]==m["targets"] and l["ticks"]==m["ticks"],
+                     "Unmatched residual teacher lessons")
+            for p,q in zip(l["positions"],m["positions"],strict=True):
+                x,y=p["wave61_residual_learning"],q["wave61_residual_learning"]
+                _require(x["prefix"]==y["prefix"] and x["physical_ticks"]==y["physical_ticks"],
+                         "Unmatched residual teacher clocks")
+                diff={"input":p["input_sha256"]!=q["input_sha256"],
+                      "score":p["score_sha256"]!=q["score_sha256"],
+                      "eligibility":x["eligibility"]!=y["eligibility"],
+                      "native_update":x["native_update"]!=y["native_update"]}
+                if first_onset:
+                    _require(x["position"]==0 and not any(diff.values()),"Residual arm changed common initial onset")
+                    first_onset=False
+                applied=x["residual"]["status"]=="applied" or y["residual"]["status"]=="applied"
+                counts["matched_positions"]+=1
+                counts["either_applied"]+=int(applied)
+                counts["both_applied"]+=int(x["residual"]["status"]==y["residual"]["status"]=="applied")
+                for k,v in diff.items():
+                    counts[k+"_different"]+=int(v)
+                    if applied:
+                        counts[k+"_different_when_applied"]+=int(v)
+                if applied and first is None:
+                    first={"key":l["key"],"position":x["position"],"differences":diff,
+                           "arms":{a:x,b:y},"preceding_positions_equal":not any(counts[k+"_different"]-int(v) for k,v in diff.items())}
+        result[a+"__"+b]={"counts":dict(counts),"first_intervention":first,
+                           "later_histories_may_diverge":True}
+    return result
+
+
+def capacity_summary(branches):
+    result={}
+    for name,b in branches.items():
+        rows=[c for w in b["cycles"] for c in w["native_captures"]]
+        receipts=[c["capacity"] for c in rows if "capacity" in c]
+        masses=[sum(c["transfer"]["applied_transfer_l1"] for c in w["native_captures"]) for w in b["cycles"]]
+        total=sum(masses)
+        _require(abs(total-b["applied_transfer_l1"])<1e-8 and total<=MASS_CAP+MASS_TOL,
+                 "Unmatched capacity replay transfer")
+        result[name]={"total_l1":total,"shortfall_l1":max(0.,MASS_CAP-total),"per_cycle_l1":masses,
+                      "positive_cycles":sum(m>0 for m in masses),"reached_cap":abs(total-MASS_CAP)<=MASS_TOL,
+                      "distinct_events":len(b["actual_distinct_mass"]),"positive_by_cohort":b["positive_by_cohort"],
+                      "reasons":dict(Counter(r["reason"] for r in receipts)),
+                      "positive_borrows":sum(c["positive"] and c["capacity"]["borrowed"] for c in rows if "capacity" in c),
+                      "terminal_debt":b["capacity_debt"]}
+    baseline=result[CAPACITY[0]]
+    return {"by_branch":result,"comparisons":{name:{"mass_delta":r["total_l1"]-baseline["total_l1"],
+        "equal_actual_mass":abs(r["total_l1"]-baseline["total_l1"])<=MASS_TOL,
+        "both_reached_cap":r["reached_cap"] and baseline["reached_cap"]}
+        for name,r in result.items() if name!=CAPACITY[0]}}
+
+
+def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
+                          cycles=6,retention_ticks=8):
+    from ziwago.organism.native_slot_bundle import export_native_bundle
+    _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
+             and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
+             and type(max_ticks) is int and max_ticks>0,"Invalid Wave61 schedule")
+    plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
+    bank=ResidualBank(core)
+    learned=export_native_bundle(core)["export_sha256"]
+    spent=0
+    def remaining():
+        check_time()
+        _require(spent<max_ticks,"Wave61 physical budget exhausted")
+        return max_ticks-spent
+    def annotate(panel):
+        return annotate_competition(annotate_closure(evaluated_panel(panel,plan)),plan)
+    def observe(arm="residual_observe"):
+        return annotate(measure("role_address_theta",probe_arm=arm,residual_bank=bank))
+    def comparison(passive=None):
+        panels={a:(passive if a==ARMS[0] and passive is not None else observe(a)) for a in ARMS}
+        return {"panels":panels,"summary":residual_comparison(panels,seal_tick)}
+    def snapshot():
+        return _queue_snapshot(core,"wave57_presentation_id")
+    annotate(baseline)
+    with _branch(core) as start:
+        controller=ClosureCredit(plan,"closure_contrast")
+        first_tick=int(core.chemistry.tick)
+        _require(all(pid is None for _,pid in snapshot()),"Wave61 source already has current cohort")
+        acquired=[]
+        for epoch in range(2):
+            for key,pair in zip(keys,pairs,strict=True):
+                row=native_sequence_lesson(core,pair,key,epoch,full_sequence=True,
+                    physiology="calcium_feedback",max_ticks=remaining(),transition_controller=controller,
+                    presentation_namespace="wave57",residual_bank=bank)
+                spent+=row["ticks"]; acquired.append(row)
+        seal_tick=int(core.chemistry.tick)
+        sealed=bank.seal()
+        common=observe()
+        arms={}; capacity={}
+        def wait_branch(name,fresh,specificity,trained):
+            nonlocal spent
+            with _branch(core) as wait_start:
+                cfg=core.life.cfg
+                cfg.replay_qualification_enabled=cfg.replay_audit_enabled=True
+                _require(not (cfg.replay_balanced_enabled or cfg.replay_resilience_enabled or cfg.replay_homeostasis_enabled),
+                         "Conflicting Wave61 replay policy")
+                paced=name!="awake_hold"
+                policy={"paced_capacity_strict":"strict","paced_capacity_borrow":"borrow"}.get(name)
+                with fresh_replay_scope(core,PERSISTENT_MODE if paced else "fresh_balanced",fresh,
+                    namespace="wave57",specificity=specificity,wave58=True,mass_cap=MASS_CAP if paced else None,
+                    pace_cycles=cycles if paced else None,pace_cycle_ticks=retention_ticks if paced else None,
+                    capacity_mode=policy) as scope:
+                    waits=[]
+                    for cycle in range(1,cycles+1):
+                        if not core.chemistry.is_awake: break
+                        _require(remaining()>=retention_ticks,"Wave61 retention ticks exhausted")
+                        release=scope.begin_cycle(cycle) if paced else None
+                        before=snapshot()
+                        a,b,c=len(scope.captures),len(scope.scans),len(scope.energy)
+                        row=_retention_wait(core,sleep=paced,ticks=retention_ticks,check_time=check_time)
+                        spent+=retention_ticks
+                        captures=scope.captures[a:]
+                        delta=_queue_delta(before,snapshot(),row["replay_attempts"])
+                        _require(len(captures)==row["replay_attempts"] and delta["removal_reconciled_with_attempts"]
+                            and sorted(r["presentation_id"] for r in captures if r["selected"]=="fresh")
+                            ==delta["new_presentation_ids_removed"],"Unreconciled Wave61 replay")
+                        if paced:
+                            _require(scope.applied_mass<=released_mass(MASS_CAP,cycle,cycles)+MASS_TOL,
+                                     "Exceeded physical cycle allowance")
+                        recall=observe() if row["end_phase"]=="awake" else None
+                        waits.append({**row,"cycle":cycle,"release":release,"queue_provenance":delta,
+                            "native_captures":captures,"native_scans":scope.scans[b:],"energy":scope.energy[c:],
+                            "cumulative_actual_l1":scope.applied_mass,"recall":recall,
+                            "delta_from_trained":retention_delta(trained,recall) if recall else None})
+                    final=comparison(waits[-1]["recall"]) if not paced and waits and waits[-1]["recall"] else None
+                    return {"start_sha256":wait_start,"cycles":waits,"final_residual":final,
+                        "applied_transfer_l1":sum(c["transfer"]["applied_transfer_l1"] for c in scope.captures),
+                        "actual_distinct_mass":dict(scope.distinct_mass),"positive_by_cohort":dict(scope.positives),
+                        "capacity_debt":scope.capacity_debt,"capacity_mode":policy,**scope.specificity.summary()}
+        for arm in ARMS:
+            with _branch(core) as train_start:
+                ctl=deepcopy(controller)
+                lessons=[]
+                for key,pair in zip(keys,pairs,strict=True):
+                    session=ResidualLearningSession(core,bank,arm)
+                    row=native_sequence_lesson(core,pair,key,2,full_sequence=True,
+                        physiology="calcium_feedback",max_ticks=remaining(),transition_controller=ctl,
+                        presentation_namespace="wave57",residual_training=session)
+                    spent+=row["ticks"]; lessons.append(row)
+                trained_tick=int(core.chemistry.tick)
+                fresh=pin_fresh(core.life.replay,first_tick=first_tick,final_tick=trained_tick,namespace="wave57")
+                admitted={p["receipt"]["wave57_presentation_id"]:p["receipt"]
+                    for l in [*acquired,*lessons] for p in l["positions"] if p["replay_admitted"]}
+                specificity=pin_closure(core.life.replay,fresh,admitted)
+                trained=comparison(); passive=trained["panels"][ARMS[0]]
+                awake=wait_branch("awake_hold",fresh,specificity,passive)
+                if arm==ARMS[0]:
+                    for name in CAPACITY:
+                        capacity[name]=wait_branch(name,fresh,specificity,passive)
+                    _require(len({r["start_sha256"] for r in [awake,*capacity.values()]})==1,
+                             "Unmatched capacity replay source")
+                arms[arm]={"start_sha256":train_start,"trained_tick":trained_tick,"lessons":lessons,
+                    "training_ticks":sum(l["ticks"] for l in lessons),"training":training_summary(lessons),
+                    "transition_credit":transition_summary(lessons,"wave57"),"boundary_credit":boundary_summary(lessons),
+                    "trained":trained,"delta_from_common":retention_delta(common,passive),"awake_hold":awake}
+        _require(len({r["start_sha256"] for r in arms.values()})==1 and bank.summary()==sealed,
+                 "Unmatched teacher anchor or mutated sealed bank")
+        result={"start_sha256":start,"bank":sealed,"seal_tick":seal_tick,"acquisition_lessons":acquired,
+                "acquisition_ticks":sum(l["ticks"] for l in acquired),"common_recall":common,"learning_arms":arms,
+                "teacher_comparison":teacher_comparison(arms),"capacity_branches":capacity,
+                "capacity":capacity_summary(capacity)}
+    _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
+    waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
+    return {"protocol":"native_capacity_replay_residual_eligibility_learning","source_restored":True,
+            "release_permitted":False,"total_physical_ticks":spent,"initial_learned_sha256":learned,
+            "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
+                w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])
+                for name,b in waits),"experiment":result}

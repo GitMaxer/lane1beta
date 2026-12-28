@@ -65,7 +65,7 @@ def sequence_summary(lessons, eos):
 
 
 def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks,
-                           credit_controller=None, presentation_namespace="wave54", transition_controller=None, residual_bank=None):
+                           credit_controller=None, presentation_namespace="wave54", transition_controller=None, residual_bank=None, residual_training=None):
     from ziwago.cortex.spiking_language import without_prediction_credit
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
@@ -82,6 +82,8 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
              ((transition_controller is None and presentation_namespace not in ("wave56","wave57")) or
               (transition_controller is not None and full_sequence and presentation_namespace in ("wave56","wave57"))),
              "Invalid position-credit protocol")
+    _require(residual_training is None or (residual_bank is None and full_sequence
+        and presentation_namespace=="wave57"), "Invalid residual teacher protocol")
     loop.validate_online_learning()
     clock, replays, phases = int(chem.tick), life.replay_events, len(chem.phase_events)
     hippo_before = data_sha256(life.hippo.episodic.w_dg_ca3)
@@ -112,7 +114,8 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 with nullcontext() if teach else without_prediction_credit(loop):
                     components,out,l5,ids = core._language_token_components(q, prefix, pos,
                         cortical_learning=True, hippocampal_learning=False,
-                        episodic_votes=votes, mesh_recovery_extra_windows=0)
+                        episodic_votes=votes, mesh_recovery_extra_windows=0,
+                        **({"residual_training":residual_training} if residual_training is not None else {}))
                 scores = components["spiking"].detach().flatten()
                 winners = int(loop.last_mesh_winner_count)
                 predicted = ids[int(scores.argmax())] if winners > 0 and bool(scores.isfinite().all()) else None
@@ -180,10 +183,14 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 if residual_bank is not None:
                     positions[-1]["wave60_activity"]=residual_bank.consume(
                         staged,activity_status,scored=receipt["loss_status"]=="scored")
+                if residual_training is not None:
+                    positions[-1]["wave61_residual_learning"]=residual_training.consume(out,prefix,pos,receipt,update)
                 if credit is not None:
                     positions[-1]["position_credit"] = credit
                 if transition is not None:
                     positions[-1].update(transition_credit=transition,target_rank=target_rank,target_margin=target_margin)
+            if residual_training is not None:
+                residual_training.finish(len(positions))
             query, = scope.query_rows
             result = {"key": key, "round": epoch, "targets": targets, "positions": positions,
                       "query": query, "query_ticks": prep_ticks, "ticks": scope.executed_ticks,

@@ -3101,13 +3101,21 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    include_auxiliary_heads: bool = True,
                                    output_token_ids: Optional[List[int]] = None,
                                    mesh_recovery_extra_windows: int = 0,
-                                   source_gains: Optional[Dict[str, float]] = None):
+                                   source_gains: Optional[Dict[str, float]] = None,
+                                   residual_training=None):
         """Run one zone/mesh step with separate context and output vocabularies.
 
         ``candidate_cols`` bounds only dendritic readout context work;
         ``output_token_ids`` names the temporal mesh decoder's full output.
         """
         read_only_scoring = not include_auxiliary_heads or cortical_learning is False
+        if residual_training is not None:
+            from .residual_learning import ResidualLearningSession
+            if not isinstance(residual_training, ResidualLearningSession):
+                raise TypeError("Expected native residual learning session")
+            residual_training.begin(self, prefix, pos, cortical_learning=cortical_learning,
+                hippocampal_learning=hippocampal_learning, include_auxiliary_heads=include_auxiliary_heads,
+                ablation=ablation, source_gains=source_gains)
         if source_gains is not None:
             if include_auxiliary_heads or cortical_learning is not False or ablation:
                 raise ValueError("Source gains are restricted to unablated read-only scoring")
@@ -3242,6 +3250,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 apical_context, wave60_residual = residual_context(
                     self, residual_probe, apical_ctx, prefix, pos, apical_context,
                     ro.w_ca3_attractors, syntax_query, previous[-1])
+        if residual_training is not None:
+            from .episodic_residual import residual_context
+            residual_probe = residual_training
+            apical_context, wave60_residual = residual_context(
+                self, residual_probe, apical_ctx, prefix, pos, apical_context,
+                ro.w_ca3_attractors, syntax_query, previous[-1])
         # At the first response token, ``previous[-1]`` is the query fallback
         # used by the dendritic readout because no surface token exists yet.
         # The query is already an explicit mesh cue, so do not count that
@@ -3397,6 +3411,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             from .episodic_residual import capture_live
             capture_live(residual_probe, prefix, pos, l5,
                          bool(getattr(self.spiking_language_loop, "last_spike_nonzero", False)))
+        if residual_training is not None:
+            residual_training.forward(out, prefix, pos, wave60_residual)
         if not include_auxiliary_heads:
             # Production has one decision-bearing output: temporal mesh events
             # decoded over the decoder's complete learned vocabulary. Readout,
