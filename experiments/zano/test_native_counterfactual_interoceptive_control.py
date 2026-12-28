@@ -68,3 +68,11 @@ class NativeCounterfactual(unittest.TestCase):
             self.assertEqual(q["uid"],-1);self.assertIsNone(q["control_decision"])
             self.assertIsNone(q["control_settlement"]);self.assertIsNone(q["structure"])
         self.assertEqual(s.edits,0);self.assertEqual(s.control_decisions,0);s.budget.check()
+
+    def test_summary_retains_negative_scores(self):
+        from audit_counterfactual_interoceptive_control import MODES,summarize
+        rows=[dict(seed=i,regime="reuse",mode=m,metrics={"x":0.},costs={"x":1},
+                   control={"all_realized":v,"all_scored":1},reasons={})
+              for m in MODES for i,v in enumerate((-2.,1.))]
+        result=summarize(rows)
+        for m in MODES:self.assertEqual(result["reuse"][m]["control"],{"all_realized":-1.,"all_scored":2})

@@ -238,8 +238,12 @@ def summarize(rows):
                 delta=[x-r["metrics"][k] for x,r in zip(v,bas)]
                 met[k]=dict(mean=statistics.mean(v),paired_mean=statistics.mean(delta),
                             min=min(delta),max=max(delta),positive=sum(x>0 for x in delta),negative=sum(x<0 for x in delta))
+            # Counter addition discards nonpositive intermediate totals.
+            # Realized/predicted scores are signed, so retain every contribution.
+            controls=Counter()
+            for r in rs:controls.update(r["control"])
             out[reg][mode]=dict(metrics=met,costs={k:statistics.mean(r["costs"][k] for r in rs) for k in rs[0]["costs"]},
-                control=dict(sum((Counter(r["control"]) for r in rs),Counter())),
+                control=dict(controls),
                 reasons=dict(sum((Counter(r["reasons"]) for r in rs),Counter())))
     return out
 
