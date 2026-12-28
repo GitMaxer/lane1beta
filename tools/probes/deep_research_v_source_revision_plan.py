@@ -18,12 +18,13 @@ from ziwago.research.weighted_teacher_ledger import WeightedTeacherLedger,receip
 from ziwago.research.weighted_teacher_archive import pack,restore
 from ziwago.research.source_revision_plan import observe_native_inventory,bind_observed_row,plan
 from ziwago.research.anchored_folded_revision import anchored_revision,soft_anchored_revision
+from ziwago.research.interference_anchor_selection import folded_source_drift
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
 FAMILIES=((("gallery","depot","workshop"),("badge","card","tag")),(("clinic","airport","bank"),("box","label","ticket")))
 VALUES=("red","blue","green","black")
 @torch.no_grad()
-def run(path,f,rule,policy,anchor=False,soft=False):
+def run(path,f,rule,policy,anchor=False,soft=False,budget=False):
     seed=(4943,4949)[f];contexts,objects=FAMILIES[f];c,o=contexts,objects
     facts=[(c[0],o[0],VALUES[0]),(c[0],o[1],VALUES[1]),(c[1],o[0],VALUES[2]),(c[1],o[1],VALUES[3])]
     old=facts[:3];new=facts[3:];missing=source(*new[0][:2]);permanent=source(c[2],o[1]);gate=PairGate(policy);extra=1;mode="native"
@@ -99,7 +100,22 @@ def run(path,f,rule,policy,anchor=False,soft=False):
                 active=r.active;ref=fit_weighted(torch.cat([v[1] for v in active.values()]),torch.cat([v[2] for v in active.values()]),vocab,ridge=.01,weights=torch.cat([v[3] for v in active.values()]))
                 if not torch.equal(ref,w.materialize()):raise RuntimeError("exact revised teacher reconstruction")
                 arms.append(evaluate(arm,w));print(seed,arm,arms[-1]["groups"],flush=True)
-            anchor_report=None;refresh_cost=None
+            anchor_report=None;refresh_cost=None;budget_report=None
+            if budget:
+                # The last actual planned-retraction projector is the provisional
+                # candidate. Selection uses ONLY old originally observed source
+                # rows, before any current retained-source forward.
+                drift=folded_source_drift(initial_fold,w,[z[2].features for z in p1])
+                chosen=max(range(len(drift)),key=lambda j:(drift[j],-j));budget_report=dict(original_source_score_drift=drift,chosen_index=chosen,arms={})
+                for n,(name,j) in enumerate((("first_source_budget",0),("predicted_drift_budget",chosen))):
+                    ps,pc=positive([old[j]],4+n,b);ns,nc=negative((permanent,),b,f"budget_neg_{n}")
+                    olds=[p1[j],next(z for z in n1 if z[0].key==tuple(core.encode_text(permanent)))];curr=ps+ns
+                    if any(z[0].key!=q[0].key or not torch.equal(z[2].targets,q[2].targets) or z[2].coordinates_sha256!=q[2].coordinates_sha256 or z[2].observed_positions!=q[2].observed_positions or z[2].eventless_positions!=q[2].eventless_positions for z,q in zip(olds,curr,strict=True)):
+                        raise RuntimeError("budget retained source identity or position mismatch")
+                    ox=torch.cat([z[2].features for z in olds]);cx=torch.cat([z[2].features for z in curr]);nx=torch.cat([z[2].features for z in p2]);ny=torch.cat([z[2].targets for z in p2]);ww=torch.cat([z[3] for z in p2])
+                    aw,ar=anchored_revision(initial_fold,ox,cx,nx,ny,weights=ww)
+                    budget_report["arms"][name]=dict(selected_index=j,physical_teacher_ticks=pc,physical_negative_ticks=nc,anchor_report=ar)
+                    arms.append(evaluate(name,aw));print(seed,name,budget_report["arms"][name],arms[-1]["groups"],flush=True)
             if anchor:
                 retained_pos,rcost=positive(old,3,b);retained_neg,rncost=negative((permanent,),b,"refresh_neg")
                 old_retained={z[0].key:z for z in p1+[z for z in n1 if z[0].key==tuple(core.encode_text(permanent))]}
@@ -124,12 +140,12 @@ def run(path,f,rule,policy,anchor=False,soft=False):
                     sw,sr=soft_anchored_revision(initial_fold,old_rows,cur_rows,new_rows,new_y,retention_weight=1.,energy_balance=True)
                     reports["soft_source_energy"]=sr;arms.append(evaluate("soft_source_energy",sw));anchor_report["soft_reports"]=reports
                 print(seed,"anchor",anchor_report,[(x["arm"],x["groups"]) for x in arms[-2:]],flush=True)
-            return dict(seed=seed,scope=scope,contexts=contexts,original_inventory=dict(entries=a.entries,sha256=a.sha256(),owner_sha256=a.owner_sha256),current_inventory=dict(entries=b.entries,sha256=b.sha256(),owner_sha256=b.owner_sha256),original_train=t1,new_train=t2,actual_acquisition_ticks=dict(old_teacher=pcost,negative=ncost,new_teacher=npcost,refresh=refresh_cost),planned=planned,expected_retract=expected,stale_rejected=True,anchor_report=anchor_report,arms=arms,release_permitted=False)
+            return dict(seed=seed,scope=scope,contexts=contexts,original_inventory=dict(entries=a.entries,sha256=a.sha256(),owner_sha256=a.owner_sha256),current_inventory=dict(entries=b.entries,sha256=b.sha256(),owner_sha256=b.owner_sha256),original_train=t1,new_train=t2,actual_acquisition_ticks=dict(old_teacher=pcost,negative=ncost,new_teacher=npcost,refresh=refresh_cost),planned=planned,expected_retract=expected,stale_rejected=True,anchor_report=anchor_report,budget_report=budget_report,arms=arms,release_permitted=False)
         finally:core.close()
 def main():
-    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");q.add_argument("--soft",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
+    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");q.add_argument("--soft",action="store_true");q.add_argument("--budget",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
     rule=tuple(json.loads((ROOT/"reports/research/context_address_adaptive_v285/summary.json").read_text())["rule"]);policy=tuple(json.loads((ROOT/"reports/research/context_pair_binding_v296/summary.json").read_text())["policy"])
-    r=run(a.assets,a.family,rule,policy,anchor=a.anchor,soft=a.soft);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
+    r=run(a.assets,a.family,rule,policy,anchor=a.anchor,soft=a.soft,budget=a.budget);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
     for x in r["arms"]:x.pop("raw")
     (a.output_dir/"summary.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n");print(r,flush=True)
 if __name__=="__main__":main()

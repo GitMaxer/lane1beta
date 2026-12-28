@@ -1,0 +1,211 @@
+{
+  "seed": 4619,
+  "contexts": [
+    "garden",
+    "office",
+    "museum"
+  ],
+  "scope": "1051a0a20b1886e2af7bde04c5351164742c13da2864e13c60d2e75e9234bfee",
+  "old_train": {
+    "ticks": 32,
+    "episodes": 4,
+    "updates": 8
+  },
+  "new_train": {
+    "ticks": 16,
+    "episodes": 6,
+    "updates": 4
+  },
+  "teacher_ticks": {
+    "old": 44,
+    "negative": 55,
+    "new": 22,
+    "refresh_positive": 44,
+    "refresh_negative": 45
+  },
+  "obsolete_negative_receipts": 2,
+  "initial": {
+    "arm": "initial",
+    "groups": {
+      "future": {
+        "n": 4,
+        "exact": null,
+        "immediate_eos": 4,
+        "eventless": 0,
+        "physical_ticks": 20
+      },
+      "missing": {
+        "n": 3,
+        "exact": null,
+        "immediate_eos": 2,
+        "eventless": 0,
+        "physical_ticks": 18
+      },
+      "object_only": {
+        "n": 3,
+        "exact": null,
+        "immediate_eos": 3,
+        "eventless": 0,
+        "physical_ticks": 15
+      },
+      "old": {
+        "n": 8,
+        "exact": 8,
+        "immediate_eos": 0,
+        "eventless": 0,
+        "physical_ticks": 64
+      },
+      "wrong_context": {
+        "n": 3,
+        "exact": null,
+        "immediate_eos": 3,
+        "eventless": 0,
+        "physical_ticks": 15
+      }
+    }
+  },
+  "arms": [
+    {
+      "arm": "append_only",
+      "groups": {
+        "missing": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 24
+        },
+        "new": {
+          "n": 4,
+          "exact": 4,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 32
+        },
+        "object_only": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 3,
+          "eventless": 0,
+          "physical_ticks": 15
+        },
+        "old": {
+          "n": 8,
+          "exact": 8,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 64
+        },
+        "wrong_context": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 2,
+          "eventless": 0,
+          "physical_ticks": 18
+        }
+      },
+      "rows": {
+        "active": 17,
+        "rows": 23,
+        "row_tensor_bytes": 47840,
+        "tombstones": 0
+      },
+      "retracted": 0
+    },
+    {
+      "arm": "retract_obsolete_negative",
+      "groups": {
+        "missing": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 24
+        },
+        "new": {
+          "n": 4,
+          "exact": 4,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 32
+        },
+        "object_only": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 3,
+          "eventless": 0,
+          "physical_ticks": 15
+        },
+        "old": {
+          "n": 8,
+          "exact": 8,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 64
+        },
+        "wrong_context": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 24
+        }
+      },
+      "rows": {
+        "active": 15,
+        "rows": 21,
+        "row_tensor_bytes": 43680,
+        "tombstones": 2
+      },
+      "retracted": 2
+    },
+    {
+      "arm": "matched_refresh",
+      "groups": {
+        "missing": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 1,
+          "eventless": 0,
+          "physical_ticks": 21
+        },
+        "new": {
+          "n": 4,
+          "exact": 4,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 32
+        },
+        "object_only": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 3,
+          "eventless": 0,
+          "physical_ticks": 15
+        },
+        "old": {
+          "n": 8,
+          "exact": 8,
+          "immediate_eos": 0,
+          "eventless": 0,
+          "physical_ticks": 64
+        },
+        "wrong_context": {
+          "n": 3,
+          "exact": null,
+          "immediate_eos": 1,
+          "eventless": 0,
+          "physical_ticks": 21
+        }
+      },
+      "rows": {
+        "active": 15,
+        "rows": 21,
+        "row_tensor_bytes": 43680,
+        "tombstones": 15
+      },
+      "retracted": 15
+    }
+  ],
+  "release_permitted": false
+}
