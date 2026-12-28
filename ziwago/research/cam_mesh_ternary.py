@@ -103,6 +103,8 @@ def mesh_ternary_before_if_scoped(loop,credit,frames,indices,zonal,recurrent,sam
     if ticks!=sorted(set(ticks)) or ticks[-1]>int(c.chemistry.tick):raise RuntimeError("Actual physical credit clock mismatch")
     mode=s["mode"];wire=encode_ternary(credit,feedback=mode=="feedback")
     decoded=decode_ternary(wire);used=credit if mode=="observe" else decoded
+    from .cam_mesh_weighted_certificate import weighted_transport_if_scoped
+    used=weighted_transport_if_scoped(loop,credit,used,wire,frames,indices,zonal,recurrent,samples,mod)
     if bool((credit.abs().sum(dim=1)==0).logical_and(used.abs().sum(dim=1)!=0).any()):
         raise RuntimeError("Ternary transport invented credit in absent event row")
     base_z=m.zone_connection_weights.clone();base_r=m.recurrent_connection_weights.clone()
