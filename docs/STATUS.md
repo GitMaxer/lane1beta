@@ -1824,3 +1824,61 @@ multiscale state with native dynamics and matched-byte controls.
 Regression: 148 targeted tests passed (including 5 transactional revision
 cases, previous state/retention, native seam and rollback checks); one
 installed pytest/anyio deprecation warning.
+
+## Deep Research V.17 — antisymmetric multiscale order memory
+
+New `TemporalOrderBank` reuses a native linear trace m as one operand,
+replaces one slow scale with leaky antisymmetric interaction z, preserves
+seven linear channels. Fixed shift P costs no learned projection:
+`z' = alpha*z + m ⊙ P(x) − P(m) ⊙ x`; evaluate previous m before new
+input. Native/sham/candidate each 1,024 dynamic tensor bytes + 32 decay
+coefficient bytes. Native eight-channel LaplaceBank unchanged. Candidate
+and symmetric sham observe real EC input transiting native read-only
+DualHippocampus ticks; exact recurrence checked each tick. No candidate
+runtime injection, no learned native readout or energy claim.
+
+Two independent five-seed panels, 10 train and 10 disjoint heldout
+families per seed, both A→B / B→A with same bag and varying gaps and
+common distractors. Total **34,940 actual hippocampal ticks**, 700
+paired same-bag checks, 600 training observation rows, 800 heldout rows
+(3,200 detached arm predictions), exact owner reset/rollback. Delay128
+is outside the fitted delay set. Classification and first-event
+reconstruction use the same detached data, not generated speech.
+
+Fixed standardized ridge .1 (first panel; exact order /100 per delay):
+
+| Arm | 0 | 8 | 32 | 128 | First-event cosine at 128 |
+|---|---:|---:|---:|---:|---:|
+| native | 56 | 55 | 53 | 51 | 0.0684 |
+| antisymmetric | 74 | 83 | 81 | 77 | 0.4474 |
+| symmetric sham | 55 | 54 | 53 | 50 | 0.0733 |
+| bag | 50 | 50 | 50 | 50 | 0.2312 |
+
+Fixed baseline regression is poorly conditioned; do NOT interpret this
+large reconstruction difference as inherent native weakness. Fresh
+calibrated panel, five-fold train-family-only selection of normalization
+and ridge per arm for classification and vector reconstruction:
+
+| Arm | 0 | 8 | 32 | 128 | Both orders at 128 /50 | First-event cosine at 128 |
+|---|---:|---:|---:|---:|---:|---:|
+| native | 89 | 74 | 57 | 51 | 1 | 0.4892 |
+| antisymmetric | 95 | 85 | 78 | 69 | 20 | 0.5271 |
+| symmetric sham | 88 | 75 | 58 | 51 | 1 | 0.4943 |
+| bag | 50 | 50 | 50 | 50 | 0 | 0.5005 |
+
+Thus the calibrated control removes much of the apparent short-delay
+and reconstruction gap while the long-delay order benefit remains
+(+18/100 at 128; 31 newly correct, 13 lost; first-event MSE .02408→.02305).
+Candidate improves all aggregated heldout delay cells, but regressions
+remain at every delay. Fixed panel seed211 family10 A→B, gap4 delay128:
+native order score −1.5646 (wrong), anti +.34494 (correct). The candidate
+is not an all-case success nor proven language physiology. Raw both
+panels under `reports/research/temporal_order_v17{,_calibrated}/`, full
+calibration grids in fresh summary. Do not promote until actual causal
+output and retention checks on a native owner. Next V.18: local delayed
+credit against exact short-trajectory reference with sign and receipt
+controls.
+
+Regression: 208 targeted tests passed, including native Laplace/temporal
+invariants and unchanged native generation/rollback contracts; installed
+pytest/anyio deprecation warning only.

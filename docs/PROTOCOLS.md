@@ -1627,3 +1627,40 @@ independent contested observation per seed; require abstention and never
 inject a candidate absent from native recall. Separate capacity refusal
 and stale/duplicate/tampered post-write rollback tests. This is native
 memory evidence, not free natural-language generation or G3 validation.
+
+## Deep Research V.17 — matched-byte temporal order interaction
+
+Native `DualHippocampus.tick` read-only trajectories on disposable CPU
+receivers, same actual EC event input for native MergedLaplaceBank and
+research shadow. At each tick require exact owner clock increment and
+bit-exact native recurrence `alpha * state + x`. Strict common initial
+owner restore for each trial and final rollback. No shadow state feeds
+native physiology or output; no synthetic speech or G3 claim.
+
+Eight 32-wide FP32 state vectors (1,024 bytes), eight FP32 decay factors
+(32 bytes), no extra trained projection. Keep seven native linear
+channels, reuse channel 3 as intermediate trace m; replace only scale 6
+with slow order-sensitive z. P is a fixed one-coordinate circular shift.
+`m' = alpha_3*m + x`; `z' = alpha_6*z + m*P(x) - P(m)*x` (old m,
+elementwise products). Symmetric sham is the same state and coefficients
+with `+` instead of `-`. Native eight-linear channel arm and identical
+bag (order-invariant, repeated vector for width) complete the controls.
+Persisted tensor state and coefficients matched; no claim that extra
+interaction operations have the same wall/energy cost.
+
+Synthetic task: two role-marked events A and B, independent family
+content, gaps 1/4/12, common distractors and delayed zero/nonzero ticks;
+paired A→B and B→A have exactly same event multiset and readout time.
+10 disjoint train families per seed with delays 0/8/32, 10 heldout
+families with 0/8/32/128. Train detached identical-width linear readouts
+for order and first event vector only; report exact per-delay decisions,
+both-order family success, cosine and MSE. First panel seeds
+211/223/227/229/233 uses standardized ridge .1. To avoid a weak baseline
+confound, a separate fresh panel seeds 239/241/251/257/263 applies
+five-fold training-family-only selection among raw vs standardized
+features and ridge .01/.1/1/10/100 for each arm/each task. No heldout
+feedback used in selection. Report both panels including losses, not
+just the favorable fixed-ridge comparison. Data in
+`reports/research/temporal_order_v17{,_calibrated}/`. This is a
+representation-level comparison under native EC trajectories, not a
+verified behavioural integration into SLL or replacement of hippocampus.
