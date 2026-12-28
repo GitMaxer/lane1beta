@@ -65,7 +65,7 @@ def sequence_summary(lessons, eos):
 
 
 def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks,
-                           credit_controller=None, presentation_namespace="wave54", transition_controller=None):
+                           credit_controller=None, presentation_namespace="wave54", transition_controller=None, residual_bank=None):
     from ziwago.cortex.spiking_language import without_prediction_credit
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
@@ -110,13 +110,16 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 # The control keeps the PHYSICAL local cortical plastic window
                 # but suppresses SLL credit publication, never a fake zero loss.
                 with nullcontext() if teach else without_prediction_credit(loop):
-                    components,out,_,ids = core._language_token_components(q, prefix, pos,
+                    components,out,l5,ids = core._language_token_components(q, prefix, pos,
                         cortical_learning=True, hippocampal_learning=False,
                         episodic_votes=votes, mesh_recovery_extra_windows=0)
                 scores = components["spiking"].detach().flatten()
                 winners = int(loop.last_mesh_winner_count)
                 predicted = ids[int(scores.argmax())] if winners > 0 and bool(scores.isfinite().all()) else None
                 score_hash = data_sha256(scores) if predicted is not None else None
+                if residual_bank is not None:
+                    staged,activity_status=residual_bank.stage(core,prefix,pos,l5,predicted is not None,
+                        core._last_mesh_context,int(chem.tick),out.presented_input)
                 gain = core._language_learning_gain()
                 control = credit_controller.control(target,pos,core.eos_token_id,gain) if credit_controller is not None else None
                 target_rank, target_margin, competition_margin = None,None,None
@@ -174,6 +177,9 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                     "ticks": ticks, "gain": applied_gain, "replay_admitted": admitted,
                     "projector_delta_norm": (update or {}).get("readout_applied_delta_norm"),
                     "mesh_update_norm": (update or {}).get("mesh_update_norm")})
+                if residual_bank is not None:
+                    positions[-1]["wave60_activity"]=residual_bank.consume(
+                        staged,activity_status,scored=receipt["loss_status"]=="scored")
                 if credit is not None:
                     positions[-1]["position_credit"] = credit
                 if transition is not None:

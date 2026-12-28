@@ -19,7 +19,7 @@ def _number(value):
 
 
 class _Probe:
-    def __init__(self, core, arm, max_ticks, capture_context_discrimination=False, capture_role_addressing=False):
+    def __init__(self, core, arm, max_ticks, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None):
         self.core = core
         self.arm = arm
         self.max_ticks = max_ticks
@@ -29,6 +29,8 @@ class _Probe:
         self.hippo_rows = []
         self.executed_ticks = 0
         self.actuator_rows = []
+        self.residual_bank = residual_bank
+        self.residual_live = {}
 
     def admit_tick(self):
         # Before any physical mutation. Includes speculative beam execution.
@@ -68,15 +70,20 @@ def current_probe(core):
 
 
 @contextmanager
-def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, capture_role_addressing=False):
+def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None):
     from .context_reinstatement import ARMS as REINSTATEMENT_ARMS
-    if (arm not in (*ARMS,*REINSTATEMENT_ARMS) or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
+    from .episodic_residual import ARMS as RESIDUAL_ARMS, ResidualBank
+    if (arm not in (*ARMS,*REINSTATEMENT_ARMS,*RESIDUAL_ARMS) or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
             or type(capture_context_discrimination) is not bool
             or type(capture_role_addressing) is not bool):
         raise ValueError("Invalid Wave49 physical budget or arm")
+    if ((arm in RESIDUAL_ARMS) != (residual_bank is not None)
+            or residual_bank is not None and (not isinstance(residual_bank,ResidualBank)
+                or residual_bank.core is not core or not residual_bank.sealed)):
+        raise ValueError("Wave60 requires a sealed, owner-bound residual bank")
     if _SCOPE.get() is not None:
         raise RuntimeError("Nested Wave49 scope")
-    probe = _Probe(core, arm, max_ticks, capture_context_discrimination, capture_role_addressing)
+    probe = _Probe(core, arm, max_ticks, capture_context_discrimination, capture_role_addressing, residual_bank)
     token = _SCOPE.set(probe)
     try:
         current_probe(core)

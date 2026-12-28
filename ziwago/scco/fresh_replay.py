@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -82,6 +82,20 @@ class FreshReplay:
         if mass_cap is not None and (not wave58 or type(mass_cap) not in (int,float)
                                      or not math.isfinite(mass_cap) or mass_cap<=0):
             raise ValueError("Invalid scoped replay mass cap")
+        if (type(event_mass_fair) is not bool
+                or pace_cycles is not None and (mass_cap is None or type(pace_cycles) is not int
+                                               or not 1<=pace_cycles<=64)
+                or (pace_cycles is None)!=(pace_cycle_ticks is None)
+                or pace_cycle_ticks is not None and (type(pace_cycle_ticks) is not int or pace_cycle_ticks<1)
+                or event_mass_fair and (pace_cycles is None or mode!=PERSISTENT_MODE)):
+            raise ValueError("Invalid budget-paced replay policy")
+        self.pace_cycles=pace_cycles
+        self.pace_cycle_ticks=pace_cycle_ticks
+        self.event_mass_fair=event_mass_fair
+        self.cycle=0
+        self.released_cap=mass_cap if pace_cycles is None else 0.
+        self.distinct_mass=Counter()
+        self.cycle_receipts=[]
         self.mass_cap = mass_cap
         self.applied_mass = 0.
         self.mass_plan = None
@@ -103,6 +117,23 @@ class FreshReplay:
         self.scans, self.captures, self.energy = [], [], []
         self.pending = None
 
+    def begin_cycle(self,cycle):
+        """External experiment boundary, at natural awake state only."""
+        from .replay_pacing import released_mass
+        if (self.pace_cycles is None or cycle!=self.cycle+1 or self.pending is not None
+                or not self.core.chemistry.is_awake or getattr(self.core,"_evaluation_depth",0)):
+            raise RuntimeError("Invalid paced replay cycle boundary")
+        if self.cycle_receipts and int(self.core.chemistry.tick)-self.cycle_receipts[-1]["tick"]!=self.pace_cycle_ticks:
+            raise RuntimeError("Paced allowance cannot be released before its physical cycle")
+        released=released_mass(self.mass_cap,cycle,self.pace_cycles)
+        self.cycle=cycle
+        self.cycle_receipts.append({"cycle":cycle,"tick":int(self.core.chemistry.tick),
+                                    "release_before":self.released_cap,"released_cap":released,
+                                    "applied_before":self.applied_mass,
+                                    "carried_allowance":max(0.,self.released_cap-self.applied_mass)})
+        self.released_cap=released
+        return dict(self.cycle_receipts[-1])
+
     def admit(self, chem):
         release, permitted = energy_release(chem.zone_atp.detach().cpu().tolist(),
             chem.zone_ado.detach().cpu().tolist(), float(chem.cfg.theta_energy))
@@ -110,8 +141,13 @@ class FreshReplay:
                             "floor": float(chem.cfg.theta_energy), "permitted": permitted})
         if self.mass_cap is not None:
             from .replay_mass import MASS_TOL
-            mass_permitted = self.mass_cap-self.applied_mass>MASS_TOL
+            if self.pace_cycles is not None and self.cycle==0:
+                raise RuntimeError("Paced replay has no released cycle")
+            mass_permitted = self.released_cap-self.applied_mass>MASS_TOL
             self.energy[-1]["mass_permitted"] = mass_permitted
+            if self.pace_cycles is not None:
+                self.energy[-1].update(cycle=self.cycle,released_cap=self.released_cap,
+                                       applied_mass=self.applied_mass)
             return permitted and mass_permitted
         return permitted
 
@@ -145,12 +181,18 @@ class FreshReplay:
         elif self.mode in (EPISODIC_MODE,PERSISTENT_MODE):
             order = self.specificity.episodic_order(queue,order,cohorts)
         opportunity = self.opportunities(columns,queue,factor,cohorts) if self.wave58 else None
+        if self.event_mass_fair:
+            from .replay_pacing import event_mass_order
+            order=event_mass_order(order,opportunity,self.distinct_mass)
         index, stats = _select_capture_ordered(columns,queue,factor,order)
         row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
                "available": dict(Counter(cohorts)), "prior_positive": dict(self.positives),
                "selected": cohorts[index] if index is not None else None, **stats}
         if opportunity is not None:
             row["opportunity"]=opportunity
+            if self.pace_cycles is not None:
+                row.update(cycle=self.cycle,prior_distinct_mass=dict(self.distinct_mass),
+                           event_mass_fair=self.event_mass_fair)
             row["tag_reserve"]=0.
             if index is not None:
                 if opportunity[index]["status"]!="positive":
@@ -183,12 +225,14 @@ class FreshReplay:
         items=record["columns"]
         if len({item["id"] for item in items})!=len(items):
             raise ValueError("Duplicate replay columns")
-        remaining=max(0.,self.mass_cap-self.applied_mass)
+        remaining=max(0.,self.released_cap-self.applied_mass)
         def preview(f):
             return sum(preview_capture(columns[item["id"]].w_ff,item["pre"],f)[1] for item in items)
         factor,predicted=bounded_capture_factor(preview,native_factor,remaining)
         self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":factor,
                         "native_factor":native_factor,"predicted_l1":predicted}
+        if self.pace_cycles is not None:
+            self.mass_plan.update(cycle=self.cycle,released_cap=self.released_cap)
         return factor
 
     def capture_function(self, record):
@@ -217,7 +261,7 @@ class FreshReplay:
         if self.mass_cap is not None:
             from .replay_mass import MASS_TOL
             if (self.mass_plan is None or abs(applied-self.mass_plan["predicted_l1"])>MASS_TOL
-                    or self.applied_mass+applied>self.mass_cap+MASS_TOL):
+                    or self.applied_mass+applied>self.released_cap+MASS_TOL):
                 raise RuntimeError("Actual replay transfer violated prewrite bound")
             self.applied_mass+=applied
             row={**row,"mass_receipt":{**self.mass_plan,"after":self.applied_mass}}
@@ -226,6 +270,8 @@ class FreshReplay:
             self.positives[row["selected"]] += 1
         if self.specificity is not None:
             self.specificity.observe(row["specificity"],applied>0)
+            if self.pace_cycles is not None and applied>0 and row["selected"]=="fresh" and row["specificity"]["lane"]=="distinct":
+                self.distinct_mass[row["specificity"]["event_id"]]+=applied
         if self.wave58:
             row={**row,"reserve_receipts":list(self.reserve_receipts)}
             self.reserve_receipts.clear()
@@ -247,11 +293,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)

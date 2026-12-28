@@ -3226,6 +3226,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Wave59 experiment: only the already emitted prefix may gate stored CA3
         # context. Preserve cue norm and ordinary runtime arithmetic.
         wave59_reinstatement = None
+        wave60_residual = None
+        residual_probe = None
         if read_only_scoring and source_gains is None and not ablation:
             from .recall_probe import current_probe
             from .context_reinstatement import ARMS as REINSTATEMENT_ARMS, reinstate_context
@@ -3234,6 +3236,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 apical_context, wave59_reinstatement = reinstate_context(
                     apical_ctx, prefix, pos, apical_context,
                     ro.w_ca3_attractors, syntax_query, reinstatement_probe.arm)
+            from .episodic_residual import ARMS as RESIDUAL_ARMS, residual_context
+            if reinstatement_probe is not None and reinstatement_probe.arm in RESIDUAL_ARMS:
+                residual_probe = reinstatement_probe
+                apical_context, wave60_residual = residual_context(
+                    self, residual_probe, apical_ctx, prefix, pos, apical_context,
+                    ro.w_ca3_attractors, syntax_query, previous[-1])
         # At the first response token, ``previous[-1]`` is the query fallback
         # used by the dendritic readout because no surface token exists yet.
         # The query is already an explicit mesh cue, so do not count that
@@ -3316,6 +3324,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         }
         if wave59_reinstatement is not None:
             self._last_mesh_context["wave59_reinstatement"] = wave59_reinstatement
+        if wave60_residual is not None:
+            self._last_mesh_context["wave60_residual"] = wave60_residual
         token_concepts = self._language_concept_labels(prefix)
         if basal_logits.numel() > 1:
             token_probs = torch.softmax(basal_logits.detach().float(), dim=0)
@@ -3383,6 +3393,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             cortical = torch.zeros_like(cortical)
         l5 = F.normalize(F.adaptive_avg_pool1d(
             out.combined_l5_drive.mean(0).view(1, 1, -1), 64).flatten(), dim=0)
+        if residual_probe is not None:
+            from .episodic_residual import capture_live
+            capture_live(residual_probe, prefix, pos, l5,
+                         bool(getattr(self.spiking_language_loop, "last_spike_nonzero", False)))
         if not include_auxiliary_heads:
             # Production has one decision-bearing output: temporal mesh events
             # decoded over the decoder's complete learned vocabulary. Readout,
