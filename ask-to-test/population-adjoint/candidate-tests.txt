@@ -1,0 +1,27 @@
+..........F...F...                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Scalars are not close!
+    
+    Expected 0.00014999817358329892 but got 0.00015366821025963873.
+    Absolute difference: 3.670036676339805e-06 (up to 2e-06 allowed)
+    Relative difference: 0.024467209091060784 (up to 0.01 allowed)
+tests/test_scalable_credit.py:91: AssertionError: Scalars are not close!
+E   AssertionError: Scalars are not close!
+    
+    Expected 0.00014999817358329892 but got 0.00015366821025963873.
+    Absolute difference: 3.670036676339805e-06 (up to 2e-06 allowed)
+    Relative difference: 0.024467209091060784 (up to 0.01 allowed)
+tests/test_scalable_credit.py:91: AssertionError: Scalars are not close!
+=============================== warnings summary ===============================
+../..[python-packages]/anyio/pytest_plugin.py:14
+  [python-packages]/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_scalable_credit.py::test_local_credit_matches_fixed_history_source_finite_difference[None-False-7]
+FAILED tests/test_scalable_credit.py::test_local_credit_matches_fixed_history_source_finite_difference[role-product-False-7]
+2 failed, 16 passed, 4 deselected, 1 warning in 0.88s
