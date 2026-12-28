@@ -1,0 +1,300 @@
+{
+  "sleep": {
+    "mode": "sleep",
+    "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+    "common_owner": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+    "conditioned_owner": "05d3d177942d34c3a604fde9b28030293a9a142d38f3606e67267eb7560e4a9d",
+    "conditioned_A_exact": 0,
+    "status": "not_awake_after_budget",
+    "actual_ticks": 4096,
+    "phase": "nrem",
+    "awake": false,
+    "phase_events": [
+      {
+        "event": "transition",
+        "from": "awake",
+        "to": "nrem",
+        "reason": "requested",
+        "provenance": "requested",
+        "time_ms": 40.0,
+        "tick": 40,
+        "phase_elapsed_ms": 40.0,
+        "process_s": 0.6,
+        "atp_mean": 0.9729089863366127,
+        "vlpo": 1.7437409155657108e-05,
+        "ox": 0.6307506316423866
+      },
+      {
+        "event": "transition",
+        "from": "nrem",
+        "to": "rem",
+        "reason": "nrem_recovered",
+        "provenance": "natural",
+        "time_ms": 2040.0,
+        "tick": 2040,
+        "phase_elapsed_ms": 2000.0,
+        "process_s": 0.15815828286943995,
+        "atp_mean": 0.8359959731434281,
+        "vlpo": 0.0015681802253300252,
+        "ox": 0.5851634342597533
+      },
+      {
+        "event": "transition",
+        "from": "rem",
+        "to": "nrem",
+        "reason": "rem_recovery_lost",
+        "provenance": "natural",
+        "time_ms": 3040.0,
+        "tick": 3040,
+        "phase_elapsed_ms": 1000.0,
+        "process_s": 0.08120116994197067,
+        "atp_mean": 0.7918687404018352,
+        "vlpo": 0.0004234506623100166,
+        "ox": 0.5966344867494078
+      }
+    ],
+    "changed_components": {
+      "full_sha": true,
+      "W_sha": false,
+      "E_sha": false,
+      "T_sha": false,
+      "mesh_sha": true,
+      "core_weights_sha": true,
+      "ep_bank_sha": false,
+      "ep_count": false,
+      "swr_apical_sha": true,
+      "swr_sequence_sha": true,
+      "clock": true,
+      "cortex_clock": true
+    },
+    "sample_trajectory": [
+      {
+        "elapsed": 512,
+        "phase": "nrem",
+        "ATP_mean": 0.9406502051101293,
+        "pressure": 0.4264931568415372
+      },
+      {
+        "elapsed": 1024,
+        "phase": "nrem",
+        "ATP_mean": 0.8974022541082964,
+        "pressure": 0.30316068805443347
+      },
+      {
+        "elapsed": 1536,
+        "phase": "nrem",
+        "ATP_mean": 0.8607104095462981,
+        "pressure": 0.2154932647976466
+      },
+      {
+        "elapsed": 2048,
+        "phase": "rem",
+        "ATP_mean": 0.8324987091973051,
+        "pressure": 0.15317733796939623
+      },
+      {
+        "elapsed": 2560,
+        "phase": "rem",
+        "ATP_mean": 0.8055354414904892,
+        "pressure": 0.10888181071191827
+      },
+      {
+        "elapsed": 3072,
+        "phase": "nrem",
+        "ATP_mean": 0.7882066769623349,
+        "pressure": 0.07739557862191461
+      },
+      {
+        "elapsed": 3584,
+        "phase": "nrem",
+        "ATP_mean": 0.7820794518809635,
+        "pressure": 0.055014474420062943
+      },
+      {
+        "elapsed": 4096,
+        "phase": "nrem",
+        "ATP_mean": 0.7711863864763837,
+        "pressure": 0.039105494778984395
+      }
+    ],
+    "replay_cycles": {
+      "1": {
+        "replayed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "language_connected": true,
+        "joint_gate_ticks": 1995
+      },
+      "2": {
+        "replayed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "language_connected": true,
+        "joint_gate_ticks": 667
+      }
+    },
+    "final_swr_cortical_write": {
+      "episodes_seen": 4,
+      "episodes_written": 4,
+      "apical_replay_updates": 8,
+      "apical_replay_rows": 256,
+      "apical_replay_skipped": 0,
+      "locators": [
+        {
+          "event_id": null,
+          "window_offset": null,
+          "event_position": null,
+          "pair_id": "6306d7c1c8051e6047f5",
+          "target_position": 1,
+          "target_token_id": 50256,
+          "apical_replay_updates": 2,
+          "window_size": 2,
+          "status": "legacy_or_missing"
+        },
+        {
+          "event_id": null,
+          "window_offset": null,
+          "event_position": null,
+          "pair_id": "f023e8d0434c745a8a7b",
+          "target_position": 1,
+          "target_token_id": 50256,
+          "apical_replay_updates": 2,
+          "window_size": 2,
+          "status": "legacy_or_missing"
+        },
+        {
+          "event_id": null,
+          "window_offset": null,
+          "event_position": null,
+          "pair_id": "611501423c8ee2d58e93",
+          "target_position": 1,
+          "target_token_id": 50256,
+          "apical_replay_updates": 2,
+          "window_size": 2,
+          "status": "legacy_or_missing"
+        },
+        {
+          "event_id": null,
+          "window_offset": null,
+          "event_position": null,
+          "pair_id": "c7a1df06a72afed089a6",
+          "target_position": 1,
+          "target_token_id": 50256,
+          "apical_replay_updates": 2,
+          "window_size": 2,
+          "status": "legacy_or_missing"
+        }
+      ],
+      "locator_status_counts": {
+        "legacy_or_missing": 4
+      }
+    },
+    "final_tagged_replay": {
+      "events": 0,
+      "matching_synapses": 0,
+      "requested_transfer_l1": 0.0,
+      "applied_transfer_l1": 0.0
+    },
+    "final_summary": {
+      "stage": "summary",
+      "status": "not_awake_after_budget",
+      "actual_ticks": 4096,
+      "no_awake_evaluation": true
+    }
+  },
+  "idle": {
+    "mode": "idle",
+    "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+    "common_owner": "7c59435d6fc3b1c7c4461a93da1cc850618656798c12af4dd038f2a2281b1bda",
+    "conditioned_owner": "05d3d177942d34c3a604fde9b28030293a9a142d38f3606e67267eb7560e4a9d",
+    "conditioned_A_exact": 0,
+    "status": "completed",
+    "actual_ticks": 4096,
+    "phase": "awake",
+    "awake": true,
+    "phase_events": [],
+    "changed_components": {
+      "full_sha": true,
+      "W_sha": false,
+      "E_sha": false,
+      "T_sha": false,
+      "mesh_sha": false,
+      "core_weights_sha": false,
+      "ep_bank_sha": false,
+      "ep_count": false,
+      "swr_apical_sha": false,
+      "swr_sequence_sha": false,
+      "clock": true,
+      "cortex_clock": true
+    },
+    "sample_trajectory": [
+      {
+        "elapsed": 512,
+        "phase": "awake",
+        "ATP_mean": 0.9385760481756675,
+        "pressure": 0.6185600373636986
+      },
+      {
+        "elapsed": 1024,
+        "phase": "awake",
+        "ATP_mean": 0.8954341192162703,
+        "pressure": 0.6272438421766622
+      },
+      {
+        "elapsed": 1536,
+        "phase": "awake",
+        "ATP_mean": 0.853516728322058,
+        "pressure": 0.6303834888751197
+      },
+      {
+        "elapsed": 2048,
+        "phase": "awake",
+        "ATP_mean": 0.8132996362555744,
+        "pressure": 0.6310545243505343
+      },
+      {
+        "elapsed": 2560,
+        "phase": "awake",
+        "ATP_mean": 0.7795133087041735,
+        "pressure": 0.6302974704646824
+      },
+      {
+        "elapsed": 3072,
+        "phase": "awake",
+        "ATP_mean": 0.7497933492671991,
+        "pressure": 0.6286636574460854
+      },
+      {
+        "elapsed": 3584,
+        "phase": "awake",
+        "ATP_mean": 0.7208457341596517,
+        "pressure": 0.626851713360107
+      },
+      {
+        "elapsed": 4096,
+        "phase": "awake",
+        "ATP_mean": 0.6950850063339207,
+        "pressure": 0.6255816710487264
+      }
+    ],
+    "replay_cycles": {},
+    "final_swr_cortical_write": null,
+    "final_tagged_replay": null,
+    "final_summary": {
+      "stage": "summary",
+      "status": "completed",
+      "mode": "idle",
+      "actual_ticks": 4096,
+      "A_recovered_original": 6,
+      "conditioned_A_exact": 0,
+      "B_exact": 0,
+      "actual_final_awake": true
+    }
+  }
+}
