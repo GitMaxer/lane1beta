@@ -51,6 +51,7 @@ from ziwago.research.cam_context_transport import (
     transport_mesh as cam_transport_mesh,
     finish_distribution as cam_finish_distribution, capture_preparation as cam_capture_preparation,
 )
+from ziwago.research.cam_source_availability import transport_availability as cam_availability
 from ziwago.chemistry.modulators import _finite_real
 from ziwago.config import ChemistryCfg, HomeostasisCfg, USNeuronCfg, USSynapseCfg
 from ziwago.core.sdr import CompositionalVSABPEEncoder, _exact_nonnegative_id
@@ -3202,6 +3203,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     if cam_policy.group_by_observed_overlap else None))
         native_mesh_state = mesh_state
         mesh_state = cam_transport_mesh(self, mesh_state, cortical_learning, include_auxiliary_heads)
+        mesh_state = cam_availability(self, mesh_state, position=pos, episodic=episodic_context,
+            provenance=episodic_mesh_provenance, cortical_learning=cortical_learning,
+            include_auxiliary_heads=include_auxiliary_heads)
         token_input = self._transmit_temporal_vector(mesh_state)
         cam_capture_mesh_input(self, pos, prefix, query=q_vec, syntax_query=syntax_query,
             previous=previous[-1], readout=readout_context, episodic=episodic_context, tdr=tdr_context,
