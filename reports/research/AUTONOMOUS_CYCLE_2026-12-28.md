@@ -269,3 +269,23 @@ negative language result is V64 exact source prefill
 collision and V69 actual DHT/vote path dead despite
 informative prediction and theta-spent events. No G3 or
 private checkpoints, no default activation. Continue V70.
+
+## Fifth block — native transfer, sparse statistics, sensory modalities (02:58–03:27 UTC)
+
+| Phase | UTC work interval | Commit | Result |
+|---|---|---|---|
+|V70|02:58–03:03|b07c83a|[Actual native DHT/PPR call-path](public_native_recall_audit_v70/README.md), 8 trained resident identities in two owners, 64 train physical clocks, 660 free verify clocks, no PPR-only spent free event; token3 native vote positives on all exact/paraphrase/contradictions.|
+|V71|03:04–03:10|8f089eb|[FD bounded covariance](public_fd_projector_v71/README.md), two exact-prefill-refused color owners; independent V62 material mechanism reserve FD8 53,704 B vs dense 3,317,080 B, bound holds but free only 1/8 for projected cross.|
+|V72|03:04–03:11|df98f09|[Intrinsic native transfer](intrinsic_transfer_v72/README.md), 37,800 actual pool steps, 2,016,000 cell-ticks, 7,948 spikes, zero refractory blockers, faster ALIF below target.|
+|V73|03:05–03:13|1f7999d|[Native vote selective audit](public_vote_selective_v73/README.md), 128 train/240 query physical ticks, 448-grid zero-false calibration only abstain-all on actual positive current-owner receipts.|
+|V74|03:05–03:15|0a06201|[Legendre SHD](shd_legendre_memory_v74/README.md), fresh 160/80 speaker-disjoint, 103,680 actual native ticks, LMU144 augmented worst view35/80 vs native31, histogram33; no statistically proven superiority.|
+|V75|03:08–03:15|89babc7|[Actual N-MNIST vision](nmnist_transfer_v75/README.md), official verified archives, 120/60 train/test, 51,840 native ticks, event-only stable45/60 all views; histogram strongest clean54/60.|
+|V76|03:11–03:16|e5666e4|[Bounded causal comparator feedback](intrinsic_feedback_v76/README.md), 60,000 native pool steps,3.2M cell-ticks, still subtarget; fast ALIF overshoots on return.|
+|V77|03:12–03:17|46f82a3|[Detached idle Legendre](idle_legendre_v77/README.md),56,320 actual physical native ticks unchanged;11,538 detached state products, FP64 roundoff≤1.23e-15, FP32 max6.83e-7. Product count only, not wall time/energy.|
+|V78|03:14–03:22|30338fb|[Native physical prompt chunk trajectory](ordered_physical_prefill_v78/README.md), two exact-prefill-refused native/repeated arms; actual ordered/reversed both resolve first-feature collision but each0/8 complete; no order-specific superiority.|
+|V79|03:16–03:23|50ff615|[Frozen soft/gain DHT on N-MNIST](nmnist_soft_transfer_v79/README.md),120 fresh identities,160 DHT writes,80,640 actual source ticks; soft+fast top1 77/80 late &79/80 fluctuating but wrong accept persists.|
+|V80|03:17–03:26|8072ff8|[Pickle-free subspace archive](subspace_archive_v80/README.md), 79,847 B rank18, exact old native weights and 4/4 raw free parity after process restart; retraction correctly refuses 0/6 matching original receipt digests although 6/6 feature hashes match.|
+ 
+Fifth block: 11 completed research phases V70–80, 02:58–03:26 UTC. **219 combined research tests passed in 56.59s** [raw pytest](autonomous_cycle_fifth_tests.txt), including 2 unit tests for staged V81 (native experiment still pending). V81 implementation and actual probe staged in bf49279, not counted as completed phase. Main independent remote pin unchanged. Two official actual public event modalities now available: Zenke SHD and Orchard N-MNIST. Verified public vision archive hashes in V75. N-MNIST archives remain outside repo, CC BY-SA4.0, no reconstructed images. No G3 or private checkpoints, no runtime default.
+
+Next: V81 same-bound-owner merge of disjoint exact low-rank statistical shards, independently captured native receipts, compare LR/RL union and authenticated retraction to clean ridge, actual native BPE free parity. Run tools/probes/deep_research_v_subspace_merge.py with /tmp/lane-public-gpt2 and reports/research/subspace_merge_v81. Then V82 original receipt envelope persisted separately and externally attested across actual process restart (V80 demonstrated six matching feature hashes but zero complete receipt hashes; do not fabricate/fingerprint by feature alone). Consider bounded archive replay/serialization and negative controls. V78 actual physical content resolved exact source collision, reverse controlled too, no complete answer: stronger causal sequence coding and native prefill physical budget controls before output-only fits. V79 distinct visual transfer replicated gain+soft top1 77/80 late and79/80 fluctuating, gate still wrong; modality-specific independent calibrate and reserve, no promotion. New primary sources in per-phase reports. Continue to cutoff, avoid repetition.
