@@ -1,0 +1,2 @@
+# V308: frozen acoustic actual native delta posting lifecycle
+Matched SHD actual3755 native clocks816 writes,24 native store/evict and1 genuine retraction each owner,600 actual query checks equal current scalar and rebuild,52 refusals. Width512 median refresh5.39 vs31.47ms (~5.8x), 12-query validated4.16 vs4.06ms, delta logical118152 vs79642B. No runtime default; same owner exclusive proof and unchanged identities. 

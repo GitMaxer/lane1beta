@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "256": {
+      "updates": 24,
+      "queries": 300,
+      "delta_median_ns": 2905607.0,
+      "full_median_ns": 17269840.0,
+      "delta_query_median_ns": 2720628.5,
+      "full_query_median_ns": 2607530.5,
+      "delta_bytes": 62928.0,
+      "full_bytes": 44684.0,
+      "changed_keys": 88.0,
+      "refusals": 26
+    },
+    "512": {
+      "updates": 24,
+      "queries": 300,
+      "delta_median_ns": 5393496.5,
+      "full_median_ns": 31466493.5,
+      "delta_query_median_ns": 4159308.5,
+      "full_query_median_ns": 4062806.5,
+      "delta_bytes": 118152.0,
+      "full_bytes": 79642.0,
+      "changed_keys": 87.0,
+      "refusals": 26
+    }
+  },
+  "runs": [
+    {
+      "seed": 4303,
+      "target": 256,
+      "actual_native_ticks": 1273,
+      "actual_native_writes": 280,
+      "init_ns": 23477101,
+      "refusals": 26
+    },
+    {
+      "seed": 4307,
+      "target": 512,
+      "actual_native_ticks": 2482,
+      "actual_native_writes": 536,
+      "init_ns": 57129737,
+      "refusals": 26
+    }
+  ],
+  "release_permitted": false
+}
