@@ -64,3 +64,24 @@ python -m tools.probes.continual.sleep --assets ROOT --order AB --seed 1877 --ou
 The runner writes only measurements. It requires the complete native cycle,
 four matched branches, two wake controls and an exact final rollback.
 The incomplete journal of an interrupted run cannot certify a result.
+
+## Audit
+
+The standalone reader checks the five lesson schedules, eventful positions,
+balanced selection, SWR and phase receipts, fit budgets, native decisions,
+paired duration, quiet control, panel restores and final rollback. It trusts
+the recorded features and optimizer receipts. It cannot reconstruct the
+physical vectors or refit the model from hashes.
+
+```bash
+python -m tools.probes.continual.sleep_audit --table sleep-ab.jsonl
+python -m tools.probes.continual.sleep_audit sleep-ab.jsonl
+python -m pytest -q tests/test_continual_sleep.py
+```
+
+The JSON includes membership of the common eventful subset. For an onset
+vector x before sleep, y at wake and projection P, the three L2 distances
+are raw (y versus x), projected (Py versus Px) and deployed (Py versus x).
+P is the identity when the intervention does not install an axis. The first
+two compare like coordinate systems. The third measures the actual change
+seen by the decoder. Scores always include missing events in the denominator.
