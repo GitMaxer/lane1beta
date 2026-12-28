@@ -14,11 +14,19 @@ ARMS=('nearest','ridge','signed_coordinate')
 
 
 def fixture(seed,regime,train=20,test=8):
+    if regime not in ('permutation','xor','degree3','mixed','switch'):
+        raise ValueError('unknown successor fixture regime')
     owner=DualHippocampus(HippocampusCfg(n_ec=32,n_dg=96,n_ca3=64),input_dim=64,seed=seed);h=owner.episodic;g=torch.Generator().manual_seed(seed)
     perm=torch.randperm(64,generator=g);other=torch.roll(perm,1);flip=torch.rand(64,generator=g)>.5;tr=[];journal=NativeRevisionJournal()
     for i in range(train+test):
         q=torch.rand(64,generator=g)>.5
-        q2=q[perm]^flip if regime=='permutation' else q[perm]^q[other]^flip
+        unary=q[perm]^flip;pair=q[perm]^q[other]^flip
+        triple=pair^q[torch.roll(perm,2)]
+        if regime=='permutation':q2=unary
+        elif regime=='xor':q2=pair
+        elif regime=='degree3':q2=triple
+        elif regime=='mixed':q2=torch.cat((unary[:32],pair[32:]))
+        else:q2=pair if i<train else triple
         qs=[q.float(),q2.float()];ecs=[torch.randn(1,32,generator=g),torch.randn(1,32,generator=g)]
         dgs=[h.dg_code(e,track_usage=False) for e in ecs];source=hashlib.sha256(f'{seed}:{regime}:{i}'.encode()).hexdigest()
         keys=[(f'{i}:{k}','observed_event','scope') for k in (0,1)]

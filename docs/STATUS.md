@@ -2149,3 +2149,14 @@ singleton events at variable density/age; recent-3 33/45 at 5 events,
 25/45 at 8, ages80/112 0/9 at 8. 945 new measured native increments
 total, 11,880 local ticks, 26 CPU tests. No native learning activation.
 Next V26 algebraic successor generalization beyond signed coordinate map.
+
+## Deep Research V.26 — algebraic native successor
+
+[Report](../reports/research/algebraic_successor_v26/README.md). 20
+disposable owners, 2540 actual native resident episodes, 1150
+calibration edges, 120 heldout trajectories. At 40 pairs sparse
+bipolar monomial map solves XOR and mixed 12/12 each; exact GF2
+abstains rank40. At 75 pairs rank65 GF2 solves degree3 12/12
+and XOR/mixed/permutation each 12/12. Shift train-pair→test-triple
+produces wrong proposals and zero verification; no false native
+ID. 5 focused tests. No new recall or live generation authority.
