@@ -1,0 +1,3 @@
+# V218 — Frozen acoustic sparse affine eligibility receipt
+
+Same V217 variable dt/gln, [ChronoProp](https://arxiv.org/abs/2611.34381) / [STPx](https://arxiv.org/abs/2611.41080) inspired local sensitivity. Fresh48 SHD recordings, actual17,280 native clocks incl perturbations, max endpoint and receipt error1.22e−15, affine tick match exact. 29,478 modified positions vs184,320 dense,20,315 resets28,475 adds12,463 surviving. Logical full coefficient history2,949,120→207,472 B (14.21×), lazy state24,960B. Measured dense trace arithmetic12.36ms vs sparse+receipt326.41ms; negative execution efficiency, no full-runtime or physical skip claim. FD RMSE.00357. Keep only where audit receipt is useful; compact fixed affine endpoint remains smaller.
