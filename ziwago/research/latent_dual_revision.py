@@ -5,15 +5,15 @@ import torch
 from ziwago.organism.trainer_handoff import data_sha256
 
 class LatentDualRevision:
-    def __init__(self,archive,sources,labels,classes,*,chunk=8,ridge=.1,max_rows=4096,gram_index=None):
+    def __init__(self,archive,sources,labels,classes,*,chunk=8,ridge=.1,max_rows=4096,gram_index=None,grouped_reader=False):
         if (len(sources)!=archive.shape[0] or len(set(sources))!=len(sources) or len(labels)!=len(sources)
             or type(classes) is not int or classes<1 or any(type(i) is not int or not 0<=i<classes for i in labels)
             or type(chunk) is not int or chunk<1 or type(max_rows) is not int or max_rows<1 or not math.isfinite(ridge) or ridge<=0):raise ValueError("invalid latent dual owner")
         self.archive=archive;self.sources=tuple(sources);self.labels=tuple(labels);self.classes=classes;self.binding=archive.archive_sha256
-        self.gram_index=gram_index
+        self.gram_index=gram_index;self.grouped_reader=bool(grouped_reader)
         if gram_index is not None and (gram_index.archive is not archive or gram_index.binding!=self.binding):raise ValueError("unbound code index")
         self.chunk=chunk;self.ridge=ridge;self.max_rows=max_rows;self.width=archive.shape[1]*2+1
-        self.k=torch.empty(0,0,dtype=torch.float64);self.active={};self.used=set();self.decoded_rows=0;self.peak_design_bytes=0
+        self.k=torch.empty(0,0,dtype=torch.float64);self.active={};self.used=set();self.decoded_rows=0;self.peak_design_bytes=0;self.decode_calls=0
     def sha256(self):
         return data_sha256(dict(binding=self.binding,sources=self.sources,labels=self.labels,classes=self.classes,ridge=self.ridge,k=self.k,active=tuple(self.active.items()),used=tuple(sorted(self.used))))
     def receipt(self,i):
@@ -22,8 +22,12 @@ class LatentDualRevision:
     def _rowblock(self,ids):
         if self.archive.archive_sha256!=self.binding:raise ValueError("stale archive")
         out=torch.empty(len(ids),self.width,dtype=torch.float64)
+        if self.grouped_reader:
+            from .latent_grouped_reader import gather_rows
+            c,l=gather_rows(self.archive,ids,expected_sha256=self.binding);out[:,:-1]=torch.cat((c,l),1).double();out[:,-1]=1.
+            self.decoded_rows+=len(ids);self.decode_calls+=1;return out
         for j,i in enumerate(ids):
-            c,l=self.archive.restore_slice(i,i+1)
+            c,l=self.archive.restore_slice(i,i+1);self.decode_calls+=1
             out[j,:-1]=torch.cat((c,l),1)[0].double();out[j,-1]=1.
         self.decoded_rows+=len(ids);return out
     def _chunks(self,ids):
@@ -68,4 +72,4 @@ class LatentDualRevision:
         return w
     def solve(self):return self._solve(self.k,list(self.active))
     def report(self):
-        return dict(active=len(self.active),gram_bytes=self.k.numel()*8,peak_design_bytes=self.peak_design_bytes,decoded_rows=self.decoded_rows,index_bytes=self.gram_index.index_bytes if self.gram_index is not None else 0)
+        return dict(active=len(self.active),gram_bytes=self.k.numel()*8,peak_design_bytes=self.peak_design_bytes,decoded_rows=self.decoded_rows,decode_calls=self.decode_calls,index_bytes=self.gram_index.index_bytes if self.gram_index is not None else 0)
