@@ -1,0 +1,203 @@
+{
+  "metrics": {
+    "old:old": {
+      "n": 40,
+      "correct": 22
+    },
+    "old:new": {
+      "n": 40,
+      "correct": 0
+    },
+    "joint:old": {
+      "n": 40,
+      "correct": 12
+    },
+    "joint:new": {
+      "n": 40,
+      "correct": 16
+    },
+    "retracted:old": {
+      "n": 40,
+      "correct": 5
+    },
+    "retracted:new": {
+      "n": 40,
+      "correct": 15
+    }
+  },
+  "archives": [
+    {
+      "count": {
+        "original_bytes": 40960,
+        "packed_payload_bytes": 1620,
+        "source_digest_bytes": 32,
+        "archive_digest_bytes": 32,
+        "group_bit_widths": [
+          2,
+          2,
+          1,
+          0
+        ]
+      },
+      "latency_payload_bytes": 4053,
+      "payload_bytes": 5673,
+      "original_float_bytes": 81920,
+      "digest_bytes": 128
+    },
+    {
+      "count": {
+        "original_bytes": 40960,
+        "packed_payload_bytes": 1940,
+        "source_digest_bytes": 32,
+        "archive_digest_bytes": 32,
+        "group_bit_widths": [
+          2,
+          2,
+          1,
+          1
+        ]
+      },
+      "latency_payload_bytes": 4207,
+      "payload_bytes": 6147,
+      "original_float_bytes": 81920,
+      "digest_bytes": 128
+    }
+  ],
+  "details": [
+    {
+      "old": {
+        "gram_error": 1.0658141036401503e-14,
+        "active": 40,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "69c444f65dcf700e6c414a10f9b21924a4bcad6427682c701ca9ca5ed6242d7d"
+      },
+      "joint": {
+        "gram_error": 1.4210854715202004e-14,
+        "active": 80,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "6050c50c14e6093bed1b1bfdfd5c24af82fe5347cf5f0e28430ed293a5427708"
+      },
+      "retracted": {
+        "gram_error": 1.2434497875801753e-14,
+        "active": 66,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "2c6be5d1d79a95e8a185468b0989f2ccb472b9636fff7f8afc4c91fcc8bdf875"
+      }
+    },
+    {
+      "old": {
+        "gram_error": 1.2434497875801753e-14,
+        "active": 40,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "b414761b8f4711fa18b356cc2723ad6a2a8630fdff440f3db8783f3632a1b024"
+      },
+      "joint": {
+        "gram_error": 1.2434497875801753e-14,
+        "active": 80,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "60a7775d09b589dca2eb482cd35adcf8c437761a026ffdbcf7db5e0203e62e3f"
+      },
+      "retracted": {
+        "gram_error": 1.2434497875801753e-14,
+        "active": 66,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "8dc435d68c9f51df9e98a049a9f54a8458d647ad2aa1d166d704c3864805a7af"
+      }
+    }
+  ],
+  "timings": [
+    {
+      "index_ns": 8820639,
+      "index_bytes": 27660,
+      "peak_integer_build_bytes": 2048,
+      "old": {
+        "primal_ns": 10524811,
+        "dual_ns": 4324272,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 40,
+        "gram_bytes": 12800,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 40,
+        "decode_calls": 5,
+        "index_bytes": 27660
+      },
+      "joint": {
+        "primal_ns": 9309292,
+        "dual_ns": 6076496,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 80,
+        "gram_bytes": 51200,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 120,
+        "decode_calls": 15,
+        "index_bytes": 27660
+      },
+      "retracted": {
+        "primal_ns": 6330021,
+        "dual_ns": 3132358,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 66,
+        "gram_bytes": 34848,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 186,
+        "decode_calls": 24,
+        "index_bytes": 27660
+      }
+    },
+    {
+      "index_ns": 3357537,
+      "index_bytes": 28892,
+      "peak_integer_build_bytes": 2048,
+      "old": {
+        "primal_ns": 26208264,
+        "dual_ns": 4584042,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 40,
+        "gram_bytes": 12800,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 40,
+        "decode_calls": 5,
+        "index_bytes": 28892
+      },
+      "joint": {
+        "primal_ns": 8839318,
+        "dual_ns": 5359950,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 80,
+        "gram_bytes": 51200,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 120,
+        "decode_calls": 15,
+        "index_bytes": 28892
+      },
+      "retracted": {
+        "primal_ns": 4981480,
+        "dual_ns": 2707405,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 66,
+        "gram_bytes": 34848,
+        "peak_design_bytes": 16448,
+        "decoded_rows": 186,
+        "decode_calls": 24,
+        "index_bytes": 28892
+      }
+    }
+  ],
+  "refusals": 4,
+  "removed": 28,
+  "actual_native_ticks": 28800,
+  "actual_native_spikes": 15948,
+  "release_permitted": false
+}

@@ -1,0 +1,2 @@
+# V310: matched acoustic grouped exact native dual transaction
+28,800 actual clocks15,948 spikes,28 retractions4 atomic refusals. Grouped archive row decode exact, Gram≤1.42e-14, raw FP32 weights/logits0 delta, all reserve predictions equal; cumulative decode calls186→24 per owner. Joint grouped dual6.08/5.36ms vs primal9.31/8.84ms, retract3.13/2.71 vs6.33/4.98, index construction8.82/3.36ms additional. K+index≈79–80kB vs primal569.5kB, bounded float chunk16,448B. No global performance claim, no default.
