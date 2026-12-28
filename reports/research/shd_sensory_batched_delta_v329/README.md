@@ -1,0 +1,2 @@
+# V329: frozen acoustic actual native batched hybrid deltas
+Three matched runs of actual same capacity lifecycle,11265 total native clocks2448 writes,24 store/evict pairs per owner each run plus retraction, all current scalar/rebuild query parity. At512 same24 native writes cumulative refresh139.2→62.3→44.3ms for batch1/4/8; full rebuild779.8→346.4→133.8ms. At256101.6→26.1→23.4ms. Stale index refused mid-batch18/21 per owner, no query permitted until whole native delta validated; query windows differ, no identical-workload throughput claim. No default.
