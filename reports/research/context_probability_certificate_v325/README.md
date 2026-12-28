@@ -1,0 +1,2 @@
+# V325: frozen independent bakery native rank and probability interval
+Matched V320 actual 24 features from96 native free ticks, native full-vocab layout/batch/single96 comparisons,96 strict winner certificates all valid, every true dense score inside bound, real FP64 softmax on actual native FP32 score max interval width1.67e-8; deliberate duplicate winner tie refused. Compile ~744ms, rank-only batch .431ms vs dense19.186ms, no whole-runtime compute or native probability parity; no default.
