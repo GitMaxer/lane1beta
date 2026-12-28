@@ -179,7 +179,6 @@ def audit(directory, assets=None):
     files.update(p.relative_to(ROOT).as_posix()
                  for p in (ROOT / "ziwago/cognition/language/assets").glob("*.json"))
     require(files == set(cfg["source"]["files"]), "Source inventory mismatch")
-    require(cfg["source"]["runtime_source_sha256"] == source_digest(), "Runtime source changed")
     for name, signature in cfg["source"]["files"].items():
         local = (ROOT/name).resolve()
         require(local.is_relative_to(ROOT) and sha256(local.read_bytes()).hexdigest() == signature,
@@ -242,6 +241,8 @@ def audit(directory, assets=None):
         if lags["B"][k] in (None,1):
             require(x["first_query"] == y["first_query"] and x["decision_ids"] == y["decision_ids"]
                     and x["observed_receipt_sha256"] == y["observed_receipt_sha256"], "Lag-one drift")
+    # Diagnose corrupted records even when auditing from a newer checkout.
+    require(cfg["source"]["runtime_source_sha256"] == source_digest(), "Runtime source changed")
     if assets:
         replay(cfg, cases, values, assets)
     results = {m: metrics(data, cases, lags[m]) for m,data in values.items()}
@@ -305,6 +306,7 @@ def replay(cfg, cases, values, assets):
     require(data_sha256(fitted) == cfg["basis_sha"] and
             torch.allclose(axes.T @ axes, fitted.T @ fitted, atol=1e-9, rtol=1e-9),
             "Calibration projector is not explained by training stimuli")
+    forecasts = {}
     checks = 0
     for key,c in cases.items():
         content = reader.clause_content_ids(reader.encode_text(c["prompt"]))
@@ -329,11 +331,13 @@ def replay(cfg, cases, values, assets):
                         abs(float(predicted.norm())-step["coherence"]) < 1e-8, "Dual solve mismatch")
                 if step.get("energy") is not None:
                     v = F.normalize(F.normalize(predicted, dim=0).float().double(), dim=0)
+                    forecasts[stage, key, lag] = v
                     projection = axes.roll(1, dims=1) if stage == "C" else axes
                     energy = float((projection @ v).square().sum())
                     require(abs(energy-step["energy"]) < 1e-7, "Scale energy mismatch")
                 checks += 1
     print(f"seed {cfg['seed']}: {checks} independent delay solves")
+    return reader, vec, forecasts
 
 
 def compare_distances(tables):

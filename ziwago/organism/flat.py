@@ -1042,7 +1042,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    SUCCESSOR_MODES = frozenset(("successor", "successor_shift", "multiscale", "multiscale_rotated"))
+    RECIPROCAL_MODES = {
+        "reciprocal": "none", "reciprocal_shift": "shift", "reciprocal_past": "past_only",
+    }
+    SUCCESSOR_MODES = frozenset(RECIPROCAL_MODES) | frozenset((
+        "successor", "successor_shift", "multiscale", "multiscale_rotated"))
     QUERY_PREPARATION_MODES = SUCCESSOR_MODES | frozenset((
         "native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
 
@@ -2527,7 +2531,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 if len(poles) != 1 or use_ngrams:
                     details = dict(status="multiple_poles" if len(poles) != 1 else "ngram_route")
                 else:
-                    if trace_mode in {"multiscale", "multiscale_rotated"}:
+                    reciprocal = ZiwagoPureSynapticDialogueOrganismV14.RECIPROCAL_MODES
+                    if trace_mode in reciprocal:
+                        from ..cognition.language.reciprocal import reciprocal_query
+                        q_vec, details = reciprocal_query(
+                            self, prompt_ids, q_vec, intervention=reciprocal[trace_mode])
+                    elif trace_mode in {"multiscale", "multiscale_rotated"}:
                         from ..cognition.language.multiscale import multiscale_query
                         q_vec, details = multiscale_query(
                             self, prompt_ids, q_vec, rotate=trace_mode == "multiscale_rotated")
