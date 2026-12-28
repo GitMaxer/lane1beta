@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 import torch
 
-from tools.probes.continual.audit import classify, summarize
+from tools.probes.continual.audit import VOCAB_ORDER, classify, summarize
 from tools.probes.continual.policy import MarginGuard, TrainingPolicy, margins
 from tools.probes.continual.run import make_cases, schedule, training_window
 from ziwago.cortex.spiking_language import _PREDICTIONS, _update_projector
@@ -137,17 +137,31 @@ def panel():
     return make_cases(lambda s: [vocab.setdefault(s, len(vocab))])
 
 
-def result(c, ids):
+def result(c, ids, clock=0):
     eos = 50256
     event = bool(ids)
+    ranks, raw = [], []
+    for pos, token in enumerate(ids or [None]):
+        target = c.target if not pos else eos if ids[:pos] == [c.target] else None
+        start = clock + pos + 1
+        ranks.append(dict(eventful=event, target=target, full_vocabulary_count=50257,
+                          rank=1 if event else None, winner=token, margin=.1 if event else None,
+                          feature_sha256="feature", position=pos, prefix=ids[:pos],
+                          tick_before=start, tick_after=start+1, physical_frame_ticks=[start+1]))
+        raw.append(dict(position=pos, eventful=event, argmax=token, selected=token,
+                        status="selected_by_search" if event else "no_mesh_event",
+                        vocabulary=50257, raw_eos=dict(available=event, eos_token_id=eos,
+                                                       winner_token_id=token)))
     return dict(case_id=c.key, family=c.family, target=c.target, split=c.split,
                 native_surface_verified=True, learned_eos=bool(ids and ids[-1] == eos),
                 decision_ids=ids, eventless_decisions=int(not event),
                 finish_reason="learned_eos" if ids and ids[-1] == eos else
                               "token_budget" if event else "no_mesh_event",
-                observed_output="", physical_ticks=6, exact_eos=ids == [c.target, eos],
-                full_rank=[dict(eventful=event, target=c.target, full_vocabulary_count=50257,
-                                rank=1 if event else None, winner=ids[0] if ids else None, margin=.1)])
+                observed_output=c.color if ids == [c.target, eos] else "",
+                physical_ticks=6, exact_eos=ids == [c.target, eos],
+                full_rank=ranks, raw_decisions=raw, observed_vocab_order_sha256=VOCAB_ORDER,
+                surface_ids=[t for t in ids if t != eos], decision_count=len(raw),
+                observed_distribution_ticks=len(raw))
 
 
 def test_distinguish_silence_lexical_and_eos_errors():
@@ -175,7 +189,7 @@ def records():
                                       for i, t in enumerate(t for c in plan for t in (c.target, 50256))]))
         for c in cases:
             ok = n >= 3 and c.family == "A" or n >= 4
-            data.append(dict(stage="free", label=label, row=result(c, [c.target, 50256] if ok else [])))
+            data.append(dict(stage="free", label=label, row=result(c, [c.target, 50256] if ok else [], 120*n)))
         data.append(dict(stage="restore", label=label, count=16,
                          before={"clock": 120*n}, after={"clock": 120*n}))
     data.append(dict(stage="complete", elapsed=1., owner={"clock": 720}))
@@ -278,7 +292,7 @@ def test_transfer_changes_wording_without_changing_label_or_training():
     terminal = log.pop()
     log.append(dict(stage="transfer", cases=[vars(c) for c in extra]))
     for c in extra:
-        log.append(dict(stage="free", label="transfer", row=result(c, [c.target, 50256])))
+        log.append(dict(stage="free", label="transfer", row=result(c, [c.target, 50256], 720)))
     log.append(dict(stage="restore", label="transfer", count=16, before={"clock": 720}, after={"clock": 720}))
     log.append(terminal)
     report = summarize(log)
@@ -315,3 +329,37 @@ def test_native_restore_fails_closed_even_when_clock_matches():
         with pytest.raises(RuntimeError, match="not restored"):
             restore_branch(core, "snapshot", {"clock": 360, "state": "old"})
     assert captured == [("snapshot", {"remove_missing_attributes": True})]
+
+
+def test_audit_checks_stop_against_raw_native_winner_and_physical_frames():
+    log = records()
+    row = log[-3]["row"]
+    stop = row["full_rank"][-1]
+    stop["winner"] = 0
+    with pytest.raises(ValueError, match="argmax"):
+        summarize(log)
+    stop["winner"] = 50256
+    stop["physical_frame_ticks"] = []
+    with pytest.raises(ValueError, match="window"):
+        summarize(log)
+    log = records()
+    log[1]["row"]["observed_vocab_order_sha256"] = "reordered"
+    with pytest.raises(ValueError, match="vocabulary order"):
+        summarize(log)
+
+
+def test_drift_counts_changed_old_first_reads_even_when_the_answer_is_correct():
+    log = records()
+    item = next(x for x in log if x["stage"] == "free" and x["label"] == "B360")
+    item["row"]["full_rank"][0]["feature_sha256"] = "changed"
+    final = summarize(log)["comparisons"]["360"]
+    assert final["old_changed_first_reads"] == [item["row"]["case_id"]]
+    assert len(final["old_retained"]) == 8
+
+
+def test_table_displays_all_doses_and_silences():
+    from tools.probes.continual.audit import table
+    text = table([summarize(records())])
+    assert "| AB | stock | initial | 0 | 0 | 0 | 0 | 0 | 16 |" in text
+    assert "| AB | stock | A360 | 8 | 4 | 0 | 0 | 0 | 8 |" in text
+    assert "| AB | stock | B360 | 8 | 4 | 8 | 4 | 0 | 0 |" in text

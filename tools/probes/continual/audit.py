@@ -20,6 +20,51 @@ def digest(value):
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+# data_sha256(list(range(50257))) in Flat's native ledger.
+VOCAB_ORDER = "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d"
+
+
+def verify_decisions(row, clock):
+    """Cross-check the raw choices against all observed positions, including STOP."""
+    ranks, raw = row["full_rank"], row["raw_decisions"]
+    require(row["observed_vocab_order_sha256"] == VOCAB_ORDER and
+            1 <= len(ranks) == len(raw) == row["decision_count"] <= 3,
+            "vocabulary order or trace length mismatch")
+    ids, prev, cost, end = [], clock, 0, None
+    for pos, (r, d) in enumerate(zip(ranks, raw)):
+        left, right = r["tick_before"], r["tick_after"]
+        require(prev <= left < right <= clock + row["physical_ticks"]
+                and r["physical_frame_ticks"] == list(range(left+1, right+1)),
+                "invalid physical decision window")
+        cost += right - left
+        prev = right
+        eos = d["raw_eos"]
+        expected = [row["target"], 50256]
+        target = expected[pos] if pos < 2 and ids == expected[:pos] else None
+        require(end is None and r["prefix"] == ids and r["target"] == target
+                and r["position"] == pos == d["position"]
+                and r["eventful"] is d["eventful"] is eos["available"]
+                and d["vocabulary"] == r["full_vocabulary_count"] == 50257
+                and eos["eos_token_id"] == 50256, "decision ledger mismatch")
+        if r["eventful"]:
+            token = d["selected"]
+            require(d["status"] == "selected_by_search" and type(token) is int
+                    and 0 <= token < 50257 and token == d["argmax"] == r["winner"]
+                    == eos["winner_token_id"], "argmax mismatch")
+            ids.append(token)
+            if token == 50256:
+                end = "learned_eos"
+        else:
+            require(d["selected"] is None and d["status"] == "no_mesh_event",
+                    "unexpected eventless selection")
+            end = "no_mesh_event"
+    require(ids == row["decision_ids"] and row["surface_ids"] == [t for t in ids if t != 50256]
+            and row["eventless_decisions"] == int(end == "no_mesh_event")
+            and cost == row["observed_distribution_ticks"]
+            and row["finish_reason"] == (end or "token_budget")
+            and (end or len(ranks) == 3), "incomplete or inconsistent decoder trace")
+
+
 def classify(row, case, eos):
     """Distinguish unavailable decisions from STOP errors and lexical errors."""
     ids = row["decision_ids"]
@@ -89,9 +134,12 @@ def summarize(records):
             require(item["label"] == label, "panel order mismatch")
             row = item["row"]
             status = classify(row, case, eos)
+            verify_decisions(row, ticks)
             if ticks <= 360:
                 prefix.append(digest(row))
             measured[key] = {"status": status, "rank": row["full_rank"][0]["rank"],
+                             "first_read_sha256": row["full_rank"][0]["feature_sha256"],
+                             "margin": row["full_rank"][0]["margin"],
                              "answer": row["observed_output"], "ticks": row["physical_ticks"]}
         restore = consume("restore")
         require(restore["label"] == label and restore["before"] == restore["after"]
@@ -146,8 +194,8 @@ def summarize(records):
             if i == 0:
                 # The baseline and guarded observers expose different diagnostics.
                 # Match all common physical credit fields exactly.
-                prefix.append(digest([[r[k] for k in ("target", "updated", "delta", "frames")]
-                                      for r in credits]))
+                common = [[r[k] for k in ("target", "updated", "delta", "frames")] for r in credits]
+                prefix.append(digest(credits if start.get("shared_first_stage") else common))
             require(all(r["delta"] is None or math.isfinite(r["delta"]) and r["delta"] >= 0
                         for r in credits), "invalid update norm")
             if i and start["policy"] != "stock":
@@ -190,6 +238,7 @@ def summarize(records):
             require(item["label"] == "transfer" and c["key"] not in transfer,
                     "invalid transfer row")
             r = item["row"]
+            verify_decisions(r, ticks)
             transfer[c["key"]] = {"status": classify(r, c, eos), "answer": r["observed_output"],
                                   "ticks": r["physical_ticks"],
                                   "original": panels[waves[-1]["label"]]["rows"][base]["status"]}
@@ -213,7 +262,12 @@ def summarize(records):
             retained = old.intersection(current[first]["exact"])
             acquired = set(current[second]["exact"]) - new_before
             held = {k for k in cases if cases[k]["split"] == "heldout"}
+            original = panels[first+"360"]["rows"]
+            measured = panels[second+str(dose)]["rows"]
+            changed = [k for k in sorted(old)
+                       if original[k]["first_read_sha256"] != measured[k]["first_read_sha256"]]
             comparisons[str(dose)] = {
+                "old_changed_first_reads": changed,
                 "old_before": len(old), "old_retained": sorted(retained),
                 "new_before": len(new_before), "new_acquired": sorted(acquired),
                 "joint_screen": (len(old) == 8 and len(retained) >= 6 and len(acquired) >= 6
@@ -260,16 +314,52 @@ def load(path):
         return summarize(json.loads(line) for line in handle)
 
 
+def table(reports):
+    """Render the measured panels, including failures and extra wording checks."""
+    lines = ["| Order | Policy | Stage | A /8 | Held A /4 | B /8 | Held B /4 | Immediate EOS /16 | Silent onset /16 |",
+             "|---|---|---|---:|---:|---:|---:|---:|---:|"]
+    for report in reports:
+        def add(label, rows):
+            outcomes = Counter(r["status"] for r in rows.values())
+            correct = [key for key, r in rows.items() if r["status"] == "exact"]
+            scores = []
+            for family in "AB":
+                scores.extend((sum(k.startswith(family + "-") for k in correct),
+                               sum(k.startswith(family + "-heldout-") for k in correct)))
+            cells = [report["order"], report["policy"], label, *scores,
+                     outcomes["immediate_eos"], outcomes["silent_onset"]]
+            lines.append("| " + " | ".join(map(str, cells)) + " |")
+        for label, panel in report["panels"].items():
+            add(label, panel["rows"])
+
+    extra = [r for r in reports if r["transfer"]]
+    if extra:
+        lines.extend(["", "| Order | Policy | Wording | A /4 | B /4 | Kept / previously correct |",
+                      "|---|---|---|---:|---:|---:|"])
+        for r in extra:
+            for variant in ("swapped", "novel"):
+                rows = {k.split("-", 1)[1]: v for k, v in r["transfer"].items()
+                        if k.startswith(variant + "-")}
+                correct = {k for k, v in rows.items() if v["status"] == "exact"}
+                original = {k for k, v in rows.items() if v["original"] == "exact"}
+                kept = f"{len(correct & original)}/{len(original)}" if original else "n/a"
+                scores = [sum(k.startswith(f + "-") for k in correct) for f in "AB"]
+                cells = [r["order"], r["policy"], variant, *scores, kept]
+                lines.append("| " + " | ".join(map(str, cells)) + " |")
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path)
     parser.add_argument("--paired", action="store_true", help="require matching stock and protected logs")
+    parser.add_argument("--table", action="store_true", help="print Markdown tables after validation")
     args = parser.parse_args()
     reports = [load(p) for p in args.logs]
     if args.paired and len(reports) != 2:
         parser.error("--paired requires exactly two logs")
     data = paired(*reports) if args.paired else reports
-    print(json.dumps(data, indent=2, allow_nan=False))
+    print(table(reports) if args.table else json.dumps(data, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

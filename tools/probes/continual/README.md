@@ -106,3 +106,10 @@ answers and train credit versus actual W writes. The provisional per-endpoint
 screen requires 8/8 first, then at least 6/8 retained and 6/8 newly acquired
 including 3/4 heldout in each. It never authorizes release. Independent seeds,
 other templates, matched step cost, sleep and durable restore remain separate.
+
+For a short Markdown table, pass `--table` to the audit. It cross-checks the
+raw choices at every observed position, including termination, against the
+ordered vocabulary and physical trace. The JSON report lists the old cases
+whose first decoder input changed since the end of stage one. A feature hash
+detects a change but gives neither its magnitude nor its cause. See the
+[measured trajectories and raw logs](../../../reports/research/native_continual_margin/README.md).
