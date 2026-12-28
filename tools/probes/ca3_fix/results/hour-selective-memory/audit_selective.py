@@ -75,6 +75,14 @@ def audit(tag):
   ep=[v for v in c if v['stage']=='dend_endpoint'and v['arm']==arm and v['dose']==dose];d['dend_endpoint']=ep[0]if ep else None
   td=[v for v in c if v['stage']=='tdr_support'and v['arm']==arm and (v['wave']==wave or (v['case']and v['case'][0]==lab))]
   d['tdr']={'n':len(td),'qualified':sum(v['qualified']for v in td),'applied':sum(v['applied']for v in td)}
+  nt=[v for v in c if v['stage']=='neutral_context' and v['arm']==arm and (v['wave']==wave or (v['case'] and v['case'][0]==lab))]
+  if nt:
+   qualified=[]
+   for v in nt:
+    if not v['case'] or v['position']!=0:continue
+    cu=cue.get((arm,v['case'][0],v['case'][1]))
+    if cu:qualified.append(cu['sources']['readout_context']['sha']==(v['candidate_sha']if v['applied']else v['stock_sha']))
+   d['neutral']={'n':len(nt),'applied':sum(v['applied']for v in nt),'actual_cue_parity':sum(qualified),'actual_cue_n':len(qualified),'active_positive_mean':mean([len(v['positive_selected'])for v in nt]),'unmodified_mean_l2':mean([v['difference']for v in nt])}
   bw=[v for v in c if v['stage']=='bank_write'and v['arm']==arm and v['wave']==wave]
   if bw:d['bank']={'n':len(bw),'accepted':sum(v['accepted']for v in bw),'separate_attempts':sum(v['separate']for v in bw),'separate_accepts':sum(v['separate']and v['accepted']for v in bw),'persistent_old_exact':sum(v['old_bank_persistent']for v in bw),'final_domains':bw[-1]['all_domains'],'final_used':bw[-1]['used']}
  if any(v['stage']=='target_step'for v in n):
