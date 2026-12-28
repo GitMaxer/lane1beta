@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -79,6 +79,12 @@ class FreshReplay:
         self.core, self.mode, self.fresh = core, mode, dict(fresh)
         self.namespace = namespace
         self.wave58 = wave58
+        if mass_cap is not None and (not wave58 or type(mass_cap) not in (int,float)
+                                     or not math.isfinite(mass_cap) or mass_cap<=0):
+            raise ValueError("Invalid scoped replay mass cap")
+        self.mass_cap = mass_cap
+        self.applied_mass = 0.
+        self.mass_plan = None
         self.reserve_receipts = []
         self.specificity = None
         if specificity is not None:
@@ -102,6 +108,11 @@ class FreshReplay:
             chem.zone_ado.detach().cpu().tolist(), float(chem.cfg.theta_energy))
         self.energy.append({"tick": int(chem.tick), "release_min": release,
                             "floor": float(chem.cfg.theta_energy), "permitted": permitted})
+        if self.mass_cap is not None:
+            from .replay_mass import MASS_TOL
+            mass_permitted = self.mass_cap-self.applied_mass>MASS_TOL
+            self.energy[-1]["mass_permitted"] = mass_permitted
+            return permitted and mass_permitted
         return permitted
 
     def opportunities(self, columns, queue, factor, cohorts=None):
@@ -162,6 +173,24 @@ class FreshReplay:
         self.scans.append(row)
         return index,stats
 
+    def capture_factor(self, columns, record, native_factor):
+        if self.mass_cap is None:
+            return native_factor
+        from .replay_mass import bounded_capture_factor
+        from .replay_qualification import preview_capture
+        if self.pending is None or self.pending[0] is not record or self.mass_plan is not None:
+            raise RuntimeError("Missing selected record for replay mass bound")
+        items=record["columns"]
+        if len({item["id"] for item in items})!=len(items):
+            raise ValueError("Duplicate replay columns")
+        remaining=max(0.,self.mass_cap-self.applied_mass)
+        def preview(f):
+            return sum(preview_capture(columns[item["id"]].w_ff,item["pre"],f)[1] for item in items)
+        factor,predicted=bounded_capture_factor(preview,native_factor,remaining)
+        self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":factor,
+                        "native_factor":native_factor,"predicted_l1":predicted}
+        return factor
+
     def capture_function(self, record):
         from .replay_qualification import qualified_capture
         if not self.wave58 or self.mode!=PERSISTENT_MODE:
@@ -185,6 +214,14 @@ class FreshReplay:
         applied = stats["applied_transfer_l1"]
         if not math.isfinite(applied) or applied < 0:
             raise ValueError("Invalid actual replay transfer")
+        if self.mass_cap is not None:
+            from .replay_mass import MASS_TOL
+            if (self.mass_plan is None or abs(applied-self.mass_plan["predicted_l1"])>MASS_TOL
+                    or self.applied_mass+applied>self.mass_cap+MASS_TOL):
+                raise RuntimeError("Actual replay transfer violated prewrite bound")
+            self.applied_mass+=applied
+            row={**row,"mass_receipt":{**self.mass_plan,"after":self.applied_mass}}
+            self.mass_plan=None
         if applied > 0:
             self.positives[row["selected"]] += 1
         if self.specificity is not None:
@@ -210,11 +247,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)

@@ -59,13 +59,16 @@ def evaluated_panel(panel,plan):
 
 
 def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          rounds=3, cycles=4, retention_ticks=8, closure=False, competition=False, competition_replication=False):
+                          rounds=3, cycles=4, retention_ticks=8, closure=False, competition=False, competition_replication=False, shared=False, shared_replication=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=2 and len(set(keys))==len(keys)
              and type(rounds) is int and 1<=rounds<=4 and type(cycles) is int and 1<=cycles<=(8 if closure else 4) and type(closure) is bool
              and type(competition) is bool and type(competition_replication) is bool
              and (not competition or closure and len(pairs)>=4)
              and (not competition_replication or competition)
+             and type(shared) is bool and type(shared_replication) is bool
+             and (not shared or closure and not competition and len(pairs)>=4)
+             and (not shared_replication or shared)
              and type(retention_ticks) is int and 1<=retention_ticks<=4096
              and type(max_ticks) is int and max_ticks>0, "Invalid Wave56 schedule")
     plan = TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
@@ -93,17 +96,27 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
             wait_modes=("awake_hold",SPECIFIC_MODE,EPISODIC_MODE,PERSISTENT_MODE)
             controller_type=EpisodicCompetitionCredit
             annotate_competition(baseline,plan)
+        if shared:
+            from ziwago.organism.shared_interference import SharedInterferenceCredit, MODES as SHARED_MODES
+            from ziwago.scco.episodic_replay import PERSISTENT_MODE
+            from ziwago.scco.replay_mass import MASS_CAP
+            from tools.probes.episodic_competition import annotate_competition,opportunity_summary
+            from tools.probes.shared_interference import credit_summary,reinstatement_comparison,mass_match
+            controller_type=SharedInterferenceCredit
+            modes=SHARED_MODES if not shared_replication else ("closure_contrast","shared_margin")
+            wait_modes=("awake_hold",SPECIFIC_MODE,PERSISTENT_MODE)
+            annotate_competition(baseline,plan)
     learned = export_native_bundle(core)["export_sha256"]
     spent = 0
     def remaining():
         check_time()
         _require(spent < max_ticks,"Wave56 physical budget exhausted")
         return max_ticks-spent
-    def observe():
-        panel=evaluated_panel(measure("role_address_theta"),plan)
+    def observe(probe_arm="baseline"):
+        panel=evaluated_panel(measure("role_address_theta",**({"probe_arm":probe_arm} if shared else {})),plan)
         if closure:
             annotate_closure(panel)
-        return annotate_competition(panel,plan) if competition else panel
+        return annotate_competition(panel,plan) if competition or shared else panel
     def snapshot():
         return _queue_snapshot(core,f"{namespace}_presentation_id")
     arms = {}
@@ -128,6 +141,12 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                         for l in lessons for p in l["positions"] if p["replay_admitted"]}
             specificity = pin(core.life.replay,fresh,admitted)
             trained = evaluations[-1]["recall"]
+            reinstatement = None
+            if shared:
+                panels={"prefix_observe":trained,
+                        "prefix_reinstate":observe("prefix_reinstate"),
+                        "prefix_query_control":observe("prefix_query_control")}
+                reinstatement={"panels":panels,"summary":reinstatement_comparison(panels)}
             retention = {}
             for wait in wait_modes:
                 with _branch(core) as wait_start:
@@ -137,7 +156,8 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     _require(not (cfg.replay_balanced_enabled or cfg.replay_resilience_enabled
                                   or cfg.replay_homeostasis_enabled),"Conflicting Wave56 replay policy")
                     with fresh_replay_scope(core,"fresh_balanced" if wait=="awake_hold" else wait,
-                            fresh,namespace=namespace,specificity=specificity,wave58=competition) as scope:
+                            fresh,namespace=namespace,specificity=specificity,wave58=competition or shared,
+                            mass_cap=MASS_CAP if shared and wait!="awake_hold" else None) as scope:
                         waits = []
                         for cycle in range(cycles):
                             if not core.chemistry.is_awake:
@@ -147,7 +167,7 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                             def available():
                                 rows=scope.opportunities(core.moe_cortex.columns,core.life.replay,cfg.replay_transfer)
                                 return {"rows":rows,**opportunity_summary(rows)}
-                            before_opportunity=available() if competition else None
+                            before_opportunity=available() if competition or shared else None
                             a,b,c = len(scope.captures),len(scope.scans),len(scope.energy)
                             row = _retention_wait(core,sleep=wait!="awake_hold",ticks=retention_ticks,check_time=check_time)
                             spent += retention_ticks
@@ -156,32 +176,44 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                             _require(len(captures)==row["replay_attempts"] and delta["removal_reconciled_with_attempts"]
                                 and sorted(r["presentation_id"] for r in captures if r["selected"]=="fresh")
                                     == delta["new_presentation_ids_removed"],"Unreconciled Wave56 physical replay")
-                            after_opportunity=available() if competition else None
+                            after_opportunity=available() if competition or shared else None
                             recall=observe() if row["end_phase"]=="awake" else None
                             waits.append({**row,"cycle":cycle+1,"queue_provenance":delta,
                                 "native_captures":captures,"native_scans":scope.scans[b:],"energy":scope.energy[c:],
                                 "recall":recall,"delta_from_trained":retention_delta(trained,recall) if recall else None})
-                            if competition:
+                            if competition or shared:
                                 waits[-1]["opportunity_before"]=before_opportunity
                                 waits[-1]["opportunity_after"]=after_opportunity
                         retention[wait] = {"start_sha256":wait_start,"cycles":waits,
                             "positive_by_cohort":dict(scope.positives),
                             **scope.specificity.summary()}
+                        if shared:
+                            retention[wait]["applied_transfer_l1"]=sum(
+                                c["transfer"]["applied_transfer_l1"] for c in scope.captures)
+                            retention[wait]["mass_cap"]=scope.mass_cap
+                            _require(scope.mass_cap is None or abs(scope.applied_mass-retention[wait]["applied_transfer_l1"])<1e-9,
+                                     "Unreconciled actual transfer mass")
+
             _require(len({r["start_sha256"] for r in retention.values()})==1,"Unmatched specific replay branches")
             arms[mode] = {"start_sha256":start,"lessons":lessons,"rounds":evaluations,"retention":retention,
                           "fresh_cohort":fresh,"specificity":specificity,"admitted_presentations":len(admitted),
                           "training_ticks":sum(r["ticks"] for r in lessons),
                           "credit":sequence_summary(lessons,core.eos_token_id),
                           "transition_credit":transition_summary(lessons,namespace)}
-            if closure:
+            if closure and not shared:
                 arms[mode]["boundary_credit"]=boundary_summary(lessons)
             if competition:
                 arms[mode]["competition_credit"]=competition_summary(lessons)
+            if shared:
+                arms[mode]["shared_credit"]=credit_summary(lessons)
+                arms[mode]["reinstatement"]=reinstatement
+                arms[mode]["mass_match"]=mass_match(retention)
+
     schedules = [[(r["key"],r["round"],r["targets"],r["ticks"]) for r in a["lessons"]] for a in arms.values()]
     _require(all(s==schedules[0] for s in schedules) and all(a["start_sha256"]==learned for a in arms.values()),
              "Unmatched transition training schedules")
     _require(export_native_bundle(core)["export_sha256"]==learned,"Wave56 learned source changed")
-    return {"protocol":"native_episodic_competition_persistence" if competition else "native_sequence_closure_retention" if closure else "native_content_transition_credit_specific_replay","source_restored":True,
+    return {"protocol":"native_shared_interference_reinstatement" if shared else "native_episodic_competition_persistence" if competition else "native_sequence_closure_retention" if closure else "native_content_transition_credit_specific_replay","source_restored":True,
             "initial_learned_sha256":learned,"total_physical_ticks":spent,"arms":arms,
             "train_transition_kinds":kinds,"matched_training_ticks":True,
             "matched_retention_cycles":all(len(r["cycles"])==cycles and all(

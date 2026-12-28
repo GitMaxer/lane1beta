@@ -1676,6 +1676,9 @@ class IntegratedOrganism:
         self.ast_priority = resample_sector_gain(ast_route_gain, self.n_input).clamp(0, 1)
         son.organism_reflection = {"gw": gw, "meta": meta, "ast": ast.report}
         if replay_item is not None:
+            capture_factor = (fresh_scope.capture_factor(core.moe_cortex.columns, replay_item, self.cfg.replay_transfer)
+                              if fresh_scope is not None and fresh_scope.mass_cap is not None
+                              else self.cfg.replay_transfer)
             tagged_stats = {"matching_synapses": 0,
                             "requested_transfer_l1": 0.0,
                             "applied_transfer_l1": 0.0}
@@ -1686,19 +1689,19 @@ class IntegratedOrganism:
                     from ..scco.tagged_audit import audited_capture
                     if qualified_replay:
                         from ..scco.replay_qualification import qualified_capture
-                        result, audit = audited_capture(syn, item["pre"], self.cfg.replay_transfer,
+                        result, audit = audited_capture(syn, item["pre"], capture_factor,
                             capture_fn=fresh_scope.capture_function(replay_item) if fresh_scope is not None and fresh_scope.wave58 else qualified_capture)
                     else:
-                        result, audit = audited_capture(syn, item["pre"], self.cfg.replay_transfer)
+                        result, audit = audited_capture(syn, item["pre"], capture_factor)
                     for key, value in audit.items():
                         capture_audit[key] = (max(capture_audit.get(key, 0), value)
                                               if key == "sum_error_max" else capture_audit.get(key, 0) + value)
                 elif qualified_replay:
                     from ..scco.replay_qualification import qualified_capture
-                    result = qualified_capture(syn, item["pre"], self.cfg.replay_transfer)
+                    result = qualified_capture(syn, item["pre"], capture_factor)
                 else:
                     result = syn.consolidate_tagged(
-                        item["pre"], factor=self.cfg.replay_transfer,
+                        item["pre"], factor=capture_factor,
                         return_stats=True)
                 for key in tagged_stats:
                     tagged_stats[key] += result[key]

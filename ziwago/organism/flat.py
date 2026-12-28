@@ -3223,6 +3223,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                 apical_swr_status = "learned_swr_context"
                             else:
                                 apical_swr_status = "trace_fallback_no_discriminative_scores"
+        # Wave59 experiment: only the already emitted prefix may gate stored CA3
+        # context. Preserve cue norm and ordinary runtime arithmetic.
+        wave59_reinstatement = None
+        if read_only_scoring and source_gains is None and not ablation:
+            from .recall_probe import current_probe
+            from .context_reinstatement import ARMS as REINSTATEMENT_ARMS, reinstate_context
+            reinstatement_probe = current_probe(self)
+            if reinstatement_probe is not None and reinstatement_probe.arm in REINSTATEMENT_ARMS:
+                apical_context, wave59_reinstatement = reinstate_context(
+                    apical_ctx, prefix, pos, apical_context,
+                    ro.w_ca3_attractors, syntax_query, reinstatement_probe.arm)
         # At the first response token, ``previous[-1]`` is the query fallback
         # used by the dendritic readout because no surface token exists yet.
         # The query is already an explicit mesh cue, so do not count that
@@ -3303,6 +3314,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             "source_reliability_contract": source_reliability,
             "input_sources": len(mesh_inputs),
         }
+        if wave59_reinstatement is not None:
+            self._last_mesh_context["wave59_reinstatement"] = wave59_reinstatement
         token_concepts = self._language_concept_labels(prefix)
         if basal_logits.numel() > 1:
             token_probs = torch.softmax(basal_logits.detach().float(), dim=0)

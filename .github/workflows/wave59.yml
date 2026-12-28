@@ -1,0 +1,55 @@
+name: Wave59 native shared interference
+
+on:
+  push:
+    paths:
+      - '.github/workflows/wave59.yml'
+      - 'ziwago/organism/shared_interference.py'
+      - 'ziwago/organism/context_reinstatement.py'
+      - 'ziwago/organism/flat.py'
+      - 'ziwago/organism/integrated.py'
+      - 'ziwago/organism/recall_probe.py'
+      - 'ziwago/scco/replay_mass.py'
+      - 'ziwago/scco/fresh_replay.py'
+      - 'tools/probes/shared_interference.py'
+      - 'tools/probes/context_learning.py'
+      - 'tools/probes/transition_replay.py'
+      - 'tests/test_wave59*.py'
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: Native Wave59 ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [primary, replication]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Compile Wave59
+        run: python -m compileall -q ziwago tools tests
+      - name: Verify native replay kernel and Wave59 contracts
+        run: >-
+          python -m pytest -q tests/test_replay_qualification.py
+          tests/test_wave57_sequence_closure.py tests/test_wave58_episodic_competition.py tests/test_wave59_shared_interference.py
+          tests/test_wave59_native_shared_interference.py::test_native_reinstatement_norm_and_no_prefix_leak
+          tests/test_wave59_native_shared_interference.py::test_native_mass_cap_actual_inhibitory_and_excitatory
+      - name: Measure matched multifamily retention
+        env:
+          WAVE59_REPORT_DIR: wave59-reports
+        run: python -m pytest -q -s "tests/test_wave59_native_shared_interference.py::test_native_${{ matrix.seed }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave59-native-${{ matrix.seed }}
+          path: wave59-reports/*.json
+          if-no-files-found: error

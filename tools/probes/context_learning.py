@@ -226,7 +226,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                          max_eval_ticks=4096, max_seconds=300., compare_role_address=False,
                          compare_adaptive_theta=False, compare_read_first=False, compare_contextual_sequence=False,
                          compare_position_credit=False, compare_transition_credit=False, compare_sequence_closure=False,
-                         compare_episodic_competition=False, competition_replication=False):
+                         compare_episodic_competition=False, competition_replication=False,
+                         compare_shared_interference=False, shared_replication=False):
     """Exact source, four arms, fixed order and opportunities; no held-out fit.
 
     Caller must use an exclusive disposable recipient. Hard tick budgets
@@ -241,11 +242,12 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
              and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
              and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
-    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition))
-             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition)) <= 1
-             and type(competition_replication) is bool and (not competition_replication or compare_episodic_competition),
+    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference))
+             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference)) <= 1
+             and type(competition_replication) is bool and (not competition_replication or compare_episodic_competition)
+             and type(shared_replication) is bool and (not shared_replication or compare_shared_interference),
              "Invalid or conflicting query comparison flags")
-    fixed_learned = compare_read_first or compare_contextual_sequence or compare_position_credit or compare_transition_credit or compare_sequence_closure or compare_episodic_competition
+    fixed_learned = compare_read_first or compare_contextual_sequence or compare_position_credit or compare_transition_credit or compare_sequence_closure or compare_episodic_competition or compare_shared_interference
     role_comparison = compare_role_address or compare_adaptive_theta or fixed_learned
     for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
         _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
@@ -309,6 +311,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
     eval_ticks = 0
     def measure(query_mode="native", *, probe_arm="baseline"):
         nonlocal eval_ticks
+        if compare_shared_interference and probe_arm=="baseline":
+            probe_arm="prefix_observe"
         results = {}
         for case_id, (prompt, options, split) in cases.items():
             check_time()
@@ -348,6 +352,9 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                     "decoder_ids": output.get("selected_decoder_decision_token_ids"),
                     "diagnostic": d, "first_stage": loc["stage"], "first": first,
                     "selected_ticks": ticks, "executed_ticks": executed}
+                if compare_shared_interference:
+                    from tools.probes.shared_interference import compact_trace
+                    results[case_id]["wave59_trace"] = compact_trace(output)
                 if compare_contextual_sequence:
                     results[case_id]["wave54_probe"] = {"arm": probe_arm, "actuator_rows": scope.actuator_rows}
                 if role_comparison:
@@ -470,6 +477,12 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                         core,native,[p.key for p in plan.pairs],after,measure=measure,
                         check_time=check_time,max_ticks=max_train_ticks-train_ticks,
                         closure=True,competition=True,competition_replication=competition_replication,cycles=6)
+                if compare_shared_interference:
+                    from tools.probes.transition_replay import run_transition_replay
+                    reports[arm]["shared_interference"] = run_transition_replay(
+                        core,native,[p.key for p in plan.pairs],after,measure=measure,
+                        check_time=check_time,max_ticks=max_train_ticks-train_ticks,
+                        closure=True,shared=True,shared_replication=shared_replication,cycles=6)
                 raise _RollbackArm()
         except _RollbackArm:
             pass
@@ -477,7 +490,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             assert_current(core, anchor_receipt)
     _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
     scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
-    return {"schema": ("ziwago.episodic_competition.v1" if compare_episodic_competition else
+    return {"schema": ("ziwago.shared_interference.v1" if compare_shared_interference else
+                        "ziwago.episodic_competition.v1" if compare_episodic_competition else
                         "ziwago.sequence_closure.v1" if compare_sequence_closure else
                         "ziwago.transition_replay.v1" if compare_transition_credit else
                         "ziwago.position_credit_replay.v1" if compare_position_credit else

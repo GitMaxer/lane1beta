@@ -69,7 +69,8 @@ def current_probe(core):
 
 @contextmanager
 def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, capture_role_addressing=False):
-    if (arm not in ARMS or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
+    from .context_reinstatement import ARMS as REINSTATEMENT_ARMS
+    if (arm not in (*ARMS,*REINSTATEMENT_ARMS) or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
             or type(capture_context_discrimination) is not bool
             or type(capture_role_addressing) is not bool):
         raise ValueError("Invalid Wave49 physical budget or arm")
