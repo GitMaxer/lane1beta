@@ -2125,3 +2125,15 @@ cascade 1340 bytes vs FP64 2680, separated error .77557→.66659 and
 adjacent .79153→.72762; FP64 aggregate same to 1e-8, no byte parity.
 14 focused CPU tests. No low-state projection promotion or GPU claim.
 Next V24 bounded time-tagged actual singleton factor receipt.
+
+## Deep Research V.24 — time-addressed native singleton factor log
+
+[Report](../reports/research/factor_credit_v24/README.md). 750 actual
+FP32 singleton events, varying ACh/sleep; all 750 aged-add outcomes
+bit exact, 19,200 local synaptic ticks. Factor log 3 records 252 bytes
+(including clock/mask digest) vs native FP32 trace 256; recent retains
+119/150 exact-time targets, 31 abstentions; all-five 396 bytes 150/150.
+Maximum retained relative error 4.158e-7, 0 fabricated missing
+timestamps across 750 queries. Spread/hash/first worse; no inferred
+reward time, no native write or activation (existing trace stays).
+20 focused CPU tests; further actual batch/gated contracts required.
