@@ -1,6 +1,6 @@
 # V494 Actual native source-owned exact revision plan and raw comparison
 
-Actual native old→new source inventory {'ticks': 24, 'episodes': 3, 'updates': 6}→{'ticks': 8, 'episodes': 4, 'updates': 2}; original absent pair now exact unique source target, full actual source-key IDs and target inventories in summary. Plan reads actual native resident episodes, exact source-key absence/current positive teacher evidence and original active EOS receipt, matches independently authored expected conflict and refuses stale snapshot before mutation. {'old_teacher': 33, 'negative': 10, 'new_teacher': 11}. Exact original teacher removal and weighted dense parity; actual raw comparison does not imply native deletion. 
+Actual native old→new source inventory {'ticks': 24, 'episodes': 3, 'updates': 6}→{'ticks': 8, 'episodes': 4, 'updates': 2}; original absent pair now exact unique source target, full actual source-key IDs and target inventories in summary. Plan reads actual native resident episodes, exact source-key absence/current positive teacher evidence and original active EOS receipt, matches independently authored expected conflict and refuses stale snapshot before mutation. {'old_teacher': 33, 'negative': 10, 'new_teacher': 11}. Exact original teacher removal and weighted dense parity; actual raw comparison does not imply native deletion.
 
 |Arm|Group|n|Exact known|Immediate EOS|Eventless|
 |---|---|---:|---:|---:|---:|
