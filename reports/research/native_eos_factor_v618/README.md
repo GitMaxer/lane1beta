@@ -3,7 +3,7 @@ Repeat fixed seed6091 (same source A/B protocol as V613, not a third independent
 
 Disentangle the B-only candidate on the same post-B physical owner with exact restore before each arm. EOS-only candidate copies **one actual fitted W column**, keeping all others exactly as in the actual native post-B W. Content-only copies actual candidate W but restores the original native post-B EOS column. These are real fixed weight interventions with actual full-vocab native free generation, not post-mesh score offsets, a forced EOS, or an answer route. No semantic metadata or answer enters free decisions. All outputs are native raw decisions and learned EOS verified.
 
-| Actual W intervention | Retained/recovered A /12 | New B /18 | 
+| Actual W intervention | Retained/recovered A /12 | New B /18 |
 |---|---:|---:|
 | Native B | 0 | 0 |
 | Full B-only candidate | **12** | **12** |

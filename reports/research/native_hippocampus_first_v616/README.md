@@ -1,7 +1,7 @@
 # V616 — Fast source storage without overwriting acquired readout
 Same seed6091, same A/B data and acquired A gate as V613. Recreate A12/12 then frozen train-only open role calibration, A12/12 and B0/18. Actual six B source observations through **stock hippocampus-only native training scope**, 51 physical learning ticks exactly matching V613 B-tick count, zero actual spiking token updates. Acquired A W digest is bitwise unchanged after B. Actual native B state retains A12/12, while B0/18. Health/physiology and DHT progressed; this is a real dual-path storage-first control, not a heldout-adapted restoration. No A degradation at measured before/after gates; no measurement at every intermediate physical tick.
 
-| Same post-B owner | A /12 | B /18 | 
+| Same post-B owner | A /12 | B /18 |
 |---|---:|---:|
 | Native hippocampus-only B | **12** | 0 |
 | Pre-B W on post-B physiology (identity control) | **12** | 0 |
