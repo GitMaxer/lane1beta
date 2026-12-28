@@ -3,7 +3,7 @@ import collections,gzip,json,sys,statistics
 from pathlib import Path
 import numpy as np
 root=Path(sys.argv[1]);historic=Path(sys.argv[2]) if len(sys.argv)>2 else None
-tags=('1901-balanced','1901-mirrored','1901-blocked','1883-balanced')
+tags=('1901-balanced','1901-mirrored','1901-blocked','1883-balanced','1907-balanced','1907-mirrored','1913-balanced','1913-mirrored')
 def read(p):
  if not p.exists():return []
  op=gzip.open if p.suffix=='.gz' else open
@@ -54,7 +54,7 @@ def teacher_summary(cc):
    ev=[x for x in subset if x['eventful']];upd=[x for x in ev if x['updated']]
    assert all(x['bound']for x in subset)
    assert all(x['change']is not None for x in upd)
-   d={'positions':len(subset),'eventful':len(ev),'updated':len(upd),'pre_rank1':sum(x['pre']['rank']==1 for x in ev),'post_same_read_rank1':sum(x['post_same_read']['rank']==1for x in upd),'mean_pre_target_margin':mean([x['pre']['margin']for x in ev]),'mean_post_same_read_target_margin':mean([x['post_same_read']['margin']for x in upd]),'mean_realized_target_margin_delta':mean([x['post_same_read']['margin']-x['pre']['margin']for x in upd]),'mean_gain':mean([x['change']['native_gain']for x in upd]),'sum_rounded_W_delta':sum(x['change']['applied']for x in upd),'col_delta_norm_sums':[sum(x['change']['tan_red_eos_delta_norms'][i]for x in upd)for i in range(3)]}
+   d={'positions':len(subset),'eventful':len(ev),'updated':len(upd),'pre_rank1':sum(x['pre']['rank']==1 for x in ev),'post_same_read_rank1':sum(x['post_same_read']['rank']==1 for x in upd),'mean_pre_target_margin':mean([x['pre']['margin']for x in ev]),'mean_post_same_read_target_margin':mean([x['post_same_read']['margin']for x in upd]),'mean_realized_target_margin_delta':mean([x['post_same_read']['margin']-x['pre']['margin']for x in upd]),'mean_gain':mean([x['change']['native_gain']for x in upd]),'sum_rounded_W_delta':sum(x['change']['applied']for x in upd),'col_delta_norm_sums':[sum(x['change']['tan_red_eos_delta_norms'][i]for x in upd)for i in range(3)]}
    if role=='CONTINUE':
     sign=1 if key==25706 else -1
     d['mean_pre_class_margin']=mean([sign*x['pre']['tan_minus_red']for x in ev]);d['mean_post_class_margin']=mean([sign*x['post_same_read']['tan_minus_red']for x in upd])
@@ -101,11 +101,12 @@ def one(tag):
   assert len(calls)==sum(len(x['distributions'])for x in v['read_cue-off_A360'])
   assert all(x['actual_tdr_norm']==0. and x['actual_vocab']==50257 and x['actual_readout_count']==len(x['selected'])for x in calls)
   result['read_omission']={'actual_calls':len(calls),'selected_counts':sorted({x['actual_readout_count']for x in calls}),'owner_exact':True}
- if historic and tag.endswith('-balanced'):
+ if historic and tag in ('1901-balanced','1883-balanced'):
   seed=tag.split('-')[0];hv,hr,_=panels([x for x in read(historic/(seed+'-results')/(seed+'-native.jsonl.gz')) if x.get('label')in ('initial','after_A360') and x.get('arm')=='control'])
   result['historical_parity']={p:{'raw_exact':sum(x==y for x,y in zip(v[p],hv[p])),'owner_exact':r[p]['owner']==hr[p]['owner']}for p in ('initial','after_A360')if p in v and p in hv}
  return result
 d={t:one(t)for t in tags}
-r=[d[t]['initial_owner']for t in tags[:3]if 'initial_owner'in d[t]]
-if r:assert all(x==r[0]for x in r)
+for seed in ('1901','1907','1913'):
+ r=[d[t]['initial_owner']for t in tags if t.startswith(seed+'-')and 'initial_owner'in d[t]]
+ if r:assert all(x==r[0]for x in r)
 print(json.dumps(d,indent=2,allow_nan=False))
