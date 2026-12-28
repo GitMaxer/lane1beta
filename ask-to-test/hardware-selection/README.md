@@ -28,3 +28,5 @@ done
 ```
 
 [Summary](summary.json), [3](t4-3.jsonl), [17](t4-17.jsonl), [full](t4-full.jsonl), [verified setup](colab-setup.log). No secret credentials, private corpus, or production source changes. Guarded execution sequential per inventory, 210s wall and min(65% available RAM, 5.5GiB) process cap on separate free Colab machine.
+
+**Follow-up clarification:** `pyr.cfg.stochastic=False` disables OU innovations, but `column.py:863` still performs chemically gated background Bernoulli draws; device-specific owned RNG streams are not matched by seed alone. The raw physical divergence cannot be exclusively attributed to numerical rounding. See [matched-draw source audit and queued experiment](MATCHED-DRAWS-NEXT.md). Reported winner counts are unchanged.
