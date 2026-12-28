@@ -1,0 +1,474 @@
+{
+  "71": {
+    "config": {
+      "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+      "runtime_source_sha": "ba151fefaf358d163ac48210134d3de54ee6be99ccc4cec94e3b61bd4ccf87b1",
+      "torch": "2.14.1+cpu",
+      "shape": [
+        4,
+        256
+      ],
+      "native_vocab": 50257,
+      "initial": "fb338bfada6acf1da3f87381ab9e7bf7b8c10635e02a75db806048a0475f2125",
+      "initial_W_sha": "ca5a2460d28d95f0caf5fd7a856e3d4185a045c01dada3a04dd40dc3cd667080"
+    },
+    "fitted": {
+      "stage": "fitted",
+      "A_train_events": 8,
+      "fit_W_sha": "1e0b6a0cad82a49ee7ae1664d0fafb58812a3aae670f446f21554e93d7376d1e",
+      "fit_owner": "088f27a527edeb94d7889e792cf016bc0946d74d50aeccb595b2405b3ff22615",
+      "support": [
+        4077,
+        7872,
+        50256
+      ]
+    },
+    "eventful": 64,
+    "case_count": 64,
+    "total_actual_ticks": 192,
+    "unique_score_states": 56,
+    "unique_feature_states": 56,
+    "unique_query_states": 56,
+    "per_prompt_margin_counts": {
+      "0.01": 2,
+      "0.001": 0,
+      "1e-05": 0,
+      "1.2e-06": 0
+    },
+    "unique_score_margin_counts": {
+      "0.01": 1,
+      "0.001": 0,
+      "1e-05": 0,
+      "1.2e-06": 0
+    },
+    "candidates": [
+      {
+        "stage": "case",
+        "key": "lexical-0-2-0",
+        "prompt": "The mug is painted orange. What color is the mug?",
+        "native_committed_ids": [
+          4077
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "680e54465e89a5edb5a716e27adc9bf65876f3715c0c09d2ea5945a22ba4482c",
+        "query_sha": "86d3d1055aee2330b64dc9e83ff7154b2b5f785b02c378efc04ba2e6264ce4f1",
+        "feature_sha": "29ed9ac2ab5a82141f56ab1069436152a8219cfd42e9141d8846a5b03737b236",
+        "raw_argmax": 4077,
+        "top3_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "top3_scores": [
+          1.11287260055542,
+          1.104567289352417,
+          0.8935040235519409
+        ],
+        "margin": 0.00830531120300293,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "754e7e1b66a11353e9cd1f7b47c5cc36e3df661bc81933946677add7318b644d",
+            "mesh_sha": "0b17f7b8d0bf93e44e09d44382fb2ff9e42f89015859028cabd1b5c219286a4a"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-0-2-0",
+          "lexical-4-2-0"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "role-0-1-0",
+        "prompt": "The clock is yellow while the folder is green. What color is the clock?",
+        "native_committed_ids": [
+          7872
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "ea7ba82491263d6a9c9ef4a4bf77336c7c2b9a54c57f4e652c4cdf71d9fd5b58",
+        "query_sha": "81eb8cfcffd8b3ae54d2a54578fd8125f744ac222a189f86c26186978017fd0e",
+        "feature_sha": "0ebad3f88f4c48d9cd21c04fe17f3f3c48df2dfd1784d8e2edc2cb56401d40b2",
+        "raw_argmax": 7872,
+        "top3_ids": [
+          7872,
+          50256,
+          4077
+        ],
+        "top3_scores": [
+          1.3558454513549805,
+          1.3444123268127441,
+          1.3317779302597046
+        ],
+        "margin": 0.011433124542236328,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "344ef3f7a31aed8f9ca55218ea11058e9e8955d1416e495d5e7eaf78e36778bc",
+            "mesh_sha": "b67c54bf0f61df2b78ee7e32e7f5782f72bd8841f842638fa30055c547a014fc"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "role-0-1-0"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "role-2-0-0",
+        "prompt": "The pencil is orange while the hat is purple. What color is the pencil?",
+        "native_committed_ids": [
+          7872
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "1404f34fcb8338e993ca508d22dba6c30b08ddea6720c95f55fcb229720307f0",
+        "query_sha": "862d064f9e4f47a81461561b0e4a7156da95f0907722390cf5c7c210563effbb",
+        "feature_sha": "dac75f0eb19a059174163a715636809e46d0ddf9d3a94a2f70a400a4ec81f50d",
+        "raw_argmax": 7872,
+        "top3_ids": [
+          7872,
+          4077,
+          50256
+        ],
+        "top3_scores": [
+          1.018635630607605,
+          1.0066355466842651,
+          0.9086203575134277
+        ],
+        "margin": 0.012000083923339844,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "13190a01fb3dcb203377c10332707e19ffa1e75851dc9927af68ca7dc83d9464",
+            "mesh_sha": "1d11d53f0b2fba1d5351c14d7d04df19a77b24628de66d8c29b78007dc40457a"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "role-2-0-0"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "lexical-5-2-0",
+        "prompt": "The badge is painted orange. What color is the badge?",
+        "native_committed_ids": [
+          4077
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "821fe19ed450f4e09497cc000004d4352df1cfef9cca8bdcdf31e328a24020bc",
+        "query_sha": "19814a0e320db0e4d44e7e33c02770a7c8fbd39dedbe2edfaa1051b2435c588d",
+        "feature_sha": "84c9da4d6731e86ad6de8fe0ba27286f718ea512f33e1b572a27890dadd9f873",
+        "raw_argmax": 4077,
+        "top3_ids": [
+          4077,
+          7872,
+          50256
+        ],
+        "top3_scores": [
+          0.9947337508201599,
+          0.9811034202575684,
+          0.8482568264007568
+        ],
+        "margin": 0.013630330562591553,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "0ab169d89c2528f314a9c31a76657a0195b7293d8a45f320aef0d3e32a3e0e9c",
+            "mesh_sha": "6efb83beb070f6ae0e75645ff6d8b4c6acda1e3a8d6f37df3cb0f44e4f08d104"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-5-2-0"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "role-2-0-1",
+        "prompt": "The pencil is orange while the hat is purple. What color is the hat?",
+        "native_committed_ids": [
+          7872
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "87a99e1c882286d094dce7586872fbf5fd0458e97239a037581eba845ed7e1d4",
+        "query_sha": "ad78aa79abf6455a121f95c185118dc4d89af52ef199e989f097546615723998",
+        "feature_sha": "d8ee1c7a5da9203f0564978cb7e2e884a45f85d2ebe46ab26f79f61099dc9c55",
+        "raw_argmax": 7872,
+        "top3_ids": [
+          7872,
+          4077,
+          50256
+        ],
+        "top3_scores": [
+          1.073688268661499,
+          1.058452844619751,
+          0.9155023694038391
+        ],
+        "margin": 0.015235424041748047,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "ba42907398e6e895146c6b7edd900df1b46017dac9046a7411edce7f798f5a13",
+            "mesh_sha": "120bd0a223bb9dfa3f35be554b21f3344244cfb99eb579c004d1f0ecb667f7fc"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "role-2-0-1"
+        ]
+      }
+    ]
+  },
+  "83": {
+    "config": {
+      "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+      "runtime_source_sha": "ba151fefaf358d163ac48210134d3de54ee6be99ccc4cec94e3b61bd4ccf87b1",
+      "torch": "2.14.1+cpu",
+      "shape": [
+        4,
+        256
+      ],
+      "native_vocab": 50257,
+      "initial": "864fb27e5afc2f02c45cd6667acaa6de12ab058f12156582dc1037b5ef0179fa",
+      "initial_W_sha": "1ae799dfe91303d1ebf7a1da0a8b1836d73804fb6c2312ce0607c8c679a1a9c4"
+    },
+    "fitted": {
+      "stage": "fitted",
+      "A_train_events": 8,
+      "fit_W_sha": "04066cc10a9549b61e3af0aa2865fada7361e1c104d7c1b69269ad7aebbdc325",
+      "fit_owner": "fec93f870ea22658acbefc9aa3c1a68904853817996ded01f0d250812e7f48de",
+      "support": [
+        4077,
+        7872,
+        50256
+      ]
+    },
+    "eventful": 64,
+    "case_count": 64,
+    "total_actual_ticks": 192,
+    "unique_score_states": 56,
+    "unique_feature_states": 56,
+    "unique_query_states": 56,
+    "per_prompt_margin_counts": {
+      "0.01": 11,
+      "0.001": 0,
+      "1e-05": 0,
+      "1.2e-06": 0
+    },
+    "unique_score_margin_counts": {
+      "0.01": 10,
+      "0.001": 0,
+      "1e-05": 0,
+      "1.2e-06": 0
+    },
+    "candidates": [
+      {
+        "stage": "case",
+        "key": "lexical-0-1-1",
+        "prompt": "A yellow mug sits on a table. Describe the color.",
+        "native_committed_ids": [
+          7872
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "47d097d93a57a728fa892ad5903326192e80ece3bc06d225b91c070cd450fe1c",
+        "query_sha": "43d40dd8a416049b166995000dafd4c69f4135f4a94124fa47834dced043bc23",
+        "feature_sha": "2535c8544e1f8ae6ba28a6da6be939a552d65c79889d6f5d7201489197411b29",
+        "raw_argmax": 7872,
+        "top3_ids": [
+          7872,
+          50256,
+          4077
+        ],
+        "top3_scores": [
+          1.0351848602294922,
+          1.0341100692749023,
+          0.8540753126144409
+        ],
+        "margin": 0.0010747909545898438,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "d3fc53e1fa0c2a9ed64d6ce03eb395b7c48bc747290598a025aa4fd319d75512",
+            "mesh_sha": "863b1c56d548712687980276d59f5f085fadfad58dff8de9d95a1030bbfe6be7"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-0-1-1",
+          "lexical-4-1-1"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "lexical-1-0-0",
+        "prompt": "The scarf is painted green. What color is the scarf?",
+        "native_committed_ids": [
+          50256
+        ],
+        "finish": "learned_eos",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "4dbee8b6114f8bbd9ed45c432f05dffe2586ed9efe5edf3e8e5a108a7d7c6228",
+        "query_sha": "fdee56aa4247e48ef44cf4100603e818701c21492cbb604242fc6ed1bd6230ac",
+        "feature_sha": "1e087925e8d549ef49e2228b4844b3715c93d95790166b70f999f90315e936e2",
+        "raw_argmax": 50256,
+        "top3_ids": [
+          50256,
+          4077,
+          7872
+        ],
+        "top3_scores": [
+          1.2067384719848633,
+          1.203361988067627,
+          1.0061705112457275
+        ],
+        "margin": 0.003376483917236328,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "e595c86806874e80c793be49f13b9bab730625de83562f06d983980105c553ee",
+            "mesh_sha": "09ceea6d9f30199e99bd79a165434634d73282a384160c5911c1da07dc947059"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-1-0-0"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "lexical-3-0-1",
+        "prompt": "A green book sits on a table. Describe the color.",
+        "native_committed_ids": [
+          50256
+        ],
+        "finish": "learned_eos",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "5dfdccee28e68f1478011c9af5794029ba7527d9c9a290c9bd1d076bd3740748",
+        "query_sha": "5613bcc6499ce501c7663678853a66c781a983892ba29df05e38d7f072f6e215",
+        "feature_sha": "b0fa1a6b0dc3e716dc5487af390f13eca0d303dd2d8249379cb54e7f4393182b",
+        "raw_argmax": 50256,
+        "top3_ids": [
+          50256,
+          4077,
+          7872
+        ],
+        "top3_scores": [
+          1.1051360368728638,
+          1.1012606620788574,
+          0.9031326770782471
+        ],
+        "margin": 0.0038753747940063477,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "8707f836029e98c7224701376f57daabd9cafbe25d79f250a0435be9238ffb2f",
+            "mesh_sha": "549cad07aa3a12a0f795b9dea4d2b0dcd8b89c3182d696c5a21147f47cbd4fd1"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-3-0-1"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "lexical-5-1-1",
+        "prompt": "A yellow badge sits on a table. Describe the color.",
+        "native_committed_ids": [
+          7872
+        ],
+        "finish": "token_budget",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "953293ed0e2b0e72415356e17dc2c41f738514ec1b802acf0f8aa8ca2719af3a",
+        "query_sha": "aa861b7e347d868d79c7f429d616ceed1665669693359e510f6dee9ad182ace8",
+        "feature_sha": "7fcb08f0f9d567145c3f75d6c6264def5e94a5288a2d41fd4d7b7f1e4e0d0d74",
+        "raw_argmax": 7872,
+        "top3_ids": [
+          7872,
+          50256,
+          4077
+        ],
+        "top3_scores": [
+          1.0287995338439941,
+          1.0239529609680176,
+          0.8174798488616943
+        ],
+        "margin": 0.0048465728759765625,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "ac12c375fba5a8d092fbd5c17cf3a75a91069a4db0ef8edfb5fca886f7cc7355",
+            "mesh_sha": "29a47ce75383c01b55735d673af7a218105bf0ce13a68978ae7fe1351451b509"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-5-1-1"
+        ]
+      },
+      {
+        "stage": "case",
+        "key": "lexical-3-1-1",
+        "prompt": "A yellow book sits on a table. Describe the color.",
+        "native_committed_ids": [
+          50256
+        ],
+        "finish": "learned_eos",
+        "physical_ticks": 3,
+        "eventful": true,
+        "score_sha": "4e36fb92eec950f076240e00a6b5f8358a64b77ce37f68d213583d852bb7178c",
+        "query_sha": "9e219e34eb1d686eaedcfef3b7d96eea7efc1b2ae76a6e4b2a1a861ebc83aa20",
+        "feature_sha": "be90052c847dffd824e43c5c7617afd088bcc4b35cebb834e2a434a067724c81",
+        "raw_argmax": 50256,
+        "top3_ids": [
+          50256,
+          7872,
+          4077
+        ],
+        "top3_scores": [
+          1.0310803651809692,
+          1.0248572826385498,
+          0.9131945371627808
+        ],
+        "margin": 0.006223082542419434,
+        "tick_before": 2,
+        "tick_after": 3,
+        "frames": [
+          {
+            "tick": 3,
+            "raster_sha": "c963e04ba3b5875feda4a68586760dbe95376348b0f7ea476bd171ffb90b6e27",
+            "mesh_sha": "09fdba003502abb07140b80b593cb534499329c4e87a6b0bb8c26b7b5646c31a"
+          }
+        ],
+        "same_score_prompt_keys": [
+          "lexical-3-1-1"
+        ]
+      }
+    ]
+  }
+}
