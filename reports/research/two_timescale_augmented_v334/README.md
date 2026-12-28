@@ -1,0 +1,2 @@
+# V334: actual visual source-selected two-timescale feature augmentation
+Matched V249 14,400 real native clocks8,384 spikes, exact sparse temporal event sum vs recurrence≤9.03e-17. Add normalized two-timescale traces to exact rate/latency (same padded width512 even baseline α0), source train-only grid picks τ2/12, α2 on first owner, freeze on independent owner. Source baseline21→17/40, reserve20→18/40; fixed α1 also worse, time-reversed trace control source17/40. Temporal augmentation does not improve native readout on this fixture; no default.
