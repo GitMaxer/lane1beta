@@ -1,0 +1,3 @@
+# V220 — Frozen visual solver dispatch on acoustic matched native replay
+
+Actual matched V195 native SHD source/feature SHA, frozen V219 timing policy (n/chunk only, never test labels/timing in selection). 28,800 actual native ticks15,841 spikes. Five measured randomized repeats per method after warmup, exact prediction/raw score agreement, bounded Gram error≤6.67e−16. Frozen policy matches fastest29/30 acoustic settings, mean regret1.0012, worst1.036; primal chosen for most, ordinary dual for large chunks small n. Bitset helps constrained dual path but not global fastest here. Small CPU fixture and two matched owners, no deployment.
