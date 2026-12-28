@@ -1,0 +1,285 @@
+{
+  "source": {
+    "stage": "start",
+    "source_commit": "5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f",
+    "runtime_source_sha": "ba151fefaf358d163ac48210134d3de54ee6be99ccc4cec94e3b61bd4ccf87b1",
+    "torch": "2.14.1+cpu",
+    "seed": 83,
+    "shape": [
+      4,
+      256
+    ],
+    "initial_stochastic": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "test_stochastic": true,
+    "anchor": "864fb27e5afc2f02c45cd6667acaa6de12ab058f12156582dc1037b5ef0179fa",
+    "W_sha": "1ae799dfe91303d1ebf7a1da0a8b1836d73804fb6c2312ce0607c8c679a1a9c4",
+    "public_report_W_sha": "0180e798caf0b725567de1bfbe4be3ef48326e8c115f40414a6b5142b709d011"
+  },
+  "A_proof": {
+    "n_acquired": 5,
+    "heldout_acquired": 1,
+    "identities": [
+      "A-train-0-green",
+      "A-train-0-yellow",
+      "A-train-1-green",
+      "A-train-1-yellow",
+      "A-heldout-0-yellow"
+    ]
+  },
+  "cases": {
+    "lexical-0-1-1": {
+      "same_stock_stable_decision": true,
+      "arms": [
+        "00",
+        "01",
+        "10",
+        "11",
+        "record_00",
+        "record_11"
+      ],
+      "partial": [],
+      "delta_B_given_O0": 0.00040972232818603516,
+      "delta_O_given_B0": 0.0,
+      "delta_B_given_O1": 0.00040972232818603516,
+      "delta_O_given_B1": 0.0,
+      "joint_delta": 0.00040972232818603516,
+      "interaction_Linf": 0.0,
+      "recorded_stream_scalar_differences": {
+        "basal_bernoulli": 31,
+        "ou_standard_normal": 1536
+      },
+      "winners": {
+        "00": [
+          7872
+        ],
+        "10": [
+          7872
+        ],
+        "01": [
+          7872
+        ],
+        "11": [
+          7872
+        ]
+      },
+      "native_top2_margins": {
+        "00": 0.0010747909545898438,
+        "10": 0.0018205642700195312,
+        "01": 0.0010747909545898438,
+        "11": 0.0018205642700195312
+      },
+      "actual_physics": {
+        "10": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 2,
+          "actual_spike_flips": 2,
+          "neuron_steps_different_spikes": 2,
+          "voltage_max_abs": 0.06861495971679688,
+          "threshold_max_abs": 1.1444091796875e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 1
+        },
+        "01": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 0,
+          "actual_spike_flips": 0,
+          "neuron_steps_different_spikes": 0,
+          "voltage_max_abs": 0.025653839111328125,
+          "threshold_max_abs": 1.9073486328125e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 0,
+          "returned_mesh_elements_different": 0
+        },
+        "11": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 2,
+          "actual_spike_flips": 2,
+          "neuron_steps_different_spikes": 2,
+          "voltage_max_abs": 0.07467269897460938,
+          "threshold_max_abs": 1.9073486328125e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 1
+        }
+      },
+      "all_factor_winner_same": true,
+      "sufficient_score_margin_certificate": {
+        "10": true,
+        "01": true,
+        "11": true
+      }
+    },
+    "lexical-1-0-0": {
+      "same_stock_stable_decision": true,
+      "arms": [
+        "00",
+        "01",
+        "10",
+        "11",
+        "record_00",
+        "record_11"
+      ],
+      "partial": [],
+      "delta_B_given_O0": 0.0,
+      "delta_O_given_B0": 0.00029921531677246094,
+      "delta_B_given_O1": 0.0,
+      "delta_O_given_B1": 0.00029921531677246094,
+      "joint_delta": 0.00029921531677246094,
+      "interaction_Linf": 0.0,
+      "recorded_stream_scalar_differences": {
+        "basal_bernoulli": 24,
+        "ou_standard_normal": 1536
+      },
+      "winners": {
+        "00": [
+          50256
+        ],
+        "10": [
+          50256
+        ],
+        "01": [
+          50256
+        ],
+        "11": [
+          50256
+        ]
+      },
+      "native_top2_margins": {
+        "00": 0.003376483917236328,
+        "10": 0.003376483917236328,
+        "01": 0.0031794309616088867,
+        "11": 0.0031794309616088867
+      },
+      "actual_physics": {
+        "10": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 0,
+          "actual_spike_flips": 0,
+          "neuron_steps_different_spikes": 0,
+          "voltage_max_abs": 0.06884384155273438,
+          "threshold_max_abs": 1.52587890625e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 0,
+          "returned_mesh_elements_different": 0
+        },
+        "01": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 3,
+          "actual_spike_flips": 3,
+          "neuron_steps_different_spikes": 1,
+          "voltage_max_abs": 0.027248382568359375,
+          "threshold_max_abs": 1.1444091796875e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 2
+        },
+        "11": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 3,
+          "actual_spike_flips": 3,
+          "neuron_steps_different_spikes": 1,
+          "voltage_max_abs": 0.08361434936523438,
+          "threshold_max_abs": 1.9073486328125e-05,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 2
+        }
+      },
+      "all_factor_winner_same": true,
+      "sufficient_score_margin_certificate": {
+        "10": true,
+        "01": true,
+        "11": true
+      }
+    },
+    "A-heldout-0-yellow": {
+      "same_stock_stable_decision": true,
+      "arms": [
+        "00",
+        "01",
+        "10",
+        "11",
+        "record_00",
+        "record_11"
+      ],
+      "partial": [],
+      "delta_B_given_O0": 0.0,
+      "delta_O_given_B0": 0.0005418658256530762,
+      "delta_B_given_O1": 0.0,
+      "delta_O_given_B1": 0.0005418658256530762,
+      "joint_delta": 0.0005418658256530762,
+      "interaction_Linf": 0.0,
+      "recorded_stream_scalar_differences": {
+        "basal_bernoulli": 28,
+        "ou_standard_normal": 1536
+      },
+      "winners": {
+        "00": [
+          7872
+        ],
+        "10": [
+          7872
+        ],
+        "01": [
+          7872
+        ],
+        "11": [
+          7872
+        ]
+      },
+      "native_top2_margins": {
+        "00": 0.1448817253112793,
+        "10": 0.1448817253112793,
+        "01": 0.1449570655822754,
+        "11": 0.1449570655822754
+      },
+      "actual_physics": {
+        "10": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 0,
+          "actual_spike_flips": 0,
+          "neuron_steps_different_spikes": 0,
+          "voltage_max_abs": 0.068634033203125,
+          "threshold_max_abs": 0.0,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 0,
+          "returned_mesh_elements_different": 0
+        },
+        "01": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 5,
+          "actual_spike_flips": 5,
+          "neuron_steps_different_spikes": 2,
+          "voltage_max_abs": 0.0359344482421875,
+          "threshold_max_abs": 7.62939453125e-06,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 2
+        },
+        "11": {
+          "matched_receipts": true,
+          "raw_threshold_flips": 5,
+          "actual_spike_flips": 5,
+          "neuron_steps_different_spikes": 2,
+          "voltage_max_abs": 0.07484054565429688,
+          "threshold_max_abs": 7.62939453125e-06,
+          "neuron_values": 1536,
+          "returned_mesh_frames_different": 1,
+          "returned_mesh_elements_different": 2
+        }
+      },
+      "all_factor_winner_same": true,
+      "sufficient_score_margin_certificate": {
+        "10": true,
+        "01": true,
+        "11": true
+      }
+    }
+  }
+}
