@@ -193,3 +193,79 @@ Combined research suite on third block: **184 passed in 56.55s**,
 Block3 executed ~01:58–02:24 UTC, final check/publish afterward.
 No tracked diff in detached pinned main; `git diff --check`
 clean across new commits. Continue next scheduled block at V57.
+
+## Block 4 — 02:28 UTC onwards
+
+Main verified 5efa67e throughout initial block checks. No
+default runtime change; actual local research and full native
+Flat observations confined to disposable owners.
+
+| Phase | UTC | Commit | Result |
+|---|---|---|---|
+|V57|02:28–02:29|0f52fc2|[Native CA3 delta](ca3_delta_assoc_v57/README.md),1152 local ticks,2048 actual pair writes, revision gain but false exact memories and poor protected recall.|
+|V58|02:29–02:30|7ed8558|[Shared covariance](ca3_covariance_assoc_v58/README.md),1152 local ticks,2560 writes; full covariance MSE improves, 8-bit exact no advantage and costly.|
+|V59|02:30–02:32|c16beaa|[Kron recognition](ca3_kron_recognition_v59/README.md), explicit observed predecessor erase revised score64/64 vs16/64 no erase, catalogue ≠ native vector retrieval.|
+|V60|02:32–02:33|639bdae|[Conservative pair verifier](ca3_pair_verifier_v60/README.md),20/576 positives only Kron erase, 0 observed false upper, rejects nearly all.|
+|V61|02:34–02:38|2fcc1ea|[Actual multi-token BPE](public_online_projector_v61/README.md),96 native independent free rollouts, RLS ≈ ridge, all exact zero.|
+|V62|02:35–02:42|2a19200|[Exact subspace](public_subspace_projector_v62/README.md), four bit-exact native ridge fits,24/24 pairwise identical free receipts, 20.7–42.9× smaller persistent stats at rank36/18.|
+|V63|02:36–02:43|3d78de9|[Cross-homeostasis](cross_homeostatic_v63/README.md),60480 local pool steps,120960 synaptic ticks; regime too silent, no native balance proved.|
+|V64|02:37–02:48|e5adf3b|[Paired contrast](public_pair_contrast_v64/README.md), two exact prefill collisions with opposite labels, native receipt refusal; no fitting or fabricated identity.|
+|V65|02:43–02:46|de448e7|[Native BPE address vs actual gate](public_episodic_address_v65/README.md),12 stored,36 actual queries; direct exact addresses12/12 but no actual recall or vote.|
+|V66|02:42–02:50|2888169|[Authenticated subspace revision](public_subspace_revision_v66/README.md), rank36→24 exact FP32 clean rebuild, 31.7× smaller persistent stats, 8/8 native raw equality.|
+|V67|02:44–02:51|9fd9623|[Higher-drive actual E/I](cross_homeostatic_active_v67/README.md),7200 calibration pool steps +60480 independent test pool steps, target activity not reached, no sustained balance.|
+|V68|02:46–02:52|062e6ed|[Exact detached main](main_subspace_v68/README.md),4 tests, independently acquired actual native BPE fits bit-exact,4/4 raw free parity, rank12 ~65× smaller than dense.|
+|V69|02:52–02:54|aefc1b2|[Actual native hippocampal training](public_native_hippo_v69/README.md),4 trained pairs,32 native training ticks,504 native free ticks;144 informative predictions, no votes, token3 spends24 gates with no DHT recall.|
+
+Additional primary mathematical context for V62/V66:
+[Shi & Phillips AISTATS21 deterministic streaming ridge sketch](https://proceedings.mlr.press/v130/shi21b.html),
+[Frequent Directions](https://arxiv.org/abs/1501.01711),
+[streaming regression memory lower bounds](https://proceedings.mlr.press/v99/dagan19b.html).
+V62 exact growing basis is not fixed-size FD and does not
+override arbitrary full-rank lower bounds. Consider bounded
+rank/sketch variant with declared error and independent
+native heldout behavior once exact revision is tested.
+
+### Next V70 — actual native learned-episode gate and address audit
+
+V69 real native hippocampal-only train, n_stored32,
+4 DHT episodes with predicted_next and nonzero sequence,
+144 informative native prediction calls; no DHT recall.
+Existing token3 clock genuinely made24 retrieval windows ready
+and spent24, zero actual DHT recall. Source `verify` spends
+on DHT OR PPR. Next instrument actual native `verify`, native
+DHT `retrieve_multiprobe`, and PPR `ppr_associative_recall`
+call receipts during independent teacher and free native
+physical trajectories from fresh full public BPE owners;
+no forced ids or score modification. Capture exact query
+modality/CA1 mismatch/native probe count vs actual stored
+episode canonical addresses, current identity and owner,
+native gate status, current theta phase, PPR rank and reason.
+Check if PPR-only spends native window before relevant DHT
+address or actual source address drifts between learning
+and free query; direct exact/shadow full/soft ranking can
+diagnose but cannot admit into language path. If native
+DHT issue established, develop conservative candidate only
+under actual native θ/current-version receipt with independent
+heldout negative controls. Then next distinct priority bounded
+rank streaming ridge sketch / FD-inspired shrink with support
+cross-stat projection, declared residual and memory budget,
+actual native BPE transfer; compare V62 exact rank basis,
+V66 authenticated retraction. No full-rank exact claim.
+Also actual intrinsic neuron transfer curve and sustained
+current/target rate calibration before further E/I homeostasis.
+Do not repeat V57–69; current-main pin recheck each block.
+
+Fourth block: 13 phases V57–69, 02:28–02:54 UTC actual
+experiments, 02:55 onward tests/publication. **201 combined
+research tests passed in 59.64s** [raw pytest](autonomous_cycle_fourth_tests.txt).
+Four main-only focused tests V68 separately; no tracked
+diff in pinned main. Native localized pool/synapse,
+whole Flat query/teacher/free and direct CA3 write/retrieve
+counts remain separately recorded; don't sum unlike clocks.
+Primary strongest storage result is exact rank-adaptive
+statistics with authenticated revision, including independent
+actual current-main receipt parity at V68. Strongest
+negative language result is V64 exact source prefill
+collision and V69 actual DHT/vote path dead despite
+informative prediction and theta-spent events. No G3 or
+private checkpoints, no default activation. Continue V70.
