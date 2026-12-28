@@ -2326,6 +2326,10 @@ class CorticalSynapticMesh:
                 denominator = temporal_credit_denominator
             from ziwago.research.cam_lazy_eligibility import mesh_lazy_active, decode_mesh_pair_if_scoped
             lazy_eligibility = mesh_lazy_active(self)
+            from ziwago.research.cam_sparse_mesh import (sparse_mesh_begin_if_scoped,
+                sparse_mesh_tick_if_scoped, sparse_mesh_proposal_if_scoped, sparse_mesh_finish_if_scoped)
+            sparse_scope = sparse_mesh_begin_if_scoped(self,delta,recurrent_delta,credit,plasticity_by_tick,
+                                                       denominator,weights_before,recurrent_before)
             for tick_index, tick_credit in enumerate(credit):
                 if lazy_eligibility:
                     if plasticity_by_tick is None:
@@ -2359,13 +2363,19 @@ class CorticalSynapticMesh:
                 if (not math.isfinite(recurrent_gain)
                         or not 0.1 <= recurrent_gain <= 2.0):
                     raise ValueError("Recurrent NMDA plasticity gain must lie in [0.1, 2.0]")
-                delta.add_(self.learning_rate * task_modulation * da_gain
-                           * zonal_trace * connection_credit,
-                           alpha=1.0 / denominator)
-                recurrent_delta.add_(
-                    self.learning_rate * task_modulation * da_gain * recurrent_gain
-                    * recurrent_trace * recurrent_credit,
-                    alpha=1.0 / denominator)
+                sparse_used = sparse_scope and sparse_mesh_tick_if_scoped(
+                    self,delta,recurrent_delta,zonal_trace,recurrent_trace,connection_credit,recurrent_credit,
+                    self.learning_rate * task_modulation * da_gain,
+                    self.learning_rate * task_modulation * da_gain * recurrent_gain,denominator,
+                    plasticity_by_tick[tick_index] if plasticity_by_tick is not None else None)
+                if not sparse_used:
+                    delta.add_(self.learning_rate * task_modulation * da_gain
+                               * zonal_trace * connection_credit,
+                               alpha=1.0 / denominator)
+                    recurrent_delta.add_(
+                        self.learning_rate * task_modulation * da_gain * recurrent_gain
+                        * recurrent_trace * recurrent_credit,
+                        alpha=1.0 / denominator)
                 if lazy_eligibility:
                     del zonal_trace, recurrent_trace
         else:
@@ -2378,6 +2388,8 @@ class CorticalSynapticMesh:
                 self.n_population, self.n_population).gather(1, self.recurrent_targets)
             recurrent_delta.copy_(self.learning_rate * task_modulation * da_gain
                                   * self.recurrent_eligibility * recurrent_credit)
+        if time_resolved and sparse_scope:
+            sparse_mesh_proposal_if_scoped(self,delta,recurrent_delta)
         # Validate the actual proposed deltas before masking or clamping;
         # multiplying NaN by a zero edge cannot repair a poisoned contact.
         valid = torch.stack((torch.isfinite(credit).all(), torch.isfinite(delta).all(),
@@ -2418,6 +2430,8 @@ class CorticalSynapticMesh:
             (self.zone_connection_weights - weights_before).square().sum()
             + (self.recurrent_connection_weights - recurrent_before).square().sum()
         ).item())
+        if time_resolved and sparse_scope:
+            sparse_mesh_finish_if_scoped(self)
         return self.last_update_norm
 
     @torch.no_grad()
