@@ -1,0 +1,3 @@
+# V262 — Matched acoustic actual compact-only morphology checkpoint
+
+Same V261 compact archive restore integrated with matched V257 actual native aging/prune/rebirth. Actual7808 native clock calls7680 drives,32 initial dense seeds64 reopens;96 actual compact-only authenticated restores,64 stale-mask checkpoint refusals,13056 prunes+sprouts848 same-final reset edges exact. Aggregate archive163,176B, pack83.2ms restore81.7ms; final native524,288→135,608B resource. Actual packed clock316.3ms vs native163.8ms plus transitions, slower. Dense buffer absent between scope ticks, temporary for actual morphology; no default.
