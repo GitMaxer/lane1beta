@@ -1,0 +1,2 @@
+# V331: exact current-main actual grouped latent dual owner revision
+Detached exact main5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f, research-only staged, no tracked edits. Matched14,400 real native acquisition ticks8,384 spikes,20 source retractions4 atomic refusals, exact grouped integer archive row access and direct code Gram≤1.07e-14, raw FP32 weights delta0 vs primal, reserve logits max3.58e-7, identical decisions. Per-owner joint K+index46.4kB vs primal549kB, grouped actual cumulative decode calls19 vs140; no default.
