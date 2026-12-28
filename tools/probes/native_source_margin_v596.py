@@ -20,16 +20,17 @@ from tools.probes.native_full_vocab_retention import (
 )
 
 @torch.no_grad()
-def capture_sequence(core,fact,ids,cache,*,query_mode="native"):
+def capture_sequence(core,fact,ids,cache,*,query_mode="native",recovery_windows=1):
     """Reuse exact underlying V596 predecessor receipt logic for true sequences."""
+    if type(recovery_windows) is not int or not 0<=recovery_windows<=16:raise ValueError("invalid bounded teacher recovery")
     expected=tuple(core.encode_text(fact.answer))+(core.eos_token_id,)
     if not 2<=len(expected)<=5 or core.eos_token_id in expected[:-1]:
         raise ValueError("actual training source sequence boundary")
     start=int(core.chemistry.tick);features=[];labels=[];metrics=[]
     with core.evaluation_context(external_backup_cache=cache):
         with first_prefill(core) as prefill:
-            if query_mode=="native":result=generation(core,fact.prompt,recovery=1,release=True,max_tokens=1)
-            elif query_mode in ("consistent","phase"):result=core.pure_neural_generate_response(fact.prompt,max_tokens=1,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True,query_preparation_mode=query_mode)
+            if query_mode=="native":result=generation(core,fact.prompt,recovery=recovery_windows,release=True,max_tokens=1)
+            elif query_mode in ("consistent","phase"):result=core.pure_neural_generate_response(fact.prompt,max_tokens=1,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=recovery_windows,release_adaptation=True,query_preparation_mode=query_mode)
             else:raise ValueError("unapproved query mode")
         scout_ticks=int(core.chemistry.tick)-start
         if len(prefill)!=1 or result.get("generation_route")!="beam_decoder" or result.get("main_beam_entered") is not True:
@@ -42,9 +43,9 @@ def capture_sequence(core,fact,ids,cache,*,query_mode="native"):
             before=int(core.chemistry.tick)
             with observe_windows(core) as windows:
                 tokens,logits,out,_=core._language_token_distribution(q,list(expected[:pos]),pos,use_tdr=True,
-                                      capture_channel_norms=True,mesh_recovery_extra_windows=1)
+                                      capture_channel_norms=True,mesh_recovery_extra_windows=recovery_windows)
             loop=core.spiking_language_loop;end=int(core.chemistry.tick)
-            frames,physical=verify_window_receipt(core,out,windows,before,end,1)
+            frames,physical=verify_window_receipt(core,out,windows,before,end,recovery_windows)
             if tokens!=list(ids) or not frames:raise RuntimeError("teacher full vocabulary/physical frame mismatch")
             has_event=loop.last_spike_nonzero
             x=loop.decoder_input(loop.last_features).detach().cpu().clone()

@@ -47,7 +47,7 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -101,6 +101,8 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     r=o["row"];heads[f.key]=r.version_sha256
                     obs.append(dict(key=f.key,version=r.version_sha256,eid=r.claim.native_episode_id,
                          physical_ticks=o["physical_ticks"],actual_updates=o["train_report"]["spiking_token_updates"]))
+                    if label=="B" and source_stage_probe is not None:
+                        state.setdefault("B_stage_trace",[]).append(source_stage_probe(core,"B_"+str(f.key[0])))
                 w.close(d,expected_revision=w.revision)
                 state[label+"_source_observations"]=obs;state[label+"_training_ticks"]=sum(r["physical_ticks"] for r in obs);save()
             def capture(train,cache,label,anchor):
@@ -147,6 +149,8 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     state.update(status="held_A_gate_after_open_context",seconds=time.monotonic()-t0);save();return
             # Actual B teacher wave into same acquired owner, no reload of
             # A or target-driven source selection. A replay claim comes later.
+            if source_stage_probe is not None:
+                state["B_stage_trace"]=[source_stage_probe(core,"pre_B")];save()
             learn(True);observe(Bfacts,"B");learn(False);check_vocab(core,ids)
             if b_hippocampus_only and data_sha256(loop.w_projector)!=state["A_weight_sha256"]:
                 raise RuntimeError("hippocampus-only B training changed acquired native W")
