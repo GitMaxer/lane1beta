@@ -29,6 +29,11 @@ def source_cross(old,new):
  dist=lambda x,y:float((x.double()-y.double()).norm())
  base|={'old_zone_mass':m0.sum(0).tolist(),'new_zone_mass':m1.sum(0).tolist(),'u_delta':dist(u0,u1),'u_cos':float(F.cosine_similarity(u0,u1,dim=0)),'native_rebuild_exact':True}
  if len(m0)!=len(m1):return base|{'status':'different_native_dwell_length'}
+ # Inactive native columns carry zero-filled afferent slots, not observations.
+ # Require both directions of the cross to have observed nonzero afferents
+ # wherever the partner has positive final-zone source mass.
+ if bool(((m1>0)&(~a0.ne(0).any(-1))).any() or ((m0>0)&(~a1.ne(0).any(-1))).any()):
+  return base|{'status':'cross_support_unobserved','mass_post_without_old_afferent':int(((m1>0)&(~a0.ne(0).any(-1))).sum()),'mass_pre_without_new_afferent':int(((m0>0)&(~a1.ne(0).any(-1))).sum())}
  uc=decode_u(m1,a0);ua=decode_u(m0,a1)
  return base|{'status':'qualified','mass_cross_delta':dist(uc,u0),'afferent_cross_delta':dist(ua,u0),'mass_cross_to_actual_post':dist(uc,u1),'afferent_cross_to_actual_post':dist(ua,u1),'whole_afferents_equal':bool(torch.equal(a0,a1)),'whole_mass_equal':bool(torch.equal(m0,m1))}
 
