@@ -65,7 +65,7 @@ def sequence_summary(lessons, eos):
 
 
 def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks,
-                           credit_controller=None, presentation_namespace="wave54", transition_controller=None, residual_bank=None, residual_training=None):
+                           credit_controller=None, presentation_namespace="wave54", transition_controller=None, residual_bank=None, residual_training=None, contact_evidence=None):
     from ziwago.cortex.spiking_language import without_prediction_credit
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
@@ -180,6 +180,10 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                     "ticks": ticks, "gain": applied_gain, "replay_admitted": admitted,
                     "projector_delta_norm": (update or {}).get("readout_applied_delta_norm"),
                     "mesh_update_norm": (update or {}).get("mesh_update_norm")})
+                if contact_evidence is not None and admitted:
+                    from ziwago.scco.contact_specialization import record_contacts
+                    record,= [r for r in life.replay if r.get("learning_receipt")==receipt]
+                    positions[-1]["wave63_contacts"]=record_contacts(core,out,record,contact_evidence)
                 if residual_bank is not None:
                     positions[-1]["wave60_activity"]=residual_bank.consume(
                         staged,activity_status,scored=receipt["loss_status"]=="scored")

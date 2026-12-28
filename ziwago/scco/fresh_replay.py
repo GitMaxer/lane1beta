@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -98,6 +98,11 @@ class FreshReplay:
                 pace_cycles is None or mode!=PERSISTENT_MODE or capacity_mode is not None or event_mass_fair)
                 or lead_mode is not None and lead_mode not in LEAD_MODES):
             raise ValueError("Invalid replay budget lead policy")
+        if contact_policy is not None and (contact_policy.core is not core or contact_policy.fresh!=dict(fresh)
+                or not contact_audit or lead_mode!="adaptive_lead"):
+            raise ValueError("Contact specialization requires matched adaptive replay")
+        self.contact_policy=contact_policy
+        self.selected_masks={}
         self.lead_mode=lead_mode
         self.contact_audit=contact_audit
         self._lead_decided=False
@@ -227,7 +232,25 @@ class FreshReplay:
             order,capacity=capacity_order(order,opportunity,self.positives,self.specificity.distinct_by_event,
                 remaining=max(0.,self.released_cap-self.applied_mass),
                 slots=admission["capacity_clock"]["estimated_slots"],mode=self.capacity_mode,debt=self.capacity_debt)
-        index, stats = _select_capture_ordered(columns,queue,factor,order)
+        full_opportunity=opportunity
+        specialization=None
+        if self.contact_policy is not None:
+            opportunity,masks,specialization=self.contact_policy.scan(columns,queue,factor,full_opportunity)
+        if self.contact_policy is None or self.contact_policy.mode=="observe":
+            index, stats = _select_capture_ordered(columns,queue,factor,order)
+        else:
+            index=next((i for i in order if opportunity[i]["positive"]),None)
+            checked=len(order) if index is None else order.index(index)+1
+            # The dense physical profiles were already evaluated across the queue.
+            cids={item["id"] for r in queue for item in r["columns"]}
+            stats={"records_checked":checked,"synapse_checks":len(cids),
+                   "dense_cells":sum(columns[cid].w_ff.mask.numel() for cid in cids),
+                   "cue_checks":sum(len(r["columns"]) for r in queue),
+                   "predicted_l1":opportunity[index]["predicted_l1"] if index is not None else 0.}
+        if specialization is not None:
+            self.selected_masks=({id(columns[cid].w_ff):mask for cid,mask in masks[index].items()}
+                                 if index is not None else {})
+            specialization["selected_policy"]=specialization["policies"][index] if index is not None else None
         lead_decision=None
         if self.lead_mode=="adaptive_lead" and not self._lead_decided:
             from .replay_budget import release_with_lead
@@ -250,7 +273,9 @@ class FreshReplay:
             row["capacity"]=capacity
         if self.contact_audit:
             from .replay_budget import contact_union_profile
-            row["contact_union"]=contact_union_profile(columns,queue,factor,opportunity)
+            row["contact_union"]=contact_union_profile(columns,queue,factor,full_opportunity)
+        if specialization is not None:
+            row["contact_specialization"]=specialization
         if lead_decision is not None:
             row["pace_lead"]=lead_decision
         if opportunity is not None:
@@ -292,7 +317,8 @@ class FreshReplay:
             raise ValueError("Duplicate replay columns")
         remaining=max(0.,self.released_cap-self.applied_mass)
         def preview(f):
-            return sum(preview_capture(columns[item["id"]].w_ff,item["pre"],f)[1] for item in items)
+            return sum(preview_capture(columns[item["id"]].w_ff,item["pre"],f,
+                contact_mask=self.selected_masks.get(id(columns[item["id"]].w_ff)))[1] for item in items)
         factor,predicted=bounded_capture_factor(preview,native_factor,remaining)
         self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":factor,
                         "native_factor":native_factor,"predicted_l1":predicted}
@@ -307,12 +333,17 @@ class FreshReplay:
         if self.pending is None or self.pending[0] is not record:
             raise RuntimeError("Tag reserve lacks selected admission")
         reserve=self.pending[1]["tag_reserve"]
-        if not reserve:
+        if not reserve and not self.selected_masks:
             return qualified_capture
         def capture(syn,cue,factor,return_stats=True):
-            result=qualified_capture(syn,cue,factor,return_stats=True,tag_reserve=reserve)
-            self.reserve_receipts.append({k:result[k] for k in
-                ("reserved_contacts","reserved_tag_l1","tag_before_l1","tag_after_l1","applied_transfer_l1")})
+            if self.contact_policy is None:
+                result=qualified_capture(syn,cue,factor,return_stats=True,tag_reserve=reserve)
+            else:
+                from .contact_specialization import guarded_capture
+                result=guarded_capture(syn,cue,factor,self.selected_masks.get(id(syn)),reserve)
+            if reserve:
+                self.reserve_receipts.append({k:result[k] for k in
+                    ("reserved_contacts","reserved_tag_l1","tag_before_l1","tag_after_l1","applied_transfer_l1")})
             return result if return_stats else result["matching_synapses"]
         return capture
 
@@ -345,6 +376,7 @@ class FreshReplay:
             row={**row,"reserve_receipts":list(self.reserve_receipts)}
             self.reserve_receipts.clear()
         self.captures.append({**row,"transfer": dict(stats),"audit": dict(audit),"positive": applied>0})
+        self.selected_masks={}
         self.pending = None
 
 
@@ -362,11 +394,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode,lead_mode=lead_mode,contact_audit=contact_audit)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode,lead_mode=lead_mode,contact_audit=contact_audit,contact_policy=contact_policy)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)
