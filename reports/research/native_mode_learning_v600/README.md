@@ -1,0 +1,9 @@
+# V600 — Matched native learning on recovered sensory identity
+Same seed 6001 on two fresh owners with identical initial runtime digest, ten actual IUPAC stores/95 training ticks each. Native versus stock consistent query preparation during actual source learning, then native versus consistent public inference. Same 12 independent new held-out prompts per arm; alternate readout fits use only actual training teacher features under consistent sensory transport. No teacher answer enters free generation. 96 real held-out free generations/696 generation ticks, none correct. 52 physical eventful feature rows/396 capture ticks (including discarded scouts); both rank 26 and 26/26 exact unique features, zero exact conflicts, unlike V597 native rank 16 and ceiling 16/26. Both feature archives verified against actual eventful receipts.
+
+| Training mode | Stock native (correct/empty) | Stock consistent | Joint margin consistent | Balanced margin consistent |
+|---|---|---|---|---|
+| native | 0/12 | 0/12 | 0/6 | 0/12 |
+| consistent | 0/12 | 0/12 | 0/0 | 0/6 |
+
+Numbers are counts out of 12, listed as correct / empty. Every nonempty answer is the wrong old provisional token U; not acquisition or retention. The changed query representation is a necessary improvement but does not make the fixed-norm readout sufficient. Matching training/inference changes physical state and capture costs; report does not call this an equal total-compute win. Candidate weights preserved unsupported columns and original supported norms; exact source anchor and non-W state restored. 286 expanded selected current-main tests passed (including 1 actual mode-terminal contract and 3 V602 solver tests on same overlay). Actual benchmark on research receiver, not current main. No native source default or production release.

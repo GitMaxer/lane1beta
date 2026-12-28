@@ -20,7 +20,7 @@ from tools.probes.native_full_vocab_retention import (
 )
 
 @torch.no_grad()
-def capture_sequence(core,fact,ids,cache):
+def capture_sequence(core,fact,ids,cache,*,query_mode="native"):
     """Reuse exact underlying V596 predecessor receipt logic for true sequences."""
     expected=tuple(core.encode_text(fact.answer))+(core.eos_token_id,)
     if not 2<=len(expected)<=5 or core.eos_token_id in expected[:-1]:
@@ -28,7 +28,9 @@ def capture_sequence(core,fact,ids,cache):
     start=int(core.chemistry.tick);features=[];labels=[];metrics=[]
     with core.evaluation_context(external_backup_cache=cache):
         with first_prefill(core) as prefill:
-            result=generation(core,fact.prompt,recovery=1,release=True,max_tokens=1)
+            if query_mode=="native":result=generation(core,fact.prompt,recovery=1,release=True,max_tokens=1)
+            elif query_mode=="consistent":result=core.pure_neural_generate_response(fact.prompt,max_tokens=1,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True,query_preparation_mode=query_mode)
+            else:raise ValueError("unapproved query mode")
         scout_ticks=int(core.chemistry.tick)-start
         if len(prefill)!=1 or result.get("generation_route")!="beam_decoder" or result.get("main_beam_entered") is not True:
             raise RuntimeError("actual native prefill missing")
@@ -59,7 +61,7 @@ def capture_sequence(core,fact,ids,cache):
         end=int(core.chemistry.tick)
     if core.chemistry.tick!=start:raise RuntimeError("capture clock failed rollback")
     return features,labels,dict(key=":".join(fact.key),family=fact.key[0],split="train",source_record_sha256=fact.digest(),
-                   prefill_sha256=pin,physical_ticks=end-start+scout_ticks,teacher_path_ticks=end-start,scout_discarded_ticks=scout_ticks,
+                   query_mode=query_mode,prefill_sha256=pin,physical_ticks=end-start+scout_ticks,teacher_path_ticks=end-start,scout_discarded_ticks=scout_ticks,
                    expected_ids=expected,positions=metrics)
 
 def run(seed,assets,out):

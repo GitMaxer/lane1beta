@@ -77,3 +77,12 @@ def test_training_recovery_requires_joint_stock_scope_and_bounded_windows():
             observe_source_fact(c,w,j,fact(),expected_head=j.head,expected_revision=w.revision,
                                 recovery_windows=windows,modules=modules,disposable=True)
     assert c.chemistry.tick==0 and not j.rows and "store_episode" not in vars(c.life.hippo)
+
+def test_explicit_consistent_query_transport_actual_terminal_and_refusal():
+    c,h,d,w,j=fixture()
+    with pytest.raises(ValueError,match="scope"):obs(c,w,j,fact(),query_mode="unrecognized")
+    assert c.chemistry.tick==0 and not j.rows
+    r=obs(c,w,j,fact(),query_mode="consistent")
+    assert r["declared_training_query_mode"]=="consistent" and r["physical_ticks"]>0
+    assert r["terminal_receipt"]["cue_source"]=="mesh_presented_input"
+    assert len(h.episodes)==len(d.episodes_vsa)==1
