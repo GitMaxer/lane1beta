@@ -2171,3 +2171,15 @@ eventless. Old-fit 7/10, new-only old0/10 new7/10, cumulative
 old2/10 new3/10, protected policy old7/10 new0/10. Real BPE
 restricted fixture transfer gate negative. No G3, pretrained weights
 or output substitution. Two focused guard tests.
+
+## Deep Research V.28 — gradient-scored whole-sequence rehearsal
+
+[Report](../reports/research/gradient_rehearsal_v28/README.md).
+Google Sleep (June/October 2026) motivated a detached local
+centered-gradient selector, not actual SWR/LLM distillation. Three
+native owners, 540 actual acquisition ticks, 270 free rollouts/
+2934 ticks. Matched 4 whole-case fit versus full 6; all pool and
+reference acquisition charged. Random0 old17/18 new18/18,
+norm/alignment/diverse old17/18 new17/18, full old17/18 new18/18.
+No empirical priority promotion; actual public BPE harder test
+next. Two focused tests. Combined **140 research tests passed**.
