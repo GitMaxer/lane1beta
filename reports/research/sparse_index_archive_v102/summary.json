@@ -1,0 +1,85 @@
+{
+  "runs": [
+    {
+      "vocab": 4096,
+      "stats": {
+        "untrained": {
+          "unique_columns": 4096,
+          "columns": 4096,
+          "mapping": "dense",
+          "exceptions": 4095,
+          "dense_bytes": 8454144,
+          "archive_bytes": 8473884,
+          "dictionary_payload_bytes": 8454144,
+          "portable_archive_bytes": 8493149,
+          "archive_sha256": "b7a8d8b9eb5a8499e305273ae2fd73a67e783c97fbb62a7779333aa690c3db10",
+          "weight_sha256": "00de36ce0187fab15b5c3d72a9c334038e57dffa16df284366f796cf6d3f2db3",
+          "bit_exact": true
+        },
+        "trained": {
+          "unique_columns": 4,
+          "columns": 4096,
+          "mapping": "sparse",
+          "exceptions": 3,
+          "dense_bytes": 8454144,
+          "archive_bytes": 8661,
+          "dictionary_payload_bytes": 8256,
+          "portable_archive_bytes": 36080,
+          "archive_sha256": "3e8cff3b91095e8e8195df7e57a8ad79b91d828093f35036ee6277520c28720d",
+          "weight_sha256": "dc7ef15d78cbb7d84ebc44b044af69bd286ef74af98443400028adc1c3a4ae3d",
+          "bit_exact": true
+        }
+      },
+      "teacher_ticks": 84,
+      "free_parity": 4,
+      "metrics": {
+        "native": {
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "physical_ticks": 53
+        },
+        "sparse_archive": {
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "physical_ticks": 53
+        }
+      }
+    },
+    {
+      "vocab": 50257,
+      "stats": {
+        "trained": {
+          "unique_columns": 4,
+          "columns": 50257,
+          "mapping": "sparse",
+          "exceptions": 3,
+          "dense_bytes": 103730448,
+          "archive_bytes": 8662,
+          "dictionary_payload_bytes": 8256,
+          "portable_archive_bytes": 399462,
+          "archive_sha256": "e9f5d4500e6626051d1bdde73d9896f573d06db0826f76c7cc47004d4c199c24",
+          "weight_sha256": "f11b65e8676f87deaa0db9fb0b9dfce249942cd07c5fecc321e1c05b0d1234fd",
+          "bit_exact": true
+        }
+      },
+      "teacher_ticks": 84,
+      "free_parity": 4,
+      "metrics": {
+        "native": {
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "physical_ticks": 53
+        },
+        "sparse_archive": {
+          "cases": 4,
+          "exact": 1,
+          "first_correct": 2,
+          "physical_ticks": 53
+        }
+      }
+    }
+  ]
+}
