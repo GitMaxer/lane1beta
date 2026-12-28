@@ -70,6 +70,10 @@ def audit(raw):
                         zones.update(frame["active_zones"]);frames+=1
             for r in a["fit"]+a["before"]:check_row(r,W0)
             for r in a["after"]+a["controls"]:check_row(r,post)
+            for row in a.get("terminal_recovery_controls",[]):
+                assert row["key"] in held and row["recovery_windows"] in (1,2)
+                assert row["free"]["recovery"]["enabled"] and row["free"]["recovery"]["extra_windows_per_silent_token_cap"]==row["recovery_windows"]
+                check_row(row,post)
             fit={(r["key"],r["world"]):r for r in a["fit"]};vocab=a["fit"][0]["observed"][0]["vocab"]
             cert=None;geometry=[]
             if u is not None:
@@ -94,6 +98,8 @@ def audit(raw):
                     exact_logits=[fit[j,w]["conditional"][pos]["logits"] for j,w,pos in a["protected"]]
                     cert=audit_certificate(W0,post,X,Y,T,vocab.index(eos),u,expected_terminal_logits=exact_logits)
                     assert len(X)<=32 and 1<=len(T)<=8
+                    if "iteration_budget" in u:
+                        assert u["iteration_budget"]==a["solver_iteration_budget"] and 0<=u["iterations"]<=u["iteration_budget"]<=8192
                     if a.get("protection_scope")=="all_known_eos_rows":
                         qualified={(r["key"],r["world"],1) for r in a["fit"] if r["world"] in ("A","B") and r["expected"] is not None
                                   and r["conditional"][1]["eventful"] and r["conditional"][1]["argmax"]==eos}
@@ -204,7 +210,17 @@ def audit(raw):
                 held_post=metrics([r for r in a["after"] if r["key"] in held]),
                 recovery=recovered,states=states,rollouts=rollouts,physical_ticks=ticks,decoder_frames=frames,active_zones=sorted(zones),
                 controls={p:metrics([r for r in a["controls"] if r["cues"][0]["mode"]==p and r["bucket_mode"]!="native" and r["world"]!="future"]) for p in ("epistemic_permuted","epistemic_simplex_permuted","signed","constant","native")}))
-            if u is not None and u.get("certificate_kind")=="terminal_margin_drift_v1":results[-1]["retention"]=retention
+            if u is not None and u.get("certificate_kind")=="terminal_margin_drift_v1":
+                results[-1]["retention"]=retention
+                if a.get("terminal_recovery_controls"):
+                    extras={}
+                    for cap in sorted({r["recovery_windows"] for r in a["terminal_recovery_controls"]}):
+                        group=[r for r in a["terminal_recovery_controls"] if r["recovery_windows"]==cap]
+                        extras[str(cap)]=dict(metrics=metrics(group),extra_windows=sum(r["free"]["recovery"]["extra_windows_used"] for r in group),
+                                              extra_ticks=sum(r["free"]["recovery"]["extra_ticks_used"] for r in group),
+                                              raw=[dict(key=r["key"],world=r["world"],output=r["free"]["observed_output"],decisions=r["free"]["decision_ids"],
+                                                        finish=r["free"]["finish_reason"],terminal_eventful=r["conditional"][1]["eventful"]) for r in group])
+                    results[-1]["terminal_recovery_controls"]=extras
     return results
 
 def main():

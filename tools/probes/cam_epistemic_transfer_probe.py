@@ -24,7 +24,7 @@ from ziwago.research.cam_certified_maxmin_credit import MaxMinPolicy,apply_certi
 from ziwago.research.cam_epistemic_state import classify_state
 from ziwago.research.cam_source_availability import AvailabilityPolicy,source_availability_trial
 
-def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand",events=True,policy=AvailabilityPolicy(),retry=False):
+def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand",events=True,policy=AvailabilityPolicy(),retry=False,recovery_windows=0):
     anchor=_identity(core);prompt=f"cuefam{j} corge"
     resolution=index.ledger.query(key,valid_at=v,known_at=known)
     expected=resolution.value if resolution.status=="known" else None
@@ -41,7 +41,7 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
             warm.append(dict(tick=t+1,q_sha=data_sha256(q),token_index=theta._token_index,ids=list(core.life._last_hippo.recalled_episode_ids)))
         prep=_identity(core)
         with observe(core) as observed:
-            free=run_native_generation_probe(core,[case],max_tokens=3,max_physical_ticks=256,max_seconds=60,detailed_delivery=True,release_adaptation=True,query_preparation_mode=MODE)["rows"][0]
+            free=run_native_generation_probe(core,[case],max_tokens=3,max_physical_ticks=256,max_seconds=60,detailed_delivery=True,release_adaptation=True,query_preparation_mode=MODE,recovery_windows=recovery_windows)["rows"][0]
         assert _identity(core)==prep and len(observed)==len(free["raw_decisions"])
         for o,r in zip(observed,free["raw_decisions"],strict=True):
             assert o["eventful"] is r["eventful"] and o["q_sha"]==r["query_sha256"] and o["logits_sha256"]==r["raw_logits_sha256"]
@@ -54,8 +54,8 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
                 qvec,poles,_=core._prepare_language_query(prompt,qraw,use_ngrams=False,fast=True,role_filler_bindings=bindings,query_preparation_mode=MODE)
                 qv=core._decoder_query(qvec,poles).detach().clone()
                 core.son_column.reset_for_new_stimulus(qvec,initial_epistemic_drive=1.)
-                core._language_token_distribution(qv,[],0)
-                core._language_token_distribution(qv,[target],1)
+                core._language_token_distribution(qv,[],0,mesh_recovery_extra_windows=recovery_windows)
+                core._language_token_distribution(qv,[target],1,mesh_recovery_extra_windows=recovery_windows)
             assert _identity(core)==prep and len(condition)==2 and condition[0]["prefix"]==[] and condition[1]["prefix"]==[target]
     assert _identity(core)==anchor
     for o in observed+condition:assert set(o["sources"])<=set(decision["allowed_ids"])
@@ -66,7 +66,7 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
     assert len(cue_rows)==len(observed)+len(condition)
     for o,cue in zip(observed+condition,cue_rows,strict=True):
         assert o["pos"]==cue["position"] and o["sources"]==cue["source_ids"] and abs(o["episodic_norm"]-cue["episodic_norm"])<1e-8
-    return dict(key=j,world=world,prompt=prompt,expected=expected,label=label,target=target,retry=retry,cues=cue_rows,decision=decision,warm=warm,receipts=receipts,expansions=exp,free=free,observed=observed,conditional=condition,valid_at=v,known_at=known,bucket_mode=bucket_mode,token_events=events)
+    return dict(key=j,world=world,prompt=prompt,expected=expected,label=label,target=target,retry=retry,cues=cue_rows,decision=decision,warm=warm,receipts=receipts,expansions=exp,free=free,observed=observed,conditional=condition,valid_at=v,known_at=known,bucket_mode=bucket_mode,token_events=events,recovery_windows=recovery_windows)
 
 
 TRAIN_KEYS=(0,1,2,3);HELD_KEYS=(4,5)
@@ -87,18 +87,18 @@ def fixture(core,seed):
             line.append((f"fact-{j}",k));specs.append(dict(key=j,value=value,start=start,end=end,prompt=prompt,query=query))
     return keys,pairs,tuple(dec),tuple(line),specs
 
-def collect_split(c,index,keys,which,end,policy,*,terminal=True,extra_retry=True):
+def collect_split(c,index,keys,which,end,policy,*,terminal=True,extra_retry=True,recovery_windows=0):
     rows=[]
     for j in which:
-        group=[collect(c,index,keys[j],j,w,v,end,terminal=terminal,policy=policy) for w,v in WORLDS]
+        group=[collect(c,index,keys[j],j,w,v,end,terminal=terminal,policy=policy,recovery_windows=recovery_windows) for w,v in WORLDS]
         rows.extend(group)
         if extra_retry:
-            rows.append(collect(c,index,keys[j],j,"retry_hold",5,end,terminal=terminal,policy=policy,events=False,retry=True))
+            rows.append(collect(c,index,keys[j],j,"retry_hold",5,end,terminal=terminal,policy=policy,events=False,retry=True,recovery_windows=recovery_windows))
             # A naturally failed eligible retrieval, not a synthetic no-source
             # modification. Preceding same query is repeated exactly.
             miss=next((r for r in group[:2] if r["cues"][0]["state"]=="searched_miss"),None)
             if miss is not None:
-                retry=collect(c,index,keys[j],j,"retry_miss_"+miss["world"],miss["valid_at"],end,terminal=terminal,policy=policy,retry=True)
+                retry=collect(c,index,keys[j],j,"retry_miss_"+miss["world"],miss["valid_at"],end,terminal=terminal,policy=policy,retry=True,recovery_windows=recovery_windows)
                 assert retry["observed"][0]["feature_sha256"]==miss["observed"][0]["feature_sha256"]
                 rows.append(retry)
     return rows

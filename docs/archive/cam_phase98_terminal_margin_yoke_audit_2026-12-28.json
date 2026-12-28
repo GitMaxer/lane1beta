@@ -1,0 +1,355 @@
+{
+  "status": "INDEPENDENT_NATIVE_GUARDED_YOKED_RECOVERY_AUDIT",
+  "raw_sha256": "56fd8ff43f21738717556999e2984bbbf4813043355ce9039d98e6b2660a9c01",
+  "rows": [
+    {
+      "seed": 1153,
+      "rollouts": 40,
+      "physical_ticks": 528,
+      "decoder_frames": 120,
+      "zones": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pairs": [
+        {
+          "key": 4,
+          "world": "A",
+          "known": true,
+          "stages": {
+            "first": {
+              "state": "searched_miss",
+              "gate_attempts": 1,
+              "supported": false,
+              "direct_calls": 1,
+              "inspected_records": 61,
+              "decision_ids": [
+                27,
+                31
+              ],
+              "output": "next",
+              "completed_correct": false
+            },
+            "native": {
+              "state": "searched_miss",
+              "gate_attempts": 5,
+              "supported": false,
+              "direct_calls": 9,
+              "inspected_records": 524,
+              "decision_ids": [
+                27,
+                31
+              ],
+              "output": "next",
+              "completed_correct": false
+            },
+            "expand": {
+              "state": "supported",
+              "gate_attempts": 2,
+              "supported": true,
+              "direct_calls": 3,
+              "inspected_records": 240,
+              "decision_ids": [
+                14,
+                31
+              ],
+              "output": "bottom-up",
+              "completed_correct": true
+            }
+          }
+        },
+        {
+          "key": 4,
+          "world": "B",
+          "known": true,
+          "stages": {
+            "first": {
+              "state": "searched_miss",
+              "gate_attempts": 1,
+              "supported": false,
+              "direct_calls": 1,
+              "inspected_records": 61,
+              "decision_ids": [
+                27,
+                31
+              ],
+              "output": "next",
+              "completed_correct": false
+            },
+            "native": {
+              "state": "searched_miss",
+              "gate_attempts": 5,
+              "supported": false,
+              "direct_calls": 9,
+              "inspected_records": 524,
+              "decision_ids": [
+                27,
+                31
+              ],
+              "output": "next",
+              "completed_correct": false
+            },
+            "expand": {
+              "state": "supported",
+              "gate_attempts": 2,
+              "supported": true,
+              "direct_calls": 3,
+              "inspected_records": 241,
+              "decision_ids": [
+                15,
+                31
+              ],
+              "output": "top-down",
+              "completed_correct": true
+            }
+          }
+        },
+        {
+          "key": 4,
+          "world": "unknown",
+          "known": false,
+          "stages": {
+            "first": {
+              "state": "unknown",
+              "gate_attempts": 2,
+              "supported": false,
+              "direct_calls": 12,
+              "inspected_records": 744,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "native": {
+              "state": "unknown",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1200,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "expand": {
+              "state": "unknown",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1200,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            }
+          }
+        },
+        {
+          "key": 4,
+          "world": "conflict",
+          "known": false,
+          "stages": {
+            "first": {
+              "state": "conflict",
+              "gate_attempts": 2,
+              "supported": false,
+              "direct_calls": 12,
+              "inspected_records": 605,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "native": {
+              "state": "conflict",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1198,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "expand": {
+              "state": "conflict",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1198,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            }
+          }
+        },
+        {
+          "key": 5,
+          "world": "A",
+          "known": true,
+          "stages": {
+            "first": {
+              "state": "supported",
+              "gate_attempts": 1,
+              "supported": true,
+              "direct_calls": 1,
+              "inspected_records": 61,
+              "decision_ids": [
+                2
+              ],
+              "output": "integrate",
+              "completed_correct": false
+            }
+          }
+        },
+        {
+          "key": 5,
+          "world": "B",
+          "known": true,
+          "stages": {
+            "first": {
+              "state": "supported",
+              "gate_attempts": 1,
+              "supported": true,
+              "direct_calls": 1,
+              "inspected_records": 61,
+              "decision_ids": [
+                6
+              ],
+              "output": "dendrites",
+              "completed_correct": false
+            }
+          }
+        },
+        {
+          "key": 5,
+          "world": "unknown",
+          "known": false,
+          "stages": {
+            "first": {
+              "state": "unknown",
+              "gate_attempts": 2,
+              "supported": false,
+              "direct_calls": 12,
+              "inspected_records": 687,
+              "decision_ids": [
+                26
+              ],
+              "output": "halt",
+              "completed_correct": false
+            },
+            "native": {
+              "state": "unknown",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1252,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "expand": {
+              "state": "unknown",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1252,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            }
+          }
+        },
+        {
+          "key": 5,
+          "world": "conflict",
+          "known": false,
+          "stages": {
+            "first": {
+              "state": "conflict",
+              "gate_attempts": 2,
+              "supported": false,
+              "direct_calls": 12,
+              "inspected_records": 716,
+              "decision_ids": [
+                26
+              ],
+              "output": "halt",
+              "completed_correct": false
+            },
+            "native": {
+              "state": "conflict",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1246,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            },
+            "expand": {
+              "state": "conflict",
+              "gate_attempts": 6,
+              "supported": false,
+              "direct_calls": 20,
+              "inspected_records": 1246,
+              "decision_ids": [
+                26,
+                31
+              ],
+              "output": "halt",
+              "completed_correct": true
+            }
+          }
+        }
+      ],
+      "certificate": {
+        "status": "certified_feasible",
+        "upper": 0.08198938586405558,
+        "lower": 0.08114913702011109,
+        "writes": 1,
+        "dual_gap": 0.000840178290962057,
+        "terminal_drift": 1.4183669090270996,
+        "fit_rows": 32,
+        "terminal_rows": 8,
+        "dual_mass_by_target_kind": {
+          "fit": 0.9663088789384047,
+          "terminal_margin": 0.008882508524329513,
+          "terminal_drift": 0.024808612537265882
+        },
+        "fit_margin": 0.23114913702011108,
+        "min_terminal_margin": 1.4354729652404785,
+        "min_required": 1.3526492989146095,
+        "terminal_margin_slack": 0.0818784045792833,
+        "radius": 2.0,
+        "alpha": 0.5,
+        "drift_cap": 1.5
+      },
+      "installed_projector_sha256": "d4946482ec7a10db33b079ea6e56abbb7ad32ac84700e1af331e5bb3a21a8d46"
+    }
+  ]
+}

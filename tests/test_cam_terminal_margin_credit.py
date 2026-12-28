@@ -102,3 +102,50 @@ def test_actual_native_guarded_transfer_archive_and_no_write_controls():
     raw=json.loads(gzip.decompress((base/"cam_phase98_terminal_margin_pilot_2026-12-28.json.gz").read_bytes()))
     raw["fixtures"][0]["arms"]["epistemic_simplex"]["update"]["simplex_weights"][0]=-1.
     with pytest.raises(AssertionError):audit(raw)
+
+
+def test_explicit_extended_budget_is_bounded_and_default_unchanged():
+    assert TerminalMarginPolicy().max_iterations==2048
+    assert TerminalMarginPolicy(max_iterations=8192).max_iterations==8192
+    with pytest.raises(ValueError):TerminalMarginPolicy(max_iterations=8193)
+
+
+def test_actual_extended_boundary_and_physical_event_recovery_controls():
+    import hashlib
+    from tools.probes.cam_epistemic_transfer_audit import audit
+    from tools.probes.cam_terminal_margin_yoked_recovery_audit import audit as audit_yoke
+    base=Path(__file__).resolve().parents[1]/"docs/archive"
+    def load(cohort,fn):
+        buf=gzip.decompress((base/f"cam_phase98_terminal_margin_{cohort}_2026-12-28.json.gz").read_bytes())
+        raw=json.loads(buf);saved=json.loads((base/f"cam_phase98_terminal_margin_{cohort}_audit_2026-12-28.json").read_text())
+        assert saved["raw_sha256"]==hashlib.sha256(buf).hexdigest()
+        rows=fn(raw)
+        assert len(rows)==len(saved["rows"])
+        return raw,rows
+    fresh=json.load(gzip.open(base/"cam_phase98_terminal_margin_fresh_2026-12-28.json.gz"))
+    primary=next(f for f in fresh["fixtures"] if f["seed"]==1153)["arms"]
+    old=next(f for f in fresh["fixtures"] if f["seed"]==1151)["arms"]["epistemic_simplex"]["update"]
+    assert old["status"]=="unresolved_no_write" and old["actual_projector_atomic_writes"]==0
+    ext,rows=load("extended",audit)
+    u=ext["fixtures"][0]["arms"]["epistemic_simplex"]["update"]
+    assert u["iteration_budget"]==8192 and u["iterations"]>2048 and u["actual_projector_atomic_writes"]==1
+    assert rows[0]["held_post"]["known_correct"]==3 and rows[0]["held_post"]["explicit_halt"]==4 and rows[0]["held_post"]["explicit_retry"]==2
+    raw,rows=load("eventrecovery",audit)
+    assert raw["fixtures"][0]["arms"]["epistemic"]["update"]["projector_after_sha256"]==primary["epistemic"]["update"]["projector_after_sha256"]
+    assert rows[0]["held_post"]["known_terminal_eos"]==2
+    for cap in ("1","2"):
+        r=rows[0]["terminal_recovery_controls"][cap];m=r["metrics"]
+        assert (r["extra_windows"],r["extra_ticks"])==(5,10)
+        assert (m["known_correct"],m["explicit_halt"],m["explicit_retry"],m["known_terminal_eos"])==(3,4,2,4)
+        assert not m["invalid_other_nonempty"] and not m["retry_other_nonempty"]
+    yoke,rows=load("yoke",audit_yoke)
+    assert yoke["fixtures"][0]["update"]["projector_after_sha256"]==primary["epistemic_simplex"]["update"]["projector_after_sha256"]
+    known=[r for r in rows[0]["pairs"] if r["known"] and "expand" in r["stages"]]
+    assert len(known)==2
+    for r in known:
+        s=r["stages"]
+        assert s["first"]["decision_ids"]==s["native"]["decision_ids"]==[27,31]
+        assert s["native"]["state"]=="searched_miss" and s["expand"]["state"]=="supported" and s["expand"]["completed_correct"]
+    invalid=[r for r in rows[0]["pairs"] if not r["known"]]
+    assert len(invalid)==4
+    assert all(r["stages"]["native"]["decision_ids"]==r["stages"]["expand"]["decision_ids"]==[26,31] for r in invalid)

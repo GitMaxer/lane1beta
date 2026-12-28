@@ -20,7 +20,7 @@ from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
 
 POLICIES=(AvailabilityPolicy("epistemic",1.),AvailabilityPolicy("epistemic_simplex",1.))
 
-def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals=False):
+def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals=False,max_iterations=2048,terminal_recovery_controls=()):
     c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed)
     assert (len(c.moe_cortex.columns),c.moe_cortex.neurons_per_column,c.moe_cortex.top_k_active)==(4,256,2)
     source=runtime_source_sha256();origin=c.export_runtime_state();init=data_sha256(origin);manifest=training_manifest(pairs,MODULES,1,MODE)
@@ -36,7 +36,7 @@ def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals
             bank,admission=fit_bank(c,fit)
             # Held observations are evaluation only; the candidate is selected on TRAIN bank.
             before=collect_split(c,index,keys,HELD_KEYS,end,policy)
-            update=None;after=[];ablations=[];selected=[];protected=[];recovery=[];adverse_results=[];repeat=None;exact=None
+            update=None;after=[];ablations=[];selected=[];protected=[];recovery=[];adverse_results=[];repeat=None;exact=None;terminal_recovery=[]
             if bank is not None:
                 X,Y,T,selected,protected=bank
                 if all_known_terminals:
@@ -63,11 +63,11 @@ def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals
                         if a["actual_projector_atomic_writes"]:
                             c.load_runtime_state(state,remove_missing_attributes=True)
                         assert _identity(c)==anchor
-                update=apply(TerminalMarginPolicy(),anchor)
+                update=apply(TerminalMarginPolicy(max_iterations=max_iterations),anchor)
                 if update["actual_projector_atomic_writes"]:
                     trained=_identity(c)
                     # Same frozen bank is now already satisfied; no second W write.
-                    repeat=apply(TerminalMarginPolicy(),trained)
+                    repeat=apply(TerminalMarginPolicy(max_iterations=max_iterations),trained)
                     assert repeat["status"]=="already_satisfied" and repeat["actual_projector_atomic_writes"]==0 and _identity(c)==trained
                     after=collect_split(c,index,keys,range(6),end,policy)
                     if controls:
@@ -79,6 +79,11 @@ def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals
                             ablations.append(collect(c,index,keys[j],j,"future",5,0,policy=policy))
                             for w,v in WORLDS:
                                 ablations.append(collect(c,index,keys[j],j,w,v,end,policy=policy,bucket_mode="native"))
+                    for cap in terminal_recovery_controls:
+                        # Same actual installed W, independent case rollback:
+                        # native physical recovery only when a mesh event is
+                        # absent, with no artificial terminal/EOS selection.
+                        terminal_recovery.extend(collect_split(c,index,keys,HELD_KEYS,end,policy,recovery_windows=cap))
                     assert _identity(c)==trained
             if policy.mode in ("epistemic","epistemic_simplex"):
                 recover_anchor=_identity(c)
@@ -87,7 +92,8 @@ def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals
             arms[policy.mode]=dict(recovery=recovery,fit=fit,before=before,after=after,controls=ablations,update=update,selected=selected,
                                    protected=protected,admission=admission,projector=c.spiking_language_loop.w_projector.tolist(),
                                    exact_reference=exact,adverse=adverse_results,repeat=repeat,
-                                   protection_scope="all_known_eos_rows" if all_known_terminals else "admitted_answer_pairs")
+                                   protection_scope="all_known_eos_rows" if all_known_terminals else "admitted_answer_pairs",
+                                   terminal_recovery_controls=terminal_recovery,solver_iteration_budget=max_iterations)
             print(seed,policy.mode,admission,None if update is None else (update["status"],round(update["dual_upper"],4),round(update["native_fp32_primal_lower"],4)),
                   [(r["key"],r["world"],r["cues"][0]["state"],r["free"]["observed_output"]) for r in after if r["key"] in HELD_KEYS],flush=True)
             c.load_runtime_state(state,remove_missing_attributes=True);assert _identity(c)==anchor
@@ -98,8 +104,9 @@ def run(seed,policies=POLICIES,*,adverse=False,controls=True,all_known_terminals
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--seeds",type=int,nargs="+",default=[1141,1151,1153]);p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--modes",nargs="+",choices=("constant","signed","epistemic","epistemic_simplex"),default=[p.mode for p in POLICIES]);p.add_argument("--adverse",action="store_true");p.add_argument("--no-controls",action="store_true");p.add_argument("--all-known-terminals",action="store_true");a=p.parse_args()
+    p.add_argument("--modes",nargs="+",choices=("constant","signed","epistemic","epistemic_simplex"),default=[p.mode for p in POLICIES]);p.add_argument("--adverse",action="store_true");p.add_argument("--no-controls",action="store_true");p.add_argument("--all-known-terminals",action="store_true");p.add_argument("--max-iterations",type=int,default=2048);p.add_argument("--terminal-recovery-controls",type=int,nargs="*",default=[]);a=p.parse_args()
+    if not 1<=a.max_iterations<=8192 or len(set(a.terminal_recovery_controls))!=len(a.terminal_recovery_controls) or any(c not in (1,2) for c in a.terminal_recovery_controls):p.error("Bounded explicit experimental controls required")
     if a.out.exists() or not 1<=len(a.seeds)<=5 or len(a.seeds)!=len(set(a.seeds)) or len(a.modes)!=len(set(a.modes)):p.error("Require new output and unique bounded seeds/modes")
-    rows=[run(s,tuple(AvailabilityPolicy(mode,1.) for mode in a.modes),adverse=a.adverse,controls=not a.no_controls,all_known_terminals=a.all_known_terminals) for s in a.seeds]
+    rows=[run(s,tuple(AvailabilityPolicy(mode,1.) for mode in a.modes),adverse=a.adverse,controls=not a.no_controls,all_known_terminals=a.all_known_terminals,max_iterations=a.max_iterations,terminal_recovery_controls=tuple(a.terminal_recovery_controls)) for s in a.seeds]
     with a.out.open("x") as f:json.dump(dict(status="ACTUAL_NATIVE_CERTIFIED_TERMINAL_MARGIN_TRANSFER",fixtures=rows,G3_tested=False,release_permitted=False),f,separators=(",",":"),allow_nan=False)
 if __name__=="__main__":main()

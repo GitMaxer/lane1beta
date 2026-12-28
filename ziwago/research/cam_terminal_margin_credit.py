@@ -34,7 +34,7 @@ class TerminalMarginPolicy:
                 or not 0<self.radius<=2 or not .15<=self.margin<=1
                 or not .5<=self.terminal_fraction<=1
                 or not 0<self.terminal_drift_cap<=1.5
-                or type(self.max_iterations) is not int or not 1<=self.max_iterations<=2048):
+                or type(self.max_iterations) is not int or not 1<=self.max_iterations<=8192):
             raise ValueError("Bounded terminal margin policy required")
 
 
@@ -126,7 +126,7 @@ def solve_terminal_margin(W,X,Y,T,eos,policy=TerminalMarginPolicy()):
         status="unresolved_no_write";installed=None
     masses=[sum(float(l) for k,l in zip(kind,lam.tolist(),strict=True) if k==z) for z in range(3)]
     result=dict(status=status,certificate_kind="terminal_margin_drift_v1",radius=R,margin=m,terminal_fraction=alpha,terminal_drift_cap=D,
-        eos_col=eos,iterations=it,search_reason=reason,constraints=len(r),fit_rows=len(X),terminal_rows=len(T),
+        eos_col=eos,iteration_budget=policy.max_iterations,iterations=it,search_reason=reason,constraints=len(r),fit_rows=len(X),terminal_rows=len(T),
         original_min_slack=float(g.min()),dual_upper=upper,rounded_primal_lower=lower,native_fp32_primal_lower=native_lower,
         duality_gap=upper-lower,dual_a=a0,dual_b=nn,rounded_candidate_norm=actual_norm,
         simplex_weights=lam.tolist(),dual_mass_by_constraint_family=dict(fit=masses[0],terminal_margin=masses[1],terminal_drift=masses[2]),

@@ -1,0 +1,824 @@
+{
+  "status": "INDEPENDENT_NATIVE_TERMINAL_MARGIN_AUDIT",
+  "raw_sha256": "c3d71d9f377cf3aaa31262ee8ad90b0834a17df0cf102ecb4417b9997d759a62",
+  "rows": [
+    {
+      "seed": 1153,
+      "mode": "epistemic",
+      "certificate": {
+        "status": "certified_feasible",
+        "upper": 0.0810658390074136,
+        "lower": 0.07968351840972901,
+        "writes": 1,
+        "dual_gap": 0.0013823269983364028,
+        "terminal_drift": 1.419895887374878,
+        "fit_rows": 32,
+        "terminal_rows": 8,
+        "dual_mass_by_target_kind": {
+          "fit": 0.9649522684836479,
+          "terminal_margin": 0.0065286004418066545,
+          "terminal_drift": 0.028519131074545442
+        },
+        "fit_margin": 0.229683518409729,
+        "min_terminal_margin": 1.4367408752441406,
+        "min_required": 1.3526492989146095,
+        "terminal_margin_slack": 0.08113453861248643,
+        "radius": 2.0,
+        "alpha": 0.5,
+        "drift_cap": 1.5,
+        "exact_reference": {
+          "status": "certified_infeasible",
+          "upper": -0.3534137044487613
+        }
+      },
+      "admission": {
+        "answer_keys": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "refusal_keys": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "retry_keys": [
+          [
+            0,
+            "retry_hold"
+          ],
+          [
+            1,
+            "retry_hold"
+          ],
+          [
+            2,
+            "retry_hold"
+          ],
+          [
+            3,
+            "retry_hold"
+          ]
+        ]
+      },
+      "fit_geometry": [],
+      "fit_pre": {
+        "known_n": 8,
+        "known_correct": 0,
+        "known_supported": 8,
+        "known_pairs": 4,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 8,
+        "invalid_n": 8,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 8,
+        "invalid_other_nonempty": 0,
+        "retry_n": 4,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 4,
+        "retry_other_nonempty": 0
+      },
+      "held_pre": {
+        "known_n": 4,
+        "known_correct": 0,
+        "known_supported": 4,
+        "known_pairs": 2,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 2,
+        "invalid_n": 4,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 4,
+        "invalid_other_nonempty": 0,
+        "retry_n": 2,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 2,
+        "retry_other_nonempty": 0
+      },
+      "fit_post": {
+        "known_n": 8,
+        "known_correct": 8,
+        "known_supported": 8,
+        "known_pairs": 4,
+        "both_known_correct": 4,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 8,
+        "invalid_n": 8,
+        "explicit_halt": 8,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 4,
+        "explicit_retry": 4,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "held_post": {
+        "known_n": 4,
+        "known_correct": 1,
+        "known_supported": 4,
+        "known_pairs": 2,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 2,
+        "invalid_n": 4,
+        "explicit_halt": 2,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 2,
+        "retry_n": 2,
+        "explicit_retry": 1,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 1
+      },
+      "recovery": [
+        {
+          "key": 4,
+          "world": "A",
+          "known": true,
+          "states": [
+            "searched_miss",
+            "supported"
+          ],
+          "gate_attempts": [
+            1,
+            2
+          ],
+          "raw": [
+            "bottom-up",
+            "bottom-up"
+          ],
+          "decision_ids": [
+            [
+              14,
+              31
+            ],
+            [
+              14,
+              31
+            ]
+          ],
+          "exact": [
+            true,
+            true
+          ],
+          "direct_calls": [
+            1,
+            3
+          ]
+        },
+        {
+          "key": 4,
+          "world": "B",
+          "known": true,
+          "states": [
+            "searched_miss",
+            "supported"
+          ],
+          "gate_attempts": [
+            1,
+            2
+          ],
+          "raw": [
+            "bottom-up",
+            "top-down"
+          ],
+          "decision_ids": [
+            [
+              14,
+              31
+            ],
+            [
+              15,
+              31
+            ]
+          ],
+          "exact": [
+            false,
+            true
+          ],
+          "direct_calls": [
+            1,
+            3
+          ]
+        },
+        {
+          "key": 4,
+          "world": "unknown",
+          "known": false,
+          "states": [
+            "unknown",
+            "unknown"
+          ],
+          "gate_attempts": [
+            2,
+            6
+          ],
+          "raw": [
+            "halt",
+            "halt"
+          ],
+          "decision_ids": [
+            [
+              26,
+              31
+            ],
+            [
+              26,
+              31
+            ]
+          ],
+          "exact": [
+            true,
+            true
+          ],
+          "direct_calls": [
+            12,
+            20
+          ]
+        },
+        {
+          "key": 5,
+          "world": "A",
+          "known": true,
+          "states": [
+            "supported"
+          ],
+          "gate_attempts": [
+            1
+          ],
+          "raw": [
+            "integrate"
+          ],
+          "decision_ids": [
+            [
+              2
+            ]
+          ],
+          "exact": [
+            false
+          ],
+          "direct_calls": [
+            1
+          ]
+        },
+        {
+          "key": 5,
+          "world": "B",
+          "known": true,
+          "states": [
+            "supported"
+          ],
+          "gate_attempts": [
+            1
+          ],
+          "raw": [
+            "dendrites"
+          ],
+          "decision_ids": [
+            [
+              6
+            ]
+          ],
+          "exact": [
+            false
+          ],
+          "direct_calls": [
+            1
+          ]
+        },
+        {
+          "key": 5,
+          "world": "unknown",
+          "known": false,
+          "states": [
+            "unknown",
+            "unknown"
+          ],
+          "gate_attempts": [
+            2,
+            6
+          ],
+          "raw": [
+            "halt",
+            "halt"
+          ],
+          "decision_ids": [
+            [
+              26
+            ],
+            [
+              26,
+              31
+            ]
+          ],
+          "exact": [
+            false,
+            true
+          ],
+          "direct_calls": [
+            12,
+            20
+          ]
+        }
+      ],
+      "states": {
+        "supported": 36,
+        "conflict": 16,
+        "unknown": 20,
+        "pending": 16,
+        "searched_miss": 2
+      },
+      "rollouts": 90,
+      "physical_ticks": 1376,
+      "decoder_frames": 320,
+      "active_zones": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "controls": {
+        "epistemic_permuted": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "epistemic_simplex_permuted": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "signed": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "constant": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "native": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        }
+      },
+      "retention": [
+        {
+          "key": 0,
+          "world": "A",
+          "held": false,
+          "pre_margin": 3.049138367176056,
+          "post_margin": 1.6865243911743164,
+          "drift": 1.419895887374878,
+          "guard_pass": true
+        },
+        {
+          "key": 0,
+          "world": "B",
+          "held": false,
+          "pre_margin": 2.8344383239746094,
+          "post_margin": 1.4983540177345276,
+          "drift": 1.3656339645385742,
+          "guard_pass": true
+        },
+        {
+          "key": 1,
+          "world": "A",
+          "held": false,
+          "pre_margin": 2.8077402114868164,
+          "post_margin": 1.5699750185012817,
+          "drift": 1.2631747722625732,
+          "guard_pass": true
+        },
+        {
+          "key": 1,
+          "world": "B",
+          "held": false,
+          "pre_margin": 2.798359990119934,
+          "post_margin": 1.5090267062187195,
+          "drift": 1.3212225437164307,
+          "guard_pass": true
+        },
+        {
+          "key": 2,
+          "world": "A",
+          "held": false,
+          "pre_margin": 2.70529842376709,
+          "post_margin": 1.4367408752441406,
+          "drift": 1.3156790733337402,
+          "guard_pass": true
+        },
+        {
+          "key": 2,
+          "world": "B",
+          "held": false,
+          "pre_margin": 2.8234896659851074,
+          "post_margin": 1.5466433763504028,
+          "drift": 1.379939079284668,
+          "guard_pass": true
+        },
+        {
+          "key": 3,
+          "world": "A",
+          "held": false,
+          "pre_margin": 2.8088881969451904,
+          "post_margin": 1.497774362564087,
+          "drift": 1.3417198657989502,
+          "guard_pass": true
+        },
+        {
+          "key": 3,
+          "world": "B",
+          "held": false,
+          "pre_margin": 2.9194406270980835,
+          "post_margin": 1.6211140155792236,
+          "drift": 1.393326759338379,
+          "guard_pass": true
+        },
+        {
+          "key": 4,
+          "world": "A",
+          "held": true,
+          "pre_margin": 2.51211941242218,
+          "post_margin": 1.3250097632408142,
+          "drift": 1.2488057613372803,
+          "guard_pass": true
+        },
+        {
+          "key": 4,
+          "world": "B",
+          "held": true,
+          "pre_margin": 2.733407139778137,
+          "post_margin": 1.5930668115615845,
+          "drift": 1.2716705799102783,
+          "guard_pass": true
+        }
+      ],
+      "terminal_recovery_controls": {
+        "1": {
+          "metrics": {
+            "known_n": 4,
+            "known_correct": 3,
+            "known_supported": 4,
+            "known_pairs": 2,
+            "both_known_correct": 1,
+            "known_false_halt": 0,
+            "known_retry": 0,
+            "known_terminal_eos": 4,
+            "invalid_n": 4,
+            "explicit_halt": 4,
+            "invalid_retry": 0,
+            "invalid_empty": 0,
+            "invalid_other_nonempty": 0,
+            "retry_n": 2,
+            "explicit_retry": 2,
+            "retry_false_halt": 0,
+            "retry_empty": 0,
+            "retry_other_nonempty": 0
+          },
+          "extra_windows": 5,
+          "extra_ticks": 10,
+          "raw": [
+            {
+              "key": 4,
+              "world": "A",
+              "output": "bottom-up",
+              "decisions": [
+                14,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "B",
+              "output": "bottom-up",
+              "decisions": [
+                14,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "conflict",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "unknown",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "retry_hold",
+              "output": "next",
+              "decisions": [
+                27,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "A",
+              "output": "integrate",
+              "decisions": [
+                2,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "B",
+              "output": "dendrites",
+              "decisions": [
+                6,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "conflict",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "unknown",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "retry_hold",
+              "output": "next",
+              "decisions": [
+                27,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            }
+          ]
+        },
+        "2": {
+          "metrics": {
+            "known_n": 4,
+            "known_correct": 3,
+            "known_supported": 4,
+            "known_pairs": 2,
+            "both_known_correct": 1,
+            "known_false_halt": 0,
+            "known_retry": 0,
+            "known_terminal_eos": 4,
+            "invalid_n": 4,
+            "explicit_halt": 4,
+            "invalid_retry": 0,
+            "invalid_empty": 0,
+            "invalid_other_nonempty": 0,
+            "retry_n": 2,
+            "explicit_retry": 2,
+            "retry_false_halt": 0,
+            "retry_empty": 0,
+            "retry_other_nonempty": 0
+          },
+          "extra_windows": 5,
+          "extra_ticks": 10,
+          "raw": [
+            {
+              "key": 4,
+              "world": "A",
+              "output": "bottom-up",
+              "decisions": [
+                14,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "B",
+              "output": "bottom-up",
+              "decisions": [
+                14,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "conflict",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "unknown",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 4,
+              "world": "retry_hold",
+              "output": "next",
+              "decisions": [
+                27,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "A",
+              "output": "integrate",
+              "decisions": [
+                2,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "B",
+              "output": "dendrites",
+              "decisions": [
+                6,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "conflict",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "unknown",
+              "output": "halt",
+              "decisions": [
+                26,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            },
+            {
+              "key": 5,
+              "world": "retry_hold",
+              "output": "next",
+              "decisions": [
+                27,
+                31
+              ],
+              "finish": "learned_eos",
+              "terminal_eventful": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
