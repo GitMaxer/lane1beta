@@ -75,6 +75,17 @@ def audit(tag):
   ep=[v for v in c if v['stage']=='dend_endpoint'and v['arm']==arm and v['dose']==dose];d['dend_endpoint']=ep[0]if ep else None
   td=[v for v in c if v['stage']=='tdr_support'and v['arm']==arm and (v['wave']==wave or (v['case']and v['case'][0]==lab))]
   d['tdr']={'n':len(td),'qualified':sum(v['qualified']for v in td),'applied':sum(v['applied']for v in td)}
+  off=[v for v in c if v['stage']=='true_tdr_off' and v['arm']==arm and (v['wave']==wave or (v['case'] and v['case'][0]==lab))]
+  if off:
+   assert all(v['zero'] and v['output_vocab']==50257 for v in off)
+   free_off=[];current=None
+   for v in c:
+    if v['stage']!='true_tdr_off' or v['arm']!=arm or v['training']:continue
+    if v['case'] is not None:current=v['case']
+    if current and current[0]==lab:free_off.append((current[1],v))
+   expected=sum(len(r['distributions'])for r in rr)
+   d['true_off']={'train':sum(v['training']for v in off),'free_onset':sum(not v['training']for v in off),'all_free_positions':len(free_off),'expected_free_positions':expected,'all_free_zero':len(free_off)==expected and all(v['zero']and v['output_vocab']==50257 for _,v in free_off)}
+
   nt=[v for v in c if v['stage']=='neutral_context' and v['arm']==arm and (v['wave']==wave or (v['case'] and v['case'][0]==lab))]
   if nt:
    qualified=[]
