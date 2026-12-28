@@ -1,0 +1,2 @@
+# V298: matched acoustic compiled exact hybrid DHT postings
+Matched V293 actual10,700 native steps,192 queries full-score IDs/scores/hits exact. 512 logical tuple posting119,912→79,528B (packed33,792B),295 bitsets1218 sparse keys. Snapshot query0.209/0.241/0.239ms vs packed0.834/0.899/0.851ms, stock0.350/0.789/0.829ms. Current owner validation20.14ms and compile24.94ms separate, no whole-runtime claim. Actual dropout complete13 vs native12 at512 (unchanged V293), no default.
