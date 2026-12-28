@@ -1,6 +1,6 @@
 # V40 — actual public event-data chronology and controlled temporal corruption
 
-Started 01:58 UTC, first test/run completed ~02:02 UTC (2026-12-28).
+Started 01:58 UTC, first test/run completed ~02:01 UTC (2026-12-28).
 [Yu et al., Beyond Rate Coding](https://arxiv.org/abs/2507.16043v3)
 uses reversal to separate directional timing codes from rate and
 interval cues. [Event-based delay learning](https://www.nature.com/articles/s41467-025-65394-8)
