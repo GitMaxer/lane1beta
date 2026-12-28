@@ -13,5 +13,11 @@ def test_history_exact_original_rows_and_retraction():
     blob=hist.pack();h=hashlib.sha256(blob).hexdigest();r=WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,h)
     assert [r.restore(i).sha256() for i in (0,1,2)]==[s1,s2,s3]
     assert len(hist.rows)==2 and torch.equal(r.restore(2).solve().materialize(),l.solve().materialize())
+    # Exact future append and original retraction from restored earlier snapshot.
+    earlier=r.restore(0);earlier.revise(add=(b,),expected_sha256=earlier.sha256());assert earlier.sha256()==s2
+    earlier.revise(retract=(("a",a[2]),),expected_sha256=earlier.sha256());assert earlier.sha256()==s3
+    with pytest.raises(ValueError):WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,h,max_snapshots=1)
+    bounded=WeightedTeacherHistoryReader(blob,l.vocab,l.coordinates,h,max_decoded_bytes=40)
+    with pytest.raises(ValueError):bounded.restore(1)
     with pytest.raises(ValueError):hist.append(r.restore(0))
     with pytest.raises(ValueError):WeightedTeacherHistoryReader(blob+b"x",l.vocab,l.coordinates,h)

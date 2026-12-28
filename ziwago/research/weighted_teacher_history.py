@@ -53,8 +53,8 @@ class WeightedTeacherHistory:
         raw=json.dumps(dict(owner=self.owner,rows=list(self.rows.values()),snapshots=self.snapshots),separators=(",",":"),sort_keys=True,allow_nan=False).encode()
         return HEADER.pack(MAGIC,len(raw))+raw+b"".join(self.payload[k] for k in self.rows)
 class WeightedTeacherHistoryReader:
-    def __init__(self,blob,vocab,coordinates,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024):
-        if type(blob) is not bytes or len(blob)>max_bytes or len(blob)<HEADER.size or sha(blob)!=expected_sha256:raise ValueError("history integrity")
+    def __init__(self,blob,vocab,coordinates,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024,max_snapshots=1024):
+        if type(blob) is not bytes or type(max_bytes) is not int or type(max_decoded_bytes) is not int or type(max_snapshots) is not int or min(max_bytes,max_decoded_bytes,max_snapshots)<1 or len(blob)>max_bytes or len(blob)<HEADER.size or sha(blob)!=expected_sha256:raise ValueError("history integrity or budget")
         magic,n=HEADER.unpack_from(blob)
         if magic!=MAGIC or n>len(blob)-HEADER.size:raise ValueError("history header")
         try:m=json.loads(blob[HEADER.size:HEADER.size+n])
@@ -71,9 +71,9 @@ class WeightedTeacherHistoryReader:
             self.rows[key]=(r,pos);pos+=p
         if pos!=len(blob):raise ValueError("history trailing bytes")
         self.snapshots=m["snapshots"];prior_used=set();prior_active=set()
-        if type(self.snapshots) is not list or not self.snapshots:raise ValueError("invalid snapshot list")
+        if type(self.snapshots) is not list or not 1<=len(self.snapshots)<=max_snapshots:raise ValueError("invalid snapshot list/budget")
         for snap in self.snapshots:
-            if type(snap["active"]) is not list or type(snap["used"]) is not list or any(type(i) is not str for i in snap["used"]):raise ValueError("invalid snapshot inventory")
+            if type(snap["active"]) is not list or type(snap["used"]) is not list or any(type(i) is not str for i in snap["used"]+snap["active"]):raise ValueError("invalid snapshot inventory")
             active=set(snap["active"]);used=set(snap["used"])
             if not active or len(active)!=len(snap["active"]) or len(used)!=len(snap["used"]) or not active<=set(self.rows) or not active<=used or not prior_used<=used or (prior_used-prior_active)&active:raise ValueError("invalid snapshot lineage")
             prior_used=used;prior_active=active
