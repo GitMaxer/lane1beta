@@ -30,7 +30,7 @@ def prior_reference(seed):
     buf=gzip.decompress(path.read_bytes());f=next(x for x in json.loads(buf)["fixtures"] if x["seed"]==seed)
     return dict(sha256=hashlib.sha256(buf).hexdigest(),W0=f["start_projector"],W1=f["projector"],rows=f["held_before"],cap=f["chosen_train_cap"])
 
-def protect_completed_refusals(W,X,Y,banks,pre,eos,halt):
+def protect_completed_refusals(W,X,Y,banks,pre,eos,halt,*,fit_cap=48):
     """Common actual free refusal constraints on both matched source banks."""
     from ziwago.research.cam_staged_source_credit import _check_observation
     seen={(data_sha256(x),int(y)) for x,y in zip(X,Y,strict=True)}
@@ -49,8 +49,8 @@ def protect_completed_refusals(W,X,Y,banks,pre,eos,halt):
             if key in seen:continue
             seen.add(key);features.append(x);labels.append(y);ids.append(dict(key=r["key"],world=r["world"],position=i,target=target,feature_sha256=key[0]))
     G=len(ids);total=len(banks["asymmetric"][0])+G
-    receipt=dict(added=G,total_fit_rows=total,capacity_admitted=total<=48,rows=ids)
-    if total>48:return banks,receipt
+    receipt=dict(added=G,total_fit_rows=total,capacity_admitted=total<=fit_cap,rows=ids)
+    if total>fit_cap:return banks,receipt
     result={}
     for name,(XX,YY,TT) in banks.items():
         # Guard labels are halt/EOS, source additions are known content.

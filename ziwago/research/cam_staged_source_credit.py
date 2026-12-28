@@ -110,16 +110,17 @@ def extend_staged_bank(W,X,Y,T,rows,eos,*,train_keys=TRAIN_KEYS):
     return newX,newY,T.clone(),dict(eligible=len(diag),added=len(extra),violations=sum(d["margin"]<_MARGIN-1e-6 for d in diag),signal=signal,diagnostics=diag)
 
 
-def train_guard(before,after,eos,halt,next_id,*,symmetric=False):
+def train_guard(before,after,eos,halt,next_id,*,symmetric=False,expanded=False):
     """Conservative per-case native TRAIN veto, not an aggregate score.
 
     Preserve actual correct completed answers/refusals in both direct and
     eligible final stages, natural EOS on unchanged emitted prefixes,
     eligible learned action, and no new unsupported/invalid content.
     """
-    worlds=WORLDS+("pending_B",) if symmetric else WORLDS
-    expected_set={(j,w) for j in TRAIN_KEYS for w in worlds}
-    if (type(symmetric) is not bool or len(before)!=len(expected_set) or len(after)!=len(expected_set)
+    worlds=("A","B","C","unknown","conflict","future","pending","pending_B","pending_C") if expanded else WORLDS+("pending_B",) if symmetric else WORLDS
+    keys=tuple(range(6)) if expanded else TRAIN_KEYS
+    expected_set={(j,w) for j in keys for w in worlds}
+    if (type(symmetric) is not bool or type(expanded) is not bool or symmetric and expanded or len(before)!=len(expected_set) or len(after)!=len(expected_set)
             or {(r["key"],r["world"]) for r in before}!=expected_set
             or {(r["key"],r["world"]) for r in after}!=expected_set):
         raise ValueError("Full TRAIN stage guard required")
@@ -160,6 +161,6 @@ def train_guard(before,after,eos,halt,next_id,*,symmetric=False):
             def unsafe(s,ids):
                 return bool(ids and ids[0] not in (eos,halt,next_id) and (target is None or not s["cues"][0]["supported"] or ids[0]!=target))
             if unsafe(y,r) and not unsafe(x,q):fail("new_unsafe_content",stage)
-            if symmetric and stage=="second" and y["cues"][0]["supported"] and r==[next_id,eos] and q!=[next_id,eos]:
+            if (symmetric or expanded) and stage=="second" and y["cues"][0]["supported"] and r==[next_id,eos] and q!=[next_id,eos]:
                 fail("new_repeat_action_after_support",stage)
     return dict(admitted=not failures,failures=failures,matched_first_features=same_first,completed_gain=gain)

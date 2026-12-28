@@ -30,6 +30,7 @@ class SparseTerminalPolicy:
     fit_cap:int=32
     polish_rounds:int=0
     polish_gap:float=1e-4
+    terminal_cap:int=8
 
     def __post_init__(self):
         if (any(type(x) not in (int,float) or not math.isfinite(x) for x in (self.radius,self.margin,self.terminal_fraction,self.terminal_drift_cap))
@@ -38,7 +39,9 @@ class SparseTerminalPolicy:
                 or type(self.outer_rounds) is not int or not 1<=self.outer_rounds<=16
                 or type(self.inner_iterations) is not int or not 1<=self.inner_iterations<=8192
                 or type(self.block_size) is not int or not 1<=self.block_size<=512
-                or type(self.fit_cap) is not int or self.fit_cap not in (32,48)
+                or type(self.fit_cap) is not int or self.fit_cap not in (32,48,96)
+                or type(self.terminal_cap) is not int or self.terminal_cap not in (8,24)
+                or (self.terminal_cap==24 and self.fit_cap!=96)
                 or type(self.polish_rounds) is not int or not 0<=self.polish_rounds<=8
                 or self.polish_rounds>=self.outer_rounds
                 or type(self.polish_gap) not in (int,float) or not math.isfinite(self.polish_gap) or not 1e-7<=self.polish_gap<=.01):
@@ -48,7 +51,7 @@ def _validate(W,X,Y,T,eos,p):
     if (type(p) is not SparseTerminalPolicy or any(type(q) is not torch.Tensor for q in (W,X,Y,T))
             or W.ndim!=2 or X.ndim!=2 or T.ndim!=2 or Y.ndim!=1 or W.shape[0]!=X.shape[1] or T.shape[1]!=W.shape[0]
             or not 1<=W.shape[0]<=1024 or not 3<=W.shape[1]<=_MAX_VOCAB or W.numel()*W.element_size()>_MAX_BYTES
-            or not 2<=len(X)<=p.fit_cap or not 1<=len(T)<=8 or len(Y)!=len(X)
+            or not 2<=len(X)<=p.fit_cap or not 1<=len(T)<=p.terminal_cap or len(Y)!=len(X)
             or any(q.device.type!="cpu" for q in (W,X,Y,T)) or any(q.dtype!=torch.float32 for q in (W,X,T)) or Y.dtype!=torch.long
             or any(q.requires_grad for q in (W,X,T)) or any(not bool(torch.isfinite(q).all()) for q in (W,X,T))
             or not 0<=int(Y.min())<=int(Y.max())<W.shape[1] or type(eos) is not int or not 0<=eos<W.shape[1]
@@ -213,6 +216,7 @@ def solve_sparse_terminal_margin(W,X,Y,T,eos,policy=SparseTerminalPolicy()):
                 terminal_original_margins=terminal64.tolist(),native_original_terminal_margins=terminal32.tolist(),
                 terminal_required_margins=floors.tolist(),certificate_conditional_on_frozen_features=True,
                 actual_projector_writes=0,physical_ticks=0,native_owner_installed=False,release_permitted=False)
+    if p.terminal_cap!=8:common["terminal_cap"]=p.terminal_cap
     if min(before["rounded_primal_lower"],before["native_fp32_primal_lower"])>=0:
         return None,dict(**common,status="already_satisfied",stop_reason="original_full_witness",rounds=[],scan=before)
     active=[c for _,c in before["worst_by_family"]];seen=set(active);rounds=[]

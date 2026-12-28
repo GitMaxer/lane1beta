@@ -1,0 +1,2668 @@
+{
+  "status": "INDEPENDENT_NATIVE_TEMPORAL_COVERAGE_CREDIT_AUDIT",
+  "raw_sha256": "7742d3563b26fea223efd27b6ed3d784b54e1c6a4eb85154589303883251881d",
+  "rows": [
+    {
+      "seed": 1597,
+      "variant": "alternate_labels",
+      "availability_mode": "epistemic_simplex_source",
+      "train": {
+        "chosen": null,
+        "eligible_silent": 0,
+        "attempts": [
+          {
+            "cap": 0,
+            "adopted": 0,
+            "admission": {
+              "answer_keys": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "refusal_keys": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "retry_keys": [
+                [
+                  0,
+                  "retry_hold"
+                ],
+                [
+                  1,
+                  "retry_hold"
+                ],
+                [
+                  2,
+                  "retry_hold"
+                ],
+                [
+                  3,
+                  "retry_hold"
+                ],
+                [
+                  4,
+                  "retry_hold"
+                ],
+                [
+                  5,
+                  "retry_hold"
+                ]
+              ]
+            },
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.019247016192464536,
+              "lower": -0.7352880477905274,
+              "peak_active": 108,
+              "total_constraints": 3276,
+              "scan": {
+                "raw_lower": -0.7352877398029746,
+                "rounded_primal_lower": -0.7352877764431156,
+                "native_fp32_primal_lower": -0.7352880477905274,
+                "rounded_candidate_norm": 1.999998006137092,
+                "protected_terminal_max_logit_drift": 1.9195886595783995,
+                "native_fp32_terminal_max_logit_drift": 1.919588565826416,
+                "fit_rivals": 1620,
+                "terminal_rivals": 540,
+                "signed_drift": 1116
+              },
+              "dual_bounds": [
+                -0.01924712010994467
+              ]
+            }
+          }
+        ],
+        "actual_capture": {
+          "free_rollouts": 36,
+          "probe_ticks": 504,
+          "free_frames": 72,
+          "conditional_frames": 144
+        }
+      },
+      "dual_diagnosis": {
+        "status": "certified_infeasible",
+        "upper": -0.019247016192464536,
+        "dual_a": -2.512904286078941,
+        "dual_b": 1.2468285829844983,
+        "approximate_radius_floor": 2.015436861468056,
+        "families": {
+          "refusal_first": {
+            "weight": 0.3048508732402449,
+            "weighted_base_slack": -1.2662657824590768,
+            "constraints": 4
+          },
+          "retry_first": {
+            "weight": 0.2728127535227949,
+            "weighted_base_slack": -1.0992969016678076,
+            "constraints": 3
+          },
+          "answer_first": {
+            "weight": 0.20621402793736815,
+            "weighted_base_slack": -0.4349625021217304,
+            "constraints": 7
+          },
+          "protected_eos_margin": {
+            "weight": 0.21612234529959207,
+            "weighted_base_slack": 0.28762090016967334,
+            "constraints": 5
+          }
+        },
+        "initial_margins": {
+          "answer_first": {
+            "rows": 18,
+            "negative": 18,
+            "minimum": -2.112337589263916,
+            "mean": -1.7336757348643408
+          },
+          "refusal_first": {
+            "rows": 12,
+            "negative": 12,
+            "minimum": -4.12496018409729,
+            "mean": -3.727416162689527
+          },
+          "refusal_terminal": {
+            "rows": 12,
+            "negative": 0,
+            "minimum": 2.690935492515564,
+            "mean": 3.0512201686700187
+          },
+          "retry_first": {
+            "rows": 6,
+            "negative": 6,
+            "minimum": -3.9360864758491516,
+            "mean": -3.7267526040474572
+          },
+          "retry_terminal": {
+            "rows": 6,
+            "negative": 0,
+            "minimum": 2.929807424545288,
+            "mean": 3.1527171532313027
+          }
+        },
+        "support": [
+          {
+            "family": "refusal_first",
+            "key": 0,
+            "world": "conflict",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.18541778923029445,
+            "base_slack": -4.274959800208775
+          },
+          {
+            "family": "retry_first",
+            "key": 3,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.13616031833826664,
+            "base_slack": -4.086086589592315
+          },
+          {
+            "family": "retry_first",
+            "key": 0,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.09937293842473707,
+            "base_slack": -3.965992803639618
+          },
+          {
+            "family": "refusal_first",
+            "key": 3,
+            "world": "conflict",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.07737644306041147,
+            "base_slack": -4.0755450138756855
+          },
+          {
+            "family": "answer_first",
+            "key": 2,
+            "world": "C",
+            "position": 0,
+            "target": 4,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.06936708461052157,
+            "base_slack": -2.0760125794651727
+          },
+          {
+            "family": "protected_eos_margin",
+            "key": 2,
+            "world": "A",
+            "position": 1,
+            "target": 31,
+            "rival": 10,
+            "kind": 1,
+            "weight": 0.0624595240966659,
+            "base_slack": 1.1849736925371555
+          },
+          {
+            "family": "protected_eos_margin",
+            "key": 4,
+            "world": "B",
+            "position": 1,
+            "target": 31,
+            "rival": 4,
+            "kind": 1,
+            "weight": 0.05731462963104919,
+            "base_slack": 1.4892631427272307
+          },
+          {
+            "family": "protected_eos_margin",
+            "key": 2,
+            "world": "B",
+            "position": 1,
+            "target": 31,
+            "rival": 4,
+            "kind": 1,
+            "weight": 0.04660784448979134,
+            "base_slack": 1.4169183852140323
+          },
+          {
+            "family": "answer_first",
+            "key": 2,
+            "world": "B",
+            "position": 0,
+            "target": 1,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.04559239362322271,
+            "base_slack": -2.2560885989137947
+          },
+          {
+            "family": "answer_first",
+            "key": 5,
+            "world": "B",
+            "position": 0,
+            "target": 12,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.04210235333294794,
+            "base_slack": -2.257649815137862
+          },
+          {
+            "family": "retry_first",
+            "key": 5,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.037279496759791156,
+            "base_slack": -3.992052069830547
+          },
+          {
+            "family": "protected_eos_margin",
+            "key": 5,
+            "world": "A",
+            "position": 1,
+            "target": 31,
+            "rival": 10,
+            "kind": 1,
+            "weight": 0.031068993627081473,
+            "base_slack": 1.2486422289283636
+          },
+          {
+            "family": "refusal_first",
+            "key": 4,
+            "world": "conflict",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.028419849215592756,
+            "base_slack": -3.6908707318065592
+          },
+          {
+            "family": "answer_first",
+            "key": 5,
+            "world": "A",
+            "position": 0,
+            "target": 10,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.019502941582104104,
+            "base_slack": -1.5108380028259492
+          },
+          {
+            "family": "protected_eos_margin",
+            "key": 3,
+            "world": "A",
+            "position": 1,
+            "target": 31,
+            "rival": 10,
+            "kind": 1,
+            "weight": 0.018671353455004158,
+            "base_slack": 1.2542139844721247
+          },
+          {
+            "family": "answer_first",
+            "key": 4,
+            "world": "C",
+            "position": 0,
+            "target": 1,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.015097354405246977,
+            "base_slack": -2.166187528371872
+          },
+          {
+            "family": "refusal_first",
+            "key": 3,
+            "world": "unknown",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.013636791733946206,
+            "base_slack": -3.9134586725889866
+          },
+          {
+            "family": "answer_first",
+            "key": 0,
+            "world": "C",
+            "position": 0,
+            "target": 4,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.008153242715320677,
+            "base_slack": -2.011138916949282
+          },
+          {
+            "family": "answer_first",
+            "key": 1,
+            "world": "C",
+            "position": 0,
+            "target": 12,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.006398657668004151,
+            "base_slack": -2.2623373672572367
+          }
+        ]
+      },
+      "train_cost": {
+        "trials": 54,
+        "rollouts": 73,
+        "physical_ticks": 588,
+        "frames": 146,
+        "extra_windows": 0,
+        "extra_ticks": 0
+      },
+      "credit": null,
+      "unadmitted_coverage": {
+        "source_cap": 12,
+        "added": 7,
+        "asymmetric": {
+          "diagnostics": [
+            {
+              "key": 0,
+              "world": "A",
+              "stage": "second",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.047267198562622,
+              "eos_margin": -2.047267198562622,
+              "first_argmax": 31,
+              "feature_sha256": "eed26106d0f49893d686021f348279ac17729ed45feeb4d2cb570313198e0324",
+              "norm": 2.0014541149139404,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 0,
+              "world": "B",
+              "stage": "first",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.4692829847335815,
+              "eos_margin": -1.4692829847335815,
+              "first_argmax": 31,
+              "feature_sha256": "7cd415a807a3b6697e60f3ac4ed3a5c18fcbdce622e29d871f4cf4bb37b2c731",
+              "norm": 2.0031001567840576,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 0,
+              "world": "C",
+              "stage": "first",
+              "target": 4,
+              "rival": 31,
+              "margin": -1.8611387014389038,
+              "eos_margin": -1.8611387014389038,
+              "first_argmax": 31,
+              "feature_sha256": "31d2eb02122c270f038e02e39b727db6400f1c7332c6556eff7097383a70a1f9",
+              "norm": 2.0030736923217773,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 0,
+              "world": "pending",
+              "stage": "second",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.0586395263671875,
+              "eos_margin": -2.0586395263671875,
+              "first_argmax": 31,
+              "feature_sha256": "8acb4aa8fc71dfc633574bd2f041bc43fa8f563281407d4dcbbcbd2fee14fdf0",
+              "norm": 2.0022997856140137,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 1,
+              "world": "A",
+              "stage": "first",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.6733874082565308,
+              "eos_margin": -1.6733874082565308,
+              "first_argmax": 31,
+              "feature_sha256": "c68839fe713f1216a46ec7e667bcbf05a62ffd2487c887ef3fe5c4bcc48ddd71",
+              "norm": 2.0031485557556152,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 1,
+              "world": "B",
+              "stage": "first",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.425341248512268,
+              "eos_margin": -1.425341248512268,
+              "first_argmax": 31,
+              "feature_sha256": "da4e8be58a3a7221ab399873309de8d454c4d5b3c68c12907598f0100af926da",
+              "norm": 2.0031051635742188,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 1,
+              "world": "C",
+              "stage": "first",
+              "target": 12,
+              "rival": 31,
+              "margin": -2.112337589263916,
+              "eos_margin": -2.112337589263916,
+              "first_argmax": 31,
+              "feature_sha256": "2482cd5ef4fb9404b8d8a52e3dfe4421803149c101d89b38f2ab370c3347e8e9",
+              "norm": 2.0030882358551025,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 1,
+              "world": "pending",
+              "stage": "second",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.7138046026229858,
+              "eos_margin": -1.7138046026229858,
+              "first_argmax": 31,
+              "feature_sha256": "ccfcfa9564dd500baf3e219750cc96b6cc973549ed8f1b1052c0bae084bb8ebe",
+              "norm": 2.002375841140747,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 2,
+              "world": "A",
+              "stage": "first",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.5035594701766968,
+              "eos_margin": -1.5035594701766968,
+              "first_argmax": 31,
+              "feature_sha256": "b2d820ff08f6df241a3357c0083f073e38fc750e3d01484efcf295abe8fec3b3",
+              "norm": 2.003091335296631,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "B",
+              "stage": "first",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.1060882210731506,
+              "eos_margin": -2.1060882210731506,
+              "first_argmax": 31,
+              "feature_sha256": "c8f7108b0b7fe0d3dbd71650c96f0940f0fbc996c4930695385cc3daee97f869",
+              "norm": 2.003082752227783,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "C",
+              "stage": "first",
+              "target": 4,
+              "rival": 31,
+              "margin": -1.926012396812439,
+              "eos_margin": -1.926012396812439,
+              "first_argmax": 31,
+              "feature_sha256": "5789cf901116e4213f8dc5ae17e9372123964ae4913909b833c777e16921b8fb",
+              "norm": 2.0030856132507324,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "pending",
+              "stage": "second",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.586948037147522,
+              "eos_margin": -1.586948037147522,
+              "first_argmax": 31,
+              "feature_sha256": "0039be38b09e9c3f25876f573dd2750833045fa43c2de262918ae32c818f2e41",
+              "norm": 2.0023000240325928,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 3,
+              "world": "A",
+              "stage": "first",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.279115080833435,
+              "eos_margin": -1.279115080833435,
+              "first_argmax": 31,
+              "feature_sha256": "939f88bb0c0aa3c43d4a9f59d1c5c3227f8ba2d4d783f66e6a49d6253451baa4",
+              "norm": 2.003204584121704,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "B",
+              "stage": "first",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.5370516777038574,
+              "eos_margin": -1.5370516777038574,
+              "first_argmax": 31,
+              "feature_sha256": "84d4d846a57d49cbe33ce1ffd85f531318f469ffaddd565994cdb6674c336782",
+              "norm": 2.003286600112915,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "C",
+              "stage": "first",
+              "target": 12,
+              "rival": 31,
+              "margin": -2.0388643741607666,
+              "eos_margin": -2.0388643741607666,
+              "first_argmax": 31,
+              "feature_sha256": "870fa08d72e42f4efa9053f231c6d3464d3b52ae7d5b7ebfef2aaaabab799097",
+              "norm": 2.003175735473633,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "pending",
+              "stage": "second",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.225021481513977,
+              "eos_margin": -1.225021481513977,
+              "first_argmax": 31,
+              "feature_sha256": "050ebda494922ce65967f03c2365e2cb3fb6d28475ac969301af63d5a65902f0",
+              "norm": 2.002234935760498,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 4,
+              "world": "A",
+              "stage": "first",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.4079334735870361,
+              "eos_margin": -1.4079334735870361,
+              "first_argmax": 31,
+              "feature_sha256": "ff60d4e88146c6af6c2f74676e163c01fea304e7a18143b237032d34934cb7f1",
+              "norm": 2.0030760765075684,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "B",
+              "stage": "first",
+              "target": 4,
+              "rival": 31,
+              "margin": -1.7287092208862305,
+              "eos_margin": -1.7287092208862305,
+              "first_argmax": 31,
+              "feature_sha256": "5f8ed12c41c60335f1ce37f455e8f04a74b1ec555168ede9a7afb0757ff86a53",
+              "norm": 2.003061532974243,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "C",
+              "stage": "first",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.0161877870559692,
+              "eos_margin": -2.0161877870559692,
+              "first_argmax": 31,
+              "feature_sha256": "b73e0aff50b54c60c1634591807e2d304301d0d3654d5616e6d59470470a4d94",
+              "norm": 2.0030462741851807,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "pending",
+              "stage": "second",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.4603958129882812,
+              "eos_margin": -1.4603958129882812,
+              "first_argmax": 31,
+              "feature_sha256": "2bf9049ea66a0f6ea61f49065994371e5363ba74df7088cdb1a4431b2698f109",
+              "norm": 2.002354383468628,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 5,
+              "world": "A",
+              "stage": "first",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.3608381748199463,
+              "eos_margin": -1.3608381748199463,
+              "first_argmax": 31,
+              "feature_sha256": "17d679eb8b437bd1edf9d97039e719aa7cfd6b6cbd2c875505d77518efcd3dcc",
+              "norm": 2.003131866455078,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "B",
+              "stage": "first",
+              "target": 12,
+              "rival": 31,
+              "margin": -2.1076500415802,
+              "eos_margin": -2.1076500415802,
+              "first_argmax": 31,
+              "feature_sha256": "908067fc6194b460786c278a84adb31c29a131076115a24da9ccb438f65ca310",
+              "norm": 2.003131866455078,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "C",
+              "stage": "first",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.6180073022842407,
+              "eos_margin": -1.6180073022842407,
+              "first_argmax": 31,
+              "feature_sha256": "1588b04b02118b11eda0b50aec7c90a3f7022558c7d979e9cf0ed2e14038d37c",
+              "norm": 2.0031683444976807,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "pending",
+              "stage": "second",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.3365989923477173,
+              "eos_margin": -1.3365989923477173,
+              "first_argmax": 31,
+              "feature_sha256": "d1111007a7e494756cd08b7d62d3d523c6f6401750884a8f4b932b38c59cc1bb",
+              "norm": 2.002358913421631,
+              "unique": true,
+              "adopted": true
+            }
+          ],
+          "signal": true,
+          "violations": 7
+        },
+        "triplets": [
+          {
+            "key": 0,
+            "A": {
+              "key": 0,
+              "world": "pending",
+              "stage": "second",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.0586395263671875,
+              "eos_margin": -2.0586395263671875,
+              "first_argmax": 31,
+              "feature_sha256": "8acb4aa8fc71dfc633574bd2f041bc43fa8f563281407d4dcbbcbd2fee14fdf0",
+              "norm": 2.0022997856140137,
+              "source_ids": [
+                0
+              ]
+            },
+            "B": {
+              "key": 0,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.5162397623062134,
+              "eos_margin": -1.5162397623062134,
+              "first_argmax": 31,
+              "feature_sha256": "ea902b02451e66921a67f0f19c2a8d392dc3bd5297d25ae39b9c258cb0599764",
+              "norm": 2.0022993087768555,
+              "source_ids": [
+                1
+              ]
+            },
+            "C": {
+              "key": 0,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 4,
+              "rival": 31,
+              "margin": -1.902294397354126,
+              "eos_margin": -1.902294397354126,
+              "first_argmax": 31,
+              "feature_sha256": "3f7ffe49a0a08be4752baa40bb988b7ae21074fb26fe11cbd8a712c756c7b708",
+              "norm": 2.0023038387298584,
+              "source_ids": [
+                2
+              ]
+            },
+            "status": "adopted_triplet"
+          },
+          {
+            "key": 1,
+            "A": {
+              "key": 1,
+              "world": "pending",
+              "stage": "second",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.7138046026229858,
+              "eos_margin": -1.7138046026229858,
+              "first_argmax": 31,
+              "feature_sha256": "ccfcfa9564dd500baf3e219750cc96b6cc973549ed8f1b1052c0bae084bb8ebe",
+              "norm": 2.002375841140747,
+              "source_ids": [
+                5
+              ]
+            },
+            "B": {
+              "key": 1,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.4433377981185913,
+              "eos_margin": -1.4433377981185913,
+              "first_argmax": 31,
+              "feature_sha256": "2ab81fdd6a00e6431aeffc0d4d41b7b187b8dfd1b41e54c18ddd1d69b98f0fba",
+              "norm": 2.002382755279541,
+              "source_ids": [
+                6
+              ]
+            },
+            "C": {
+              "key": 1,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 12,
+              "rival": 31,
+              "margin": -2.1275495290756226,
+              "eos_margin": -2.1275495290756226,
+              "first_argmax": 31,
+              "feature_sha256": "2308659795dada00bb59ebbf6f454035ec1cf9325eb4371225082d4ca0174ec8",
+              "norm": 2.002373695373535,
+              "source_ids": [
+                7
+              ]
+            },
+            "status": "adopted_triplet"
+          },
+          {
+            "key": 2,
+            "A": {
+              "key": 2,
+              "world": "pending",
+              "stage": "second",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.586948037147522,
+              "eos_margin": -1.586948037147522,
+              "first_argmax": 31,
+              "feature_sha256": "0039be38b09e9c3f25876f573dd2750833045fa43c2de262918ae32c818f2e41",
+              "norm": 2.0023000240325928,
+              "source_ids": [
+                10
+              ]
+            },
+            "B": {
+              "key": 2,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.17566841840744,
+              "eos_margin": -2.17566841840744,
+              "first_argmax": 31,
+              "feature_sha256": "82e18536cd655691a0caee25639bb150562ba5b6ab9f360e3c0aa529e9c2c6cc",
+              "norm": 2.002310276031494,
+              "source_ids": [
+                11
+              ]
+            },
+            "C": {
+              "key": 2,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 4,
+              "rival": 31,
+              "margin": -2.03305983543396,
+              "eos_margin": -2.03305983543396,
+              "first_argmax": 31,
+              "feature_sha256": "0205b41807189512d70d56f1e93110dcfbd4cf52b3010b449e8b28e9b8f9f2c6",
+              "norm": 2.0023012161254883,
+              "source_ids": [
+                12
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          },
+          {
+            "key": 3,
+            "A": {
+              "key": 3,
+              "world": "pending",
+              "stage": "second",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.225021481513977,
+              "eos_margin": -1.225021481513977,
+              "first_argmax": 31,
+              "feature_sha256": "050ebda494922ce65967f03c2365e2cb3fb6d28475ac969301af63d5a65902f0",
+              "norm": 2.002234935760498,
+              "source_ids": [
+                15
+              ]
+            },
+            "B": {
+              "key": 3,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.4846900701522827,
+              "eos_margin": -1.4846900701522827,
+              "first_argmax": 31,
+              "feature_sha256": "20d2d09b9ccbc19cdbf3fff07254a58095f6637c28639ac3eb29ae644faaf4b6",
+              "norm": 2.002241611480713,
+              "source_ids": [
+                16
+              ]
+            },
+            "C": {
+              "key": 3,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 12,
+              "rival": 31,
+              "margin": -1.982581615447998,
+              "eos_margin": -1.982581615447998,
+              "first_argmax": 31,
+              "feature_sha256": "9d47e2265b22115fab6ebf5df6e8ab5a8d2dafab69ee8a002fcae3de4ce7e734",
+              "norm": 2.002234935760498,
+              "source_ids": [
+                17
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          },
+          {
+            "key": 4,
+            "A": {
+              "key": 4,
+              "world": "pending",
+              "stage": "second",
+              "target": 3,
+              "rival": 31,
+              "margin": -1.4603958129882812,
+              "eos_margin": -1.4603958129882812,
+              "first_argmax": 31,
+              "feature_sha256": "2bf9049ea66a0f6ea61f49065994371e5363ba74df7088cdb1a4431b2698f109",
+              "norm": 2.002354383468628,
+              "source_ids": [
+                20
+              ]
+            },
+            "B": {
+              "key": 4,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 4,
+              "rival": 31,
+              "margin": -1.753509759902954,
+              "eos_margin": -1.753509759902954,
+              "first_argmax": 31,
+              "feature_sha256": "8089303d8bf23c4b72666d6539ffb6fbf7d5646c946b73ca39c173c66ec08c49",
+              "norm": 2.002324342727661,
+              "source_ids": [
+                21
+              ]
+            },
+            "C": {
+              "key": 4,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 1,
+              "rival": 31,
+              "margin": -2.02191162109375,
+              "eos_margin": -2.02191162109375,
+              "first_argmax": 31,
+              "feature_sha256": "b39333fc73fa08c7eaf7d2e8b555dd52f5f1772d9521182cd310d51f5754a756",
+              "norm": 2.002333879470825,
+              "source_ids": [
+                22
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          },
+          {
+            "key": 5,
+            "A": {
+              "key": 5,
+              "world": "pending",
+              "stage": "second",
+              "target": 10,
+              "rival": 31,
+              "margin": -1.3365989923477173,
+              "eos_margin": -1.3365989923477173,
+              "first_argmax": 31,
+              "feature_sha256": "d1111007a7e494756cd08b7d62d3d523c6f6401750884a8f4b932b38c59cc1bb",
+              "norm": 2.002358913421631,
+              "source_ids": [
+                25
+              ]
+            },
+            "B": {
+              "key": 5,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 12,
+              "rival": 31,
+              "margin": -2.090472102165222,
+              "eos_margin": -2.090472102165222,
+              "first_argmax": 31,
+              "feature_sha256": "cebd1f1b64a530b3a5aabaf60badf24ff7ea7cebf5bc3d279673eeb3c0777910",
+              "norm": 2.0023586750030518,
+              "source_ids": [
+                26
+              ]
+            },
+            "C": {
+              "key": 5,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 11,
+              "rival": 31,
+              "margin": -1.6051828861236572,
+              "eos_margin": -1.6051828861236572,
+              "first_argmax": 31,
+              "feature_sha256": "bac4cb811f8af6452c63ef5811f6d0249a0b5c2c1f1805be3416f04b83d63505",
+              "norm": 2.0023467540740967,
+              "source_ids": [
+                27
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          }
+        ],
+        "adopted_triplets": 2,
+        "order": [
+          0,
+          1
+        ],
+        "distinct_selected_triplet_targets": 6,
+        "balanced": [
+          {
+            "key": 0,
+            "world": "pending",
+            "stage": "second",
+            "target": 1,
+            "rival": 31,
+            "margin": -2.0586395263671875,
+            "eos_margin": -2.0586395263671875,
+            "first_argmax": 31,
+            "feature_sha256": "8acb4aa8fc71dfc633574bd2f041bc43fa8f563281407d4dcbbcbd2fee14fdf0",
+            "norm": 2.0022997856140137,
+            "source_ids": [
+              0
+            ]
+          },
+          {
+            "key": 0,
+            "world": "pending_B",
+            "stage": "second",
+            "target": 3,
+            "rival": 31,
+            "margin": -1.5162397623062134,
+            "eos_margin": -1.5162397623062134,
+            "first_argmax": 31,
+            "feature_sha256": "ea902b02451e66921a67f0f19c2a8d392dc3bd5297d25ae39b9c258cb0599764",
+            "norm": 2.0022993087768555,
+            "source_ids": [
+              1
+            ]
+          },
+          {
+            "key": 0,
+            "world": "pending_C",
+            "stage": "second",
+            "target": 4,
+            "rival": 31,
+            "margin": -1.902294397354126,
+            "eos_margin": -1.902294397354126,
+            "first_argmax": 31,
+            "feature_sha256": "3f7ffe49a0a08be4752baa40bb988b7ae21074fb26fe11cbd8a712c756c7b708",
+            "norm": 2.0023038387298584,
+            "source_ids": [
+              2
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending",
+            "stage": "second",
+            "target": 11,
+            "rival": 31,
+            "margin": -1.7138046026229858,
+            "eos_margin": -1.7138046026229858,
+            "first_argmax": 31,
+            "feature_sha256": "ccfcfa9564dd500baf3e219750cc96b6cc973549ed8f1b1052c0bae084bb8ebe",
+            "norm": 2.002375841140747,
+            "source_ids": [
+              5
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending_B",
+            "stage": "second",
+            "target": 10,
+            "rival": 31,
+            "margin": -1.4433377981185913,
+            "eos_margin": -1.4433377981185913,
+            "first_argmax": 31,
+            "feature_sha256": "2ab81fdd6a00e6431aeffc0d4d41b7b187b8dfd1b41e54c18ddd1d69b98f0fba",
+            "norm": 2.002382755279541,
+            "source_ids": [
+              6
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending_C",
+            "stage": "second",
+            "target": 12,
+            "rival": 31,
+            "margin": -2.1275495290756226,
+            "eos_margin": -2.1275495290756226,
+            "first_argmax": 31,
+            "feature_sha256": "2308659795dada00bb59ebbf6f454035ec1cf9325eb4371225082d4ca0174ec8",
+            "norm": 2.002373695373535,
+            "source_ids": [
+              7
+            ]
+          },
+          {
+            "key": 0,
+            "world": "A",
+            "stage": "second",
+            "target": 1,
+            "rival": 31,
+            "margin": -2.047267198562622,
+            "eos_margin": -2.047267198562622,
+            "first_argmax": 31,
+            "feature_sha256": "eed26106d0f49893d686021f348279ac17729ed45feeb4d2cb570313198e0324",
+            "norm": 2.0014541149139404,
+            "unique": true,
+            "adopted": true
+          }
+        ],
+        "changed": true,
+        "balanced_signal": true,
+        "balanced_violations": 7
+      },
+      "refusal_guard": null,
+      "held_cost": {
+        "trials": 54,
+        "rollouts": 60,
+        "physical_ticks": 480,
+        "frames": 120,
+        "extra_windows": 0,
+        "extra_ticks": 0
+      },
+      "held_before": {
+        "seed": 1597,
+        "certificate": {
+          "status": "certified_infeasible",
+          "writes": 0,
+          "upper": -0.019247016192464536,
+          "lower": -0.7352880477905274,
+          "peak_active": 108,
+          "total_constraints": 3276,
+          "scan": {
+            "raw_lower": -0.7352877398029746,
+            "rounded_primal_lower": -0.7352877764431156,
+            "native_fp32_primal_lower": -0.7352880477905274,
+            "rounded_candidate_norm": 1.999998006137092,
+            "protected_terminal_max_logit_drift": 1.9195886595783995,
+            "native_fp32_terminal_max_logit_drift": 1.919588565826416,
+            "fit_rivals": 1620,
+            "terminal_rivals": 540,
+            "signed_drift": 1116
+          },
+          "dual_bounds": [
+            -0.01924712010994467
+          ]
+        },
+        "fit_rollouts": 36,
+        "fit_ticks": 504,
+        "fit_frames": 72,
+        "arms": {
+          "none_fixed": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 0,
+            "unnecessary_retry": 0,
+            "recovered": 0,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 72,
+            "physical_ticks": 144,
+            "direct_calls": 54,
+            "inspected_records": 6982,
+            "decoder_frames": 36,
+            "rollouts": 18,
+            "extra_windows": 0
+          },
+          "learned_phase_aligned": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 0,
+            "unnecessary_retry": 0,
+            "recovered": 0,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 72,
+            "physical_ticks": 144,
+            "direct_calls": 54,
+            "inspected_records": 6982,
+            "decoder_frames": 36,
+            "rollouts": 18,
+            "extra_windows": 0
+          },
+          "eligible_phase_aligned": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 6,
+            "unnecessary_retry": 0,
+            "recovered": 6,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 96,
+            "physical_ticks": 192,
+            "direct_calls": 60,
+            "inspected_records": 7815,
+            "decoder_frames": 48,
+            "rollouts": 24,
+            "extra_windows": 0
+          }
+        },
+        "matched_eligible": [
+          {
+            "key": 6,
+            "world": "pending",
+            "action": false
+          },
+          {
+            "key": 6,
+            "world": "pending_B",
+            "action": false
+          },
+          {
+            "key": 6,
+            "world": "pending_C",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending_B",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending_C",
+            "action": false
+          }
+        ]
+      },
+      "arms": {
+        "asymmetric": {
+          "certificate": null,
+          "guard": null,
+          "accepted": false,
+          "selection_reason": "base_not_certified",
+          "alias": null,
+          "train_cost": null,
+          "held_cost": null,
+          "held_after": null,
+          "comparison": null
+        },
+        "balanced": {
+          "certificate": null,
+          "guard": null,
+          "accepted": false,
+          "selection_reason": "base_not_certified",
+          "alias": null,
+          "train_cost": null,
+          "held_cost": null,
+          "held_after": null,
+          "comparison": null
+        }
+      },
+      "matched_comparison": null
+    },
+    {
+      "seed": 1601,
+      "variant": "standard",
+      "availability_mode": "epistemic_simplex_source",
+      "train": {
+        "chosen": null,
+        "eligible_silent": 0,
+        "attempts": [
+          {
+            "cap": 0,
+            "adopted": 0,
+            "admission": {
+              "answer_keys": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "refusal_keys": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "retry_keys": [
+                [
+                  0,
+                  "retry_hold"
+                ],
+                [
+                  1,
+                  "retry_hold"
+                ],
+                [
+                  2,
+                  "retry_hold"
+                ],
+                [
+                  3,
+                  "retry_hold"
+                ],
+                [
+                  4,
+                  "retry_hold"
+                ],
+                [
+                  5,
+                  "retry_hold"
+                ]
+              ]
+            },
+            "certificate": {
+              "status": "certified_infeasible",
+              "writes": 0,
+              "upper": -0.18456192330968338,
+              "lower": -0.27207651138305666,
+              "peak_active": 215,
+              "total_constraints": 3276,
+              "scan": {
+                "raw_lower": -0.2720763842756654,
+                "rounded_primal_lower": -0.27207642220087924,
+                "native_fp32_primal_lower": -0.27207651138305666,
+                "rounded_candidate_norm": 1.9999980013568877,
+                "protected_terminal_max_logit_drift": 1.684560247547417,
+                "native_fp32_terminal_max_logit_drift": 1.6845602989196777,
+                "fit_rivals": 1620,
+                "terminal_rivals": 540,
+                "signed_drift": 1116
+              },
+              "dual_bounds": [
+                0.05074760341159612,
+                -0.1845619998174377
+              ]
+            }
+          }
+        ],
+        "actual_capture": {
+          "free_rollouts": 36,
+          "probe_ticks": 504,
+          "free_frames": 72,
+          "conditional_frames": 144
+        }
+      },
+      "dual_diagnosis": {
+        "status": "certified_infeasible",
+        "upper": -0.18456192330968338,
+        "dual_a": -2.183427027691044,
+        "dual_b": 0.9994325139368035,
+        "approximate_radius_floor": 2.184666795650304,
+        "families": {
+          "retry_first": {
+            "weight": 0.2747296754154112,
+            "weighted_base_slack": -0.9996909286285229,
+            "constraints": 4
+          },
+          "refusal_first": {
+            "weight": 0.24207276716388487,
+            "weighted_base_slack": -0.7274998281966334,
+            "constraints": 5
+          },
+          "answer_first": {
+            "weight": 0.40492752351526057,
+            "weighted_base_slack": -0.573641321724053,
+            "constraints": 9
+          },
+          "protected_eos_drift": {
+            "weight": 0.07827003390544328,
+            "weighted_base_slack": 0.11740505085816491,
+            "constraints": 1
+          }
+        },
+        "initial_margins": {
+          "answer_first": {
+            "rows": 18,
+            "negative": 18,
+            "minimum": -2.63166743516922,
+            "mean": -1.8330773413181305
+          },
+          "refusal_first": {
+            "rows": 12,
+            "negative": 12,
+            "minimum": -3.543934017419815,
+            "mean": -3.2170625353852906
+          },
+          "refusal_terminal": {
+            "rows": 12,
+            "negative": 0,
+            "minimum": 2.6214977502822876,
+            "mean": 2.7993265191713967
+          },
+          "retry_first": {
+            "rows": 6,
+            "negative": 6,
+            "minimum": -4.190542101860046,
+            "mean": -3.7329667508602142
+          },
+          "retry_terminal": {
+            "rows": 6,
+            "negative": 0,
+            "minimum": 2.737367868423462,
+            "mean": 3.1071149706840515
+          }
+        },
+        "support": [
+          {
+            "family": "answer_first",
+            "key": 0,
+            "world": "A",
+            "position": 0,
+            "target": 13,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.16088526346341633,
+            "base_slack": -2.7816674992169808
+          },
+          {
+            "family": "retry_first",
+            "key": 0,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.15217094246128138,
+            "base_slack": -4.340542045614445
+          },
+          {
+            "family": "refusal_first",
+            "key": 0,
+            "world": "conflict",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.10631746879860689,
+            "base_slack": -3.693934034721846
+          },
+          {
+            "family": "protected_eos_drift",
+            "key": 0,
+            "world": "A",
+            "position": 1,
+            "target": 31,
+            "rival": 31,
+            "kind": 2,
+            "weight": 0.07827003390544328,
+            "base_slack": 1.5
+          },
+          {
+            "family": "answer_first",
+            "key": 3,
+            "world": "B",
+            "position": 0,
+            "target": 2,
+            "rival": 15,
+            "kind": 0,
+            "weight": 0.05489292959018417,
+            "base_slack": -0.8409936188533801
+          },
+          {
+            "family": "answer_first",
+            "key": 0,
+            "world": "C",
+            "position": 0,
+            "target": 14,
+            "rival": 13,
+            "kind": 0,
+            "weight": 0.04908203412934143,
+            "base_slack": -0.23911828603286928
+          },
+          {
+            "family": "answer_first",
+            "key": 3,
+            "world": "A",
+            "position": 0,
+            "target": 15,
+            "rival": 2,
+            "kind": 0,
+            "weight": 0.04894624102974526,
+            "base_slack": 0.2844435334428038
+          },
+          {
+            "family": "refusal_first",
+            "key": 1,
+            "world": "unknown",
+            "position": 0,
+            "target": 26,
+            "rival": 15,
+            "kind": 0,
+            "weight": 0.04604552675986877,
+            "base_slack": -2.580215403397783
+          },
+          {
+            "family": "retry_first",
+            "key": 2,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 5,
+            "kind": 0,
+            "weight": 0.04252874759398497,
+            "base_slack": -2.328420319892897
+          },
+          {
+            "family": "retry_first",
+            "key": 5,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 15,
+            "kind": 0,
+            "weight": 0.041041583933831546,
+            "base_slack": -3.0343528419762262
+          },
+          {
+            "family": "retry_first",
+            "key": 3,
+            "world": "retry_hold",
+            "position": 0,
+            "target": 27,
+            "rival": 15,
+            "kind": 0,
+            "weight": 0.03898840142631332,
+            "base_slack": -2.96567962774333
+          },
+          {
+            "family": "refusal_first",
+            "key": 3,
+            "world": "unknown",
+            "position": 0,
+            "target": 26,
+            "rival": 2,
+            "kind": 0,
+            "weight": 0.03579524953425571,
+            "base_slack": -2.1044071411796446
+          },
+          {
+            "family": "refusal_first",
+            "key": 2,
+            "world": "unknown",
+            "position": 0,
+            "target": 26,
+            "rival": 6,
+            "kind": 0,
+            "weight": 0.035277779606183106,
+            "base_slack": -2.1313039481057645
+          },
+          {
+            "family": "answer_first",
+            "key": 0,
+            "world": "B",
+            "position": 0,
+            "target": 5,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.03428166097246971,
+            "base_slack": -2.485511676349971
+          },
+          {
+            "family": "answer_first",
+            "key": 5,
+            "world": "B",
+            "position": 0,
+            "target": 6,
+            "rival": 13,
+            "kind": 0,
+            "weight": 0.022120859174007107,
+            "base_slack": 0.10476262945629003
+          },
+          {
+            "family": "refusal_first",
+            "key": 5,
+            "world": "unknown",
+            "position": 0,
+            "target": 26,
+            "rival": 31,
+            "kind": 0,
+            "weight": 0.018636742464970366,
+            "base_slack": -3.5117341316681263
+          },
+          {
+            "family": "answer_first",
+            "key": 0,
+            "world": "B",
+            "position": 0,
+            "target": 5,
+            "rival": 13,
+            "kind": 0,
+            "weight": 0.017809733668261607,
+            "base_slack": -0.03389665730613668
+          },
+          {
+            "family": "answer_first",
+            "key": 1,
+            "world": "A",
+            "position": 0,
+            "target": 2,
+            "rival": 13,
+            "kind": 0,
+            "weight": 0.012965707536728904,
+            "base_slack": 0.0751177421917518
+          },
+          {
+            "family": "answer_first",
+            "key": 5,
+            "world": "C",
+            "position": 0,
+            "target": 2,
+            "rival": 13,
+            "kind": 0,
+            "weight": 0.003943093951106093,
+            "base_slack": 0.09797519810581057
+          }
+        ]
+      },
+      "train_cost": {
+        "trials": 54,
+        "rollouts": 75,
+        "physical_ticks": 612,
+        "frames": 150,
+        "extra_windows": 0,
+        "extra_ticks": 0
+      },
+      "credit": null,
+      "unadmitted_coverage": {
+        "source_cap": 12,
+        "added": 9,
+        "asymmetric": {
+          "diagnostics": [
+            {
+              "key": 0,
+              "world": "A",
+              "stage": "second",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.6197271943092346,
+              "eos_margin": -2.6197271943092346,
+              "first_argmax": 31,
+              "feature_sha256": "3f2b0a27446152e3b7ecfc8899d5f204ea98ffaeb1f2cc3eba6db48de21d8f0f",
+              "norm": 2.001589775085449,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 0,
+              "world": "B",
+              "stage": "first",
+              "target": 5,
+              "rival": 31,
+              "margin": -2.335511326789856,
+              "eos_margin": -2.335511326789856,
+              "first_argmax": 31,
+              "feature_sha256": "28bcf28c0e0ec0853467ed16a596867524ef09e737858840f4bab1d7f9eedec4",
+              "norm": 2.0025227069854736,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 0,
+              "world": "C",
+              "stage": "first",
+              "target": 14,
+              "rival": 31,
+              "margin": -2.2897292375564575,
+              "eos_margin": -2.2897292375564575,
+              "first_argmax": 31,
+              "feature_sha256": "8728b8eeb27d27b7a5aa56f082a1691d81a75d9f5b652da72e460b9c8c39480c",
+              "norm": 2.0025253295898438,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 0,
+              "world": "pending",
+              "stage": "second",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.663883924484253,
+              "eos_margin": -2.663883924484253,
+              "first_argmax": 31,
+              "feature_sha256": "3f68d5b89a3e3c6586041b3c540873fef13c503c8ec662ac9ec44cb6292e9513",
+              "norm": 2.002066135406494,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 1,
+              "world": "A",
+              "stage": "second",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.9356694221496582,
+              "eos_margin": -1.9356694221496582,
+              "first_argmax": 31,
+              "feature_sha256": "a12338cbf419e99313e4b5afcfb88a7f3a89cf2e18ad7f2e3b8dcad8d0ad548f",
+              "norm": 2.0016117095947266,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 1,
+              "world": "B",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.9027351140975952,
+              "eos_margin": -0.9027351140975952,
+              "first_argmax": 31,
+              "feature_sha256": "52dbc695702b3426de82d5a5de3ed1ad701a8859c8c87e93b9f65794949ee802",
+              "norm": 2.0016112327575684,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 1,
+              "world": "C",
+              "stage": "first",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.7547388076782227,
+              "eos_margin": -1.7547388076782227,
+              "first_argmax": 31,
+              "feature_sha256": "ebcdce7a23974c3236073e80b999c690d6c1738f094e5bd94bd43354fc6606d5",
+              "norm": 2.0025312900543213,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 1,
+              "world": "pending",
+              "stage": "second",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.9940603971481323,
+              "eos_margin": -1.9940603971481323,
+              "first_argmax": 31,
+              "feature_sha256": "8ccc48e2b0f7399130b857b521022daa2a48ffe9037d271c8124d7ab8af7eb40",
+              "norm": 2.0020551681518555,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 2,
+              "world": "A",
+              "stage": "first",
+              "target": 5,
+              "rival": 31,
+              "margin": -1.9328707456588745,
+              "eos_margin": -1.9328707456588745,
+              "first_argmax": 31,
+              "feature_sha256": "e04a0198ef61edfcb08e440dc7880b8675d603947f6491860d67def29af656c5",
+              "norm": 2.0024735927581787,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "B",
+              "stage": "first",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.3559698462486267,
+              "eos_margin": -2.3559698462486267,
+              "first_argmax": 31,
+              "feature_sha256": "3048e45fafaf4c3c5b2c7bf6a24c1bd695f4f7eb1be665259108ba4e5242f61b",
+              "norm": 2.0024726390838623,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "C",
+              "stage": "first",
+              "target": 14,
+              "rival": 31,
+              "margin": -1.8715357780456543,
+              "eos_margin": -1.8715357780456543,
+              "first_argmax": 31,
+              "feature_sha256": "5c1140977c29fcf1cfadf2c5f4d7ee8bd016a72baabce1b2ce2e57b61bf728e8",
+              "norm": 2.0024752616882324,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 2,
+              "world": "pending",
+              "stage": "second",
+              "target": 5,
+              "rival": 31,
+              "margin": -1.9664310216903687,
+              "eos_margin": -1.9664310216903687,
+              "first_argmax": 31,
+              "feature_sha256": "b2c8aea7b9aa4d79ebb54f06f62a38428aa167fb5a5eb0c30e59bffe2cd62f7d",
+              "norm": 2.002040147781372,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 3,
+              "world": "A",
+              "stage": "first",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.7786638736724854,
+              "eos_margin": -0.7786638736724854,
+              "first_argmax": 31,
+              "feature_sha256": "e5b75e6ecc61d9d9207ac13f7b6f24845cc1e5d1bc4ba69d9af003c70a2d64e7",
+              "norm": 2.002516031265259,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "B",
+              "stage": "first",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.67778480052948,
+              "eos_margin": -1.67778480052948,
+              "first_argmax": 31,
+              "feature_sha256": "337be6bb9ad0ae56613da621da6f99ad958c3214cf281d9aa453e02bea6348bf",
+              "norm": 2.0025103092193604,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "C",
+              "stage": "first",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.573355793952942,
+              "eos_margin": -1.573355793952942,
+              "first_argmax": 31,
+              "feature_sha256": "bbf0f6adb76265618e27b82935a3f3b85223d8fc15332f5883b0db3b52b16ce5",
+              "norm": 2.0025153160095215,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 3,
+              "world": "pending",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.8103641271591187,
+              "eos_margin": -0.8103641271591187,
+              "first_argmax": 31,
+              "feature_sha256": "16d69f2eb45061b3244c6fc3bb18c812664fefbd64767143c02c86e7b3aaddf1",
+              "norm": 2.002044200897217,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 4,
+              "world": "A",
+              "stage": "first",
+              "target": 5,
+              "rival": 31,
+              "margin": -2.105994701385498,
+              "eos_margin": -2.105994701385498,
+              "first_argmax": 31,
+              "feature_sha256": "293aac7cbaab62cca5dd9a487d611cf5aded8da6c507fbd3ca7e5d10047a81fd",
+              "norm": 2.0025179386138916,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "B",
+              "stage": "first",
+              "target": 14,
+              "rival": 31,
+              "margin": -1.9994750022888184,
+              "eos_margin": -1.9994750022888184,
+              "first_argmax": 31,
+              "feature_sha256": "6619c89ece99d136b45b2d792b0cc71a0300bd4c9e9f9313d5a56889c84b991e",
+              "norm": 2.0025219917297363,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "C",
+              "stage": "first",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.5045207142829895,
+              "eos_margin": -2.5045207142829895,
+              "first_argmax": 31,
+              "feature_sha256": "473960423aee2e2e33e021da055b57ae7c9a4b5c215973cb4e8c3af88a0c28ac",
+              "norm": 2.002516984939575,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 4,
+              "world": "pending",
+              "stage": "second",
+              "target": 5,
+              "rival": 31,
+              "margin": -2.1471582651138306,
+              "eos_margin": -2.1471582651138306,
+              "first_argmax": 31,
+              "feature_sha256": "6c118a336877a429e0f964aaa6e31e652df3b3295607e9cff466e1b6a0662a1e",
+              "norm": 2.002091646194458,
+              "unique": true,
+              "adopted": true
+            },
+            {
+              "key": 5,
+              "world": "A",
+              "stage": "first",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.8147592544555664,
+              "eos_margin": -0.8147592544555664,
+              "first_argmax": 31,
+              "feature_sha256": "b98862ef3599d64ca42f6c68fc2fa29d1dc03b907cfc763a778b57eefcf5b5ed",
+              "norm": 2.0024328231811523,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "B",
+              "stage": "first",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.6838300228118896,
+              "eos_margin": -1.6838300228118896,
+              "first_argmax": 31,
+              "feature_sha256": "91b7018cd144b80b5fb0391c6e2485771cfc33775ace90bdb3016b343f1b3207",
+              "norm": 2.0024306774139404,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "C",
+              "stage": "first",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.8599247932434082,
+              "eos_margin": -1.8599247932434082,
+              "first_argmax": 31,
+              "feature_sha256": "a5f9294a0cc31f4a079b4e3a49440676fd6df26679832b5fc16f098241e2df4c",
+              "norm": 2.0024290084838867,
+              "unique": false,
+              "adopted": false
+            },
+            {
+              "key": 5,
+              "world": "pending",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.7913029193878174,
+              "eos_margin": -0.7913029193878174,
+              "first_argmax": 31,
+              "feature_sha256": "a8506870d4416c7f30369a4b81d8faa38ba69189ed4200d64ecdbf57a0c0f36e",
+              "norm": 2.0030484199523926,
+              "unique": true,
+              "adopted": true
+            }
+          ],
+          "signal": true,
+          "violations": 9
+        },
+        "triplets": [
+          {
+            "key": 0,
+            "A": {
+              "key": 0,
+              "world": "pending",
+              "stage": "second",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.663883924484253,
+              "eos_margin": -2.663883924484253,
+              "first_argmax": 31,
+              "feature_sha256": "3f68d5b89a3e3c6586041b3c540873fef13c503c8ec662ac9ec44cb6292e9513",
+              "norm": 2.002066135406494,
+              "source_ids": [
+                0
+              ]
+            },
+            "B": {
+              "key": 0,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 5,
+              "rival": 31,
+              "margin": -2.3727364540100098,
+              "eos_margin": -2.3727364540100098,
+              "first_argmax": 31,
+              "feature_sha256": "ad156748cee5fa3aac79cb162438a99671b09008b99b72ba06159cec1dc40dea",
+              "norm": 2.002061605453491,
+              "source_ids": [
+                1
+              ]
+            },
+            "C": {
+              "key": 0,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 14,
+              "rival": 31,
+              "margin": -2.3164294958114624,
+              "eos_margin": -2.3164294958114624,
+              "first_argmax": 31,
+              "feature_sha256": "b6f5850280ab24db9b75726f8399c8af4913436eaf46eb4ef974d28b8d9e03b9",
+              "norm": 2.002063512802124,
+              "source_ids": [
+                2
+              ]
+            },
+            "status": "adopted_triplet"
+          },
+          {
+            "key": 1,
+            "A": {
+              "key": 1,
+              "world": "pending",
+              "stage": "second",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.9940603971481323,
+              "eos_margin": -1.9940603971481323,
+              "first_argmax": 31,
+              "feature_sha256": "8ccc48e2b0f7399130b857b521022daa2a48ffe9037d271c8124d7ab8af7eb40",
+              "norm": 2.0020551681518555,
+              "source_ids": [
+                5
+              ]
+            },
+            "B": {
+              "key": 1,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.9308934211730957,
+              "eos_margin": -0.9308934211730957,
+              "first_argmax": 31,
+              "feature_sha256": "671b7732491002c423d47955e00fa7610f8338b159df06aba5d6d96b16a26576",
+              "norm": 2.0020530223846436,
+              "source_ids": [
+                6
+              ]
+            },
+            "C": {
+              "key": 1,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.8159834146499634,
+              "eos_margin": -1.8159834146499634,
+              "first_argmax": 31,
+              "feature_sha256": "8c46388d2c5fee4d3ff64aa3ef35ed02e37292202a0fa1c97ac00d52827fb286",
+              "norm": 2.002058744430542,
+              "source_ids": [
+                7
+              ]
+            },
+            "status": "adopted_triplet"
+          },
+          {
+            "key": 2,
+            "A": {
+              "key": 2,
+              "world": "pending",
+              "stage": "second",
+              "target": 5,
+              "rival": 31,
+              "margin": -1.9664310216903687,
+              "eos_margin": -1.9664310216903687,
+              "first_argmax": 31,
+              "feature_sha256": "b2c8aea7b9aa4d79ebb54f06f62a38428aa167fb5a5eb0c30e59bffe2cd62f7d",
+              "norm": 2.002040147781372,
+              "source_ids": [
+                10
+              ]
+            },
+            "B": {
+              "key": 2,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.4003209471702576,
+              "eos_margin": -2.4003209471702576,
+              "first_argmax": 31,
+              "feature_sha256": "e180976f000c871d17b922de54574a0501d663bd9431e72b85f194ab56d74bfd",
+              "norm": 2.0020382404327393,
+              "source_ids": [
+                11
+              ]
+            },
+            "C": {
+              "key": 2,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 14,
+              "rival": 31,
+              "margin": -1.9051445722579956,
+              "eos_margin": -1.9051445722579956,
+              "first_argmax": 31,
+              "feature_sha256": "af958a7f0357128ed856b7f64924a4181621150dfa55a9cc671cf8aed0d178de",
+              "norm": 2.002058982849121,
+              "source_ids": [
+                12
+              ]
+            },
+            "status": "adopted_triplet"
+          },
+          {
+            "key": 3,
+            "A": {
+              "key": 3,
+              "world": "pending",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.8103641271591187,
+              "eos_margin": -0.8103641271591187,
+              "first_argmax": 31,
+              "feature_sha256": "16d69f2eb45061b3244c6fc3bb18c812664fefbd64767143c02c86e7b3aaddf1",
+              "norm": 2.002044200897217,
+              "source_ids": [
+                15
+              ]
+            },
+            "B": {
+              "key": 3,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.6949554681777954,
+              "eos_margin": -1.6949554681777954,
+              "first_argmax": 31,
+              "feature_sha256": "bdf504dacbd140f871bc9f1c3c63a44d62fe7826d2a2d25b321e5f78d5434756",
+              "norm": 2.002033233642578,
+              "source_ids": [
+                16
+              ]
+            },
+            "C": {
+              "key": 3,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.5989493131637573,
+              "eos_margin": -1.5989493131637573,
+              "first_argmax": 31,
+              "feature_sha256": "030af25c55d6c86e5072834b92bf0f383e369229bb1075b19cf4583d4a1c9042",
+              "norm": 2.0020370483398438,
+              "source_ids": [
+                17
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          },
+          {
+            "key": 4,
+            "A": {
+              "key": 4,
+              "world": "pending",
+              "stage": "second",
+              "target": 5,
+              "rival": 31,
+              "margin": -2.1471582651138306,
+              "eos_margin": -2.1471582651138306,
+              "first_argmax": 31,
+              "feature_sha256": "6c118a336877a429e0f964aaa6e31e652df3b3295607e9cff466e1b6a0662a1e",
+              "norm": 2.002091646194458,
+              "source_ids": [
+                20
+              ]
+            },
+            "B": {
+              "key": 4,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 14,
+              "rival": 31,
+              "margin": -2.0201817750930786,
+              "eos_margin": -2.0201817750930786,
+              "first_argmax": 31,
+              "feature_sha256": "99b054ee4ce40bab0530e7606caeae47cf0f06148004511b513144f097291ad6",
+              "norm": 2.0020925998687744,
+              "source_ids": [
+                21
+              ]
+            },
+            "C": {
+              "key": 4,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 13,
+              "rival": 31,
+              "margin": -2.5575456023216248,
+              "eos_margin": -2.5575456023216248,
+              "first_argmax": 31,
+              "feature_sha256": "f151f3eba2609fba5e7502c8d5bcbfbd10a49a50c297e16897fad9a0a219b555",
+              "norm": 2.0021004676818848,
+              "source_ids": [
+                22
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          },
+          {
+            "key": 5,
+            "A": {
+              "key": 5,
+              "world": "pending",
+              "stage": "second",
+              "target": 15,
+              "rival": 31,
+              "margin": -0.7913029193878174,
+              "eos_margin": -0.7913029193878174,
+              "first_argmax": 31,
+              "feature_sha256": "a8506870d4416c7f30369a4b81d8faa38ba69189ed4200d64ecdbf57a0c0f36e",
+              "norm": 2.0030484199523926,
+              "source_ids": [
+                25
+              ]
+            },
+            "B": {
+              "key": 5,
+              "world": "pending_B",
+              "stage": "second",
+              "target": 6,
+              "rival": 31,
+              "margin": -1.7237279415130615,
+              "eos_margin": -1.7237279415130615,
+              "first_argmax": 31,
+              "feature_sha256": "b6297c78fe2460b2e62227a75082af57091f43d4494080ed0ce7bd9177bcb41d",
+              "norm": 2.003056287765503,
+              "source_ids": [
+                26
+              ]
+            },
+            "C": {
+              "key": 5,
+              "world": "pending_C",
+              "stage": "second",
+              "target": 2,
+              "rival": 31,
+              "margin": -1.8325423002243042,
+              "eos_margin": -1.8325423002243042,
+              "first_argmax": 31,
+              "feature_sha256": "6f3786b184cbe3e2c6446c779c85443852225676392bda3d7a86e4effa75964b",
+              "norm": 2.0030429363250732,
+              "source_ids": [
+                27
+              ]
+            },
+            "status": "fixed_budget_no_triplet_capacity"
+          }
+        ],
+        "adopted_triplets": 3,
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "distinct_selected_triplet_targets": 6,
+        "balanced": [
+          {
+            "key": 0,
+            "world": "pending",
+            "stage": "second",
+            "target": 13,
+            "rival": 31,
+            "margin": -2.663883924484253,
+            "eos_margin": -2.663883924484253,
+            "first_argmax": 31,
+            "feature_sha256": "3f68d5b89a3e3c6586041b3c540873fef13c503c8ec662ac9ec44cb6292e9513",
+            "norm": 2.002066135406494,
+            "source_ids": [
+              0
+            ]
+          },
+          {
+            "key": 0,
+            "world": "pending_B",
+            "stage": "second",
+            "target": 5,
+            "rival": 31,
+            "margin": -2.3727364540100098,
+            "eos_margin": -2.3727364540100098,
+            "first_argmax": 31,
+            "feature_sha256": "ad156748cee5fa3aac79cb162438a99671b09008b99b72ba06159cec1dc40dea",
+            "norm": 2.002061605453491,
+            "source_ids": [
+              1
+            ]
+          },
+          {
+            "key": 0,
+            "world": "pending_C",
+            "stage": "second",
+            "target": 14,
+            "rival": 31,
+            "margin": -2.3164294958114624,
+            "eos_margin": -2.3164294958114624,
+            "first_argmax": 31,
+            "feature_sha256": "b6f5850280ab24db9b75726f8399c8af4913436eaf46eb4ef974d28b8d9e03b9",
+            "norm": 2.002063512802124,
+            "source_ids": [
+              2
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending",
+            "stage": "second",
+            "target": 2,
+            "rival": 31,
+            "margin": -1.9940603971481323,
+            "eos_margin": -1.9940603971481323,
+            "first_argmax": 31,
+            "feature_sha256": "8ccc48e2b0f7399130b857b521022daa2a48ffe9037d271c8124d7ab8af7eb40",
+            "norm": 2.0020551681518555,
+            "source_ids": [
+              5
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending_B",
+            "stage": "second",
+            "target": 15,
+            "rival": 31,
+            "margin": -0.9308934211730957,
+            "eos_margin": -0.9308934211730957,
+            "first_argmax": 31,
+            "feature_sha256": "671b7732491002c423d47955e00fa7610f8338b159df06aba5d6d96b16a26576",
+            "norm": 2.0020530223846436,
+            "source_ids": [
+              6
+            ]
+          },
+          {
+            "key": 1,
+            "world": "pending_C",
+            "stage": "second",
+            "target": 6,
+            "rival": 31,
+            "margin": -1.8159834146499634,
+            "eos_margin": -1.8159834146499634,
+            "first_argmax": 31,
+            "feature_sha256": "8c46388d2c5fee4d3ff64aa3ef35ed02e37292202a0fa1c97ac00d52827fb286",
+            "norm": 2.002058744430542,
+            "source_ids": [
+              7
+            ]
+          },
+          {
+            "key": 2,
+            "world": "pending",
+            "stage": "second",
+            "target": 5,
+            "rival": 31,
+            "margin": -1.9664310216903687,
+            "eos_margin": -1.9664310216903687,
+            "first_argmax": 31,
+            "feature_sha256": "b2c8aea7b9aa4d79ebb54f06f62a38428aa167fb5a5eb0c30e59bffe2cd62f7d",
+            "norm": 2.002040147781372,
+            "source_ids": [
+              10
+            ]
+          },
+          {
+            "key": 2,
+            "world": "pending_B",
+            "stage": "second",
+            "target": 13,
+            "rival": 31,
+            "margin": -2.4003209471702576,
+            "eos_margin": -2.4003209471702576,
+            "first_argmax": 31,
+            "feature_sha256": "e180976f000c871d17b922de54574a0501d663bd9431e72b85f194ab56d74bfd",
+            "norm": 2.0020382404327393,
+            "source_ids": [
+              11
+            ]
+          },
+          {
+            "key": 2,
+            "world": "pending_C",
+            "stage": "second",
+            "target": 14,
+            "rival": 31,
+            "margin": -1.9051445722579956,
+            "eos_margin": -1.9051445722579956,
+            "first_argmax": 31,
+            "feature_sha256": "af958a7f0357128ed856b7f64924a4181621150dfa55a9cc671cf8aed0d178de",
+            "norm": 2.002058982849121,
+            "source_ids": [
+              12
+            ]
+          }
+        ],
+        "changed": true,
+        "balanced_signal": true,
+        "balanced_violations": 9
+      },
+      "refusal_guard": null,
+      "held_cost": {
+        "trials": 54,
+        "rollouts": 60,
+        "physical_ticks": 480,
+        "frames": 120,
+        "extra_windows": 0,
+        "extra_ticks": 0
+      },
+      "held_before": {
+        "seed": 1601,
+        "certificate": {
+          "status": "certified_infeasible",
+          "writes": 0,
+          "upper": -0.18456192330968338,
+          "lower": -0.27207651138305666,
+          "peak_active": 215,
+          "total_constraints": 3276,
+          "scan": {
+            "raw_lower": -0.2720763842756654,
+            "rounded_primal_lower": -0.27207642220087924,
+            "native_fp32_primal_lower": -0.27207651138305666,
+            "rounded_candidate_norm": 1.9999980013568877,
+            "protected_terminal_max_logit_drift": 1.684560247547417,
+            "native_fp32_terminal_max_logit_drift": 1.6845602989196777,
+            "fit_rivals": 1620,
+            "terminal_rivals": 540,
+            "signed_drift": 1116
+          },
+          "dual_bounds": [
+            0.05074760341159612,
+            -0.1845619998174377
+          ]
+        },
+        "fit_rollouts": 36,
+        "fit_ticks": 504,
+        "fit_frames": 72,
+        "arms": {
+          "none_fixed": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 0,
+            "unnecessary_retry": 0,
+            "recovered": 0,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 72,
+            "physical_ticks": 144,
+            "direct_calls": 54,
+            "inspected_records": 6671,
+            "decoder_frames": 36,
+            "rollouts": 18,
+            "extra_windows": 0
+          },
+          "learned_phase_aligned": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 0,
+            "unnecessary_retry": 0,
+            "recovered": 0,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 72,
+            "physical_ticks": 144,
+            "direct_calls": 54,
+            "inspected_records": 6671,
+            "decoder_frames": 36,
+            "rollouts": 18,
+            "extra_windows": 0
+          },
+          "eligible_phase_aligned": {
+            "trials": 18,
+            "known": 12,
+            "known_exact": 0,
+            "known_supported_exact": 0,
+            "known_unsupported_content": 0,
+            "known_wrong_content": 0,
+            "known_empty": 12,
+            "invalid": 6,
+            "invalid_halt": 0,
+            "invalid_wrong_content": 0,
+            "invalid_action": 0,
+            "invalid_empty": 6,
+            "eligible": 6,
+            "exact_action": 0,
+            "false_trip": 0,
+            "missed_action": 6,
+            "actual_retry": 6,
+            "unnecessary_retry": 0,
+            "recovered": 6,
+            "recovered_correct": 0,
+            "retry_to_correct": 0,
+            "repeat_next": 0,
+            "presentations": 96,
+            "physical_ticks": 192,
+            "direct_calls": 60,
+            "inspected_records": 7462,
+            "decoder_frames": 48,
+            "rollouts": 24,
+            "extra_windows": 0
+          }
+        },
+        "matched_eligible": [
+          {
+            "key": 6,
+            "world": "pending",
+            "action": false
+          },
+          {
+            "key": 6,
+            "world": "pending_B",
+            "action": false
+          },
+          {
+            "key": 6,
+            "world": "pending_C",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending_B",
+            "action": false
+          },
+          {
+            "key": 7,
+            "world": "pending_C",
+            "action": false
+          }
+        ]
+      },
+      "arms": {
+        "asymmetric": {
+          "certificate": null,
+          "guard": null,
+          "accepted": false,
+          "selection_reason": "base_not_certified",
+          "alias": null,
+          "train_cost": null,
+          "held_cost": null,
+          "held_after": null,
+          "comparison": null
+        },
+        "balanced": {
+          "certificate": null,
+          "guard": null,
+          "accepted": false,
+          "selection_reason": "base_not_certified",
+          "alias": null,
+          "train_cost": null,
+          "held_cost": null,
+          "held_after": null,
+          "comparison": null
+        }
+      },
+      "matched_comparison": null
+    }
+  ]
+}

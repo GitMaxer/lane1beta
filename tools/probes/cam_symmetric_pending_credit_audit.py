@@ -104,7 +104,7 @@ def _verify_reference(f):
         if asym["update"] is not None:assert asym["update"]["status"]==old["update"]["status"]
     return True
 
-def _common_refusal_guard(f,X,Y,banks,eos,halt):
+def _common_refusal_guard(f,X,Y,banks,eos,halt,*,fit_cap=48):
     seen={(data_sha256(torch.from_numpy(x)),int(y)) for x,y in zip(X,Y,strict=True)}
     xx=[];yy=[];ids=[]
     for r in f["train_before"]:
@@ -118,8 +118,8 @@ def _common_refusal_guard(f,X,Y,banks,eos,halt):
             if key in seen:continue
             seen.add(key);xx.append(x);yy.append(y);ids.append(dict(key=r["key"],world=r["world"],position=pos,target=target,feature_sha256=digest))
     total=len(banks["asymmetric"][0])+len(ids)
-    receipt=dict(added=len(ids),total_fit_rows=total,capacity_admitted=total<=48,rows=ids)
-    if total<=48 and xx:
+    receipt=dict(added=len(ids),total_fit_rows=total,capacity_admitted=total<=fit_cap,rows=ids)
+    if total<=fit_cap and xx:
         for name,(a,b,t) in list(banks.items()):
             assert not ({(data_sha256(torch.from_numpy(x)),int(y)) for x,y in zip(a[len(X):],b[len(Y):],strict=True)}&{(data_sha256(torch.from_numpy(x)),y) for x,y in zip(xx,yy,strict=True)})
             banks[name]=(np.concatenate((a,np.asarray(xx,np.float32))),np.concatenate((b,np.asarray(yy,np.int64))),t)

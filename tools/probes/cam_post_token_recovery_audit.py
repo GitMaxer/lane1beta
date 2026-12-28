@@ -8,7 +8,7 @@ from tools.probes.cam_terminal_capture_recovery_audit import audit_delivery,expe
 
 CAPS=(1,2,4)
 
-def audit_train(f):
+def audit_train(f,*,answer_worlds=("A","B")):
     train=f["train_attempts"];base=train[0]["fit"];assert train and train[0]["cap"]==0
     eligible=[i for i,b in enumerate(base) if b["conditional"][0]["eventful"] and not b["conditional"][1]["eventful"]]
     for b in base:
@@ -30,7 +30,7 @@ def audit_train(f):
             assert x["receipt"]==dict(primary_prefix_exact=prefix,direct_recovery=w["direct"],adopted=adopt,status="direct_adopted" if adopt else "nonidentical_primary" if not prefix else "no_direct_recovery")
             if adopt:fit[x["index"]]=r;adopted+=1
         assert fit==a["fit"]
-        admission,selected,protected=expected_admission(f,fit)
+        admission,selected,protected=expected_admission(f,fit,answer_worlds=answer_worlds)
         assert a["admission"]==admission and a["selected"]==selected and a["protected"]==protected
         u=a["update"];assert bool(u)==bool(selected and protected)
         cert=None

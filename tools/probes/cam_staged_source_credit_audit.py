@@ -22,7 +22,7 @@ def capture(rows,W,keys,eos,next_id,halt,anchor,source,train=False,worlds=WORLD)
             a=r["arms"][name];obs=r["observed"][name];cost["trials"]+=1
             assert a["source_sha256"]==source and a["anchor"]==anchor and a["state_restored"] and a["staged_decoder_rollback"] and not a["execution_permitted"]
             assert a["eos_id"]==eos and a["next_token_id"]==next_id and a["recovery_windows"]==1
-            assert a["first_events"] is (r["world"] not in ("pending","pending_B"))
+            assert a["first_events"] is (r["world"] not in ("pending","pending_B","pending_C"))
             first=a["first"];second=a["second"];cue=first["cues"][0];dec=first["decision"]
             expect_eligible=bool(dec["status"]==cue["scope_status"]=="known" and dec["allowed_ids"] and not cue["supported"]
                 and cue["state"] in ("pending","searched_miss") and ((cue["state"]=="pending")==(cue["gate_attempts"]==0)==(cue["actual_direct_calls_at_cue"]==0)))

@@ -44,13 +44,13 @@ def audit_delivery(o,cap):
     assert o["extra_ticks"]==offset-windows[0]["actual_ticks"]
     return dict(extra_windows=o["extra_windows"],extra_ticks=o["extra_ticks"],direct=not events[0] and any(events[1:]),first_ticks=windows[0]["actual_ticks"])
 
-def expected_admission(f,fit):
+def expected_admission(f,fit,*,answer_worlds=("A","B")):
     """Independently reconstruct the complete unchanged admission criteria."""
     answer=[];invalid=[];retry=[];selected=[]
     def both(r):return len(r["conditional"])==2 and all(x["eventful"] for x in r["conditional"])
     for j in f["train_keys"]:
         group={r["world"]:r for r in fit if r["key"]==j}
-        a=[group[w] for w in ("A","B")]
+        a=[group[w] for w in answer_worlds]
         if all(both(r) and r["cues"][0]["state"]=="supported" and r["conditional"][1]["argmax"]==f["eos_id"] for r in a):
             answer.append(j);selected.extend((j,r["world"],0) for r in a)
         b=[group[w] for w in ("conflict","unknown")]
@@ -62,7 +62,7 @@ def expected_admission(f,fit):
                 retry.append([j,r["world"]]);selected.extend((j,r["world"],p) for p in (0,1))
     admission=dict(answer_keys=answer,refusal_keys=invalid,retry_keys=retry)
     if not answer or len(invalid)<2 or not retry:return admission,[],[]
-    guard=[[r["key"],r["world"],1] for r in fit if r["world"] in ("A","B") and r["expected"] is not None
+    guard=[[r["key"],r["world"],1] for r in fit if r["world"] in answer_worlds and r["expected"] is not None
            and r["conditional"][1]["eventful"] and r["conditional"][1]["argmax"]==f["eos_id"]]
     return admission,[list(x) for x in selected],guard
 

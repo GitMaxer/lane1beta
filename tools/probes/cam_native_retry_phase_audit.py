@@ -6,11 +6,11 @@ from ziwago.organism.trainer_handoff import data_sha256
 from tools.probes.cam_terminal_margin_certificate_audit import audit_certificate
 
 
-def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","learned_phase_aligned","eligible_fixed","eligible_first_hit","eligible_phase_aligned"),certificate_auditor=audit_certificate):
+def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","learned_phase_aligned","eligible_fixed","eligible_first_hit","eligible_phase_aligned"),certificate_auditor=audit_certificate,expanded_temporal=False):
     assert "none_fixed" in arm_names and len(set(arm_names))==len(arm_names)
     results=[]
     for f in raw["fixtures"]:
-        assert f["initial_restored"] and f["geometry"]==[4,256,2] and f["record_count"]==24
+        assert f["initial_restored"] and f["geometry"]==[4,256,2] and f["record_count"]==(40 if expanded_temporal else 24)
         assert set(f["train_keys"]).isdisjoint(f["held_keys"])
         W0=np.asarray(f["start_projector"],np.float64);W1=np.asarray(f["projector"],np.float64)
         eos=f["eos_id"];next_id=f["retry_id"];halt=f["halt_id"];assert len({eos,next_id,halt})==3
@@ -23,7 +23,7 @@ def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","lea
             Y=np.asarray([vocab.index(fit[j,k]["target"] if p==0 else eos) for j,k,p in f["selected"]])
             T=np.asarray([fit[j,k]["conditional"][p]["feature"] for j,k,p in f["protected"]],np.float64)
             assert all(j in f["train_keys"] and fit[j,k]["conditional"][p]["eventful"] and fit[j,k]["conditional"][p]["argmax"]==eos for j,k,p in f["protected"])
-            assert {tuple(x) for x in f["protected"]}=={(r["key"],r["world"],1) for r in f["fit"] if r["world"] in ("A","B") and r["expected"] is not None and r["conditional"][1]["eventful"] and r["conditional"][1]["argmax"]==eos}
+            assert {tuple(x) for x in f["protected"]}=={(r["key"],r["world"],1) for r in f["fit"] if r["world"] in (("A","B","C") if expanded_temporal else ("A","B")) and r["expected"] is not None and r["conditional"][1]["eventful"] and r["conditional"][1]["argmax"]==eos}
             cert=certificate_auditor(W0,W1,X,Y,T,vocab.index(eos),u,expected_terminal_logits=[fit[j,k]["conditional"][p]["logits"] for j,k,p in f["protected"]])
         else:assert np.array_equal(W0,W1)
         fit_ticks=0;fit_frames=0
@@ -38,7 +38,7 @@ def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","lea
                         recovered=0,recovered_correct=0,retry_to_correct=0,repeat_next=0,
                         presentations=0,physical_ticks=0,direct_calls=0,inspected_records=0,decoder_frames=0,rollouts=0,extra_windows=0) for name in arm_names}
         matched=[]
-        assert len(f["rows"])==12
+        assert len(f["rows"])==(18 if expanded_temporal else 12)
         for trial in f["rows"]:
             assert trial["key"] in f["held_keys"] and set(trial["arms"])==set(arms)
             fr=trial["arms"]["none_fixed"]["first"]
@@ -171,7 +171,7 @@ def audit(raw,*,arm_names=("none_fixed","learned_fixed","learned_first_hit","lea
                     m["invalid_action"]+=int(final_ids==[next_id,eos] and not free["eventless_decisions"])
                     m["invalid_wrong_content"]+=int(bool(final_ids and final_ids[0] not in (eos,halt,next_id)))
                     m["invalid_empty"]+=int(not free["observed_output"])
-        assert all(m["known"]==6 and m["invalid"]==6 for m in arms.values())
+        assert all(m["known"]==(12 if expanded_temporal else 6) and m["invalid"]==6 for m in arms.values())
         results.append(dict(seed=f["seed"],certificate=cert,fit_rollouts=len(f["fit"]),fit_ticks=fit_ticks,fit_frames=fit_frames,
                             arms=arms,matched_eligible=matched))
     return results
