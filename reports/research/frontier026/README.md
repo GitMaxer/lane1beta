@@ -112,3 +112,32 @@ remains eventless independent of tested gains, localize the CONTINUE-to-STOP
 physical transition under the quarantined view rather than attenuating
 indefinitely. If a candidate qualifies, validate independent seeds, full
 B waves, A/B free retention and causal-path gates before deployment.
+
+
+## Completed native result (2026-12-29 EET)
+
+[Run 52394955062](https://github.com/GitMaxer/lane1beta/actions/runs/52394955062)
+([aggregate evidence](https://github.com/GitMaxer/lane1beta/actions/runs/52394955062/artifacts/18090769226))
+completed on `d5b8323ca45c90058d4ab8e86de5b698df404499`: 60 contracts and 14 subtests, three native
+32-ID gain-transmission arms, full 50,257-ID run 520.09 s / 989.5 MiB peak.
+A acquisition 8/8, all four heldout newly exact; fixed 528 constraints.
+All three factors verified actual SLL and dendritic batch gain, real target
+write, 10 ticks, one SLL update, two dendritic updates, one hippocampal
+episode per arm. Physical CONTINUE yes, STOP no in every arm.
+
+| Factor | Dendritic batch gain | Quarantined old | Released old ratio | Released A | Released B |
+|---|---:|---|---:|---:|---:|
+| 1 | 2.063495 | unavailable (both old CONTINUE) | 33.360929 | 7/8 | 0/8 |
+| 0.5 | 1.031748 | unavailable (both old CONTINUE) | 32.162466 | 7/8 | 0/8 |
+| 0.25 | 0.515874 | unavailable (both old CONTINUE) | 31.562929 | 7/8 | 0/8 |
+
+All new CONTINUE teacher reads eventless. Released old violations 356
+per arm, worst A-train-0-white CONTINUE full-vocab margin. All rejected,
+pending address remained quarantined, no installed candidate, exact
+pre-B restoration. The combined two-anchor ratios are not comparable
+as if they were the 02.5 single-anchor ratios. Smaller gains attenuated
+the input but did not solve physical observability or retention.
+Representation diagnostics (Frontier 03.1) will separately investigate
+upstream semantic geometry; causality of representation failure is not
+established by these results. The CONTINUE-to-STOP transition remains
+an open physical mechanism.
