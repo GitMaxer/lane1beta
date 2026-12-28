@@ -1,188 +1,190 @@
+<p align="right"><strong>English</strong> &nbsp;·&nbsp; <a href="translations/ru/README.md">Русский</a></p>
+
 [![SDO Lab — Lane 1 Beta · Spiking Digital Organism](docs/media/lane-1.webp)](https://lane.digital-spik-1411.chatgpt.site/)
 
 <p align="center">
-  <a href="https://lane.digital-spik-1411.chatgpt.site/#lab/42"><strong>Открыть запись</strong></a> &nbsp;·&nbsp;
-  <a href="https://lane.digital-spik-1411.chatgpt.site/#architecture/answer">Архитектура</a> &nbsp;·&nbsp;
-  <a href="docs/STATUS.md">Результаты</a> &nbsp;·&nbsp;
-  <a href="https://lane.digital-spik-1411.chatgpt.site/#partnership">Сотрудничество</a>
+  <a href="https://lane.digital-spik-1411.chatgpt.site/#lab/42"><strong>Explore the recording</strong></a> &nbsp;·&nbsp;
+  <a href="https://lane.digital-spik-1411.chatgpt.site/#architecture/answer">Architecture</a> &nbsp;·&nbsp;
+  <a href="docs/STATUS.md">Results</a> &nbsp;·&nbsp;
+  <a href="https://lane.digital-spik-1411.chatgpt.site/#partnership">Collaborate</a>
 </p>
 
-# Lane 1 · цифровой организм
+# Lane 1 · A spiking digital organism
 
-**Может ли запас энергии изменить ответ сети при тех же весах и том же вопросе?**
+**Can a network’s energy reserves change its answer when the prompt and weights stay the same?**
 
-[SDO Lab](https://lane.digital-spik-1411.chatgpt.site/#about) — некоммерческая лаборатория, которая исследует рекуррентные спайковые сети. **Lane 1** — первая модель на архитектуре **Lane**. Между шагами генерации она сохраняет внутреннее состояние. Следующий токен зависит от того, какие нейроны послали импульсы и когда это произошло.
+[SDO Lab](https://lane.digital-spik-1411.chatgpt.site/#about) is a nonprofit research lab studying recurrent spiking neural networks. **Lane 1** is the first model built on the **Lane** architecture. It carries its internal state from one generation step to the next. The next token depends in part on which neurons fire and when.
 
-Наша цель — создать цифровой организм, способный непрерывно учиться и развиваться. Мы изучаем, как связь физиологии, памяти и речи может помочь ему адаптироваться к новым условиям и находить неожиданные решения.
+Our goal is to build a digital organism that can keep learning throughout its lifetime. We study how the interplay between physiology, memory and language might help it adapt to new conditions and find creative solutions.
 
-## Один ответ за 34 тика
+## One response in 34 ticks
 
-> **Вопрос**　What do neurons transmit?
+> **Prompt**　What do neurons transmit?
 >
 > **Lane 1**　`electrical... electrical..`
 
-Для этой записи компактную версию Lane 1 обучили на одной паре «вопрос — ответ» и повторили тот же вопрос. В ответе сохранены повторы и пунктуация. [Запись можно разобрать по тикам в браузере](https://lane.digital-spik-1411.chatgpt.site/#lab/40) без установки и загрузки весов.
+We trained a compact version of Lane 1 on a single question–answer pair, then asked it the same question. The output above preserves every repetition and punctuation mark. [Step through the recording in your browser](https://lane.digital-spik-1411.chatgpt.site/#lab/40) without installing software or downloading weights.
 
-[![На тике 40 выбран первый токен electrical. На тике 42 зарегистрирован пик в 110 спайков. На тике 68 выбран конец ответа. Уровень ATP снижается, аденозина — растёт.](docs/media/response.svg)](https://lane.digital-spik-1411.chatgpt.site/#lab/42)
+[![Lane 1 selected electrical at tick 40. Activity peaked at 110 spikes at tick 42. The response ended at tick 68. ATP fell while adenosine rose.](docs/media/response.en.svg)](https://lane.digital-spik-1411.chatgpt.site/#lab/42)
 
-Первое `electrical` появилось на [тике 40](https://lane.digital-spik-1411.chatgpt.site/#lab/40). Пик активности пришёлся **на два тика позже**. Из 110 спайков 89 зарегистрированы в колонке C1 и 21 в C2. На [тике 68](https://lane.digital-spik-1411.chatgpt.site/#lab/68) сеть выбрала EOS — конец ответа.
+Lane 1 first selected `electrical` at [tick 40](https://lane.digital-spik-1411.chatgpt.site/#lab/40). Activity peaked **two ticks later**. Of the 110 spikes recorded at that peak, 89 came from column C1 and 21 from C2. At [tick 68](https://lane.digital-spik-1411.chatgpt.site/#lab/68), the network selected the end-of-sequence token (EOS).
 
-За это время средний уровень ATP снизился, а аденозина вырос. Чтобы установить, влияет ли это на выбор слова, нужно повторить запрос при фиксированных весах и целенаправленно изменить один параметр состояния.
+Mean ATP fell and mean adenosine rose during the response. To test whether either change affected token selection, we would need to repeat the prompt with fixed weights and vary one state variable at a time.
 
 <details>
-<summary>Данные записи и расчёт графика</summary>
+<summary>Recording details and how to read the chart</summary>
 
-Запись от 27 декабря 2026 года на [ревизии 1a05553](https://github.com/GitMaxer/lane1beta/commit/1a055539cb67f38c68f983d349c4dc9464847e33) · 4 колонки × 128 нейронов · seed 42 · [условия записи](https://lane.digital-spik-1411.chatgpt.site/capture.txt).
+Recorded on December 27, 2026 at [commit 1a05553](https://github.com/GitMaxer/lane1beta/commit/1a055539cb67f38c68f983d349c4dc9464847e33) · 4 columns × 128 neurons · seed 42 · [recording setup](https://lane.digital-spik-1411.chatgpt.site/capture.txt).
 
-- В [журнале JSONL](https://lane.digital-spik-1411.chatgpt.site/lane-1-4x128.jsonl) каждый столбец показывает длину массива `spikes` в записи `type=tick`. Сумма за тики 35–68 составляет 701 спайк. Список `active` задаёт наблюдаемые колонки. По остальным колонкам вывод о молчании сделать нельзя.
-- Кривые показывают средние значения `atp` и `ado` по четырём колонкам на каждом тике. У каждой кривой своя шкала. Один тик равен 1 мс модельного времени.
-- Строка токенов построена по `choice.tick`, `choice.piece` и `choice.token`. Восемь решений включают семь токенов текста и EOS (`50256`). Итоговая строка взята из `final.text`, причина остановки — `final.reason = learned_eos`.
+- Each bar counts the entries in the `spikes` array of a `type=tick` record in the [JSONL trace](https://lane.digital-spik-1411.chatgpt.site/lane-1-4x128.jsonl). Ticks 35–68 contain 701 recorded spikes. The `active` list identifies the observed columns. We cannot infer silence in unobserved columns.
+- The two lines show mean `atp` and `ado` across all four columns at each tick. Each line has its own scale. One tick represents 1 ms of model time.
+- The token row uses `choice.tick`, `choice.piece` and `choice.token`. Eight decisions produced seven text tokens and EOS (`50256`). The response comes from `final.text`. The recorded stop condition was `final.reason = learned_eos`.
 
 </details>
 
-## Архитектура
+## Architecture
 
-[![Запрос и память задают контекст. События Cortex и NeuroMesh поступают в Coincidence SLL. Выбранный токен дополняет контекст следующего шага.](docs/media/architecture.svg)](docs/ARCHITECTURE.md)
+[![The prompt and memory provide context. Cortex and NeuroMesh send events to Coincidence SLL. Each selected token extends the context for the next step.](docs/media/architecture.en.svg)](docs/ARCHITECTURE.md)
 
-На каждом тике таламус направляет сигналы в активные колонки коры. Внутри шага Cortex модуль **NeuroMesh** объединяет события из разных зон. **Coincidence SLL** учитывает, какие события совпали во времени, и через `w_projector` вычисляет оценки токенов. Выбранный токен дополняет уже написанную часть ответа.
+At each tick, the thalamus routes signals to active cortical columns. Within the Cortex step, **NeuroMesh** integrates events across zones. **Coincidence SLL** detects events that coincide in time and uses `w_projector` to score tokens. The selected token extends the response so far.
 
-Основной класс Lane 1 в коде называется [`Flat`](ziwago/organism/flat.py), а пакет — `ziwago`. Режим запроса и настройки памяти, химии и пластичности определяют, какие из показанных ниже связей активны на каждом шаге.
+The main Lane 1 class is [`Flat`](ziwago/organism/flat.py) in the `ziwago` package. The query mode and the settings for memory, chemistry and plasticity determine which connections are active at each step.
 
 <details>
-<summary>Модули и обратные связи</summary>
+<summary>Modules and feedback loops</summary>
 
 ```mermaid
 flowchart TD
-    Input["Текст / сенсорный вектор"] --> Query["Lane 1 · подготовка запроса и полюсов"]
-    Query --> Life["IntegratedOrganism · физический тик"]
-    Chem["Физиология и зональная химия"] --> Life
-    Life --> Relay["Таламус FO/HO, TRN, маршрутизация"]
-    Relay --> Cortex["MoE · активные колонки, дендриты, FF/FB/REC"]
+    Input["Text or sensory vector"] --> Query["Lane 1 · prepare query and poles"]
+    Query --> Life["IntegratedOrganism · physical tick"]
+    Chem["Physiology and local chemistry"] --> Life
+    Life --> Relay["Thalamus · FO, HO, TRN and routing"]
+    Relay --> Cortex["MoE · active columns, dendrites, FF/FB/REC"]
     Life --> Cortex
-    Cortex --> Mesh["NeuroMesh · интеграция зональных событий"]
-    Mesh --> Frames["События Mesh и зональные кадры"]
+    Cortex --> Mesh["NeuroMesh · integrate events across zones"]
+    Mesh --> Frames["Mesh events and zone frames"]
     Cortex --> Frames
-    Frames --> SLL["Coincidence SLL · временные признаки → w_projector"]
-    SLL --> Token["Оценки токенов → выбор"]
-    Cortex --> Feedback["L5/L6, рабочее пространство, AST, межоцепция"]
+    Frames --> SLL["Coincidence SLL · temporal features → w_projector"]
+    SLL --> Token["Token scores → selection"]
+    Cortex --> Feedback["L5/L6, workspace, AST, interoception"]
     Feedback --> Life
     Life --> Chem
-    Life --> Hippo["Гиппокамп · эпизодическое состояние"]
-    Query --> Context["Контекст · readout, TDR, эпизоды, BA44, CA3 при доступности"]
+    Life --> Hippo["Hippocampus · episodic state"]
+    Query --> Context["Context · readout, TDR, episodes, BA44, CA3 when available"]
     Hippo --> Context
-    Context --> Drive["Lane 1 · сборка контекста и передача в Mesh"]
+    Context --> Drive["Lane 1 · assemble context and feed it to Mesh"]
     Query --> Drive
     Drive --> Life
-    Token --> Prefix["Префикс следующего токена"]
+    Token --> Prefix["Prefix for the next token"]
     Prefix --> Drive
 ```
 
-`CorticalSynapticMesh.integrate()` вызывается внутри шага Cortex. Контекст памяти и синтаксиса влияет на вход до декодирования. Их оценки не прибавляются к выходу SLL отдельным слагаемым. Обратная связь колонок и химия влияют на последующие тики. См. [архитектуру](docs/ARCHITECTURE.md).
+Cortex calls `CorticalSynapticMesh.integrate()` within its step. Memory and syntax shape the input before decoding. Neither adds a separate term to the SLL output logits. Column feedback and chemistry influence subsequent ticks. See the [architecture notes](docs/ARCHITECTURE.md).
 
 </details>
 
 <details>
-<summary>Генерация одного ответа и условия остановки</summary>
+<summary>How generation starts and stops</summary>
 
 ```mermaid
 flowchart TD
-    Prompt["Запрос"] --> History{"Запрос наблюдаемой истории?"}
-    History -->|да| Recall["Ответ из журнала диалога, без декодера"]
-    History -->|нет| Prep["Lane 1 · BPE, VSA, подготовка запроса"]
-    Prep --> Cue["Контекст · запрос, префикс, доступная память и синтаксис"]
-    Cue --> Window["SLL вызывает физическое окно IntegratedOrganism"]
-    Window --> Events["Кора → NeuroMesh → временные кадры"]
-    Events --> Read["SLL · признаки → w_projector"]
-    Read --> Valid{"Есть валидное событие и распределение?"}
-    Valid -->|нет| Stop["Остановка с причиной"]
-    Valid -->|да| Pick["Выбор токена / ветви"]
-    Pick --> End{"EOS или предел длины?"}
-    End -->|нет| Prefix["Обновить префикс и динамическое состояние"]
+    Prompt["Prompt"] --> History{"Request for recorded dialogue history?"}
+    History -->|Yes| Recall["Read the dialogue log without decoding"]
+    History -->|No| Prep["Lane 1 · BPE, VSA and query preparation"]
+    Prep --> Cue["Context · prompt, prefix, available memory and syntax"]
+    Cue --> Window["SLL requests a window of IntegratedOrganism ticks"]
+    Window --> Events["Cortex → NeuroMesh → temporal frames"]
+    Events --> Read["SLL · features → w_projector"]
+    Read --> Valid{"Valid event and distribution?"}
+    Valid -->|No| Stop["Stop and record the reason"]
+    Valid -->|Yes| Pick["Select token and branch"]
+    Pick --> End{"EOS or length limit reached?"}
+    End -->|No| Prefix["Update the prefix and dynamic state"]
     Prefix --> Cue
-    End -->|да| Reply["Декодировать ответ и сохранить состояние ветви"]
+    End -->|Yes| Reply["Decode the response and save the branch state"]
 ```
 
-`pure_neural_generate_response()` использует `_language_token_distribution()` и `_language_token_components()`. Отсутствие событий, некорректные logits, EOS и лимит длины различаются в диагностике. Запрос истории диалога имеет отдельный путь наблюдаемой памяти. Режимы подготовки запроса и дополнительные окна восстановления включаются явно.
+`pure_neural_generate_response()` calls `_language_token_distribution()` and `_language_token_components()`. Diagnostics distinguish missing events, invalid logits, EOS and a length limit. Requests for dialogue history use a separate memory path. Query preparation modes and extra recovery windows require explicit activation.
 
 </details>
 
 <details>
-<summary>Бодрствование, обучение и сон</summary>
+<summary>Wakefulness, learning and sleep</summary>
 
 ```mermaid
 flowchart TD
-    Wake["Бодрствование"] --> Tick["IntegratedOrganism.tick · 1 мс"]
-    Tick --> Sense["Химия, таламус, гиппокамп, Cortex / Mesh"]
-    Sense --> Observe["Наблюдения, обратная связь, нагрузка"]
-    Observe --> Gate{"Пластичность разрешена?"}
-    Gate -->|да| Learn["Локальные обновления по доступному кредиту"]
-    Gate -->|нет| State["Продолжение динамики без обучения"]
+    Wake["Wakefulness"] --> Tick["IntegratedOrganism.tick · 1 ms"]
+    Tick --> Sense["Chemistry, thalamus, hippocampus, Cortex and Mesh"]
+    Sense --> Observe["Observations, feedback and load"]
+    Observe --> Gate{"Plasticity enabled?"}
+    Gate -->|Yes| Learn["Local updates using available credit"]
+    Gate -->|No| State["Continue state dynamics without learning"]
     Learn --> State
-    State --> SleepGate{"Переход фазы по состоянию?"}
-    SleepGate -->|нет| Tick
-    SleepGate -->|да| Sleep["NREM / SWS / REM по фазе и условиям"]
-    Sleep --> Replay["Допущенные replay / консолидация, если доступны"]
+    State --> SleepGate{"Does the state trigger a phase change?"}
+    SleepGate -->|No| Tick
+    SleepGate -->|Yes| Sleep["NREM, SWS or REM as conditions allow"]
+    Sleep --> Replay["Replay and consolidation when available and permitted"]
     Replay --> Wake
 ```
 
-Генерация не запускает полный цикл сна на каждом токене. Внешнее обучение и перенос пакетов описаны в [протоколах](docs/PROTOCOLS.md). Они требуют отдельной проверки нативного контура.
+Generating a token does not trigger a full sleep cycle. External training and package transfer require separate validation in the native loop. See the [protocols](docs/PROTOCOLS.md).
 
 </details>
 
 <details>
-<summary>Где проверять и обновлять схемы в коде</summary>
+<summary>Where to verify and update the diagrams</summary>
 
-| Граница | Источник |
+| Component | Source |
 |---|---|
-| Подготовка, окно, выбор и остановка | [flat.py](ziwago/organism/flat.py) — `_prepare_language_query`, `_language_token_components`, `_language_token_distribution`, `pure_neural_generate_response` |
-| Часы, химия, память, обратная связь | [integrated.py](ziwago/organism/integrated.py) — `tick`, `present`, `present_fast` |
-| Колонки и события Mesh | [moe_cortex.py](ziwago/cortex/moe_cortex.py) — `SparselyGatedCorticalMoE.step`, `CorticalSynapticMesh.integrate` |
-| Признаки и локальный кредит | [spiking_language.py](ziwago/cortex/spiking_language.py), [coincidence_sll.py](ziwago/cognition/language/coincidence_sll.py) |
+| Query preparation, tick window, selection and stopping | [flat.py](ziwago/organism/flat.py) — `_prepare_language_query`, `_language_token_components`, `_language_token_distribution`, `pure_neural_generate_response` |
+| Clock, chemistry, memory and feedback | [integrated.py](ziwago/organism/integrated.py) — `tick`, `present`, `present_fast` |
+| Columns and Mesh events | [moe_cortex.py](ziwago/cortex/moe_cortex.py) — `SparselyGatedCorticalMoE.step`, `CorticalSynapticMesh.integrate` |
+| Features and local credit assignment | [spiking_language.py](ziwago/cortex/spiking_language.py), [coincidence_sll.py](ziwago/cognition/language/coincidence_sll.py) |
 
-При изменении маршрута, владельца состояния, условий пластичности или остановки обновляйте соответствующую схему вместе с кодом. Проверяйте фактические вызовы и флаги. Результаты измерений храните в [STATUS](docs/STATUS.md).
+When changing routing, state ownership, plasticity conditions or stopping rules, update the corresponding diagram with the code. Verify the actual calls and flags. Record measurements in [STATUS](docs/STATUS.md).
 
 </details>
 
-## Перенос на новые примеры
+## Generalization to new examples
 
-**Назвать цвет и определить, какому предмету он принадлежит, — разные задачи.** В отдельном [эксперименте на CPU](reports/research/native_full_vocab_retention/README.md) сравнили два способа обучения выходной матрицы `W`. При генерации Lane 1 выбирала из всех **50 257 токенов** словаря GPT-2 BPE. Для зачёта требовалось самостоятельно выдать точный ответ и завершить его токеном EOS.
+**Naming a color and matching it to the right object are different tasks.** A separate [CPU experiment](reports/research/native_full_vocab_retention/README.md) compared two ways to train the output matrix `W`. During generation, Lane 1 chose from all **50,257 tokens** in the GPT-2 BPE vocabulary. An answer counted as correct only if the model generated the exact text and then selected EOS on its own.
 
-[![На новых формулировках A метод Ridge дал 1 точный ответ из 2, CE — 2 из 2. На B оба дали 2 из 2. На вопросах о ролях R результат составил 2 из 4 и 0 из 4 соответственно.](docs/media/heldout.svg)](reports/research/native_full_vocab_retention/README.md)
+[![On held-out prompts, Ridge and CE scored 1/2 and 2/2 on A. Both scored 2/2 on B. On the object–color questions in R, Ridge scored 2/4 and CE scored 0/4.](docs/media/heldout.en.svg)](reports/research/native_full_vocab_retention/README.md)
 
-В заданиях **A** и **B** назван один цвет. В **R** нужно различить цвета двух предметов.
+Each prompt in **A** and **B** names one color. In **R**, the model must keep track of two objects and their colors.
 
 > The blanket is green and the window is yellow. State the color of the blanket.
 
-Затем о той же сцене задают вопрос про окно. После этого цвета меняют местами и повторяют оба вопроса.
+The next prompt asks about the window in the same scene. We then swap the colors and repeat both questions.
 
-| Одеяло / окно | О чём вопрос | Цель | Ridge | CE |
+| Blanket / window | Asked about | Target | Ridge | CE |
 |---|---|---|---|---|
-| green / yellow | одеяло | `green` | `yellow` | `""` |
-| green / yellow | окно | `yellow` | `yellow` | `""` |
-| yellow / green | одеяло | `yellow` | `yellow` | `""` |
-| yellow / green | окно | `green` | `yellow` | `""` |
+| green / yellow | blanket | `green` | `yellow` | `""` |
+| green / yellow | window | `yellow` | `yellow` | `""` |
+| yellow / green | blanket | `yellow` | `yellow` | `""` |
+| yellow / green | window | `green` | `yellow` | `""` |
 
-На обучающих примерах R оба метода дали **4/4** точных ответа. На новых предметах Ridge четыре раза выдал `yellow`, а CE каждый раз сразу выбрал EOS (`""`). У каждого метода **0 из 2** пар, где оба ответа верны. В этом опыте перенос связи между предметом и цветом подтвердить не удалось.
+Both methods scored **4/4** on the R training examples. With new objects, Ridge returned `yellow` four times and CE immediately selected EOS every time (`""`). Neither method answered both questions correctly for either color assignment (**0/2** for each). This test found no evidence that the model could match colors to new objects.
 
 <details>
-<summary>Условия сравнения, все ответы A и B и исходные данные</summary>
+<summary>Experiment setup, all A and B responses, and source data</summary>
 
-[Ревизия fe508f8](https://github.com/GitMaxer/lane1beta/commit/fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267) · 4 колонки × 256 нейронов · seed 71 · панель `tiny` · этап A+B+R. Обучение `W` проходило вне организма, затем ответы генерировал сам организм. Здесь проверялись восемь отложенных примеров при одном значении seed. Они не дают общей оценки языковых способностей.
+[Commit fe508f8](https://github.com/GitMaxer/lane1beta/commit/fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267) · 4 columns × 256 neurons · seed 71 · `tiny` panel · A+B+R stage. We fitted `W` externally, then let the organism generate each response. This test covers eight held-out examples with a single seed. It cannot establish general language ability.
 
-| Задание | Ожидалось | Centered Ridge | Frozen-competitor CE |
+| Task | Expected | Centered Ridge | Frozen-competitor CE |
 |---|---|---|---|
-| A · цвет ленты | `green`, `yellow` | `green`, `orange` | `green`, `yellow` |
-| B · цвет воздушного змея | `orange`, `purple` | `orange`, `purple` | `orange`, `purple` |
+| A · ribbon color | `green`, `yellow` | `green`, `orange` | `green`, `yellow` |
+| B · kite color | `orange`, `purple` | `orange`, `purple` | `orange`, `purple` |
 
-- [Сценарий эксперимента](tools/probes/native_full_vocab_retention.py) и [команды воспроизведения](reports/research/native_full_vocab_retention/README.md).
-- [Журнал ответов](reports/research/native_full_vocab_retention/full-vocab-4x256.jsonl.gz) — этапы `ABR_centered_ridge` и `ABR_frozen_competitor_ce`, поля `rows[].observed_output`, `rows[].exact_eos` и `rows[].finish_reason`.
-- [Сводка](reports/research/native_full_vocab_retention/summary.json) — в `full_vocabulary.summary.comparison.cumulative_ABR` для каждого метода см. `performance`. Для `A_heldout`, `B_heldout`, `R_heldout` и `R_train` взяты `exact_eos` и `attempts`, для `role_heldout` — `same_scene_both_exact` и `same_scene_pairs`.
+- [Experiment script](tools/probes/native_full_vocab_retention.py) and [reproduction commands](reports/research/native_full_vocab_retention/README.md).
+- In the [response log](reports/research/native_full_vocab_retention/full-vocab-4x256.jsonl.gz), inspect `rows[].observed_output`, `rows[].exact_eos` and `rows[].finish_reason` for stages `ABR_centered_ridge` and `ABR_frozen_competitor_ce`.
+- In the [summary](reports/research/native_full_vocab_retention/summary.json), open `full_vocabulary.summary.comparison.cumulative_ABR` and look under `performance` for each method. The chart and training counts use `exact_eos` and `attempts` for `A_heldout`, `B_heldout`, `R_heldout` and `R_train`. The paired comparison uses `same_scene_both_exact` and `same_scene_pairs` under `role_heldout`.
 
 </details>
 
-## Быстрый старт
+## Quick start
 
-Для просмотра достаточно [интерактивной лаборатории](https://lane.digital-spik-1411.chatgpt.site/#lab). Чтобы изучить код локально, понадобятся Git и Python 3.11 или новее. Следующие команды устанавливают зависимости для CPU в виртуальное окружение и открывают справку. Чекпоинт не нужен.
+Explore the [interactive lab](https://lane.digital-spik-1411.chatgpt.site/#lab) in a browser, or use Git and Python 3.11 or later to explore the code locally. These commands create a virtual environment, install the CPU dependencies and display the CLI help. No checkpoint is required.
 
 ```bash
 git clone https://github.com/GitMaxer/lane1beta.git
@@ -195,10 +197,10 @@ python -m pip install -e ".[dev]"
 python -m ziwago --help
 ```
 
-В Windows PowerShell для активации окружения используйте `.\.venv\Scripts\Activate.ps1` вместо `source .venv/bin/activate`.
+In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` instead of `source .venv/bin/activate`.
 
 <details>
-<summary>Справка по обучению и проверка установки</summary>
+<summary>Training commands and installation checks</summary>
 
 ```bash
 python -m training.native.run_ziwago_v19 --help
@@ -207,7 +209,7 @@ python -m training.trace_first.train_trace_first --help
 python -m training.readout.slot_reintegration_candidate --help
 ```
 
-Для проверки в чистой копии репозитория подготовьте файлы Wave42 и соберите список тестов, как в [GitHub Actions](.github/workflows/tests.yml).
+In a fresh checkout, prepare the Wave42 files, collect the tests and run the archive boundary check as in [GitHub Actions](.github/workflows/tests.yml).
 
 ```bash
 python -m tools.probes.prepare_wave42_release_source_qualification --record wave42-release-01d21b2
@@ -217,27 +219,29 @@ python -m pytest tests/test_archive_boundary.py -q
 
 </details>
 
-Перед экспериментами прочитайте [правила лаборатории](AGENTS.md). На Windows запускайте тяжёлые процессы через [limited_run.py](tools/limited_run.py). Явно указывайте источник и новый путь для результатов. Не перезаписывайте мастер-чекпоинт.
+Read the [lab guidelines](AGENTS.md) before running experiments. On Windows, run resource-intensive jobs through [limited_run.py](tools/limited_run.py). Specify the source explicitly and write results to a new path. Never overwrite the master checkpoint.
 
-## Путеводитель по проекту
+## Project guide
 
-| Хочу понять | Куда смотреть |
+The technical guides and measurement log are in Russian. The Wave42 and full-vocabulary reports are in English.
+
+| Research question | Resources |
 |---|---|
-| Как связаны спайки, память и речь | [Архитектура](docs/ARCHITECTURE.md) · [Интерактивная карта](https://lane.digital-spik-1411.chatgpt.site/#architecture) |
-| Как обучать отдельные модули | [Тренеры и режимы запуска](training/README.md) |
-| Как проверить перенос и восстановить состояние | [Протоколы](docs/PROTOCOLS.md) |
-| Какие результаты воспроизводятся и где остаются ограничения | [Журнал измерений](docs/STATUS.md) · [Проверка Wave42](docs/archive/PRIMARY_RELEASE_WAVE42_QUALIFICATION_2026-12-28.md) |
+| How do spikes, memory and speech interact? | [Architecture](docs/ARCHITECTURE.md) · [Interactive map](https://lane.digital-spik-1411.chatgpt.site/#architecture) |
+| How can I train individual modules? | [Trainers and entry points](training/README.md) |
+| How can I verify a transfer and restore the original state? | [Protocols](docs/PROTOCOLS.md) |
+| Which results are reproducible and what remains unresolved? | [Measurement log](docs/STATUS.md) · [Wave42 qualification](docs/archive/PRIMARY_RELEASE_WAVE42_QUALIFICATION_2026-12-28.md) |
 
-Снижение ошибки внешнего тренера само по себе не подтверждает, что организм усвоил знание. После переноса в точную копию исходного состояния мы отдельно проверяем свободный ответ, сохранность прежних навыков, дальнейшую пластичность и возможность отката.
+A lower training loss alone cannot establish that the organism has learned a skill. After transferring the update to an exact copy of the original state, we check free generation, retention of prior skills, continued plasticity and the ability to roll back.
 
-**Присоединиться к SDO Lab** · Если вы хотите предложить эксперимент, проверить результат или помочь с разработкой, [напишите нам](https://lane.digital-spik-1411.chatgpt.site/#partnership). Ошибки в коде и воспроизводимые примеры можно [обсудить на GitHub](https://github.com/GitMaxer/lane1beta/issues).
+**Work with SDO Lab** · [Get in touch](https://lane.digital-spik-1411.chatgpt.site/#partnership) to propose an experiment, reproduce a result or contribute to development. You can also [report a bug on GitHub](https://github.com/GitMaxer/lane1beta/issues) with a reproducible example.
 
-## Лицензия
+## License
 
-Собственный исходный код Lane 1 (Ziwago) предоставляется по [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX `PolyForm-Noncommercial-1.0.0`). Это лицензия с доступным исходным кодом (source-available). Она не соответствует критериям open source OSI. Она разрешает использование, модификацию и распространение кода в пределах своих условий, включая предусмотренные лицензией некоммерческие исследования. Для использования за пределами разрешённых целей требуется отдельное разрешение правообладателя. Коммерческие лицензии обсуждаются с владельцем проекта через GitHub.
+The original Lane 1 (Ziwago) source code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX `PolyForm-Noncommercial-1.0.0`). This is a source-available license. It does not meet the OSI definition of open source. It permits use, modification and distribution under its terms, including for qualifying noncommercial research. Other uses require separate permission from the rights holder. Contact the project owner through GitHub about commercial licensing.
 
-Согласно [NOTICE](NOTICE), лицензия не распространяется автоматически на веса, чекпоинты, обученное состояние, датасеты, корпуса, ресурсы токенизации, сгенерированные ответы, результаты экспериментов, отдельную архивную лабораторию SpikingConnectome и сторонние материалы. Лицензии сторонних компонентов сохраняют силу.
+As detailed in [NOTICE](NOTICE), this license does not automatically cover weights, checkpoints, trained state, datasets, corpora, tokenizer assets, generated outputs, experimental results, the archived SpikingConnectome lab or third-party materials. Third-party licenses remain in effect.
 
-## Архив отдельной лаборатории
+## Archived research
 
-[SpikingConnectome (архив)](docs/archive/connectome/README.md) сохранён отдельно. Его код, CLI, тесты, токенизаторы и исторические результаты не являются частью Lane 1 и не запускаются из стандартного тестового набора. Общие низкоуровневые компоненты Lane 1 остались на месте.
+[SpikingConnectome](docs/archive/connectome/README.md) is a separate, archived lab. Its code, CLI, tests, tokenizers and historical results are outside the scope of Lane 1. The default test suite excludes the archived lab. Shared low-level Lane 1 components remain in place.
