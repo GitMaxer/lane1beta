@@ -13,9 +13,14 @@ class CompactOnlySynapse:
     and effective representation are substituted. Unsupported operations
     (morphology, export, plasticity) must stay outside the scope.
     """
-    def __init__(self,syn):
+    def __init__(self,syn,*,reuse_state=None):
         if syn.w_slow.device.type!="cpu" or syn.w_slow.dtype!=torch.float32 or not syn.externally_clocked or syn.learning_enabled or syn.enable_scaffold or syn.enable_het_syn or syn.enable_block_sparse or any(k in vars(syn) for k in ("_recover_resource","_effective_weight")):raise ValueError("unsupported compact-only owner")
-        self.syn=syn;self.state=PackedResourceState(syn.u_syn,syn.mask);self.mask_token=(id(syn.mask),syn.mask._version);self.closed=False
+        self.syn=syn
+        if reuse_state is None:self.state=PackedResourceState(syn.u_syn,syn.mask)
+        else:
+            if not isinstance(reuse_state,PackedResourceState) or not torch.equal(reuse_state.materialize(syn.mask).view(torch.int32),syn.u_syn.view(torch.int32)):raise ValueError("unbound compact state reuse")
+            self.state=reuse_state
+        self.mask_token=(id(syn.mask),syn.mask._version);self.closed=False
         delattr(syn,"u_syn")
         syn._recover_resource=lambda *a,**kw:None
         syn._effective_weight=self._effective
