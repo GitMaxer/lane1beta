@@ -1,0 +1,3 @@
+# V247 — Conditional first-latency archive on exact native source replay
+
+Matched V221 source recording and actual native raster SHA, two visual owners. Exact count payload already determines which cells fired; store positive integer first-latency only for present cells in canonical row-major order, reconstruct absent as0 and actual exp feature exactly with pinned count/source/archive digests. Actual14,400 native acquisition clocks. Same rate22/19, latency21/19, hybrid21/20 old/new of40 as original, all exact count+latency features preserved. Conditional representation further compresses sparse latency vs fixed bitplanes (raw bytes in summary); no reconstructing missing raster or semantic generalization. Focused source/tamper test passed.
