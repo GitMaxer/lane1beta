@@ -29,7 +29,9 @@ def prior_exclusions(root,m):
     for p in sorted(root.glob("*/*.json")):
         if p.name not in ("raw.json","inventory.json"):continue
         z=json.loads(p.read_text());a=z.get("asset_hashes") if isinstance(z,dict) else None
-        if a==m:rows=[(r["split"],r) for r in z["inventory"]]
+        if a==m:
+            from ziwago.research.source_inventory import matched_inventory_rows
+            rows=[(r["split"],r) for r in matched_inventory_rows(z,root,m)]
         elif isinstance(a,dict) and a.get("sound")==m:rows=[("train",r) for r in z["inventory"] if r["modality"]=="sound"]
         elif isinstance(a,dict) and a.get("shd")==m:rows=[(r["source"].removeprefix("shd_"),r) for r in z["rows"] if r["source"].startswith("shd_")]
         else:continue
