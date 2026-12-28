@@ -23,8 +23,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e ".[dev]"
-      - name: Prepare explicit reviewed P1ACLS Wave42 source qualification
-        run: python -m tools.probes.prepare_wave42_p1acls_source_qualification --record wave42-p1acls-155a038
+      - name: Prepare explicit reviewed STEPGUARD Wave42 source qualification
+        run: python -m tools.probes.prepare_wave42_stepguard_source_qualification --record wave42-stepguard-736774d
       - name: Compile source and tests
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
@@ -69,6 +69,7 @@ jobs:
           tests/test_wave28_restore_integrity.py
           tests/test_eval_lazy_version_paths.py
           tests/test_native_evaluation_ownership.py
+          tests/test_native_evaluation_public_step_guard.py
           tests/test_evaluation_process_rng_lease_pure.py
           tests/test_native_evaluation_process_rng.py
           tests/test_generation_snapshot_budget.py
@@ -411,8 +412,8 @@ jobs:
           python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
           python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
           python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
-          python -m tools.probes.zano_research_p1acls_155a038.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
-          python -m tools.probes.zano_research_p1acls_155a038.audit_factorized_settlement > zano-wave42-factorized-settlement.json
+          python -m tools.probes.zano_research_stepguard_736774d.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
+          python -m tools.probes.zano_research_stepguard_736774d.audit_factorized_settlement > zano-wave42-factorized-settlement.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes

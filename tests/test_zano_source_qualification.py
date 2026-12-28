@@ -1,4 +1,4 @@
-"""Explicit P1ACLS consumer version, old record refusal and import-time aggregate gate."""
+"""Explicit STEPGUARD consumer version, old record refusal and import-time aggregate gate."""
 import hashlib
 import os
 from pathlib import Path
@@ -14,8 +14,9 @@ from tools.probes import prepare_wave42_source_qualification as prior
 from tools.probes import prepare_wave42_second_safety_source_qualification as prior_second
 from tools.probes import prepare_wave42_release_source_qualification as prior_release
 from tools.probes import prepare_wave42_p1_source_qualification as prior_p1
-from tools.probes import prepare_wave42_p1acls_source_qualification as preparation
-from tools.probes.zano_research_p1acls_155a038 import native_factorized_dynamics as qualified
+from tools.probes import prepare_wave42_p1acls_source_qualification as prior_acls
+from tools.probes import prepare_wave42_stepguard_source_qualification as preparation
+from tools.probes.zano_research_stepguard_736774d import native_factorized_dynamics as qualified
 from ziwago.cortex import moe_cortex
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,6 +30,7 @@ def fixture_checkout(tmp_path):
     shutil.copyfile(ROOT/'tools/probes/prepare_wave42_second_safety_source_qualification.py',parent/'prepare_wave42_second_safety_source_qualification.py')
     shutil.copyfile(ROOT/'tools/probes/prepare_wave42_release_source_qualification.py',parent/'prepare_wave42_release_source_qualification.py')
     shutil.copyfile(ROOT/'tools/probes/prepare_wave42_p1_source_qualification.py',parent/'prepare_wave42_p1_source_qualification.py')
+    shutil.copyfile(ROOT/'tools/probes/prepare_wave42_p1acls_source_qualification.py',parent/'prepare_wave42_p1acls_source_qualification.py')
     for name,_,_ in prior.MODULES:
         shutil.copyfile(ROOT/'tools/probes/zano_research'/name,original/name)
     return parent,original,parent/preparation.QUALIFIED_PACKAGE
@@ -36,7 +38,7 @@ def fixture_checkout(tmp_path):
 
 def import_fixture(root):
     env=os.environ.copy();env['PYTHONPATH']=str(root);env['PYTHONDONTWRITEBYTECODE']='1'
-    return subprocess.run([sys.executable,'-c','import tools.probes.zano_research_p1acls_155a038'],cwd=root,env=env,capture_output=True,text=True,timeout=30)
+    return subprocess.run([sys.executable,'-c','import tools.probes.zano_research_stepguard_736774d'],cwd=root,env=env,capture_output=True,text=True,timeout=30)
 
 
 def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
@@ -53,6 +55,9 @@ def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
     with pytest.raises(ValueError,match='unreviewed P1 native runtime package/consumer bytes'):
         prior_p1.prepare(tmp_path,prior_p1.RECORD_ID)
     assert not (parent/prior_p1.QUALIFIED_PACKAGE).exists()
+    with pytest.raises(ValueError,match='unreviewed P1ACLS native runtime package/consumer bytes'):
+        prior_acls.prepare(tmp_path,prior_acls.RECORD_ID)
+    assert not (parent/prior_acls.QUALIFIED_PACKAGE).exists()
     assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
     assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
     for name,old,new in prior.MODULES:
@@ -67,7 +72,7 @@ def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
     assert (target/'held_mesh_replay.py').read_bytes()==b'changed'
 
 
-@pytest.mark.parametrize('bad',['native','consumer','module','helper','record','stale','stale_second','second_helper','stale_release','release_helper','stale_p1','p1_helper'])
+@pytest.mark.parametrize('bad',['native','consumer','module','helper','record','stale','stale_second','second_helper','stale_release','release_helper','stale_p1','p1_helper','stale_acls','acls_helper'])
 def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,bad):
     parent,original,target=fixture_checkout(tmp_path);record=preparation.RECORD_ID
     if bad=='native':
@@ -77,8 +82,8 @@ def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,
     elif bad=='module':(original/'held_mesh_replay.py').write_bytes(b'changed')
     elif bad=='helper':
         p=parent/'prepare_wave42_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
-    elif bad in ('stale','stale_second','stale_release','stale_p1'):
-        name={'stale':prior.QUALIFIED_PACKAGE,'stale_second':prior_second.QUALIFIED_PACKAGE,'stale_release':prior_release.QUALIFIED_PACKAGE,'stale_p1':prior_p1.QUALIFIED_PACKAGE}[bad]
+    elif bad in ('stale','stale_second','stale_release','stale_p1','stale_acls'):
+        name={'stale':prior.QUALIFIED_PACKAGE,'stale_second':prior_second.QUALIFIED_PACKAGE,'stale_release':prior_release.QUALIFIED_PACKAGE,'stale_p1':prior_p1.QUALIFIED_PACKAGE,'stale_acls':prior_acls.QUALIFIED_PACKAGE}[bad]
         s=parent/name;s.mkdir();(s/'marker').write_bytes(b'unchanged')
     elif bad=='second_helper':
         p=parent/'prepare_wave42_second_safety_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
@@ -86,10 +91,12 @@ def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,
         p=parent/'prepare_wave42_release_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
     elif bad=='p1_helper':
         p=parent/'prepare_wave42_p1_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
+    elif bad=='acls_helper':
+        p=parent/'prepare_wave42_p1acls_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
     else:record='unknown-record'
     with pytest.raises(ValueError):preparation.prepare(tmp_path,record)
     assert not target.exists()
-    if bad in ('stale','stale_second','stale_release','stale_p1'):assert (s/'marker').read_bytes()==b'unchanged'
+    if bad in ('stale','stale_second','stale_release','stale_p1','stale_acls'):assert (s/'marker').read_bytes()==b'unchanged'
 
 
 @pytest.mark.parametrize('bad',['native','consumer','helper'])
@@ -97,11 +104,11 @@ def test_new_fresh_import_checks_exact_full_aggregate_and_helper_once(tmp_path,b
     parent,_,_=fixture_checkout(tmp_path)
     preparation.prepare(tmp_path,preparation.RECORD_ID)
     if bad=='native':p=tmp_path/'ziwago/cortex/moe_cortex.py'
-    elif bad=='consumer':p=tmp_path/'ziwago/cortex/tiled_glia.py'
+    elif bad=='consumer':p=tmp_path/'ziwago/organism/flat.py'
     else:p=parent/'prepare_wave42_source_qualification.py'
     p.write_bytes(p.read_bytes()+b'\n')
     res=import_fixture(tmp_path)
-    assert res.returncode!=0 and 'P1ACLS Wave42 native runtime package/consumer bytes not qualified' in res.stderr
+    assert res.returncode!=0 and 'STEPGUARD Wave42 native runtime package/consumer bytes not qualified' in res.stderr
 
 
 def test_current_import_and_legacy_moe_guard_distinct(tmp_path):
@@ -113,6 +120,7 @@ def test_current_import_and_legacy_moe_guard_distinct(tmp_path):
         assert prior_second.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
         assert prior_release.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
         assert prior_p1.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
+        assert prior_acls.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
         assert qualified.NATIVE_SOURCE_SHA256==preparation.QUALIFIED_SOURCE_SHA256
         assert legacy.NATIVE_SOURCE_SHA256==prior.LEGACY_SOURCE_SHA256
         with pytest.raises(ValueError,match='source not qualified'):legacy._source_guard()

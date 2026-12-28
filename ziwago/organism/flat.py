@@ -2394,6 +2394,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return labels
 
     def step(self, sensory_input=None, dt_ms=1.0, *, scco_shadow=None):
+        require_evaluation_access(self)
         life = self._require_life()
         if (not math.isfinite(dt_ms) or dt_ms <= 0 or int(dt_ms) != dt_ms
                 or dt_ms > life.cfg.max_step_ticks):

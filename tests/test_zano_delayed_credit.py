@@ -2,7 +2,7 @@
 import pytest
 import torch
 
-from tools.probes.zano_research_p1acls_155a038.delayed_credit import qualify, _fit
+from tools.probes.zano_research_stepguard_736774d.delayed_credit import qualify, _fit
 
 
 @pytest.fixture(autouse=True)

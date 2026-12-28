@@ -4,9 +4,9 @@ from dataclasses import fields
 from unittest.mock import patch
 import torch
 
-from tools.probes.zano_research_p1acls_155a038.held_mesh_replay import Epoch
-from tools.probes.zano_research_p1acls_155a038.held_mesh_replay import HeldInput, replay
-from tools.probes.zano_research_p1acls_155a038.native_factorized_dynamics import factorized_replay
+from tools.probes.zano_research_stepguard_736774d.held_mesh_replay import Epoch
+from tools.probes.zano_research_stepguard_736774d.held_mesh_replay import HeldInput, replay
+from tools.probes.zano_research_stepguard_736774d.native_factorized_dynamics import factorized_replay
 from ziwago.cortex.moe_cortex import CorticalSynapticMesh
 
 
@@ -155,7 +155,7 @@ class FactorizedTests(unittest.TestCase):
     def test_edge_cache_cap_fallback(self):
         o,s=fixture()
         full=replay(o,s,capture=True)
-        with patch("tools.probes.zano_research_p1acls_155a038.native_factorized_dynamics.MAX_EDGE_CACHE_BYTES",0):
+        with patch("tools.probes.zano_research_stepguard_736774d.native_factorized_dynamics.MAX_EDGE_CACHE_BYTES",0):
             other=factorized_replay(o,s,edge_cache=True,capture=True)
         assert_frames(self,full,other)
         self.assertEqual(other.prepared_edge_tables,0)
@@ -186,7 +186,7 @@ class FactorizedTests(unittest.TestCase):
             state.last_tick_id=tick
             state.total_steps+=1
             return None
-        with patch("tools.probes.zano_research_p1acls_155a038.native_factorized_dynamics._step",side_effect=false_fixed):
+        with patch("tools.probes.zano_research_stepguard_736774d.native_factorized_dynamics._step",side_effect=false_fixed):
             with self.assertRaisesRegex(RuntimeError,"failed native verification"):
                 factorized_replay(o,s,fixed_witness=True)
         assert_owner(self,o,untouched)
@@ -194,7 +194,7 @@ class FactorizedTests(unittest.TestCase):
     def test_source_pin_and_input_contract_fail_closed(self):
         o,s=fixture()
         untouched,_=fixture()
-        with patch("tools.probes.zano_research_p1acls_155a038.native_factorized_dynamics.NATIVE_SOURCE_SHA256","0"*64):
+        with patch("tools.probes.zano_research_stepguard_736774d.native_factorized_dynamics.NATIVE_SOURCE_SHA256","0"*64):
             with self.assertRaisesRegex(ValueError,"source not qualified"):
                 factorized_replay(o,s)
         for kw in (dict(fixed_witness=1),dict(edge_cache=1),dict(capture_ticks=frozenset((0,))),
