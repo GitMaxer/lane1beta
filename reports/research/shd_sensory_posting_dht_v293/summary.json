@@ -1,0 +1,81 @@
+{
+  "groups": {
+    "256:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 160573.0,
+      "packed_median_ns": 362516.5,
+      "posting_median_ns": 281832.0,
+      "posting_hits": 78039
+    },
+    "256:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 202965.0,
+      "packed_median_ns": 398209.0,
+      "posting_median_ns": 392540.5,
+      "posting_hits": 78039
+    },
+    "256:dropout": {
+      "n": 32,
+      "native_top5": 14,
+      "full_top5": 14,
+      "native_median_ns": 247716.5,
+      "packed_median_ns": 421889.5,
+      "posting_median_ns": 478012.0,
+      "posting_hits": 77358
+    },
+    "512:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 346548.0,
+      "packed_median_ns": 819943.5,
+      "posting_median_ns": 588370.5,
+      "posting_hits": 151986
+    },
+    "512:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 679775.5,
+      "packed_median_ns": 899391.0,
+      "posting_median_ns": 668649.0,
+      "posting_hits": 151986
+    },
+    "512:dropout": {
+      "n": 32,
+      "native_top5": 12,
+      "full_top5": 13,
+      "native_median_ns": 472213.5,
+      "packed_median_ns": 850558.5,
+      "posting_median_ns": 634083.0,
+      "posting_hits": 150225
+    }
+  },
+  "runs": [
+    {
+      "seed": 4303,
+      "target": 256,
+      "actual_native_ticks": 3469,
+      "compile_ns": 11748993,
+      "packed_compile_ns": 10999464,
+      "validation_ns": 8997241,
+      "posting_bytes": 65564,
+      "packed_bytes": 16896
+    },
+    {
+      "seed": 4307,
+      "target": 512,
+      "actual_native_ticks": 7231,
+      "compile_ns": 34870722,
+      "packed_compile_ns": 42186486,
+      "validation_ns": 24500668,
+      "posting_bytes": 119912,
+      "packed_bytes": 33792
+    }
+  ],
+  "release_permitted": false
+}

@@ -1,0 +1,2 @@
+# V293: exact symbolic postings on matched actual acoustic native DHT
+Matched SHD V218 actual two owners256/512,10,700 actual native ticks incl new writes;192 actual queries exact packed/scalar IDs/scores/shard hits,2 stale refusals. Native versus complete dropout top5 14/32→14 at256,12→13 at512, actual stored/reacquired32 each. 512 packed medians0.82/0.90/0.85ms vs posting0.59/0.67/0.63ms, native stock0.35/0.68/0.47ms, logical posting119,912B vs packed33,792B. Actual owner validated; no general advantage, no default.
