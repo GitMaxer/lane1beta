@@ -1664,3 +1664,41 @@ just the favorable fixed-ridge comparison. Data in
 `reports/research/temporal_order_v17{,_calibrated}/`. This is a
 representation-level comparison under native EC trajectories, not a
 verified behavioural integration into SLL or replacement of hippocampus.
+
+## Deep Research V.18 — native delayed credit receipt and smooth local sensitivity
+
+Two deliberately separate experiments. `NativeDelayedWindow` is a
+bounded deterministic CPU GenesisSynapse/USNeuronPool adapter, external
+clock, fresh eligibility reservoir and exclusive disposable owner. Drive
+actual binary pre-events through native `drive`, observe actual
+USNeuronPool output spikes/error, advance synaptic time once, then native
+learn at DA=0. No direct eligibility overwrite or invented labels. During
+explicit silent local interval advance native synaptic time once per tick,
+without weight decay or new teaching; this is not a full organism idle
+simulation. Bind receipt to actual observation, exact owner/neuron/trace
+digests, unique process-local nonce and elapsed tick count. Consume
+exactly once with native `learn` at zero current error/pre/post and signed
+phasic DA, dt=0 because elapsed-time owner already charged the ticks.
+Check no masked contact weight change, no extra eligibility/pre/post/
+spine-age/resource clock debit, and unchanged neuron. Reject stale,
+malformed, wrong-owner and consumed receipts; rollback exact owner on
+failed native write, no new receipt. Compare paired DA −1/0/+1 after
+actual delays 0/1/5/20, two fixed neuron thresholds, five seeds. Observe
+signed alignment relative to zero DA and any noneligible heterosynaptic
+spill, not just mean weight norm. Native delayed DA existed beforehand;
+new contribution is observation-bound transactional provenance and tests.
+
+Separate smooth reduced-model oracle: h'=tanh((leak I+W)h+x), W from
+scaled detached native contact matrix, loss 1/2(b·h−target)^2. Exact
+BPTT vs online block-local sensitivity: for each edge post i/pre j keep
+S_{k,ij} only within postsynaptic block of size B. Update with actual
+model derivative diag(1−h'^2) times local recurrent transport and direct
+δ_ki h_j contact. Gradient = terminal error × b·S. Use 1/2/4/8 blocks on
+eight-neuron two-node disconnected and dense graphs, delays 0/1/5/20;
+full B must match autograd and B=2 exact on disconnected two-node
+contacts. Compare cosine, relative error, matched norm gradient step,
+trace bytes and actual model loss. Trace size B*n*n, not total BPTT or
+hardware memory. These are smooth model gradients, NOT gradients of a
+native hard-spike or full recurrent mesh trajectory. No native weights
+updated by model sensitivity. Preserve raw receipts, errors and
+negative limitations under `reports/research/delayed_credit_v18/`.

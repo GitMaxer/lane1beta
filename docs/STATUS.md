@@ -1882,3 +1882,54 @@ controls.
 Regression: 208 targeted tests passed, including native Laplace/temporal
 invariants and unchanged native generation/rollback contracts; installed
 pytest/anyio deprecation warning only.
+
+## Deep Research V.18 — delayed signed local credit and block sensitivity
+
+Two research-only contributions. A native delayed window binds actual
+presynaptic event, GenesisSynapse drive and deterministic USNeuronPool
+spikes/error to the existing native eligibility reservoir. Native clock
+advances once per elapsed local tick, actual signed reward runs native
+`learn` once at zero current pre/post/error, dt=0. No fabricated trace,
+extra clock or duplicate credit. Stale/wrong-owner, malformed and reused
+receipts rejected; injected post-write failure rolls back exact owner,
+then original unconsumed receipt may be safely retried. Native already
+supported delayed signed DA; the new adapter adds exact provenance and
+single-use ownership. Not an active full-physiology hook.
+
+Fresh seeds269,271,277,281,283, two native deterministic thresholds, delays
+0/1/5/20, signed DA −1/0/+1. **120 native neuron observations, 900 local
+synaptic clock ticks, 120 delayed teaching calls, 120/120 duplicate
+refusals**. Paired DA −/+ relative to zero: 80/80 windows positive signed
+alignment; 1,920/1,920 eligible contacts move in the signed direction,
+zero updated masked contacts. Noneligible heterosynaptic spill is real
+(max norm 8.3052e−6), so do not equate signed eligibility with exact
+exclusive credit. Actual neuronal event/error receipts, native owner
+before/after SHA and raw metrics in `native.csv`.
+
+Separate smooth recurrent comparator (NOT native physiology): 5 seeds ×
+2 graphs × 4 delays = 40 trajectories, 160 block-trace evaluations.
+Same eight-neuron contact matrix, terminal loss, matched norm gradient
+step. Full online sensitivity has 4,096 tensor bytes; block-2 has 1,024,
+block-1 512, block-4 2,048. This is trace storage only—not whole training
+memory or energy.
+
+| Graph | Block | Mean gradient cosine | Mean relative error | Loss decreases |
+|---|---:|---:|---:|---:|
+| disconnected pairs | 1 | .9516 | .2382 | 20/20 |
+| disconnected pairs | 2 | 1.0000 | 2.17e−16 | 20/20 |
+| dense | 1 | .9059 | .3537 | 20/20 |
+| dense | 2 | .9197 | .3332 | 20/20 |
+| dense | 4 | .9329 | .2891 | 20/20 |
+| dense | 8 | 1.0000 | 2.54e−16 | 20/20 |
+
+All full traces agree with exact autograd BPTT within 1.67e−16 max
+error; block-2 is exact on active disconnected pair contacts at 4× less
+trace storage, but not exact in dense coupled topology. Smooth gradient
+approximation is not a claim of native spiking-network training gain.
+Raw `reports/research/delayed_credit_v18/`; guarded future candidate can
+allocate trace blocks to actual native geometry only after true
+hard-spike/mesh trajectory and old/continued learning checks.
+
+Regression: 90 focused delayed-credit, native cortical clock, Mesh
+eligibility, transactional/local credit and plasticity tests passed;
+installed pytest/anyio deprecation warning only.
