@@ -1,0 +1,163 @@
+{
+  "groups": {
+    "256:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 178764.0,
+      "packed_median_ns": 384699.5,
+      "posting_median_ns": 300034.0,
+      "posting_hits": 78469,
+      "hybrid_median_ns": 164123.0,
+      "hybrid_payload_read": 42012
+    },
+    "256:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 236770.0,
+      "packed_median_ns": 404579.0,
+      "posting_median_ns": 413822.5,
+      "posting_hits": 78469,
+      "hybrid_median_ns": 181213.5,
+      "hybrid_payload_read": 42012
+    },
+    "256:dropout": {
+      "n": 32,
+      "native_top5": 13,
+      "full_top5": 13,
+      "native_median_ns": 189345.0,
+      "packed_median_ns": 390197.5,
+      "posting_median_ns": 315176.5,
+      "posting_hits": 76321,
+      "hybrid_median_ns": 164398.0,
+      "hybrid_payload_read": 40496
+    },
+    "512:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 287010.0,
+      "packed_median_ns": 754832.0,
+      "posting_median_ns": 501351.5,
+      "posting_hits": 152595,
+      "hybrid_median_ns": 196495.5,
+      "hybrid_payload_read": 84304
+    },
+    "512:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 585346.5,
+      "packed_median_ns": 895530.5,
+      "posting_median_ns": 781812.0,
+      "posting_hits": 152595,
+      "hybrid_median_ns": 237056.0,
+      "hybrid_payload_read": 84304
+    },
+    "512:dropout": {
+      "n": 32,
+      "native_top5": 13,
+      "full_top5": 13,
+      "native_median_ns": 620869.0,
+      "packed_median_ns": 871409.5,
+      "posting_median_ns": 754091.0,
+      "posting_hits": 152116,
+      "hybrid_median_ns": 228768.5,
+      "hybrid_payload_read": 82096
+    }
+  },
+  "runs": [
+    {
+      "seed": 4303,
+      "target": 256,
+      "actual_native_ticks": 2623,
+      "compile_ns": 11872500,
+      "packed_compile_ns": 11103611,
+      "validation_ns": 9315324,
+      "posting_bytes": 65660,
+      "packed_bytes": 16896,
+      "hybrid_bytes": 44956,
+      "hybrid_compile_ns": 12574389,
+      "window_trials": {
+        "native": [
+          14773502,
+          16952577,
+          14861543,
+          14068639,
+          14859610,
+          14414661
+        ],
+        "hybrid_window": [
+          27158841,
+          28007527,
+          103139940,
+          26320540,
+          27047726,
+          29841991
+        ],
+        "packed_checked": [
+          57075673,
+          56513961,
+          57936537,
+          55601361,
+          55728389,
+          55876218
+        ]
+      },
+      "window_median_ns": {
+        "native": 14816556.0,
+        "hybrid_window": 27583184.0,
+        "packed_checked": 56195089.5
+      },
+      "sparse_keys": 1197,
+      "bitset_keys": 272
+    },
+    {
+      "seed": 4307,
+      "target": 512,
+      "actual_native_ticks": 5260,
+      "compile_ns": 23269054,
+      "packed_compile_ns": 23243346,
+      "validation_ns": 19117310,
+      "posting_bytes": 119816,
+      "packed_bytes": 33792,
+      "hybrid_bytes": 79084,
+      "hybrid_compile_ns": 24618190,
+      "window_trials": {
+        "native": [
+          31108735,
+          42634107,
+          25095376,
+          25964062,
+          25903552,
+          24281742
+        ],
+        "hybrid_window": [
+          65995802,
+          55325697,
+          176005072,
+          50583586,
+          49858443,
+          48470388
+        ],
+        "packed_checked": [
+          111873459,
+          116938069,
+          149049289,
+          170390235,
+          117238804,
+          118922797
+        ]
+      },
+      "window_median_ns": {
+        "native": 25933807.0,
+        "hybrid_window": 52954641.5,
+        "packed_checked": 118080800.5
+      },
+      "sparse_keys": 1201,
+      "bitset_keys": 299
+    }
+  ],
+  "release_permitted": false
+}
