@@ -4423,6 +4423,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         episode_query_context = query_context.detach().float().clone()
                     episode_query_da_tag = float(getattr(
                         getattr(hippo_tick, "arbiter", None), "novelty_da", 0.0))
+            from ziwago.research.cam_episode_chronology import observe_query_address_if_scoped
+            observe_query_address_if_scoped(self,pair_index,memory_query,episode_query_hippo_state)
             auxiliary_items: List[torch.Tensor] = []
             response_targets = [*r_ids, self.eos_token_id] if is_final else list(r_ids)
             episode_concepts = self._language_concept_labels([*s_ids, *r_ids])

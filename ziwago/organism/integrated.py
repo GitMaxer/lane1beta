@@ -2737,13 +2737,17 @@ class IntegratedOrganism:
                     episode_da_tag = float(stored_language_episode.get(
                         "query_da_tag", episode_da_tag))
             validate_credit_evidence()
+            from ziwago.research.cam_episode_chronology import chronology_for_store_if_scoped, finish_chronology_store_if_scoped
+            chronology = chronology_for_store_if_scoped(core,stored_language_episode,episode_ec,episode_dg,episode_ca3,frames)
+            chronology_kwargs = {} if chronology is None else {"chronology": chronology}
             stored = bool(self.hippo.store_episode(
                 episode_ec, episode_dg, episode_ca3,
                 error=float(loss_value) if loss_value is not None else 0.0,
                 uncertainty=1.0 - self.confidence,
                 da_tag=episode_da_tag,
                 concepts=concepts, language_payload=stored_language_episode,
-                context=episode_context))
+                context=episode_context, **chronology_kwargs))
+            finish_chronology_store_if_scoped(core,stored)
         else:
             validate_credit_evidence()
         # Invalid cues, addresses or downstream episodic admission exceptions
