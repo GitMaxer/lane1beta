@@ -1,0 +1,100 @@
+# ZIWAGO — Relational Fiber Connectome (RFC-01)
+
+Research-only alternative representation. Native recurrent mesh, trainer, chemical state,
+generation, checkpoints and Genesis causal inference are **unchanged**.
+
+## Hypothesis
+
+A stable identity anchor `z_i` can participate in arbitrarily many role/context/event
+fibres without relocating its underlying vector. Store an immutable anchor matrix once;
+represent incidence as sparse IDs. Think of the virtual address as
+`(anchor_id, role_id, event_id, context_id)`, not a physical 3-D location.
+
+* Exact role kernel: K((r,i),(s,j)) = [r=s] dot(z_i,z_j), equivalent to the
+  sparse direct sum e_r ⊗ z_i. No dense N×R×D array is required.
+* Optional compact binding: B_r(z) = signed_permutation_r(z); its inverse is exact
+  for a single binding, but event sketches sum multiple bindings and are **lossy**.
+* Role-conditioned conjunction: minimum over queried roles of the best
+  within-role cosine in the same event. Keep exact incidence and source/polarity/
+  conditions/status separate. Multiple fillers per role are supported.
+* Exact lookup is intersection of context-scoped postings, with conditions and
+  explicit status filters. Both negative and positive records may be returned;
+  these are receipts, not proof. Native conflict/causal arbitration must remain
+  authoritative. Fuzzy candidate scores are not probabilities.
+* Independent learned relation atlas: infer dependencies among relation operators
+  from observed cycle residuals in free relation coordinates. The nullspace projects
+  to a shared translation chart. A new world's observed edges place anchors, and
+  relation offsets propose missing destinations. Entity names are shuffled; no
+  hidden coordinate labels or withheld edges enter learning/calibration.
+
+A single generic distance is symmetric and cannot express direction, causality,
+role identity or negation by itself. Typed, event-scoped incidence + directional
+operators are required. Relation geometry is an index/hypothesis, not a truth engine.
+
+## Relation to existing ZIWAGO
+
+At pinned revision 696c56466253edc8117c8ef17ed668a579e908b9,
+[Genesis Engine](https://github.com/GitMaxer/lane1beta/blob/696c56466253edc8117c8ef17ed668a579e908b9/ziwago/cortex/genesis_engine.py#L308)
+has exact assertions and a mixed 64D training pole (line 521); its conductance
+does not establish truth. RFC uses separated role coordinates instead of a
+single superposition for exact lookup. Future adapter must retain edge IDs,
+source, observed_at, causal_kind, conditions, status and conflict IDs; apply
+native _eligible_edges at read time and revalidate stale candidate receipts.
+Do not equate syntactic subject with semantic agent, or edge polarity with
+the absence of an endpoint. RFC is not connected to the native implementation.
+
+Mesh recurrent_targets and corresponding weights remain the physical
+delivery graph. A future candidate proposer can prioritize bounded local
+rewiring via virtual fibres, under native evidence, metabolic budget, paired
+replay and rollback. No geometric proposal should directly modify synapses.
+
+## Run
+
+```sh
+python -m pip install numpy
+python -m unittest discover -s experiments/relational_fiber -p 'test_*.py' -v
+python experiments/relational_fiber/audit.py --out rfc-audit.json
+```
+
+Audit compares:
+- reversed agent/patient pairs against a role-blind bag and a strong exact
+  typed index; the latter is expected to match RFC exact accuracy;
+- partial geometric and lossy sketch retrieval at 64/128/256 dimensions;
+- noisy, previously unseen anchor queries (semantic candidates, never exact receipts);
+- packed numeric payload vs independently materialized per-incidence vectors,
+  including equal incidence/offset bookkeeping (NOT actual Python RSS,
+  checkpoints, GPU memory, or comparison against sparse native mesh);
+- scale up role count without changing anchor bytes;
+- transfer from two labelled training grids to a new shuffled 7×7 grid using
+  only a randomly selected spanning tree; evaluate every withheld edge and
+  every absent boundary transition against independent axes and observed-only.
+
+## Limits and next research gates
+
+The supplied role labels and vectors are synthetic; role discovery, lexical
+grounding, language quality, native GPU cost and trainability are untested.
+The reference geometric retrieval scans the relevant postings/component; it
+does not claim asymptotic or kernel speed gains. Compact role permutations
+are deterministic, not trained, and sketches suffer interference/collisions.
+Entity identity resolution, lifecycle, persistence, native conflict handling,
+nested events and continuous context are future integration work.
+
+The atlas supports additive/commutative relation systems only. The grid family
+is intentionally compatible; unique offsets do not establish true missing
+edges in arbitrary environments. Contradictory observed cycles, source or
+target collisions, collapsed directions and disconnected anchors abstain
+where detected. A compatible sparse graph can still have unobservable missing
+or blocked transitions. All proposed unseen links remain geometric_candidate.
+Next: learned noncommutative operators, mixed-curvature charts, held-out graph
+families, open-world calibration, emergent role binding from native recurrent
+activity, and native paired evidence before promotion to main.
+
+## Background
+
+- Whittington et al., The Tolman-Eichenbaum Machine (Cell, 2020),
+  https://doi.org/10.1016/j.cell.2020.10.024 — transfer structural knowledge.
+- Smolensky, tensor product variable binding (1990),
+  https://doi.org/10.1016/0004-3702(90)90007-M — role/value factorization.
+- Sun et al., RotatE (2019), https://arxiv.org/abs/1902.10197 —
+  relations as geometric transforms. RFC-01 is a ZIWAGO-specific engineering
+  combination of known principles, not a claim of first discovery.
