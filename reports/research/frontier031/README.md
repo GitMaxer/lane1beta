@@ -110,3 +110,8 @@ report both outcomes and do not promote. Repeated state and lexical role
 probes are not independent seeds or comprehensive semantics; later work must
 validate independently paired environments, native controls and actual
 retention before any integration.
+
+## Completed evidence (2026-12-29 client date)
+
+[Verified results, all 11 pair distances in four panels and follow-up gate](RESULTS.md).
+[Independent aggregate audit receipt](audit.json). Original successful run: [52398206887](https://github.com/GitMaxer/lane1beta/actions/runs/52398206887). The experiment remained research-only.
