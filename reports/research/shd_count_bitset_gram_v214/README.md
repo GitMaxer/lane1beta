@@ -1,0 +1,3 @@
+# V214 — Matched acoustic direct packed Gram reserve
+
+Same frozen V213 count-code bitset Gram implementation, matched V195/211 official SHD source and actual native feature SHA. Actual28,800 native acquisition ticks15,841 spikes. Across chunks1/4/8/16/30 prediction80/80 exact, zero FP32 weight/logit delta, Gram error≤6.67e−16; old/new14/12. At chunk1 ordinary repeated old payload59,040 B vs direct old+new1,760 B, measured same process ordinary ~82ms→~3.7ms for direct; large chunks ordinary faster. Gram/RHS64,000 B + block intermediates38,400 B + code masks1,920 B; old+new decode once, exact native source, no whole-runtime claim. Cross-modal improvement on small-block dual replay, not semantic accuracy increase.
