@@ -1,0 +1,1904 @@
+{
+  "asset_hashes": {
+    "train": {
+      "official_archive_md5": "d47c9825dee33347913e8ce0f2be08b0",
+      "hdf5_sha256": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1"
+    },
+    "test": {
+      "official_archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+      "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3"
+    }
+  },
+  "matched_inventory": "reports/research/shd_latent_stats_revision_v250/inventory.json",
+  "runs": [
+    {
+      "seed": 3709,
+      "actual_native_ticks": 14400,
+      "actual_native_spikes": 7945,
+      "policy": {
+        "restored": 64,
+        "truncated": 64,
+        "diagonal": 4
+      },
+      "validation_rows": 20,
+      "validation_grid": [
+        {
+          "rank": 4,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 11,
+          "max_logit_error": 0.6112868836483534,
+          "rms_logit_error": 0.11810483991727605
+        },
+        {
+          "rank": 4,
+          "mode": "truncated",
+          "correct": 4,
+          "n": 20,
+          "agreement": 9,
+          "max_logit_error": 5.418695950233969,
+          "rms_logit_error": 1.596508800946487
+        },
+        {
+          "rank": 4,
+          "mode": "diagonal",
+          "correct": 2,
+          "n": 20,
+          "agreement": 3,
+          "max_logit_error": 4.141632413333444,
+          "rms_logit_error": 2.2925747063799338
+        },
+        {
+          "rank": 8,
+          "mode": "restored",
+          "correct": 5,
+          "n": 20,
+          "agreement": 11,
+          "max_logit_error": 0.6357193030805455,
+          "rms_logit_error": 0.09984831068878817
+        },
+        {
+          "rank": 8,
+          "mode": "truncated",
+          "correct": 2,
+          "n": 20,
+          "agreement": 9,
+          "max_logit_error": 4.065993536322773,
+          "rms_logit_error": 1.0756569666115265
+        },
+        {
+          "rank": 8,
+          "mode": "diagonal",
+          "correct": 2,
+          "n": 20,
+          "agreement": 3,
+          "max_logit_error": 4.141632413333444,
+          "rms_logit_error": 2.2925747063799338
+        },
+        {
+          "rank": 16,
+          "mode": "restored",
+          "correct": 6,
+          "n": 20,
+          "agreement": 13,
+          "max_logit_error": 0.3196633813319636,
+          "rms_logit_error": 0.05653015366023139
+        },
+        {
+          "rank": 16,
+          "mode": "truncated",
+          "correct": 5,
+          "n": 20,
+          "agreement": 11,
+          "max_logit_error": 1.2395556193510529,
+          "rms_logit_error": 0.23557140334408416
+        },
+        {
+          "rank": 16,
+          "mode": "diagonal",
+          "correct": 2,
+          "n": 20,
+          "agreement": 3,
+          "max_logit_error": 4.141632413333444,
+          "rms_logit_error": 2.2925747063799338
+        },
+        {
+          "rank": 32,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 19,
+          "max_logit_error": 0.024927888522995656,
+          "rms_logit_error": 0.006966851120707163
+        },
+        {
+          "rank": 32,
+          "mode": "truncated",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 0.08226399451116939,
+          "rms_logit_error": 0.022134116921985008
+        },
+        {
+          "rank": 32,
+          "mode": "diagonal",
+          "correct": 2,
+          "n": 20,
+          "agreement": 3,
+          "max_logit_error": 4.141632413333444,
+          "rms_logit_error": 2.2925747063799338
+        },
+        {
+          "rank": 64,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 3.5021985311800563e-13,
+          "rms_logit_error": 7.36424348646155e-14
+        },
+        {
+          "rank": 64,
+          "mode": "truncated",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 2.4802382370125997e-13,
+          "rms_logit_error": 5.719752891453883e-14
+        },
+        {
+          "rank": 64,
+          "mode": "diagonal",
+          "correct": 2,
+          "n": 20,
+          "agreement": 3,
+          "max_logit_error": 4.141632413333444,
+          "rms_logit_error": 2.2925747063799338
+        }
+      ],
+      "records": [
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 12.592810307877977,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.7763568394002505e-15,
+          "relative_gram_error": 0.027923503196805474,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 2.3153366942542926,
+              "rms_logit_error": 0.24223004480211638
+            },
+            "new": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 1.6029457897028965,
+              "rms_logit_error": 0.18058200929247142
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 12.592810307877977,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 5.301246935421375,
+          "relative_gram_error": 0.032039424036106136,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 10.17101449228783,
+              "rms_logit_error": 2.2434876878314554
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 8.726086306959765,
+              "rms_logit_error": 2.1472496177247615
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.09653742779485,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.030073938889076147,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 2.1277732974639947,
+              "rms_logit_error": 0.26523583240250287
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 1.5414949430666338,
+              "rms_logit_error": 0.24964105863654087
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.09653742779485,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 5.108390704905332,
+          "relative_gram_error": 0.034088113606813235,
+          "groups": {
+            "old": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 9.960425968852734,
+              "rms_logit_error": 2.2105270760277214
+            },
+            "new": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 8.94354204755572,
+              "rms_logit_error": 2.2074132867965788
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 12.981789477136829,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.02964119571924382,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 1.4323784217949365,
+              "rms_logit_error": 0.22024505293798807
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 1.0445765205473032,
+              "rms_logit_error": 0.2194977900325525
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 12.981789477136829,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 5.131259608699111,
+          "relative_gram_error": 0.03368576299045208,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 7.634377768574099,
+              "rms_logit_error": 1.9880944701103753
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 5,
+              "max_logit_error": 7.295479856415976,
+              "rms_logit_error": 2.021727541278883
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.9316762256065623,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.010662688839969361,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 2.0364187632017874,
+              "rms_logit_error": 0.19726679044786846
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 1.4580588127516418,
+              "rms_logit_error": 0.14815062166373974
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.9316762256065623,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.3266242532476014,
+          "relative_gram_error": 0.013853712148737655,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 7.357730621094516,
+              "rms_logit_error": 1.1806473667345851
+            },
+            "new": {
+              "correct": 2,
+              "n": 20,
+              "agreement": 6,
+              "max_logit_error": 5.645174042727834,
+              "rms_logit_error": 1.0879314452957842
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.9344331140175264,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.010806032088229755,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 1.3974347848199022,
+              "rms_logit_error": 0.1664212729582442
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 0.9163950135188655,
+              "rms_logit_error": 0.13488534361598017
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.9344331140175264,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.149408616759686,
+          "relative_gram_error": 0.013936640237792414,
+          "groups": {
+            "old": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 3.734745223796176,
+              "rms_logit_error": 0.805909161912118
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 3.233321263349998,
+              "rms_logit_error": 0.788117364208277
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.895233439949931,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 8.881784197001252e-15,
+          "relative_gram_error": 0.010644274819085522,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 1.4699143883171315,
+              "rms_logit_error": 0.17911501807494684
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 1.0462169007605988,
+              "rms_logit_error": 0.1499117748643809
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 3.895233439949931,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.23516423517907,
+          "relative_gram_error": 0.0137829881152457,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 5.0096417379234754,
+              "rms_logit_error": 0.9733187508119753
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 4.280394056321147,
+              "rms_logit_error": 0.9508447438076918
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.9176286803697774,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.0658141036401503e-14,
+          "relative_gram_error": 0.00312255952295027,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 1.457545167817103,
+              "rms_logit_error": 0.13350468483644637
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 1.0214791609778997,
+              "rms_logit_error": 0.09376388845574865
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.9176286803697774,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.8599352768709707,
+          "relative_gram_error": 0.004733844607736519,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 4.194918124311365,
+              "rms_logit_error": 0.4276523789539092
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 6,
+              "max_logit_error": 2.971700724722713,
+              "rms_logit_error": 0.34008774098205835
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.8621599857607557,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 2.842170943040401e-14,
+          "relative_gram_error": 0.002795560348710637,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.3181823704532456,
+              "rms_logit_error": 0.06392136774011868
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 0.2581151643552776,
+              "rms_logit_error": 0.05615885692579461
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.8621599857607557,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.8099892480886126,
+          "relative_gram_error": 0.00439630708360017,
+          "groups": {
+            "old": {
+              "correct": 2,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 1.1866192044098929,
+              "rms_logit_error": 0.2532766205767474
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 0.9235320208304494,
+              "rms_logit_error": 0.2481858859031137
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.8858704977708196,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.0658141036401503e-14,
+          "relative_gram_error": 0.002979777969139133,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 1.2653594555820376,
+              "rms_logit_error": 0.11630371164976448
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 0.6909958143286355,
+              "rms_logit_error": 0.07332254450841909
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 0.8858704977708196,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.8265837152217443,
+          "relative_gram_error": 0.004543632039064129,
+          "groups": {
+            "old": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 3.94493503451226,
+              "rms_logit_error": 0.3805311080700338
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 1.9265672610015367,
+              "rms_logit_error": 0.26942502529110923
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.10725125580313774,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.0003718987141685755,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 20,
+              "max_logit_error": 0.14198273259895533,
+              "rms_logit_error": 0.01702257604047448
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 17,
+              "max_logit_error": 0.057734334402307685,
+              "rms_logit_error": 0.012288560973430548
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.10725125580313774,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.10475960501706871,
+          "relative_gram_error": 0.0008225657115137946,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 18,
+              "max_logit_error": 0.27641088704599415,
+              "rms_logit_error": 0.050690398098392306
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 0.11905271784803018,
+              "rms_logit_error": 0.038654254951319744
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.09988611209917739,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 2.842170943040401e-14,
+          "relative_gram_error": 0.00032857621043814615,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.07926066308631308,
+              "rms_logit_error": 0.014326591108646284
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 18,
+              "max_logit_error": 0.058891637497327926,
+              "rms_logit_error": 0.011751424383969799
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.09988611209917739,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.09730645460859655,
+          "relative_gram_error": 0.0007647750262600719,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 18,
+              "max_logit_error": 0.3015936995587608,
+              "rms_logit_error": 0.04949865808333985
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 17,
+              "max_logit_error": 0.14941627279131175,
+              "rms_logit_error": 0.036454692534279805
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.10391476559937454,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.00036931781015429063,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 20,
+              "max_logit_error": 0.1411519376245911,
+              "rms_logit_error": 0.01672909398328766
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 17,
+              "max_logit_error": 0.04154568299850919,
+              "rms_logit_error": 0.012946286116766723
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.10391476559937454,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.10060524338542914,
+          "relative_gram_error": 0.0007995288004605421,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 18,
+              "max_logit_error": 0.2556113864879469,
+              "rms_logit_error": 0.05128860003711024
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 0.1401942695262689,
+              "rms_logit_error": 0.039984466543522876
+            }
+          },
+          "exact_correct": 14
+        }
+      ],
+      "removed": 14,
+      "release_permitted": false
+    },
+    {
+      "seed": 3719,
+      "actual_native_ticks": 14400,
+      "actual_native_spikes": 8003,
+      "policy": {
+        "restored": 64,
+        "truncated": 64,
+        "diagonal": 4
+      },
+      "validation_rows": 20,
+      "validation_grid": [
+        {
+          "rank": 4,
+          "mode": "restored",
+          "correct": 8,
+          "n": 20,
+          "agreement": 9,
+          "max_logit_error": 0.6282831807829492,
+          "rms_logit_error": 0.15114398288987316
+        },
+        {
+          "rank": 4,
+          "mode": "truncated",
+          "correct": 2,
+          "n": 20,
+          "agreement": 9,
+          "max_logit_error": 6.38996422878977,
+          "rms_logit_error": 1.9824616344911867
+        },
+        {
+          "rank": 4,
+          "mode": "diagonal",
+          "correct": 1,
+          "n": 20,
+          "agreement": 0,
+          "max_logit_error": 4.505939405050234,
+          "rms_logit_error": 2.4211128086944624
+        },
+        {
+          "rank": 8,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 12,
+          "max_logit_error": 0.8758114899050325,
+          "rms_logit_error": 0.1195883813641646
+        },
+        {
+          "rank": 8,
+          "mode": "truncated",
+          "correct": 3,
+          "n": 20,
+          "agreement": 5,
+          "max_logit_error": 6.786392701951386,
+          "rms_logit_error": 1.445727402506866
+        },
+        {
+          "rank": 8,
+          "mode": "diagonal",
+          "correct": 1,
+          "n": 20,
+          "agreement": 0,
+          "max_logit_error": 4.505939405050234,
+          "rms_logit_error": 2.4211128086944624
+        },
+        {
+          "rank": 16,
+          "mode": "restored",
+          "correct": 6,
+          "n": 20,
+          "agreement": 16,
+          "max_logit_error": 0.20652354008183618,
+          "rms_logit_error": 0.0546162547954935
+        },
+        {
+          "rank": 16,
+          "mode": "truncated",
+          "correct": 5,
+          "n": 20,
+          "agreement": 13,
+          "max_logit_error": 1.2536655415158118,
+          "rms_logit_error": 0.19904474027313418
+        },
+        {
+          "rank": 16,
+          "mode": "diagonal",
+          "correct": 1,
+          "n": 20,
+          "agreement": 0,
+          "max_logit_error": 4.505939405050234,
+          "rms_logit_error": 2.4211128086944624
+        },
+        {
+          "rank": 32,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 0.056265690510606925,
+          "rms_logit_error": 0.010912305889790017
+        },
+        {
+          "rank": 32,
+          "mode": "truncated",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 0.1734535193025013,
+          "rms_logit_error": 0.028114106159424418
+        },
+        {
+          "rank": 32,
+          "mode": "diagonal",
+          "correct": 1,
+          "n": 20,
+          "agreement": 0,
+          "max_logit_error": 4.505939405050234,
+          "rms_logit_error": 2.4211128086944624
+        },
+        {
+          "rank": 64,
+          "mode": "restored",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 1.990074771640593e-13,
+          "rms_logit_error": 5.501387032577137e-14
+        },
+        {
+          "rank": 64,
+          "mode": "truncated",
+          "correct": 7,
+          "n": 20,
+          "agreement": 20,
+          "max_logit_error": 1.990074771640593e-13,
+          "rms_logit_error": 5.501387032577137e-14
+        },
+        {
+          "rank": 64,
+          "mode": "diagonal",
+          "correct": 1,
+          "n": 20,
+          "agreement": 0,
+          "max_logit_error": 4.505939405050234,
+          "rms_logit_error": 2.4211128086944624
+        }
+      ],
+      "records": [
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.565675626437521,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 6.938893903907228e-18,
+          "relative_gram_error": 0.029679731332125737,
+          "groups": {
+            "old": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 1.80043055386331,
+              "rms_logit_error": 0.21258318499576198
+            },
+            "new": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 2.071057117144255,
+              "rms_logit_error": 0.21911455907210028
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.565675626437521,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 5.326666197571157,
+          "relative_gram_error": 0.03382237695623026,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 15.879203716087856,
+              "rms_logit_error": 2.8210104672692173
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 19.253575638123507,
+              "rms_logit_error": 2.822303623141888
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 14.20511312207247,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.031930754349148424,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 8,
+              "max_logit_error": 1.7999803769871952,
+              "rms_logit_error": 0.2559715544406968
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 2.0564952909860246,
+              "rms_logit_error": 0.30278993646023405
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 14.20511312207247,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 5.04861633757163,
+          "relative_gram_error": 0.03604390360583435,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 10.910073187861713,
+              "rms_logit_error": 2.5988044548730107
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 18.604254984843735,
+              "rms_logit_error": 3.0207890546917358
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 4,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.898263242570147,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.03115963943018093,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 7,
+              "max_logit_error": 1.8401437351297083,
+              "rms_logit_error": 0.2559770349921293
+            },
+            "new": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 1.8498563600483404,
+              "rms_logit_error": 0.3211889878538054
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 4,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 4,
+            "retained_rows": 4,
+            "total_shrink": 13.898263242570147,
+            "tensor_bytes": 51400,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 4.999633491757635,
+          "relative_gram_error": 0.03521448615434733,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 16.38713779002083,
+              "rms_logit_error": 3.8576311905503236
+            },
+            "new": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 7,
+              "max_logit_error": 17.527834908757498,
+              "rms_logit_error": 4.253871405954381
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.5955945446533315,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 2.842170943040401e-14,
+          "relative_gram_error": 0.012792443648631815,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 1.914441710063003,
+              "rms_logit_error": 0.18626532669213852
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 2.0398554612322144,
+              "rms_logit_error": 0.16108701446656
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.5955945446533315,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.7563379856771917,
+          "relative_gram_error": 0.016260280587573464,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 9,
+              "max_logit_error": 8.69957092934682,
+              "rms_logit_error": 1.3776805777747416
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 13.260433391809524,
+              "rms_logit_error": 1.271659788822551
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.626324227958862,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.0658141036401503e-14,
+          "relative_gram_error": 0.012964760135876616,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 0.9592397612321772,
+              "rms_logit_error": 0.12233614185107451
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 0.9001410740878033,
+              "rms_logit_error": 0.12268880926100023
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.626324227958862,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.499951855019191,
+          "relative_gram_error": 0.016411411787880612,
+          "groups": {
+            "old": {
+              "correct": 4,
+              "n": 20,
+              "agreement": 11,
+              "max_logit_error": 3.997842457651818,
+              "rms_logit_error": 0.9781132906123204
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 3.249199493841634,
+              "rms_logit_error": 0.9728596270382852
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 8,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.504060520868913,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 8.881784197001252e-15,
+          "relative_gram_error": 0.012554013831246026,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 1.8073867056247879,
+              "rms_logit_error": 0.1500589110348182
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 1.7765694794003828,
+              "rms_logit_error": 0.14602886161902195
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 8,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 8,
+            "retained_rows": 8,
+            "total_shrink": 4.504060520868913,
+            "tensor_bytes": 59624,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 3.1744062249589433,
+          "relative_gram_error": 0.01586277591774745,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 7.069142200797795,
+              "rms_logit_error": 1.0795979426791156
+            },
+            "new": {
+              "correct": 2,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 10.572268461959549,
+              "rms_logit_error": 1.1360965374138532
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.043497732259368,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.0036233882631785427,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.6520224839248014,
+              "rms_logit_error": 0.07224739193954285
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 0.5901963472383887,
+              "rms_logit_error": 0.0654353521059724
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.043497732259368,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.9693306574519482,
+          "relative_gram_error": 0.005377243686307693,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 17,
+              "max_logit_error": 1.1930435373249837,
+              "rms_logit_error": 0.305083852491767
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 1.403721979398239,
+              "rms_logit_error": 0.2514149138538515
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.0577116296249802,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 2.842170943040401e-14,
+          "relative_gram_error": 0.0036035198660454553,
+          "groups": {
+            "old": {
+              "correct": 9,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.36810278112472106,
+              "rms_logit_error": 0.06787403298180636
+            },
+            "new": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.4373567951255678,
+              "rms_logit_error": 0.07276896742886635
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.0577116296249802,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.9927203359217174,
+          "relative_gram_error": 0.005456706057620491,
+          "groups": {
+            "old": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 1.4155314793953535,
+              "rms_logit_error": 0.3234515370384657
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 10,
+              "max_logit_error": 1.7013922981866323,
+              "rms_logit_error": 0.31719982190192986
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 16,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.0869063703955628,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 7.105427357601002e-15,
+          "relative_gram_error": 0.003776606173132065,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 14,
+              "max_logit_error": 0.5530323897502405,
+              "rms_logit_error": 0.07569423252892879
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.44496631556127797,
+              "rms_logit_error": 0.07733110111051517
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 16,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 16,
+            "retained_rows": 16,
+            "total_shrink": 1.0869063703955628,
+            "tensor_bytes": 76072,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.013208329106618,
+          "relative_gram_error": 0.00566361727014743,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 1.6100524138532244,
+              "rms_logit_error": 0.3859851845353106
+            },
+            "new": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 12,
+              "max_logit_error": 1.1841118540164701,
+              "rms_logit_error": 0.3298238641246271
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.13412240216253488,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.0004909247184629006,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.10101573587363022,
+              "rms_logit_error": 0.019656842655630693
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.07504214795450322,
+              "rms_logit_error": 0.01590063105596376
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "old_new",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.13412240216253488,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.13057860316466985,
+          "relative_gram_error": 0.001041697186946654,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 15,
+              "max_logit_error": 0.3906070148853915,
+              "rms_logit_error": 0.068216350225423
+            },
+            "new": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 17,
+              "max_logit_error": 0.23524196210593795,
+              "rms_logit_error": 0.05349577959633332
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.11901741041546045,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.00041400405441819547,
+          "groups": {
+            "old": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.09378067410502988,
+              "rms_logit_error": 0.017436436064682502
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.08619481647433201,
+              "rms_logit_error": 0.01488260903206583
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "new_old",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.11901741041546045,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.1153116481874008,
+          "relative_gram_error": 0.0009146942733790976,
+          "groups": {
+            "old": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 14,
+              "max_logit_error": 0.24422727848659243,
+              "rms_logit_error": 0.05718217088854264
+            },
+            "new": {
+              "correct": 5,
+              "n": 20,
+              "agreement": 16,
+              "max_logit_error": 0.20795251496066014,
+              "rms_logit_error": 0.050588873652406254
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "restored",
+          "rank": 32,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.11578359787247197,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 1.4210854715202004e-14,
+          "relative_gram_error": 0.0004078134459420254,
+          "groups": {
+            "old": {
+              "correct": 8,
+              "n": 20,
+              "agreement": 18,
+              "max_logit_error": 0.08755195389266113,
+              "rms_logit_error": 0.016152743778265557
+            },
+            "new": {
+              "correct": 7,
+              "n": 20,
+              "agreement": 19,
+              "max_logit_error": 0.07365991147324907,
+              "rms_logit_error": 0.013696664072258601
+            }
+          },
+          "exact_correct": 14
+        },
+        {
+          "mode": "truncated",
+          "rank": 32,
+          "order": "shuffled",
+          "state": {
+            "n": 80,
+            "rank": 32,
+            "retained_rows": 32,
+            "total_shrink": 0.11578359787247197,
+            "tensor_bytes": 108968,
+            "dense_tensor_bytes": 569512,
+            "deletion_supported": false
+          },
+          "max_diagonal_error": 0.1126725756579019,
+          "relative_gram_error": 0.0008968281397808037,
+          "groups": {
+            "old": {
+              "correct": 6,
+              "n": 20,
+              "agreement": 13,
+              "max_logit_error": 0.27821152333549004,
+              "rms_logit_error": 0.05677433388812623
+            },
+            "new": {
+              "correct": 3,
+              "n": 20,
+              "agreement": 14,
+              "max_logit_error": 0.20840239410366113,
+              "rms_logit_error": 0.04872391976536555
+            }
+          },
+          "exact_correct": 14
+        }
+      ],
+      "removed": 14,
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}
