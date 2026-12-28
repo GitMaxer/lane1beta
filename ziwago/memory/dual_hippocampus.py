@@ -717,6 +717,16 @@ class DualHippocampus:
                 diagnostics["retained_previous_tick"] = retained
             if not ids:
                 return result("no_recall")
+        from ..research.cam_dht_version import version_language_filter_if_scoped
+        filtered = version_language_filter_if_scoped(self.episodic.vsa_dht, ids, scores,
+                                                     retained=retained, tick=self.tick_n)
+        if filtered is not None:
+            diagnostics["version_raw_recalled_episode_ids"] = list(ids)
+            ids, scores = filtered
+            diagnostics["recalled_episode_ids"] = list(ids)
+            diagnostics["recall_scores"] = list(scores)
+            if not ids:
+                return result("version_no_eligible_recall")
         if (not isinstance(query, torch.Tensor) or query.numel() != 64
                 or not query.is_floating_point()):
             return result("invalid_query")

@@ -32,7 +32,11 @@ class VersionBinding:
     episode_id:int
     address_id:str
     payload_sha256:str
-    chronology:dict
+    chronology_items:tuple
+
+    @property
+    def chronology(self):
+        return dict(self.chronology_items)
 
 
 @dataclass(frozen=True,eq=False)
@@ -76,7 +80,7 @@ def bind_native_versions(core,pairs,declarations,chronology_receipts,*,anchor_sh
                             dec.valid_until,dec.source_id,dec.supersedes)
         ledger=ledger.append(version);seen_ids.add(eid)
         fact_id=data_sha256([namespace,dec.key.entity,dec.key.relation,dec.key.context])
-        bindings.append(VersionBinding(version,fact_id,eid,adr.address_id,data_sha256(payload),dict(receipt["chronology"])))
+        bindings.append(VersionBinding(version,fact_id,eid,adr.address_id,data_sha256(payload),tuple(sorted(receipt["chronology"].items()))))
     if _identity(core)!=anchor_sha256:raise RuntimeError("Read-only version binding mutated receiver")
     return NativeVersionIndex(h,namespace,ledger,tuple(bindings))
 
@@ -107,30 +111,58 @@ def resolve_native_eligibility(index,key,*,valid_at,known_at):
                 supporting_records=resolution.supporting_records,unavailable=tuple(sorted(unavailable)))
 
 
+def _bank_digest(dht):
+    from ziwago.organism.trainer_handoff import data_sha256
+    return data_sha256([dht.episodes_vsa,dht.episode_slot_codes,dht.shard_buckets,
+                        dht.ppr_adj,dht.concept_adj,dht.concept_to_episodes,dht.episode_to_concepts])
+
+
 @contextmanager
-def dht_version_trial(index,key,*,valid_at,known_at,disposable=False):
+def _native_version_scope(index,decision,*,disposable=False):
     from ziwago.organism.trainer_handoff import data_sha256
     if type(index) is not NativeVersionIndex or disposable is not True or _SCOPE.get() is not None:
         raise ValueError("Exact disposable native version retrieval scope required")
     dht=index.owner.vsa_dht
     if not 1<=len(dht.episodes_vsa)<=256:raise ValueError("Bounded native DHT scope")
-    decision=resolve_native_eligibility(index,key,valid_at=valid_at,known_at=known_at)
-    digest=data_sha256([dht.episodes_vsa,dht.episode_slot_codes,dht.shard_buckets])
+    digest=_bank_digest(dht)
     s=dict(dht=dht,allowed=frozenset(decision["allowed_ids"]),digest=digest,rows=[])
     t=_SCOPE.set(s)
     try:
         yield decision,s["rows"]
     finally:
         _SCOPE.reset(t)
-        if data_sha256([dht.episodes_vsa,dht.episode_slot_codes,dht.shard_buckets])!=digest:
+        if _bank_digest(dht)!=digest:
             raise RuntimeError("Scoped native DHT retrieval changed index storage")
+
+
+@contextmanager
+def dht_version_trial(index,key,*,valid_at,known_at,disposable=False):
+    if type(index) is not NativeVersionIndex:raise ValueError("Exact native version index")
+    decision=resolve_native_eligibility(index,key,valid_at=valid_at,known_at=known_at)
+    with _native_version_scope(index,decision,disposable=disposable) as result:
+        yield result
+
+
+@contextmanager
+def dht_version_graph_trial(index,keys,*,valid_at,known_at,disposable=False):
+    """Union of active metadata versions for explicit context keys, not a
+    target-answer list. Native search still supplies actual seed candidates."""
+    if (type(index) is not NativeVersionIndex or type(keys) is not tuple
+        or not 1<=len(keys)<=128 or any(type(k) is not FactKey for k in keys)
+        or len(set(keys))!=len(keys)):
+        raise ValueError("Explicit unique graph context keys required")
+    decisions=[resolve_native_eligibility(index,k,valid_at=valid_at,known_at=known_at) for k in keys]
+    eligible=tuple(sorted({i for d in decisions for i in d["allowed_ids"]}))
+    decision=dict(status="versioned_graph_context",allowed_ids=eligible,key_decisions=decisions)
+    with _native_version_scope(index,decision,disposable=disposable) as result:
+        yield result
 
 
 def dht_eligible_if_scoped(dht):
     s=_SCOPE.get()
     if s is None or s["dht"] is not dht:return None
     from ziwago.organism.trainer_handoff import data_sha256
-    if data_sha256([dht.episodes_vsa,dht.episode_slot_codes,dht.shard_buckets])!=s["digest"]:
+    if _bank_digest(dht)!=s["digest"]:
         raise RuntimeError("Native DHT changed before scoped retrieval")
     return s["allowed"]
 
@@ -141,3 +173,22 @@ def record_dht_version_if_scoped(dht,ranked,inspected):
     ids=[i for i,_ in ranked]
     if any(i not in s["allowed"] for i in ids):raise RuntimeError("Temporal candidate leaked")
     s["rows"].append(dict(actual_ids=ids,actual_inspected_records=inspected))
+
+
+def record_dht_graph_if_scoped(dht,seeds,ranked,chain,concept_chain):
+    s=_SCOPE.get()
+    if s is None or s["dht"] is not dht:return
+    if (any(i not in s["allowed"] for i in (*seeds,*[i for i,_ in ranked],*chain))
+        or concept_chain):
+        raise RuntimeError("Unversioned graph path reached temporal scope")
+    s["rows"].append(dict(kind="ppr",seeds=list(seeds),ranked_ids=[i for i,_ in ranked],
+                          chain=list(chain),concept_chain_suppressed=True))
+
+
+def version_language_filter_if_scoped(dht,ids,scores,*,retained,tick):
+    allowed=dht_eligible_if_scoped(dht)
+    if allowed is None:return None
+    s=_SCOPE.get();accepted=[(i,v) for i,v in zip(ids,scores,strict=True) if i in allowed]
+    s["rows"].append(dict(kind="language",tick=int(tick),retained=bool(retained),
+                          before=list(ids),after=[i for i,_ in accepted]))
+    return [i for i,_ in accepted],[v for _,v in accepted]

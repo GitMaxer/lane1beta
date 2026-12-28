@@ -89,7 +89,7 @@ def run(seed):
         if before["status"]!="known" or after["status"]!="known_not_resident" or evicted_result["top_episode_ids"]:
             raise RuntimeError("Historical fact admission incorrectly used evicted address")
         return dict(seed=seed,source_sha256=source,training_manifest=manifest,training_ticks=int(c.chemistry.tick),
-                    updates=trained["spiking_token_updates"],chronology=chrono,bindings=[asdict(b) for b in index.bindings],
+                    updates=trained["spiking_token_updates"],chronology=chrono,bindings=[{**{k:v for k,v in asdict(b).items() if k!="chronology_items"},"chronology":b.chronology} for b in index.bindings],
                     rows=rows,eviction=dict(before=before,after=after,result=evicted_result),G3_tested=False,release_permitted=False)
     finally:
         c.load_runtime_state(initial,remove_missing_attributes=True)

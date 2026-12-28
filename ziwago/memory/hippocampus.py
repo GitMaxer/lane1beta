@@ -2341,28 +2341,31 @@ class SBCVSAShardedHippocampus:
         многошаговые ассоциативные цепочки вида Concept A -> Concept B -> Concept C,
         даже если A и C никогда не встречались в одном эпизоде напрямую!"""
         # 1. Формируем вектор персонализации (телепортации) p_0 по эпизодам и концептам
+        from ..research.cam_dht_version import dht_eligible_if_scoped, record_dht_graph_if_scoped
+        cam_allowed = dht_eligible_if_scoped(self)
         p0_ep: Dict[int, float] = {}
         if seed_episode_ids:
             for raw_id in seed_episode_ids:
                 eid = _dht_episode_identity(raw_id)
-                if eid in self.episodes_vsa:
+                if eid in self.episodes_vsa and (cam_allowed is None or eid in cam_allowed):
                     p0_ep[eid] = p0_ep.get(eid, 0.0) + 1.0
         if seed_concepts:
             for cname in seed_concepts:
                 for raw_id in self.concept_to_episodes.get(cname, ()):
                     eid = _dht_episode_identity(raw_id)
-                    if eid in self.episodes_vsa:
+                    if eid in self.episodes_vsa and (cam_allowed is None or eid in cam_allowed):
                         p0_ep[eid] = p0_ep.get(eid, 0.0) + 1.0
         if not p0_ep and query_slot_codes is not None:
             init_ret = (_query_retrieval if _query_retrieval is not None else
                         self.retrieve_multiprobe(query_slot_codes, ca1_mismatch=0.35, top_k=3))
             for raw_id, sc in zip(init_ret["top_episode_ids"][:3], init_ret["top_scores"][:3]):
                 eid = _dht_episode_identity(raw_id)
-                if eid in self.episodes_vsa:
+                if eid in self.episodes_vsa and (cam_allowed is None or eid in cam_allowed):
                     p0_ep[eid] = max(0.1, _finite_sleep_scalar(sc, "PPR query score"))
 
         total_p0 = sum(p0_ep[k] for k in sorted(p0_ep))
         if total_p0 <= 0.0:
+            record_dht_graph_if_scoped(self, (), (), (), ())
             return {
                 "ranked_episode_ids": [],
                 "ranked_scores": [],
@@ -2389,7 +2392,7 @@ class SBCVSAShardedHippocampus:
                     continue
                 if u not in canonical_neighbors:
                     ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
-                                     if v in self.episodes_vsa)
+                                     if v in self.episodes_vsa and (cam_allowed is None or v in cam_allowed))
                     canonical_neighbors[u] = self._ppr_normalized_neighbors(ordered)
                 nbrs = canonical_neighbors[u]
                 source_flow = alpha * pu
@@ -2408,7 +2411,7 @@ class SBCVSAShardedHippocampus:
 
         # 3. Персонализированный PageRank по графу концептов для построения явной цепочки Concept A -> Concept B -> Concept C
         concept_chain: List[str] = []
-        if self.concept_adj:
+        if self.concept_adj and cam_allowed is None:
             c_seeds = list(seed_concepts) if seed_concepts else []
             if not c_seeds:
                 for eid in p0_ep:
@@ -2477,6 +2480,7 @@ class SBCVSAShardedHippocampus:
         # No reachable non-seed means no witnessed path. Ranked episodes remain
         # available separately, but must not be presented as a graph chain.
 
+        record_dht_graph_if_scoped(self, tuple(p0_ep), ranked_eps, multi_hop_ep_chain, concept_chain)
         return {
             "ranked_episode_ids": [eid for eid, _ in ranked_eps],
             "ranked_scores": [round(float(sc), 5) for _, sc in ranked_eps],
