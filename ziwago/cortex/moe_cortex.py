@@ -2984,6 +2984,8 @@ class SparselyGatedCorticalMoE:
                 if cid < self.n_columns:
                     raw_logits[cid] += gain
 
+        from ziwago.research.cam_route_budget import route_budget_select_if_scoped
+        k_use = route_budget_select_if_scoped(self, raw_logits, k_use, forced_ids)
         if forced_ids is None:
             top_vals, top_idx = torch.topk(raw_logits, k=k_use)
             active_ids = [int(i) for i in top_idx.tolist()]
@@ -3284,6 +3286,8 @@ class SparselyGatedCorticalMoE:
             cid: spikes.to(device=x_in.device)
             for cid, spikes in self._previous_tick_col_spikes().items()
         }
+        from ziwago.research.cam_route_budget import route_budget_begin_if_scoped
+        route_budget_begin_if_scoped(self, organism_context, previous_clock_tick, route_lock_ids)
         active_ids, gate_weights = self.route_top_k_columns(
             x_in, domain_tag=domain_tag, k=k_active,
             previous_col_spikes=previous_col_spikes, **route_options)
@@ -3680,6 +3684,8 @@ class SparselyGatedCorticalMoE:
             router_input=x_in.detach().clone(),
         )
 
+        from ziwago.research.cam_route_budget import route_budget_finish_if_scoped
+        route_budget_finish_if_scoped(self, active_ids, gate_weights, zone_spikes)
         return MoECortexOut(
             active_expert_ids=active_ids,
             active_expert_names=[self.columns[i].name for i in active_ids],

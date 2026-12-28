@@ -1510,6 +1510,8 @@ class IntegratedOrganism:
         if not out.active_expert_ids:
             raise RuntimeError("MoE router returned no active expert for an organism tick")
         load, counts = self._observe_cortical_load(core, out)
+        from ziwago.research.cam_route_budget import route_budget_life_finish_if_scoped
+        route_budget_life_finish_if_scoped(core, out, load)
         l6 = []
         for cid in out.active_expert_ids:
             column = core.moe_cortex.columns[cid]
