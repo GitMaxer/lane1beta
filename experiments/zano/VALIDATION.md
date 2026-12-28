@@ -1766,3 +1766,53 @@ No external executable, mutable cache, callback, or live owner mutation.
   claim of universal transfer, speedup, speech or production GPU value.
   Four pure and three native tests, smoke and full dedicated CPU workflow.
   No modification to main, core, trainer or Wave52 implementation.
+
+## Wave 54 — Evidence-Adaptive Structural Plasticity (research only)
+
+* Wave53's 22 early consensus candidates never passed 4-sample causal
+  validation: 20 had no positive target-credit observation and two had
+  only one. Retrospective opportunity coverage (not causal proof) reached
+  two positive target-credit episodes by 12 observations in all 22
+  cases. Fix the acquisition schedule, not the intervention threshold.
+* Bounded sequential coverage gate: nominate after usual 8 delivered
+  episodes, or after 4 only for an independently locally nominated
+  candidate with two currently live, causally validated donor UIDs.
+  Accumulate consecutive distinct later samples in that UID: minimum
+  4, maximum 16. An opportunity is delivered positive credit on the
+  nominated target AND actual presynaptic peak >= existing source floor.
+  Require the unchanged min_positive count (2). This is a conservative
+  heuristic for sufficient exposure, not a causal or statistical proof.
+  Upon coverage, perform exactly one original native matched on/off
+  validation over the ENTIRE accumulated tape, including negative and
+  irrelevant observations, at current weights with original budget,
+  worst-harm veto and repeated-gain threshold. No peeking at replay
+  outcomes during stopping, no selective replay, no new edits on
+  timeout or expired consensus. Timeout spends zero replay ticks.
+  Empty nomination preserves original fixed cadence. Pending window
+  remains UID-local and is removed with expired/evicted archive.
+* Direct generation-aware contact reads use the existing factorized
+  absolute row/component map (structural and weight groups plus fixed
+  base) instead of materializing a complete bank per donor. No new
+  mutable graph cache, no additional numeric index storage. Exact
+  fixed-reference/indexed per-episode structural, graph, native receipt,
+  motif and held-out hash parity required. Actual lookup count and wall
+  timing reported; no peak RSS or production speedup claim.
+* Five paired arms: exact Wave53 factorized fixed reference, indexed
+  fixed, Wave53 early fixed 4+4 (using exact indexed registry), coverage
+  only with normal nomination, and consensus-guided early coverage.
+  Four fresh seeds 5407/5413/5419/5431 with reuse, partial reuse,
+  contradictory recipient and rare/imbalanced recipient (4/2/1/1 cues
+  per 8 episodes); one same-seed blind absent-context negative control.
+  Native random recurrent topology with one vacant slot per source,
+  controlled sensory identity projection. 85 runs/24,480 scheduled
+  training episodes; two 96-episode donors and 96-episode recipient,
+  eight independent paired held-out checkpoints and blind triplets.
+  All arms share physical tapes, same native energy/probe/edit caps and
+  frozen prefix; no teacher IDs or future observations in routing,
+  scheduling, or growth. No new assumptions about speech, autonomous
+  context boundary detection, biological accuracy or GPU scaling.
+* Record each terminal coverage decision, retained observation IDs,
+  target credit and source peak, full replay and veto receipts, budget,
+  active/pending UID, direct lookup count, timing and native behavior.
+  Three pure and three native tests, smoke and dedicated CPU Actions
+  workflow; all changes research-only, no main/core/trainer changes.
