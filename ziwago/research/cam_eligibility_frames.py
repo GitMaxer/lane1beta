@@ -126,6 +126,9 @@ def resolve_eligibility_if_scoped(loop,frame,zonal,recurrent):
             raise RuntimeError("Native packed physical eligibility tick mismatch")
         if [zonal.carrier_sha256,recurrent.carrier_sha256]!=row["packed_source_sha256"]:raise RuntimeError("Native packed receipt digest changed")
         row["sources_released"]=zref() is None and rref() is None
+        from .cam_lazy_eligibility import authorize_lazy_if_scoped
+        if authorize_lazy_if_scoped(loop,frame,zonal,recurrent,row):
+            return zonal,recurrent
         z=open_eligibility(zonal);r=open_eligibility(recurrent)
     else:
         row["sources_released"]=zref() is None and rref() is None
@@ -133,4 +136,7 @@ def resolve_eligibility_if_scoped(loop,frame,zonal,recurrent):
     if data_sha256(z)!=row["zonal_sha256"] or data_sha256(r)!=row["recurrent_sha256"]:
         raise RuntimeError("Native exact physical eligibility reconstruction differs")
     row.update(consumed=True,decode_exact=True)
+    if s["mode"]=="packed":
+        from .cam_lazy_eligibility import track_eager_if_scoped
+        track_eager_if_scoped(loop,z,r)
     return z,r

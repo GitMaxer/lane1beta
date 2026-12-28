@@ -736,7 +736,9 @@ class SpikingLanguageLoop:
             if zonal is None and recurrent is None:
                 continue
             if not isinstance(zonal, torch.Tensor) or not isinstance(recurrent, torch.Tensor):
-                raise ValueError("Expected paired zonal and recurrent eligibility tensors")
+                from ziwago.research.cam_lazy_eligibility import is_authorized_lazy_pair
+                if not is_authorized_lazy_pair(self,frame,zonal,recurrent):
+                    raise ValueError("Expected paired zonal and recurrent eligibility tensors")
             credit_indices.append(i)
             zonal_traces.append(zonal)
             recurrent_traces.append(recurrent)

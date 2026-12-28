@@ -2324,10 +2324,21 @@ class CorticalSynapticMesh:
                         or temporal_credit_denominator <= 0):
                     raise ValueError("Temporal credit denominator must be a positive integer")
                 denominator = temporal_credit_denominator
+            from ziwago.research.cam_lazy_eligibility import mesh_lazy_active, decode_mesh_pair_if_scoped
+            lazy_eligibility = mesh_lazy_active(self)
             for tick_index, tick_credit in enumerate(credit):
-                zonal_trace = eligibility_by_tick[tick_index].to(self.zone_connection_weights)
-                recurrent_trace = recurrent_eligibility_by_tick[tick_index].to(
-                    self.recurrent_connection_weights)
+                if lazy_eligibility:
+                    if plasticity_by_tick is None:
+                        raise ValueError("Native lazy eligibility requires physical chemistry ticks")
+                    zonal_trace, recurrent_trace = decode_mesh_pair_if_scoped(
+                        self, eligibility_by_tick[tick_index], recurrent_eligibility_by_tick[tick_index],
+                        plasticity_by_tick[tick_index].tick_id)
+                    zonal_trace = zonal_trace.to(self.zone_connection_weights)
+                    recurrent_trace = recurrent_trace.to(self.recurrent_connection_weights)
+                else:
+                    zonal_trace = eligibility_by_tick[tick_index].to(self.zone_connection_weights)
+                    recurrent_trace = recurrent_eligibility_by_tick[tick_index].to(
+                        self.recurrent_connection_weights)
                 if zonal_trace.shape != self.zone_connection_weights.shape:
                     raise ValueError("Per-tick zonal eligibility shape changed")
                 if recurrent_trace.shape != self.recurrent_connection_weights.shape:
@@ -2355,6 +2366,8 @@ class CorticalSynapticMesh:
                     self.learning_rate * task_modulation * da_gain * recurrent_gain
                     * recurrent_trace * recurrent_credit,
                     alpha=1.0 / denominator)
+                if lazy_eligibility:
+                    del zonal_trace, recurrent_trace
         else:
             connection_credit = credit.view(1, 1, self.n_population).expand(
                 self.n_zones, self.n_population, self.n_population).gather(
