@@ -89,9 +89,13 @@ def auto_delta_if_scoped(owner,xi,native_delta):
     delta=local_delta(owner.w_ca3,xi,s["policy"])
     if s["policy"].mode=="native" and not torch.equal(delta,native_delta):
         raise RuntimeError("Native local Hebb mismatch")
+    from .cam_ca3_subspace import subspace_delta_if_scoped
+    subspace_delta = subspace_delta_if_scoped(owner, xi, delta)
+    if subspace_delta is not None:
+        delta = subspace_delta
     p.update(code_sha256=data_sha256(xi),writer_code=xi.int().tolist(),decayed_auto_sha256=data_sha256(owner.w_ca3),
              delta_sha256=data_sha256(delta),delta_norm=float(delta.norm()))
-    return native_delta if s["policy"].mode=="native" else delta
+    return native_delta if s["policy"].mode=="native" and subspace_delta is None else delta
 
 def auto_finish_if_scoped(owner,s):
     if s is None:return
