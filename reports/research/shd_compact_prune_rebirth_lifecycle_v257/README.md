@@ -1,0 +1,3 @@
+# V257 — Matched acoustic native compact-only prune/rebirth lifecycle
+
+Same V256 actual dense transition physical trace-aging25ms and structural prune/sprout, exact compact rebind same object, frozen compact-only scope before/after. Matched V254 acoustic source. Actual7,808 native clock calls incl128 aging calls3,200ms,7,680 actual drives;32 initial seeds64 reopens. Actual13,056 prunes+13,056 sprouts and848 same-final reset edges, every actual resource/drive and native other tensor exact. Final native524,288→135,608B packed persistent, native169ms vs compact322ms +195ms rebind/open +11ms actual both-arm aging. Slower, no default. Cross-modal actual lifecycle catches rebirth that final mask diff cannot.
