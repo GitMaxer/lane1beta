@@ -12,3 +12,12 @@ def test_actual_native_packed_resource_tick_parity():
         a.step(p,dt,gln,s.mask)
         assert torch.equal(s.u_syn.view(torch.int32),a.materialize(s.mask).view(torch.int32))
     with pytest.raises(ValueError):a.step(torch.zeros(32),1.,1.,~s.mask)
+
+def test_packed_direct_drive_after_actual_clock():
+    s=GenesisSynapse(32,64,USSynapseCfg(density=.6),seed=7);s.externally_clocked=True;s.learning_enabled=False
+    a=PackedResourceState(s.u_syn,s.mask);g=torch.Generator().manual_seed(7)
+    for t in range(10):
+        p=torch.rand(32,generator=g);x=p[None]
+        assert torch.equal(a.drive(x,s.w_slow,s.w_fast,s.mask,s.stp_gain),s.drive(x))
+        s.advance_time(1.,s_pre=p,decay_weights=False,plasticity_enabled=False)
+        a.step(p,1.,1.,s.mask)
