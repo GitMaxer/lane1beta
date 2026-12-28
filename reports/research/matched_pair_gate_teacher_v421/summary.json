@@ -1,0 +1,205 @@
+{
+  "seed": 4349,
+  "contexts": [
+    "theater",
+    "hotel",
+    "school"
+  ],
+  "training_ticks": 48,
+  "rule": [
+    4,
+    0.0
+  ],
+  "policy": [
+    1.0,
+    1.0,
+    0.01,
+    1
+  ],
+  "extra": 1,
+  "groups": {
+    "stock:stock:exact": {
+      "n": 6,
+      "exact": 6,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "stock:stock:para": {
+      "n": 6,
+      "exact": 4,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "stock:stock:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 22
+    },
+    "stock:stock:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "stock:stock:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "stock:stock:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 27
+    },
+    "stock:gated:exact": {
+      "n": 6,
+      "exact": 2,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "stock:gated:para": {
+      "n": 6,
+      "exact": 1,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 54
+    },
+    "stock:gated:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 22
+    },
+    "stock:gated:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 33
+    },
+    "stock:gated:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 33
+    },
+    "stock:gated:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 1,
+      "physical_ticks": 39
+    },
+    "matched:stock:exact": {
+      "n": 6,
+      "exact": 2,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "matched:stock:para": {
+      "n": 6,
+      "exact": 1,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "matched:stock:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 22
+    },
+    "matched:stock:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 33
+    },
+    "matched:stock:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 33
+    },
+    "matched:stock:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 33
+    },
+    "matched:gated:exact": {
+      "n": 6,
+      "exact": 6,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "matched:gated:para": {
+      "n": 6,
+      "exact": 6,
+      "immediate_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 66
+    },
+    "matched:gated:missing_pair": {
+      "n": 2,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 16
+    },
+    "matched:gated:wrong_context": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 21
+    },
+    "matched:gated:object_only": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 3,
+      "eventless": 0,
+      "physical_ticks": 15
+    },
+    "matched:gated:unknown_object": {
+      "n": 3,
+      "exact": null,
+      "immediate_eos": 1,
+      "eventless": 0,
+      "physical_ticks": 27
+    }
+  },
+  "release_permitted": false,
+  "acquisition": {
+    "stock": {
+      "rows": 22,
+      "teacher_ticks": 84,
+      "negative_ticks": 50,
+      "negative_eventful": 10
+    },
+    "matched": {
+      "rows": 22,
+      "teacher_ticks": 84,
+      "negative_ticks": 50,
+      "negative_eventful": 10
+    }
+  }
+}
