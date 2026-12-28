@@ -34,6 +34,15 @@ def support_summary(rows,policy):
                     negative_beyond_1e_5=sum(v<-1e-5 for v in x),below_point_one_beyond_1e_5=sum(v<.1-1e-5 for v in x)) if x else None
     supports=[l["attainable_support"]["competitive"] for l in cont]
     after=[l["content_margin_after"] for l in cont];before=[l["content_margin_before"] for l in cont]
+    # Reconstruct the margin against the original rival from actual signed
+    # directional steps. The full post-write max is observed in the local
+    # receipt. A material gap indicates another content competitor became
+    # stronger (finite precision allowance 1e-5).
+    rival_switch_gaps=[]
+    for l in cont:
+        used=sum(w["applied_step"] for w in l["orthogonal_rows"] if w["column"] in (l["target"],l["competitive_rival"]))
+        original_rival_margin=l["content_margin_before"]+used*l["orthogonal_geometry"]["score_slope"]
+        rival_switch_gaps.append(original_rival_margin-l["content_margin_after"])
     return dict(continue_events=len(cont),stop_events=len(stop),
                 observed_rivals=sorted(rivals),written_rivals=sorted(written),
                 target_only_upper=stats([s["target_only_upper"] for s in supports]),
@@ -45,6 +54,8 @@ def support_summary(rows,policy):
                 actual_content_margin_before=stats(before),actual_content_margin_after=stats(after),
                 improved_margin=sum(b-a>1e-5 for a,b in zip(before,after)),
                 reached_point_one_from_below=sum(a<.1-1e-5 and b>=.1-1e-5 for a,b in zip(before,after)),
+                estimated_rival_switch_events=sum(v>1e-5 for v in rival_switch_gaps),
+                original_vs_full_rival_gap_median=statistics.median(rival_switch_gaps) if rival_switch_gaps else None,
                 eos_role_margin_after=stats([l["role_margin_after"] for l in cont]),
                 stop_margin_after=stats([l["role_margin_after"] for l in stop]),
                 continue_norm_limited=sum(w["norm_limited"] for l in cont for w in l["orthogonal_rows"]),
