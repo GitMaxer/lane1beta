@@ -1,0 +1,3 @@
+# V245 — Fresh acoustic wide native mesh version-bound projection
+
+Same V243 exact checked topology plan, fresh16 SHD wide512-channel source recordings, actual4 native sensor pools → native mesh width64/256/512. Actual23,040 native sensor ticks11,520 actual mesh calls; full raw native mesh and state exact. Actual native soma7313/29317/58445 events, admitted1893/1893/1892 of1920 calls each. Projection native58/78/130ms vs plan85/106/139ms, bind1.6–2.6ms; full actual mesh479/580/721→450/550/624ms (~1.15× width512 excluding bind, ~1.15 incl). Small paired fixture single execution order not fully randomized; local benefit, not universal/default. Exact cross-modal native mesh parity and reduced logical edges; no energy claim.
