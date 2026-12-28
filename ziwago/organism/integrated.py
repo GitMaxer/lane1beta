@@ -2537,7 +2537,7 @@ class IntegratedOrganism:
         # silently attach a previous token's loss to a newer physical tick.
         # Legacy fixture outputs without frames retain the compatibility path.
         frames = tuple(getattr(cortical_out, "zone_event_frames", ()))
-        captured_afferents, captured_spikes = {}, {}
+        captured_afferents, captured_spikes, captured_spike_ticks = {}, {}, {}
         stores_episode = (store_hippocampus and self.hippo is not None
                           and self._last_hippo is not None)
         stores_language_trace = stores_episode and language_episode is not None
@@ -2579,6 +2579,7 @@ class IntegratedOrganism:
                         raise ValueError("invalid captured physical spike geometry")
                     for cid in ids:
                         captured_spikes[cid] = spikes[cid]
+                        captured_spike_ticks[cid] = frame.tick_id
             reported_ids = tuple(cortical_out.active_expert_ids)
             if (any(type(cid) is not int or not 0 <= cid < len(core.moe_cortex.columns)
                     for cid in reported_ids) or len(set(reported_ids)) != len(reported_ids)
@@ -2701,9 +2702,32 @@ class IntegratedOrganism:
                     spikes = getattr(core.moe_cortex.columns[int(cid)], "_last_s", None)
                     captured = captured_spikes.get(cid)
                     if captured is not None:
-                        compare_capture(spikes, captured,
-                                        "episode credit disagrees with captured physical spikes",
-                                        capture_cast=True)
+                        message = "episode credit disagrees with captured physical spikes"
+                        # The native MoE deliberately clears _last_s for
+                        # dormant columns every physical tick.  For a zone
+                        # exposed earlier in this same contiguous window,
+                        # its last-active output is instead retained in the
+                        # MoE's independent last-active diagnostic cache.
+                        # Authenticate both the earlier receipt and current
+                        # dormant buffer; never weaken the mutation guard.
+                        if captured_spike_ticks[cid] != frames[-1].tick_id:
+                            cortex = core.moe_cortex
+                            last_ticks = getattr(cortex, "column_last_active_tick", None)
+                            cache = getattr(cortex, "_last_col_spikes", None)
+                            try:
+                                active_tick = last_ticks[cid]
+                                last_active = cache[cid]
+                            except (KeyError, IndexError, TypeError) as exc:
+                                raise ValueError(message) from exc
+                            if type(active_tick) is not int or active_tick != captured_spike_ticks[cid]:
+                                raise ValueError(message)
+                            compare_capture(last_active, captured, message, capture_cast=True)
+                            dormant = frames[-1].spikes_by_zone[cid]
+                            compare_capture(spikes, dormant, message, capture_cast=True)
+                            comparisons.append(((dormant == 0).all(), message))
+                            spikes = last_active
+                        else:
+                            compare_capture(spikes, captured, message, capture_cast=True)
                     if not isinstance(spikes, torch.Tensor):
                         continue
                     post = spikes.detach().float()
