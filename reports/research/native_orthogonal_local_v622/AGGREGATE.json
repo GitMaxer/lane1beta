@@ -1,0 +1,1084 @@
+{
+  "6091": {
+    "seed": 6091,
+    "anchor": "f4c27c463b855a6a058ad3a7656121dbb8a1ac200d30c6273102b8c460722b60",
+    "source_memory_sha": "c24edeba9b92372967caefe14b873b83ca271e1924ebaadcbb5f3cb2c4ce01e3",
+    "source_B_ticks": 51,
+    "vocab": 50257,
+    "owner_restored": true,
+    "archives": {
+      "A_pre_feature_archive": {
+        "shape": [
+          26,
+          516
+        ],
+        "sha256": "688074d3be216e93841ac7008c03d2c506de6eb66506fd4302ef513aef8348c2",
+        "source_W": "af3b4790a8179ee35f4ccfd52e50d75603bfaee0371fcee37cafcf79a294ead3"
+      },
+      "orthogonal_A_trace_archive": {
+        "shape": [
+          26,
+          516
+        ],
+        "sha256": "4491dec0f9835de8653e51b2e28fb5c6e046bb923afb2b2d066bc40ded0f53c8",
+        "source_W": "212d59f00ac2d31b8b47a2a9365a77ffe33d45a4cb46f3116bc511675b99d346"
+      }
+    },
+    "arms": {
+      "split": {
+        "unsupported_columns_exact": 50238,
+        "memory_unchanged": true,
+        "stages": {
+          "B1": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 4,
+                    "nonempty_wrong": 2
+                  },
+                  "relocated-1": {
+                    "exact_completed": 4,
+                    "nonempty_wrong": 2
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 12,
+            "physical_replay_ticks": 66,
+            "actual_local_credit_roles": {
+              "CONTINUE": 7,
+              "STOP": 5
+            },
+            "actual_local_column_writes": 14,
+            "local_nonzero_steps": 9,
+            "protect_guard_limited_column_steps": 0
+          },
+          "B4": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "eventful_immediate_eos": 1,
+                  "exact_completed": 10,
+                  "nonempty_wrong": 7
+                },
+                "families": {
+                  "B-0": {
+                    "eventful_immediate_eos": 1,
+                    "exact_completed": 5
+                  },
+                  "B-1": {
+                    "exact_completed": 5,
+                    "nonempty_wrong": 1
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 51,
+            "physical_replay_ticks": 231,
+            "actual_local_credit_roles": {
+              "CONTINUE": 28,
+              "STOP": 23
+            },
+            "actual_local_column_writes": 42,
+            "local_nonzero_steps": 35,
+            "protect_guard_limited_column_steps": 0
+          },
+          "mixed_refusal": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 5,
+                    "nonempty_wrong": 1
+                  },
+                  "relocated-1": {
+                    "nonempty_wrong": 3,
+                    "exact_completed": 3
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 17,
+                  "exact_completed": 1
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 5,
+                    "exact_completed": 1
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "exact_completed": 5,
+                  "nonempty_wrong": 7
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "exact_completed": 5,
+                    "nonempty_wrong": 1
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 137,
+            "physical_replay_ticks": 536,
+            "actual_local_credit_roles": {
+              "CONTINUE": 92,
+              "STOP": 45
+            },
+            "actual_local_column_writes": 113,
+            "local_nonzero_steps": 96,
+            "protect_guard_limited_column_steps": 0
+          }
+        }
+      },
+      "orthogonal": {
+        "unsupported_columns_exact": 50238,
+        "memory_unchanged": true,
+        "stages": {
+          "B1": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "eventful_immediate_eos": 12,
+                  "nonempty_wrong": 6
+                },
+                "families": {
+                  "B-0": {
+                    "eventful_immediate_eos": 6
+                  },
+                  "B-1": {
+                    "eventful_immediate_eos": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 9,
+                  "eventful_immediate_eos": 3
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 3,
+                    "eventful_immediate_eos": 3
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 12,
+            "physical_replay_ticks": 66,
+            "actual_local_credit_roles": {
+              "CONTINUE": 7,
+              "STOP": 5
+            },
+            "actual_local_column_writes": 14,
+            "local_nonzero_steps": 7,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 7,
+                "min_residual_fraction": 0.3224174783844692,
+                "median_residual_fraction": 0.40040211979829765,
+                "max_residual_fraction": 0.5848885193323757,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 14,
+                "attempts": 14,
+                "max_actual_old_score_drift": 6.145710118587999e-08,
+                "max_direction_trace_error": 4.130376596300778e-15
+              },
+              "STOP": {
+                "events": 5,
+                "min_residual_fraction": 0.39502217437106446,
+                "median_residual_fraction": 0.46312096797956565,
+                "max_residual_fraction": 0.6080679478566055,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 0,
+                "attempts": 0,
+                "max_actual_old_score_drift": 0.0,
+                "max_direction_trace_error": 3.58046925441613e-15
+              }
+            }
+          },
+          "B4": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 51,
+            "physical_replay_ticks": 240,
+            "actual_local_credit_roles": {
+              "CONTINUE": 28,
+              "STOP": 23
+            },
+            "actual_local_column_writes": 52,
+            "local_nonzero_steps": 32,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 28,
+                "min_residual_fraction": 0.3224174783844692,
+                "median_residual_fraction": 0.42881123565135787,
+                "max_residual_fraction": 0.5933404414109853,
+                "degenerate": 0,
+                "norm_limited": 11,
+                "changed": 48,
+                "attempts": 49,
+                "max_actual_old_score_drift": 8.810914997603447e-08,
+                "max_direction_trace_error": 4.130376596300778e-15
+              },
+              "STOP": {
+                "events": 23,
+                "min_residual_fraction": 0.39502217437106446,
+                "median_residual_fraction": 0.5306828981213503,
+                "max_residual_fraction": 0.6770538265315036,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 4,
+                "attempts": 4,
+                "max_actual_old_score_drift": 8.143296081897233e-08,
+                "max_direction_trace_error": 4.163336342344337e-15
+              }
+            }
+          },
+          "mixed_refusal": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 137,
+            "physical_replay_ticks": 551,
+            "actual_local_credit_roles": {
+              "CONTINUE": 92,
+              "STOP": 45
+            },
+            "actual_local_column_writes": 109,
+            "local_nonzero_steps": 75,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 92,
+                "min_residual_fraction": 0.18236095794600257,
+                "median_residual_fraction": 0.4917811362272968,
+                "max_residual_fraction": 0.6230134147794828,
+                "degenerate": 0,
+                "norm_limited": 111,
+                "changed": 99,
+                "attempts": 160,
+                "max_actual_old_score_drift": 1.1203711003382466e-07,
+                "max_direction_trace_error": 5.6343818499726694e-15
+              },
+              "STOP": {
+                "events": 45,
+                "min_residual_fraction": 0.33031450182010996,
+                "median_residual_fraction": 0.4942009334817234,
+                "max_residual_fraction": 0.6770538265315036,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 10,
+                "attempts": 10,
+                "max_actual_old_score_drift": 9.826806390833553e-08,
+                "max_direction_trace_error": 5.419276138951545e-15
+              }
+            }
+          }
+        },
+        "certificate": {
+          "rank": 26,
+          "trace_rows": 26,
+          "singular_values": [
+            7.0965458566330195,
+            2.8512525979788554,
+            2.652012334673792,
+            2.5174943371915037,
+            2.372142340374401,
+            2.298268812000935,
+            2.130976974206692,
+            1.7590210126757913,
+            1.5876802461565165,
+            1.4040375115899129,
+            1.290125238461703,
+            1.2321152357080487,
+            1.2111661213481006,
+            1.040675469466614,
+            0.8381471429359394,
+            0.7195831152569311,
+            0.6517814424784694,
+            0.6279713145757313,
+            0.5458390546843279,
+            0.47562414587602864,
+            0.4610798622223833,
+            0.41811892852243887,
+            0.39476135629077347,
+            0.37006829212085846,
+            0.2811548719469348,
+            0.24481345714949276
+          ],
+          "full_old_score_max_abs_drift": 1.0636707137301471e-07,
+          "max_observed_column_drift": 1.1203711003382466e-07,
+          "actual_changed_column_writes": 109,
+          "tolerance": 2e-06
+        }
+      }
+    }
+  },
+  "6093": {
+    "seed": 6093,
+    "anchor": "078f48e4d1f4b9c19076f580521e3b366d14577e5a3cea6be1b161480661a953",
+    "source_memory_sha": "4563c20578eb9d374316c98448442c8b99fd3f4c9e15aee9bc47a73e7410c3f2",
+    "source_B_ticks": 51,
+    "vocab": 50257,
+    "owner_restored": true,
+    "archives": {
+      "A_pre_feature_archive": {
+        "shape": [
+          26,
+          516
+        ],
+        "sha256": "d83286c8387c2d8632aeea2c14fb669e8c658365837473498699f690143d5f70",
+        "source_W": "9badf43a4b8ea31090f2ca4b31b48f7952d053b211f276505db86e72676ae4ad"
+      },
+      "orthogonal_A_trace_archive": {
+        "shape": [
+          26,
+          516
+        ],
+        "sha256": "ee8c95f5a43522cc30bce219fc6ecdd9b570e38cda0796918e22d7de40cf45b3",
+        "source_W": "3625f37d2cea398edd51dbda2c71d98e57b9daa29b42f0eb416a866e7a9d7759"
+      }
+    },
+    "arms": {
+      "split": {
+        "unsupported_columns_exact": 50238,
+        "memory_unchanged": true,
+        "stages": {
+          "B1": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 9,
+                  "nonempty_wrong": 3
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "nonempty_wrong": 3,
+                    "exact_completed": 3
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 13,
+            "physical_replay_ticks": 69,
+            "actual_local_credit_roles": {
+              "CONTINUE": 7,
+              "STOP": 6
+            },
+            "actual_local_column_writes": 14,
+            "local_nonzero_steps": 9,
+            "protect_guard_limited_column_steps": 0
+          },
+          "B4": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "eventful_immediate_eos": 6,
+                  "nonempty_wrong": 11,
+                  "exact_completed": 1
+                },
+                "families": {
+                  "B-0": {
+                    "eventful_immediate_eos": 4,
+                    "nonempty_wrong": 2
+                  },
+                  "B-1": {
+                    "exact_completed": 1,
+                    "eventful_immediate_eos": 2,
+                    "nonempty_wrong": 3
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 11,
+                  "eventful_immediate_eos": 1
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 5,
+                    "eventful_immediate_eos": 1
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 52,
+            "physical_replay_ticks": 240,
+            "actual_local_credit_roles": {
+              "CONTINUE": 28,
+              "STOP": 24
+            },
+            "actual_local_column_writes": 46,
+            "local_nonzero_steps": 39,
+            "protect_guard_limited_column_steps": 0
+          },
+          "mixed_refusal": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "nonempty_wrong": 8,
+                  "exact_completed": 4
+                },
+                "families": {
+                  "relocated-0": {
+                    "nonempty_wrong": 4,
+                    "exact_completed": 2
+                  },
+                  "relocated-1": {
+                    "nonempty_wrong": 4,
+                    "exact_completed": 2
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "exact_completed": 3,
+                    "nonempty_wrong": 3
+                  },
+                  "unknown_source": {
+                    "exact_completed": 5,
+                    "nonempty_wrong": 1
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 138,
+            "physical_replay_ticks": 560,
+            "actual_local_credit_roles": {
+              "CONTINUE": 92,
+              "STOP": 46
+            },
+            "actual_local_column_writes": 107,
+            "local_nonzero_steps": 95,
+            "protect_guard_limited_column_steps": 0
+          }
+        }
+      },
+      "orthogonal": {
+        "unsupported_columns_exact": 50238,
+        "memory_unchanged": true,
+        "stages": {
+          "B1": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "eventful_immediate_eos": 6,
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "B-0": {
+                    "eventful_immediate_eos": 4,
+                    "nonempty_wrong": 2
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 4,
+                    "eventful_immediate_eos": 2
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "eventful_immediate_eos": 5,
+                  "nonempty_wrong": 7
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "eventful_immediate_eos": 5,
+                    "nonempty_wrong": 1
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 13,
+            "physical_replay_ticks": 69,
+            "actual_local_credit_roles": {
+              "CONTINUE": 7,
+              "STOP": 6
+            },
+            "actual_local_column_writes": 14,
+            "local_nonzero_steps": 7,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 7,
+                "min_residual_fraction": 0.29868128936813565,
+                "median_residual_fraction": 0.42399764638704146,
+                "max_residual_fraction": 0.54790087829706,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 14,
+                "attempts": 14,
+                "max_actual_old_score_drift": 4.036549627883801e-08,
+                "max_direction_trace_error": 8.090750291955828e-15
+              },
+              "STOP": {
+                "events": 6,
+                "min_residual_fraction": 0.4063711511919159,
+                "median_residual_fraction": 0.574992648703974,
+                "max_residual_fraction": 0.619145878065425,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 0,
+                "attempts": 0,
+                "max_actual_old_score_drift": 0.0,
+                "max_direction_trace_error": 8.271161533457416e-15
+              }
+            }
+          },
+          "B4": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 14,
+                  "eventful_immediate_eos": 4
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 4,
+                    "eventful_immediate_eos": 2
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 4,
+                    "eventful_immediate_eos": 2
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 11,
+                  "eventful_immediate_eos": 1
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 5,
+                    "eventful_immediate_eos": 1
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 52,
+            "physical_replay_ticks": 258,
+            "actual_local_credit_roles": {
+              "CONTINUE": 28,
+              "STOP": 24
+            },
+            "actual_local_column_writes": 49,
+            "local_nonzero_steps": 33,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 28,
+                "min_residual_fraction": 0.29868128936813565,
+                "median_residual_fraction": 0.4285427716355973,
+                "max_residual_fraction": 0.6560850505446568,
+                "degenerate": 0,
+                "norm_limited": 7,
+                "changed": 43,
+                "attempts": 44,
+                "max_actual_old_score_drift": 1.0081548040830057e-07,
+                "max_direction_trace_error": 9.742207041085749e-15
+              },
+              "STOP": {
+                "events": 24,
+                "min_residual_fraction": 0.4063711511919159,
+                "median_residual_fraction": 0.5586564077298055,
+                "max_residual_fraction": 0.7068724911693528,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 6,
+                "attempts": 6,
+                "max_actual_old_score_drift": 1.0447546028302668e-07,
+                "max_direction_trace_error": 8.841126615533046e-15
+              }
+            }
+          },
+          "mixed_refusal": {
+            "behavior": {
+              "A": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "B": {
+                "counts": {
+                  "nonempty_wrong": 18
+                },
+                "families": {
+                  "B-0": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "B-3": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 18,
+                "explicit_abstention_only_if_expected_and_completed": true
+              },
+              "U": {
+                "counts": {
+                  "nonempty_wrong": 12
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "actual_native_scored_updates": 138,
+            "physical_replay_ticks": 578,
+            "actual_local_credit_roles": {
+              "CONTINUE": 92,
+              "STOP": 46
+            },
+            "actual_local_column_writes": 125,
+            "local_nonzero_steps": 88,
+            "protect_guard_limited_column_steps": 0,
+            "orthogonal_geometry_by_role": {
+              "CONTINUE": {
+                "events": 92,
+                "min_residual_fraction": 0.08761157243252905,
+                "median_residual_fraction": 0.5327510106403162,
+                "max_residual_fraction": 0.6790151045358421,
+                "degenerate": 0,
+                "norm_limited": 96,
+                "changed": 113,
+                "attempts": 147,
+                "max_actual_old_score_drift": 1.0473081957229624e-07,
+                "max_direction_trace_error": 1.0630385460785874e-14
+              },
+              "STOP": {
+                "events": 46,
+                "min_residual_fraction": 0.2453215794033816,
+                "median_residual_fraction": 0.5498222725653639,
+                "max_residual_fraction": 0.7068724911693528,
+                "degenerate": 0,
+                "norm_limited": 0,
+                "changed": 12,
+                "attempts": 12,
+                "max_actual_old_score_drift": 1.0447546028302668e-07,
+                "max_direction_trace_error": 8.841126615533046e-15
+              }
+            }
+          }
+        },
+        "certificate": {
+          "rank": 26,
+          "trace_rows": 26,
+          "singular_values": [
+            7.077759654666166,
+            2.9853702000545614,
+            2.65720576414185,
+            2.4920211715634224,
+            2.3900755326973564,
+            2.287529587703858,
+            2.055561397867238,
+            1.9136356467379485,
+            1.650311583917197,
+            1.36751320173974,
+            1.2680797878858026,
+            1.1736172723745864,
+            1.1176993430478064,
+            1.0543035749125995,
+            0.8087322724170855,
+            0.6317070025944561,
+            0.5973041967911471,
+            0.5696514780933227,
+            0.4694357208393267,
+            0.4543660003183744,
+            0.44516285189906035,
+            0.407707830023633,
+            0.38057730015635466,
+            0.36251870959318067,
+            0.3093219789254304,
+            0.2705870065219768
+          ],
+          "full_old_score_max_abs_drift": 8.413679664087681e-08,
+          "max_observed_column_drift": 1.0473081957229624e-07,
+          "actual_changed_column_writes": 125,
+          "tolerance": 2e-06
+        }
+      }
+    }
+  }
+}
