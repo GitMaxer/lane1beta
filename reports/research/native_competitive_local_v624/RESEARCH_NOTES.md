@@ -1,0 +1,19 @@
+# V624: competitive content credit, fixed trace span and matched displacement
+
+Primary evidence:
+- [Crammer & Singer, Ultraconservative Online Algorithms for Multiclass Problems (JMLR 2003)](https://www.jmlr.org/papers/v3/crammer03a.html): additive multiclass updates conditioned on competing raw similarity scores.
+- [Crammer et al., Online Passive-Aggressive Algorithms (JMLR 2006)](https://jmlr.org/papers/v7/crammer06a.html): margin-based bounded online updates, including multiclass and sequence tasks.
+- [Farajtabar et al., Orthogonal Gradient Descent for Continual Learning (AISTATS 2020)](https://proceedings.mlr.press/v108/farajtabar20a.html): preservation of previous-task outputs by projecting new gradients. V624 protects actual fixed SLL input rows rather than claiming the original benchmark results.
+- V623 and main 4aa4290's detached CAM support utilities motivate measured row support. Those exact-real rational utilities use different coupled budgets; this implementation uses the algebraic interval for independently bounded columns in the actual 26-row fp64/SVD numerical model.
+
+Predeclared matched arms on seeds 6091 and 6093: target-only (reproducing V622), rival-only, paired. Same owner snapshot within seed, same fixed old training trace span 26×516 after real hippocampal B storage, same teacher schedule (four B waves followed by A/B/refusal mix), gain, margin m=.1, source column radii R=1.25 anchor norm. No extra heldout data, no production changes. We use directional norm cap rather than V623 free-ball retraction because the latter damaged heldout A after mixed. No additional train traces in this first isolated comparison, to avoid confounding credit policy with protected span.
+
+For actual current x and native scores s, d=(I-QQᵀ)x, k=||d||². On CONTINUE with target y != EOS, rival j=argmax_{c not in {y,EOS}} s_c (deterministic full-vocab score receipt). H=max(0,m-(s_y-s_j)). Requests:
+- target: (t_y,t_j)=(min(g,H/k),0);
+- rival: (0,-min(g,H/k));
+- paired: (+a,-a), a=min(g/sqrt(2),H/(2k)).
+All requests together have joint content Frobenius displacement <=g||d||, not twice the budget. Each write along d separately constrained to the original column sphere and unchanged pinned old scores. If a direction is degenerate, no write. EOS correction uses the same original independent STOP/CONTINUE policy, based on actual new target score; no suppression of a content competitor at STOP. In the paired arm a second failed write rolls back earlier writes and counters on the disposable owner. There is no inference-time routing or rival masking.
+
+Before actual local updates compute support for target, strongest *current* rival, EOS. For fixed protected component p_c and r_c=sqrt(R_c²-||p_c||²), raw score lies [xᵀp_c-r_c||d||, xᵀp_c+r_c||d||]. Record target-only U_y-s_j, rival-only s_y-L_j and independent two-column U_y-L_j. This last upper ignores the finite per-event step budget and all other rows, so positivity is not a feasibility or native success proof. Negative upper beyond 1e-5 is a numerical local necessary bound only, not a rigorous outward rational certificate. No selective skipping based on measured upper. The score for the strongest content rival is reevaluated after actual updates (a different rival can become strongest). Log up to three actual content/termination columns per scored event; only the real current rival may be added to the teacher-authorized column set, and final W outside that set must stay exactly equal. Full vocabulary output unchanged.
+
+Admission: A/B/U full native generation on heldout prompt variants. Match A retention and improve B/U; never count empty or premature EOS as refusal. A previously acquired via training-only fit before B; B learned only through actual replay credit. No broad release, G3, GPU or physical energy claim. Next, independently enlarge old train-only physical trace coverage if finite-trace certificates fail to retain natural A behavior.
