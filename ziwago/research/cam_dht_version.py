@@ -177,6 +177,8 @@ def dht_version_graph_trial(index,keys,*,valid_at,known_at,disposable=False):
 def dht_eligible_if_scoped(dht):
     s=_SCOPE.get()
     if s is None or s["dht"] is not dht:return None
+    from .cam_version_batch import deferred_digest_if_batch
+    if deferred_digest_if_batch(s):return s["allowed"]
     from ziwago.organism.trainer_handoff import data_sha256
     if _bank_digest(dht)!=s["digest"]:
         raise RuntimeError("Native DHT changed before scoped retrieval")
