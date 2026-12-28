@@ -1816,3 +1816,54 @@ No external executable, mutable cache, callback, or live owner mutation.
   active/pending UID, direct lookup count, timing and native behavior.
   Three pure and three native tests, smoke and dedicated CPU Actions
   workflow; all changes research-only, no main/core/trainer changes.
+
+## Wave 55 — Predictive Structural Arbitration (research only)
+
+* Wave54 established normal coverage-only over fixed/early scheduling on
+  controlled recurrent associations. Wave55 explicitly predicts future
+  internal exposure, minted budget tokens and suffix duration, not token
+  language logits or subjective state. Antecedent UID observations only;
+  no labels, replay outcomes, speculative edits or future inputs.
+* For every admitted UID retain a 24-episode rolling history of actual
+  presynaptic threshold and positive credit **joint** bitsets plus mint
+  counts, suffix lengths and episode IDs. Per sample normalized payload
+  2*ceil(N/8)+10 bytes. UID histories removed on expiry/eviction; no
+  cross-UID credit. Each next-state prediction is issued before observing
+  that episode, and compared to a global rolling prior on the same tape.
+* At cutoff count actual joint exposures, Beta(1,3) fixed cold-start
+  prior, posterior predictive Beta-binomial tail for the unchanged
+  minimum two opportunities within horizons 4/8/16. Expected bounded
+  wait uses sum of survival probabilities; estimate nominal pair ticks,
+  replenishment, token-cap headroom, remaining native probe allowance.
+  Forecasts assume exchangeability within recent history; changes in
+  rhythm can invalidate them. No claim of calibrated probabilities.
+* Rank only already-local signed DemandLedger nominations; forecast
+  affordability and probability per expected nominal tick, modest donor
+  prior. Standard nomination is not vetoed by prediction. Bounded waiting
+  age gives repeatedly bypassed still eligible candidates priority after
+  two misses; vanished/invalid candidates cannot be resurrected. At
+  early 4 only existing two-live-donor consensus is eligible; require
+  predicted coverage by 8 >= .75, >=4 prior observations including
+  cutoff, and estimated affordable. Otherwise use usual 8. This does
+  not increase structural or energy caps. Complete later consecutive
+  Wave54 tape, timeout, exact native on/off replay, repeat benefit,
+  harm veto and transactional rollback unchanged. Nominal forecast
+  not actual replay cost; causal-cone screening remains native.
+* Five paired arms: unmodified Wave54 coverage, shadow with exact
+  per-episode physical and evaluation parity, Wave54 early consensus
+  coverage, predictive ranking only, and rank plus early gate.
+  Four fresh seeds 5501/5503/5519/5521; reuse/partial/conflict/rare
+  and joint opportunity-frequency, chemistry/tempo shift (recipient
+  alternating 24-episode blocks), plus one blind negative fixture.
+  105 runs, 30,240 scheduled training episodes, eight checkpoints and
+  negative triplets; same tapes in every arm. Energy/tempo regime flags
+  observer-only, not provided to controller. Shadow prequential
+  prediction success is distinct from downstream adaptation success.
+* Record all forecast candidates, cutoff, prior history/counts, chance,
+  estimated nominal cost and headroom, ranking and age, triggered or
+  deferred decisions, one-step mint/duration absolute errors, terminal
+  coverage Brier scores vs fixed Beta prior, expected span/cost errors
+  (resolved windows only; unfinished windows right-censored), actual
+  replay, budget, state hashes and held-out accuracy. No GPU/speech/
+  biological ATP or general performance claim. Four pure, two native
+  tests and dedicated native CPU workflow. Research branch only.
