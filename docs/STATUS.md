@@ -2183,3 +2183,45 @@ reference acquisition charged. Random0 old17/18 new18/18,
 norm/alignment/diverse old17/18 new17/18, full old17/18 new18/18.
 No empirical priority promotion; actual public BPE harder test
 next. Two focused tests. Combined **140 research tests passed**.
+
+## Deep Research V.29 — actual BPE paired role transfer
+
+[Report](../reports/research/public_roles_v29/README.md). Two full native
+public BPE owners, 74 oracle codec matches, 352 teacher acquisition
+ticks (192 teacher +160 exploratory), 128 independently executed free
+acquisition ticks, 208 heldout free rollouts/2207 ticks. 16/32 new
+labels actually prefix-matched, no fabricated EOS; 16 common feature
+tensors equal on research receiver, not cross-path state reuse.
+104 switched same-BPE-bag pairs, zero both exact; 103 invariant first
+decisions. Both protected solves explicitly abstained. Harder real BPE
+negative; input role binding remains needed. Three focused tests.
+
+## Deep Research V.30 — equal-state recurrent LIF topology
+
+[Report](../reports/research/lif_memory_v30/README.md). Six new owners,
+20,964 actual hippocampal ticks, 480 heldout rows. First delay128
+native31/60 vs anti50/60, strong LIF45/60 but poor recall MSE
+.04572, 285664 silent-input spikes. Fresh input-gate panel strong
+43→33/60, silent spikes305570→12439; native30, anti45. No promotion:
+stability/accuracy tradeoff, fixed detached comparator not trained
+paper model or native physiology. Six focused tests.
+
+## Deep Research V.31 — actual main SWR writer requalification
+
+[Report](../reports/research/main_sleep_v31/README.md). Detached main
+5efa67e, 300 direct native windows/1200 episode attempts, current
+gate 23/0 vs all23/217 current/stale writes; seeded222/0 vs matched
+seeded207/15. Current top-1 25/35 vs matched24/35; no large
+matched-dose superiority. Stock vote ancestry preserved. 7 focused
+tests, no native source changes, no physical sleep ticks fabricated.
+
+## Deep Research V.32 — same-window one-write priority
+
+[Report](../reports/research/main_sleep_priority_v32/README.md).
+600 real direct native windows including preview/rollback, 2400
+episode attempts, 1020 discarded preview plus300 current final
+actual writes. Matched window exactly, deficit and balanced
+20/35 vs random13/35 twice, TD7/35. Mean margin similar; diversity
+30 vs random21/23. Measurement cache mutation detected and rolled
+back fully; costly preview prevents production promotion. Five
+focused tests, main native source unchanged. No G3 or language.
