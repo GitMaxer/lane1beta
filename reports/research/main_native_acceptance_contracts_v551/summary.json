@@ -1,0 +1,52 @@
+{
+  "native_vote_ancestry": {
+    "explicit_supported": false,
+    "missing": [
+      "capture_vote_ancestry"
+    ],
+    "signature": "(self, q_vec, prefix)",
+    "execution_permitted": false
+  },
+  "kernel": [
+    {
+      "pre": 257,
+      "post": 32,
+      "snapshot_writes_refused_semantically": [
+        "in_place",
+        "numpy",
+        "data"
+      ],
+      "noncanonical_assignment_refused": true,
+      "canonical_assignment_accepted": true,
+      "native_full_state_exact": true,
+      "dense_comparator_max_abs": 1.1920928955078125e-07,
+      "owner_scope": "isolated fixture; no real source clock"
+    },
+    {
+      "pre": 1024,
+      "post": 64,
+      "snapshot_writes_refused_semantically": [
+        "in_place",
+        "numpy",
+        "data"
+      ],
+      "noncanonical_assignment_refused": true,
+      "canonical_assignment_accepted": true,
+      "native_full_state_exact": true,
+      "dense_comparator_max_abs": 1.1920928955078125e-07,
+      "owner_scope": "isolated fixture; no real source clock"
+    }
+  ],
+  "release_permitted": false,
+  "fresh_fixture": {
+    "missing_reference_refused": "Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.",
+    "only_fresh_fixture_initialized": true,
+    "initial_neutral_reference": true,
+    "actual_training_ticks": 34,
+    "actual_token_updates": 5,
+    "actual_legacy_recovery_enabled": true,
+    "continuation_not_stacked": true,
+    "actual_generation_ticks": null,
+    "teacher_fixture_only": true
+  }
+}

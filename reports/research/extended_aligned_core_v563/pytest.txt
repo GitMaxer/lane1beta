@@ -1,0 +1,13 @@
+Selected files: tests/test_audit_integrity_regressions.py tests/test_chemistry_review_regressions.py tests/test_compatibility_lift.py tests/test_context_recovery.py tests/test_cell_binding.py tests/test_cell_contacts.py tests/test_deep_research_v.py tests/test_dual_path_validation.py tests/test_external_readout.py tests/test_external_readout_methods.py tests/test_flat_optimization_transplants.py tests/test_flat_research_acceleration.py tests/test_event_focus.py tests/test_focus_consolidation.py tests/test_mesh_recovery_dwell.py tests/test_v19_spiking_language.py tests/test_v22_checkpoint_hash_pin.py tests/test_v22_checkpoint_memory.py tests/test_v22_dead_code_archive.py tests/test_wave33_perf_synapse.py tests/test_adaptive_integration.py tests/test_active_experience.py tests/test_causal_memory.py tests/test_centered_branch_credit.py tests/test_criticality_control.py tests/test_functional_credit.py tests/test_functional_recovery.py tests/test_functional_sem.py tests/test_grouped_external_cortex.py
+........................................................................ [ 23%]
+.................................................................... [ 45%]
+............................................s [ 60%]
+........................................................................ [ 83%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+tests/test_v22_checkpoint_hash_pin.py::test_hash_pinned_loader_consumes_the_verified_snapshot
+  ziwago/organism_core.py:107: UserWarning: The given buffer is not writable, and PyTorch does not support non-writable tensors. This means you can write to the underlying (supposedly non-writable) buffer using the tensor. You may want to copy the buffer to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_new.cpp:1561.)
+    return torch.frombuffer(mapping, dtype=torch.uint8).untyped_storage()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+306 passed, 1 skipped, 1 warning, 31 subtests passed in 36.73s

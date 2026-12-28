@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import math
 
 import torch
@@ -61,9 +63,15 @@ def test_cooperation_matches_dense_kernel_after_changes_and_reload():
     for pre,post in [(257,32),(1024,1024)]:
         syn=GenesisSynapse(pre,post,USSynapseCfg())
         x=torch.rand(post,pre)
-        for i in range(3):
-            if i==1:
-                syn.branch_kernel[0,-1]=.9
-            if i==2:
-                syn.branch_kernel=torch.zeros_like(syn.branch_kernel)
-            torch.testing.assert_close(syn._cooperative_drive(x),x@syn.branch_kernel,rtol=1e-6,atol=1e-7)
+        expected = syn.branch_kernel.clone()
+        torch.testing.assert_close(syn._cooperative_drive(x),x@expected,rtol=1e-6,atol=1e-7)
+        # A diagnostic snapshot must not alter shared native geometry.
+        diagnostic = syn.branch_kernel
+        diagnostic[0,-1] = .9
+        assert torch.equal(syn.branch_kernel,expected)
+        torch.testing.assert_close(syn._cooperative_drive(x),x@expected,rtol=1e-6,atol=1e-7)
+        # Legacy exact geometry is admitted, altered geometry is rejected.
+        syn.branch_kernel=expected.clone()
+        with pytest.raises(ValueError,match="legacy branch_kernel differs"):
+            syn.branch_kernel=torch.zeros_like(expected)
+        torch.testing.assert_close(syn._cooperative_drive(x),x@expected,rtol=1e-6,atol=1e-7)

@@ -28,6 +28,9 @@ def _trained_tiny_core():
     np.random.seed(seed)
     torch.manual_seed(seed)
     core = tiny_core()
+    # Synthetic freshly constructed owner: establish the same explicit baseline
+    # used by current native fixtures, rather than bypassing runtime admission.
+    core._neuromod_reference = core._raw_neuromod_gains()
     core.train_wave_with_neuromodulator_reward([
         TokenizedDialogPair(
             "diagnostic-fixture", [1, 3], [1, 2, 3, 4, 5, 6, 7], 2.5)

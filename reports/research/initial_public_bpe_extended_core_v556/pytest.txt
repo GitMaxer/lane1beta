@@ -1,0 +1,728 @@
+Selected files: tests/test_audit_integrity_regressions.py tests/test_chemistry_review_regressions.py tests/test_compatibility_lift.py tests/test_context_recovery.py tests/test_cell_binding.py tests/test_cell_contacts.py tests/test_deep_research_v.py tests/test_dual_path_validation.py tests/test_external_readout.py tests/test_external_readout_methods.py tests/test_flat_optimization_transplants.py tests/test_flat_research_acceleration.py tests/test_event_focus.py tests/test_focus_consolidation.py tests/test_mesh_recovery_dwell.py tests/test_v19_spiking_language.py tests/test_v22_checkpoint_hash_pin.py tests/test_v22_checkpoint_memory.py tests/test_v22_dead_code_archive.py tests/test_wave33_perf_synapse.py tests/test_adaptive_integration.py tests/test_active_experience.py tests/test_causal_memory.py tests/test_centered_branch_credit.py tests/test_criticality_control.py tests/test_functional_credit.py tests/test_functional_recovery.py tests/test_functional_sem.py tests/test_grouped_external_cortex.py
+........................................................................ [ 23%]
+..................................FF........................FFF.FFF.F... [ 46%]
+.F..F.F.....FF...........F..............s.... [ 61%]
+........................................................................ [ 85%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+____ test_public_generation_rejects_out_of_range_beam_controls[beam_width] _____
+
+name = 'beam_width'
+
+    @pytest.mark.parametrize("name", ["beam_width", "branch_factor"])
+    def test_public_generation_rejects_out_of_range_beam_controls(name):
+        core = object.__new__(ZiwagoPureSynapticDialogueOrganismV14)
+
+        with pytest.raises(ValueError, match=r"\[1, 8\]"):
+>           core.pure_neural_generate_response("question", **{name: 9})
+
+tests/test_flat_optimization_transplants.py:53:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:81: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ziwago.organism.flat.ZiwagoPureSynapticDialogueOrganismV14 object at 0x7fccef7be210>
+user_utterance = 'question', max_tokens = 64, use_ngrams = None
+enable_multi_hop = False, enable_active_inference = False
+enable_episode_chain = False, role_filler_bindings = None, beam_width = 9
+branch_factor = 1, mesh_recovery_extra_windows = 0
+query_preparation_mode = 'native', release_adaptation = True
+
+    @compact_generation_snapshots()
+    def pure_neural_generate_response(
+        self,
+        user_utterance: str,
+        max_tokens: int = 64,
+        use_ngrams: Optional[bool] = None,
+        enable_multi_hop: bool = False,
+        enable_active_inference: bool = False,
+        enable_episode_chain: bool = False,
+        role_filler_bindings: Optional[Dict[str, str]] = None,
+        *,
+        beam_width: int = 1,
+        branch_factor: int = 1,
+        mesh_recovery_extra_windows: int = 0,
+        query_preparation_mode: str = "native",
+        release_adaptation: bool = True,
+    ) -> Dict[str, object]:
+        """Generate one neural response atomically while retaining success state.
+
+        Explicit online teaching from the user utterance is its own learning
+        operation and commits before decoding. The decoder's mutable runtime is
+        rolled back if any later generation stage raises; a successful response
+        keeps the selected beam's dynamic state for the next turn.
+
+        ``mesh_recovery_extra_windows`` opts into bounded extra cortical dwell
+        windows when the production mesh receives no final zonal event. The
+        default zero preserves the existing generation policy.
+        """
+>       require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ZiwagoPureSynapticDialogueOrganismV14' object has no attribute 'spiking_language_loop'. Did you mean: 'spiking_language'?
+
+ziwago/organism/flat.py:6133: AttributeError
+___ test_public_generation_rejects_out_of_range_beam_controls[branch_factor] ___
+
+name = 'branch_factor'
+
+    @pytest.mark.parametrize("name", ["beam_width", "branch_factor"])
+    def test_public_generation_rejects_out_of_range_beam_controls(name):
+        core = object.__new__(ZiwagoPureSynapticDialogueOrganismV14)
+
+        with pytest.raises(ValueError, match=r"\[1, 8\]"):
+>           core.pure_neural_generate_response("question", **{name: 9})
+
+tests/test_flat_optimization_transplants.py:53:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:81: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ziwago.organism.flat.ZiwagoPureSynapticDialogueOrganismV14 object at 0x7fccf3bc7680>
+user_utterance = 'question', max_tokens = 64, use_ngrams = None
+enable_multi_hop = False, enable_active_inference = False
+enable_episode_chain = False, role_filler_bindings = None, beam_width = 1
+branch_factor = 9, mesh_recovery_extra_windows = 0
+query_preparation_mode = 'native', release_adaptation = True
+
+    @compact_generation_snapshots()
+    def pure_neural_generate_response(
+        self,
+        user_utterance: str,
+        max_tokens: int = 64,
+        use_ngrams: Optional[bool] = None,
+        enable_multi_hop: bool = False,
+        enable_active_inference: bool = False,
+        enable_episode_chain: bool = False,
+        role_filler_bindings: Optional[Dict[str, str]] = None,
+        *,
+        beam_width: int = 1,
+        branch_factor: int = 1,
+        mesh_recovery_extra_windows: int = 0,
+        query_preparation_mode: str = "native",
+        release_adaptation: bool = True,
+    ) -> Dict[str, object]:
+        """Generate one neural response atomically while retaining success state.
+
+        Explicit online teaching from the user utterance is its own learning
+        operation and commits before decoding. The decoder's mutable runtime is
+        rolled back if any later generation stage raises; a successful response
+        keeps the selected beam's dynamic state for the next turn.
+
+        ``mesh_recovery_extra_windows`` opts into bounded extra cortical dwell
+        windows when the production mesh receives no final zonal event. The
+        default zero preserves the existing generation policy.
+        """
+>       require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ZiwagoPureSynapticDialogueOrganismV14' object has no attribute 'spiking_language_loop'. Did you mean: 'spiking_language'?
+
+ziwago/organism/flat.py:6133: AttributeError
+_ TestMeshRecoveryDwell.test_budget_validation_happens_before_generation_mutates_state _
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_budget_validation_happens_before_generation_mutates_state>
+
+    def test_budget_validation_happens_before_generation_mutates_state(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:168:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_________ TestMeshRecoveryDwell.test_default_budget_keeps_recovery_off _________
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_default_budget_keeps_recovery_off>
+
+    def test_default_budget_keeps_recovery_off(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:78:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_ TestMeshRecoveryDwell.test_exhausted_budget_keeps_no_mesh_event_as_no_decision _
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_exhausted_budget_keeps_no_mesh_event_as_no_decision>
+
+    def test_exhausted_budget_keeps_no_mesh_event_as_no_decision(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:149:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_ TestMeshRecoveryDwell.test_recovery_is_bounded_reuses_input_and_does_not_repeat_token_onset _
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_recovery_is_bounded_reuses_input_and_does_not_repeat_token_onset>
+
+    def test_recovery_is_bounded_reuses_input_and_does_not_repeat_token_onset(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:103:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_______ TestMeshRecoveryDwell.test_recovery_rolls_back_inside_evaluation _______
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_recovery_rolls_back_inside_evaluation>
+
+    def test_recovery_rolls_back_inside_evaluation(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:159:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+__ TestMeshRecoveryDwell.test_release_and_branch_restore_remain_rollback_safe __
+
+self = <test_mesh_recovery_dwell.TestMeshRecoveryDwell testMethod=test_release_and_branch_restore_remain_rollback_safe>
+
+    def test_release_and_branch_restore_remain_rollback_safe(self):
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mesh_recovery_dwell.py:63:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+______ V19Tests.test_checkpoint_persists_loop_ledger_shield_bank_and_moe _______
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_checkpoint_persists_loop_ledger_shield_bank_and_moe>
+
+    def test_checkpoint_persists_loop_ledger_shield_bank_and_moe(self):
+        core = tiny_core()
+>       core.train_wave_with_neuromodulator_reward([TokenizedDialogPair("source", [1, 3], [1, 2, 3, 4, 5, 6, 7], 2.5)])
+
+tests/test_v19_spiking_language.py:465:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_ V19Tests.test_grounding_is_passive_and_cannot_rewrite_or_train_on_generated_text _
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_grounding_is_passive_and_cannot_rewrite_or_train_on_generated_text>
+
+    def test_grounding_is_passive_and_cannot_rewrite_or_train_on_generated_text(self):
+        core = tiny_core()
+        core.dendritic_plateau_readout.imprint_response_sequence(
+            core._vec64_cache[1], [core._vec64_cache[t] for t in [1, 2, 3, 4, 5, 6, 7]],
+            [1, 2, 3, 4, 5, 6, 7], stimulus_ids=[1, 3])
+        # Current production decoding requires the mesh vocabulary to be
+        # initialized independently of dendritic readout token columns.
+        core.spiking_language_loop.ensure_tokens([1, 2, 3, 4, 5, 6, 7])
+        core._attempt_endogenous_cortical_think_reformulation = lambda **kwargs: {
+            "response_text": "Pyramidal neurons receive sensory signals on basal dendrites.",
+            "think_trace": "external graph", "bindings": {}}
+        calls = []
+        core.external_grounding_verifier_fn = lambda p, r: calls.append(r) or {"grounded": False}
+        before = core.dendritic_plateau_readout.w_swr_dend_out.clone()
+>       result = core.pure_neural_generate_response("What sensory signals?", max_tokens=8, enable_active_inference=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v19_spiking_language.py:525:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:81: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:6159: in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+ziwago/organism/flat.py:6437: in _pure_neural_generate_response_impl
+    neural_beams = self._synthesize_neural_beam_search(
+ziwago/organism/flat.py:5314: in _synthesize_neural_beam_search
+    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
+ziwago/organism/flat.py:3752: in _language_token_distribution
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_________ V19Tests.test_module_state_roundtrip_is_data_only_and_exact __________
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_module_state_roundtrip_is_data_only_and_exact>
+
+    def test_module_state_roundtrip_is_data_only_and_exact(self):
+        core = tiny_core()
+>       core.train_wave_with_neuromodulator_reward([TokenizedDialogPair("synthetic_train", [1, 3], [1, 2, 3, 4, 5, 6, 7])])
+
+tests/test_v19_spiking_language.py:370:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_ V19Tests.test_provenance_ledger_uses_training_only_and_never_generated_answers _
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_provenance_ledger_uses_training_only_and_never_generated_answers>
+
+    def test_provenance_ledger_uses_training_only_and_never_generated_answers(self):
+        core = tiny_core()
+        train = TokenizedDialogPair("synthetic_train", [1, 3], [1, 2, 3, 4, 5, 6, 7])
+        heldout = TokenizedDialogPair("heldout", [8, 9], [8, 9, 8, 9], split="test")
+>       core.train_wave_with_neuromodulator_reward([train, heldout])
+
+tests/test_v19_spiking_language.py:425:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+__ V19Tests.test_teacher_error_reaches_real_apical_compartments_and_synapses ___
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_teacher_error_reaches_real_apical_compartments_and_synapses>
+
+    def test_teacher_error_reaches_real_apical_compartments_and_synapses(self):
+        moe = small_moe(selective=True)
+        loop = SpikingLanguageLoop(moe)
+        loop.ensure_tokens([1, 2])
+        out = moe.step(torch.eye(8)[2], learn=False)
+        before = [(c.pyr.v_a.clone(), c.w_sst_in.clone(), c.dendrite.w_syn.clone(),
+                   float(c.sst.abs().max())) for c in moe.columns]
+        result = loop.learn(out, 2, [1, 2], task_modulation=1.5)
+        self.assertGreater(result["apical_error_norm"], 0)
+        for cid in out.active_expert_ids:
+            col = moe.columns[cid]
+>           self.assertFalse(torch.equal(before[cid][0], col.pyr.v_a))
+E           AssertionError: True is not false
+
+tests/test_v19_spiking_language.py:252: AssertionError
+__ V19Tests.test_teacher_likelihood_measures_tokens_without_runtime_mutation ___
+
+self = <test_v19_spiking_language.V19Tests testMethod=test_teacher_likelihood_measures_tokens_without_runtime_mutation>
+
+    def test_teacher_likelihood_measures_tokens_without_runtime_mutation(self):
+        core = tiny_core()
+>       core.train_wave_with_neuromodulator_reward([TokenizedDialogPair("lab", [1, 3], [1, 2, 3, 4, 5, 6, 7])])
+
+tests/test_v19_spiking_language.py:205:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_____ V19TokenizerTests.test_training_ledger_decodes_whole_token_sequences _____
+
+self = <test_v19_spiking_language.V19TokenizerTests testMethod=test_training_ledger_decodes_whole_token_sequences>
+
+    def test_training_ledger_decodes_whole_token_sequences(self):
+        core = tiny_core()
+        core._id_to_token_raw.update({tid: gpt2_tokenizer._GPT2_BYTE_ENCODER[b]
+                                      for tid, b in zip((1, 2), "Ж".encode("utf-8"))})
+>       core.train_wave_with_neuromodulator_reward([
+            TokenizedDialogPair("utf8", [1, 2, 3], [1, 2, 3, 4, 5, 6, 7])])
+
+tests/test_v19_spiking_language.py:795:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+=============================== warnings summary ===============================
+tests/test_v22_checkpoint_hash_pin.py::test_hash_pinned_loader_consumes_the_verified_snapshot
+  ziwago/organism_core.py:107: UserWarning: The given buffer is not writable, and PyTorch does not support non-writable tensors. This means you can write to the underlying (supposedly non-writable) buffer using the tensor. You may want to copy the buffer to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_new.cpp:1561.)
+    return torch.frombuffer(mapping, dtype=torch.uint8).untyped_storage()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_flat_optimization_transplants.py::test_public_generation_rejects_out_of_range_beam_controls[beam_width]
+FAILED tests/test_flat_optimization_transplants.py::test_public_generation_rejects_out_of_range_beam_controls[branch_factor]
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_budget_validation_happens_before_generation_mutates_state
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_default_budget_keeps_recovery_off
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_exhausted_budget_keeps_no_mesh_event_as_no_decision
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_recovery_is_bounded_reuses_input_and_does_not_repeat_token_onset
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_recovery_rolls_back_inside_evaluation
+FAILED tests/test_mesh_recovery_dwell.py::TestMeshRecoveryDwell::test_release_and_branch_restore_remain_rollback_safe
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_checkpoint_persists_loop_ledger_shield_bank_and_moe
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_grounding_is_passive_and_cannot_rewrite_or_train_on_generated_text
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_module_state_roundtrip_is_data_only_and_exact
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_provenance_ledger_uses_training_only_and_never_generated_answers
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_teacher_error_reaches_real_apical_compartments_and_synapses
+FAILED tests/test_v19_spiking_language.py::V19Tests::test_teacher_likelihood_measures_tokens_without_runtime_mutation
+FAILED tests/test_v19_spiking_language.py::V19TokenizerTests::test_training_ledger_decodes_whole_token_sequences
+15 failed, 291 passed, 1 skipped, 1 warning, 27 subtests passed in 25.60s

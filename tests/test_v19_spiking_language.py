@@ -124,6 +124,10 @@ def tiny_core():
     # тесты проверяли бы кору «без мозга» (голый шаг без таламуса, TRN,
     # AST/GW и критичности), то есть не тот контур, что живёт в проекте.
     core.enable_integrated_organism()
+    # Explicitly constructed fresh in-memory fixture bypasses __init__.
+    # Establish the constructor's original chemistry reference before any
+    # physical learning; this is not a persisted checkpoint migration.
+    core._neuromod_reference = dict(core._raw_neuromod_gains())
     return core
 
 
@@ -239,23 +243,45 @@ class V19Tests(unittest.TestCase):
         self.assertFalse(torch.allclose(reference, changed))
 
     def test_teacher_error_reaches_real_apical_compartments_and_synapses(self):
-        moe = small_moe(selective=True)
-        loop = SpikingLanguageLoop(moe)
+        # The current clocked native contract binds each local credit to
+        # its physical exposure receipt. An unclocked MoE-only forward
+        # cannot establish that ownership, even if logits have an error.
+        unclocked = small_moe(selective=True)
+        decoder = SpikingLanguageLoop(unclocked)
+        decoder.ensure_tokens([1, 2])
+        result_off = unclocked.step(torch.eye(8)[2], learn=False)
+        old = [(c.pyr.v_a.clone(), c.w_sst_in.clone(), c.dendrite.w_syn.clone())
+               for c in unclocked.columns]
+        rejected = decoder.learn(result_off, 2, [1, 2], task_modulation=1.5)
+        self.assertGreater(rejected["apical_error_norm"], 0)
+        self.assertEqual(rejected["mesh_credit_event_ticks"], 0)
+        for previous, col in zip(old, unclocked.columns):
+            for x, y in zip(previous, (col.pyr.v_a, col.w_sst_in, col.dendrite.w_syn)):
+                self.assertTrue(torch.equal(x, y))
+
+        # Positive: real integrated native physical exposures with actual
+        # local learning enabled. No target is passed into the forward clock.
+        core = tiny_core()
+        moe, loop = core.moe_cortex, core.spiking_language_loop
         loop.ensure_tokens([1, 2])
-        out = moe.step(torch.eye(8)[2], learn=False)
+        start = core.chemistry.tick
+        out = core.life.present(core, torch.eye(core.life.n_input)[2],
+                                plastic_override=True,
+                                hippocampal_learning_override=True,
+                                token_event_at_start=True)
+        self.assertEqual(core.chemistry.tick - start, len(out.zone_event_frames))
         before = [(c.pyr.v_a.clone(), c.w_sst_in.clone(), c.dendrite.w_syn.clone(),
                    float(c.sst.abs().max())) for c in moe.columns]
         result = loop.learn(out, 2, [1, 2], task_modulation=1.5)
         self.assertGreater(result["apical_error_norm"], 0)
+        self.assertGreater(result["mesh_credit_event_ticks"], 0)
         for cid in out.active_expert_ids:
             col = moe.columns[cid]
+            self.assertGreater(result["apical_error_norm_by_zone"][str(cid)], 0)
             self.assertFalse(torch.equal(before[cid][0], col.pyr.v_a))
             if before[cid][3] > 1e-5:
                 self.assertFalse(torch.equal(before[cid][1], col.w_sst_in))
             else:
-                # Apical error may update the compartment and excitatory
-                # pathways, but a silent SST population owns no SST weight
-                # update (I05-F09).
                 torch.testing.assert_close(col.w_sst_in, before[cid][1])
             self.assertFalse(torch.equal(before[cid][2], col.dendrite.w_syn))
 
