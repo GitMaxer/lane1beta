@@ -24,6 +24,12 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e .
       - run: python -m unittest discover -s experiments/zano -v
+      - run: python experiments/zano/audit_self_organizing_context.py > zano-self-organizing-context.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-self-organizing-context-cpu
+          path: zano-self-organizing-context.json
+          if-no-files-found: error
       - run: python experiments/zano/audit_contextual_engrams.py > zano-contextual-engrams.json
       - uses: actions/upload-artifact@v4
         with:

@@ -1498,3 +1498,49 @@ No external executable, mutable cache, callback, or live owner mutation.
   retain historical regression coverage. Raise research-only CI timeout
   15->30 min after Wave47 historical workflow cancellation; no production
   workflow changes.
+
+## Wave 49 — Self-Organizing Recurrent Context (research only)
+
+* Wave48 replay is a development set: its two observed mixed-context failures
+  motivated a positive-cone residual test. Six new seeds (4903, 4909, 4919,
+  4921, 4931, 4937) are separate from the six known Wave48 seeds. Fixed
+  thresholds are declared in LifePolicy before evaluation. No task context ID
+  enters the controller. An independent, bounded atom committee accumulates
+  recurrent-feature observations before admission; confirmed atoms can veto an
+  earlier composite prototype when two separated endpoints explain it.
+* Bounded lifecycle: confirmation, active routing, candidate expiry, exact
+  duplicate merging, capacity-driven stale retirement, quarantine and
+  reactivation. A monotonic generation UID owns the bank's exact weights;
+  reused slots cannot inherit another UID's overlay. Archive expiry/eviction
+  explicitly accounts for discarded payload. Active merges require equal
+  actual weight bits and no incompatible stable teacher signature; do not
+  average learned weights or assert equivalent future behavior.
+* Geometry-only suppression can destroy a useful compound association.
+  Hybrid policy permits reactivation if already delivered native credit
+  contains repeated, stable and distinct target signatures for at least two
+  cue keys against both endpoint atoms. No future teacher, oracle context
+  assignments, or teacher during evaluation. Bounded teacher ledger is updated
+  only after native learning. Compound admission is a tested heuristic, not
+  a claim of general semantic compositionality.
+* Exact adaptive row storage chooses sparse or dense based on array payload
+  size. Hybrid vs dense must match actual working weights at each update,
+  native deltas, lifecycle decisions, and detached evaluation output hashes.
+  Byte counts are NumPy array payload only, not allocator overhead/peak RSS.
+  Report lifecycle time, archive and signature costs separately.
+* Five paired regimes (6 seeds each): known ambiguous replay, novel
+  cold-start mixture (first eight observations mixed), novel ordered prefix
+  through original random marker/recurrent targets, meaningful third
+  compound context (three-bank capacity for every mode), and blind ablation.
+  Compare Wave48, lifecycle without cone rejection, geometry-only lifecycle,
+  teacher-aware hybrid and teacher-aware dense. Matching tapes and native
+  credit caps; 150 runs, 15,840 episodes, detached held-out evaluation at
+  five checkpoints and absent/mixed/unknown probes. Identical physical input
+  cannot solve contradictory labels; these negative probes must match.
+  Ordered prefixes share the source set, differ in temporal order and
+  amplitude; cue rows still use controlled class opportunities. Episode
+  boundaries remain imposed; no continuous spontaneous context segmentation,
+  learned wiring, production trainer integration, speech/GPU or physical
+  metabolic benefit claimed. Native source pin retained.
+* Seven pure lifecycle/storage tests and three native tests; new evidence
+  uploaded before historical regression audits. Report negative results and
+  paired seed failures rather than optimizing on evaluation outcomes.
