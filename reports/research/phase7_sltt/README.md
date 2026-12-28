@@ -1,0 +1,21 @@
+# PR19 Phase 7 SLTT accumulation — detached research, NOT_ACCEPTED
+
+Exact source base `1a315fda486a8a5828c61570eee869ab42735065`. Branch proposals `d294eca2f60f34e892a738390b01f4b366595cc5` and `e863514e32514aca9e23407d79db91eddbd55ad4`. **No `ziwago` runtime changes, no automatic trainer integration or source re-pin.** The current main does not contain SLTTFullMeshTrainer; the comparison intentionally uses the PR's detached surrogate with the earlier native bridge's per-tick AdamW stepping and the proposed one-update accumulated-ticks mode. Both arms use identical captured controls, four passes, identical initial weights, loss and clipping. The earlier bridge default .05 and proposed .01 each have both arms. Equal passes, not equal optimizer update count (96 vs4)—an inherent consequence of the proposed cadence. 
+
+## Why a native qualification gate is decisive
+
+Branch code is not an exact current-Mesh replay: it omits native local ATP/ADO, NE surprise and release gain; re-parameterizes live edge weights via softmax; lacks current full temporal-window SLL bins, final-source/event mask and global direction normalization (repeats a per-tick direction four times instead). Its optional coincidence/top2/gated blend alternatives have no role in this experiment and are rejected by admission. This detached reference therefore supports only the original WTA/max 516D surrogate research arm. Actual native initial Mesh activity vs surrogate rollout differs by maximum absolute 0.08485, 0.08752, 0.07677 across the three seeds. Neither representation nor native scores can be assumed equivalent.
+
+## Evidence
+
+Actual 3x128 CPU Flat fixture seeds 17/29/53. Each seed captures 24 contiguous ZoneEventFrames (8 physical presents with 3-tick dwell), strict geometry/tick-matched chemistry/ACh/PE/int64 supervision and active-zone receipt. Two alternating controlled sensory input patterns with class indices 0/1; **not language ground truth**. Events: 2048/2048/2046 nonzero spikes. Fit never mutates the capture owner. Evaluate the complete frozen surrogate sequence before and after each arm; no reliance on running loss with changing optimizer weights. Then evaluate each candidate only in a fresh disposable native organism with the same seed and verified byte-exact initial owner SHA; actual native `present` and `SpikingLanguageLoop.predict` full temporal-window CE, 8/8 eventful in every arm. None of the candidate weights are committed or accepted. The fixed controlled input sequence is reused (not held-out/generalization evidence); native window CE and surrogate tick CE are distinct objectives, not directly numerically comparable.
+
+| Seed | Surrogate CE before | .01 online | .01 accumulate | .05 online | .05 accumulate | Native CE before | .01 online | .01 accumulate | .05 online | .05 accumulate |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|17|3.055|1.381|.697|.695|.784|3.469|2.784|2.983|2.664|2.541|
+|29|3.556|.929|.692|2.117|.688|3.516|2.769|2.993|2.747|2.545|
+|53|2.916|.926|.687|1.516|.652|3.397|2.811|2.922|2.877|2.526|
+
+**Negative control that decides this gate:** at .01 accumulation beats online in surrogate CE on all three seeds, yet loses to online on actual native CE on all three. At .05 accumulation beats online actual native CE on all three, even though its surrogate CE loses seed17. No universal superiority of the proposed .01 accumulated setting; surrogate-only promotion is contradicted. Candidate mechanisms need a physically faithful native window representation and independent held-out comparison before any source integration. No GPU or G3-scale claims.
+
+Reproduce with one CPU thread: `PYTHONPATH=.:tests OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python tools/probes/phase7_sltt_research.py`. Report `native_disposable_controls.json` keeps per-tick frozen losses, full native per-window losses/events, response-score and anchor hashes, optimizer counts, capture and candidate digests and resource witness. Repeated run reproduced all capture and candidate hashes. 10 focused tests pass including malformed frames/labels, empty/unobserved/invalid receipts, exact independent AdamW accumulated update and frozen loss evaluation, and actual-native surrogate ranking inversion witness. Peak RSS under 393000 KiB.
