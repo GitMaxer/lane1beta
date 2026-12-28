@@ -1465,12 +1465,14 @@ class Hippocampus:
             # Адрес строится из того же конвейера, что и запрос (modality_codes),
             # иначе модальности записи и чтения расходятся и шард не срабатывает.
             dht_at_capacity = len(self.vsa_dht.episodes_vsa) >= self.vsa_dht.shard_capacity
-            dht_id = self.vsa_dht.store_composite_episode(
-                slot_codes,
-                salience=dht_salience,
-                ca1_mismatch=dht_mismatch,
-                concepts=concepts,
-            )
+            from ..research.cam_dht_chronology import dht_store_provenance_if_scoped
+            with dht_store_provenance_if_scoped(self, chronology):
+                dht_id = self.vsa_dht.store_composite_episode(
+                    slot_codes,
+                    salience=dht_salience,
+                    ca1_mismatch=dht_mismatch,
+                    concepts=concepts,
+                )
             if payload is not None:
                 payload["dht_episode_id"] = dht_id
             if dht_at_capacity:
@@ -2188,10 +2190,12 @@ class SBCVSAShardedHippocampus:
             tuple(int(x) for x in code) for code in slot_codes)
         self.ppr_adj.setdefault(ep_id, {})
 
-        # Временна́я причинная связь с предыдущим эпизодом (Causal-Temporal Trajectory)
-        if (self._last_stored_ep_id in self.episodes_vsa
-                and self._last_stored_ep_id != ep_id):
-            self.link_episodes(self._last_stored_ep_id, ep_id, weight=0.45)
+        # Legacy insertion-order association; scoped experiments can require
+        # actual witnessed lineage/tick adjacency instead of storage order.
+        from ..research.cam_dht_chronology import dht_temporal_predecessor_if_scoped, finish_dht_store_if_scoped
+        temporal_predecessor = dht_temporal_predecessor_if_scoped(self, ep_id, self._last_stored_ep_id)
+        if (temporal_predecessor in self.episodes_vsa and temporal_predecessor != ep_id):
+            self.link_episodes(temporal_predecessor, ep_id, weight=0.45)
         self._last_stored_ep_id = ep_id
 
         for nb_ep, w_sim in neighbor_weights.items():
@@ -2208,6 +2212,7 @@ class SBCVSAShardedHippocampus:
             for i in range(len(concepts) - 1):
                 self.bind_concept_edge(concepts[i], concepts[i + 1], weight=0.90)
 
+        finish_dht_store_if_scoped(self, ep_id, neighbor_weights, concepts)
         return ep_id
 
     def _evict_episode(self, ep_id: int) -> None:
