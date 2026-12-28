@@ -1,0 +1,50 @@
+{"stage": "constructed", "seconds": 6.068923086000268, "read_seconds": 0.00039427399997293833, "records": 1, "torch": "2.14.1+cpu", "threads": 1, "device": "cpu", "peak_rss_bytes": 2321948672}
+{"stage": "record", "record": 0, "seconds": 42.36762927500013, "prepare_seconds": 0.00015101799999683863, "ticks": 10, "seconds_per_tick": 4.2367629275000125, "phase": "awake", "prompt_tokens": 10, "response_tokens": 1, "trained": 1, "spiking_updates": 2, "eventless": 0, "peak_rss_bytes": 2743586816}
+         6438805 function calls (6437114 primitive calls) in 42.367 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1202 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   42.368   42.368 tools/probes/train_step_profile.py:44(profile_record)
+        1    0.000    0.000   42.368   42.368 ziwago/organism/flat.py:4087(train_wave_with_neuromodulator_reward)
+        1    0.060    0.060   42.364   42.364 ziwago/organism/flat.py:4120(_train_wave_with_neuromodulator_reward)
+        1    0.381    0.381   33.875   33.875 ziwago/cortex/spiking_language.py:328(ensure_tokens)
+    50267    0.165    0.000   24.429    0.000 ziwago/core/sdr.py:747(encode_token_id)
+    50267    0.800    0.000   22.936    0.000 ziwago/core/sdr.py:738(_token_bins)
+    48215    4.692    0.000   21.252    0.000 ziwago/core/sdr.py:653(_vsa_bind_bins)
+    48215    8.347    0.000   12.850    0.000 ziwago/core/sdr.py:193(encode_tokens)
+
+
+
+GUARD peak RSS MiB 2616.8 exit 0
+
+{"stage": "constructed", "seconds": 5.323323983999671, "read_seconds": 0.00040757400029178825, "records": 2, "torch": "2.14.1+cpu", "threads": 1, "device": "cpu", "peak_rss_bytes": 2326667264}
+{"stage": "record", "record": 0, "seconds": 43.21145104600009, "prepare_seconds": 0.00012683099976129597, "ticks": 10, "seconds_per_tick": 4.321145104600009, "phase": "awake", "prompt_tokens": 10, "response_tokens": 1, "trained": 1, "spiking_updates": 2, "eventless": 0, "peak_rss_bytes": 2762915840}
+{"stage": "record", "record": 1, "seconds": 8.916063226999995, "prepare_seconds": 9.246900026482763e-05, "ticks": 10, "seconds_per_tick": 0.8916063226999995, "phase": "awake", "prompt_tokens": 10, "response_tokens": 1, "trained": 1, "spiking_updates": 2, "eventless": 0, "peak_rss_bytes": 2801418240}
+         6641730 function calls (6638394 primitive calls) in 52.126 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1224 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        2    0.000    0.000   52.128   26.064 tools/probes/train_step_profile.py:44(profile_record)
+        2    0.001    0.000   52.127   26.064 ziwago/organism/flat.py:4087(train_wave_with_neuromodulator_reward)
+        2    0.075    0.037   52.123   26.061 ziwago/organism/flat.py:4120(_train_wave_with_neuromodulator_reward)
+        2    0.400    0.200   34.962   17.481 ziwago/cortex/spiking_language.py:328(ensure_tokens)
+    50267    0.166    0.000   25.367    0.001 ziwago/core/sdr.py:747(encode_token_id)
+    50267    0.843    0.000   23.940    0.000 ziwago/core/sdr.py:738(_token_bins)
+    48215    4.801    0.000   22.113    0.000 ziwago/core/sdr.py:653(_vsa_bind_bins)
+    48215    8.801    0.000   13.377    0.000 ziwago/core/sdr.py:193(encode_tokens)
+   474/60    0.004    0.000   13.014    0.217 torch/utils/_contextlib.py:120(decorate_context)
+       20    0.000    0.000   12.983    0.649 ziwago/organism/integrated.py:1199(tick)
+       20    0.011    0.001   12.981    0.649 ziwago/organism/integrated.py:1273(_tick_impl)
+        4    0.002    0.001   12.729    3.182 ziwago/organism/flat.py:3032(_language_token_components)
+        4    0.000    0.000   12.674    3.168 ziwago/cortex/spiking_language.py:1305(step)
+        4    0.000    0.000   12.623    3.156 ziwago/organism/flat.py:3250(contextual_cortical_step)
+        4    0.000    0.000   12.623    3.156 ziwago/organism/flat.py:2970(_present_language_window)
+        4    0.001    0.000   12.623    3.156 ziwago/organism/integrated.py:334(present)
+
+
+
+GUARD peak RSS MiB 2671.8 exit 0

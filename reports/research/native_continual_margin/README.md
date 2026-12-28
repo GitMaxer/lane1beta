@@ -1,5 +1,13 @@
 # Can Flat learn a second color pair and keep the first one?
 
+**Decision.** Leave the live learner unchanged. The guard delayed forgetting
+but missed the combined retention and acquisition threshold in both orders.
+Time before the first lesson also mattered. On this seed B scored 8/8 when
+learned first, 5/8 after zero input and 3/8 after A. The six complete logs
+cover 576 distinct executions of free generation, 3,240 training ticks,
+720 zero-input ticks and 4,163 evaluation ticks, counting the shared AB
+prefix only once. Repeated questions are dependent observations.
+
 One public CPU seed (1877), the stock 4 × 256 native Coincidence SLL, 50,257
 ordered GPT-2 BPE competitors and two tiny copying tasks. A is tan/red and B
 is blue/pink. Each family has four training questions and four heldout
@@ -11,6 +19,65 @@ See the [protocol and runnable commands](../../../tools/probes/continual/README.
 The logs contain actual answers, ranks, frame and clock receipts, tokenizer
 and source hashes, update records and full runtime digests. No checkpoint,
 private corpus, inference filter or target-aware decoder is used.
+
+## Learning first, after zero input, and after the other skill
+
+The schedule, per-family training dose (360 ticks), public assets, seed
+and initial owner agree. Training first uses the first three waves of the
+ordinary AB or BA run. The two late controls reach tick 360 with zero
+external input and no lessons, then use waves 4–6. They both reach the
+same **full** post-idle owner. Their clock, awake phase, learning gates
+and selected weight hashes are checked by the runner. Physical activity and
+adaptation can still occur while the input is zero.
+
+| Skill measured | Training history | Exact /8 | Heldout /4 | Updates /72 | Eventless lessons /72 |
+|---|---|---:|---:|---:|---:|
+| A | first | 8 | 4 | 69 | 3 |
+| A | zero input then A | 7 | 4 | 71 | 1 |
+| A | B then A, stock | 8 | 4 | 65 | 7 |
+| B | first | 8 | 4 | 68 | 4 |
+| B | zero input then B | 5 | 2 | 70 | 2 |
+| B | A then B, stock | 3 | 1 | 62 | 10 |
+
+**Why the time control matters.** B already loses three exact answers in
+the late control. Previous A lessons cost two further net matches compared
+with that control, and change which B answers are correct. Both stock runs
+trained second also forget all eight answers of the first skill. A given
+the second slot still reaches 8/8. This single seed motivates comparing
+order and physical state separately on new seeds. It cannot establish an
+additive decomposition, identify the mechanism or show general language
+ability.
+
+| Order | Policy | Stage | A /8 | Held A /4 | B /8 | Held B /4 | Immediate EOS /16 | Silent onset /16 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| idle+A | stock | initial | 0 | 0 | 0 | 0 | 0 | 0 |
+| idle+A | stock | idle360 | 0 | 0 | 0 | 0 | 0 | 0 |
+| idle+A | stock | A120 | 0 | 0 | 0 | 0 | 16 | 0 |
+| idle+A | stock | A240 | 0 | 0 | 0 | 0 | 16 | 0 |
+| idle+A | stock | A360 | 7 | 4 | 0 | 0 | 0 | 1 |
+| idle+B | stock | initial | 0 | 0 | 0 | 0 | 0 | 0 |
+| idle+B | stock | idle360 | 0 | 0 | 0 | 0 | 0 | 0 |
+| idle+B | stock | B120 | 0 | 0 | 0 | 0 | 16 | 0 |
+| idle+B | stock | B240 | 0 | 0 | 0 | 0 | 16 | 0 |
+| idle+B | stock | B360 | 0 | 0 | 5 | 2 | 10 | 1 |
+
+At idle+A360 the four training outputs are `tan`, `red`, `""`, `red`.
+All four heldout answers are correct. The missing training response has
+no onset event. At idle+B360 training gives `blue`, `pink`, `blue`, `""`
+and heldout gives `blue`, `""`, `blue`, `""`. The training blank has no
+onset event and both heldout blanks are immediate EOS.
+
+These two [standalone runs](https://github.com/GitMaxer/lane1beta/commit/04b75ffa3f33648105c5c137263154eac454cd2e)
+each have 360 idle ticks, 360 training ticks, 80 free responses and five
+checked panel restores. A used 562 evaluation ticks and 787.2 MiB peak RSS.
+B used 457 evaluation ticks and 690.3 MiB peak RSS. The full owner SHA-256
+after the zero-input interval was
+`ce6b63e221409105325c0122db799cfdcaf4f0435a995da57d87f44754821825`.
+
+```bash
+d=reports/research/native_continual_margin
+python -m tools.probes.continual.audit --table "$d/idle-a.jsonl.gz" "$d/idle-b.jsonl.gz"
+```
 
 ## A then B from the same owner
 
@@ -177,3 +244,73 @@ Check `free.row.observed_output`, `decision_ids`, `full_rank` and
 native updates, projector changes and skips. The audit recomputes labels
 and outcomes from the logged decisions, including the raw STOP winner.
 There is no automatic admission to live training.
+
+## Profiler input cost
+
+A separate Python 3.12.16 microbenchmark requested the first record from
+synthetic JSONL using the [step profiler](../../../tools/probes/train_step_profile.py).
+The former code read and decoded every line before slicing. The new reader
+uses a bounded iterator. The selected records were equal. The table shows
+peak Python allocations from one additional `tracemalloc` pass and median
+time across nine warm reads. Timing can vary with CPU load. File creation,
+imports, training and model memory are outside these numbers.
+
+| Rows | File bytes | Previous peak bytes | Bounded peak bytes | Previous median ms | Bounded median ms |
+|---:|---:|---:|---:|---:|---:|
+| 2,500 | 263,890 | 1,668,025 | 21,898 | 7.161 | 0.016 |
+| 25,000 | 2,663,890 | 16,877,581 | 21,858 | 89.511 | 0.015 |
+
+To recreate the larger memory check at repository root, run the snippet
+with Python. Each run uses a temporary public input and leaves no corpus file.
+
+```python
+import json
+import tempfile
+import tracemalloc
+from pathlib import Path
+from tools.probes.train_step_profile import load_records
+
+def eager(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()][:1]
+
+with tempfile.TemporaryDirectory() as root:
+    path = Path(root) / "input.jsonl"
+    with path.open("w", encoding="utf-8") as out:
+        for i in range(25000):
+            prompt = f"The hat is painted tan. Report its color. Item {i}."
+            print(json.dumps(dict(source="public", prompt=prompt, response="tan")), file=out)
+    assert eager(path) == load_records(path, 1)
+    for reader in (eager, lambda p: load_records(p, 1)):
+        tracemalloc.start()
+        selected = reader(path)
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        print(peak)
+```
+
+### First wave versus a repeated lesson
+
+An independent [profile of the 16 × 1024 assistant](profile.txt) used
+[the profiler at e607430](https://github.com/GitMaxer/lane1beta/commit/e6074309a7cc35a06df91fc0bca72ca812adddc1),
+the public BPE assets, one CPU thread and the assistant's default speech
+representation. One row took 42.37 s with 33.88 s cumulative in
+`SpikingLanguageLoop.ensure_tokens`. A fresh two-row run took 43.21 s for
+the first occurrence and 8.92 s for the second. Both advanced ten physical
+ticks, with two spiking updates and zero eventless positions each. Peak RSS
+was 2,671.8 MiB for the two-row run. Model construction was separate.
+
+The two-row profile aggregates 34.96 s over both calls to `ensure_tokens`.
+It does not attribute that aggregate individually. The first call registers
+the vocabulary. The second sees the already-registered IDs. This is a
+cold/warm observation under instrumentation. The decoder was unchanged. Investigate vocabulary initialization
+separately before extrapolating the first lesson to a corpus.
+
+To reproduce, use the commands in the protocol's timing section with
+`--top 8` and one copy of this JSONL row, then a fresh process with
+`--records 2 --top 16` and two copies. The text log omits the absolute
+checkout and dependency directories.
+
+```json
+{"source":"public","prompt":"The hat is painted tan. Report its color.","response":"tan"}
+```
