@@ -101,7 +101,11 @@ class PackedEpisodeBank(list):
     def __getitem__(self,index):
         if isinstance(index,slice):return [self[i] for i in range(*index.indices(len(self)))]
         self.materialized_rows+=1
-        return _unseal_tree(self._packed[index])
+        row=self._packed[index]
+        if type(row) is bytes:
+            from .cam_episode_frames import open_frame
+            return open_frame(row)
+        return _unseal_tree(row)
     def copy(self):return list(self)
     def __deepcopy__(self,memo):
         other=PackedEpisodeBank(self._packed);memo[id(self)]=other;return other

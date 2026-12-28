@@ -1,0 +1,161 @@
+{
+  "status": "AUDITED_NATIVE_EXACT_FRAMES_AND_ARCHIVE",
+  "source_sha256": "15075894074c8969e88a505549e1ab285e70dfc1465fb0a94c9fb1aed05de0bf",
+  "fixtures": 6,
+  "totals": {
+    "records": 48,
+    "dense_tensor_bytes": 184320,
+    "dense_accounted": 306930,
+    "descriptor_accounted": 273270,
+    "frame_accounted": 72671,
+    "frame_encoded": 70031,
+    "frame_raw": 224252,
+    "archive_bytes": 70649,
+    "physical_ticks": 288,
+    "graph_reads": 48,
+    "actual_apical_updates": 54,
+    "accepted_transitions": 9,
+    "native_swr_calls": 6,
+    "corruption_rejected": 6,
+    "released_objects": 768,
+    "frame_materialized_rows": 9672
+  },
+  "dense_accounted_saving": 0.7632326589124556,
+  "descriptor_accounted_saving": 0.7340688696161306,
+  "timings": [
+    {
+      "seed": 17,
+      "order": "contiguous",
+      "dense_seconds": 0.858376573996793,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.8451797700035968,
+          "pack_seconds": 0.06960611200338462
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.7421961889995146,
+          "pack_seconds": 0.07137022099777823
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.8167109720016015,
+          "pack_seconds": 0.07767647299624514
+        }
+      ]
+    },
+    {
+      "seed": 31,
+      "order": "contiguous",
+      "dense_seconds": 0.607427994000318,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.6987211329978891,
+          "pack_seconds": 0.08153998300258536
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.7816432000036002,
+          "pack_seconds": 0.07435350999730872
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.755363819997001,
+          "pack_seconds": 0.08172090200241655
+        }
+      ]
+    },
+    {
+      "seed": 53,
+      "order": "contiguous",
+      "dense_seconds": 0.6260966699992423,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.6791837940036203,
+          "pack_seconds": 0.08250504099851241
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.948972894999315,
+          "pack_seconds": 0.07520205499895383
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.7465645859992946,
+          "pack_seconds": 0.09314947399980156
+        }
+      ]
+    },
+    {
+      "seed": 17,
+      "order": "interleaved",
+      "dense_seconds": 0.7923936869992758,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.7418730470017181,
+          "pack_seconds": 0.0764864779994241
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.8708733120001853,
+          "pack_seconds": 0.08244850600021891
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.806064330994559,
+          "pack_seconds": 0.08276798699807841
+        }
+      ]
+    },
+    {
+      "seed": 31,
+      "order": "interleaved",
+      "dense_seconds": 0.6589334699965548,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.6909917200027849,
+          "pack_seconds": 0.09242237600119552
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.7501217159951921,
+          "pack_seconds": 0.06959310299862409
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.7282318040015525,
+          "pack_seconds": 0.09474423700157786
+        }
+      ]
+    },
+    {
+      "seed": 53,
+      "order": "interleaved",
+      "dense_seconds": 0.6201585489980062,
+      "arms": [
+        {
+          "mode": "descriptor",
+          "read_seconds": 0.7055754640023224,
+          "pack_seconds": 0.08099319799657678
+        },
+        {
+          "mode": "frame",
+          "read_seconds": 0.7063074219986447,
+          "pack_seconds": 0.08853461499529658
+        },
+        {
+          "mode": "archive",
+          "read_seconds": 0.7043094839973492,
+          "pack_seconds": 0.08211820900032762
+        }
+      ]
+    }
+  ],
+  "G3_tested": false,
+  "release_permitted": false
+}
