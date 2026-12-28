@@ -45,6 +45,7 @@ class NativeVersionIndex:
     namespace:str
     ledger:VersionLedger
     bindings:tuple[VersionBinding,...]
+    compiled:object|None=None
 
 
 def bind_native_versions(core,pairs,declarations,chronology_receipts,*,anchor_sha256,source_sha256,namespace,disposable=False):
@@ -85,11 +86,26 @@ def bind_native_versions(core,pairs,declarations,chronology_receipts,*,anchor_sh
     return NativeVersionIndex(h,namespace,ledger,tuple(bindings))
 
 
+def compile_native_version_index(index,*,disposable=False):
+    """Compile only the exact existing immutable ledger; native owner remains unchanged."""
+    from .cam_compiled_version import CompiledVersionLedger
+    if type(index) is not NativeVersionIndex or index.compiled is not None or disposable is not True:
+        raise ValueError("Exact explicit native ledger compile required")
+    if len(index.bindings)!=len(index.ledger.records) or any(b.record is not r for b,r in zip(index.bindings,index.ledger.records)):
+        raise ValueError("Native version record/binding identity mismatch")
+    return NativeVersionIndex(index.owner,index.namespace,index.ledger,index.bindings,CompiledVersionLedger(index.ledger))
+
+
 def resolve_native_eligibility(index,key,*,valid_at,known_at):
     from ziwago.organism.trainer_handoff import data_sha256
     from ziwago.memory.hippocampus import _episode_chronology
     h=index.owner
-    resolution=index.ledger.query(key,valid_at=valid_at,known_at=known_at)
+    if index.compiled is None:resolution=index.ledger.query(key,valid_at=valid_at,known_at=known_at)
+    else:
+        from .cam_compiled_version import CompiledVersionLedger
+        if type(index.compiled) is not CompiledVersionLedger or index.compiled.ledger is not index.ledger:
+            raise ValueError("Compiled ledger does not own actual version index")
+        resolution=index.compiled.query(key,valid_at=valid_at,known_at=known_at)
     allowed=[];unavailable=[]
     # Do not silently decide between independent conflicting claims.
     if resolution.status=="known":
