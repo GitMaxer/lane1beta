@@ -1046,7 +1046,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         "reciprocal": "none", "reciprocal_shift": "shift", "reciprocal_past": "past_only",
     }
     SIGNED_MODES = {
-        "signed": "none", "signed_unsigned": "unsigned",
+        "signed": "none", "signed_resume": "resume", "signed_unsigned": "unsigned",
         "signed_flat": "flat", "signed_erase": "erase",
     }
     SUCCESSOR_MODES = frozenset(RECIPROCAL_MODES) | frozenset(SIGNED_MODES) | frozenset((

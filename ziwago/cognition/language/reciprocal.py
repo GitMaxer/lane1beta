@@ -150,8 +150,14 @@ def reciprocal_query(core, prompt_ids, native, *, intervention="none", signed_mo
         from .signed import revise_read, scope_trace
         # Both views share the same 64-event window and exclude the final cue.
         pieces = [core.decode_token(t) for t in prompt_ids[pos[0]:pos[-1]]]
-        events = scope_trace(pieces, [p-pos[0] for p in pos[:-1]])
+        resume = signed_mode == "resume"
+        events = scope_trace(pieces, [p-pos[0] for p in pos[:-1]],
+                             heads=heads if resume else None)
+        if resume:
+            signed_mode = "none"
         recalled = revise_read(vectors, recalled, report, events, signed_mode)
+        if resume:
+            report["signed"]["resume"] = True
     if recalled is None:
         return native, report
     return transmit_successor(core, recalled, native, report)

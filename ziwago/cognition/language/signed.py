@@ -20,7 +20,7 @@ BOUNDARIES = frozenset(("but", "yet", "and", "or"))
 STOPS = frozenset((".", ";", "!", "?"))
 
 
-def scope_trace(pieces, positions):
+def scope_trace(pieces, positions, *, heads=None):
     """Align a small English scope stack with *stored* content positions.
 
     The caller removes the terminal cue first. A relative followed by a
@@ -31,6 +31,9 @@ def scope_trace(pieces, positions):
     if any(not 0 <= p < len(pieces) or (i and p <= positions[i-1])
            for i,p in enumerate(positions)):
         raise ValueError("Unordered content events")
+    if heads is not None and (len(heads) != len(positions) or any(not 0 <= h <= 1 for h in heads)):
+        raise ValueError("Invalid head profile")
+    anchor = None
     channel = {p: i for i,p in enumerate(positions)}
     words = [piece.strip().casefold() for piece in pieces]
     sign, owner = 1, None
@@ -40,11 +43,15 @@ def scope_trace(pieces, positions):
         if word in STOPS:
             sign, owner = 1, None
             stack.clear()
+            anchor = None
         elif word in RELATIVES and following in COPULAS:
             # Allow punctuation between the noun and relative marker.
             prev = p-2 if p and words[p-1] == "," else p-1
             if prev in channel:
-                stack.append((sign, owner))
+                # Save the active head before the relative marker itself
+                # can compete as a new head. Resume only on a real pop.
+                parent = owner if stack or owner is not None else anchor
+                stack.append((sign, parent))
                 sign, owner = 1, channel[prev]
         elif word == "," and following not in RELATIVES:
             sign, owner = stack.pop() if stack else (1, None)
@@ -56,6 +63,9 @@ def scope_trace(pieces, positions):
         elif word in NEGATORS:
             sign = -sign
         if p in channel:
+            if (heads is not None and not stack and word not in RELATIVES
+                    and heads[channel[p]] >= .90):
+                anchor, owner = channel[p], None
             events.append((sign, owner, len(stack)))
     return events
 

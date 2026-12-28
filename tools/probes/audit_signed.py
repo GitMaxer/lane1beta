@@ -92,7 +92,7 @@ def check_baseline(t, case):
     require("signed" not in t, "Baseline uses signed memory")
 
 
-def check_read(t, a, case, mode, vec=None):
+def check_read(t, a, case, mode, vec=None, *, frames=FRAMES, negated=NEGATED):
     """Check ownership and sign using independent labels, then the read decision."""
     s = t["signed"]
     rev = t["reverse"]
@@ -107,8 +107,8 @@ def check_read(t, a, case, mode, vec=None):
     selected = None
     for v,r in zip(votes, entries, strict=True):
         j = rev["addresses"][0]+v["lag"]
-        polarity = -1 if j in NEGATED.get(family, set()) else 1
-        owner, depth = FRAMES.get(family, {}).get(j, (None,0))
+        polarity = -1 if j in negated.get(family, set()) else 1
+        owner, depth = frames.get(family, {}).get(j, (None,0))
         require((r["lag"],r["polarity"],r["scope"],r["depth"]) ==
                 (v["lag"],polarity,owner,depth), "Polarity or scope mismatch")
         affinity = r["affinity"]
@@ -228,7 +228,11 @@ def chart(summary):
     return "\n".join(parts+["</svg>", ""])
 
 
-def audit(directory, assets=None):
+PUBLISHED = {71: "84811d7aabf4e84c63b7320ed12a32880f94a46905505d0ea086a6490fd7b210",
+             83: "da74b0e18570d1d6b8c304d7686cc0d6df9108ad159beac4f1dd4b26111707d0"}
+
+
+def audit(directory, assets=None, *, published=False):
     raw = (directory/"trace.jsonl").read_bytes()
     cfg, *events, end = [json.loads(line) for line in raw.splitlines()]
     require(cfg["kind"] == "config" and cfg["base"] == BASE and cfg["seed"] in ARCHIVES
@@ -294,7 +298,12 @@ def audit(directory, assets=None):
                 {k for k,c in cases.items() if c["family"] in CROSS}
             and set(records["E"]) == {k for k,c in cases.items() if c["family"] in ERASE},
             "Missing comparison or rollback")
-    require(cfg["source"]["runtime_source_sha256"] == source_digest(), "Runtime source changed")
+    if published:
+        # Only for the exact prior artifacts on commit 80892ca. Never accept
+        # a new or edited trace in lieu of verifying its live source.
+        require(sha256(raw).hexdigest() == PUBLISHED[cfg["seed"]], "Published trace changed")
+    else:
+        require(cfg["source"]["runtime_source_sha256"] == source_digest(), "Runtime source changed")
     if assets:
         replay(cfg, cases, records, assets)
     pairs = Counter()
