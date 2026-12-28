@@ -1,0 +1,2 @@
+# V291: matched acoustic direct mixed-code posting dual revision
+28,800 actual native ticks15,948 spikes. Exact mixed Gram within1.42e-14; raw FP32 weights/logits delta0, all decisions; 28 retractions4 refusals. Joint K51,200+postings27,660–28,892B vs primal569,512B (~7.1–7.2x), float solve chunk16,448B and integer build chunk2,048B. Decoded rows640→120 through joint and706→186 through retraction. Old append faster than primal ignoring build3.7–8.6ms; joint/retract slower; index accelerates previous dual but not overall primal. No default.
