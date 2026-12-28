@@ -34,3 +34,42 @@ done
 ```
 
 [Kanerva 2014](https://www.rctn.org/vs265/Kanerva-allerton2014.pdf), fixed permutation raises distinct positions; [Rachkovskij 2024](https://link.springer.com/article/10.1007/s12559-024-10258-4), positional permutation need not preserve nearby-shift similarities. Longer period prevents this particular identity of coordinate transforms, not generic output alias; fixed 17/19/23/5 disjoint cycles test pending (no global RNG, same width or physical exposure, no target IDs). 
+
+## Prospective longer-period control, actual native two seeds (03:59)
+
+One deterministic fixed coordinate map with disjoint cycles of lengths17/19/23/5 gives LCM37145 and 128/128 distinct allowed positional transforms. [Implementation](long_period_control.py), [actual native probe](wave51_long_period_native.py) replaces only the binder inside the disposable process, not the branch source; width64 and normalization unchanged, no RNG, additional steps, targets, or learned weights. Same seed and exact source as stock; all12 matched input raw-q hashes identical across stock/candidate at d63/64/65 and both prompts. Full owner exact rollback within each run; not a between-process full owner digest comparison. Actual 12 query preparations, 96 physical ticks, same eight per query. 
+   
+| Seed | Distance | Candidate code cosine | Candidate selected cue cosine | Returned raster+Mesh frames distinguish |
+|---|---:|---:|---:|---|
+|71|63|−.125|.100543|yes|
+|71|64|0|.201071|**yes**|
+|71|65|.0625|.344478|yes|
+|83|63|.125|.263962|yes|
+|83|64|.0625|.165895|**yes**|
+|83|65|.1875|.362007|yes|
+
+The exact stock d64 two-seed physical-interface alias no longer appears in this control; d63 and65 controls remain distinguishable. At d64 both actual returned raster and Mesh differ in one of four frames. **No claim of trained role success**; this is a structure/first-frame intervention, not global inference. [Seed71 raw](seed71-long-period.jsonl.gz), [seed83 raw](seed83-long-period.jsonl.gz), [summary](summary.json).
+
+### Wider actual native BPE sign-code geometry, not behavior
+
+Fixed 32 real BPE single-token words and native sign vectors, 496 distinct unordered token pairs per seed, all 127 possible position separations. Swap collision iff `P^d(a*b)==a*b` due to cancellation of all unchanged bipolar filler terms and invertible position transforms. Verify direct source/candidate binding using same filler on first/last pair at every d, then the full exact integer panel. [Probe](alias_geometry.py), [native sign-code raw71](geometry71.jsonl.gz), [raw83](geometry83.jsonl.gz), [independent bitset recomputation](analyze_geometry.py) reproduces every histogram [summary](geometry-summary.json). Both seeds have 0/496 identical primitive sign-code pairs. 
+   
+| Seed | Stock exact aliases / pair-separations | Longer-period exact aliases | Minimum nonzero Hamming stock → candidate | Mean Hamming stock → candidate |
+|---|---:|---:|---:|---:|
+|71|496/62,992 (all at64)|0/62,992|16 → **8**|31.762 →30.055|
+|83|496/62,992 (all at64)|0/62,992|14 → **8**|31.765 →30.124|
+
+Overall **992/125,984 stock exact aliases → 0/125,984 measured candidate**, but candidate creates closer nonidentical pairs (min8, e.g. d92/95) and somewhat reduces average distance due multiple smaller cycles. This is a genuine tradeoff: no promotion, no all-possible-token collision guarantee, no language/generalization evidence. Better future fixed permutation should optimize *minimum distance under all allowed offsets*, not only full permutation period; compare on preregistered real labels/heldout paraphrases and actual free recall. No learned target-driven tuning.
+
+## Exact source Wave51 regression and native role × extra physical exposure factorial (03:59)
+
+Independent rerun **4 passed** in14.06s, exact pinned branch tests `tests/test_wave51_role_address.py`, `tests/test_wave51_native_role_address.py`, [sanitized log](native-pytest.txt), [complete actual native receipt](native-factorial.json.gz) and [summary](native-factorial-summary.json). This second fixture is real tiny native neurons with reversible synthetic32-token codec, not the public BPE alias fixture; no full-vocab/train checkpoint claim. Initial weights and train schedule identical across arms; 12+4 actual scored content/EOS updates each, no skipped/eventless updates, **actual ticks not matched** (same nominal presentations; unequal recovery/extra exposure). 238 actual training ticks and184 eval incl baseline, exact source restored, no release permitted.
+
+| Arm | Real train ticks | Post-arm free eval ticks | Cue cosine | CA3 status | Distinct/free-correct onsets (2 train) | Direct recall / allowed prep / consumed |
+|---|---:|---:|---:|---|---|---|
+| native |50|28|1|ambiguous|1 / 0|0 / 0 / 0|
+| role_address |48|18|.181917|unique,unique|2 / 0|0 / 0 / 0|
+| native_theta |68|40|1|ambiguous|1 / 0|0 / 10 / 2|
+| role_address_theta |72|44|.181917|unique,unique|2 / 0|1 / 10 / 2|
+
+All 16 post-arm free cases incorrect (0/8 train exact, 0/8 protected exact). Theta opens a few actual hippocampal opportunities (+6 presentations per query) and one actual direct recall in role theta, but no correct token onset or free exact recall. Bound-request only for explicit scene/request train cases and safe native fallback for protected prompts. This confirms improved address separation, and **not** increased learned role correctness; unequal real cost precludes attribution of differences solely to the binder. Source native test contract passes: negative learning outcome is not a test failure. 
