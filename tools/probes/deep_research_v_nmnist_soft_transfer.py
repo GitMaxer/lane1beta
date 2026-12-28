@@ -18,7 +18,9 @@ ARMS=("raw","channel_fast")
 KINDS=("base","late_switch","fluctuating_gain","channel_dropout")
 
 @torch.no_grad()
-def run(path,ex,seed,split_seed,excluded_hashes):
+def run(path,ex,seed,split_seed,excluded_hashes,*,stored_n=40,novel_n=20):
+    if type(stored_n) is not int or type(novel_n) is not int or not 1<=stored_n<=80 or not 1<=novel_n<=80:raise ValueError("invalid bounded identity panel")
+    total_n=stored_n+novel_n
     g=torch.Generator().manual_seed(seed+7);cfg=HippocampusCfg(n_ec=DIM,n_dg=96,n_ca3=64)
     owner=DualHippocampus(cfg,input_dim=DIM,seed=seed);owner.laplace.reset_state();snapshot=export_runtime_tree(owner);base=data_sha256(snapshot)
     receivers={arm:DualHippocampus(cfg,input_dim=DIM,seed=seed).episodic for arm in ARMS}
@@ -57,15 +59,15 @@ def run(path,ex,seed,split_seed,excluded_hashes):
             if any(views[a]["base"] is None for a in ARMS):
                 r["role"]="matched_baseline_refusal";inventory.append(r);continue
             target=None
-            if len(items)<40:
+            if len(items)<stored_n:
                 target=len(items)
                 for arm,h in receivers.items():
                     ec,dg,ca3,ctx=views[arm]["base"]
                     if h.vsa_dht.next_ep_id!=target or not h.store_episode(ec,dg,ca3,error=.5,uncertainty=.3,context=ctx):raise RuntimeError("native storage mismatch")
             r["role"]="stored" if target is not None else "unstored";r["native_episode_id"]=target
             inventory.append(r);items.append((idx,target,views,norm_hash,event_hash))
-            if len(items)==60:break
-    if len(items)!=60:raise RuntimeError("insufficient matched accepted source samples")
+            if len(items)==total_n:break
+    if len(items)!=total_n:raise RuntimeError("insufficient matched accepted source samples")
     load_runtime_tree(owner,snapshot,_reuse_current_tensors=True,_remove_missing_attributes=True)
     if data_sha256(export_runtime_tree(owner))!=base:raise RuntimeError("source rollback mismatch")
     unique={}
@@ -88,9 +90,9 @@ def run(path,ex,seed,split_seed,excluded_hashes):
                 soft_selective=None
                 # FROZEN V54 policy from synthetic owners; no recalibration.
                 if sr and ss[0]>=.3 and ss[0]-(ss[1] if len(ss)>1 else 0.)>=.1 and soft2["top_episode_ids"][:1]==sr[:1]:soft_selective=sr[0]
-                rows.append(dict(seed=seed,index=idx,target=target,arm=arm,kind=kind,top5=rank,scores=scores,selected=selected,selective=selective,soft4_top5=sr,soft4_scores=ss,soft4_selected=soft_selected,soft_selective=soft_selective,refused=False,event_equal_base=event_hashes[arm][kind]==event_hashes[arm]["base"],input_equal_base=hashes[arm][kind]==hashes[arm]["base"]))
+                rows.append(dict(seed=seed,index=idx,target=target,arm=arm,kind=kind,top5=rank,scores=scores,selected=selected,selective=selective,soft4_top5=sr,soft4_scores=ss,soft4_selected=soft_selected,soft_selective=soft_selective,native_top5=native["top_episode_ids"],soft2_top5=soft2["top_episode_ids"],soft2_scores=soft2["top_scores"],refused=False,event_equal_base=event_hashes[arm][kind]==event_hashes[arm]["base"],input_equal_base=hashes[arm][kind]==hashes[arm]["base"]))
         if not current(d,receipt):raise RuntimeError("native receiver changed")
-    return dict(seed=seed,split_seed=split_seed,inventory=inventory,actual_source_ticks=ticks,actual_event_presentations=events,actual_dht_stored=40*len(ARMS),unique_ca3_codes=unique,rows=rows)
+    return dict(seed=seed,split_seed=split_seed,inventory=inventory,actual_source_ticks=ticks,actual_event_presentations=events,actual_dht_stored=stored_n*len(ARMS),unique_ca3_codes=unique,rows=rows)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--assets",type=Path,required=True);p.add_argument("--prior",type=Path,required=True);p.add_argument("--output-dir",type=Path,required=True);a=p.parse_args()
