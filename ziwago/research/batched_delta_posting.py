@@ -68,3 +68,19 @@ def retrieve_batched_window(index,queries,*,top_k=5,chunk=32,max_workspace_bytes
     if not index.fresh():raise ValueError("native owner changed during batched read")
     # Independent result objects even repeated query identities.
     return [{k:list(v) if isinstance(v,list) else v for k,v in result[i].items()} for i in mapping]
+
+def retrieve_deduplicated_window(index,queries,*,top_k=5,max_queries=16384):
+    """Scalar exact query dedup on a single authenticated read window."""
+    if (type(index) is not DeltaPostingDHT or type(top_k) is not int or top_k<1
+        or type(max_queries) is not int or max_queries<1 or not index.fresh()):
+        raise ValueError("invalid or stale deduplicated native owner")
+    d,n,bl=index.geometry;unique={};mapping=[]
+    for q in queries:
+        if len(mapping)>=max_queries or len(q)!=d:raise ValueError("query budget/geometry")
+        # Validate before normalization to reject bool/float aliases.
+        for code in q:pack(code,n,bl)
+        key=tuple(tuple(code) for code in q)
+        if key not in unique:unique[key]=index.retrieve(key,top_k)
+        mapping.append(key)
+    if not index.fresh():raise ValueError("native owner changed during deduplicated read")
+    return [{k:list(v) if isinstance(v,list) else v for k,v in unique[q].items()} for q in mapping]
