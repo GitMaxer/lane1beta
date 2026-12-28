@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "ask-to-test/stop-continue-credit/native_stop_continue.py", line 101, in <module>
+    result=c.train_wave_with_neuromodulator_reward(pairs,wave_idx=1,training_modules=('spiking','hippocampus'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 4107, in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 4455, in _train_wave_with_neuromodulator_reward
+    spiking_update = self.spiking_language_loop.learn(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ask-to-test/stop-continue-credit/native_stop_continue.py", line 82, in learn
+    assert abs(p_eos-p_act)<max(1e-10,p_eos*2e-6)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+GUARD peak RSS MiB 982.5 exit 1

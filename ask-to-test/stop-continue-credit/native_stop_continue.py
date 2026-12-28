@@ -79,7 +79,11 @@ def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=No
   # Native receipt is observed before native learning consumes it.
   wtop=torch.topk(scores,2);winner=int(wtop.indices[0]);eos_score=float(scores[eoscol]);target_score=float(scores[tcol]);other=float(wtop.values[1 if winner==eoscol else 0]);nll=float(torch.logsumexp(scores.detach().double(),dim=0)-scores[tcol].double());p_eos=float(np.exp(eos_score-target_score-nll));p_act=float(torch.softmax(scores,dim=0)[eoscol]);
   pending.update(target=int(target_token),stop=int(target_token)==eos,ticks=[f.tick_id for f in out.zone_event_frames],raw_score_eos=eos_score,raw_score_target=target_score,eos_margin=eos_score-other,eos_winner=winner==eoscol,raw_winner=owner.token_ids[winner],target_nll_fp64=nll,eos_prob_fp64=p_eos,eos_prob_native=p_act,raw_score_sha=data_sha256(scores),native_task_modulation=float(task_modulation),feature_sha=data_sha256(owner.decoder_input(owner.last_features)))
-  assert abs(p_eos-p_act)<max(1e-10,p_eos*2e-6)
+  # FP64 logsumexp vs native FP32 softmax can differ at large RMS logits;
+  # record the measured discrepancy before any diagnostic refusal.
+  pending['formula_abs_error']=abs(p_eos-p_act);pending['formula_relative_error']=abs(p_eos-p_act)/max(p_eos,1e-300)
+  if abs(p_eos-p_act)>=max(1e-10,p_eos*2e-6):emit({'stage':'probability_precision_observation','target':int(target_token),'tick_ids':pending['ticks'],'p_fp64':p_eos,'p_native_fp32':p_act,'abs_error':pending['formula_abs_error'],'relative_error':pending['formula_relative_error']})
+  assert abs(p_eos-p_act)<max(1e-8,p_eos*1e-4)
  try:return original(owner,out,target_token,token_ids,task_modulation,modulators)
  finally:pending.clear()
 def update(weights,features,error,gain,**kwargs):

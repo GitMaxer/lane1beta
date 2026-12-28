@@ -46,3 +46,16 @@ for opt in sgd rmsprop stop-gate w-frozen; do
 done
 python ask-to-test/stop-continue-credit/analyze.py
 ```
+
+## Independent predetermined seed127 replication (03:51)
+
+Full acquired A5/6 (one heldout); all four arms exact initial/A-fit/pre-B owner and B credit addresses, 8 scored updates and 16 native physical ticks per arm. Stock CE scalar +3.99957687 vs −.0003822006 = **10464.60×**, three of four CONTINUE EOS raw argmax despite p(EOS)7.68382e−5,1.04629e−4,1.52946e−4; actual rounded EOS column norm sum1.162926/.000110885, vector-sum1.000204/.0000984214. Combined fresh stock seeds +7.999272 / .000669839 = **11942.07×**, 6/8 CONTINUE EOS raw winners, actual EOS delta norm-sums2.325339/.000194299. The two separate native seeds reproduce the scalar effect, not merely the original collaborator fixture.
+
+| Arm | Native STOP Σabs e | CONTINUE Σabs e | Ratio | Actual EOS-vector norm sum STOP / CONTINUE | W genuine gate count STOP | A exact retained | B exact (heldout) | Immediate EOS / repeat-to-budget (12 cases) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SGD | 3.999577 | .000382201 | 10464.60 | 1.162926 / .000110885 | 0/4 | 0/5 | 0/6 (0/2) | 12 / 0 |
+| RMSProp | 3.999742 | 2.012419 | 1.98753 | 85.31270 / 34.21429 | 0/4 | 0/5 | 0/6 (0/2) | 12 / 0 |
+| STOP-gate | 3.999700 | .000270420 | 14790.68 | .289042 / .000078364 | 3/4 | 2/5 | 0/6 (0/2) | 10 / 0 |
+| W-frozen | 3.9997802 | 0.000207351 | 19289.91 | 0 / 0 | 4/4 (+ all CONTINUE) | **5/5** | 0/6 (0/2) | 0 / 3 |
+
+Gate A-train threshold .11172688; prospective true-STOP raw margins .06338,.51875,.52010,.36764 → skip last three. EOS radius1.18168, W applied sum1.447566. Two acquired A-train yellow cases retained; lost acquired heldout; all B fail. **Aggregate gate retained 2/11 prior A identities, B0/12**, not robust acquisition. W-freeze retained all acquired identities **11/11 across two seeds**, additionally seed127 previously unsuccessful A now correct (A6/6 post), B0/12, 5 B repeats across seeds. E,T,Mesh and core weight hashes changed and actual hippocampal episodes trained; W exact, not frozen whole organism. This independently localizes observed forgetting to readout change under measured physical owners, not proof of no other causes. RMS large logit saturation rebalances scalar ratio but huge actual update and no heldout B. The initial seed127 RMS observer aborted at a too-strict FP64-vs-FP32 diagnostic check after two credits; no outcome inferred. Rerun emits observed pEOS `.012382715979` FP64 versus `.012382742018` actual FP32 (relative2.1028e-6; max abs error8.43e-8), accepts explicitly bounded FP32 comparison `max(1e-8, p*1e-4)` while actual native error assertion and all learning laws unchanged. Preserve [initial partial](seed127-rmsprop-first-partial.stderr) and actual rerun. [Raw SGD](seed127-sgd.jsonl.gz), [RMSProp](seed127-rmsprop.jsonl.gz), [gate](seed127-stop-gate.jsonl.gz), [freeze](seed127-w-frozen.jsonl.gz), [combined summary](summary.json). Exact native post-eval restore and explicit optimizer state unchanged every arm; no GPU result. Request scalar imbalance and W-only gate independently verified; gate at best partial train retention, not solution. Next actual pairwise energy-matched CONTINUE raw margin is an independent prospective candidate, running on both predetermined seeds.
