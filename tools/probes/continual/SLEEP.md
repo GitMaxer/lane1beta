@@ -51,6 +51,50 @@ Compare onset vector distances only on jointly eventful cases. Report both
 raw and actually deployed representations. A projected distance can shrink
 by construction. No screening outcome activates an intervention by default.
 
+## Calibrated follow-up and matched wake controls
+
+The first AB trial improved B at the cost of A with the supervised fit.
+Its quiet control also froze learning and applied the fit at the end.
+The following **exploratory** follow-up uses AB again, seed 1877, after
+observing those results. The historical v1 runner is pinned at `20f2dc8`.
+The v2 reader accepts both schemas and never infers missing v1 evidence.
+
+With `--calibrate`, read the eight training questions once at the last
+awake boundary. Use native prefill and check the first feature against
+the ordinary free read. For the STOP read use the teacher's correct
+prefix, including when a free answer would have been wrong. Record the
+scout and teacher costs, then restore the owner. Heldout prompts and
+transfer items are never used to fit, calibrate or admit a step.
+
+- Protect the span of these eventful reads in addition to the five
+  training centroids. Give each fresh event the same multiplicity as its
+  corresponding archived group. A repeated row is one observation.
+- After the norm cap, test fractions 1, 1/2, 1/4, 1/8, 1/16, 1/32 and 0
+  of the proposal. Take the first that preserves at least half of *each*
+  positive calibration margin. Score full-width candidate copies one
+  FP32 vector at a time. Verify the same margins on the installed decoder.
+  A zero fraction skips the projector write. This protects the measured
+  training features only. A future query may produce different features.
+- Verify byte hashes of unsupported columns. Log the strongest untouched
+  rival and margin per fit row. `fit.loss_after` is the optimizer's uncapped
+  FP64 proposal. `fit.installed.loss` uses installed FP32 row scores, with
+  the NLL sum and 0.05 times squared movement accumulated in FP64.
+- Record phase, ATP, zonal adenosine, acetylcholine, load and eligibility
+  at baseline, fork, update and end. Report per-bout tagged transfers,
+  their native event locators, SWR admission and SWS transfer separately.
+- Start ordinary zero-input wake from the pre-sleep owner. Keep the same
+  learning flags and native plasticity rules, with no training or
+  hippocampal override. At the same relative tick as the REM transition,
+  after modulation and before cortical processing, do either the sham
+  or the joint update. Both share the preceding awake snapshot. Abstain
+  if wakefulness or eligibility diverges. No artificial wake clamp.
+  Keep both original frozen controls as distinct comparisons.
+
+The v2 output distinguishes STOP after a mismatched prefix from genuine
+correct-prefix STOP. It keeps free onset and eligible STOP margins. A
+failed first-family 8/8 acquisition screen cannot become a retention
+success later. The order reversal is a stress test, not a second seed.
+
 ## Run
 
 Allow one heavy process at a time under the repository resource limits.
@@ -59,10 +103,11 @@ Use a fresh output path and a public asset root as in the parent protocol.
 ```bash
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m tools.probes.continual.sleep --assets ROOT --order AB --seed 1877 --out sleep-ab.jsonl
+python -m tools.probes.continual.sleep --assets ROOT --order AB --seed 1877 --calibrate --out sleep-ab-calibrated.jsonl
 ```
 
 The runner writes only measurements. It requires the complete native cycle,
-four matched branches, two wake controls and an exact final rollback.
+four matched sleep branches, wake controls and an exact final rollback.
 The incomplete journal of an interrupted run cannot certify a result.
 
 ## Audit

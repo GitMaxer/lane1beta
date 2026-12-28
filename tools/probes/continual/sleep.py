@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import copy
 from dataclasses import asdict
-from functools import wraps
+from functools import partial, wraps
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +15,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
+from tools.probes.native_full_vocab_retention import ExternalEvaluationBackupCache, capture
 from ziwago.organism_core import ZiwagoOrganism
 from ziwago.organism.trainer_handoff import data_sha256
 from .consolidate import RecordingPolicy, consolidate, drift_axis, training_matrix
@@ -94,6 +95,104 @@ def panel(runtime, cases, ids, emit, label, reference=None):
     return measured
 
 
+def calibrate(runtime, train_cases, ids, reference, emit):
+    """Measure only train cues at the last awake boundary with native prefill and forced prefix."""
+    if len(train_cases) != 8 or any(c.split != "train" for c in train_cases):
+        raise ValueError("calibration requires the eight training prompts")
+    core = runtime.core_organism
+    entry = identity(runtime)
+    generate = partial(core.pure_neural_generate_response, query_preparation_mode="consistent")
+    reads, labels, records = [], [], []
+    with patch.object(core, "pure_neural_generate_response", generate), ExternalEvaluationBackupCache() as cache:
+        for case in train_cases:
+            x, y, receipt = capture(core, case, ids, cache, recovery=1, release=True)
+            onset = receipt["positions"][0]
+            event, raw = reference[case.key]
+            if onset["feature_sha256"] != data_sha256(raw) or onset["eventful"] != event:
+                raise RuntimeError("calibration differs from ordinary free onset")
+            reads.extend(x)
+            labels.extend(y)
+            records.append(receipt)
+    if identity(runtime) != entry or not reads:
+        raise RuntimeError("failed calibration restoration")
+    x = torch.stack(reads)
+    emit("calibration", owner=entry, records=records, count=len(labels),
+         bank_sha256=data_sha256((x, labels)))
+    return x, labels
+
+
+def eligibility(core):
+    loop = core.spiking_language_loop
+    return dict(core=bool(core.learning_enabled), life=bool(core.life.learning_enabled),
+                loop=bool(loop.learning_enabled), writer=bool(loop.projector_updates_enabled),
+                training_active=bool(core.life.training_active), hippocampal_override=None)
+
+
+def boundary(core):
+    c = core.chemistry
+    return dict(tick=int(c.tick), phase=c.phase, flags=eligibility(core),
+                atp=float(c.zone_atp.mean()), ado=float(c.zone_ado.mean()),
+                ach=float(c.s.ach), load=float(c.zone_load.mean()),
+                load_source=int(core.life.previous_load_tick),
+                events=int(core.life.replay_events), matches=int(core.life.replay_synapses))
+
+
+def awake_ticks(core, count, flags, intervention=None):
+    """Ordinary ticks with native learning scopes, no overrides and no token."""
+    life, c = core.life, core.chemistry
+    start, changes = int(c.tick), []
+    original = life.modulator_bundle
+
+    def before_cortex(owner, bundle=None):
+        result = original(owner, bundle)
+        if bundle is not None and c.is_awake:
+            if owner is not core or changes or c.tick != start + 1 or eligibility(core) != flags:
+                raise RuntimeError("unmatched awake update boundary")
+            changes.append(dict(tick=int(c.tick), boundary=boundary(core), **intervention()))
+        return result
+
+    for offset in range(1, count+1):
+        if not c.is_awake or eligibility(core) != flags:
+            return offset-1, None
+        zero = torch.zeros(life.n_input)
+        if offset == 1 and intervention is not None:
+            # One-tick observation after modulation, before plasticity and cortex.
+            with patch.object(life, "modulator_bundle", before_cortex):
+                life.tick(core, zero)
+        else:
+            life.tick(core, zero)
+        if int(c.tick) != start + offset:
+            raise RuntimeError("non-unit physical clock")
+        if not c.is_awake or eligibility(core) != flags:
+            return offset, None
+    if intervention is not None and len(changes) != 1:
+        raise RuntimeError("missing awake intervention")
+    return count, changes[0] if changes else None
+
+
+def ordinary_controls(runtime, awake, elapsed, at, flags, apply, measure, emit):
+    core = runtime.core_organism
+    awake.restore()
+    prefix = at - awake.entry["clock"] - 1
+    if not 0 < prefix < elapsed or runtime.evaluation_depth:
+        raise RuntimeError("invalid matched control boundary")
+    done, _ = awake_ticks(core, prefix, flags)
+    if done != prefix or not core.chemistry.is_awake or eligibility(core) != flags:
+        emit("abstain", label="prefix", observed=boundary(core), ticks=done)
+        return
+    fork = Snapshot(runtime)
+    emit("ordinary_fork", entry=awake.entry, fork=fork.entry, observed=boundary(core))
+    for label, mode in (("ordinary", "native"), ("ordinary_joint", "joint")):
+        fork.restore()
+        done, change = awake_ticks(core, elapsed-prefix, flags, lambda: apply(mode))
+        if change is None:
+            emit("abstain", label=label, observed=boundary(core), ticks=prefix+done)
+            return
+        emit("ordinary", label=label, fork=fork.entry, owner=identity(runtime),
+             ticks=prefix+done, change=change, observed=boundary(core))
+        measure(label)
+
+
 def sleep_receipt(result):
     gate = result["hippocampus_swr_gate"]
     hippo = result["hippocampus_sleep"]
@@ -104,6 +203,7 @@ def sleep_receipt(result):
                 swr_episodes=len(hippo.get("replayed", [])),
                 apical_updates=result["hippocampus_swr_cortical_write"]["apical_replay_updates"],
                 replay_events=result["replay_events"], replay_synapses=result["replay_synapses"],
+                tagged=result["cortical_tagged_replay"],
                 sws={k: sws[k] for k in ("transferred_synapses", "applied_transfer_l1",
                                           "edges_pruned", "edges_sprouted")},
                 rem_edges=rem["edges_created"], rem_skip=rem.get("skipped_reason"),
@@ -124,7 +224,7 @@ def finish_sleep(runtime, mode, apply, remaining):
                     or core.life.sleep_report.get("sws_skipped_reason")
                     or "cortical_sws_consolidation" not in core.life.sleep_report):
                 raise RuntimeError("inadmissible SWS transition")
-            changes.append(dict(tick=int(core.chemistry.tick), **apply(mode)))
+            changes.append(dict(tick=int(core.chemistry.tick), boundary=boundary(core), **apply(mode)))
 
     with patch.object(core, "external_sleep_phase_fn", hook):
         result = runtime.sleep_cycle(requested=False, max_ticks=remaining)
@@ -143,10 +243,10 @@ def run(runtime, args, emit, initial_source, assets):
     extra = transfer_panel(cases)
     if set(core._id_to_token_raw) != set(ids) or core.eos_token_id != 50256:
         raise RuntimeError("noncanonical vocabulary")
-    emit("start", schema="flat.sleep.v1", owner=identity(runtime), seed=args.seed,
+    emit("start", schema="flat.sleep.v2", owner=identity(runtime), seed=args.seed,
          source=initial_source, torch=str(torch.__version__), assets=assets,
          cases=[asdict(c) for c in cases], transfer=[asdict(c) for c in extra],
-         order=args.order, policy="compensated", modes=MODES)
+         order=args.order, policy="compensated", modes=MODES, calibrate=args.calibrate)
     policy = RecordingPolicy(core.eos_token_id)
     for index, family in enumerate(args.order):
         if index:
@@ -160,17 +260,21 @@ def run(runtime, args, emit, initial_source, assets):
             panel(runtime, cases, ids, emit, "first")
     ref = panel(runtime, cases, ids, emit, "before")
     x, y, repeats, selected = training_matrix(policy.traces, cases, core.eos_token_id)
-    axis, report = drift_axis(x, y, repeats)
-    pin = data_sha256((x, y, axis))
+    anchors = None
+    if args.calibrate:
+        train_cases = [c for c in cases if c.split == "train"]
+        anchors = calibrate(runtime, train_cases, ids, {c.key: ref[c.key] for c in train_cases}, emit)
+    axis, report = drift_axis(x, y, repeats, anchors[0] if anchors else None)
+    pin = data_sha256((x, y, axis, anchors))
     emit("memory", **report, read_count=len(policy.traces), selected=selected,
          repeats=repeats, memory_sha256=pin, targets=y)
     awake = Snapshot(runtime)
 
     def apply(mode):
         check_vocab(core, ids)
-        if data_sha256((x, y, axis)) != pin:
+        if data_sha256((x, y, axis, anchors)) != pin:
             raise RuntimeError("trace bank changed")
-        return consolidate(core.spiking_language_loop, x, y, axis, mode)
+        return consolidate(core.spiking_language_loop, x, y, axis, mode, anchors)
 
     # Share every tick up to one tick before the earliest legal REM onset.
     start = awake.entry["clock"]
@@ -178,12 +282,14 @@ def run(runtime, args, emit, initial_source, assets):
     budget = core.life.cfg.max_sleep_ticks
     if not 0 < prefix < budget or not core.chemistry.is_awake:
         raise RuntimeError("invalid native sleep budget")
+    baseline = boundary(core)
     first = runtime.sleep_cycle(requested=True, max_ticks=prefix)
     if (first["completed"] or core.chemistry.phase != "nrem"
             or int(core.chemistry.tick) != start + prefix):
         raise RuntimeError("invalid NREM prefix")
     fork = Snapshot(runtime)
     emit("nrem", awake=awake.entry, fork=fork.entry, prefix=prefix, budget=budget,
+         baseline=baseline, observed=boundary(core),
          nrem_min_ms=core.chemistry.physiology_cfg.nrem_min_ms,
          rem_duration_ms=core.chemistry.physiology_cfg.rem_duration_ms)
     elapsed = None
@@ -194,12 +300,21 @@ def run(runtime, args, emit, initial_source, assets):
         if elapsed is not None and actual != elapsed:
             raise RuntimeError("unequal sleep duration")
         elapsed = actual
-        emit("wake", label=mode, fork=fork.entry, owner=identity(runtime), ticks=actual,
+        if mode == "native":
+            at = change["tick"]
+        end = boundary(core)
+        if change["tick"] != at or change["boundary"]["flags"] != baseline["flags"]:
+            raise RuntimeError("different sleep update boundary or learning flags")
+        sleep["bout_events"] = end["events"] - baseline["events"]
+        sleep["bout_matches"] = end["matches"] - baseline["matches"]
+        emit("wake", observed=end, label=mode, fork=fork.entry, owner=identity(runtime), ticks=actual,
              change=change, sleep=sleep, events=core.chemistry.phase_events[-3:])
         panel(runtime, cases, ids, emit, mode, ref)
         if mode in ("native", "joint"):
             panel(runtime, extra, ids, emit, mode+"_transfer")
     del fork
+    ordinary_controls(runtime, awake, elapsed, at, baseline["flags"], apply,
+                      lambda label: panel(runtime, cases, ids, emit, label, ref), emit)
     awake.restore()
     idle = idle_control(core, elapsed)
     rest = identity(runtime)
@@ -218,6 +333,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--calibrate", action="store_true",
+                        help="anchor the axis and replay update to fresh train-only native reads")
     parser.add_argument("--seed", type=int, default=1877)
     parser.add_argument("--order", choices=("AB", "BA"), default="AB")
     args = parser.parse_args()

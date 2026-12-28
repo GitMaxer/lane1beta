@@ -169,3 +169,107 @@ def test_audit_refuses_tail_loss_and_wrong_projector():
     change.update(axis=True)
     with pytest.raises(ValueError, match="intervention"):
         check_change(change, "native", {}, "w", "v")
+
+
+def test_axis_respects_real_prompt_subspace_and_preserves_centroids():
+    x, y = repeated()
+    extra = torch.tensor([[.5], [-.5], [-1.], [1.]])
+    x = torch.cat((x, extra), dim=1)
+    cue = torch.tensor([[0., 0., 1., 0.]])
+    axis, report = drift_axis(x, y, 2, cue)
+    assert report["constraint_rank"] == 3
+    assert (cue @ axis).abs().max() < 1e-6
+    assert torch.allclose(axis, torch.tensor([0., 0., 0., 1.]), atol=1e-6)
+
+
+def test_guard_uses_full_vocabulary_and_halves_a_risky_step():
+    from tools.probes.continual.consolidate import guarded_step
+    w = torch.tensor([[2., 0., 1.]])
+    step, scale, receipt = guarded_step(w, [0], torch.tensor([[-1.]]), 1.,
+                                        (torch.ones((1, 1)), [0]), None)
+    assert receipt["fraction"] == scale == .5 and receipt["protected"] == 1
+    assert step.item() == 1.5 and receipt["min_slack"] == 0
+
+
+def test_guard_skips_infeasible_update_instead_of_forcing_a_writer():
+    from tools.probes.continual.consolidate import guarded_step
+    w = torch.tensor([[2., 0., 1.]])
+    step, scale, receipt = guarded_step(w, [0], torch.tensor([[-100.]]), 1.,
+                                        (torch.ones((1, 1)), [0]), None)
+    assert receipt["fraction"] == scale == 0 and step.item() == 2.
+
+
+def test_calibration_rejects_heldout_before_a_runtime_call():
+    from tools.probes.continual.sleep import calibrate
+    with pytest.raises(ValueError, match="training prompts"):
+        calibrate(None, [SimpleNamespace(split="heldout")]*8, [], {}, None)
+
+
+def test_calibrated_replay_scores_installed_values_on_each_real_width_row():
+    from tools.probes.continual.consolidate import native_scores
+    loop, x, y, axis = small()
+    with torch.no_grad():
+        loop.w_projector.zero_()
+        loop.w_projector[0, 0] = 1.
+        loop.w_projector[1, 1] = 1.
+    origin = loop.w_projector.clone()
+    cues = x[:2].mean(0, keepdim=True)
+    bank = x.repeat((8, 1))
+    row = consolidate(loop, bank, y*8, axis, "joint", (cues, [0]))
+    fit = row["fit"]
+    actual = fit["installed"]
+    full = torch.cat((bank, cues.repeat((2, 1))))
+    assert fit["fit_observations"] == len(full)
+    scores = native_scores(full, loop.w_projector, axis)
+    assert torch.equal(scores, torch.stack([loop.decoder_input(r) @ loop.w_projector for r in full]))
+    loss = torch.nn.functional.cross_entropy(scores.double(), torch.tensor(y*8+[0, 0]), reduction="sum")
+    assert actual["nll"] == pytest.approx(loss.item())
+    assert actual["loss"] == pytest.approx(loss.item() + .05*(loop.w_projector-origin).double().square().sum().item())
+    assert actual["unsupported_before"] == actual["unsupported_after"]
+    assert set(actual["strongest_unsupported"]) == {2}
+    assert fit["calibration"]["margins_after"][0] >= 1.
+
+
+def test_ordinary_native_ticks_match_update_before_cortical_step():
+    from test_scco_integration import reduced
+    from tools.probes.continual.sleep import awake_ticks, eligibility
+    core = reduced()
+    seen = []
+    original = core.life.modulator_bundle
+    flags = eligibility(core)
+    assert all(flags[k] for k in ("core", "life", "loop", "writer"))
+    assert awake_ticks(core, 2, flags) == (2, None)
+
+    def sham():
+        seen.append((core.chemistry.tick, core.life.previous_load_tick))
+        return {"mode": "native"}
+
+    count, change = awake_ticks(core, 3, flags, sham)
+    assert seen == [(3, 2)] and change["tick"] == 3 and change["mode"] == "native"
+    assert count == 3 and core.chemistry.tick == 5 and core.chemistry.is_awake
+    assert change["boundary"]["flags"] == flags == eligibility(core)
+    assert core.life.modulator_bundle == original
+
+
+def test_ordinary_control_abstains_instead_of_forcing_wake_or_learning():
+    from test_scco_integration import reduced
+    from tools.probes.continual.sleep import awake_ticks, eligibility
+    core = reduced()
+    flags = eligibility(core)
+    core.life.learning_enabled = False
+    assert awake_ticks(core, 4, flags, lambda: pytest.fail("unmatched flags")) == (0, None)
+    core.life.learning_enabled = True
+    core.chemistry.request_sleep()
+    assert awake_ticks(core, 4, flags, lambda: pytest.fail("not awake")) == (0, None)
+
+
+def test_transition_rejects_mismatched_clocks_and_disabled_learner():
+    from tools.probes.continual.sleep_audit import check_boundary
+    flags = dict(core=True, loop=True, life=True, writer=True, training_active=False,
+                 hippocampal_override=None)
+    row = dict(tick=40, phase="awake", flags=flags, atp=.8, ado=.2, ach=.6, load=.25, load_source=39)
+    check_boundary(row, 40, "awake", flags)
+    for mutation in (dict(tick=41), dict(load_source=41), dict(flags={**flags, "loop": False}),
+                     dict(phase="nrem"), dict(ado=float("nan"))):
+        with pytest.raises(ValueError, match="physiology"):
+            check_boundary({**row, **mutation}, 40, "awake", flags)
