@@ -131,3 +131,20 @@ without assuming identical physiological histories or synapse-wide stasis.
 python -m tools.probes.continual.run --assets ROOT --order B --idle-first --out idle-b.jsonl
 python -m tools.probes.continual.audit --table idle-b.jsonl
 ```
+
+## Timing an individual training step
+
+The separate general-purpose [step profiler](../train_step_profile.py) keeps
+its assistant defaults and accepts a public asset root, thread limit and
+JSONL file of string `source`, `prompt` and `response` fields. It reads only
+the requested nonblank prefix. It reports input time, model construction,
+per-record preparation, elapsed training time per observed tick, updates,
+eventless positions and process peak RSS on Linux and macOS. A wave without
+an elapsed tick reports `null` for cost per tick. The cProfile listing
+includes instrumentation overhead. Use a separate process and the same
+resource limits as for any native run. The assistant here has different
+defaults from the small sequential experiment.
+
+```bash
+python tools/probes/train_step_profile.py --assets ROOT --curriculum public.jsonl --records 1 --threads 1
+```
