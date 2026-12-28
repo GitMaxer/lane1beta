@@ -28,12 +28,14 @@ def gap_owner_sha(owner):
 
 
 @contextmanager
-def gap_link_trial(owner,*,policy,schedule,source_sha256,anchor_sha256,disposable=False):
+def gap_link_trial(owner,*,policy,schedule,source_sha256,anchor_sha256,disposable=False,capture=None):
     from ziwago.memory.hippocampus import Hippocampus
     from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
     from .cam_sensory_anchor import _unstacked
+    from .cam_gap_source_cue import GapSourceCapture,seal_gap_capture,_READ
     if (type(owner) is not Hippocampus or type(policy) is not GapPolicy or disposable is not True
-        or _SCOPE.get() is not None or not _unstacked() or type(schedule) is not tuple
+        or _SCOPE.get() is not None or _READ.get() is not None or not _unstacked() or type(schedule) is not tuple
+        or (capture is not None and (type(capture) is not GapSourceCapture or capture._entries is not None))
         or not 1<=len(schedule)<=256 or owner.w_ca3.device.type!="cpu" or owner.w_ca3.dtype!=torch.float32
         or owner.w_ca3.numel()>4_000_000 or owner._prev_ca3_act is not None
         or runtime_source_sha256()!=source_sha256 or gap_owner_sha(owner)!=anchor_sha256):
@@ -48,14 +50,15 @@ def gap_link_trial(owner,*,policy,schedule,source_sha256,anchor_sha256,disposabl
                 raise ValueError("Explicit trajectory ordinal required")
             seen[trajectory]=ordinal
         elif trajectory is not None or ordinal is not None:raise ValueError("Gap is not a chronology event")
-    if len(seen)>32:raise ValueError("Bounded local trajectory traces")
+    if len(seen)>32 or (capture is not None and sum(x[0] for x in schedule)>64):raise ValueError("Bounded local trajectory traces")
     state=dict(owner=owner,policy=policy,schedule=schedule,start=owner.tick_n,rows=[],traces={},prior_round={},pending=None,
-               start_seq_sha256=data_sha256(owner.w_ca3_seq))
+               start_seq_sha256=data_sha256(owner.w_ca3_seq),capture=capture,captured=[])
     token=_SCOPE.set(state)
     try:
         yield state["rows"]
         if state["pending"] is not None or len(state["rows"])!=len(schedule):
             raise RuntimeError("Incomplete actual native CA3 gap sequence")
+        if capture is not None:seal_gap_capture(capture,owner,source_sha256,state["captured"],state["rows"])
     finally:_SCOPE.reset(token)
 
 
@@ -74,6 +77,8 @@ def gap_begin_if_scoped(owner,ec_in,learn):
     s["pending"]=dict(tick=owner.tick_n+1,before_count=owner.n_stored,
         before_seq_sha256=data_sha256(owner.w_ca3_seq),learn=learn,trajectory=expected[1],ordinal=expected[2],
         input_sha256=expected[3],source=None,scale=0.,sequence_write=False)
+    if s["capture"] is not None and learn:
+        s["pending_input"]=ec_in.detach().flatten().clone()
     return s
 
 
@@ -114,6 +119,10 @@ def gap_after_store_if_scoped(owner,s,ca3):
                 code_sha256=selected["code_sha256"],input_sha256=selected["input_sha256"]),
                 scale=gain,sequence_write=True,delta_norm=float((owner.w_ca3_seq-before).norm()))
     p.update(code_sha256=data_sha256(cur),actual_writer_code=cur.int().tolist())
+    if s["capture"] is not None:
+        raw=s.pop("pending_input")
+        if raw.device.type!="cpu" or raw.dtype!=torch.float32 or not bool(raw.double().norm()>0):raise RuntimeError("Invalid native captured raw source")
+        s["captured"].append(dict(trajectory=trajectory,ordinal=ordinal,tick=p["tick"],input_sha256=p["input_sha256"],code_sha256=p["code_sha256"],input=raw,code=cur.detach().clone()))
     if previous is not None:s["prior_round"][trajectory]=previous
     s["traces"][trajectory]=dict(trajectory=trajectory,ordinal=ordinal,tick=p["tick"],input_sha256=p["input_sha256"],
                                  code_sha256=p["code_sha256"],code=cur.detach().clone())
