@@ -1,0 +1,7 @@
+# V95 reserve: actual 4096 real registered BPE output candidates
+
+Independent physical reacquisition of known seed1451 material mechanism as in V95 initial pilot, now native append-only output vocabulary expands 287→4096. Predeclared ascending actual BPE IDs, all compete; not all 50,257 GPT-2 BPE vocabulary. Fresh original and expanded owners independently acquire6 real teacher examples each,84+84=168 physical acquisition ticks and6/6 exact feature hash matches. Existing explicit LocalProjector.resume(pending=True) re-centers original statistics to expanded full denominator; exact FP32 native W vs independently acquired expanded ridge, max difference0. No old capture re-labelled as expanded.
+
+Unique4 native W columns, dense8,454,144 B, exact canonical archive36,080 B (~234.3× smaller incl mapping/metadata). All4096 output columns reconstructed exactly; no mask. 8 real independent expanded free rollouts,106 physical free ticks,4/4 paired whole rows equal, each1/4 exact and2/4 first correct. Archive storage only; dense W installed during actual free. V95 1024 and 4096 both qualify on same known mechanism, no general language transfer/whole-model size claim. Future scalable full-vocab fit requires memory budgeting and independent native validation, no default activation.
+
+Reproduce: python tools/probes/deep_research_v_vocabulary_scale.py --assets /tmp/lane-public-gpt2 --output-dir reports/research/vocabulary_scale_v95_reserve --sizes 4096.
