@@ -139,6 +139,8 @@ def solve_terminal_margin(W,X,Y,T,eos,policy=TerminalMarginPolicy()):
 
 def apply_terminal_margin(core,*,policy,X,Y,T,bank_sha256,anchor_sha256,source_sha256,disposable=False):
     """Atomic candidate installation iff strict frozen-feature witness passes."""
+    from ziwago.organism.evaluation_ownership import require_evaluation_access
+    require_evaluation_access(core)
     from .cam_stepwise import _identity
     from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
     from ziwago.cortex.spiking_language import require_quiescent_prediction_credit

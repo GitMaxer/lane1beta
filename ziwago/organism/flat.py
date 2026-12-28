@@ -32,6 +32,7 @@ import torch
 import torch.nn.functional as F
 
 from ziwago.organism.physiology import OrganismPhysiology
+from ziwago.organism.evaluation_ownership import tracked_evaluation, require_evaluation_access
 from ziwago.research.cam_policy import current_cue_policy, mix_native_cues, observed_episodic_tdr_overlap
 from ziwago.research.cam_yoked_training import (
     admit_wave as cam_admit_wave, begin_window as cam_begin_window,
@@ -1733,6 +1734,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if organism_rng is not None:
             self._ensure_local_python_rng().setstate(organism_rng)
 
+    @tracked_evaluation
     @contextmanager
     def evaluation_context(self, *, external_backup_cache=None, strict_content=False):
         """Read-only evaluation, including nested contexts and exceptional exits.
@@ -2368,6 +2370,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return labels
 
     def step(self, sensory_input=None, dt_ms=1.0, *, scco_shadow=None):
+        require_evaluation_access(self)
         life = self._require_life()
         if (not math.isfinite(dt_ms) or dt_ms <= 0 or int(dt_ms) != dt_ms
                 or dt_ms > life.cfg.max_step_ticks):
@@ -2447,6 +2450,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         hippocampal_learning_override: Optional[bool] = None,
         query_preparation_mode: str = "native",
     ):
+        require_evaluation_access(self)
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError(
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
@@ -3604,6 +3608,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         mesh decoder is the only source of candidate logits; no post-mesh score
         fusion, syntax bias or EOS offset is applied.
         """
+        require_evaluation_access(self)
         require_quiescent_prediction_credit(self.spiking_language_loop, "language token distribution")
         ro = self.dendritic_plateau_readout
         ablation = ablation or {}
@@ -4100,6 +4105,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              training_modules=None, *,
                                              query_preparation_mode: str = "native",
                                              mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
+        require_evaluation_access(self)
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError("Unknown training query preparation mode")
         cam_admit_wave(self, pairs, training_modules, wave_idx, query_preparation_mode)
@@ -4951,6 +4957,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             копируются BPE-токены сущности собеседника (`filler_tids`) без строкового `.replace()`!
           - Не-обученные anti-repeat и stranger-check барьеры отключены; выбор
             кандидатов остаётся за активными каналами и VTE."""
+        require_evaluation_access(self)
         require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
         ngrams_enabled = self.use_ngrams if use_ngrams is None else bool(use_ngrams)
 
@@ -6023,6 +6030,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         windows when the production mesh receives no final zonal event. The
         default zero preserves the existing generation policy.
         """
+        require_evaluation_access(self)
         require_quiescent_prediction_credit(self.spiking_language_loop, "language generation")
         # Admit the decoder budget before any explicit online teaching. A bad
         # budget must not become a successful imprint followed by a failed (or
