@@ -85,6 +85,12 @@ def audit(tag):
    d['neutral']={'n':len(nt),'applied':sum(v['applied']for v in nt),'actual_cue_parity':sum(qualified),'actual_cue_n':len(qualified),'active_positive_mean':mean([len(v['positive_selected'])for v in nt]),'unmodified_mean_l2':mean([v['difference']for v in nt])}
   bw=[v for v in c if v['stage']=='bank_write'and v['arm']==arm and v['wave']==wave]
   if bw:d['bank']={'n':len(bw),'accepted':sum(v['accepted']for v in bw),'separate_attempts':sum(v['separate']for v in bw),'separate_accepts':sum(v['separate']and v['accepted']for v in bw),'persistent_old_exact':sum(v['old_bank_persistent']for v in bw),'final_domains':bw[-1]['all_domains'],'final_used':bw[-1]['used']}
+  observed=[v for v in c if v['stage']=='bank_read' and v['arm']==arm and v['case'][0]==lab]
+  if observed:
+   pre={v['case'][1]:v for v in c if v['stage']=='bank_read' and v['arm']=='control' and v['case'][0]=='after_A360'}
+   qualified=[v for v in observed if v['qualified'] and v['case'][1] in pre and pre[v['case'][1]]['qualified']]
+   d['bank_reads']={f:{'n':sum(v['case'][1].startswith('A-'+f)for v in qualified),'exact_key':sum(v['case'][1].startswith('A-'+f)and v['exact_key']for v in qualified),'route_changed':sum(v['case'][1].startswith('A-'+f)and v['route']!=pre[v['case'][1]]['route']for v in qualified),'bank_hash_changed':sum(v['case'][1].startswith('A-'+f)and v['route_bank_sha']!=pre[v['case'][1]]['route_bank_sha']for v in qualified)}for f in ('train','heldout')}
+
  if any(v['stage']=='target_step'for v in n):
   target=[v for v in n if v['stage']=='target_step']
   by=collections.defaultdict(list)
