@@ -2225,3 +2225,24 @@ actual writes. Matched window exactly, deficit and balanced
 30 vs random21/23. Measurement cache mutation detected and rolled
 back fully; costly preview prevents production promotion. Five
 focused tests, main native source unchanged. No G3 or language.
+
+## Deep Research V.33 — actual public BPE anchor dead-path test
+
+[Report](../reports/research/anchor_focus_v33/README.md). Two full
+native owners, 32 actual full-prompt transmits each arm, focus/sham
+all applied but 16/16 teacher feature hashes exact to native.
+All arms2/16 free exact, 0/8 both-order pairs, same actual costs.
+Pre-transmit full-prompt seam plausibly bypassed by CA3 clause pole
+recomputation. No promotion or role improvement. Two focused tests.
+
+## Deep Research V.34 — exact detached SWR selection receipt
+
+[Report](../reports/research/main_sleep_preview_v34/README.md).
+Pinned main actual native preparation/window + copied local RNG.
+300/300 same chosen IDs, full native actual receipts and margins,
+scores CSV bit identical to V32; 300 actual windows/1200 attempts/
+300 writer calls vs V32's 600/2400/1320 incl discarded previews.
+600 read-only plan/rederive evaluations; 72 additional fresh native
+REM-aged/interleaved direct windows, 23 high-error reverse, exact
+selection/RNG/direction/TD. Three focused tests, no native main
+source edits, no default activation or physical tick skip.
