@@ -1,0 +1,3 @@
+# V238 — Native CA3 recall inhibition acoustic reserve
+
+Frozen V236 mechanism/grid, independent SHD actual calibration/stored/novel recordings, width128 DG.02, native stores+Storkey. Actual7,680 source ticks48 writes520 native recalls3640 recurrent iterations. Both selected inhibition .5 (cue .5/1). Fixed11/24 exact vs selected18, cue-only13, inhibition-only15. Outside positives402→219, missed46→45, zero observed novel false among13 distinct novel for all. Cross-modal actual native partial assembly gain and decreased outside activity, still small sample not statistical proof/release. Bipolar tanh global bias, not literal spiking inhibition.
