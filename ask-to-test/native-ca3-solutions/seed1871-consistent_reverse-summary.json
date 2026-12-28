@@ -1,0 +1,798 @@
+{
+  "seed": 1871,
+  "panel": "short",
+  "arm": "consistent_reverse",
+  "status": "complete",
+  "summary": {
+    "stage": "summary",
+    "status": "complete",
+    "owner": {
+      "digest": "189bf0b7fcb616872a0cf623c6c8f3c8432bf309e04b5026dd412ea333023f00",
+      "clock": 360,
+      "W": "3f0c2d0401a50a33ebe2b9f7a0ad5297bddbd3f8a8e9899dffed318cf9bd1856",
+      "bank": "6e4f670e992dd4733041d55b5c0e1c68d28c4d79c8ae3b1c40b599049b9eeb0d",
+      "poles": 8,
+      "episodes": 4,
+      "phase": "awake",
+      "Ado": [
+        0.1414964547493841,
+        0.14637945115084527,
+        0.14200119412448042,
+        0.14859155321678988
+      ]
+    },
+    "A_initial_exact": 0,
+    "A_final_exact": 3,
+    "A_heldout_exact": 2,
+    "B_before_training_exact": 0,
+    "A_gate": false,
+    "B_after_training_exact": null,
+    "A_retained": null
+  },
+  "waves": {
+    "1": {
+      "family": "A",
+      "ticks": 120,
+      "actual_updated": 24,
+      "native_scored": 24,
+      "writes": 12,
+      "creates": 4,
+      "ambiguous_register": 0,
+      "new_conflicts": 0,
+      "duplicate_dense_writes": 0,
+      "trace_statuses": [
+        "unique",
+        "unique",
+        "unique",
+        "unique"
+      ],
+      "bank": {
+        "n": 4,
+        "dense_sha": "c2b06e6e85476ce801cd594ebd2d5a24f8812c342938eef59381fefbbba62a23",
+        "sdr_sha": "a3f20c0e02c0ff07f3fa06d315a63c7450b04340696e18484c98ff2f6d691097",
+        "trace_sha": "ffc06dc75ddd7fff2d1766a78900eb85e1ec6884b5660d2ff9c52c42d8d6e31d",
+        "key_sha": "5ca56e3ce30ab7c8bb6aed56a1f5332236848ec4947dc359490550f87af1231c"
+      },
+      "W_sha": "b2e4bdebc912753c7ea955327e4e90ddbaa3bdfdbc428fdb782c1e98f1657c3f",
+      "source_keys": []
+    },
+    "2": {
+      "family": "A",
+      "ticks": 120,
+      "actual_updated": 24,
+      "native_scored": 24,
+      "writes": 12,
+      "creates": 4,
+      "ambiguous_register": 0,
+      "new_conflicts": 0,
+      "duplicate_dense_writes": 0,
+      "trace_statuses": [
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique"
+      ],
+      "bank": {
+        "n": 8,
+        "dense_sha": "b7b9164b92cc3435f61ba62d942cce26293023234955954c87b9b716e068440d",
+        "sdr_sha": "84db5576dc8d3899726261add213fbe5ddf76fa624f016234fb57fd43a27ad10",
+        "trace_sha": "cda966c79c1f865fa7630476c4da78c25f0bbfcb7d5df27676df61f404ba63a9",
+        "key_sha": "5ca56e3ce30ab7c8bb6aed56a1f5332236848ec4947dc359490550f87af1231c"
+      },
+      "W_sha": "8b5d98a05cc95a889fc5a1e10510aad90ab3cbd36dafa5df23018583240cf29a",
+      "source_keys": []
+    },
+    "3": {
+      "family": "A",
+      "ticks": 120,
+      "actual_updated": 24,
+      "native_scored": 24,
+      "writes": 12,
+      "creates": 0,
+      "ambiguous_register": 0,
+      "new_conflicts": 0,
+      "duplicate_dense_writes": 0,
+      "trace_statuses": [
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique",
+        "unique"
+      ],
+      "bank": {
+        "n": 8,
+        "dense_sha": "b7b9164b92cc3435f61ba62d942cce26293023234955954c87b9b716e068440d",
+        "sdr_sha": "84db5576dc8d3899726261add213fbe5ddf76fa624f016234fb57fd43a27ad10",
+        "trace_sha": "cda966c79c1f865fa7630476c4da78c25f0bbfcb7d5df27676df61f404ba63a9",
+        "key_sha": "5ca56e3ce30ab7c8bb6aed56a1f5332236848ec4947dc359490550f87af1231c"
+      },
+      "W_sha": "3f0c2d0401a50a33ebe2b9f7a0ad5297bddbd3f8a8e9899dffed318cf9bd1856",
+      "source_keys": []
+    }
+  },
+  "groups": {
+    "initial": {
+      "counts": {
+        "n": 16,
+        "ticks": 80,
+        "available": 16,
+        "A_train_exact": 0,
+        "learned_EOS": 0,
+        "immediate_EOS": 0,
+        "fallback_cases": 16,
+        "ambiguous_cleanup_candidates": 0,
+        "A_heldout_exact": 0,
+        "B_train_exact": 0,
+        "B_heldout_exact": 0
+      },
+      "aliases": {
+        "joint_eventful": 120
+      },
+      "cases": [
+        {
+          "case": "A-train-0-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": false,
+          "decision_ids": [
+            22087,
+            44096,
+            10221
+          ],
+          "first_rank": 19786,
+          "first_margin": -0.269821435213089,
+          "chosen": "4d19c1893f334530872356d02ccd700c59dd36da0544408e89e150337cf65844",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-train-0-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            53,
+            35567,
+            7745
+          ],
+          "first_rank": 45150,
+          "first_margin": -0.34605075418949127,
+          "chosen": "c8c6b536f4259170623782a57edfd9ab9749876b277a1fb509b50dd32bcfcb85",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-train-1-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": false,
+          "decision_ids": [
+            26921,
+            21286,
+            3491
+          ],
+          "first_rank": 28228,
+          "first_margin": -0.28192463517189026,
+          "chosen": "67dc3279f8e3456e1a0b820f6f840bad2ca1c63182ef9e7bb0b8287bc9b69054",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-train-1-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            25142,
+            30261,
+            9181
+          ],
+          "first_rank": 37063,
+          "first_margin": -0.24185526371002197,
+          "chosen": "2ba55db0304a1af4f5ef8b736a23270447d83030b4fc107707da5c0f0fc48ab7",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-heldout-0-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": false,
+          "decision_ids": [
+            22087,
+            27506,
+            50106
+          ],
+          "first_rank": 22612,
+          "first_margin": -0.2281867265701294,
+          "chosen": "19a3d77c5fcb1514147c1d460dac2e8d08d1e6d96568d5e8cfff0b728a15edf3",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-heldout-0-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            20753,
+            7551,
+            31492
+          ],
+          "first_rank": 45802,
+          "first_margin": -0.3221522867679596,
+          "chosen": "00359c9268aa08b9628c461b4dba5a1d8615d648c4af21dd9ae08775d0748458",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-heldout-1-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": false,
+          "decision_ids": [
+            2470,
+            27067,
+            5966
+          ],
+          "first_rank": 36221,
+          "first_margin": -0.25533226132392883,
+          "chosen": "4ee38b4d3d22fad863ed80a020dfa5fd128e60fc9541ea70fa12c705ac8da895",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "A-heldout-1-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            39948,
+            13491,
+            45867
+          ],
+          "first_rank": 34211,
+          "first_margin": -0.23840703070163727,
+          "chosen": "e70ab91edfa786dc3fc0915c893c78a13ad608f64150a901e1b8032cb6c9cadc",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-train-0-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            5953,
+            20697,
+            11452
+          ],
+          "first_rank": 18973,
+          "first_margin": -0.20563454926013947,
+          "chosen": "089bd5af0d70b779de0da0e577734160f6a405f718fdafd627d83245248e6a66",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-train-0-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            9137,
+            6071,
+            4543
+          ],
+          "first_rank": 1808,
+          "first_margin": -0.10703673958778381,
+          "chosen": "3311d9a4aa91cd92d64cd4cb3e1a86d5cc6e798f9397ab09bc8b05bd2a4ab935",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-train-1-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            32687,
+            11322,
+            6104
+          ],
+          "first_rank": 47007,
+          "first_margin": -0.3198140263557434,
+          "chosen": "c83d3b55d909f977acb3379aec910bab82d7c1f17173cc15c9607dc37a823c2c",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-train-1-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            15855,
+            30573,
+            21560
+          ],
+          "first_rank": 14757,
+          "first_margin": -0.23563168942928314,
+          "chosen": "3d5620d26dcfe1cf89788cbae08ce0bcbb45ccf33b8867e893ac10d7b721cc1f",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-heldout-0-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            20753,
+            10230,
+            4717
+          ],
+          "first_rank": 30722,
+          "first_margin": -0.2812293618917465,
+          "chosen": "9611763ab85f3b14dae858fe055ccd83c1a20042ec574eaab28a36938ddd357a",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-heldout-0-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            10553,
+            19160,
+            48859
+          ],
+          "first_rank": 4197,
+          "first_margin": -0.1718868911266327,
+          "chosen": "259479da234a67e5b872dfd71932d8fd00ced25055b47191969f1dcb953d1587",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-heldout-1-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            32687,
+            11322,
+            20545
+          ],
+          "first_rank": 47096,
+          "first_margin": -0.2783052623271942,
+          "chosen": "ddf1f185d39670a694e0dd0725a43fbceba92abde978210155878761665932d9",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        },
+        {
+          "case": "B-heldout-1-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            15855,
+            46558,
+            45757
+          ],
+          "first_rank": 10094,
+          "first_margin": -0.1961747407913208,
+          "chosen": "819dca9b7c20055cfc15d27295251d3aa7986e7ea250bf44ff1a7718fee90eec",
+          "selected_ids": [],
+          "actual_top_candidate_ids": [
+            [],
+            []
+          ]
+        }
+      ],
+      "restore": true
+    },
+    "after_A360": {
+      "counts": {
+        "n": 16,
+        "ticks": 168,
+        "available": 14,
+        "A_train_exact": 1,
+        "learned_EOS": 14,
+        "immediate_EOS": 0,
+        "fallback_cases": 0,
+        "ambiguous_cleanup_candidates": 0,
+        "A_heldout_exact": 2,
+        "B_train_exact": 0,
+        "B_heldout_exact": 0
+      },
+      "aliases": {
+        "joint_eventful": 91
+      },
+      "cases": [
+        {
+          "case": "A-train-0-tan",
+          "first_available": false,
+          "target": 25706,
+          "exact": false,
+          "decision_ids": [],
+          "first_rank": null,
+          "first_margin": null,
+          "chosen": "5aa30e0b7e8fdc9aad6acc38e394132e5554bd7c1f2692d9ea027545a5d7bee9",
+          "selected_ids": [
+            1
+          ],
+          "actual_top_candidate_ids": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "case": "A-train-0-red",
+          "first_available": false,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [],
+          "first_rank": null,
+          "first_margin": null,
+          "chosen": "8e94cb2de22348909d6fd2bac9cb0e1ae07dea6e0147a40484069b92746f2718",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "A-train-1-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": true,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 1,
+          "first_margin": 0.33849143981933594,
+          "chosen": "d649f07ef374c97181b11d567c20ffe1496dc05441c43173b38b9224645396d1",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "case": "A-train-1-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 2,
+          "first_margin": -0.08501911163330078,
+          "chosen": "d4e76e0241f63d1c2b50c31fba3fcec6ee60a2c9d1d67f5ffd9832f91f004764",
+          "selected_ids": [
+            2
+          ],
+          "actual_top_candidate_ids": [
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "case": "A-heldout-0-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": true,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 1,
+          "first_margin": 0.406646728515625,
+          "chosen": "3234e14d1e25e0bf1d6ab1b5d808f1b76c257898d0baa3a239607876834bc482",
+          "selected_ids": [
+            1
+          ],
+          "actual_top_candidate_ids": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "case": "A-heldout-0-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 2,
+          "first_margin": -0.3137369155883789,
+          "chosen": "7fac4e4f45cc84cc066ce85b184e8c211893d6061d2a8c72020c3451d693e45d",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "A-heldout-1-tan",
+          "first_available": true,
+          "target": 25706,
+          "exact": true,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 1,
+          "first_margin": 0.3372840881347656,
+          "chosen": "c514991a8192389706867ed41149af9ef2959a3155196fc1e3e869a7e1ce1f10",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "case": "A-heldout-1-red",
+          "first_available": true,
+          "target": 2266,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 2,
+          "first_margin": -0.18565845489501953,
+          "chosen": "a6a49065aa33eafd5615f397481117d6d06f2c2e59a38c6f69b4d5409dc2d2b4",
+          "selected_ids": [
+            2
+          ],
+          "actual_top_candidate_ids": [
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "case": "B-train-0-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 11767,
+          "first_margin": -11.340440332889557,
+          "chosen": "8c05cf5814ca45679adccb2280a20656b30e0390daa33de375fae0c9b48d1996",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "B-train-0-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 14227,
+          "first_margin": -11.36142510175705,
+          "chosen": "78f0ae391189dc8d1a773dec0f60e1b4de0c2b9d3f7b33798c672cd0b75a4b77",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "B-train-1-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 31123,
+          "first_margin": -11.073652014136314,
+          "chosen": "284a52bc6ff19fd55eed45da70c38d8f13a1c0359bff683500d2ef303288f4b0",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "case": "B-train-1-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 7128,
+          "first_margin": -10.855128467082977,
+          "chosen": "c6c3dee77b5fa34d782def66e2fb35afc4b6127dd1cceb22d30a77e541c71b59",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "case": "B-heldout-0-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 14243,
+          "first_margin": -11.217297002673149,
+          "chosen": "04612a4eba9ae197c533c67a87b10f1082424c8de902deb5d5cd21f11adf4d3c",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "B-heldout-0-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 10730,
+          "first_margin": -10.862820893526077,
+          "chosen": "52fb5e50d7f683432586e1a834ecfbd4f85c989621601baa306daa5c739d3868",
+          "selected_ids": [
+            0
+          ],
+          "actual_top_candidate_ids": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "case": "B-heldout-1-blue",
+          "first_available": true,
+          "target": 4171,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 30187,
+          "first_margin": -11.078973665833473,
+          "chosen": "9c99e59411b67bbe780ca51014c4fc4dc54b39dde93a3f12796d56ed04185895",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "case": "B-heldout-1-pink",
+          "first_available": true,
+          "target": 11398,
+          "exact": false,
+          "decision_ids": [
+            25706,
+            50256
+          ],
+          "first_rank": 7282,
+          "first_margin": -11.009232014417648,
+          "chosen": "8ea30eb09984689dca1ddb87d4013b934fdb2ba234b5d3d848bc61677ee53d75",
+          "selected_ids": [
+            3
+          ],
+          "actual_top_candidate_ids": [
+            [
+              3
+            ]
+          ]
+        }
+      ],
+      "restore": true
+    }
+  }
+}
