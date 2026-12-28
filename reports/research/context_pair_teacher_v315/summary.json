@@ -1,0 +1,213 @@
+{
+  "seed": 4357,
+  "vocab": 50257,
+  "training_ticks": 48,
+  "training_updates": 12,
+  "teacher_ticks": 66,
+  "teacher": {
+    "stock": {
+      "first_n": 6,
+      "first_correct": 0,
+      "eos_n": 6,
+      "eos_correct": 6
+    },
+    "ridge": {
+      "first_n": 6,
+      "first_correct": 5,
+      "eos_n": 6,
+      "eos_correct": 6
+    }
+  },
+  "contrast_pairs": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      8,
+      10
+    ]
+  ],
+  "pair_norms": [
+    0.0,
+    1.0813846588134766,
+    1.1368576288223267,
+    0.69439697265625,
+    0.85201096534729,
+    0.6211081147193909
+  ],
+  "missing_pairs": [],
+  "collisions": [
+    {
+      "i": 0,
+      "j": 2,
+      "left_target": 2266,
+      "right_target": 4171,
+      "feature_sha": "dd3e8650a4ecc9757b07c43899f1ff462bf59525a1f8216a385803b53bf8d54e",
+      "norm": 0.0
+    }
+  ],
+  "teacher_receipts": [
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "a9017a34ca7dfe48f5cca59568c8302afceb7e25295fe379b45dcf4de3a76c06"
+    },
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "d8ec8dbcb16603189e3a23f8ef00d41cebc0bd22401baebc64f5f000609a9ad7"
+    },
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "a98a0fbbf3ee9a83548d8cb311191f1024726c903115809909c2a52ed58e7bc9"
+    },
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "ba903adaf35aacfd27dc1b8497045b57382583b954824ef3fedf7fca574edfa7"
+    },
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "513833581942e5d7dcdc9b76b71f41a89e32b7e09a27e3224eda50ef9f0f8ebf"
+    },
+    {
+      "cost": {
+        "exploratory_ticks": 5,
+        "teacher_ticks": 6,
+        "physical_acquisition_ticks": 11
+      },
+      "positions": [
+        0,
+        1
+      ],
+      "teacher_observed": 2,
+      "capture_sha256": "0f4a3756213c56a449a5c16f2435cdb0fe2d66c5138596ae8d2abb056ce1e381"
+    }
+  ],
+  "groups": {
+    "stock:exact": {
+      "n": 6,
+      "exact": 0,
+      "first": 0,
+      "immediate_eos": 6,
+      "learned_eos": 6,
+      "ticks": 30
+    },
+    "stock:paraphrase": {
+      "n": 6,
+      "exact": 0,
+      "first": 0,
+      "immediate_eos": 6,
+      "learned_eos": 6,
+      "ticks": 30
+    },
+    "stock:missing_pair": {
+      "n": 3,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 3,
+      "learned_eos": 3,
+      "ticks": 15
+    },
+    "stock:object_only": {
+      "n": 3,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 3,
+      "learned_eos": 3,
+      "ticks": 15
+    },
+    "ridge:exact": {
+      "n": 6,
+      "exact": 5,
+      "first": 5,
+      "immediate_eos": 0,
+      "learned_eos": 6,
+      "ticks": 48
+    },
+    "ridge:paraphrase": {
+      "n": 6,
+      "exact": 5,
+      "first": 5,
+      "immediate_eos": 0,
+      "learned_eos": 6,
+      "ticks": 48
+    },
+    "ridge:missing_pair": {
+      "n": 3,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 0,
+      "learned_eos": 3,
+      "ticks": 24
+    },
+    "ridge:object_only": {
+      "n": 3,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 0,
+      "learned_eos": 3,
+      "ticks": 24
+    }
+  },
+  "release_permitted": false
+}
