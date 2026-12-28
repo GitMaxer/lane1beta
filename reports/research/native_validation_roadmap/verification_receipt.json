@@ -1,0 +1,393 @@
+{
+  "source_pin": "4aa429014f4a06ddc96b5140081389e98d477b6b",
+  "scope": "unit/control + archive checks only, no heavy native rerun",
+  "suites": {
+    "branch_credit": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "branch_credit/receipts.jsonl",
+            "sha256": "7f82792c708704c8ab228484b21b455a451fd7a25f6eb014bdbb0a8c881f7c53",
+            "bytes": 56170,
+            "rows": 4
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_bit_encoding (test_branch_credit_probe.BandwidthTests.test_bit_encoding) ... ok\ntest_coactive_opposite_contrast_not_in_span (test_branch_credit_probe.BandwidthTests.test_coactive_opposite_contrast_not_in_span) ... ok\ntest_exact_rank (test_branch_credit_probe.BandwidthTests.test_exact_rank) ... ok\ntest_oracle_refuses_unqualified (test_branch_credit_probe.BandwidthTests.test_oracle_refuses_unqualified) ... ok\ntest_rounding_can_zero_credit (test_branch_credit_probe.BandwidthTests.test_rounding_can_zero_credit) ... ok\ntest_signed_clipping_matches_native_writer (test_branch_credit_probe.BandwidthTests.test_signed_clipping_matches_native_writer) ... ok\ntest_zero_mask (test_branch_credit_probe.BandwidthTests.test_zero_mask) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.017s\n\nOK\nROADMAP_RESULT:{\"total\": 7, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 7}\n",
+        "total": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 7,
+        "status": "passed"
+      }
+    },
+    "chronology": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "chronology/native_receipt.json.gz",
+            "sha256": "2e74c090eeb0d54ff8dd5442f4536be2ee9d1d85510365d0f26fc30d2ac30b43",
+            "bytes": 62531,
+            "rows": 1
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_collinear_and_area_collision_not_order_equivalence (test_source_chronology.ChronologyTests.test_collinear_and_area_collision_not_order_equivalence) ... ok\ntest_malformed_and_nonfinite (test_source_chronology.ChronologyTests.test_malformed_and_nonfinite) ... ok\ntest_missing_tick_never_imputed_or_merged (test_source_chronology.ChronologyTests.test_missing_tick_never_imputed_or_merged) ... ok\ntest_observed_zero_separate_from_missing (test_source_chronology.ChronologyTests.test_observed_zero_separate_from_missing) ... ok\ntest_simultaneous_group_no_arbitrary_intratick_area (test_source_chronology.ChronologyTests.test_simultaneous_group_no_arbitrary_intratick_area) ... ok\ntest_split_merge_and_reversal (test_source_chronology.ChronologyTests.test_split_merge_and_reversal) ... ok\ntest_state_differences_not_source_vectors (test_source_chronology.ChronologyTests.test_state_differences_not_source_vectors) ... ok\ntest_state_rows_require_one_channel (test_source_chronology.ChronologyTests.test_state_rows_require_one_channel) ... ok\ntest_swap_same_sum_opposite_signed_area (test_source_chronology.ChronologyTests.test_swap_same_sum_opposite_signed_area) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.032s\n\nOK\nROADMAP_RESULT:{\"total\": 9, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 9}\n",
+        "total": 9,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 9,
+        "status": "passed"
+      },
+      "receipt_replay": {
+        "exit_code": 0,
+        "output": "All 12 observed channel receipts replay exact; read SHA verified; actual reverse area sign L2 residual 2.964524164554547e-15\nFull vocabulary logits only hash/metrics in receipt; not independently replayable from this artifact.\n",
+        "status": "passed"
+      }
+    },
+    "geometry": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "geometry/receipts-01-seed71-native.jsonl.gz",
+            "sha256": "e8e2fe04166d9ed347b6a0c2d3923e4e5746582aa0cfb88f925a8f351ebb0a42",
+            "bytes": 75983,
+            "rows": 15
+          },
+          {
+            "path": "geometry/receipts-02-seed71-fit-eval.jsonl.gz",
+            "sha256": "ee2e6f8ff1e6f5ba7dce3fbcd50f23a9b1076c23235b80b51ed8218c56f2e737",
+            "bytes": 162079,
+            "rows": 10
+          },
+          {
+            "path": "geometry/receipts-03-seed72-native.jsonl.gz",
+            "sha256": "324690606b5bd8c967d23497c135ee2d6cc7bd2fd09651cadf187161db980ec4",
+            "bytes": 74710,
+            "rows": 14
+          },
+          {
+            "path": "geometry/receipts-04-seed72-eval.jsonl.gz",
+            "sha256": "26b3bf455dcdf7af5b2b28c021336b023d74462a7e8720b89f430409bcc03963",
+            "bytes": 123246,
+            "rows": 9
+          },
+          {
+            "path": "geometry/summary.json",
+            "sha256": "1f4e019b15dc4cf4829b055e55ee9274231cb68bac11e9eee590eb2ea331508d",
+            "bytes": 129030,
+            "rows": 1
+          }
+        ],
+        "joined": {
+          "raw_sha256": "15b2d036b9c7ef4debbed37a7df25e7d4719e23dcacb394a70376ebe12bdf564",
+          "parts": 4,
+          "rows": 48
+        }
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": ".........                                                                [100%]\nROADMAP_RESULT:{\"total\": 9, \"passed\": 9, \"failed\": 0, \"errors\": 0, \"skipped\": 0}\n9 passed in 1.15s\n",
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "passed"
+      }
+    },
+    "mesh_temporal": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "mesh_temporal/receipts.json",
+            "sha256": "00c224981aa957ab70ed35a19f6ba11a891929079d4737476af0760054a56933",
+            "bytes": 45047,
+            "rows": 1
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_actual_mesh_zero_source_has_no_fresh_final_zone (test_mesh_temporal_probe.TemporalContract.test_actual_mesh_zero_source_has_no_fresh_final_zone) ... ok\ntest_contraction_norm_bounds_on_shared_input (test_mesh_temporal_probe.TemporalContract.test_contraction_norm_bounds_on_shared_input) ... ok\ntest_invalid_finite_and_nonnegative_required (test_mesh_temporal_probe.TemporalContract.test_invalid_finite_and_nonnegative_required) ... ok\ntest_non_normalized_can_expand (test_mesh_temporal_probe.TemporalContract.test_non_normalized_can_expand) ... ok\ntest_outgoing_unit_does_not_imply_linfinity_unit (test_mesh_temporal_probe.TemporalContract.test_outgoing_unit_does_not_imply_linfinity_unit) ... ok\ntest_real_native_map_and_edge_duplication (test_mesh_temporal_probe.TemporalContract.test_real_native_map_and_edge_duplication) ... ok\ntest_retime_preserves_payload (test_mesh_temporal_probe.TemporalContract.test_retime_preserves_payload) ... ok\ntest_zero_field_and_exact_match (test_mesh_temporal_probe.TemporalContract.test_zero_field_and_exact_match) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.015s\n\nOK\nROADMAP_RESULT:{\"total\": 8, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 8}\n",
+        "total": 8,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 8,
+        "status": "passed"
+      }
+    },
+    "metabolic": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "metabolic/receipts.jsonl",
+            "sha256": "28852aa03e8c44e81c9b4eec3c71f429c65555e00643c45db5855a6fa53134ab",
+            "bytes": 310116,
+            "rows": 40
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_actual_native_frame_replay_and_independent_effects (test_metabolic_factorial.MetabolicQualification.test_actual_native_frame_replay_and_independent_effects) ... ok\ntest_exact_native_source (test_metabolic_factorial.MetabolicQualification.test_exact_native_source) ... ok\ntest_held_load_trajectory_and_stationary_confound (test_metabolic_factorial.MetabolicQualification.test_held_load_trajectory_and_stationary_confound) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.198s\n\nOK\nROADMAP_RESULT:{\"total\": 3, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 3}\n",
+        "total": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3,
+        "status": "passed"
+      }
+    },
+    "per_anchor_gain": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "per_anchor_gain/results.jsonl",
+            "sha256": "b8b2ccd9ad187190fa49f6dc55dd7347ba056e94c487c7976e0ac555c2be2429",
+            "bytes": 81312,
+            "rows": 17
+          }
+        ],
+        "basal_member": {
+          "sha256": "cd7a39e5fc3c591c0ef9b05770c703ec2d31f9916a3ee506e6e5f92af083a0fd",
+          "bytes": 307486
+        }
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_exact_alias_bound_at_all_fractions (test_per_anchor_gain.PerAnchorGainTests.test_exact_alias_bound_at_all_fractions) ... ok\ntest_exact_archive_and_actual_coefficients (test_per_anchor_gain.PerAnchorGainTests.test_exact_archive_and_actual_coefficients) ... ok\ntest_invalid_budget_and_coefficients_refused (test_per_anchor_gain.PerAnchorGainTests.test_invalid_budget_and_coefficients_refused) ... ok\ntest_without_alias_solver_can_improve (test_per_anchor_gain.PerAnchorGainTests.test_without_alias_solver_can_improve) ... ok\ntest_zero_budget_free_vs_overlap (test_per_anchor_gain.PerAnchorGainTests.test_zero_budget_free_vs_overlap) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.072s\n\nOK\nROADMAP_RESULT:{\"total\": 5, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 5}\n",
+        "total": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 5,
+        "status": "passed"
+      }
+    },
+    "runtime": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "runtime/receipts_v1.jsonl",
+            "sha256": "c638ed8b4265f7e5f0cb45466d2f3f56ba94f07d458f4aaa25c87385b49abab8",
+            "bytes": 11069,
+            "rows": 29
+          },
+          {
+            "path": "runtime/receipts_v2.jsonl",
+            "sha256": "8c4b3d8ac39f1d1d27e22e9c646d7f3b6197b03bfd328b2f2b2503c98e942f72",
+            "bytes": 11189,
+            "rows": 29
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_capacity_fallback_empty_and_subclass_unusual (test_bounded_readinto.TestReadinto.test_capacity_fallback_empty_and_subclass_unusual) ... ok\ntest_expanded_alias_copy_failure_matches_stock (test_bounded_readinto.TestReadinto.test_expanded_alias_copy_failure_matches_stock) ... ok\ntest_fp32_multiple_chunks_short_final (test_bounded_readinto.TestReadinto.test_fp32_multiple_chunks_short_final) ... ok\ntest_late_chunk_damage_first_pass (test_bounded_readinto.TestReadinto.test_late_chunk_damage_first_pass) ... ok\ntest_missing_and_excess_digest (test_bounded_readinto.TestReadinto.test_missing_and_excess_digest) ... ok\ntest_noncontiguous_oversized_row_falls_back (test_bounded_readinto.TestReadinto.test_noncontiguous_oversized_row_falls_back) ... ok\ntest_post_copy_readback_failure_not_suppressed (test_bounded_readinto.TestReadinto.test_post_copy_readback_failure_not_suppressed) ... ok\ntest_scalar_and_int64 (test_bounded_readinto.TestReadinto.test_scalar_and_int64) ... ok\ntest_second_pass_mutation_rechecked_before_copy (test_bounded_readinto.TestReadinto.test_second_pass_mutation_rechecked_before_copy) ... ok\ntest_short_readinto_refusal_no_stale_bytes (test_bounded_readinto.TestReadinto.test_short_readinto_refusal_no_stale_bytes) ... ok\ntest_signed_zero_nan_payload (test_bounded_readinto.TestReadinto.test_signed_zero_nan_payload) ... ok\ntest_transposed_tensor (test_bounded_readinto.TestReadinto.test_transposed_tensor) ... ok\ntest_truncated_late_chunk (test_bounded_readinto.TestReadinto.test_truncated_late_chunk) ... ok\ntest_wrong_shape_and_dtype (test_bounded_readinto.TestReadinto.test_wrong_shape_and_dtype) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.020s\n\nOK\nROADMAP_RESULT:{\"total\": 14, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 14}\n",
+        "total": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 14,
+        "status": "passed"
+      }
+    },
+    "semantic_stop": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "semantic_stop/heldout_eval_receipts.jsonl",
+            "sha256": "32fec2c523469cb755f3cd73880ca44f669444404b22e14adbfd8113f73ed141",
+            "bytes": 41168,
+            "rows": 13
+          },
+          {
+            "path": "semantic_stop/train_eval_receipts.jsonl",
+            "sha256": "3fb75a338cd28e1f7d0e2208ba319527e76b495c9367073630f47be17e796aac",
+            "bytes": 39379,
+            "rows": 12
+          },
+          {
+            "path": "semantic_stop/training_receipts.jsonl",
+            "sha256": "0fa4b26393f9117c0260db9141a484c5a478f6c15a0beb064c9a62a1455b7c48",
+            "bytes": 42546,
+            "rows": 8
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_complete_and_failure_classes (test_probe.Classification.test_complete_and_failure_classes) ... ok\ntest_reject_invalid_eos (test_probe.Classification.test_reject_invalid_eos) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\nROADMAP_RESULT:{\"total\": 2, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 2}\n",
+        "total": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2,
+        "status": "passed"
+      },
+      "receipt_replay": {
+        "exit_code": 0,
+        "output": "ROADMAP_RESULT:{\"total\": 70, \"passed\": 70, \"failed\": 0, \"errors\": 0, \"skipped\": 0}\n",
+        "total": 70,
+        "passed": 70,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "passed"
+      }
+    },
+    "snapshot_selection": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "snapshot_selection/receipt_analysis.json",
+            "sha256": "e8d90e4785606532ead2f75a1d4c0fae81d6cc578d8a2131a62682e416eb2ba4",
+            "bytes": 43885,
+            "rows": 1
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_concurrent_plan_epoch_and_zero_budget (test_snapshot_selection.LedgerTests.test_concurrent_plan_epoch_and_zero_budget) ... ok\ntest_distinct_view_alias_and_noneligible_alias_refused (test_snapshot_selection.LedgerTests.test_distinct_view_alias_and_noneligible_alias_refused) ... ok\ntest_lifetime_caps_fail_closed (test_snapshot_selection.LedgerTests.test_lifetime_caps_fail_closed) ... ok\ntest_malformed_same_object_receipt_refused (test_snapshot_selection.LedgerTests.test_malformed_same_object_receipt_refused) ... ok\ntest_no_partial_admission_reused_ticket_and_invalid_ledger (test_snapshot_selection.LedgerTests.test_no_partial_admission_reused_ticket_and_invalid_ledger) ... ok\ntest_overlapping_live_snapshots_and_views (test_snapshot_selection.LedgerTests.test_overlapping_live_snapshots_and_views) ... ok\ntest_owner_nonce_and_version_hash_stale (test_snapshot_selection.LedgerTests.test_owner_nonce_and_version_hash_stale) ... ok\ntest_repeated_object_once_distinct_content_not_dedup (test_snapshot_selection.LedgerTests.test_repeated_object_once_distinct_content_not_dedup) ... ok\ntest_unknown_stale_cost_keeps_stock (test_snapshot_selection.LedgerTests.test_unknown_stale_cost_keeps_stock) ... ok\ntest_brute_force_oracle (test_snapshot_selection.SelectTests.test_brute_force_oracle) ... ok\ntest_cap_schema (test_snapshot_selection.SelectTests.test_cap_schema) ... ok\ntest_exact_beats_density_unequal_synthetic (test_snapshot_selection.SelectTests.test_exact_beats_density_unequal_synthetic) ... ok\ntest_payload_not_raw_minus_compressed (test_snapshot_selection.SelectTests.test_payload_not_raw_minus_compressed) ... ok\ntest_zero_full_and_negative (test_snapshot_selection.SelectTests.test_zero_full_and_negative) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.015s\n\nOK\nROADMAP_RESULT:{\"total\": 14, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 14}\n",
+        "total": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 14,
+        "status": "passed"
+      },
+      "receipt_replay": {
+        "exit_code": 0,
+        "output": "exact historical snapshot receipt analysis SHA256 e8d90e4785606532ead2f75a1d4c0fae81d6cc578d8a2131a62682e416eb2ba4\n",
+        "status": "passed"
+      }
+    },
+    "tdr_route_audit": {
+      "artifacts": {
+        "status": "passed",
+        "files": [
+          {
+            "path": "tdr_route_audit/ledger.json.gz",
+            "sha256": "e5aa6a9c12fdb213ba809cf611ff1e524a15d6988e38807411a1116c0bb60880",
+            "bytes": 59248,
+            "rows": 1
+          },
+          {
+            "path": "tdr_route_audit/source_manifest.json",
+            "sha256": "c2bf67b5ef0fd59384a9958816bd92f7ba1c2f903e677e9d5323aa16db31fd7b",
+            "bytes": 36495,
+            "rows": 1
+          },
+          {
+            "path": "tdr_route_audit/summary.json",
+            "sha256": "ac30a3faab969ea252d3f43ef77fe7c32c7920a976139ede1d68e690ba54eeaf",
+            "bytes": 36876,
+            "rows": 1
+          }
+        ]
+      },
+      "tests": {
+        "exit_code": 0,
+        "output": "test_authentic_denom_and_gate (test_audit.AuditedLedgerTests.test_authentic_denom_and_gate) ... ok\ntest_checked_in_artifact_exact (test_audit.AuditedLedgerTests.test_checked_in_artifact_exact) ... ok\ntest_prior_source_cue_isolation_and_gain_denominator (test_audit.AuditedLedgerTests.test_prior_source_cue_isolation_and_gain_denominator) ... ok\ntest_real_factorial_cue_polarity_and_history (test_audit.AuditedLedgerTests.test_real_factorial_cue_polarity_and_history) ... ok\ntest_real_route_non_conflicts_and_negative_interaction (test_audit.AuditedLedgerTests.test_real_route_non_conflicts_and_negative_interaction) ... ok\ntest_blob_exact_manifest_rejects_mutation (test_audit.VerifierTests.test_blob_exact_manifest_rejects_mutation) ... ok\ntest_exact_framed_float_bits (test_audit.VerifierTests.test_exact_framed_float_bits) ... ok\ntest_full_vocab_and_clock_guards (test_audit.VerifierTests.test_full_vocab_and_clock_guards) ... ok\ntest_group_denominators_not_conditioned_on_correctness (test_audit.VerifierTests.test_group_denominators_not_conditioned_on_correctness) ... ok\ntest_native_exact_label_derived (test_audit.VerifierTests.test_native_exact_label_derived) ... ok\ntest_pair_interaction_not_marginal_only (test_audit.VerifierTests.test_pair_interaction_not_marginal_only) ... ok\ntest_read_hash_tamper (test_audit.VerifierTests.test_read_hash_tamper) ... ok\ntest_unavailable_not_success (test_audit.VerifierTests.test_unavailable_not_success) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.009s\n\nOK\nROADMAP_RESULT:{\"total\": 13, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 13}\n",
+        "total": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 13,
+        "status": "passed"
+      },
+      "receipt_replay": {
+        "exit_code": 0,
+        "output": "exact TDR raw audit SHA256 a352f725b3ba34d36dc53373fa2e39e0add3ac50a606166289604748f2e41ec6 {\"pinned_blobs\": 94, \"pinned_bytes\": 38316265, \"published_checksum_entries\": 59, \"all_verified\": true}\n",
+        "status": "passed"
+      }
+    }
+  },
+  "head": "b27642bc43064deca2682ae5f16c311876a960ec",
+  "source": {
+    "exit_code": 0,
+    "output": "ROADMAP_RESULT:{\"runtime_sha256\": \"87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71\", \"python\": \"3.12.16\", \"torch\": \"2.16.0+cpu\", \"numpy\": \"2.3.5\"}\n",
+    "runtime_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.3.5",
+    "status": "passed"
+  },
+  "qualification": {
+    "status": "passed"
+  },
+  "historical_wave35": {
+    "exit_code": 0,
+    "output": "...........                                                              [100%]\nROADMAP_RESULT:{\"total\": 11, \"passed\": 11, \"failed\": 0, \"errors\": 0, \"skipped\": 0}\n11 passed in 2.00s\n",
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "passed"
+  },
+  "source_after": {
+    "exit_code": 0,
+    "output": "ROADMAP_RESULT:{\"runtime_sha256\": \"87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71\", \"python\": \"3.12.16\", \"torch\": \"2.16.0+cpu\", \"numpy\": \"2.3.5\"}\n",
+    "runtime_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.3.5",
+    "status": "passed"
+  },
+  "verifier_tests": {
+    "exit_code": 0,
+    "output": "test_digest_size_missing_truncated (test_verify_roadmap.VerifierTests.test_digest_size_missing_truncated) ... ok\ntest_duplicate_link_and_wrong_member_rejected (test_verify_roadmap.VerifierTests.test_duplicate_link_and_wrong_member_rejected) ... ok\ntest_exact_archive_member_no_filesystem_extraction (test_verify_roadmap.VerifierTests.test_exact_archive_member_no_filesystem_extraction) ... ok\ntest_gzip_bounds_and_truncation (test_verify_roadmap.VerifierTests.test_gzip_bounds_and_truncation) ... ok\ntest_jsonl_nonfinite_or_malformed_rejected (test_verify_roadmap.VerifierTests.test_jsonl_nonfinite_or_malformed_rejected) ... ok\ntest_missing_structured_result_blocks_not_passes (test_verify_roadmap.VerifierTests.test_missing_structured_result_blocks_not_passes) ... ok\ntest_source_pin_rejects_nonreport_changes (test_verify_roadmap.VerifierTests.test_source_pin_rejects_nonreport_changes) ... ok\ntest_subprocess_skip_and_count_different_fail (test_verify_roadmap.VerifierTests.test_subprocess_skip_and_count_different_fail) ... ok\ntest_unsafe_path_rejected (test_verify_roadmap.VerifierTests.test_unsafe_path_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.059s\n\nOK\nROADMAP_RESULT:{\"total\": 9, \"failed\": 0, \"errors\": 0, \"skipped\": 0, \"passed\": 9}\n",
+    "total": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9,
+    "status": "passed"
+  },
+  "control_totals": {
+    "total": 84,
+    "passed": 84,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected": 84,
+    "suite_outcomes": {
+      "passed": [
+        "branch_credit",
+        "chronology",
+        "geometry",
+        "mesh_temporal",
+        "metabolic",
+        "per_anchor_gain",
+        "runtime",
+        "semantic_stop",
+        "snapshot_selection",
+        "tdr_route_audit"
+      ],
+      "failed": [],
+      "blocked": [],
+      "skipped": []
+    }
+  },
+  "artifact_files_verified": 19,
+  "passed": true
+}
