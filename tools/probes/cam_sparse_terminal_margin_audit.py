@@ -132,10 +132,14 @@ def audit(raw,archive_dir):
             assert data_sha256(torch.from_numpy(W))==case["input_sha256"]
             assert r["actual_projector_writes"]==r["physical_ticks"]==0 and not r["native_owner_installed"] and not r["release_permitted"]
             assert r["total_constraints"]==(len(X)+len(T))*(v-1)+2*len(T)*v
-            floors,orig,native,nt0=_floors(W,T,eos,r["terminal_fraction"],r["margin"],127)
-            assert np.max(np.abs(floors-r["terminal_required_margins"]))<1e-7
+            current_floors,orig,native,nt0=_floors(W,T,eos,r["terminal_fraction"],r["margin"],127)
+            floors=np.asarray(r["terminal_required_margins"],np.float64)
+            # Archive FP32 matvec uses its original CPU kernel. A replay may
+            # differ by a few ULPs; keep its actual archived dual floors and
+            # independently enforce the stricter current floors below.
+            assert np.max(np.abs(current_floors-floors))<2e-5
             assert np.max(np.abs(orig-r["terminal_original_margins"]))<1e-7
-            assert np.max(np.abs(native-r["native_original_terminal_margins"]))<1e-7
+            assert np.max(np.abs(native-r["native_original_terminal_margins"]))<2e-5
             assert len(r["rounds"])<=r["outer_budget"]
             previous=0
             bounds=[]
@@ -170,6 +174,9 @@ def audit(raw,archive_dir):
                 assert abs(scan[name]-r["scan"][name])<2e-5*max(1.,abs(scan[name])),(v,name,scan[name],r["scan"][name])
             if status=="certified_feasible":
                 assert min(scan["rounded_primal_lower"],scan["native_fp32_primal_lower"])>=1e-6
+                if np.any(current_floors>floors):
+                    current=_scan(W,C,X,Y,T,eos,np.maximum(floors,current_floors),nt0,r)
+                    assert min(current["rounded_primal_lower"],current["native_fp32_primal_lower"])>=1e-6
                 assert scan["rounded_candidate_norm"]<=r["radius"]
                 assert max(scan["protected_terminal_max_logit_drift"],scan["native_fp32_terminal_max_logit_drift"])<=r["terminal_drift_cap"]
                 assert scan["rounded_primal_lower"]<=r["dual"]["dual_upper"]+1e-5

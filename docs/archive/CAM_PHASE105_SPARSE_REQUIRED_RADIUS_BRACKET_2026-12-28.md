@@ -28,3 +28,5 @@ Every bank is certified **infeasible at R=1.75**; all R=2 feasible. Hence the la
 - G3_tested=false; release_permitted=false; **no native owner writes** and no default runtime changes.
 
 Validation: exact unchanged runtime from CIV passed **3472 CPU, 8 skipped, 15 subtests and 1006 NightLab**. New radius probe/independent complete archive and contradictory/unknown bound tests **3 passed** (2.06s). Compile/diff check PASS. Research branch only.
+
+Post-publication CIII remote CI identified archive replay FP32 CPU-kernel difference (1e-7 equality threshold, not an observed violated margin). Follow-up audit-only portability correction retains exact archived dual floors and independently enforces the stricter recomputed floor for every feasible candidate; current native FP32 and FP64 full-rival checks are not weakened. Focused sparse/radius/native archive suite **9 passed** locally. Remote recheck pending.
