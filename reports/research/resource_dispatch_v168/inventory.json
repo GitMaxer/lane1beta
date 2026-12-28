@@ -1,0 +1,937 @@
+{
+  "asset_hashes": {
+    "train": {
+      "official_archive_md5": "d47c9825dee33347913e8ce0f2be08b0",
+      "hdf5_sha256": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1"
+    },
+    "test": {
+      "official_archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+      "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3"
+    }
+  },
+  "prior_files": [
+    "reports/research/adaptive_key_archive_v123/inventory.json",
+    "reports/research/anchor_clock_consensus_v107/inventory.json",
+    "reports/research/causal_delay_motif_v125/inventory.json",
+    "reports/research/certified_assoc_quant_v114/inventory.json",
+    "reports/research/certified_ca3_weights_v131/inventory.json",
+    "reports/research/group_certified_keys_v116/inventory.json",
+    "reports/research/idle_legendre_v77/raw.json",
+    "reports/research/morph_resource_archive_v141/inventory.json",
+    "reports/research/native_ca3_sequence_v128/inventory.json",
+    "reports/research/novel_evidence_clock_v106/inventory.json",
+    "reports/research/orthogonal_cue_index_v138/inventory.json",
+    "reports/research/packed_resource_checkpoint_v158/inventory.json",
+    "reports/research/packed_resource_eligibility_v163/inventory.json",
+    "reports/research/packed_resource_rebase_v162/inventory.json",
+    "reports/research/packed_resource_scaling_v167/inventory.json",
+    "reports/research/packed_resource_state_v145/inventory.json",
+    "reports/research/packed_resource_topology_v161/inventory.json",
+    "reports/research/resource_drive_plan_v143/inventory.json",
+    "reports/research/rotated_certified_keys_v121/inventory.json",
+    "reports/research/shd_ca3_capacity_scale_v117/inventory.json",
+    "reports/research/shd_ca3_native_veto_v120/inventory.json",
+    "reports/research/shd_ca3_retention_v47/inventory.json",
+    "reports/research/shd_causal_anchor_clock_v97/inventory.json",
+    "reports/research/shd_cusum_onset_v101/inventory.json",
+    "reports/research/shd_dual_clock_v41/raw.json",
+    "reports/research/shd_future_assoc_v111/inventory.json",
+    "reports/research/shd_gain_identity_v50/inventory.json",
+    "reports/research/shd_hard_gain_identity_v55/inventory.json",
+    "reports/research/shd_joint_resource_eligibility_v154/inventory.json",
+    "reports/research/shd_leaky_gain_identity_v52/inventory.json",
+    "reports/research/shd_legendre_memory_v74/raw.json",
+    "reports/research/shd_multimodal_identity_v48/inventory.json",
+    "reports/research/shd_native_memory_v39/raw.json",
+    "reports/research/shd_native_memory_v39_reserve/raw.json",
+    "reports/research/shd_native_ttfs_v159/inventory.json",
+    "reports/research/shd_progressive_certified_keys_v126/inventory.json",
+    "reports/research/shd_progressive_certified_keys_v126_precheck/inventory.json",
+    "reports/research/shd_resource_eligibility_v135/inventory.json",
+    "reports/research/shd_resource_model_selection_v156/inventory.json",
+    "reports/research/shd_resource_rate_eligibility_v144/inventory.json",
+    "reports/research/shd_selective_identity_v49/inventory.json",
+    "reports/research/shd_soft_transfer_v56/inventory.json",
+    "reports/research/shd_temporal_robustness_v40/raw.json",
+    "reports/research/spatial_evidence_clock_v103/inventory.json"
+  ],
+  "runs": [
+    {
+      "seed": 3061,
+      "inventory": [
+        {
+          "index": 298,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 1,
+          "events": 8077,
+          "input_sha256": "b2f55e420c069d6c15b2fa062d47ae2c420f3bce951370a4b14b09f09d838298",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 896,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 11,
+          "events": 10404,
+          "input_sha256": "4b967f5e665847e04f26b85a41f2a8e62ffd96556dbaac26048f492f33de5c6d",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 29,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 8744,
+          "input_sha256": "ce8a4457c3be9868f61db780b78f6d7291c59721e64e6a0b31acca01ab59f48d",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 392,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 7,
+          "events": 10164,
+          "input_sha256": "2992b18c19ade5ed306df5c7319ec90dd97ccb13ffbb5c5ff4c871ee3034d1e0",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 2594,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 11,
+          "events": 7422,
+          "input_sha256": "7c25d4e4a79109a6ad1edc534ef9c698f81c3043c4690c1a181e3258ab63a2f8",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 2240,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 8917,
+          "input_sha256": "201d7e5942c3c9539cd94b9009fe1e11aa25d96ef9dccfe41f1b8b7259e4c2fa",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 3311,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 2,
+          "events": 4265,
+          "input_sha256": "e530e900eb764d6b1848efb5d40c1ee19ead09aaeb1143162975732fc1ce51df",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 5314,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 9,
+          "events": 8740,
+          "input_sha256": "d92514bc04a67c1c549e605a288b18c16508ec148b4d9cf108e7a3e4734179b4",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 969,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 5155,
+          "input_sha256": "39acb1a14fbf15f9e72463d20716d062a859a4eee3c9a8346222c2de7ba9bde3",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 1438,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 11,
+          "events": 5333,
+          "input_sha256": "2a6d8c026863895e78ffb2c83c1b4fcd40f4a7a7bf4f687932d67ad809a36561",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 3008,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 10,
+          "events": 5431,
+          "input_sha256": "ca35c035a83496839b3a9872a30f7cbca0527569fd5511b997b7d649e7c68397",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 8102,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 10,
+          "events": 7178,
+          "input_sha256": "a256ccc7f8ba7c9043b30830be03fbfc9f82eaf9ebab174d12eeee2e9fbc241b",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 5273,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 5719,
+          "input_sha256": "5d67fcba343d8972c593497b70ae0703b5a6821ba5aba1f4f0ab050a79120c61",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 3595,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 6,
+          "events": 6489,
+          "input_sha256": "bc3c07d28a1f2efad8c23c48faa96abb54fdc36f2b5edfd9fdd17a61dc4189fd",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 3759,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 6307,
+          "input_sha256": "f4d10c717b2d30bec103d02f46c43393266eed938b43656865f0c67025d2b4bb",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 6652,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 6877,
+          "input_sha256": "3d5960ad65b29c9466a5c726580796f589c7cd4fbcb8820231aa28b127173e64",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 3712,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 11,
+          "events": 7426,
+          "input_sha256": "df7c6a825c181f072003b9762b775bc0ef15f87b8832245bfee1ac1149a3a467",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 469,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 2,
+          "events": 4110,
+          "input_sha256": "2327fe6c7aba20bf22fe5031a980ab22fc7f4f9dace4fe15795f544f280208a8",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 2243,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 9,
+          "events": 10339,
+          "input_sha256": "4b1ceb23f91b72d1cc23cfb0b3d35f9e2737d971e11268171832cfcb1ebd5990",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 171,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 11,
+          "events": 12168,
+          "input_sha256": "7219b8332ec575ba90bb4fc5c1dc10348578c16fa5a6ca5a4a554dd1c7be9c2a",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 2734,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 11,
+          "events": 6251,
+          "input_sha256": "a5a19027b8b73f7596aa0b971ff39a6f135246c8286e055be03057709b9bf620",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 3259,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 6,
+          "events": 7309,
+          "input_sha256": "3d2b3b530d7ce20fdc7b4c6a8b848a5c018d27e16864584b0ab53a2f04586a45",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 3765,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 5603,
+          "input_sha256": "6a15d49ac540c12b1632a79db02829e4273f9ae610f7f4b424b8b41c59571dcb",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 4302,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 3,
+          "events": 7126,
+          "input_sha256": "aa01ccc14ba1d7273c996d89f527cd999b712c928195e8966bd8ef12d0c9f6f8",
+          "growth_fraction": 0.05
+        }
+      ]
+    },
+    {
+      "seed": 3067,
+      "inventory": [
+        {
+          "index": 6001,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 9,
+          "events": 13148,
+          "input_sha256": "53e98d2b85ddff1e5cb4d1f06b7d64b656c3e40522ddb843ccf9d218ed33322f",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 1280,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 0,
+          "events": 7639,
+          "input_sha256": "ed1454a8fd190085f642e0c8de8d88d5e309e91bbf066f14b99f78c7c5cd8631",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 2258,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 7,
+          "events": 10769,
+          "input_sha256": "05dace5fbe442c40aaf613872db5e0dc94a6bae63259acec688f20b0163cc072",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 6090,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 11,
+          "events": 8191,
+          "input_sha256": "ef101b601aaa5ea4286cea847ffa47270ac223e00d0faaad7d8835d2de0888c8",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 214,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 9313,
+          "input_sha256": "7d76eaacee104a79084c4b3d0c6bb05abf46af0dae3284e8694361977a054c6b",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 3913,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 2,
+          "events": 3293,
+          "input_sha256": "712b9baceefc50276c1b2429b33b1f3bfae271a04b5e0c0ce2da0a6a42e40e57",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 7586,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 10,
+          "events": 6632,
+          "input_sha256": "2c23b4715651edde467bbc3528e7a6ab33abb1691abfddcf30dc864617c49d49",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 6301,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 8304,
+          "input_sha256": "9fe31c8eaaaa5b0e7096d050f92093669123d810a365c9ff6a48e772ac3e332d",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 3129,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 6603,
+          "input_sha256": "69ae23048fdd8f2744efcd7461a56876a0f78646bd0b648e4824a7e3ea7f301c",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 1566,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 6,
+          "events": 6567,
+          "input_sha256": "749834dd0509a3dd0088d291a59c76fb8f22e44c517766edb71b48265e6c2b80",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 473,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 1,
+          "events": 7223,
+          "input_sha256": "ec844fc9c16dd359616fbe05ec69e9a9d124e8e1bd518ec53a1a597755a95cb4",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 7730,
+          "split": "train",
+          "role": "calibration",
+          "speaker": 8,
+          "events": 10272,
+          "input_sha256": "d457bdda01ee49148b3531e5a8312a9e63480be35ba0eee7d9127332c346b470",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 3492,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 7,
+          "events": 12424,
+          "input_sha256": "1a2a034a5ff2a7b8bfaf2f593ec9f5f5200d24e6e8208f5806352299abe26570",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 4213,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 8,
+          "events": 6198,
+          "input_sha256": "9bb12518c70485b1c7f38482f8d854faeb68fc9ef45c6888785122fc2dc4d300",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 5307,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 7,
+          "events": 8505,
+          "input_sha256": "e68e029e89cbe1ff389886d4d20d1082e9903241093d45cd36fd1c8806ec8b2b",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 7236,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 4601,
+          "input_sha256": "6164fc343a4774956e177180af9b72ea066057012b98248d1ebec203db93b13c",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 2445,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 1,
+          "events": 9517,
+          "input_sha256": "086c12c97dfb6b622e00b9782dbc0f6063a75697c89dbff23c69edfa1a0846c2",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 4765,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 9,
+          "events": 10906,
+          "input_sha256": "fcdda1e644d84fb7c19b7952aec30924e055c821b27320cb0c37c59e88282cc3",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 6252,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 11,
+          "events": 8578,
+          "input_sha256": "067af41c5ac9cfb5a980a5fa6b760c80feccb695a39f4451f138b2f0e162ac6d",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 8103,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 2,
+          "events": 3342,
+          "input_sha256": "45b5bd3d644c03c5a218e5e0f6c57c34943081b38f82b40bf5d5a20fa32db810",
+          "growth_fraction": 0.05
+        },
+        {
+          "index": 1392,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 9,
+          "events": 12782,
+          "input_sha256": "ff34cd6c584961ca57cd3d5b005818d437b3e86631b6c272f4c76ec9bfb5b9cb",
+          "growth_fraction": 0.001
+        },
+        {
+          "index": 286,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 11,
+          "events": 7859,
+          "input_sha256": "0777452939fbfdaeaee79d25d165dfa22b64a5625e4ba1cbf4510689f4da2e6e",
+          "growth_fraction": 0.005
+        },
+        {
+          "index": 5399,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 2,
+          "events": 3793,
+          "input_sha256": "5a036c8ac6a38f7805df7af36745600209b0a138fc93d199d5df862dc99c8a68",
+          "growth_fraction": 0.02
+        },
+        {
+          "index": 6578,
+          "split": "train",
+          "role": "reserve",
+          "speaker": 10,
+          "events": 7424,
+          "input_sha256": "a5d1dcefb9e1ac096946924c010218b805f574196f7f6847677a058db3218d77",
+          "growth_fraction": 0.05
+        }
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "index": 298,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 1,
+      "events": 8077,
+      "input_sha256": "b2f55e420c069d6c15b2fa062d47ae2c420f3bce951370a4b14b09f09d838298",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 896,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 11,
+      "events": 10404,
+      "input_sha256": "4b967f5e665847e04f26b85a41f2a8e62ffd96556dbaac26048f492f33de5c6d",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 29,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 8744,
+      "input_sha256": "ce8a4457c3be9868f61db780b78f6d7291c59721e64e6a0b31acca01ab59f48d",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 392,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 7,
+      "events": 10164,
+      "input_sha256": "2992b18c19ade5ed306df5c7319ec90dd97ccb13ffbb5c5ff4c871ee3034d1e0",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 2594,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 11,
+      "events": 7422,
+      "input_sha256": "7c25d4e4a79109a6ad1edc534ef9c698f81c3043c4690c1a181e3258ab63a2f8",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 2240,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 8917,
+      "input_sha256": "201d7e5942c3c9539cd94b9009fe1e11aa25d96ef9dccfe41f1b8b7259e4c2fa",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 3311,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 2,
+      "events": 4265,
+      "input_sha256": "e530e900eb764d6b1848efb5d40c1ee19ead09aaeb1143162975732fc1ce51df",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 5314,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 9,
+      "events": 8740,
+      "input_sha256": "d92514bc04a67c1c549e605a288b18c16508ec148b4d9cf108e7a3e4734179b4",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 969,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 5155,
+      "input_sha256": "39acb1a14fbf15f9e72463d20716d062a859a4eee3c9a8346222c2de7ba9bde3",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 1438,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 11,
+      "events": 5333,
+      "input_sha256": "2a6d8c026863895e78ffb2c83c1b4fcd40f4a7a7bf4f687932d67ad809a36561",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 3008,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 10,
+      "events": 5431,
+      "input_sha256": "ca35c035a83496839b3a9872a30f7cbca0527569fd5511b997b7d649e7c68397",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 8102,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 10,
+      "events": 7178,
+      "input_sha256": "a256ccc7f8ba7c9043b30830be03fbfc9f82eaf9ebab174d12eeee2e9fbc241b",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 5273,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 5719,
+      "input_sha256": "5d67fcba343d8972c593497b70ae0703b5a6821ba5aba1f4f0ab050a79120c61",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 3595,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 6,
+      "events": 6489,
+      "input_sha256": "bc3c07d28a1f2efad8c23c48faa96abb54fdc36f2b5edfd9fdd17a61dc4189fd",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 3759,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 6307,
+      "input_sha256": "f4d10c717b2d30bec103d02f46c43393266eed938b43656865f0c67025d2b4bb",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 6652,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 6877,
+      "input_sha256": "3d5960ad65b29c9466a5c726580796f589c7cd4fbcb8820231aa28b127173e64",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 3712,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 11,
+      "events": 7426,
+      "input_sha256": "df7c6a825c181f072003b9762b775bc0ef15f87b8832245bfee1ac1149a3a467",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 469,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 2,
+      "events": 4110,
+      "input_sha256": "2327fe6c7aba20bf22fe5031a980ab22fc7f4f9dace4fe15795f544f280208a8",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 2243,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 9,
+      "events": 10339,
+      "input_sha256": "4b1ceb23f91b72d1cc23cfb0b3d35f9e2737d971e11268171832cfcb1ebd5990",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 171,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 11,
+      "events": 12168,
+      "input_sha256": "7219b8332ec575ba90bb4fc5c1dc10348578c16fa5a6ca5a4a554dd1c7be9c2a",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 2734,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 11,
+      "events": 6251,
+      "input_sha256": "a5a19027b8b73f7596aa0b971ff39a6f135246c8286e055be03057709b9bf620",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 3259,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 6,
+      "events": 7309,
+      "input_sha256": "3d2b3b530d7ce20fdc7b4c6a8b848a5c018d27e16864584b0ab53a2f04586a45",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 3765,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 5603,
+      "input_sha256": "6a15d49ac540c12b1632a79db02829e4273f9ae610f7f4b424b8b41c59571dcb",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 4302,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 3,
+      "events": 7126,
+      "input_sha256": "aa01ccc14ba1d7273c996d89f527cd999b712c928195e8966bd8ef12d0c9f6f8",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 6001,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 9,
+      "events": 13148,
+      "input_sha256": "53e98d2b85ddff1e5cb4d1f06b7d64b656c3e40522ddb843ccf9d218ed33322f",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 1280,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 0,
+      "events": 7639,
+      "input_sha256": "ed1454a8fd190085f642e0c8de8d88d5e309e91bbf066f14b99f78c7c5cd8631",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 2258,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 7,
+      "events": 10769,
+      "input_sha256": "05dace5fbe442c40aaf613872db5e0dc94a6bae63259acec688f20b0163cc072",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 6090,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 11,
+      "events": 8191,
+      "input_sha256": "ef101b601aaa5ea4286cea847ffa47270ac223e00d0faaad7d8835d2de0888c8",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 214,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 9313,
+      "input_sha256": "7d76eaacee104a79084c4b3d0c6bb05abf46af0dae3284e8694361977a054c6b",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 3913,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 2,
+      "events": 3293,
+      "input_sha256": "712b9baceefc50276c1b2429b33b1f3bfae271a04b5e0c0ce2da0a6a42e40e57",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 7586,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 10,
+      "events": 6632,
+      "input_sha256": "2c23b4715651edde467bbc3528e7a6ab33abb1691abfddcf30dc864617c49d49",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 6301,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 8304,
+      "input_sha256": "9fe31c8eaaaa5b0e7096d050f92093669123d810a365c9ff6a48e772ac3e332d",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 3129,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 6603,
+      "input_sha256": "69ae23048fdd8f2744efcd7461a56876a0f78646bd0b648e4824a7e3ea7f301c",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 1566,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 6,
+      "events": 6567,
+      "input_sha256": "749834dd0509a3dd0088d291a59c76fb8f22e44c517766edb71b48265e6c2b80",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 473,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 1,
+      "events": 7223,
+      "input_sha256": "ec844fc9c16dd359616fbe05ec69e9a9d124e8e1bd518ec53a1a597755a95cb4",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 7730,
+      "split": "train",
+      "role": "calibration",
+      "speaker": 8,
+      "events": 10272,
+      "input_sha256": "d457bdda01ee49148b3531e5a8312a9e63480be35ba0eee7d9127332c346b470",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 3492,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 7,
+      "events": 12424,
+      "input_sha256": "1a2a034a5ff2a7b8bfaf2f593ec9f5f5200d24e6e8208f5806352299abe26570",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 4213,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 8,
+      "events": 6198,
+      "input_sha256": "9bb12518c70485b1c7f38482f8d854faeb68fc9ef45c6888785122fc2dc4d300",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 5307,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 7,
+      "events": 8505,
+      "input_sha256": "e68e029e89cbe1ff389886d4d20d1082e9903241093d45cd36fd1c8806ec8b2b",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 7236,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 4601,
+      "input_sha256": "6164fc343a4774956e177180af9b72ea066057012b98248d1ebec203db93b13c",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 2445,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 1,
+      "events": 9517,
+      "input_sha256": "086c12c97dfb6b622e00b9782dbc0f6063a75697c89dbff23c69edfa1a0846c2",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 4765,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 9,
+      "events": 10906,
+      "input_sha256": "fcdda1e644d84fb7c19b7952aec30924e055c821b27320cb0c37c59e88282cc3",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 6252,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 11,
+      "events": 8578,
+      "input_sha256": "067af41c5ac9cfb5a980a5fa6b760c80feccb695a39f4451f138b2f0e162ac6d",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 8103,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 2,
+      "events": 3342,
+      "input_sha256": "45b5bd3d644c03c5a218e5e0f6c57c34943081b38f82b40bf5d5a20fa32db810",
+      "growth_fraction": 0.05
+    },
+    {
+      "index": 1392,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 9,
+      "events": 12782,
+      "input_sha256": "ff34cd6c584961ca57cd3d5b005818d437b3e86631b6c272f4c76ec9bfb5b9cb",
+      "growth_fraction": 0.001
+    },
+    {
+      "index": 286,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 11,
+      "events": 7859,
+      "input_sha256": "0777452939fbfdaeaee79d25d165dfa22b64a5625e4ba1cbf4510689f4da2e6e",
+      "growth_fraction": 0.005
+    },
+    {
+      "index": 5399,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 2,
+      "events": 3793,
+      "input_sha256": "5a036c8ac6a38f7805df7af36745600209b0a138fc93d199d5df862dc99c8a68",
+      "growth_fraction": 0.02
+    },
+    {
+      "index": 6578,
+      "split": "train",
+      "role": "reserve",
+      "speaker": 10,
+      "events": 7424,
+      "input_sha256": "a5d1dcefb9e1ac096946924c010218b805f574196f7f6847677a058db3218d77",
+      "growth_fraction": 0.05
+    }
+  ],
+  "release_permitted": false
+}
