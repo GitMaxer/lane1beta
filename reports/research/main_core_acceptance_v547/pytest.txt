@@ -1,0 +1,118 @@
+Selected files: tests/test_archive_boundary.py tests/test_ca3_batch.py tests/test_causal_eligibility.py tests/test_causal_memory.py tests/test_conditional_projector.py tests/test_dwell_refractory_continuation.py tests/test_dual_hippocampus.py tests/test_episodic_responsibility.py tests/test_native_generation_protocol_seam.py tests/test_scalable_projector.py tests/test_scalable_synapse.py tests/test_v2_core_neuron_synapse_contracts.py tests/test_wave34_native_generation_rollback.py tests/test_wave36_segmented_checkpoint_plan.py
+..............................................F.F.......F [ 46%]
+.F...............................................................      [100%]
+=================================== FAILURES ===================================
+_ TestRefractoryAwareAdaptiveDwell.test_continuation_exception_rolls_back_evaluation_transaction _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_continuation_exception_rolls_back_evaluation_transaction>
+
+    def test_continuation_exception_rolls_back_evaluation_transaction(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_fault_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4aef22eb40>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_explicit_route_lock_reaches_the_refractory_continuation _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_explicit_route_lock_reaches_the_refractory_continuation>
+
+    def test_explicit_route_lock_reaches_the_refractory_continuation(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_route_lock_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4aef22e7e0>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_natural_s003_positive_matches_same_state_reference _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_natural_s003_positive_matches_same_state_reference>
+
+    def test_natural_s003_positive_matches_same_state_reference(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_test_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4acc19f440>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_silent_continuation_finishes_without_a_second_extension _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_silent_continuation_finishes_without_a_second_extension>
+
+    def test_silent_continuation_finishes_without_a_second_extension(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_silent_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4aefa1dd30>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_continuation_exception_rolls_back_evaluation_transaction
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_explicit_route_lock_reaches_the_refractory_continuation
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_natural_s003_positive_matches_same_state_reference
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_silent_continuation_finishes_without_a_second_extension
+4 failed, 118 passed, 17 subtests passed in 8.97s

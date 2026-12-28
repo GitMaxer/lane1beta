@@ -1,0 +1,202 @@
+Selected files: tests/test_archive_boundary.py tests/test_ca3_batch.py tests/test_causal_eligibility.py tests/test_causal_memory.py tests/test_conditional_projector.py tests/test_dwell_refractory_continuation.py tests/test_dual_hippocampus.py tests/test_episodic_responsibility.py tests/test_native_generation_protocol_seam.py tests/test_scalable_projector.py tests/test_scalable_synapse.py tests/test_v2_core_neuron_synapse_contracts.py tests/test_wave34_native_generation_rollback.py tests/test_wave36_segmented_checkpoint_plan.py
+..............................................F.F......FF [ 46%]
+.F.............................................F.................      [100%]
+=================================== FAILURES ===================================
+_ TestRefractoryAwareAdaptiveDwell.test_continuation_exception_rolls_back_evaluation_transaction _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_continuation_exception_rolls_back_evaluation_transaction>
+
+    def test_continuation_exception_rolls_back_evaluation_transaction(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_fault_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fd66ddcd400>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_explicit_route_lock_reaches_the_refractory_continuation _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_explicit_route_lock_reaches_the_refractory_continuation>
+
+    def test_explicit_route_lock_reaches_the_refractory_continuation(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_route_lock_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fd6677f6630>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_legacy_recovery_budget_does_not_stack_the_new_policy _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_legacy_recovery_budget_does_not_stack_the_new_policy>
+
+    def test_legacy_recovery_budget_does_not_stack_the_new_policy(self):
+        from test_mesh_recovery_dwell import _trained_tiny_core
+>       core = _trained_tiny_core()
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dwell_refractory_continuation.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_mesh_recovery_dwell.py:31: in _trained_tiny_core
+    core.train_wave_with_neuromodulator_reward([
+ziwago/organism/flat.py:4241: in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+ziwago/organism/flat.py:4553: in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+ziwago/organism/flat.py:3107: in _language_token_components
+    tdr_context_scores = self._language_tdr_context_scores(
+ziwago/organism/flat.py:3657: in _language_tdr_context_scores
+    gains = self.neuromodulatory_gains() if chemistry_enabled else {}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ziwago/organism/flat.py:2793: in neuromodulatory_gains
+    ref = _validated_neuromod_reference(getattr(self, "_neuromod_reference", None))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = None, allow_missing = False
+
+    def _validated_neuromod_reference(reference, *, allow_missing: bool = False) -> dict:
+        """Admit existing channels without changing the frozen operating point.
+    
+        Only the explicit legacy migration can admit absent channels for a
+        documented backfill. Never normalize a corrupt persisted baseline into an
+        apparently valid one or replace a stored zero denominator with 1.
+        """
+        if reference is None and allow_missing:
+            return {}
+        if reference is not None and not isinstance(reference, dict):
+            raise ValueError("Neuromodulatory reference must be a channel dictionary")
+        if reference is None or (not reference and not allow_missing):
+>           raise RuntimeError(
+                "Neuromodulatory reference is missing; initialize the organism "
+                "or run the explicit legacy checkpoint migration before use.")
+E           RuntimeError: Neuromodulatory reference is missing; initialize the organism or run the explicit legacy checkpoint migration before use.
+
+ziwago/organism/flat.py:119: RuntimeError
+_ TestRefractoryAwareAdaptiveDwell.test_natural_s003_positive_matches_same_state_reference _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_natural_s003_positive_matches_same_state_reference>
+
+    def test_natural_s003_positive_matches_same_state_reference(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_test_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fd6677abf20>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_ TestRefractoryAwareAdaptiveDwell.test_silent_continuation_finishes_without_a_second_extension _
+
+self = <test_dwell_refractory_continuation.TestRefractoryAwareAdaptiveDwell testMethod=test_silent_continuation_finishes_without_a_second_extension>
+
+    def test_silent_continuation_finishes_without_a_second_extension(self):
+        runner_path = ROOT / "reports/speech/SPEECH-004/run_experiment.py"
+        spec = importlib.util.spec_from_file_location("speech004_silent_runner", runner_path)
+        self.assertIsNotNone(spec)
+        runner = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = runner
+>       spec.loader.exec_module(runner)
+
+tests/test_dwell_refractory_continuation.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fd6677a9cd0>
+path = 'reports/speech/SPEECH-004/run_experiment.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'reports/speech/SPEECH-004/run_experiment.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+________ test_cooperation_matches_dense_kernel_after_changes_and_reload ________
+
+    def test_cooperation_matches_dense_kernel_after_changes_and_reload():
+        torch.set_num_threads(1)
+        for pre,post in [(257,32),(1024,1024)]:
+            syn=GenesisSynapse(pre,post,USSynapseCfg())
+            x=torch.rand(post,pre)
+            for i in range(3):
+                if i==1:
+                    syn.branch_kernel[0,-1]=.9
+                if i==2:
+>                   syn.branch_kernel=torch.zeros_like(syn.branch_kernel)
+                    ^^^^^^^^^^^^^^^^^
+
+tests/test_scalable_synapse.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ziwago.core.synapse.GenesisSynapse object at 0x7fd68a89ca70>
+value = tensor([[0., 0., 0.,  ..., 0., 0., 0.],
+        [0., 0., 0.,  ..., 0., 0., 0.],
+        [0., 0., 0.,  ..., 0., 0., 0.]...       [0., 0., 0.,  ..., 0., 0., 0.],
+        [0., 0., 0.,  ..., 0., 0., 0.],
+        [0., 0., 0.,  ..., 0., 0., 0.]])
+
+    @branch_kernel.setter
+    def branch_kernel(self, value: torch.Tensor) -> None:
+        # Older runtime snapshots stored the deterministic kernel per synapse.
+        # Accept that representation only when it matches the shared kernel.
+        expected = _branch_kernel(self.n_pre, self.w_slow.device)
+        if (not isinstance(value, torch.Tensor) or value.shape != expected.shape
+                or not torch.equal(value.to(expected), expected)):
+>           raise ValueError("legacy branch_kernel differs from the shared kernel")
+E           ValueError: legacy branch_kernel differs from the shared kernel
+
+ziwago/core/synapse.py:485: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_continuation_exception_rolls_back_evaluation_transaction
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_explicit_route_lock_reaches_the_refractory_continuation
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_legacy_recovery_budget_does_not_stack_the_new_policy
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_natural_s003_positive_matches_same_state_reference
+FAILED tests/test_dwell_refractory_continuation.py::TestRefractoryAwareAdaptiveDwell::test_silent_continuation_finishes_without_a_second_extension
+FAILED tests/test_scalable_synapse.py::test_cooperation_matches_dense_kernel_after_changes_and_reload
+6 failed, 116 passed, 17 subtests passed in 5.61s
