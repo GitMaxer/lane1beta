@@ -1,0 +1,3 @@
+# V246 — Exact current main actual wide compact active-column replay
+
+Pinned detached public main `5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f`, research-only staged files, no tracked edits. Same V233 actual matched public N-MNIST source/feature seed,512 channel, widths64/256, isolated compact-only resource and active-column drive. Actual6912 native clock and6912 native pool ticks, exact drive/membrane/soma/resource parity, soma1490/5766, live dense u_syn absent. Logical native effective columns884736→49163 each. Width256 measured drive274.6→227.9ms, clock267.0→244.5, combined541.6→472.4ms (~1.15×), excluding audit/open conversion. Width64 slower. Two focused exact-main tests passed (overlap prior branch units). No default, whole-runtime, or hardware-energy assertion.
