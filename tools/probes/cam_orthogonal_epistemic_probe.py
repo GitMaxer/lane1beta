@@ -25,10 +25,11 @@ from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
 
 MODES=("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source")
 REPLICATION_MODES=("epistemic_simplex","epistemic_split_source")
+FACTORIAL_MODES=("epistemic_simplex","epistemic_simplex_source","epistemic_split","epistemic_split_source")
 
-def run(seed,modes=MODES):
-    if modes not in (MODES,REPLICATION_MODES):raise ValueError("Exact preregistered comparative mode set")
-    c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed)
+def run(seed,modes=MODES,*,fixture_variant="standard"):
+    if modes not in (MODES,REPLICATION_MODES,FACTORIAL_MODES):raise ValueError("Exact preregistered comparative mode set")
+    c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed,variant=fixture_variant)
     assert (len(c.moe_cortex.columns),c.moe_cortex.neurons_per_column,c.moe_cortex.top_k_active)==(4,256,2)
     origin=c.export_runtime_state();init=data_sha256(origin);source=runtime_source_sha256();manifest=training_manifest(pairs,MODULES,1,MODE)
     try:
@@ -61,7 +62,7 @@ def run(seed,modes=MODES):
                     assert x["cues"][0][key]==y["cues"][0][key],key
         print(seed,[(k,len(a["selected"]),None if a["update"] is None else a["update"]["status"],
             [(r["key"],r["world"],r["arms"]["learned_phase_aligned"]["outcome"]["raw_output"]) for r in a["rows"]]) for k,a in arms.items()],flush=True)
-        return dict(seed=seed,geometry=[4,256,2],source_sha256=source,train_ticks=end,record_count=len(index.bindings),train_keys=TRAIN_KEYS,held_keys=HELD_KEYS,
+        return dict(seed=seed,fixture_variant=fixture_variant,geometry=[4,256,2],source_sha256=source,train_ticks=end,record_count=len(index.bindings),train_keys=TRAIN_KEYS,held_keys=HELD_KEYS,
                     anchor=anchor,initial_restored=True,start_projector=W0.tolist(),eos_id=c.eos_token_id,halt_id=c.encode_text("halt")[0],retry_id=next_id,arms=arms,recovery_windows=1,guard_iterations=2048)
     finally:
         c.load_runtime_state(origin,remove_missing_attributes=True);assert _identity(c)==init

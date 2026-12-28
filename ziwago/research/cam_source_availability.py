@@ -21,7 +21,7 @@ class AvailabilityPolicy:
     mode: str = "native"
     gain: float = 0.
     def __post_init__(self):
-        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted", "epistemic_simplex", "epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source")
+        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted", "epistemic_simplex", "epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source","epistemic_simplex_source")
                 or type(self.gain) not in (int, float)
                 or not math.isfinite(self.gain) or not 0 <= self.gain <= 1
                 or (self.mode == "native" and self.gain != 0)):
@@ -33,7 +33,7 @@ def availability_cue(mesh, supported, policy):
     if (type(policy) is not AvailabilityPolicy or type(supported) is not bool
             or type(mesh) is not torch.Tensor or mesh.ndim != 1
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source")):
+            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source","epistemic_simplex_source")):
         raise ValueError("Exact finite mesh and measured support required")
     if policy.mode == "native" or policy.gain == 0:
         return mesh
@@ -89,6 +89,23 @@ def source_epistemic_split_cue(mesh,episodic,state,gain):
     return result,dict(**split_receipt,**source_receipt)
 
 
+def source_epistemic_simplex_cue(mesh,episodic,state,gain):
+    """Same actual source contrast as split+source, existing tangent carrier.
+
+    Distinguishes the content intervention from the fixed-subspace geometry.
+    If the tangent declines its input, rollback the residual atomically rather
+    than silently changing the intervention into a source-only mode.
+    """
+    from .cam_epistemic_state import epistemic_cue
+    prepared,source_receipt=source_residual_cue(mesh,episodic,gain)
+    result=epistemic_cue(prepared,state,gain,geometry="simplex")
+    tangent_status="tangent" if result is not prepared else "native_fallback"
+    if result is prepared and source_receipt["source_residual_status"]=="applied":
+        result=mesh
+        source_receipt["source_residual_status"]="reverted_tangent_fallback"
+    return result,dict(tangent_status=tangent_status,**source_receipt)
+
+
 @contextmanager
 def source_availability_trial(core, policy, *, disposable=False, observe_states=False):
     if (type(policy) is not AvailabilityPolicy or disposable is not True
@@ -101,7 +118,7 @@ def source_availability_trial(core, policy, *, disposable=False, observe_states=
         raise ValueError("Authenticated resident version scope required")
     rows = []
     baseline = None
-    if observe_states or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source"):
+    if observe_states or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted", "epistemic_split", "epistemic_split_permuted","epistemic_split_source","epistemic_simplex_source"):
         if bound.get("scope_status") not in ("known","known_not_resident","conflict","unknown"):
             raise ValueError("Single-key authenticated resolution required")
         hippo=core.life.hippo
@@ -150,6 +167,16 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
             else:result=mesh;split_receipt=dict(split_status="later_position_native")
             if policy.mode=="epistemic_split_source":
                 split_receipt["source_residual_status"]="absent_or_later"
+    elif policy.mode=="epistemic_simplex_source":
+        if position==0 and supported and policy.gain>0:
+            result,split_receipt=source_epistemic_simplex_cue(mesh,episodic,state,policy.gain)
+        elif position==0:
+            result=epistemic_cue(mesh,state,policy.gain,geometry="simplex")
+            split_receipt=dict(tangent_status="tangent" if result is not mesh else "native_fallback",
+                               source_residual_status="absent_or_later")
+        else:
+            result=mesh
+            split_receipt=dict(tangent_status="later_position_native",source_residual_status="absent_or_later")
     elif policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
         result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"),
                             geometry="simplex" if "simplex" in policy.mode else "factor") if position==0 else mesh

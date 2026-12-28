@@ -73,16 +73,20 @@ TRAIN_KEYS=(0,1,2,3);HELD_KEYS=(4,5)
 WORLDS=(("A",5),("B",15),("conflict",25),("unknown",35))
 POLICIES=(AvailabilityPolicy("constant",1.),AvailabilityPolicy("signed",1.),AvailabilityPolicy("epistemic",1.))
 
-def fixture(core,seed):
-    keys=tuple(FactKey(f"epistemic-entity-{j}","response","counterfactual-diverse") for j in range(6))
-    values=(("basal","predictions"),("bottom-up","top-down"),("integrate","dendrites"))
+def fixture(core,seed,*,variant="standard"):
+    if variant not in ("standard","alternate_labels"):raise ValueError("Exact preregistered native fixture vocabulary")
+    context="counterfactual-diverse" if variant=="standard" else "counterfactual-alternate-labels"
+    keys=tuple(FactKey(f"epistemic-entity-{j}","response",context) for j in range(6))
+    # Disjoint single-token response vocabulary in the second condition;
+    # neither prompt nor deployed controller receives the desired label.
+    values=(("basal","predictions"),("bottom-up","top-down"),("integrate","dendrites")) if variant=="standard" else (("neurons","signals"),("sensory","inhibit"),("apical","not"))
     pairs=[];dec=[];line=[];specs=[]
     for j,key in enumerate(keys):
         a,b=values[j%3][::(-1 if (seed+j//3)%2 else 1)]
         for k,(value,start,end) in enumerate(((a,0,10),(b,10,20),(a,20,30),(b,20,30))):
             prompt=f"cuefam{j} cuefam{k+6} corge";query=f"cuefam{j} corge"
             assert len(core.encode_text(value))==1 and core.encode_text(value)[0] not in core.encode_text(query)
-            pairs.append(TokenizedDialogPair("cam_xcvii_diverse_sources",core.encode_text(prompt),core.encode_text(value),2.5,split="train"))
+            pairs.append(TokenizedDialogPair("cam_xcvii_diverse_sources" if variant=="standard" else "cam_cxiv_alternate_labels",core.encode_text(prompt),core.encode_text(value),2.5,split="train"))
             dec.append(VersionDeclaration(f"k{j}v{k}",key,value,start,end,"caller-fixture"))
             line.append((f"fact-{j}",k));specs.append(dict(key=j,value=value,start=start,end=end,prompt=prompt,query=query))
     return keys,pairs,tuple(dec),tuple(line),specs

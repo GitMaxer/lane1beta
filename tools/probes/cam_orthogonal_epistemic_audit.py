@@ -10,15 +10,26 @@ def audit_cue(c,mode):
     assert c["mode"]==mode and c["gain"]==1.
     if mode=="epistemic_simplex":
         assert "split_status" not in c;return
-    if mode=="epistemic_split_source":
+    if mode in ("epistemic_split_source","epistemic_simplex_source"):
         status=c["source_residual_status"]
         if c["position"]!=0 or not c["supported"]:assert status=="absent_or_later"
         else:
-            assert status in ("applied","degenerate","reverted_split_fallback")
+            allowed=("applied","degenerate","reverted_split_fallback") if mode=="epistemic_split_source" else ("applied","degenerate","reverted_tangent_fallback")
+            assert status in allowed
             if status=="reverted_split_fallback":assert c["split_status"]!="split" and c["before"]==c["after"]
+            if status=="reverted_tangent_fallback":assert c["tangent_status"]=="native_fallback" and c["before"]==c["after"]
             if status=="applied":
                 assert 0<c["source_residual_norm"]<=1+1e-6 and c["source_residual_gain"]==.5
                 assert c["source_alignment_after"]>=c["source_alignment_before"]-1e-6
+    if mode=="epistemic_simplex_source":
+        assert "split_status" not in c
+        status=c["tangent_status"]
+        if c["position"]!=0:assert status=="later_position_native" and c["before"]==c["after"] and c["displacement"]==0.
+        else:
+            assert status in ("tangent","native_fallback")
+            if status=="native_fallback":assert c["before"]==c["after"] and c["displacement"]==0.
+            if c["source_residual_status"]=="applied":assert status=="tangent"
+        return
     if c["position"]!=0:
         assert c["split_status"]=="later_position_native" and c["before"]==c["after"] and c["displacement"]==0.;return
     if c["split_status"]!="split":
@@ -48,7 +59,7 @@ def observed_geometry(fit):
                 class_gap=float(np.mean(within)-np.mean(between)) if within and between else None)
 
 def audit(raw,modes=("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source")):
-    if modes not in (("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source"),("epistemic_simplex","epistemic_split_source")):
+    if modes not in (("epistemic_simplex","epistemic_split","epistemic_split_permuted","epistemic_split_source"),("epistemic_simplex","epistemic_split_source"),("epistemic_simplex","epistemic_simplex_source","epistemic_split","epistemic_split_source")):
         raise ValueError("Exact preregistered comparative mode set")
     results=[]
     for f in raw["fixtures"]:
