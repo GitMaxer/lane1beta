@@ -1702,3 +1702,37 @@ hardware memory. These are smooth model gradients, NOT gradients of a
 native hard-spike or full recurrent mesh trajectory. No native weights
 updated by model sensitivity. Preserve raw receipts, errors and
 negative limitations under `reports/research/delayed_credit_v18/`.
+
+## Deep Research V.19 — version-safe native sleep admission and priority
+
+Opt-in bounded tiny CPU receiver, V.16 journal, actual native
+DualHippocampus.sleep_cycle with controlled ACh .2/Ado .9, REM off,
+provenance-only CA3 transitions. Use the actual production
+`ZiwagoOrganism._swr_language_replay_writer`, not a replacement decoder.
+At each native callback verify real resident payload object, exact
+native binding, explicit bitemporal resolution and no duplicate in
+window; current-only gate rejects unbound, stale, contested or unknown
+versions before apical writing. Whole core rollback on failed writer.
+Verify base/core dendritic and native SLL projector weights unchanged,
+no chemistry ticks fabricated. Replay attempt count is selected native
+SWR episode callbacks, not elapsed physical organism ticks. This direct
+controlled sleep seam does not claim spontaneous NREM or free language.
+
+Five seeds293/307/311/313/317, eight families, two observed versions each
+(same within-family address), one contested independent pair, old errors
+.6 vs current .1 as declared stale-priority stress. 12 native windows of
+4 attempted episodes per arm, same actual native RNG and selected IDs
+for all-writer, current-gate and matched random writer count. Preserve
+raw current/stale write counts, apical full registered-vocabulary top1
+and margin vs stale, current/historical DHT evidence and contested abstain.
+
+First panel shows gate can starve behind legacy native sampling. On
+fresh seeds331/337/347/349/353 add opt-in current-seeded priority:
+restrict only native preflight SWR probability mass to actual current
+resident version IDs; use unchanged native contiguous window, RNG,
+ACh/Ado gates and version writer veto for any neighboring stale episode.
+Restore the temporary research preflight hook exactly. If no eligible
+current seed, report native-attempt fallback with no authorized writer;
+never fabricate a version. Compare to same native attempt count and
+seeded-window random matched writer count, explicitly charge every
+attempt and actual write. No inference bypass, no automatic promotion.

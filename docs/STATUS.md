@@ -1933,3 +1933,60 @@ hard-spike/mesh trajectory and old/continued learning checks.
 Regression: 90 focused delayed-credit, native cortical clock, Mesh
 eligibility, transactional/local credit and plasticity tests passed;
 installed pytest/anyio deprecation warning only.
+
+## Deep Research V.19 — native SWR version-safe replay write and seeding
+
+Actual native `sleep_cycle` → existing production apical replay writer
+on a disposable tiny receiver, version-aware wrapper from V.16 native
+bindings. Current-only callback admits exactly the resident current
+version; no fabricated recall, payload, answer or selected episode.
+No writes to base/core/SLL W. Direct controlled sleep seam, not a fully
+physical automatic NREM cycle. No elapsed chemistry-tick or energy claim.
+Tests include closed sleep gate, historical scope, wrong/duplicate
+payload and writer failure rollback. Native provenance-only transitions
+accept zero in this nonadjacent synthetic inventory.
+
+First five seeds (declared stale-priority stress, 60 native sleep windows
+× 4 attempts each arm):
+
+| Arm | Attempts | Writes current | Writes stale/contested | Current apical top1 /35 | Stale top1 | Mean current-minus-stale score |
+|---|---:|---:|---:|---:|---:|---:|
+| native all writer | 240 | 26 | 214 | 1 | 23 | −.14983 |
+| current gate | 240 | 26 | 0 | 13 | 1 | .02968 |
+| matched random writer count | 240 | 21 | 5 | 10 | 1 | .02393 |
+
+Gate safety succeeds but native selection starves: seed311 delivered
+**zero** eligible current callbacks. Thus additional fresh five seeds
+with explicit **version-seeded native SWR** priority restriction;
+actual native window stays contiguous, neighbor entries still gated.
+All five arms 240 attempted callbacks each; same windows within native
+and within seeded matched groups. Seeding policy does not bypass sleep
+gate or count callback abstentions as free replacements.
+
+| Arm | Actual writes current | Writes stale/contested | Current apical top1 /35 | Stale top1 | Mean margin |
+|---|---:|---:|---:|---:|---:|
+| all | 46 | 194 | 1 | 26 | −.10904 |
+| current gate | 46 | 0 | 21 | 0 | .05212 |
+| matched | 40 | 6 | 18 | 0 | .04552 |
+| current seeded + gate | 211 | 0 | 21 | 0 | .18700 |
+| seeded matched | 188 | 23 | 24 | 0 | .16803 |
+
+Current seed priority raises useful current writes 46→211 at same 240
+attempts, increasing mean margin, not exact top1 compared to same gate
+without seeding. Seeded matched random actually has higher apical top1
+24/35 vs 21/35; do not claim stronger generalization or pass promotion.
+All arms preserve actual 35/35 historical and 35/35 current unique routed
+DHT evidence plus 5/5 contested abstentions in each fresh five-seed
+panel. This is native apical replay consolidation, not language free
+answer accuracy; no change to default runtime or checkpoint.
+
+Across both panels: 480 native sleep windows, 1,920 actual episode
+callback attempts. Zero physical organism chemistry ticks advanced by
+this direct seam; native writer costs and attempted windows reported
+separately. Actual raw windows/score data in `reports/research/
+versioned_sleep_v19{,_seeded}/`. Next test is observed successor map/
+verification, without extrapolating stale or unsupported transitions.
+
+Regression: 53 targeted sleep, replay qualification, memory revision,
+transactional writer and tagged consolidation tests passed; installed
+pytest/anyio deprecation warning only.
