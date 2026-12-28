@@ -1005,6 +1005,8 @@ class ZiwagoOrganism:
                         and resonance >= core.dendritic_plateau_readout.apical_min_resonance):
                     core.dendritic_plateau_readout.register_episode_trace(pole_idx, ids)
                 core.apical_feedback_enabled = True
+                from .research.cam_sleep_event_bridge import replay_sleep_event_if_scoped
+                replay_sleep_event_if_scoped(self, payload)
 
         return write_language_episode
 
