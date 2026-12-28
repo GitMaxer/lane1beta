@@ -1,0 +1,2 @@
+# V282: acoustic authenticated shared-clock affine receipt
+Matched V218,5,760 actual native clocks,240 pack/restore continuation checkpoints and wrong-owner refusals. Final48 archives144,839B vs prior sparse logical207,472B and dense tick coeff2,949,120B; all checkpoint bytes708,715B. Exact raw arbitrary initial endpoint round-trip, recurrence≤6.67e-16; bounded24-tick input max12,480B/record. Chunk45.45+pack35.08+restore20.82ms vs Python sparse331.29ms; dense endpoint11.41ms cheaper. Source V281. No default.
