@@ -1,0 +1,3 @@
+# V244 — Actual full Flat version-bound sparse mesh projection plan
+
+Matched V239 actual native owner seed, bind nonnegative valid topology version and actual weight identity; validate/rebind on changes. Actual84/84 native projection raw parity,2,152 actual spikes72 admitted,67 topology-version cache hits,2/2 detailed native training waves4/4 raw free parity,128 training40 free physical ticks aggregate. Candidate 5.91ms vs native clone reference3.13 (V239 candidate8.90ms), still slower in full fixture. Same-process per-call comparison includes candidate bind; no whole-runtime claim/default. Version guard cannot detect arbitrary unsafe .data mutation; exact reference audit remains.
