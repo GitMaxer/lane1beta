@@ -1925,3 +1925,57 @@ No external executable, mutable cache, callback, or live owner mutation.
   native graph hashes and actual replay. Five pure and three native tests,
   smoke + full dedicated CPU workflow. No main/core/trainer changes,
   GPU/speech claim, biological ATP or general performance claim.
+
+## Wave 57 — Counterfactual Interoceptive Control (research only)
+
+* Wave56 renewal early improved final recipient accuracy on its matched
+  fixtures, but the strict reliability arm admitted no early intervention.
+  Wave57 compares the prospective consequences of two feasible *timing*
+  actions rather than imposing another global confidence veto. Candidate
+  selection preserves the first Wave56 eligible candidate, or the first
+  live-consensus, locally supported candidate with adequate history if
+  Wave56 has none. Ordinary signed nomination at count=8 is unchanged.
+* Exact first-passage PMF over hazard age x capped opportunity count.
+  Compare nominate now (at count=4) vs delay four delivered UID episodes.
+  During delay age evolves; opportunities cannot count toward validation.
+  Mandatory minimum=4, maximum=16, repeated opportunity count unchanged.
+  Both forecasts assume the same candidate remains viable and fixed state
+  scenario, not an actual counterfactual gain or full state trajectory.
+* Integrate capped token balance, nominal paired work, remaining probe
+  and edit caps and conditional acceptance prior at each stopping time.
+  Timeout and unfunded outcomes do not spend. Rejected probes still cost
+  work; accepted probes additionally charge edit cost. Forecast terminal
+  and common-horizon reserve, risk, acceptance, and timing-weighted score
+  minus normalized work and reserve deficit. No tokens minted from forecast,
+  no hypothetical credit, no edit permission. Actual paired native trace
+  and harm veto always authoritative. Future inter-UID spending, candidate
+  changes and causal-cone savings may differ from model assumptions.
+* Descriptive Beta(2,2) prior of real verdicts, rolling 24, per UID when
+  >=4 settled verdicts else global (rates only, no credit transfer).
+  No timeout, budget veto or untested counterfactual treated as a verdict.
+  Nominal variant uses central Wave56 state and renewal hazard; robust
+  variant averages central (weight .5) plus recent 12 observed JOINT
+  mint/tick pairs under renewal and stationary hazards (.25 each), and
+  subtracts .25 of the mean-to-worst advantage gap. Fixed policy: minimum
+  funded probability .50, score advantage .015, work weight .18, reserve
+  floor .20 cap, reserve weight .20. These are research hyperparameters.
+* Per-action first-cycle actual receipt at next validation, including
+  whether wait led to a different candidate, paid verdict, cost, remaining
+  tokens and realized score; unfinished/evicted windows censored. Forecast
+  metrics matched by issued choice and same-candidate subset; no online
+  training on hypothetical or alternate-arm outcome.
+* Six prospective modes: Wave54 coverage, Wave55 predictive_full, Wave56
+  renewal_early, Wave57 control_shadow (physical parity with Wave56),
+  control_nominal, control_robust. New seeds 5701/5711/5737, reuse,
+  conflict, rare, coupled shift, decoupled shift, additional pressure
+  (scarce mint/high tempo-cost intervals), blind negative. 114 full runs,
+  32,832 primary training episodes, eight checkpoints and blind negative.
+  Additionally, at the FIRST candidate-bearing shadow choice per fixture,
+  re-run the identical prefix (verify every physical receipt), force only
+  opposite timing in a separate audit-only subclass and continue original
+  timing. Compare actual first-cycle outcome and final held-out evaluation
+  on exact matched tape; both arms can select different ordinary contact.
+  Fork outcome never enters online model. Record all fork tails and prefix
+  hashes, no exclusion by observed result. Dedicated smoke and full CPU CI;
+  six pure and three native tests. No production/core/trainer/GPU/speech
+  claim; retained payload and work are proxies, not biological ATP or RSS.

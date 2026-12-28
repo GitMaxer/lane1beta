@@ -1,0 +1,33 @@
+name: ZANO Wave57 counterfactual interoceptive control CPU
+on:
+  push:
+    branches: [research/zano-neurodynamics]
+    paths:
+      - 'experiments/zano/*counterfactual_interoceptive_control.py'
+      - '.github/workflows/zano-counterfactual-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s experiments/zano -p '*counterfactual_interoceptive_control.py' -v
+      - run: python experiments/zano/audit_counterfactual_interoceptive_control.py --smoke > /tmp/wave57-smoke.json
+      - run: python experiments/zano/audit_counterfactual_interoceptive_control.py > zano-counterfactual.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-counterfactual-cpu
+          path: zano-counterfactual.json
+          if-no-files-found: error
