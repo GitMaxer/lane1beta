@@ -1,0 +1,231 @@
+{
+  "groups": {
+    "256:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 193461.5,
+      "packed_median_ns": 398735.0,
+      "posting_median_ns": 340604.0,
+      "posting_hits": 78469,
+      "hybrid_median_ns": 169721.0,
+      "hybrid_payload_read": 42012
+    },
+    "256:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 250125.0,
+      "packed_median_ns": 416396.0,
+      "posting_median_ns": 460411.0,
+      "posting_hits": 78469,
+      "hybrid_median_ns": 196586.0,
+      "hybrid_payload_read": 42012
+    },
+    "256:dropout": {
+      "n": 32,
+      "native_top5": 13,
+      "full_top5": 13,
+      "native_median_ns": 202559.5,
+      "packed_median_ns": 412770.5,
+      "posting_median_ns": 363888.5,
+      "posting_hits": 76321,
+      "hybrid_median_ns": 182360.0,
+      "hybrid_payload_read": 40496
+    },
+    "512:stored": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 865776.5,
+      "packed_median_ns": 1571390.5,
+      "posting_median_ns": 1314159.5,
+      "posting_hits": 152595,
+      "hybrid_median_ns": 382656.0,
+      "hybrid_payload_read": 84304
+    },
+    "512:reacquired": {
+      "n": 32,
+      "native_top5": 32,
+      "full_top5": 32,
+      "native_median_ns": 945614.5,
+      "packed_median_ns": 1315121.0,
+      "posting_median_ns": 1095752.0,
+      "posting_hits": 152595,
+      "hybrid_median_ns": 324515.5,
+      "hybrid_payload_read": 84304
+    },
+    "512:dropout": {
+      "n": 32,
+      "native_top5": 13,
+      "full_top5": 13,
+      "native_median_ns": 709630.5,
+      "packed_median_ns": 898024.0,
+      "posting_median_ns": 803649.5,
+      "posting_hits": 152116,
+      "hybrid_median_ns": 234307.0,
+      "hybrid_payload_read": 82096
+    }
+  },
+  "runs": [
+    {
+      "seed": 4303,
+      "target": 256,
+      "actual_native_ticks": 2623,
+      "compile_ns": 19041542,
+      "packed_compile_ns": 11988153,
+      "validation_ns": 10143755,
+      "posting_bytes": 65660,
+      "packed_bytes": 16896,
+      "hybrid_bytes": 44956,
+      "hybrid_compile_ns": 14513298,
+      "window_sizes": {
+        "96": {
+          "trials": {
+            "native": [
+              28207632,
+              28617989,
+              28569067,
+              15510363
+            ],
+            "hybrid_window": [
+              49596474,
+              50537065,
+              46616514,
+              32412795
+            ]
+          },
+          "median_ns": {
+            "native": 28388349.5,
+            "hybrid_window": 48106494.0
+          },
+          "unique_queries": 96
+        },
+        "384": {
+          "trials": {
+            "native": [
+              218240625,
+              62281155,
+              70984173,
+              69640465
+            ],
+            "hybrid_window": [
+              101980877,
+              70033156,
+              96564833,
+              72236457
+            ]
+          },
+          "median_ns": {
+            "native": 70312319.0,
+            "hybrid_window": 84400645.0
+          },
+          "unique_queries": 96
+        },
+        "1536": {
+          "trials": {
+            "native": [
+              251216112,
+              375795246,
+              289096137,
+              446197860
+            ],
+            "hybrid_window": [
+              236332848,
+              212455724,
+              343874599,
+              371662059
+            ]
+          },
+          "median_ns": {
+            "native": 332445691.5,
+            "hybrid_window": 290103723.5
+          },
+          "unique_queries": 96
+        }
+      },
+      "sparse_keys": 1197,
+      "bitset_keys": 272
+    },
+    {
+      "seed": 4307,
+      "target": 512,
+      "actual_native_ticks": 5260,
+      "compile_ns": 45553300,
+      "packed_compile_ns": 46484469,
+      "validation_ns": 23565242,
+      "posting_bytes": 119816,
+      "packed_bytes": 33792,
+      "hybrid_bytes": 79084,
+      "hybrid_compile_ns": 133084808,
+      "window_sizes": {
+        "96": {
+          "trials": {
+            "native": [
+              26054846,
+              26067074,
+              30603898,
+              30151159
+            ],
+            "hybrid_window": [
+              47932992,
+              47091957,
+              57152355,
+              66182973
+            ]
+          },
+          "median_ns": {
+            "native": 28109116.5,
+            "hybrid_window": 52542673.5
+          },
+          "unique_queries": 96
+        },
+        "384": {
+          "trials": {
+            "native": [
+              96825624,
+              105712955,
+              98092128,
+              105728958
+            ],
+            "hybrid_window": [
+              122925607,
+              109364915,
+              92266367,
+              103102923
+            ]
+          },
+          "median_ns": {
+            "native": 101902541.5,
+            "hybrid_window": 106233919.0
+          },
+          "unique_queries": 96
+        },
+        "1536": {
+          "trials": {
+            "native": [
+              454288085,
+              429965613,
+              618441862,
+              569233984
+            ],
+            "hybrid_window": [
+              326287359,
+              377458115,
+              303195948,
+              279468283
+            ]
+          },
+          "median_ns": {
+            "native": 511761034.5,
+            "hybrid_window": 314741653.5
+          },
+          "unique_queries": 96
+        }
+      },
+      "sparse_keys": 1201,
+      "bitset_keys": 299
+    }
+  ],
+  "release_permitted": false
+}
