@@ -26,3 +26,11 @@ def test_preserve_nonoverlapping_transpose_stride_and_refuse_offset():
     assert r["dense"].stride()==y.stride() and r["transposed"] is not r["dense"]
     assert len(h.records)==1
     with pytest.raises(ValueError):h.append({"offset":torch.arange(10)[1:]})
+
+def test_distinct_shared_storage_views_refused_atomically():
+    h=TensorTreeHistory(compress_metadata=True);x=torch.arange(12).reshape(3,4)
+    h.append({"x":x.clone()});old=h.pack()
+    with pytest.raises(ValueError,match="share storage"):
+        h.append({"x":x,"transposed_view":x.T})
+    assert h.pack()==old
+    h.append({"x":x,"alias":x});assert len(h.frames)==2

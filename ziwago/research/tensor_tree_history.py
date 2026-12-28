@@ -42,12 +42,19 @@ class TensorTreeHistory:
         self.records={};self.payload={};self.frames=[]
     def append(self,tree):
         if len(self.frames)>=self.max_frames:raise ValueError("tree history frame budget")
-        records=self.records.copy();payload=self.payload.copy();local={};keys=[]
+        records=self.records.copy();payload=self.payload.copy();local={};keys=[];storage_owners={}
         def encode(v):
             if isinstance(v,torch.Tensor):
                 ident=id(v)
                 if ident in local:return ["t",local[ident]]
-                raw=tensor_bytes(v);key=data_sha256(v);i=len(keys);local[ident]=i;keys.append([key,list(v.stride())])
+                raw=tensor_bytes(v)
+                storage=v.untyped_storage()
+                if storage.nbytes():
+                    storage_id=storage._cdata
+                    if storage_id in storage_owners and storage_owners[storage_id]!=ident:
+                        raise ValueError("distinct tensor views share storage; unsupported history alias")
+                    storage_owners[storage_id]=ident
+                key=data_sha256(v);i=len(keys);local[ident]=i;keys.append([key,list(v.stride())])
                 if key not in records:
                     p=zlib.compress(raw) if self.compress else raw;codec="zlib" if len(p)<len(raw) else "raw";p=p if codec=="zlib" else raw
                     records[key]=dict(key=key,dtype=str(v.dtype),shape=list(v.shape),raw_bytes=len(raw),payload_bytes=len(p),codec=codec,sha256=sha(raw));payload[key]=p
