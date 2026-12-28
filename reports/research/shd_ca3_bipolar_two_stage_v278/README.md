@@ -1,0 +1,2 @@
+# V278: corrected acoustic CA3 two-stage bipolar seam
+Matched V276 actual SHD, 15,360 native ticks,96 writes,6320 retrievals. Pure corrected two-stage base22/24 vs direct24, dropout2/24 vs direct0, zero independently verified dropout; raw novel false-known 7 base/12 dropout. Source selects mix.5/.75, reserve base24/24 and dropout1/24 exact0 verified, raw novel false-known6/10 versus direct1/0. Independent veto blocks observed novel, but poor recall and more raw false candidates. No production advantage. Corrects V276 domain mismatch; no default.
