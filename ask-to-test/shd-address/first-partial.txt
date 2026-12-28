@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "[runtime-path] line 111, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "[runtime-path] line 109, in main
+    ex.update(run(a.assets,a.source,seed,ss,ex))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "[runtime-path] line 69, in run
+    assert torch.equal(delayed.sum(0),stream.sum(0)) or torch.allclose(delayed.sum(0),stream.sum(0),rtol=0,atol=2e-6)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+GUARD peak RSS MiB 257.8 exit 1

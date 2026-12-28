@@ -1,0 +1,152 @@
+{
+  "provenance": {
+    "stage": "start",
+    "source_commit": "b67c28c2d8b5f728e0f3a58199be11a8ea6c7c6f",
+    "dataset": "SHD official public test CC-BY 4.0",
+    "archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+    "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3",
+    "prior_inventories": [
+      {
+        "report": "shd_dual_clock_v41",
+        "prior_test_count": 80,
+        "sha256": "9dd404fe72995d99027153058b2d9b4dfa4233e05f06c4762e346950291777fa"
+      },
+      {
+        "report": "shd_native_memory_v39",
+        "prior_test_count": 60,
+        "sha256": "3246b336d34f0e0c22b52ff3435dafb40cf3ea04554258c363f99b26e37b6e77"
+      },
+      {
+        "report": "shd_native_memory_v39_reserve",
+        "prior_test_count": 80,
+        "sha256": "4e392e9f859867db61fadb2cc5c038862c6d31e1d73c64999111cc88ea1a3abd"
+      },
+      {
+        "report": "shd_temporal_robustness_v40",
+        "prior_test_count": 100,
+        "sha256": "8868b01c1c755c57571939735d053a399bded88b137315cc8df3b2b341c51d39"
+      }
+    ],
+    "excluded_unique_test_ids": 320,
+    "seeds": [
+      1201,
+      1213
+    ],
+    "split_seeds": [
+      20270101,
+      20270102
+    ]
+  },
+  "seeds": {
+    "1201": {
+      "actual_unique_raw_CA3_bipolar": 42,
+      "actual_unique_completed_CA3_bipolar": 42,
+      "raw_CA3_nonunique_records": 35,
+      "actual_unique_quantized_CA3_shard": 42,
+      "actual_unique_modalities": [
+        64,
+        6,
+        42,
+        64
+      ],
+      "actual_unique_full_addresses": 64,
+      "clean_known": {
+        "n": 64,
+        "top1": 64,
+        "top5": 64
+      },
+      "clean_known_full_address_match": 64,
+      "clean_known_multi_CA3_shard_matches": 35,
+      "unstored_neighbor_returned": 16,
+      "unstored_exact_full_matches": 0,
+      "unstored_exact_CA3_shard_matches": 7,
+      "unstored_n": 16,
+      "same_clock_shift": {
+        "n": 16,
+        "top1": 1,
+        "top5": 2
+      },
+      "same_clock_chosen_bin_equal_original": 16,
+      "same_clock_full_address_equal": 0,
+      "matched_relative_event_shift": {
+        "n": 16,
+        "top1": 16,
+        "top5": 16
+      },
+      "matched_event_full_query_receipt_exact": 16,
+      "matched_event_slot_equal_by_modality": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "matched_event_actual_raw_hash_equal": {
+        "ec": 16,
+        "dg": 16,
+        "ca3": 16,
+        "raw_ca3": 16,
+        "context": 0
+      },
+      "native_local_ticks": 11520,
+      "matched_event_extra_local_ticks": 1920,
+      "native_source_event_mass": 657660,
+      "matched_event_extra_event_mass": 107495,
+      "max_FP32_encoded_mass_reduction_difference": 7.62939453125e-06
+    },
+    "1213": {
+      "actual_unique_raw_CA3_bipolar": 41,
+      "actual_unique_completed_CA3_bipolar": 41,
+      "raw_CA3_nonunique_records": 37,
+      "actual_unique_quantized_CA3_shard": 41,
+      "actual_unique_modalities": [
+        64,
+        6,
+        41,
+        64
+      ],
+      "actual_unique_full_addresses": 64,
+      "clean_known": {
+        "n": 64,
+        "top1": 64,
+        "top5": 64
+      },
+      "clean_known_full_address_match": 64,
+      "clean_known_multi_CA3_shard_matches": 37,
+      "unstored_neighbor_returned": 16,
+      "unstored_exact_full_matches": 0,
+      "unstored_exact_CA3_shard_matches": 10,
+      "unstored_n": 16,
+      "same_clock_shift": {
+        "n": 16,
+        "top1": 0,
+        "top5": 0
+      },
+      "same_clock_chosen_bin_equal_original": 16,
+      "same_clock_full_address_equal": 0,
+      "matched_relative_event_shift": {
+        "n": 16,
+        "top1": 16,
+        "top5": 16
+      },
+      "matched_event_full_query_receipt_exact": 16,
+      "matched_event_slot_equal_by_modality": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "matched_event_actual_raw_hash_equal": {
+        "ec": 16,
+        "dg": 16,
+        "ca3": 16,
+        "raw_ca3": 16,
+        "context": 0
+      },
+      "native_local_ticks": 11520,
+      "matched_event_extra_local_ticks": 1920,
+      "native_source_event_mass": 676497,
+      "matched_event_extra_event_mass": 108529,
+      "max_FP32_encoded_mass_reduction_difference": 3.814697265625e-06
+    }
+  }
+}
