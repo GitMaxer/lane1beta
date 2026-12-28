@@ -97,7 +97,8 @@ def apply_protected_replay(core,*,policy,expected_bank_sha256,new_gate,anchor_sh
         or getattr(loop,"decoder_axis",None) is not None or not loop.learning_enabled or not getattr(loop,"projector_updates_enabled",True)):
         raise ValueError("Exact idle disposed protected replay owner required")
     require_quiescent_prediction_credit(loop,"local protected historical replay")
-    _validate_bank(loop,source_sha256,bank,expected_bank_sha256)
+    from .cam_replay_codec import resolve_event_bank
+    bank=resolve_event_bank(loop,source_sha256,bank,expected_bank_sha256)
     n=observed_new_matrix(loop,new_gate)
     old=torch.stack([r["feature"] for r in bank])
     targets=torch.tensor([loop.token_to_col[r["target"]] for r in bank],dtype=torch.long)

@@ -125,7 +125,8 @@ def apply_projector_replay(core,*,policy,expected_bank_sha256,anchor_sha256,sour
         or not getattr(loop,"projector_updates_enabled",True) or not loop.learning_enabled or loop.mode!="normal"):
         raise ValueError("Exact idle disposed native readout replay owner required")
     require_quiescent_prediction_credit(loop,"historical native readout replay")
-    _validate_bank(loop,source_sha256,bank,expected_bank_sha256)
+    from .cam_replay_codec import resolve_event_bank
+    bank=resolve_event_bank(loop,source_sha256,bank,expected_bank_sha256)
     if policy.budget>len(bank) or bank[-1]["tick_ids"][-1]>int(core.chemistry.tick):
         raise ValueError("Native readout replay budget/time source invalid")
     protected=_protected(core);clock=int(core.chemistry.tick);start_updates=loop.total_updates
