@@ -1117,7 +1117,10 @@ class Hippocampus:
     def _step_from_ec(self, ec_in, ach, adenosine, *, learn, valence, salience_boost):
         from ziwago.research.cam_sensory_anchor import (sensory_preflight, sensory_read_if_scoped,
                                                         sensory_write_after_native)
+        from ziwago.research.cam_ca3_gap import (gap_begin_if_scoped, gap_after_store_if_scoped,
+                                                gap_finish_if_scoped)
         sensory_scope = sensory_preflight(self, ec_in, learn)
+        gap_scope = gap_begin_if_scoped(self, ec_in, learn)
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
@@ -1160,6 +1163,7 @@ class Hippocampus:
         # its same-tick teaching/modulatory signal.
         if learn:
             self.ca3_store(ca3)
+            gap_after_store_if_scoped(self, gap_scope, ca3)
         # Обновляем Концептуальные Клетки MTL и Автобиографический Семантический Граф (ровно 1 раз за шаг!)
         self.update_concept_cells(
             ec_base, valence=valence,
@@ -1170,6 +1174,7 @@ class Hippocampus:
         # Контекст эпизода: медленная EMA входа EC (отдельная модальность адреса)
         self._context_ema = 0.7 * self._context_ema + 0.3 * ec_base.detach().mean(0)
         sensory_write_after_native(self, sensory_scope, ec_in, ec_base, dg, ca3, mismatch)
+        gap_finish_if_scoped(self, gap_scope)
         return HippoOut(ec=ec_base, dg=dg, ca3=ca3_full, ca1_out=recon,
                         mismatch=mismatch, vta_da_burst=burst_da,
                         lc_ne_burst=burst_ne, replayed=replayed,
