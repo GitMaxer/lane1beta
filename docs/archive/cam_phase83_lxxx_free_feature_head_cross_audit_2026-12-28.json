@@ -1,0 +1,2580 @@
+{
+  "status": "AUDITED_LXXX_FREE_FEATURE_HEAD_CROSS",
+  "source_sha256": "34700def11bbabde526ec4f7eec639add5921445c481519b5cf242b672dacec2",
+  "reproduced_original_free_cases": 72,
+  "samples": [
+    {
+      "seed": 821,
+      "arms": {
+        "native": {
+          "declared": 24,
+          "before_status": {
+            "scored": 12,
+            "not_reached": 11,
+            "eventless": 1
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 4,
+            "eventless\u2192not_reached": 1
+          },
+          "paired": 8,
+          "both_heads_fail_new": 6,
+          "old_head_wins_new_new_head_fails": 2,
+          "top1_matrix": [
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.626660769865818,
+                  -0.5627514093655537
+                ],
+                [
+                  -0.46638218330733966,
+                  -0.42078710235932215
+                ]
+              ],
+              "representation": 0.06390936050026436,
+              "readout": 0.16027858655847832,
+              "interaction": -0.018314279552246793,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5487122579566096,
+                  -0.5414315743315565
+                ],
+                [
+                  -0.2819505285627534,
+                  -0.38009434360448446
+                ]
+              ],
+              "representation": 0.007280683625053318,
+              "readout": 0.26676172939385634,
+              "interaction": -0.10542449866678448,
+              "ranks": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.33290322695784136,
+                  -0.43150024931513464
+                ],
+                [
+                  -0.6127935535729396,
+                  -0.8051050353230675
+                ]
+              ],
+              "representation": -0.09859702235729327,
+              "readout": -0.2798903266150981,
+              "interaction": -0.09371445939283499,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.35441102084199794,
+                  -0.4963027423670344
+                ],
+                [
+                  -0.6656959274691496,
+                  -1.1070648924719981
+                ]
+              ],
+              "representation": -0.14189172152503646,
+              "readout": -0.3112849066271517,
+              "interaction": -0.29947724347781207,
+              "ranks": [
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.04841372385567226,
+                  -0.0377530562859708
+                ],
+                [
+                  -1.9019733480324756,
+                  -2.070388703654019
+                ]
+              ],
+              "representation": -0.0861667801416431,
+              "readout": -1.9503870718881475,
+              "interaction": -0.08224857547990025,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02531197663963884,
+                  -0.06033464152811105
+                ],
+                [
+                  -1.964849495099998,
+                  -2.1514917660376653
+                ]
+              ],
+              "representation": -0.0856466181677499,
+              "readout": -1.9901614717396365,
+              "interaction": -0.10099565276991826,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.13382712782525535,
+                  0.03276571841763397
+                ],
+                [
+                  -1.8131903086661103,
+                  -2.0449023826059665
+                ]
+              ],
+              "representation": -0.1010614094076214,
+              "readout": -1.9470174364913657,
+              "interaction": -0.1306506645322345,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.09465890483783557,
+                  0.009406871316494383
+                ],
+                [
+                  -1.8428721361763105,
+                  -2.047661826082495
+                ]
+              ],
+              "representation": -0.08525203352134117,
+              "readout": -1.9375310410141466,
+              "interaction": -0.11953765638484316,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 6
+        },
+        "random": {
+          "declared": 24,
+          "before_status": {
+            "scored": 12,
+            "not_reached": 11,
+            "eventless": 1
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 4,
+            "eventless\u2192not_reached": 1
+          },
+          "paired": 8,
+          "both_heads_fail_new": 8,
+          "old_head_wins_new_new_head_fails": 0,
+          "top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.626660769865818,
+                  -0.5636352840141607
+                ],
+                [
+                  -0.41103069909821577,
+                  -0.34886732645246155
+                ]
+              ],
+              "representation": 0.06302548585165732,
+              "readout": 0.21563007076760216,
+              "interaction": -0.0008621132059031082,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5487122579566096,
+                  -0.5578493648628142
+                ],
+                [
+                  -0.32446296598655533,
+                  -0.34080368582802567
+                ]
+              ],
+              "representation": -0.009137106906204732,
+              "readout": 0.2242492919700544,
+              "interaction": -0.007203612935265532,
+              "ranks": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.33290322695784136,
+                  -0.47903668356893436
+                ],
+                [
+                  -0.020851329415592097,
+                  -0.1536578907798486
+                ]
+              ],
+              "representation": -0.146133456611093,
+              "readout": 0.31205189754224927,
+              "interaction": 0.0133268952468366,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.35441102084199794,
+                  -0.5412791192666431
+                ],
+                [
+                  -0.02353807519230667,
+                  -0.1795447375591259
+                ]
+              ],
+              "representation": -0.18686809842464513,
+              "readout": 0.33087294564969133,
+              "interaction": 0.03086143605782586,
+              "ranks": [
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.04841372385567226,
+                  -0.06503559032286671
+                ],
+                [
+                  -0.04570075487972512,
+                  -0.1566567090341441
+                ]
+              ],
+              "representation": -0.11344931417853903,
+              "readout": -0.09411447873539744,
+              "interaction": 0.0024933600241200705,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02531197663963884,
+                  -0.08678050095525258
+                ],
+                [
+                  -0.06494386784113623,
+                  -0.17756192795483638
+                ]
+              ],
+              "representation": -0.11209247759489142,
+              "readout": -0.09025584448077509,
+              "interaction": -0.0005255825188087786,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.13382712782525535,
+                  -0.14682702015702156
+                ],
+                [
+                  0.06522042082006659,
+                  -0.21835027117914482
+                ]
+              ],
+              "representation": -0.2806541479822769,
+              "readout": -0.06860670700518876,
+              "interaction": -0.002916544016934454,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.09465890483783557,
+                  -0.09321051346650223
+                ],
+                [
+                  0.02779991729934609,
+                  -0.1648238590461975
+                ]
+              ],
+              "representation": -0.18786941830433773,
+              "readout": -0.06685898753848944,
+              "interaction": -0.004754358041205841,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 8
+        },
+        "blind_shuffle": {
+          "declared": 24,
+          "before_status": {
+            "scored": 12,
+            "not_reached": 11,
+            "eventless": 1
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 4,
+            "eventless\u2192not_reached": 1
+          },
+          "paired": 8,
+          "both_heads_fail_new": 8,
+          "old_head_wins_new_new_head_fails": 0,
+          "top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.626660769865818,
+                  -0.5619985493553907
+                ],
+                [
+                  -0.551833606988223,
+                  -0.4927864710970329
+                ]
+              ],
+              "representation": 0.06466222051042732,
+              "readout": 0.074827162877595,
+              "interaction": -0.005615084619237218,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5487122579566096,
+                  -0.5563015961862062
+                ],
+                [
+                  -0.4864971295946876,
+                  -0.5018500378548205
+                ]
+              ],
+              "representation": -0.007589338229596397,
+              "readout": 0.06221512836192219,
+              "interaction": -0.0077635700305365585,
+              "ranks": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.33290322695784136,
+                  -0.46041990015305595
+                ],
+                [
+                  -0.3388168457488813,
+                  -0.4676039045017753
+                ]
+              ],
+              "representation": -0.1275166731952145,
+              "readout": -0.00591361879103991,
+              "interaction": -0.0012703855576795008,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.35441102084199794,
+                  -0.5011769481229132
+                ],
+                [
+                  -0.3600592806740347,
+                  -0.5184504115898262
+                ]
+              ],
+              "representation": -0.14676592728091514,
+              "readout": -0.005648259832036595,
+              "interaction": -0.011625203634876426,
+              "ranks": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.04841372385567226,
+                  -0.06584778075071428
+                ],
+                [
+                  -0.06350983943900428,
+                  -0.18931850722257315
+                ]
+              ],
+              "representation": -0.11426150460638664,
+              "readout": -0.11192356329467659,
+              "interaction": -0.011547163177182272,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02531197663963884,
+                  -0.08451694300814072
+                ],
+                [
+                  -0.10001655192106405,
+                  -0.22279843258596255
+                ]
+              ],
+              "representation": -0.10982891964777955,
+              "readout": -0.1253285285607029,
+              "interaction": -0.012952961017118972,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.13382712782525535,
+                  -0.13758648744934918
+                ],
+                [
+                  -0.02512508633469332,
+                  -0.30279637820182326
+                ]
+              ],
+              "representation": -0.2714136152746045,
+              "readout": -0.15895221415994867,
+              "interaction": -0.006257676592525324,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.09465890483783557,
+                  -0.08912709656879639
+                ],
+                [
+                  -0.0626741947672324,
+                  -0.2514773867735106
+                ]
+              ],
+              "representation": -0.1837860014066319,
+              "readout": -0.15733309960506792,
+              "interaction": -0.005017190599646309,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 8
+        }
+      }
+    },
+    {
+      "seed": 823,
+      "arms": {
+        "native": {
+          "declared": 24,
+          "before_status": {
+            "scored": 13,
+            "not_reached": 11
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 5
+          },
+          "paired": 8,
+          "both_heads_fail_new": 8,
+          "old_head_wins_new_new_head_fails": 0,
+          "top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.552978739398234,
+                  -0.4695441066166765
+                ],
+                [
+                  -0.5012516397468562,
+                  -0.3728022413769637
+                ]
+              ],
+              "representation": 0.08343463278155755,
+              "readout": 0.05172709965137785,
+              "interaction": 0.045014765588334935,
+              "ranks": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5801628868973525,
+                  -0.48877132428525244
+                ],
+                [
+                  -0.4266591308336512,
+                  -0.3665591001090211
+                ]
+              ],
+              "representation": 0.09139156261210006,
+              "readout": 0.15350375606370134,
+              "interaction": -0.03129153188747011,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3877040818449,
+                  -0.379346771297288
+                ],
+                [
+                  -0.6586596257311832,
+                  -0.6345801341658892
+                ]
+              ],
+              "representation": 0.008357310547611975,
+              "readout": -0.270955543886283,
+              "interaction": 0.015722181017681774,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3406042558924195,
+                  -0.40216040086470217
+                ],
+                [
+                  -0.6260028832695503,
+                  -0.777432629584413
+                ]
+              ],
+              "representation": -0.06155614497228269,
+              "readout": -0.28539862737713073,
+              "interaction": -0.08987360134257984,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.05688755305060503,
+                  -0.09260796512269846
+                ],
+                [
+                  -1.8772995681461704,
+                  -2.127062597126007
+                ]
+              ],
+              "representation": -0.14949551817330364,
+              "readout": -1.9341871211967752,
+              "interaction": -0.10026751080653311,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.042749445124474095,
+                  -0.129316120389647
+                ],
+                [
+                  -1.9119247103901449,
+                  -2.1669026488556278
+                ]
+              ],
+              "representation": -0.17206556551412105,
+              "readout": -1.9546741555146185,
+              "interaction": -0.08291237295136164,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02296708645364387,
+                  -0.014598181347004413
+                ],
+                [
+                  -1.9709895876152814,
+                  -2.217180952172857
+                ]
+              ],
+              "representation": -0.03756526780064807,
+              "readout": -1.9939566740689247,
+              "interaction": -0.2086260967569278,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02216436172556839,
+                  -0.02793585825335887
+                ],
+                [
+                  -1.9316901806304523,
+                  -2.2261540652620546
+                ]
+              ],
+              "representation": -0.05010021997892719,
+              "readout": -1.9538545423560207,
+              "interaction": -0.24436366465267548,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 8
+        },
+        "random": {
+          "declared": 24,
+          "before_status": {
+            "scored": 13,
+            "not_reached": 11
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 5
+          },
+          "paired": 8,
+          "both_heads_fail_new": 7,
+          "old_head_wins_new_new_head_fails": 1,
+          "top1_matrix": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.552978739398234,
+                  -0.46993821967368266
+                ],
+                [
+                  -0.6445532154245153,
+                  -0.5521392843950842
+                ]
+              ],
+              "representation": 0.08304051972455145,
+              "readout": -0.09157447602628113,
+              "interaction": 0.009373411304879582,
+              "ranks": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5801628868973525,
+                  -0.49851119984673276
+                ],
+                [
+                  -0.6685163713624133,
+                  -0.5823667263770197
+                ]
+              ],
+              "representation": 0.08165168705061969,
+              "readout": -0.08835348446506058,
+              "interaction": 0.004497957934773752,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  6,
+                  5
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3877040818449,
+                  -0.39036608740085754
+                ],
+                [
+                  -0.22918115183656593,
+                  -0.22117057331926115
+                ]
+              ],
+              "representation": -0.0026620055559576188,
+              "readout": 0.15852293000833406,
+              "interaction": 0.010672584073262407,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3406042558924195,
+                  -0.40717639201022815
+                ],
+                [
+                  -0.17251658119521007,
+                  -0.20260644481899315
+                ]
+              ],
+              "representation": -0.06657213611780873,
+              "readout": 0.16808767469720942,
+              "interaction": 0.036482272494025705,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.05688755305060503,
+                  -0.12144681729923287
+                ],
+                [
+                  -0.06668308902262582,
+                  -0.23967425918227458
+                ]
+              ],
+              "representation": -0.17833437034983807,
+              "readout": -0.12357064207323086,
+              "interaction": 0.005343200190189195,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.042749445124474095,
+                  -0.1552796475543455
+                ],
+                [
+                  -0.07650778122108018,
+                  -0.2710692051174042
+                ]
+              ],
+              "representation": -0.1980290926788195,
+              "readout": -0.11925722634555427,
+              "interaction": 0.003467668782495703,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02296708645364387,
+                  -0.03726129643703742
+                ],
+                [
+                  -0.07619169607748756,
+                  -0.1486175389035362
+                ]
+              ],
+              "representation": -0.06022838289068107,
+              "readout": -0.09915878253113122,
+              "interaction": -0.012197459935367715,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02216436172556839,
+                  0.00964681953175027
+                ],
+                [
+                  -0.07191199957609805,
+                  -0.09959212617016196
+                ]
+              ],
+              "representation": -0.012517542193818051,
+              "readout": -0.09407636130166634,
+              "interaction": -0.015162584400245916,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 7
+        },
+        "blind_shuffle": {
+          "declared": 24,
+          "before_status": {
+            "scored": 13,
+            "not_reached": 11
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 11,
+            "scored\u2192not_reached": 5
+          },
+          "paired": 8,
+          "both_heads_fail_new": 7,
+          "old_head_wins_new_new_head_fails": 1,
+          "top1_matrix": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.552978739398234,
+                  -0.46966530783847127
+                ],
+                [
+                  -0.47828300752981306,
+                  -0.39741507883700067
+                ]
+              ],
+              "representation": 0.0833134315597627,
+              "readout": 0.07469573186842096,
+              "interaction": -0.0024455028669501788,
+              "ranks": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.5801628868973525,
+                  -0.49299334933561734
+                ],
+                [
+                  -0.5172619292442665,
+                  -0.43308731778130993
+                ]
+              ],
+              "representation": 0.08716953756173512,
+              "readout": 0.06290095765308593,
+              "interaction": -0.002994926098778597,
+              "ranks": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3877040818449,
+                  -0.38694508442654973
+                ],
+                [
+                  -0.3868046956623504,
+                  -0.37713777766275863
+                ]
+              ],
+              "representation": 0.0007589974183501089,
+              "readout": 0.0008993861825495673,
+              "interaction": 0.008907920581241662,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.3406042558924195,
+                  -0.41191807566933814
+                ],
+                [
+                  -0.3388403591340047,
+                  -0.39689824978907184
+                ]
+              ],
+              "representation": -0.07131381977691861,
+              "readout": 0.001763896758414818,
+              "interaction": 0.013255929121851409,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.05688755305060503,
+                  -0.11479850133554242
+                ],
+                [
+                  -0.050276633485105,
+                  -0.2421213960678975
+                ]
+              ],
+              "representation": -0.17168605438614742,
+              "readout": -0.10716418653571005,
+              "interaction": -0.02015870819664506,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  0.042749445124474095,
+                  -0.15428166168466725
+                ],
+                [
+                  -0.07541937200440688,
+                  -0.28454971999756107
+                ]
+              ],
+              "representation": -0.19703110680914132,
+              "readout": -0.1181688171288808,
+              "interaction": -0.012099241184012923,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02296708645364387,
+                  -0.04149776618164036
+                ],
+                [
+                  -0.14380592055707586,
+                  -0.21122911559049018
+                ]
+              ],
+              "representation": -0.06446485263528402,
+              "readout": -0.16677300701071954,
+              "interaction": -0.0029583423981304367,
+              "ranks": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.02216436172556839,
+                  0.002547820550667726
+                ],
+                [
+                  -0.13848605625784424,
+                  -0.16306570964237305
+                ]
+              ],
+              "representation": -0.019616541174900623,
+              "readout": -0.16065041798341254,
+              "interaction": -0.004963112209628284,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 7
+        }
+      }
+    },
+    {
+      "seed": 827,
+      "arms": {
+        "native": {
+          "declared": 24,
+          "before_status": {
+            "scored": 10,
+            "not_reached": 14
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 14,
+            "scored\u2192not_reached": 2
+          },
+          "paired": 8,
+          "both_heads_fail_new": 6,
+          "old_head_wins_new_new_head_fails": 2,
+          "top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.7037276154631942,
+                  -0.6736732803624681
+                ],
+                [
+                  -0.5285858857772641,
+                  -0.5983961382202418
+                ]
+              ],
+              "representation": 0.03005433510072599,
+              "readout": 0.17514172968593006,
+              "interaction": -0.09986458754370386,
+              "ranks": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.6849102927347479,
+                  -0.6773348035064377
+                ],
+                [
+                  -0.3923421057738409,
+                  -0.5615779221541747
+                ]
+              ],
+              "representation": 0.007575489228310247,
+              "readout": 0.29256818696090703,
+              "interaction": -0.17681130560864416,
+              "ranks": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.4824442624655272,
+                  -0.5649551620327867
+                ],
+                [
+                  -0.7802875798405551,
+                  -0.9437441174440274
+                ]
+              ],
+              "representation": -0.0825108995672596,
+              "readout": -0.2978433173750278,
+              "interaction": -0.08094563803621296,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.46906171867216945,
+                  -0.6967428316124873
+                ],
+                [
+                  -0.7631419465615757,
+                  -1.2611578475539158
+                ]
+              ],
+              "representation": -0.22768111294031793,
+              "readout": -0.29408022788940624,
+              "interaction": -0.27033478805202216,
+              "ranks": [
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.016858824853083106,
+                  -0.25481709795342644
+                ],
+                [
+                  -1.898705389516874,
+                  -2.3651047759112354
+                ]
+              ],
+              "representation": -0.2379582731003433,
+              "readout": -1.8818465646637907,
+              "interaction": -0.22844111329401873,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.03804255468577532,
+                  -0.26839439611823096
+                ],
+                [
+                  -1.9534190852011752,
+                  -2.418025600378538
+                ]
+              ],
+              "representation": -0.23035184143245557,
+              "readout": -1.9153765305153998,
+              "interaction": -0.23425467374490752,
+              "ranks": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.28492357712375427,
+                  0.20117956079248317
+                ],
+                [
+                  -1.7274057230423616,
+                  -1.9609405914043756
+                ]
+              ],
+              "representation": -0.08374401633127085,
+              "readout": -2.0123293001661158,
+              "interaction": -0.1497908520307432,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.2781626242061295,
+                  0.12116579677897511
+                ],
+                [
+                  -1.70049652486551,
+                  -2.1380016058077764
+                ]
+              ],
+              "representation": -0.15699682742715446,
+              "readout": -1.978659149071639,
+              "interaction": -0.28050825351511255,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 6
+        },
+        "random": {
+          "declared": 24,
+          "before_status": {
+            "scored": 10,
+            "not_reached": 14
+          },
+          "after_status": {
+            "scored": 10,
+            "not_reached": 14
+          },
+          "status_pairs": {
+            "scored\u2192scored": 10,
+            "not_reached\u2192not_reached": 14
+          },
+          "paired": 10,
+          "both_heads_fail_new": 8,
+          "old_head_wins_new_new_head_fails": 0,
+          "top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.7037276154631942,
+                  -0.6613962533180199
+                ],
+                [
+                  -0.7172305922330846,
+                  -0.6749254128155244
+                ]
+              ],
+              "representation": 0.04233136214517426,
+              "readout": -0.013502976769890526,
+              "interaction": -2.6182727613942e-05,
+              "ranks": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.6849102927347479,
+                  -0.6748203995550415
+                ],
+                [
+                  -0.697244750016696,
+                  -0.6887010932153874
+                ]
+              ],
+              "representation": 0.010089893179706433,
+              "readout": -0.012334457281948073,
+              "interaction": -0.0015462363783979353,
+              "ranks": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.4824442624655272,
+                  -0.5171717663456256
+                ],
+                [
+                  -0.08147168880184963,
+                  -0.13450354842144674
+                ]
+              ],
+              "representation": -0.034727503880098376,
+              "readout": 0.40097257366367756,
+              "interaction": -0.018304355739498686,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.46906171867216945,
+                  -0.6607416359015033
+                ],
+                [
+                  -0.04331432093969417,
+                  -0.21151936467024057
+                ]
+              ],
+              "representation": -0.19167991722933383,
+              "readout": 0.4257473977324754,
+              "interaction": 0.023474873498787414,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.016858824853083106,
+                  -0.43650690961390143
+                ],
+                [
+                  -0.07045595474948939,
+                  -0.49200476534666276
+                ]
+              ],
+              "representation": -0.4196480847608184,
+              "readout": -0.05359712989640622,
+              "interaction": -0.0019007258363551208,
+              "ranks": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.03804255468577532,
+                  -0.4482225790599411
+                ],
+                [
+                  -0.08999092897669791,
+                  -0.5031319854853316
+                ]
+              ],
+              "representation": -0.41018002437416584,
+              "readout": -0.05194837429092249,
+              "interaction": -0.0029610321344680298,
+              "ranks": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.28492357712375427,
+                  0.12129479704181406
+                ],
+                [
+                  0.24755506207842917,
+                  0.08071020732604967
+                ]
+              ],
+              "representation": -0.16362878008194007,
+              "readout": -0.0373685150453249,
+              "interaction": -0.0032160746704394715,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 1,
+              "target": 14,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.08262845429391666,
+                  -0.5248899866892154
+                ],
+                [
+                  -0.11381005098401165,
+                  -0.5590548043659563
+                ]
+              ],
+              "representation": -0.44226153239529903,
+              "readout": -0.031181596690095202,
+              "interaction": -0.0029832209866457408,
+              "ranks": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.2781626242061295,
+                  0.15964359043859427
+                ],
+                [
+                  0.24238654735754295,
+                  0.11964599265041607
+                ]
+              ],
+              "representation": -0.11851903376753527,
+              "readout": -0.03577607684858657,
+              "interaction": -0.004221520939591607,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 1,
+              "target": 14,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.05091397394564259,
+                  -0.4863806109845946
+                ],
+                [
+                  -0.08049138272486381,
+                  -0.5204738772443377
+                ]
+              ],
+              "representation": -0.43546663703895194,
+              "readout": -0.029577408779221173,
+              "interaction": -0.004515857480522123,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "common_both_heads_fail_new": 6
+        },
+        "blind_shuffle": {
+          "declared": 24,
+          "before_status": {
+            "scored": 10,
+            "not_reached": 14
+          },
+          "after_status": {
+            "scored": 8,
+            "not_reached": 16
+          },
+          "status_pairs": {
+            "scored\u2192scored": 8,
+            "not_reached\u2192not_reached": 14,
+            "scored\u2192not_reached": 2
+          },
+          "paired": 8,
+          "both_heads_fail_new": 6,
+          "old_head_wins_new_new_head_fails": 2,
+          "top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "before_completed": 0,
+          "after_completed": 0,
+          "contrasts": [
+            {
+              "case_id": "family-0-stop",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.7037276154631942,
+                  -0.5850928132222647
+                ],
+                [
+                  -0.626939859385736,
+                  -0.5063701115393707
+                ]
+              ],
+              "representation": 0.11863480224092954,
+              "readout": 0.07678775607745812,
+              "interaction": 0.001934945605435662,
+              "ranks": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-0-go",
+              "position": 0,
+              "target": 1,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.6849102927347479,
+                  -0.6022694051415987
+                ],
+                [
+                  -0.6202334384800847,
+                  -0.5368502799664798
+                ]
+              ],
+              "representation": 0.08264088759314919,
+              "readout": 0.06467685425466314,
+              "interaction": 0.0007422709204556815,
+              "ranks": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-stop",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.4824442624655272,
+                  -0.5140788073008513
+                ],
+                [
+                  -0.4973106014627593,
+                  -0.5277689096561244
+                ]
+              ],
+              "representation": -0.03163454483532404,
+              "readout": -0.01486633899723201,
+              "interaction": 0.0011762366419587466,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-1-go",
+              "position": 0,
+              "target": 5,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.46906171867216945,
+                  -0.6683984090024422
+                ],
+                [
+                  -0.4812240703412869,
+                  -0.6927106398168161
+                ]
+              ],
+              "representation": -0.1993366903302727,
+              "readout": -0.012162351669117338,
+              "interaction": -0.01214987914525658,
+              "ranks": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-stop",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.016858824853083106,
+                  -0.1556517582816883
+                ],
+                [
+                  -0.12342595452561857,
+                  -0.2702590326406381
+                ]
+              ],
+              "representation": -0.13879293342860521,
+              "readout": -0.10656712967253544,
+              "interaction": -0.008040144686414352,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-2-go",
+              "position": 0,
+              "target": 3,
+              "foil": 31,
+              "margin": [
+                [
+                  -0.03804255468577532,
+                  -0.1910344831928428
+                ],
+                [
+                  -0.15513917737926944,
+                  -0.32222044118145504
+                ]
+              ],
+              "representation": -0.15299192850706742,
+              "readout": -0.11709662269349402,
+              "interaction": -0.014089335295118183,
+              "ranks": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-stop",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.28492357712375427,
+                  0.12024616134154217
+                ],
+                [
+                  0.12186446195736901,
+                  -0.05251685255470598
+                ]
+              ],
+              "representation": -0.164677415782212,
+              "readout": -0.1630591151663851,
+              "interaction": -0.009703898729862952,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "case_id": "family-3-go",
+              "position": 0,
+              "target": 13,
+              "foil": 31,
+              "margin": [
+                [
+                  0.2781626242061295,
+                  0.15957671530759887
+                ],
+                [
+                  0.11727012930415598,
+                  -0.01020436470008921
+                ]
+              ],
+              "representation": -0.11858590889853074,
+              "readout": -0.16089249490197355,
+              "interaction": -0.008888585105714417,
+              "ranks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            }
+          ],
+          "common_paired": 8,
+          "common_top1_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "common_both_heads_fail_new": 6
+        }
+      }
+    }
+  ],
+  "G3_tested": false,
+  "release_permitted": false
+}
