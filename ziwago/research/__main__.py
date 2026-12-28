@@ -54,9 +54,22 @@ def main(argv=None):
     quiet.add_argument('--ticks',nargs='+',type=int,default=[0,1,2,4,8,16,24]);quiet.add_argument('--adaptive-cap',type=int,default=8)
     quiet.add_argument('--refractory-target',type=float,default=.10);quiet.add_argument('--no-counterfactuals',action='store_true')
     quiet.add_argument('--tokens',type=int,default=16);quiet.add_argument('--physical-ticks',type=int,default=16384);quiet.add_argument('--seconds',type=float,default=300.)
+    pre=sub.add_parser('preflight',help='Static metadata-only checkpoint/host screen; no native load or G3 acceptance')
+    pre.add_argument('--checkpoint',required=True,type=Path)
+    pre.add_argument('--expected-sha256',required=True)
+    pre.add_argument('--expected-tokenizer-sha256',required=True)
+    pre.add_argument('--expected-source-sha256',required=True)
+    pre.add_argument('--device',choices=['cpu','cuda'],default='cpu')
+    pre.add_argument('--gpu-index',type=int,default=0)
+    pre.add_argument('--out',required=True,type=Path)
     a=p.parse_args(argv)
     if a.out is not None and (a.out.exists() or a.out.is_symlink()):p.error('Refusing to overwrite an existing report')
-    if a.command=='references':
+    if a.command=='preflight':
+        from .cam_preflight import preflight_checkpoint
+        report=preflight_checkpoint(a.checkpoint,expected_sha256=a.expected_sha256,
+            expected_tokenizer_sha256=a.expected_tokenizer_sha256,expected_source_sha256=a.expected_source_sha256,
+            planned_device=a.device,gpu_index=a.gpu_index)
+    elif a.command=='references':
         from .cam_suite import run_reference_suite
         report=run_reference_suite(a.seed)
     elif a.command=='stepwise':

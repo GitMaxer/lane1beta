@@ -1,0 +1,89 @@
+{
+  "status": "TINY_NATIVE_STATIC_METADATA_EXACT_MASTER_NOT_AVAILABLE",
+  "torch_version": "2.16.0+cpu",
+  "source_sha256": "f8c675b4ba25970f1bf2ef68a8e160e9de9b0b2f64b831234866f6695d9c4220",
+  "tiny": {
+    "schema": "cam.static-g3-preflight.v1",
+    "status": "STATIC_READY_FOR_EXACT_NATIVE_PREFLIGHT",
+    "blockers": [],
+    "checkpoint": "/tmp/cam39-tiny.pt",
+    "expected_checkpoint_sha256": "cefe8947bf1feb9172c7fc4e98254053ad2fbcbf343c2d22d232b6242c7b085b",
+    "actual_source_sha256": "f8c675b4ba25970f1bf2ef68a8e160e9de9b0b2f64b831234866f6695d9c4220",
+    "host": {
+      "actual_ram_total_bytes": 10451402752,
+      "actual_ram_available_bytes": 6453719040,
+      "planned_ram_cap_bytes": 3549545472,
+      "ram_pct": 45.0,
+      "ram_free_pct": 55.0,
+      "planned_device": "cpu",
+      "gpu": null
+    },
+    "metadata": {
+      "member_count": 831,
+      "metadata_bytes": 286130,
+      "zip_storage_count": 825,
+      "zip_storage_bytes": 6119080,
+      "tensor_metadata_count": 1382,
+      "unique_fake_storage_count": 825,
+      "unique_fake_storage_bytes": 6119080,
+      "authoritative_runtime_unique_storage_bytes": 6118824,
+      "schema_version": "ziwago.checkpoint.v16.2",
+      "tokenizer_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vocabulary_columns": 9,
+      "readout_shape": [
+        64,
+        9
+      ],
+      "authoritative_runtime": true,
+      "full_native_validation": false
+    },
+    "checkpoint_sha256": "cefe8947bf1feb9172c7fc4e98254053ad2fbcbf343c2d22d232b6242c7b085b",
+    "model_constructed": false,
+    "tensor_data_materialized": false,
+    "G3_tested": false,
+    "release_permitted": false,
+    "full_native_validation": false,
+    "hashed_bytes": 6575037,
+    "resource_screen": {
+      "dense_serialized_storage_bytes": 6119080,
+      "heuristic_headroom_bytes": 134217728,
+      "conservative_planning_bytes": 140336808,
+      "measured_restore_peak": false
+    }
+  },
+  "independent_dense_tiny_audit": {
+    "unique_storage_count": 825,
+    "unique_storage_bytes": 6119080,
+    "tensor_count": 1382
+  },
+  "master": {
+    "schema": "cam.static-g3-preflight.v1",
+    "status": "BLOCKED",
+    "blockers": [
+      "TOKENIZER_PIN_REQUIRED",
+      "NO_MEASURED_CUDA_DEVICE",
+      "CHECKPOINT_NOT_AVAILABLE"
+    ],
+    "checkpoint": "ziwago_v18_1_genesis_omniscient_master.pt",
+    "expected_checkpoint_sha256": "cb97c8691869af0655b144bf56e904bfb6cae78d8f8eb2213b282441d76592e0",
+    "actual_source_sha256": "f8c675b4ba25970f1bf2ef68a8e160e9de9b0b2f64b831234866f6695d9c4220",
+    "host": {
+      "actual_ram_total_bytes": 10451402752,
+      "actual_ram_available_bytes": 6373748736,
+      "planned_ram_cap_bytes": 3505561804,
+      "ram_pct": 45.0,
+      "ram_free_pct": 55.0,
+      "planned_device": "cuda",
+      "gpu": null
+    },
+    "metadata": null,
+    "checkpoint_sha256": null,
+    "model_constructed": false,
+    "tensor_data_materialized": false,
+    "G3_tested": false,
+    "release_permitted": false,
+    "full_native_validation": false
+  },
+  "G3_tested": false,
+  "release_permitted": false
+}
