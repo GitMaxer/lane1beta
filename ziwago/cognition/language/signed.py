@@ -20,13 +20,15 @@ BOUNDARIES = frozenset(("but", "yet", "and", "or"))
 STOPS = frozenset((".", ";", "!", "?"))
 
 
-def scope_trace(pieces, positions, *, heads=None):
+def scope_trace(pieces, positions, *, heads=None, effects=None):
     """Align a small English scope stack with *stored* content positions.
 
     The caller removes the terminal cue first. A relative followed by a
     copula binds its immediate antecedent. A comma or coordinated copula
     resumes the enclosing description. Unscoped events keep the reverse
     distribution. This intentionally does not parse arbitrary syntax.
+    With an explicit effect map (even empty), disable literal negators.
+    Learned spans consume their own tokens, including internal boundaries.
     """
     if any(not 0 <= p < len(pieces) or (i and p <= positions[i-1])
            for i,p in enumerate(positions)):
@@ -40,7 +42,9 @@ def scope_trace(pieces, positions, *, heads=None):
     stack, events = [], []
     for p, word in enumerate(words):
         following = words[p+1] if p+1 < len(words) else None
-        if word in STOPS:
+        if effects is not None and p in effects:
+            sign *= effects[p]
+        elif word in STOPS:
             sign, owner = 1, None
             stack.clear()
             anchor = None
@@ -60,7 +64,7 @@ def scope_trace(pieces, positions, *, heads=None):
                 sign, owner = stack.pop()
             else:
                 sign = 1
-        elif word in NEGATORS:
+        elif effects is None and word in NEGATORS:
             sign = -sign
         if p in channel:
             if (heads is not None and not stack and word not in RELATIVES

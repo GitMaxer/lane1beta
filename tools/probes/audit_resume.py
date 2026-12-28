@@ -18,6 +18,8 @@ from tools.probes.audit_successor import check_free, require, source_digest, sum
 REPORT = first.REPORT/"resume"
 BASE = "80892ca19da6b47e1a7391e432698af93734ab3c"
 PANEL = "78550ad2a8d41962c3883b22dec77e604ae047117c0e2b837fa2fa5bba44bd6e"
+PUBLISHED = {71: "7587f48c646c4870c341c32b87539a80cfbb6d406609cd9a36aa99b7e283036b",
+             83: "f7f20e3ecb4945863b9bf9aa33c790d2950b635c6b2ca87db2d916af1dad99b4"}
 EXTRA = {"transfer-0", "transfer-1"}
 FRAMES = {**first.FRAMES, "transfer-0": {4: (2,1)}, "transfer-1": {4:(2,1), 5:(2,1)}}
 NEGATED = {**first.NEGATED, "transfer-1": {4,6}}
@@ -46,8 +48,7 @@ def reference(cfg, old):
         require(cfg[k] == old[k], f"Different start or configuration: {k}")
     files = {**old["source"]["files"], "tools/probes/resume_ab.py":sha256(Path(__file__)
              .with_name("resume_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     encoded = json.dumps(cfg["cases"], sort_keys=True, separators=(",", ":")).encode()
     require(sha256(encoded).hexdigest() == PANEL and cfg["cases"][:64] == old["cases"],
             "Panel changed")
@@ -138,7 +139,7 @@ def chart(summary, primary):
     return "\n".join(elements+["</svg>", ""])
 
 
-def audit(directory, assets=None):
+def audit(directory, assets=None, *, published=False):
     raw = (directory/"trace.jsonl").read_bytes()
     cfg,*events,end = [json.loads(line) for line in raw.splitlines()]
     require(cfg["kind"] == "config" and cfg["base"] == BASE and cfg["seed"] in first.PUBLISHED
@@ -181,6 +182,10 @@ def audit(directory, assets=None):
             and set(records["F"]) == set(cases)
             and set(records["B"]) == {k for k,c in cases.items() if c["family"] in EXTRA|{"comma"}},
             "Missing follow-up records")
+    if published:
+        require(sha256(raw).hexdigest() == PUBLISHED[cfg["seed"]], "Published trace drift")
+    else:
+        require(cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     # The four repeated B rows have already been checked byte-for-byte.
     paired = {"B":{**baseline, **records["B"]}, "F":records["F"]}
     for k in cases:

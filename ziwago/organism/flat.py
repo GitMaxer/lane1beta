@@ -1047,7 +1047,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     }
     SIGNED_MODES = {
         "signed": "none", "signed_resume": "resume", "signed_unsigned": "unsigned",
-        "signed_flat": "flat", "signed_erase": "erase",
+        "signed_flat": "flat", "signed_erase": "erase", "induced": "induced",
     }
     SUCCESSOR_MODES = frozenset(RECIPROCAL_MODES) | frozenset(SIGNED_MODES) | frozenset((
         "successor", "successor_shift", "multiscale", "multiscale_rotated"))
@@ -1422,6 +1422,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Validate all encoded object tags/references and process-global RNG
         # states before copying any incoming tensor into the live organism.
         validate_runtime_tree_data(core_state)
+        if "operator_memory" in core_state:
+            from ziwago.cognition.language.operator_memory import validated_index
+            validated_index(core_state["operator_memory"])
         validate_runtime_tree_data(moe_state["state"])
         validate_runtime_tree_data(state.get("bpe_cache"))
         _validate_runtime_rng_state(state.get("rng"))
@@ -1452,7 +1455,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Preserve constructor-created fields unless this is an exact in-process
         # rollback; strict deletion is reserved for that explicit mode.
         for key, value in list(vars(self).items()):
-            if (key not in core_state and (key.startswith("_last_") or remove_missing_attributes)
+            if (key not in core_state and (key.startswith("_last_") or key == "operator_memory"
+                                          or remove_missing_attributes)
                     and key not in excluded
                     and not key.startswith("external_") and not callable(value)):
                 delattr(self, key)
@@ -4863,6 +4867,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise RuntimeError("Cannot change online-learning policy during evaluation")
         self.external_online_learning_allowed = enabled
         self.external_online_learning_passes = passes
+
+    def observe_operator_pair(self, statement: str, observation: str) -> dict:
+        """Explicit opt-in plasticity on two descriptions of a stable attribute."""
+        from ziwago.cognition.language.operator_memory import observe_pair
+        return observe_pair(self, statement, observation)
 
     def _online_dopamine_imprint_from_user(self, user_utterance: str) -> int:
         """Когда собеседник в диалоге сообщает новые сведения о себе (`I / my`) ИЛИ явно обучает модель новому
