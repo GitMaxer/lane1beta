@@ -1,0 +1,248 @@
+{
+  "source": {
+    "stage": "start",
+    "source_commit": "35602e8552232797deb49e5e745296b701dfec16",
+    "runtime_source_sha": "3b15aeb28bd0100e16de3630c634f773fb285021d89412462c04c629ec8eff4b",
+    "seeds": [
+      1021,
+      1031,
+      1033
+    ],
+    "modes": [
+      "ordinary",
+      "floor",
+      "het"
+    ],
+    "steps": [
+      32,
+      128
+    ],
+    "calibration": "All nonrefractory unit cells, common native vth_shift=unit natural theta\u2212pre-reset V \u00b11 FP32 voltage ULP; engineered boundary only."
+  },
+  "stats": {
+    "natural": {
+      "pairs": 36,
+      "any_voltage_difference": 12,
+      "spike_difference": 0,
+      "max_abs_voltage_delta": 7.62939453125e-06,
+      "max_abs_drive_delta": 2.3543834686279297e-06,
+      "max_weight_l2": 3.986613778149782e-06,
+      "max_error_l2": 3.2510495527493104e-06
+    },
+    "boundary_same": {
+      "pairs": 675,
+      "any_voltage_difference": 189,
+      "spike_difference": 0,
+      "max_abs_voltage_delta": 7.62939453125e-06,
+      "max_abs_drive_delta": 2.3543834686279297e-06,
+      "max_weight_l2": 3.988222862299241e-06,
+      "max_error_l2": 3.1528899311407505e-06
+    },
+    "boundary_flip": {
+      "pairs": 9,
+      "any_voltage_difference": 9,
+      "spike_difference": 9,
+      "max_abs_voltage_delta": 7.62939453125e-06,
+      "max_abs_drive_delta": 1.8775463104248047e-06,
+      "max_weight_l2": 0.0015287542130971478,
+      "max_error_l2": 0.9990000203251999
+    }
+  },
+  "natural_eligible_cell_count": 228,
+  "natural_min_abs_margin": 0.00736236572265625,
+  "skipped_refractory_cells": 60,
+  "offset_pairs": {
+    "-1": 228,
+    "0": 228,
+    "1": 228
+  },
+  "offset_flips": {
+    "-1": 0,
+    "0": 9,
+    "1": 0
+  },
+  "distinct_seed_interval_pattern_cell_loci": [
+    [
+      1031,
+      128,
+      1,
+      2
+    ],
+    [
+      1033,
+      128,
+      0,
+      7
+    ],
+    [
+      1033,
+      128,
+      1,
+      2
+    ]
+  ],
+  "flips": [
+    {
+      "seed": 1031,
+      "mode": "ordinary",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 0.25513458251953125,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -65.2857437133789,
+      "idle_v": -65.28573608398438,
+      "unit_theta": -65.2857437133789,
+      "idle_theta": -65.2857437133789,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0009119415309964106,
+      "error_l2": 0.998999647796218
+    },
+    {
+      "seed": 1031,
+      "mode": "floor",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 0.25513458251953125,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -65.2857437133789,
+      "idle_v": -65.28573608398438,
+      "unit_theta": -65.2857437133789,
+      "idle_theta": -65.2857437133789,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.000911928264509395,
+      "error_l2": 0.998999647796218
+    },
+    {
+      "seed": 1031,
+      "mode": "het",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 0.25513458251953125,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -65.2857437133789,
+      "idle_v": -65.28573608398438,
+      "unit_theta": -65.2857437133789,
+      "idle_theta": -65.2857437133789,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0009119415309964106,
+      "error_l2": 0.998999647796218
+    },
+    {
+      "seed": 1033,
+      "mode": "ordinary",
+      "steps": 128,
+      "pattern": 0,
+      "cell": 7,
+      "offset_ulp": 0,
+      "common_shift": 1.2384185791015625,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.27501678466797,
+      "idle_v": -66.27500915527344,
+      "unit_theta": -66.27501678466797,
+      "idle_theta": -66.27501678466797,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.001365502912588973,
+      "error_l2": 0.998999476432801
+    },
+    {
+      "seed": 1033,
+      "mode": "ordinary",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 1.7896804809570312,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.82627868652344,
+      "idle_v": -66.8262710571289,
+      "unit_theta": -66.82627868652344,
+      "idle_theta": -66.82627868652344,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0015287542130971478,
+      "error_l2": 0.9990000203251999
+    },
+    {
+      "seed": 1033,
+      "mode": "floor",
+      "steps": 128,
+      "pattern": 0,
+      "cell": 7,
+      "offset_ulp": 0,
+      "common_shift": 1.2384185791015625,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.27501678466797,
+      "idle_v": -66.27500915527344,
+      "unit_theta": -66.27501678466797,
+      "idle_theta": -66.27501678466797,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0013654930151796715,
+      "error_l2": 0.998999476432801
+    },
+    {
+      "seed": 1033,
+      "mode": "floor",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 1.7896804809570312,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.82627868652344,
+      "idle_v": -66.8262710571289,
+      "unit_theta": -66.82627868652344,
+      "idle_theta": -66.82627868652344,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0015287489546912086,
+      "error_l2": 0.9990000203251999
+    },
+    {
+      "seed": 1033,
+      "mode": "het",
+      "steps": 128,
+      "pattern": 0,
+      "cell": 7,
+      "offset_ulp": 0,
+      "common_shift": 1.2384185791015625,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.27501678466797,
+      "idle_v": -66.27500915527344,
+      "unit_theta": -66.27501678466797,
+      "idle_theta": -66.27501678466797,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.001365502912588973,
+      "error_l2": 0.998999476432801
+    },
+    {
+      "seed": 1033,
+      "mode": "het",
+      "steps": 128,
+      "pattern": 1,
+      "cell": 2,
+      "offset_ulp": 0,
+      "common_shift": 1.7896804809570312,
+      "calibration_voltage_ulp": 7.62939453125e-06,
+      "unit_v": -66.82627868652344,
+      "idle_v": -66.8262710571289,
+      "unit_theta": -66.82627868652344,
+      "idle_theta": -66.82627868652344,
+      "unit_spike": 0.0,
+      "idle_spike": 1.0,
+      "native_signed_teach_weight_l2": 0.0015287542130971478,
+      "error_l2": 0.9990000203251999
+    }
+  ]
+}
