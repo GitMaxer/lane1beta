@@ -1,0 +1,3 @@
+# V239 — Actual full Flat ordered B=1 sparse mesh projection
+
+[ExSpike irregular sparsity](https://arxiv.org/abs/2606.20414) motivates event-driven projection. Existing native mesh sparse branch excludes B=1; research-only exact ordered CPU sparse candidate, finite binary events/nonnegative weights and valid topology, dense fallback. Actual full native owner training/free, same original native mesh after projection. 84/84 actual projection raw parity,2,152 actual source spikes,72 admitted,2/2 detailed native training waves4/4 raw free parity,128 training40 free physical ticks aggregate. Candidate 8.90ms vs native reference2.73ms, worse despite sparsity, scope audit no default.
