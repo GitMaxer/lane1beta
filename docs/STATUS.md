@@ -2100,3 +2100,17 @@ signed coordinate permutation 24/24 exact/verified, XOR 24/24 abstained.
 No native vote gate or teacher/free cross-path reuse port, no G3 admission,
 no main merge, no default activation. V22: actual multi-event cascade
 eligibility attribution, train-only comparison against matched state.
+
+## Deep Research V.22 — measured multi-event cascade eligibility
+
+[Report and raw native data](../reports/research/cascading_credit_v22/README.md).
+Two disjoint panels: 1395 actual native Genesis eligibility increments,
+35,712 local synaptic ticks, 279 stock reward calls, 144 heldout
+trajectories. Equal-state five FP64 cascade/parallel comparators and
+stock one FP32 trace, no new native plasticity. Initial separated
+relative error .79817→.73624, cosine .74457→.87995; adjacent error
+1.44581→1.81380 (worse). Fresh robust calibration separated
+.92294→.76191; adjacent .78407→.82195 (still worse mean error), although
+cosine improves. 9 focused CPU tests. Not promoted; 10× native state
+bytes, no unknown-delay inference or language/G3 claim. V23 compress
+and qualify at equal byte budgets.
