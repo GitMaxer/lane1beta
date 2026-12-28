@@ -64,7 +64,8 @@ def sequence_summary(lessons, eos):
     return {k: dict(v) for k,v in kinds.items()}
 
 
-def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks):
+def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology, max_ticks,
+                           credit_controller=None, presentation_namespace="wave54"):
     from ziwago.cortex.spiking_language import without_prediction_credit
     from ziwago.organism.trainer_handoff import data_sha256, _quiescent
     from ziwago.organism.native_slot_bundle import _inventory
@@ -76,6 +77,9 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
     _require(core.eos_token_id not in pair.response_ids and bool(pair.response_ids), "Invalid EOS sequence")
     _require(physiology != "calcium_feedback" or getattr(core,"scco_metabolic_mode","off") == "off",
              "Costed awake calcium probe cannot stack a competing native metabolic policy")
+    _require(presentation_namespace in ("wave54","wave55") and
+             (credit_controller is None or full_sequence and presentation_namespace == "wave55"),
+             "Invalid position-credit protocol")
     loop.validate_online_learning()
     clock, replays, phases = int(chem.tick), life.replay_events, len(chem.phase_events)
     hippo_before = data_sha256(life.hippo.episodic.w_dg_ca3)
@@ -112,7 +116,9 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 predicted = ids[int(scores.argmax())] if winners > 0 and bool(scores.isfinite().all()) else None
                 score_hash = data_sha256(scores) if predicted is not None else None
                 gain = core._language_learning_gain()
-                update = loop.learn(out, target, ids, task_modulation=gain, modulators=core.modulator_bundle()) if teach else None
+                control = credit_controller.control(target,pos,core.eos_token_id,gain) if credit_controller is not None else None
+                applied_gain = control["applied_gain"] if control is not None else gain
+                update = loop.learn(out, target, ids, task_modulation=applied_gain, modulators=core.modulator_bundle()) if teach else None
                 cue,receipt = core._language_credit_receipt(core._training_pair_id(pair), prefix, target, q, out,
                     update, address=getattr(pair,"event_address",None), episode_end=pos == len(targets)-1)
                 if receipt["loss_status"] == "scored":
@@ -120,7 +126,10 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                              "Native sequence score/credit mismatch")
                 # Preserve native corpus event address and add unique actual
                 # presentation provenance. No effect on replay priority/selection.
-                receipt["wave54_presentation_id"] = f"wave54/{key}/{epoch}/{pos}"
+                credit = credit_controller.consume(control,receipt) if control is not None else None
+                receipt[f"{presentation_namespace}_presentation_id"] = f"{presentation_namespace}/{key}/{epoch}/{pos}"
+                if presentation_namespace == "wave55":
+                    receipt["wave55_admitted_tick"] = int(chem.tick)
                 previous = tuple(life.replay)
                 if teach:
                     stored = life.record_credit(core, cue, out, receipt["loss"],
@@ -136,9 +145,11 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                     "direct_status": direct, "mesh_winners": winners, "score_sha256": score_hash,
                     "input_sha256": data_sha256(out.presented_input), "physical": frames,
                     "physiology": scope.physiology.rows[tick_start:scope.executed_ticks],
-                    "ticks": ticks, "gain": gain, "replay_admitted": admitted,
+                    "ticks": ticks, "gain": applied_gain, "replay_admitted": admitted,
                     "projector_delta_norm": (update or {}).get("readout_applied_delta_norm"),
                     "mesh_update_norm": (update or {}).get("mesh_update_norm")})
+                if credit is not None:
+                    positions[-1]["position_credit"] = credit
             query, = scope.query_rows
             result = {"key": key, "round": epoch, "targets": targets, "positions": positions,
                       "query": query, "query_ticks": prep_ticks, "ticks": scope.executed_ticks,
@@ -156,9 +167,9 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
     return result
 
 
-def _queue_snapshot(core):
+def _queue_snapshot(core, presentation_field="wave54_presentation_id"):
     from ziwago.organism.trainer_handoff import data_sha256
-    rows = [(data_sha256(r), (r.get("learning_receipt") or {}).get("wave54_presentation_id"))
+    rows = [(data_sha256(r), (r.get("learning_receipt") or {}).get(presentation_field))
             for r in core.life.replay]
     return rows
 

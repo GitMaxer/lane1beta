@@ -224,7 +224,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                          disposable=False, rounds=2, max_tokens=4,
                          recovery_extra_windows=1, max_train_ticks=512,
                          max_eval_ticks=4096, max_seconds=300., compare_role_address=False,
-                         compare_adaptive_theta=False, compare_read_first=False, compare_contextual_sequence=False):
+                         compare_adaptive_theta=False, compare_read_first=False, compare_contextual_sequence=False,
+                         compare_position_credit=False):
     """Exact source, four arms, fixed order and opportunities; no held-out fit.
 
     Caller must use an exclusive disposable recipient. Hard tick budgets
@@ -239,10 +240,10 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
              and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
              and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
-    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence))
-             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence)) <= 1,
+    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit))
+             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit)) <= 1,
              "Invalid or conflicting query comparison flags")
-    fixed_learned = compare_read_first or compare_contextual_sequence
+    fixed_learned = compare_read_first or compare_contextual_sequence or compare_position_credit
     role_comparison = compare_role_address or compare_adaptive_theta or fixed_learned
     for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
         _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
@@ -445,6 +446,11 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                         core, native, [p.key for p in plan.pairs], after, measure=measure,
                         check_time=check_time, max_ticks=max_train_ticks-train_ticks,
                         recovery_extra_windows=recovery_extra_windows)
+                if compare_position_credit:
+                    from tools.probes.position_credit_replay import run_position_credit_replay
+                    reports[arm]["position_credit_replay"] = run_position_credit_replay(
+                        core, native, [p.key for p in plan.pairs], after, measure=measure,
+                        check_time=check_time, max_ticks=max_train_ticks-train_ticks)
                 raise _RollbackArm()
         except _RollbackArm:
             pass
@@ -452,7 +458,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             assert_current(core, anchor_receipt)
     _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
     scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
-    return {"schema": ("ziwago.contextual_sequence.v1" if compare_contextual_sequence else
+    return {"schema": ("ziwago.position_credit_replay.v1" if compare_position_credit else
+                        "ziwago.contextual_sequence.v1" if compare_contextual_sequence else
                         "ziwago.read_first_consolidation.v1" if compare_read_first else
                         "ziwago.adaptive_theta_credit.v1" if compare_adaptive_theta else
                         "ziwago.role_addressing.v1" if compare_role_address else "ziwago.context_learning.v1"),

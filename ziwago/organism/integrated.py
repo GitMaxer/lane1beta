@@ -1315,6 +1315,8 @@ class IntegratedOrganism:
         single-tick form.
         """
         self.cfg.validate_controls()
+        from ..scco.fresh_replay import current_fresh_replay
+        fresh_scope = current_fresh_replay(core)
         from .token_balance import current_training_scope
         training_scope = current_training_scope(core, physical_tick=True)
         if training_scope is not None:
@@ -1427,6 +1429,8 @@ class IntegratedOrganism:
                         raise ValueError("replay priority must be finite and nonnegative")
                 if qualified_replay:
                     scan_due = chem.time_ms - getattr(self, "last_replay_scan_ms", 0.0) >= self.cfg.replay_interval_ms
+                    if scan_due and fresh_scope is not None:
+                        scan_due = fresh_scope.admit(chem)
                     if scan_due and homeostatic_replay:
                         from ..scco.replay_homeostasis import plan_scan
                         # Post-advance physical measurements, paired by zone.
@@ -1477,6 +1481,9 @@ class IntegratedOrganism:
                                 index, scan = select_balanced_capture(
                                     core.moe_cortex.columns, self.replay, self.cfg.replay_transfer,
                                     self._balanced_replay_event_counts)
+                        elif fresh_scope is not None:
+                            index, scan = fresh_scope.select(core.moe_cortex.columns, self.replay,
+                                self.cfg.replay_transfer, int(chem.tick))
                         else:
                             index, scan = select_capture(core.moe_cortex.columns, self.replay, self.cfg.replay_transfer)
                         self.last_replay_scan_ms = chem.time_ms
@@ -1694,6 +1701,8 @@ class IntegratedOrganism:
                         return_stats=True)
                 for key in tagged_stats:
                     tagged_stats[key] += result[key]
+            if fresh_scope is not None:
+                fresh_scope.captured(replay_item, tagged_stats, capture_audit, int(chem.tick))
             if balanced_replay:
                 from ..scco.replay_balance import event_identity
                 event = event_identity(replay_item)

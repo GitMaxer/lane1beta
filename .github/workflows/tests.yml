@@ -27,6 +27,15 @@ jobs:
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
         run: python -m pytest tests -q --collect-only
+      - name: Measure Wave55 native position credit and fresh replay
+        env:
+          WAVE55_REPORT_DIR: wave55-reports
+        run: python -m pytest -q -s tests/test_wave55_native_position_credit_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-native-position-credit-replay
+          path: wave55-reports/*.json
+          if-no-files-found: error
       - name: Measure Wave54 native contextual sequence and physiological stabilization
         env:
           WAVE54_REPORT_DIR: wave54-reports
@@ -270,6 +279,7 @@ jobs:
           tests/test_wave52_adaptive_theta.py
           tests/test_wave53_read_first_consolidation.py
           tests/test_wave54_contextual_sequence.py
+          tests/test_wave55_position_credit_replay.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py
