@@ -1,0 +1,11 @@
+# V598 — Causal source ablation and localization of the collision
+Research only. Two independent disposable source-trained native owners (5981, 5983), ten genuinely stored IUPAC observations each, 95 physical training ticks per owner. Six distinct labels, each queried with seen and held-out formulations. For each of 24 prompts, use the actual target-blind public prefill scout and replay the identical pre-decision snapshot/RNG under stock, Pool C disabled, CA3 disabled, both disabled. This preserves the full 50,257-token candidate inventory. No target, injected cue, external retrieval, or replacement logits enter generation.
+
+- 96 eventful first-decision physical observations plus 24 scout calls, total 408 physical query ticks.
+- All 72 ablations were exactly identical to stock in presented Mesh input, physical readout feature and full raw logits (maximum absolute logit difference = 0); no event loss/gain; matched winner and rank.
+- Stock episodic recall was absent 24/24; CA3 had no poles 24/24. This is a **negative ablation with inactive sources**, not evidence that these sources can never affect the Mesh or that the system's hippocampal memory is useless. Training scope deliberately was hippocampus+spiking, not dendritic training.
+- Within each six-element wording family, **one exact query digest**, one physical-input digest, one physical-feature digest, one logits digest, on each seed. The collision already exists at the native query, before source ablation or readout. The fallback content filter discards three-character tokens in the no-pole path; this is a plausible cause for atomic numbers and is examined separately in V599.
+- Rankings vary by target only because different target token IDs are compared against identical logits. Not factual recall.
+- Exact owner/clock restores verified per query. Raw data retains actual frames, per-arm semantic provenance, input/feature/full-logit digests and physical event hashes.
+
+Current main 66bd740a detached overlay: 186 selected tests passed; expanded set including version routing, dual/integrated hippocampus, source qualification and public step guard **280 passed**. Gate unchanged from V597 on same exact main. Actual experiment on pinned research receiver, not current main. No native source path changed or release permitted.
