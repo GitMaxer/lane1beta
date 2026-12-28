@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "[runtime-path] line 129, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "[runtime-path] line 127, in main
+    r=run(seed);rows.append(r);print(seed,r["storage"],r["materialized_rows"],r["dense_seconds"],r["packed_seconds"],flush=True)
+      ^^^^^^^^^
+  File "[runtime-path] line 102, in run
+    assert same_reverse and same_copy and same_deepcopy and detached_does_not_mutate
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+GUARD peak RSS MiB 301.5 exit 1
