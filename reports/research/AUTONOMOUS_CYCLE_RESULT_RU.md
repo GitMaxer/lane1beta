@@ -58,6 +58,8 @@
 
 [Ветвь original receipt V469](negative_to_known_v469/README.md), [Hard anchor V499](anchored_source_revision_v499/README.md), [Soft native V515](soft_source_revision_v515/README.md), [Sensory V513](fresh_soft_anchored_sensory_revision_v513/README.md). Научные источники: [Panini](https://proceedings.mlr.press/v306/rajesh26a.html), [HSE](https://proceedings.neurips.cc/paper_files/paper/2025/hash/0d230e3015b806e7c9cc9afd5ac2c4a9-Abstract-Conference.html), [WISE](https://papers.neurips.cc/paper_files/paper/2024/hash/60960ad78868fce5c165295fbd895060-Abstract-Conference.html), [PMPh](https://www.sciengine.com/doi/10.3724/dra-202600102), [MIR](https://proceedings.neurips.cc/paper/2019/hash/15825aee15eb335cc13f9b559f166ee8-Abstract.html), [GEM](https://ai.meta.com/research/publications/gradient-episodic-memory-for-continual-learning/).
 
+- V530: реальное first-decision screening всех трёх известных источников заняло 15 clocks; с дозахватом 31 вместо 38, результат retained2/3. В этом же четвёртом семействе unsigned drift с 16 clocks дал 3/3, но три предыдущих резерва не подтвердили устойчивость. V531: при одинаковых source rows и 16 clocks обычный partial matched refit и hard anchor дали retained1/3, полный refresh 3/3. Это результат против автоматической политики, не скрытая оптимизация.
+
 ## 3. Что не следует включать сейчас (E/R)
 
 - Ранжирование DHT по строгому частичному upper bound точно, но V463/464 ощутимо медленнее полного векторного сканирования даже с ~40% pruning top1.
@@ -67,14 +69,18 @@
 - Новые жёсткие negative примеры и веса по cosine overlap V451/452, V459/460 смешаны или не дают выигрыша. Не выдавать eventlessness за обученный отказ.
 - Результаты алгебраических XOR/degree3 задач V26 демонстрируют решение структурированного fixture, не способность понимать произвольные факты. Не обещать G3, общий интеллект, hardware gain или полное отсутствие catastrophic forgetting.
 
-## 4. Следующий инженерный gate
+## 4. Контроль существующего native runtime
+
+Отдельно от 406 прошедших research-тестов прогнаны 14 существующих native test-файлов (не полная suite). Текущая ветка: 116 passed / 6 failed, стартовая ветка цикла 2ee61cc: **те же 116/6 и те же шесть failing test IDs**; exact main: 118/4. Это подтверждает, что наблюдавшиеся шесть отказов не появились в процессе текущего цикла, но не означает, что весь репозиторий проходит тесты. Четыре отказа в refractory continuation есть и на main; ещё два уже были на стартовой исследовательской ветке. [Сравнительный аудит V546–548](core_acceptance_audit_v546/README.md). Отдельно V540 заблокирован более старым native vote API main без требуемого ancestry evidence; guard не обойдён. [V540](main_source_revision_anchor_v540/README.md).
+
+## 5. Следующий инженерный gate
 
 1. Разделить узкие проверяемые предложения на независимые изменения: portable owner snapshots, исходные teacher receipts/архив, folded exact shadow и scoped native source controls.
 2. Проверить на актуальном main и отдельной разрешённой версии полного организма. Не смешивать с экспериментальными политиками. Добавить проверку corruption, memory budget, concurrency/ABA, rollback и source lifecycle; отдельно измерить peak RSS, latency, throughput при реальных распределениях запросов.
 3. Только после независимого G3/private corpus и hardware разрешения оценивать глобальные улучшения. Не менять main или веса автоматически. Отрицательные и смешанные эксперименты хранятся как доказательства, а не включаются в runtime.
 4. Повторно проверить actual source acquisition budget. Приоритет — достоверность и устойчивость, а не минимальные байты или число фаз.
 
-## 5. Проверенные источники и навигация
+## 6. Проверенные источники и навигация
 
 Реестр и матрица содержат ссылки на первичные работы (NeurIPS, ICML, ICLR, Nature Communications, ESA, EMNLP, журналы и авторские preprints), а также публичные source asset receipts. Например [BrainTrace](https://www.nature.com/articles/s41467-026-68453-w), [SpikingLM](https://proceedings.mlr.press/v306/liang26ae.html), [Bullet Trains](https://proceedings.mlr.press/v306/morrill26a.html), [Google Research Sleep framework](https://www.research.google/blog/the-sleep-framework-a-new-way-for-llms-to-retain-knowledge-in-continual-learning/), [ZipLLM](https://arxiv.org/abs/2505.06252). Источники формируют гипотезы; собственные реальные Lane-измерения отделены от результатов статей.
 
