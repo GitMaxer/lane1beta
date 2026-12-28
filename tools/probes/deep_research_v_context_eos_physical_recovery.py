@@ -32,17 +32,18 @@ def pacing(core,extra,rows):
         if had:setattr(core,name,prior)
         else:delattr(core,name)
 @torch.no_grad()
-def actual_recovery_free(core,cases,extra):
+def actual_recovery_free(core,cases,extra,*,mode="native",max_tokens=3):
     rows=[];obs=[];used=0;before=data_sha256(core.export_runtime_state())
     for c in cases:
         row=[];tick=_native_clock(core);gc=GenerationCase(c.case_id,c.family_id,c.prompt,(core.decode_tokens(list(c.target_ids[:-1])).strip(),))
         with core.evaluation_context():
             with pacing(core,extra,row):
                 with _observe_raw_eos(core,strict=True) as receipts:
-                    native=core.pure_neural_generate_response(c.prompt,max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=extra,release_adaptation=False)
+                    native=core.pure_neural_generate_response(c.prompt,max_tokens=max_tokens,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=extra,release_adaptation=False,**({"query_preparation_mode":mode} if mode!="native" else {}))
             elapsed=_native_clock(core)-tick
-            verified=validate_recovery_rollout(core,gc,native,receipts,start_tick=tick,end_tick=tick+elapsed,max_tokens=3,extra_windows=extra,dwell_rows=[v["dwell"] for v in row])
-            r=score_raw_generation(gc,native,eos_token_id=core.eos_token_id,physical_ticks=elapsed,max_tokens=3,expected_vocab_count=len(core.spiking_language_loop.token_ids))
+            if mode!="native" and native.get("query_preparation_mode")!=mode:raise RuntimeError("actual recovery query mode mismatch")
+            verified=validate_recovery_rollout(core,gc,native,receipts,start_tick=tick,end_tick=tick+elapsed,max_tokens=max_tokens,extra_windows=extra,dwell_rows=[v["dwell"] for v in row])
+            r=score_raw_generation(gc,native,eos_token_id=core.eos_token_id,physical_ticks=elapsed,max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             r.update(verified);r["expected_ids"]=c.target_ids;r["completed_exact"]=tuple(r["decision_ids"])==c.target_ids and r["learned_eos"] and not r["eventless_decisions"];r["first_correct"]=bool(r["decision_ids"] and r["decision_ids"][0]==c.target_ids[0]);r["recovery"]=native["mesh_recovery"]
             rows.append(r);obs.extend(row);used+=elapsed
         if _native_clock(core)!=tick:raise RuntimeError("actual recovery rollback clock")
