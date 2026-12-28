@@ -13,7 +13,7 @@ import torch
 from ziwago.cortex import spiking_language as sl
 
 @torch.no_grad()
-def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None,mode="both",orthogonal=None,audit_support=False,competition=None):
+def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.25,content_margin=.1,stop_margin=.1,guard=None,mode="both",orthogonal=None,audit_support=False,competition=None,freeze_eos=False):
     if (weights.ndim!=2 or read.ndim!=1 or scores.ndim!=1 or weights.shape!=(len(read),len(scores))
         or type(target) is not int or type(eos) is not int or not 0<=target<len(scores) or not 0<=eos<len(scores)
         or mode not in ("both","content_only","termination_only") or len(scores)<3 or not 0<gain<=2.5 or not 1<=cap<=2
@@ -22,6 +22,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         raise ValueError("invalid bounded local split geometry")
     if competition is not None and (competition not in ("target","rival","paired","fixed_k","waterfill") or orthogonal is None or mode!="both" or not audit_support):
         raise ValueError("competitive protocol requires full orthogonal teacher audit")
+    if type(freeze_eos) is not bool:raise ValueError("EOS freeze must be explicit bool")
     x=read.to(weights)
     x2=float(x.double().square().sum())
     if not math.isfinite(x2) or x2<=1e-12:raise ValueError("nonzero observed feature required")
@@ -92,7 +93,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         if target==eos:
             others=s.clone();others[eos]=-torch.inf
             gap=float(s[eos]-others.max())
-            a=0. if mode=="content_only" else bounded(stop_margin-gap)
+            a=0. if mode=="content_only" or freeze_eos else bounded(stop_margin-gap)
             new_eos=change(eos,a) if a else float(s[eos])
             after_role=new_eos-float(others.max())
             receipt=dict(role="STOP",target=target,eos=eos,role_margin_before=gap,
@@ -116,7 +117,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
                 others[int(col)]=change(int(col),step)
             after_content=new_target-float(others.max())
             e_gap=new_target-float(s[eos])
-            b=0. if mode=="content_only" else bounded(stop_margin-e_gap)
+            b=0. if mode=="content_only" or freeze_eos else bounded(stop_margin-e_gap)
             new_eos=change(eos,-b) if b else float(s[eos])
             after_role=new_target-new_eos
             receipt=dict(role="CONTINUE",target=target,eos=eos,role_margin_before=e_gap,
@@ -125,7 +126,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         requested_content_sq=step_norm_sq*(receipt["content_step"]**2+rival_sq)
         if competition is not None and requested_content_sq>step_norm_sq*gain**2+1e-10:
             raise RuntimeError("joint content-step budget exceeded")
-        receipt.update(mode=mode,actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
+        receipt.update(mode=mode,freeze_eos=freeze_eos,actual_columns=sorted(original),actual_delta_norm=math.sqrt(sum(v*v for v in applied.values())),
                        requested_delta_norm=math.sqrt(step_norm_sq*(receipt["content_step"]**2+rival_sq+receipt["eos_step"]**2)),
                        guard_rows=guard_rows,orthogonal_geometry=geometry,orthogonal_rows=orthogonal_rows,attainable_support=support,
                        competition=competition,competitive_rival=competitive_rival,rival_step=rival_step,
@@ -140,7 +141,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
     return receipt
 
 @contextmanager
-def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None,retract=False,audit_support=False,competition=None):
+def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None,retract=False,audit_support=False,competition=None,freeze_eos=False):
     """Native credit validation remains stock; only actual projector call patched."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("full vocabulary and EOS must be registered")
@@ -190,7 +191,7 @@ def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_m
             raise RuntimeError("current local readout not actual native score receipt")
         active["call_count"]+=1
         r=local_split_delta(weights,features,active["scores"],active["target"],eos,gain=float(gain),
-                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard,mode=mode,orthogonal=orthogonal,audit_support=audit_support,competition=competition)
+                 anchor_norms=norms,cap=cap,content_margin=content_margin,stop_margin=stop_margin,guard=guard,mode=mode,orthogonal=orthogonal,audit_support=audit_support,competition=competition,freeze_eos=freeze_eos)
         active["local"]=r
         return r["requested_delta_norm"],r["actual_delta_norm"]
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
