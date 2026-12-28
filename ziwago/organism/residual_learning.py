@@ -8,10 +8,13 @@ from .episodic_residual import ARMS, ResidualBank, BLEND
 
 
 class ResidualLearningSession:
-    def __init__(self, core, bank, arm, *, agreement_gate=False):
+    def __init__(self, core, bank, arm, *, agreement_gate=False,codec_mode=None):
         if (not isinstance(bank,ResidualBank) or bank.core is not core or not bank.sealed or arm not in ARMS
                 or type(agreement_gate) is not bool or agreement_gate and arm!="residual_stored"):
             raise ValueError("Residual learning needs an owner-bound sealed bank")
+        if codec_mode not in (None,"audit","qualified") or codec_mode=="qualified" and not agreement_gate:
+            raise ValueError("Codec qualification requires agreement-gated teacher")
+        self.codec_mode=codec_mode
         self.core=core
         self.residual_bank=bank
         self.arm=arm
@@ -30,6 +33,7 @@ class ResidualLearningSession:
                 or not core.chemistry.is_awake or getattr(core,"_evaluation_depth",0)
                 or cortical_learning is not True or hippocampal_learning is not False
                 or include_auxiliary_heads is not True or ablation or source_gains is not None
+                or self.codec_mode is not None and core.temporal_mode!="normal"
                 or current_training_scope(core) is None or type(pos) is not int or pos!=len(self.rows)
                 or len(prefix)!=pos or (pos and list(prefix[:-1])!=self.rows[-1]["prefix"])):
             raise RuntimeError("Invalid native residual teacher window")
@@ -58,13 +62,19 @@ class ResidualLearningSession:
                     or residual["stored_activity"]["last_tick"]>=ticks[0]))
                 or (residual["status"]!="applied" and residual["alpha"]!=0)):
             raise RuntimeError("Invalid residual input intervention")
+        if self.codec_mode is not None:
+            codec=residual.get("codec",{})
+            if (codec.get("mode")!=self.codec_mode or codec["actual"]["input_sha256"]!=data_sha256(out.presented_input)
+                    or any(codec["actual"][k]!=codec["selected"][k] for k in codec["actual"])
+                    or self.codec_mode=="qualified" and residual["status"]=="applied" and not codec["selected"]["distinct"]):
+                raise RuntimeError("Invalid same-history codec receipt")
         if self.agreement_gate:
             from .episodic_residual import agreement_alpha
             if residual.get("agreement_gate") is not True:
                 raise RuntimeError("Missing residual agreement provenance")
             base=residual["alpha_unqualified"]
             if base is not None and (residual["agreement_scale"]!=max(0.,residual["residual_cosine"])
-                    or residual["alpha"]!=agreement_alpha(base,residual["residual_cosine"])):
+                    or residual["alpha"]!=agreement_alpha(base,residual["residual_cosine"])*(residual["codec"]["fraction"] if self.codec_mode=="qualified" else 1.)):
                 raise RuntimeError("Invalid residual agreement dose")
         row={"position":pos,"prefix":list(prefix),"residual":dict(residual),"physical_ticks":ticks,
              "eligibility":eligibility,"input_sha256":data_sha256(out.presented_input)}

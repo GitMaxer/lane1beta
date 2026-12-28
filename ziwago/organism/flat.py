@@ -2044,7 +2044,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if rank.get(current, 0) < rank[status]:
             record["training_status"] = status
 
-    def _transmit_temporal_vector(self, vector: torch.Tensor) -> torch.Tensor:
+    def _transmit_temporal_vector(self, vector: torch.Tensor, *, codec_receipt=None) -> torch.Tensor:
         if self.temporal_mode == "bypass":
             return vector
         if self.temporal_mode not in {"normal", "jitter", "drop", "shuffle"}:
@@ -2066,7 +2066,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         decoded, report = self.temporal_codec.decode_roles_from_theta_spike_train(events, return_report=True)
         self.last_temporal_report = {"mode": self.temporal_mode, "event_count": int(events.count_nonzero()),
                                      "availability_fraction": report["availability_fraction"], "loss_fraction": report["loss_fraction"]}
-        return F.normalize(decoded[name].to(vector), dim=0)
+        result = F.normalize(decoded[name].to(vector), dim=0)
+        if codec_receipt is not None:
+            from .trainer_handoff import data_sha256
+            codec_receipt.update(event_sha256=data_sha256(events), input_sha256=data_sha256(result))
+        return result
 
     def to(self, device):
         """Move all live tensor state owned by this Flat organism to ``device``.
@@ -3252,6 +3256,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     ro.w_ca3_attractors, syntax_query, previous[-1])
         if residual_training is not None:
             from .episodic_residual import residual_context
+            passive_apical = apical_context
             residual_probe = residual_training
             apical_context, wave60_residual = residual_context(
                 self, residual_probe, apical_ctx, prefix, pos, apical_context,
@@ -3313,7 +3318,26 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
             ], dim=0).sum(dim=0)
             mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
-        token_input = self._transmit_temporal_vector(mesh_state)
+        if residual_training is not None and residual_training.codec_mode is not None:
+            from .codec_residual import qualify
+            passive_mesh = F.normalize(mesh_base_state + passive_apical.to(q_vec), p=2, dim=0)
+            def rebuild(fraction):
+                cue, receipt = residual_context(
+                    self, residual_probe, apical_ctx, prefix, pos, passive_apical,
+                    ro.w_ca3_attractors, syntax_query, previous[-1],
+                    agreement_gate=True, dose_fraction=fraction)
+                return F.normalize(mesh_base_state + cue.to(q_vec), p=2, dim=0), receipt
+            mesh_state, wave60_residual = qualify(self.temporal_codec, passive_mesh, mesh_state,
+                wave60_residual, residual_training.codec_mode, rebuild)
+            actual = {}
+            token_input = self._transmit_temporal_vector(mesh_state, codec_receipt=actual)
+            codec = wave60_residual["codec"]
+            if any(actual[k] != codec["selected"][k] for k in actual):
+                raise RuntimeError("Counterfactual codec preview differs from native transmission")
+            codec["actual"] = actual
+            context_norms["ca3"] = wave60_residual["norm_after"]
+        else:
+            token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
             "readout_context_candidates": len(readout_token_ids),

@@ -22,6 +22,7 @@ CAPACITY=("paced_persistent","paced_capacity_strict","paced_capacity_borrow")
 LEAD_CAPACITY=("paced_persistent","paced_fixed_lead","paced_adaptive_lead")
 AGREEMENT_ARMS=("residual_observe","residual_stored","residual_stored_agreement")
 CONTACT_CAPACITY=("paced_adaptive_lead","paced_post_strict","paced_post_fallback")
+CODEC_ARMS=("residual_observe","residual_stored_agreement","residual_stored_codec")
 
 
 def training_summary(lessons):
@@ -107,15 +108,16 @@ def capacity_summary(branches):
 
 
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8,wave62=False,wave63=False):
+                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool and type(wave63) is bool and not (wave62 and wave63),"Invalid residual learning schedule")
-    teacher_arms=AGREEMENT_ARMS if (wave62 or wave63) else ARMS
-    capacity_arms=CONTACT_CAPACITY if wave63 else LEAD_CAPACITY if wave62 else CAPACITY
-    lead_audit=wave62 or wave63
-    acquisition_contacts={} if wave63 else None
+             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool and type(wave63) is bool and type(wave63b) is bool and sum((wave62,wave63,wave63b))<=1,"Invalid residual learning schedule")
+    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63) else ARMS
+    capacity_arms=CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
+    lead_audit=wave62 or wave63 or wave63b
+    contact_audit=wave63 or wave63b
+    acquisition_contacts={} if contact_audit else None
     plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     bank=ResidualBank(core)
     learned=export_native_bundle(core)["export_sha256"]
@@ -160,7 +162,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 policy={"paced_capacity_strict":"strict","paced_capacity_borrow":"borrow"}.get(name)
                 lead={"paced_fixed_lead":"fixed_lead","paced_adaptive_lead":"adaptive_lead"}.get(name)
                 contact_policy=None
-                if wave63 and paced:
+                if contact_audit and paced:
                     from ziwago.scco.contact_specialization import ContactPolicy
                     lead="adaptive_lead"
                     contact_policy=ContactPolicy(core,fresh,contact_evidence,{CONTACT_CAPACITY[0]:"observe",CONTACT_CAPACITY[1]:"strict",CONTACT_CAPACITY[2]:"fallback"}[name])
@@ -207,10 +209,11 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
             with _branch(core) as train_start:
                 ctl=deepcopy(controller)
                 lessons=[]
-                contacts=dict(acquisition_contacts) if wave63 and arm==ARMS[0] else None
+                contacts=dict(acquisition_contacts) if contact_audit and arm==ARMS[0] else None
                 for key,pair in zip(keys,pairs,strict=True):
-                    gated=arm=="residual_stored_agreement"
-                    session=ResidualLearningSession(core,bank,"residual_stored" if gated else arm,agreement_gate=gated)
+                    gated=arm in ("residual_stored_agreement","residual_stored_codec")
+                    session=ResidualLearningSession(core,bank,"residual_stored" if gated else arm,agreement_gate=gated,
+                        codec_mode=("qualified" if arm=="residual_stored_codec" else "audit") if wave63b else None)
                     row=native_sequence_lesson(core,pair,key,2,full_sequence=True,
                         physiology="calcium_feedback",max_ticks=remaining(),transition_controller=ctl,
                         presentation_namespace="wave57",residual_training=session,contact_evidence=contacts)
@@ -237,6 +240,12 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                         "alpha_unqualified_sum":sum(r.get("alpha_unqualified") or 0. for r in receipts),
                         "agreement_abstentions":sum(r["status"]=="agreement_abstain" for r in receipts),
                         "gated":gated}
+                    if wave63b:
+                        arms[arm]["codec_summary"]={
+                            "applied_distinct":sum(r["status"]=="applied" and r["codec"]["selected"]["distinct"] for r in receipts),
+                            "applied_code_null":sum(r["status"]=="applied" and not r["codec"]["selected"]["distinct"] for r in receipts),
+                            "codec_abstentions":sum(r["status"]=="codec_abstain" for r in receipts),
+                            "fraction_counts":dict(Counter(str(r["codec"]["fraction"]) for r in receipts if r["status"]=="applied"))}
         _require(len({r["start_sha256"] for r in arms.values()})==1 and bank.summary()==sealed,
                  "Unmatched teacher anchor or mutated sealed bank")
         result={"start_sha256":start,"bank":sealed,"seal_tick":seal_tick,"acquisition_lessons":acquired,
@@ -245,10 +254,11 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 "capacity":capacity_summary(capacity)}
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":("native_contact_specialization_codec_kernel_only" if wave63 else
+    return {"protocol":("native_codec_qualified_credit_contact_specialization" if wave63b else
+                        "native_contact_specialization_codec_kernel_only" if wave63 else
                         "native_contact_budget_agreement_gated_credit" if wave62 else
                         "native_capacity_replay_residual_eligibility_learning"),"source_restored":True,
-            "release_permitted":False,**({"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
+            "release_permitted":False,**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
             "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
                 w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])
                 for name,b in waits),"experiment":result}

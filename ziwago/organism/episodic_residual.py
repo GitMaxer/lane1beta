@@ -157,11 +157,13 @@ def agreement_alpha(alpha, cosine):
     return alpha*max(0.,cosine)
 
 
-def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous,*,agreement_gate=False):
+def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous,*,agreement_gate=False,dose_fraction=1.):
     import torch
     import torch.nn.functional as F
     if type(agreement_gate) is not bool or agreement_gate and probe.arm!="residual_stored":
         raise ValueError("Agreement gating requires stored residual teacher")
+    if dose_fraction not in (.25,.5,1.) or dose_fraction!=1. and not agreement_gate:
+        raise ValueError("Invalid codec dose fraction")
     status,alpha_gate=prefix_gate(ctx,prefix,pos,len(poles))
     norm=float(cue.norm())
     row={"arm":probe.arm,"status":status,"alpha":0.,"norm_before":norm,"norm_after":norm,
@@ -201,6 +203,7 @@ def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous,*,agreem
         if not alpha:
             row["status"]="agreement_abstain"
             return cue,row
+    alpha*=dose_fraction
     source=(a if probe.arm=="residual_stored" else b).to(cue)
     out=F.normalize((1-alpha)*F.normalize(cue,dim=0)+alpha*source,dim=0)*norm
     row.update(status="applied",alpha=alpha,norm_after=float(out.norm()))

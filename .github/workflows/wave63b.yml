@@ -1,0 +1,59 @@
+name: Wave63B native integrated TTFS qualification
+
+on:
+  push:
+    paths:
+      - '.github/workflows/wave63b.yml'
+      - 'ziwago/organism/episodic_residual.py'
+      - 'ziwago/organism/residual_learning.py'
+      - 'ziwago/organism/flat.py'
+      - 'ziwago/organism/codec_residual.py'
+      - 'ziwago/scco/contact_specialization.py'
+      - 'ziwago/scco/replay_qualification.py'
+      - 'tools/probes/contextual_sequence.py'
+      - 'ziwago/scco/replay_budget.py'
+      - 'ziwago/scco/fresh_replay.py'
+      - 'tools/probes/residual_learning.py'
+      - 'tools/probes/context_learning.py'
+      - 'tests/test_wave63b*.py'
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: Native Wave63B ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [primary, replication]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Compile Wave63B
+        run: python -m compileall -q ziwago tools tests
+      - name: Verify native replay kernel and Wave63 contracts
+        run: >-
+          python -m pytest -q tests/test_replay_qualification.py
+          tests/test_wave60_residual_replay.py tests/test_wave61_capacity_residual.py tests/test_wave62_contact_budget.py
+          tests/test_wave59_native_shared_interference.py::test_native_mass_cap_actual_inhibitory_and_excitatory
+          tests/test_wave60_native_residual_replay.py::test_native_residual_projection_and_owner_provenance
+          tests/test_wave63_native_codec_specialization.py::test_codec_same_history_and_no_native_report_write
+          tests/test_wave63_native_codec_specialization.py::test_native_specialized_contact_capture
+          tests/test_wave63_native_codec_specialization.py::test_post_empty_only_fallback_and_provenance
+      - name: Measure matched multifamily retention
+        env:
+          WAVE63B_REPORT_DIR: wave63b-reports
+        run: python -m pytest -q -s "tests/test_wave63b_native_codec_qualification.py::test_native_${{ matrix.seed }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave63b-native-${{ matrix.seed }}
+          path: wave63b-reports/*.json
+          if-no-files-found: error
