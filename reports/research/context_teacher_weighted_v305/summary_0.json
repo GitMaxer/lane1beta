@@ -1,0 +1,157 @@
+{
+  "family": "greenhouse",
+  "vocab": 50257,
+  "width": 516,
+  "training_ticks": 64,
+  "training_updates": 16,
+  "teacher_physical_ticks": 88,
+  "teacher": {
+    "stock": {
+      "0": {
+        "n": 8,
+        "correct": 0,
+        "mean_margin": -2.781909793615341
+      },
+      "1": {
+        "n": 8,
+        "correct": 8,
+        "mean_margin": 3.0409679114818573
+      }
+    },
+    "unweighted": {
+      "0": {
+        "n": 8,
+        "correct": 5,
+        "mean_margin": 0.47051580995321274
+      },
+      "1": {
+        "n": 8,
+        "correct": 8,
+        "mean_margin": 0.9924173951148987
+      }
+    },
+    "balanced": {
+      "0": {
+        "n": 8,
+        "correct": 5,
+        "mean_margin": 0.4712994545698166
+      },
+      "1": {
+        "n": 8,
+        "correct": 8,
+        "mean_margin": 0.944718599319458
+      }
+    },
+    "residual_balanced": {
+      "0": {
+        "n": 8,
+        "correct": 5,
+        "mean_margin": 0.4717036485671997
+      },
+      "1": {
+        "n": 8,
+        "correct": 8,
+        "mean_margin": 0.9507225379347801
+      }
+    }
+  },
+  "groups": {
+    "stock:exact": {
+      "n": 4,
+      "exact": 0,
+      "first": 0,
+      "immediate_eos": 4,
+      "learned_eos": 4,
+      "ticks": 20
+    },
+    "stock:paraphrase": {
+      "n": 4,
+      "exact": 0,
+      "first": 0,
+      "immediate_eos": 4,
+      "learned_eos": 4,
+      "ticks": 20
+    },
+    "stock:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 4,
+      "learned_eos": 4,
+      "ticks": 20
+    },
+    "unweighted:exact": {
+      "n": 4,
+      "exact": 3,
+      "first": 3,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "unweighted:paraphrase": {
+      "n": 4,
+      "exact": 3,
+      "first": 3,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "unweighted:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "balanced:exact": {
+      "n": 4,
+      "exact": 3,
+      "first": 3,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "balanced:paraphrase": {
+      "n": 4,
+      "exact": 3,
+      "first": 3,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "balanced:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "residual_balanced:exact": {
+      "n": 4,
+      "exact": 2,
+      "first": 2,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "residual_balanced:paraphrase": {
+      "n": 4,
+      "exact": 3,
+      "first": 3,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    },
+    "residual_balanced:wrong_context": {
+      "n": 4,
+      "exact": null,
+      "first": null,
+      "immediate_eos": 0,
+      "learned_eos": 4,
+      "ticks": 32
+    }
+  },
+  "release_permitted": false
+}
