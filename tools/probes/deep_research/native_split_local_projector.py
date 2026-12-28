@@ -80,7 +80,7 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
     plan=None
     if competition in ("fixed_k","waterfill") and target!=eos:
         from .native_waterfill_local_projector import multi_plan
-        plan=multi_plan(weights,s,target,eos,direction,geometry,anchor_norms,cap,gain,content_margin,competition)
+        plan=multi_plan(weights,s,target,eos,direction,geometry,anchor_norms,cap,gain,content_margin,competition,guard_limit=getattr(orthogonal,"dynamic_limit",None))
     saved={}
     if competition is not None:
         cols={target,eos}
@@ -137,11 +137,12 @@ def local_split_delta(weights,read,scores,target,eos,*,gain,anchor_norms,cap=1.2
         if competition is not None:
             for c,w in saved.items():weights[:,c].copy_(w)
             orthogonal.n_writes=old_count;orthogonal.max_drift=old_drift
+            if hasattr(orthogonal,"restore_guard_columns"):orthogonal.restore_guard_columns(weights,saved)
         raise
     return receipt
 
 @contextmanager
-def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None,retract=False,audit_support=False,competition=None,freeze_eos=False):
+def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_margin=.1,protected_features=None,protected_targets=None,mode="both",source_norms=None,orthogonal_features=None,orthogonal_summary=None,retract=False,audit_support=False,competition=None,freeze_eos=False,dynamic_margin_features=None,dynamic_margin_targets=None):
     """Native credit validation remains stock; only actual projector call patched."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("full vocabulary and EOS must be registered")
@@ -161,9 +162,14 @@ def scoped_split_projector(loop,eos_token_id,*,cap=1.25,content_margin=.1,stop_m
         if retract:
             from .native_retracted_local_projector import RetractedTraceProjector
             orthogonal=RetractedTraceProjector(loop.w_projector,orthogonal_features)
+        elif dynamic_margin_features is not None:
+            from .native_dynamic_margin_projector import DynamicMarginTraceProjector
+            orthogonal=DynamicMarginTraceProjector(loop.w_projector,orthogonal_features,dynamic_margin_features,dynamic_margin_targets,eos)
         else:orthogonal=OrthogonalTraceProjector(loop.w_projector,orthogonal_features)
     elif orthogonal_summary is not None or retract or audit_support:raise ValueError("orthogonal policy requires features")
     if competition is not None and (orthogonal is None or retract or not audit_support):raise ValueError("competition requires directional old-trace control")
+    if (dynamic_margin_features is None)!=(dynamic_margin_targets is None) or (dynamic_margin_features is not None and (orthogonal_features is None or retract)):
+        raise ValueError("dynamic margin requires paired directional traces")
     def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=None):
         nonlocal active
         if owner is not loop:raise RuntimeError("split pilot foreign owner")

@@ -47,7 +47,7 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -62,7 +62,7 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
             core.life.cfg.language_full_window=True;core.life.cfg.ticks_per_token=3
             ids=tuple(sorted(core._id_to_token_raw));core.spiking_language_loop.ensure_tokens(ids);assert len(ids)==50257
             old,new,train_A,_=inventory();Aheld=tuple(c for c in A_reserves() if not c.case_id.startswith("ood-"))
-            Bfacts=b_facts();Bheld=held_B()
+            Bfacts=b_facts() if b_source is None else tuple(b_source);Bheld=held_B() if b_held is None else tuple(b_held)
             train_B=tuple((f"{f.key[0]}-{i}",replace(f,prompt=p)) for f in Bfacts for i,p in enumerate(
                 (f.prompt,f"Element {f.key[0]}: state its chemical symbol.")))
             state.update(A_train=[dict(key=k,prompt=f.prompt,source_record_sha=f.digest()) for k,f in train_A],

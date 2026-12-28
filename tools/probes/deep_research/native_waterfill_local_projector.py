@@ -76,7 +76,7 @@ def maximum_margin(target_score,rival_scores,outside_score,slope,gain,target_cap
     return a,b,achieved
 
 @torch.no_grad()
-def multi_plan(weights,scores,target,eos,direction,geometry,anchor_norms,cap,gain,margin,policy,max_rivals=8):
+def multi_plan(weights,scores,target,eos,direction,geometry,anchor_norms,cap,gain,margin,policy,max_rivals=8,guard_limit=None):
     if policy not in ("fixed_k","waterfill") or not 1<=max_rivals<=16:
         raise ValueError("invalid multi-rival protocol")
     s=scores.detach().double();others=s.clone();others[target]=-torch.inf;others[eos]=-torch.inf
@@ -87,10 +87,15 @@ def multi_plan(weights,scores,target,eos,direction,geometry,anchor_norms,cap,gai
     outside=float(s[order[len(selected)]]) if len(order)>len(selected) else None
     slope=geometry["score_slope"];degenerate=geometry["degenerate"]
     before=tscore-float(others.max())
-    a=0.;b=[0.]*len(selected);achieved=before;tc=0.;bc=[0.]*len(selected)
+    a=0.;b=[0.]*len(selected);achieved=before;tc=0.;bc=[0.]*len(selected);guard_tightened=0
     if selected and not degenerate:
         tc=directional_limit(weights[:,target],direction,float(anchor_norms[target])*cap,gain)
         bc=[directional_limit(weights[:,c],-direction,float(anchor_norms[c])*cap,gain) for c in selected]
+        if guard_limit is not None:
+            tc0=tc;bc0=list(bc)
+            tc=guard_limit(target,direction,tc)
+            bc=[guard_limit(c,-direction,v) for c,v in zip(selected,bc)]
+            guard_tightened=int(tc<tc0-1e-10)+sum(x<y-1e-10 for x,y in zip(bc,bc0))
         if policy=="fixed_k":
             # Same cap K and joint requested norm; uniform suppression of the
             # actual violating top K, independent column clips by the owner.
@@ -104,4 +109,4 @@ def multi_plan(weights,scores,target,eos,direction,geometry,anchor_norms,cap,gai
                 selected_rivals=selected,selected_scores=rivals,outside_score=outside,max_rivals=max_rivals,
                 target_direction_cap=tc,rival_direction_caps=bc,expected_full_margin=achieved,
                 initial_full_margin=before,desired_margin=margin,actual_positive_rivals=sum(v>0 for v in b),
-                requested_coeff_norm=math.hypot(a,*b),gain=gain)
+                requested_coeff_norm=math.hypot(a,*b),gain=gain,dynamic_caps_tightened=guard_tightened)
