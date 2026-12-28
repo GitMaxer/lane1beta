@@ -158,7 +158,7 @@ def audit(raw):
                 fit_post=metrics([r for r in a["after"] if r["key"] in train]),
                 held_post=metrics([r for r in a["after"] if r["key"] in held]),
                 recovery=recovered,states=states,rollouts=rollouts,physical_ticks=ticks,decoder_frames=frames,active_zones=sorted(zones),
-                controls={p:metrics([r for r in a["controls"] if r["cues"][0]["mode"]==p and r["bucket_mode"]!="native" and r["world"]!="future"]) for p in ("epistemic_permuted","signed","constant","native")}))
+                controls={p:metrics([r for r in a["controls"] if r["cues"][0]["mode"]==p and r["bucket_mode"]!="native" and r["world"]!="future"]) for p in ("epistemic_permuted","epistemic_simplex_permuted","signed","constant","native")}))
     return results
 
 def main():

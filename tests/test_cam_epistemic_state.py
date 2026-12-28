@@ -76,3 +76,76 @@ def test_native_archive_multistate_geometry_and_recovery():
     assert len(coreset["rows"])==3 and all(len(r["candidates"])==6 and all(c["status"]=="certified_infeasible" for c in r["candidates"]) for r in coreset["rows"])
     raw["fixtures"][0]["arms"]["epistemic"]["update"]["simplex_weights"][0]=-1.
     with pytest.raises(AssertionError):audit(raw)
+
+
+def test_regular_simplex_preserves_support_and_factor_identity():
+    from ziwago.research.cam_epistemic_state import SIMPLEX_CODES
+    x=torch.arange(1.,65.);x=x/x.norm()
+    assert torch.equal(epistemic_cue(x,"supported",1.),epistemic_cue(x,"supported",1.,geometry="simplex"))
+    out={k:epistemic_cue(x,k,1.,geometry="simplex") for k in STATES}
+    assert len({tuple(v.tolist()) for v in out.values()})==len(STATES)
+    for k,v in out.items():
+        assert abs(float(x@v)-2**-.5)<1e-6
+        assert torch.equal(epistemic_cue(x,k,1.,geometry="simplex",permuted=True),out[PERMUTED[k]])
+    # Three task-family axis prototypes are equiangular in the codebook.
+    coords=torch.tensor([SIMPLEX_CODES[k][:2] for k in ("supported","conflict","pending")])
+    assert torch.allclose(coords@coords.T,torch.eye(3)*1.5-.5,atol=1e-6)
+
+
+def test_archived_simplex_no_write_and_training_only_coresets():
+    import gzip,hashlib,json
+    from pathlib import Path
+    from tools.probes.cam_epistemic_transfer_audit import audit
+    base=Path(__file__).resolve().parents[1]/"docs/archive"
+    buf=gzip.decompress((base/"cam_phase97_epistemic_simplex_2026-12-28.json.gz").read_bytes())
+    raw=json.loads(buf);checksum=hashlib.sha256(buf).hexdigest()
+    rows=audit(raw)
+    assert [r["seed"] for r in rows]==[1103,1123,1139]
+    assert sum(r["rollouts"] for r in rows)==119
+    assert all(r["certificate"]["status"]=="certified_infeasible" and r["certificate"]["writes"]==0 for r in rows)
+    prior=json.loads((base/"cam_phase97_epistemic_simplex_audit_2026-12-28.json").read_text())
+    assert prior["raw_sha256"]==checksum
+    assert all(r["certificate"]["upper"]==pytest.approx(p["certificate"]["upper"],abs=1e-8) for r,p in zip(rows,prior["rows"],strict=True))
+    for suffix in ("envelope","coreset"):
+        a=json.loads((base/f"cam_phase97_epistemic_simplex_{suffix}_2026-12-28.json").read_text())
+        assert a["raw_sha256"]==checksum
+        if suffix=="coreset":assert all(all(x["status"]=="certified_infeasible" for x in r["candidates"]) for r in a["rows"])
+
+
+def test_yoked_native_second_recovery_is_a_physical_not_output_claim():
+    import gzip,hashlib,json
+    from pathlib import Path
+    from tools.probes.cam_epistemic_yoked_audit import audit
+    base=Path(__file__).resolve().parents[1]/"docs/archive"
+    buf=gzip.decompress((base/"cam_phase97_yoked_recovery_2026-12-28.json.gz").read_bytes())
+    raw=json.loads(buf);saved=json.loads((base/"cam_phase97_yoked_recovery_audit_2026-12-28.json").read_text())
+    assert saved["raw_sha256"]==hashlib.sha256(buf).hexdigest()
+    rows=audit(raw)
+    assert rows==saved["rows"]
+    known=[p for r in rows for p in r["pairs"] if p["known"] and "expand" in p["stages"]]
+    invalid=[p for r in rows for p in r["pairs"] if not p["known"]]
+    assert len(known)==5 and len(invalid)==8
+    assert all(not p["stages"]["native"]["supported"] and p["stages"]["expand"]["supported"] for p in known)
+    assert all(not p["stages"]["expand"]["completed_correct"] for p in known)
+    assert all(not s["supported"] for p in invalid for s in p["stages"].values())
+
+
+def test_detached_guard_witness_keeps_required_eos_margin_but_never_installs():
+    import gzip,hashlib,json
+    from pathlib import Path
+    from tools.probes.cam_epistemic_terminal_guard_envelope import envelope
+    W=torch.zeros((3,3));W[2,2]=2.;X=torch.eye(3)[:2].clone();Y=torch.tensor([0,1]);T=torch.eye(3)[2:].clone()
+    before=W.clone();r=envelope(W,X,Y,T,2,.75,1.)
+    assert r["status"]=="feasible_witness_no_install" and r["fit_margin"]>=.15 and r["terminal_min_margin"]>=1.5
+    assert r["terminal_drift"]<=1 and r["norm"]<=2 and torch.equal(W,before)
+    base=Path(__file__).resolve().parents[1]/"docs/archive"
+    entries=[]
+    for cohort in ("pilot","fresh","simplex"):
+        buf=gzip.decompress((base/f"cam_phase97_epistemic_{cohort}_2026-12-28.json.gz").read_bytes())
+        a=json.loads((base/f"cam_phase97_epistemic_{cohort}_terminal_guard_2026-12-28.json").read_text())
+        assert a["raw_sha256"]==hashlib.sha256(buf).hexdigest()
+        entries.extend(a["rows"])
+    assert len(entries)==7 and all(not r["installed"] for r in entries)
+    strict=[g for r in entries for g in r["guards"] if g["alpha"]==.5 and g["drift_cap"]==1.5]
+    assert len(strict)==7 and all(g["status"]=="feasible_witness_no_install" and g["fit_margin"]>=.15 and g["terminal_margin_slack"]>=0 and g["terminal_drift"]<=1.5 and g["norm"]<=2 for g in strict)
+    assert sum(g["status"]=="feasible_witness_no_install" for r in entries for g in r["guards"] if g["alpha"]==.75 and g["drift_cap"] is None)==4

@@ -23,6 +23,18 @@ CODES={
 }
 # Predeclared label-independent permutation of categorical carrier codes.
 PERMUTED=dict(zip(STATES,("conflict","supported","unknown","pending","not_resident","searched_miss"),strict=True))
+# Alternative preregistered regular-simplex task-family geometry. The three
+# coarse physiological states have pairwise cosine -1/2 before reason
+# contrasts; bounded contrasts preserve the individualized scope reasons.
+_SQ3=math.sqrt(3.)/2.
+SIMPLEX_CODES={
+    "supported":(1.,0.,0.,0.),
+    "pending":(-.5,-_SQ3,0.,-.25),
+    "searched_miss":(-.5,-_SQ3,0.,.25),
+    "conflict":(-.5,_SQ3,.25,0.),
+    "unknown":(-.5,_SQ3,-.25,0.),
+    "not_resident":(-.5,-_SQ3,.25,0.),
+}
 
 
 def classify_state(status,eligible,supported,elapsed,blocks):
@@ -39,10 +51,10 @@ def classify_state(status,eligible,supported,elapsed,blocks):
     return "searched_miss" if elapsed>blocks else "pending"
 
 
-def epistemic_cue(mesh,state,gain,*,permuted=False):
+def epistemic_cue(mesh,state,gain,*,permuted=False,geometry="factor"):
     if (type(mesh) is not torch.Tensor or mesh.ndim!=1 or len(mesh)<5
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or state not in CODES or type(gain) not in (int,float)
+            or state not in CODES or geometry not in ("factor","simplex") or type(gain) not in (int,float)
             or not math.isfinite(gain) or not 0<=gain<=1 or type(permuted) is not bool):
         raise ValueError("Bounded exact finite epistemic cue required")
     if gain==0 or float(mesh.norm())<=1e-8:return mesh
@@ -57,6 +69,7 @@ def epistemic_cue(mesh,state,gain,*,permuted=False):
         for b in basis:v=v-torch.dot(v,b)*b
         if float(v.norm())<=1e-8:return mesh
         basis.append(F.normalize(v,dim=0))
-    code=torch.tensor(CODES[PERMUTED[state] if permuted else state],dtype=n.dtype,device=n.device)
+    codes=CODES if geometry=="factor" else SIMPLEX_CODES
+    code=torch.tensor(codes[PERMUTED[state] if permuted else state],dtype=n.dtype,device=n.device)
     tangent=F.normalize(torch.stack(basis,dim=1)@code,dim=0)
     return F.normalize(n+gain*tangent,dim=0)

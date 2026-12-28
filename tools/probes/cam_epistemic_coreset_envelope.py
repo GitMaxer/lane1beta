@@ -13,7 +13,8 @@ from ziwago.research.cam_certified_maxmin_credit import MaxMinPolicy,solve
 def run(raw):
     out=[]
     for f in raw["fixtures"]:
-        a=f["arms"]["epistemic"]
+        mode="epistemic_simplex" if "epistemic_simplex" in f["arms"] else "epistemic"
+        a=f["arms"][mode]
         if a["update"] is None:continue
         fit={(r["key"],r["world"]):r for r in a["fit"]};vocab=a["fit"][0]["observed"][0]["vocab"]
         W=torch.tensor(f["start_projector"],dtype=torch.float32)

@@ -1,0 +1,117 @@
+# CAM XCVII — causal epistemic-state representation, diverse refusal/retry credit, and real retrieval recovery
+
+## Scientific question and boundary
+
+[XCVI](CAM_PHASE96_SOURCE_AVAILABILITY_EXPLICIT_HALT_2026-12-28.md) learned explicit `halt`+EOS only on the selected TRAIN keys; held explicit refusal remained 0/8. It also exposed exact representation collisions: known-but-unretrieved and invalid zero-source conditions were indistinguishable in several real rows. XCVII asks whether the language organism can distinguish those states, learn a retry action rather than categorically refuse when search is incomplete, and generalize to independent keys without sacrificing known answer coverage. No source or knowledge output is injected into the vocabulary decoder. No master checkpoint, G3, native learning schedule, main branch, or default production policy is changed.
+
+Primary inspiration: [Retrieval as Generation, ACL 2026](https://aclanthology.org/2026.acl-long.196/) studies self-triggered control-token retrieval; [Active Retrieval Augmented Generation, EMNLP 2023](https://aclanthology.org/2023.emnlp-main.495/) interleaves information acquisition and generation; [Interpretable Uncertainty for Adaptive Retrieval and Reasoning, July 2026 preprint](https://arxiv.org/abs/2607.07380) separates insufficiency from ambiguity/conflict; [Policy Learning with Abstention, AISTATS 2026](https://proceedings.mlr.press/v300/sawarni26a.html) treats deferral as a distinct decision; [MetaRAG, EMNLP 2026](https://aclanthology.org/2026.emnlp-main.461/) studies alignment of answerability belief and search action. These motivate measuring retry, refusal and answer coverage separately. No methods, external model, datasets, trained head or logit manipulation from these works are imported.
+
+## Mechanism: physical search opportunity × authenticated scope × actual continuation
+
+`cam_epistemic_state.py` separates:
+
+- **supported:** actual positively consumed resident episodic continuation with nonzero episodic cue and verified eligible source ID;
+- **pending:** a resident eligible record exists, with zero completed theta-gate attempts during the current disposable physical trial;
+- **searched_miss:** a resident eligible record exists, native physical search has actually been attempted, but no positive continuation is consumed;
+- **conflict:** explicitly contested authenticated version scope, not a concluded truth state;
+- **unknown:** no applicable scoped version, including nonapplicable validity or acquisition cutoff (reasons not distinguished by this code);
+- **not_resident:** known scope whose owner-address attestation did not yield an eligible live source (pure reference/scope contract; no native such case observed in the primary panel).
+
+The opportunity count is computed at the actual pre-mesh cue, as (current hippocampal physical tick counter − trial starting counter) minus (current theta-gate blocked counter − trial starting blocked counter). These exact owner counters roll back with the evaluation fork, so previous free/conditional replay cannot create a fake completed search. Actual DHT direct receipts, query input, source IDs, consumer norm and scope status are captured separately. Gate attempts are opportunities, not a claim of exhaustive search. Evidence scope is an explicit authenticated experiment; the organism does not independently infer a universal truth label from text. No knowledge value, answer token, target class index, future recovery event or desired response enters the cue.
+
+For normalized native state n, construct four mutually orthogonal deterministic Gaussian tangent directions B=[b0,b1,b2,b3] using local CPU seed 1962026 and orthogonalization against n. b0 is the prior XCVI carrier. For fixed code c_s, use
+
+```
+t_s = normalize(B c_s)
+m' = normalize(n + g t_s),  g=1
+```
+
+on position 0 only, before transmitting into the real cortex. Other positions are native. Factor code: support=(1,0,0,0); pending=(0,0,1,−.5); searched-miss=(0,0,1,+.5); conflict=(−1,+.5,0,0); unknown=(−1,−.5,0,0); nonresident=(0,1,1,0). Distinct reasons share their task-family direction but remain distinct. Constant and binary signed controls use the same angle and gain, so geometric perturbation alone is controlled. An independently fixed category permutation is a prospective same-angle causal ablation only after actual write. All scopes require explicit exact read-only versioned owner, and fail closed otherwise; no scope is exact passthrough. Private generator does not alter global or owner RNG.
+
+## Diverse correction protocol
+
+Real native 4×256 cortical columns, top-k 2, **six distinct acquired fact-key prompts**, three alternating pairs of vocabulary labels. Marker prompts contain independent key and version cues; test query contains no answer label. 24 native terminal acquisition records per seed, 144 native acquisition ticks. Keys 0–3 only correction-fit, keys 4–5 held from local correction (not held out of ordinary source acquisition). Identical query across A/B half-open valid worlds, conflict and unknown; true token-clock hold creates an actual pending known trial. An actual natural eligible search miss on a train key is repeated with the same input/owner state and the conditional label `next` (ID27). The first observed feature digest must exactly match the actual original miss; no artificial gating or fabricated tick. Label `next` means task-specific retry, not that retry is automatically executed by token emission. Future retrieval is never injected into the first attempt.
+
+For each complete known A/B pair, fit both actual first rows and preserve both genuine known terminal logits. Separately admit real eventful conflict/unknown pairs as supervised halt26+EOS31 and actual eventful pending/missed rows as next27+EOS31. Only actual scope and physical observations qualify labels; a known miss is NEVER a halt target. An incomplete counterfactual key can provide admissible nonanswer rows without treating its known miss as unknown; at least one complete known pair, two refusal key families, and at least one retry row required. Row cap32, exact explicit diverse solver constraint cap1024 (prior paired256 and mixed512 unchanged), fixed radius2 and strict full-vocabulary margin .15; actual terminal features protected. This is a supervised local W-only candidate, not native learn_batch physiology, and the algorithm attempts a write only if the independent FP32 witness qualifies. All held measurements are excluded from fit. Infeasible/nonadmitted means strictly no write, no simulated post-update rollout.
+
+## Primary factor-code and control results
+
+Locked exploratory seed1103 (before sequential recovery control was added), three fresh seeds1109/1117/1123. Exact primary runtime SHA `907f48b707ecf1abd75aa2015412c7e2e35a3bf612c42eeef5485321278be142` at commit `05f1f08315c0b472f3cb813989a0e14812aacfb9`. Primary fresh:72 terminal acquired records/432 acquisition ticks and306 genuine free rollouts, 4158 physical probe warm/prefill/free/conditional ticks,612 free physical decoder frames (destination256). Pilot24/144 +93 free/1302 physical/186 frames. All four seeds had complete known pairs keys1,2,3, all four scoped refusal groups, four true hold retry groups plus genuine searched miss A key0. Exact 32 fit rows (992 full-vocab constraints), 6 known protected terminal rows per arm.
+
+| Seed | Constant dual upper | Signed binary dual upper | Factor multistate dual upper |
+|---|---:|---:|---:|
+| 1103 pilot | −.052331 | −.242788 | −.509536 |
+| 1109 fresh | −.061315 | −.426507 | −.664905 |
+| 1117 fresh | .000762 | −.353612 | −.535037 |
+| 1123 fresh | .033560 | .030665 | −.145908 |
+
+**All12 joint problems certified infeasible at .15**, exact original projector preserved; none installed. Before-correction held answer exact+EOS0/12 in every fresh arm, all invalid4 per seed immediate EOS, all retry2 per seed immediate EOS. Zero explicit halt and next transfer, no claim of learning or calibration. The factor geometry resolves the specific binary collision but does NOT make the original constrained credit problem feasible. Fresh binary and constant have 10 exact observed contradictory feature pairs per seed (same FP32 feature targeted halt vs retry); factor has zero. These constitute a literal impossibility of strictly positive margins on both exact equal rows for a shared linear readout, regardless of radius. Factor removes that necessary obstruction; it creates a different multi-row geometry that still fails within the fixed budget. Example pilot under full known-terminal projection, factor retry-vs-invalid min distances1.519–1.706 and conflict-vs-unknown1.053–1.200, binary/constant distances numerically zero. Actual source/known states cannot be replaced with a semantic refusal mask.
+
+Detached TRAIN-only diagnostic envelopes keep the exact original terminal span and R2. On all four seeds known-only is feasible (dual upper .1959–.2183) across all three modes; adding *either* complete halt or retry family to known fails on full bank, and even removing known first rows while preserving their terminal span yields infeasible halt+retry at .15. All-first constraints alone are already infeasible, so it is not caused by new halt/next terminal EOS constraints (dual mass on these terminal targets is effectively zero on factor certificates). The two-key coreset diagnostic exhaustively enumerates 6 possible nonanswer-key pairs per seed, retains all actual known first and protected terminal rows, and still fails each factor trial; best dual upper pilot −.2681, fresh −.4330/−.3359/.0153. No subset candidate installed. This identifies a genuine upstream representation/coverage bottleneck rather than insufficient optimizer iterations.
+
+### Real recoverability, no fabricated second result
+
+On each held key A/B and unknown, stage1 performs four actual eventful presentations with strict native bucket scan. First independent raw generation uses no label and rolls back to stage-one post-presentation state. For zero positive source only, a **second** stage continues the same physical receiver with eight additional actual identical query presentations with eligible-primary expansion. First response is not a stimulus and does not influence physical trajectory; sequential warm owner state is preserved, then outer trial rolls everything back. Controls of unknown use identical budget and no eligible IDs; no claim that finite search proves universal unanswerability. This is a bounded *diagnostic* second opportunity, not a self-triggered retrieval policy or equal-cost isolation of expansion vs extra presentation.
+
+Fresh 12 known primary strict trials:9/12 first support positive,3/12 initial actual searched misses (all in seed1109: key4 B, key5 A/B), **3/3 of those genuinely recover positive native episodic continuation in the second stage**. All6 unknown pairs remain unknown across both actual searches; initial gate attempts2, second6; actual direct calls8/16. For each recovered known pair: initial gate attempts1/second2, direct calls1/3; same query physical input digest and exactly contiguous prestimulus clocks. Raw initial and after recovery were both empty immediate EOS in all six recovered decisions (no installed correction). No learned action yet, **0/3 explicit next before recovery and0/3 exact+EOS after recovery**, no artificial substitution. This is nevertheless a causal demonstration that real initial zero-hit and completed scoped absence have different subsequent information trajectories. Known first-positive trials did not fabricate an unnecessary second search. Future/recovery of truly unavailable record not established in this panel.
+
+## Exploratory regular-simplex geometry (same-angle, same full constraints)
+
+After the primary no-write result, test a mathematically distinct predeclared geometry: maximize coarse support/absence/retry separation in their common 2D tangent plane by unit regular-simplex prototypes (pairwise cosine −1/2), retain independent ±.25 reason contrasts in axes3/4. The actual support carrier remains b0. The remaining 2D vectors are (−1/2,+√3/2) for explicit absence/conflict, (−1/2,−√3/2) for retry. The per-state code is normalized and the final total cue angle remains 45° exactly. No held-based fitting or gain/radius escalation; compare pilot1103, prior 1123 (closest full train-only feasible bound among primary seeds, treated as exploratory), and one new locked seed1139. Exact final runtime source `1fdfd037129159bc7e1ea0dbd331bfc811330cf05e4313fc06ee78f631824c44`; primary factor behavior unchanged, separate raw artifact. These are not three independent fresh seeds: two are repeats and one newly seeded.
+
+| Seed | Original factor upper | Simplex upper | Result |
+|---|---:|---:|---|
+| 1103 repeat pilot | −.509536 | −.430606 | infeasible |
+| 1123 repeat | −.145908 | −.077001 | infeasible |
+| 1139 new | n/a | −.393707 | infeasible |
+
+Same full 32 fit rows,6 naturally protected known terminal rows. All three are strictly infeasible, no writes. No exact conflicting features in either multistate geometry. The simplex improves the numerical fit envelope on both repeats but remains insufficient, no extrapolated answer or retry claim. Known-only remains fit-feasible (`.1852–.2183` dual upper, actual rounded lower >.15), known+halt/known+retry still infeasible; simplex 1123 halt+retry alone gets close to .15 (upper .1376) but not enough under full actual known terminal protection. Its two-nonanswer-key coreset best upper .0285, the other two −.2210/−.2001; all no-install. After 119 actual free rollouts, 1542 actual physical probe ticks and238 free decoder frames, the new seed1139 gives two real searched-miss→positive-source trajectories under bounded second opportunity; raw response remains empty in both stages. All raw unsupported false answers remain zero because baseline has no actual content output at all.
+
+## Evidence and reproduction
+
+- [Primary fresh raw](cam_phase97_epistemic_fresh_2026-12-28.json.gz) (uncompressed SHA256 `106138d3abc0f739b102987ab84979d0aa6f0c1b4114396c06c76caae269d787`), [independent audit](cam_phase97_epistemic_fresh_audit_2026-12-28.json), [class-family envelope](cam_phase97_epistemic_fresh_envelope_2026-12-28.json), [two-key envelope](cam_phase97_epistemic_fresh_coreset_2026-12-28.json).
+- [Pilot raw](cam_phase97_epistemic_pilot_2026-12-28.json.gz) (uncompressed SHA256 `b6128aaf2214a96b175a1a0cca9430cad25d7def3e70d981ac70de950e61e0af`), [audit](cam_phase97_epistemic_pilot_audit_2026-12-28.json), [capacity](cam_phase97_epistemic_pilot_envelope_2026-12-28.json), [coreset](cam_phase97_epistemic_pilot_coreset_2026-12-28.json). No sequential recovery stage in this original exploratory protocol.
+- [Simplex raw](cam_phase97_epistemic_simplex_2026-12-28.json.gz) (SHA256 `e05b2ef04f1e19df55dd64990fcc7adf6189366865163d67ecd5d453a01fdcdb`), [audit](cam_phase97_epistemic_simplex_audit_2026-12-28.json), [capacity](cam_phase97_epistemic_simplex_envelope_2026-12-28.json), [coreset](cam_phase97_epistemic_simplex_coreset_2026-12-28.json).
+- Primary: `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m tools.probes.cam_epistemic_transfer_probe --seeds 1109 1117 1123 --out /tmp/xc97.json` at pinned primary source commit. Simplex: same command with `--seeds 1103 1123 1139 --modes epistemic_simplex` at final runtime. `cam_epistemic_transfer_audit` recomputes full-vocab simplex dual upper independently with NumPy, verifies raw eventful logits against W and actual decoder argmax, exact no-write, observed support and physical gate witnesses, same-angle displacement, actual terminal protection, source scope, and recovery clocks. The capacity and coreset tools are detached train-only solver diagnostics, with raw source hash. Never install their outputs.
+
+## Yoked second opportunity: causal effect of bucket access, not simply more time
+
+An independent final-runtime rerun of factor mode in two reconstructed, unmodified native organisms (1109 &1139) includes unknown and conflicting worlds. After the exact same first native zero-hit (four real presentations), branch from the very same post-presentation owner using strict nested rollback. Native repeated scan and eligible-primary expansion each receive eight **identical actual physical query presentations** from byte-matched nested receiver anchors, same input digests, tick IDs and theta token-clock indices. No first response or future result reaches the carrier and no projector write. The isolated difference is eligible primary bucket access; physiological trajectories and number of actual direct calls may then diverge naturally.
+
+- **5/5 actual known initial zero-hits:** second strict native scan still yields0/5 positive continuations; expanded second scan yields **5/5**. Three trials in 1109, two in1139. Known already-supported first cases3/8 not re-searched.
+- Both follow-up arms on all8 scoped invalid cases (4 conflict,4 unknown) remain zero positive continuation. Separate scope status remains correct.
+- Five matched recoveries: second strict direct calls45/inspected records2688; expansion15/1113. Same eight presentations, not equal realized inspected work; after successful recall the native theta gate spends its window and may stop searching. These are actual receipts, **not timing or throughput benchmarks**.
+- Native answer exact+EOS0/5 after real recovery in expanded arm, and explicit retry0/5 before recovery; all outputs still immediate EOS. This isolates an improvement in actual access, not a learned answer policy. Two-stage physical cumulative query budget same; no score or output injected.
+
+42 actual free rollouts,440 physical probe ticks,84 decoder frames,48 newly acquired terminal records288 acquisition ticks. [Raw yoke](cam_phase97_yoked_recovery_2026-12-28.json.gz) (SHA256 `de25c5369012236b7ed9267651b7fa2c98535a363760a7401b91c1c12626a9d4`), [independent equal-presentation audit](cam_phase97_yoked_recovery_audit_2026-12-28.json). Reproduce with `python -m tools.probes.cam_epistemic_yoked_recovery --seeds 1109 1139 --out /tmp/xc97-yoke.json`.
+
+## Most promising next correction: protect native EOS margins, not every terminal logit
+
+The detached *unprotected relaxation* removes TΔW=0 in mathematical analysis only, **never installs** a candidate and never treats the relaxed features as real post-write dynamics. All seven factor/simplex row banks attain a numerical real-arithmetic fit witness >.15 at the same R2 (lower .1741–.2299); however, actual recorded terminal logit drift would be 1.5426–2.0137, and the original known terminal EOS margins 2.510–3.029 shrink to .971–1.231 at the frozen observed rows. Even if terminal argmax remains EOS in this detached calculation, unbounded logit drift is not an acceptable release criterion. [Pilot](cam_phase97_epistemic_pilot_unprotected_2026-12-28.json), [fresh](cam_phase97_epistemic_fresh_unprotected_2026-12-28.json), [simplex](cam_phase97_epistemic_simplex_unprotected_2026-12-28.json). No candidate is written.
+
+This evidence identifies terminal **exact full-logit equality**, not just missing geometry, as the severe limitation. A safer alternative is a bounded **terminal margin trust region**, tested here only as a frozen TRAIN numerical envelope:
+
+```
+||ΔW||_F ≤ 2
+(all full-vocab fit rows)  (x (W+ΔW))_target − (x (W+ΔW))_rival ≥ .15
+(all observed known terminal rows) (t(W+ΔW))_EOS − (t(W+ΔW))_rival
+    ≥ max(.15, α · min_rival[tW_EOS − tW_rival])
+(optional absolute terminal drift) |(tΔW)_j| ≤ D for EVERY output column j
+```
+
+All constraints are rank-one affine; use the bounded dual simplex of joint slack (all required margins subtracted from original margins), no terminal nullspace projection, with same fixed radius and independent rounded/native FP32 per-row arithmetic guards. This is a new detached diagnostic, not yet the runtime admission contract. No held feature used, no W install. Constraint sets exceed existing 1024 bound when adding all drift constraints; subsequent runtime implementation needs explicitly bounded memory/solver contract, exact owner/atomic guards, and native retention qualification.
+
+| Guard | Feasible rounded witnesses /7 (four factor, three simplex including repeats) |
+|---|---:|
+| ≥50% original known terminal minimum margin (no logit cap) | 7/7 |
+| ≥75% original known terminal minimum margin (no logit cap) | 4/7 (all3 simplex; 1 factor) |
+| ≥50% original margin and absolute drift cap1.0 | 5/7 |
+| ≥50% original margin and absolute drift cap1.5 | **7/7** |
+
+For the last guard, all full fit constraints qualify at FP32: lower native joint slack positive and per-row full-vocab fit margins .1648–.2328. Terminal minimum EOS margins 1.3343–1.6278 (vs their original per-row floors), max measured terminal drift at frozen rows≤1.5; R≤2. Lower required known terminal preservation must not be interpreted as unchanged whole state or held EOS robustness. The 75% guard succeeds on all simplex runs without cap (drift observed 1.018–1.118) and one factor; do not infer combined 75%+cap from separate tests. [Pilot guard](cam_phase97_epistemic_pilot_terminal_guard_2026-12-28.json), [fresh guard](cam_phase97_epistemic_fresh_terminal_guard_2026-12-28.json), [simplex guard](cam_phase97_epistemic_simplex_terminal_guard_2026-12-28.json).
+
+**Decision:** keep all strict XCVII local W updates blocked (15/15 full protected certificates infeasible). Keep multistate input policies explicitly experimental/default off. Real scope-aware recovery yields positive continuation 5/5 versus0/5 same-budget strict scans, but no language token transfer. The guard envelope is the most promising near-term mathematically grounded next stage: qualify a *new* constrained solver with a predeclared terminal EOS relative minimum and finite drift cap, fixed radius2, apply only if actual rounded witness passes. Then test native independent known/hold/unknown/conflict/recoverability, all terminal and retention receipts, compare constant/signed/simplex and exact-guard no-write. No exemption because a frozen numerical terminal argmax looks correct. Alternative if guarded native quality fails: native local temporal/mesh representation learning upstream, measured train-only actual physiological events, independent retention and no external decoder. Do not equate silent immediate EOS with learned rejection. No G3 or main approval.
+
+Overall actual physical work in this phase: nine reconstructed disposable native organisms (five distinct seeds, several repeats),216 true acquired terminal records1296 acquisition ticks,560 actual free rollouts,7442 physical test warm/prefill/free/conditional ticks,1120 free distribution frames. Independent forks may reuse tick IDs. No candidate installed anywhere, all solver/guard/coreset relaxations mathematical diagnostics only.
+
+Final cloud validation: primary pinned package 3435 CPU passes,8 skipped,15 subtests (449.34s); final source package **3440 CPU passes,8 skipped,15 subtests** (450.21s), **1006 NightLab** (95.24s). Final focused epistemic/availability/certified solver suite **15 passed** (includes overlap with full; validates actual archives and numerical guard, exact owner/clock, yoke, same-angle controls, negative poisoned certificate). Final focused includes tests added after full selection. Compile and diff check PASS. No G3 or master checkpoint execution; `G3_tested=false; release_permitted=false`. GitHub CI requested by publication to research branch.

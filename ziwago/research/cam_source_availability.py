@@ -1,7 +1,8 @@
 """Experimental, owner-scoped availability cue before the physical mesh.
 
-The only varying bit is whether an actual positive scoped episodic continuation
-contributed a nonzero cue. It is not a truth/confidence certificate. No target,
+Binary modes vary by an actual positive scoped episodic continuation; optional
+factorized modes also use authenticated scope and physical gate receipts.
+These are not truth/confidence certificates. No target,
 token embedding, answer label, or vocabulary column enters this transform.
 """
 from contextlib import contextmanager
@@ -19,7 +20,7 @@ class AvailabilityPolicy:
     mode: str = "native"
     gain: float = 0.
     def __post_init__(self):
-        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted")
+        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted", "epistemic_simplex", "epistemic_simplex_permuted")
                 or type(self.gain) not in (int, float)
                 or not math.isfinite(self.gain) or not 0 <= self.gain <= 1
                 or (self.mode == "native" and self.gain != 0)):
@@ -31,7 +32,7 @@ def availability_cue(mesh, supported, policy):
     if (type(policy) is not AvailabilityPolicy or type(supported) is not bool
             or type(mesh) is not torch.Tensor or mesh.ndim != 1
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted")):
+            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted")):
         raise ValueError("Exact finite mesh and measured support required")
     if policy.mode == "native" or policy.gain == 0:
         return mesh
@@ -62,7 +63,7 @@ def source_availability_trial(core, policy, *, disposable=False, observe_states=
         raise ValueError("Authenticated resident version scope required")
     rows = []
     baseline = None
-    if observe_states or policy.mode in ("epistemic","epistemic_permuted"):
+    if observe_states or policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
         if bound.get("scope_status") not in ("known","known_not_resident","conflict","unknown"):
             raise ValueError("Single-key authenticated resolution required")
         hippo=core.life.hippo
@@ -101,8 +102,9 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
         state=classify_state(bound["scope_status"],bool(bound["allowed"]),supported,elapsed,blocks)
         state_receipt=dict(state=state,scope_status=bound["scope_status"],elapsed_hippo_ticks=elapsed,
                            blocked_hippo_ticks=blocks,gate_attempts=attempts)
-    if policy.mode in ("epistemic","epistemic_permuted"):
-        result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode=="epistemic_permuted") if position==0 else mesh
+    if policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
+        result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"),
+                            geometry="simplex" if "simplex" in policy.mode else "factor") if position==0 else mesh
     else:
         result = availability_cue(mesh, supported, policy) if position == 0 else mesh
     rows.append(dict(**state_receipt,position=position, source_ids=ids, episodic_norm=norm,

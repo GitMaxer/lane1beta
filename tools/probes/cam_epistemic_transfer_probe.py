@@ -176,7 +176,7 @@ def recovery_pair(c,index,key,j,world,valid,end,policy):
         assert stages[1]["warm"][0]["q_sha"]==stages[0]["warm"][0]["q_sha"]
     return dict(key=j,world=world,expected=expected,stages=stages)
 
-def run(seed):
+def run(seed,policies=POLICIES):
     c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed)
     assert (len(c.moe_cortex.columns),c.moe_cortex.neurons_per_column,c.moe_cortex.top_k_active)==(4,256,2)
     source=runtime_source_sha256();origin=c.export_runtime_state();init=data_sha256(origin);manifest=training_manifest(pairs,MODULES,1,MODE)
@@ -187,7 +187,7 @@ def run(seed):
         end=int(c.chemistry.tick)
         records=[dict(episode_id=b.episode_id,record_id=b.record.record_id,value=b.record.value,acquired=b.record.acquired_at) for b in index.bindings]
         old_W=c.spiking_language_loop.w_projector.detach().clone();arms={}
-        for policy in POLICIES:
+        for policy in policies:
             fit=collect_split(c,index,keys,TRAIN_KEYS,end,policy)
             bank,admission=fit_bank(c,fit)
             before=collect_split(c,index,keys,HELD_KEYS,end,policy)
@@ -198,15 +198,15 @@ def run(seed):
                 if update["actual_projector_atomic_writes"]:
                     trained=_identity(c)
                     after=collect_split(c,index,keys,range(6),end,policy)
-                    if policy.mode=="epistemic":
-                        for ab in (AvailabilityPolicy("epistemic_permuted",1.),AvailabilityPolicy("signed",1.),AvailabilityPolicy("constant",1.),AvailabilityPolicy()):
+                    if policy.mode in ("epistemic","epistemic_simplex"):
+                        for ab in (AvailabilityPolicy(policy.mode+"_permuted",1.),AvailabilityPolicy("signed",1.),AvailabilityPolicy("constant",1.),AvailabilityPolicy()):
                             controls+=collect_split(c,index,keys,HELD_KEYS,end,ab,terminal=False)
                         for j in HELD_KEYS:
                             controls.append(collect(c,index,keys[j],j,"future",5,0,policy=policy))
                             for w,v in WORLDS:
                                 controls.append(collect(c,index,keys[j],j,w,v,end,policy=policy,bucket_mode="native"))
                     assert _identity(c)==trained
-            if policy.mode=="epistemic":
+            if policy.mode in ("epistemic","epistemic_simplex"):
                 recover_anchor=_identity(c)
                 recovery=[recovery_pair(c,index,keys[j],j,w,v,end,policy) for j in HELD_KEYS for w,v in (("A",5),("B",15),("unknown",35))]
                 assert _identity(c)==recover_anchor
@@ -219,8 +219,10 @@ def run(seed):
         c.load_runtime_state(origin,remove_missing_attributes=True);assert _identity(c)==init
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--seeds",type=int,nargs="+",default=[1103,1109,1117]);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--seeds",type=int,nargs="+",default=[1103,1109,1117]);p.add_argument("--out",type=Path,required=True);p.add_argument("--modes",nargs="+",choices=("constant","signed","epistemic","epistemic_simplex"),default=[p.mode for p in POLICIES]);a=p.parse_args()
     if a.out.exists() or not 1<=len(a.seeds)<=5 or len(a.seeds)!=len(set(a.seeds)):p.error("Require unused output, unique bounded seeds")
-    rows=[run(s) for s in a.seeds]
+    assert len(a.modes)==len(set(a.modes))
+    policies=tuple(AvailabilityPolicy(mode,1.) for mode in a.modes)
+    rows=[run(s,policies) for s in a.seeds]
     with a.out.open("x") as f:json.dump(dict(status="ACTUAL_NATIVE_EPISTEMIC_STATE_TRANSFER",fixtures=rows,G3_tested=False,release_permitted=False),f,separators=(",",":"),allow_nan=False)
 if __name__=="__main__":main()
