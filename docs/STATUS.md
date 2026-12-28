@@ -1775,3 +1775,52 @@ DHT/versioned knowledge commitment and old/current/revision retention.
 Regression: 143 targeted tests passed; installed pytest/anyio deprecation
 warning only. V.14 full observation parity tests and default native
 seam/rollback/causal controls included.
+
+## Deep Research V.16 — actual versioned native episode transactions
+
+New `native_revision.py` applies immutable version metadata to a real
+bounded CPU DualHippocampus `store_episode` transaction. Exact owner and
+journal preconditions, native identity and four address binding, history
+and CA3 matrix preservation, capacity refusal, full rollback with RNG on
+failure. No external answer generator and no native default change.
+Prior V.2 read-only route now can be populated *as new native observations
+arrive* rather than binding only to a preloaded fixed fixture. The owner
+is real disposable native hippocampus; metadata remains externally
+attested. Revisions append, never silently overwrite old memory.
+
+5 seed × 8 synthetic families × 3 sequential versions (20 A→B→A,
+20 retrospective effective-time revisions), plus 5 independent contested
+observations. **125 successful actual resident/DHT adds**, all previous
+resident bytes, epoch history, DHT addresses and CA3 matrices protected
+at each append; 125 final residents across five distinct owners.
+No native eviction or direct synaptic update. Before capacity pressure,
+5/5 actual replay capacity refusals with identical owner digests;
+unit tests additionally exercise index capacity, stale precondition,
+duplicate payload and failure after native mutation with exact rollback.
+
+| Actual native evidence check | Result |
+|---|---:|
+| Total queries | 605 |
+| Known expected version already recalled with positive evidence | 440/440 |
+| Unique expected positive owner before route | 0/440 |
+| Unique expected positive owner after route | 440/440 |
+| Current / historical effective-time queries | 120/120 each |
+| Known-before-latest (known subset) | 80/80 |
+| Retroactive world-time queries | 120/120 |
+| Never-known / contested / knowledge-before-first | 165/165 empty |
+| Competing positive owners, all queries | 2,505 → 0 |
+
+Example seed179 stage0 family0: actual recall IDs [0,7,1,2,3], five
+positive owners, current version ID0/token100; route retains only
+ID0/token100 at unchanged native vote. After independent conflicting
+revision at stage3: actual recalls [0,8,16,24,7] and 5 positive owners,
+route contested and returns no evidence. No claim of improved raw recall
+(440/440 expected already recalled), ground-truth inference or natural
+language output accuracy. Full raw writes/reads and journal manifests:
+`reports/research/native_revision_v16/`. Native master and G3 untouched;
+release remains forbidden. Next phase: temporal-order memory and
+multiscale state with native dynamics and matched-byte controls.
+
+Regression: 148 targeted tests passed (including 5 transactional revision
+cases, previous state/retention, native seam and rollback checks); one
+installed pytest/anyio deprecation warning.

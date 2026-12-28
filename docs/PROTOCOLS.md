@@ -1590,3 +1590,40 @@ not matched budget. Report exact free answers, learned EOS, eventless,
 retention, per-block closure, scope veto, paired gains and losses; no
 promotion solely on an aggregate improvement. Actual observed prefix
 traces and costs in `reports/research/position_budget_v15`.
+
+## Deep Research V.16 — transactional native version admission
+
+Opt-in `native_revision.append_native_revision` is an isolated bounded
+CPU DualHippocampus experiment. The immutable journal carries only
+EpisodeVersion metadata and NativeVersionBinding; no values or tokens
+are stored in the separate journal. Pass exact expected journal and
+logical owner SHA; caller supplies directed semantic key, source
+chronology, world interval, recorded-at time and explicit supersession.
+Use existing `store_episode` to allocate actual DHT owner and replay
+payload; never construct DHT ID or inject answer evidence. Before write
+validate all existing journal bindings, lineage and spare resident and
+DHT capacity; refuse pressure rather than delete history automatically.
+No concurrent writers; not a persistent distributed transaction.
+
+Require one additional live resident and DHT ID, unchanged prior episode
+bytes/epochs/addresses and CA3 matrix bytes, exact new native binding,
+unchanged global CPU RNG. Snapshot and restore the whole logical owner
+and RNG on native rejection, exception or validation failure; return new
+journal only after all checks. Full owner pre/post digests and journal
+pre/post digests form an audit receipt. A failed restore is an error,
+not approval or permission to continue using a damaged receiver. Tested
+rollback includes exception after physical write and tampering an old
+payload. No claim that factual metadata is autonomously inferred or that
+CA3 synaptic plasticity has been upgraded; only native episode storage
+and current/historical selection ownership are changed in this probe.
+
+`tools/probes/deep_research_v_native_revision.py`: seeds 179,181,191,193,197,
+eight distinct families, three successive native observations each
+(intentional exact per-family address collision; half A→B→A, half
+retrospective effective-time correction). At each stage evaluate actual
+DHT/PPR/CA3 continuation evidence for current, historical effective time,
+knowledge-before-latest, retroactive world-1, and never-known. Add one
+independent contested observation per seed; require abstention and never
+inject a candidate absent from native recall. Separate capacity refusal
+and stale/duplicate/tampered post-write rollback tests. This is native
+memory evidence, not free natural-language generation or G3 validation.
