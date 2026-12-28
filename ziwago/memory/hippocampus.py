@@ -2521,6 +2521,8 @@ class SBCVSAShardedHippocampus:
         проходом по каждому эпизоду в каждом шарде; при нуле просмотренных
         записей отношение математически не определено и возвращается как None.
         """
+        from ..research.cam_dht_version import dht_eligible_if_scoped, record_dht_version_if_scoped
+        cam_allowed = dht_eligible_if_scoped(self)
         n_probes = self.adaptive_num_probes(ca1_mismatch)
         candidate_scores: Dict[int, float] = {}
         candidate_shards: Dict[int, set] = {}
@@ -2564,6 +2566,8 @@ class SBCVSAShardedHippocampus:
                         if stored_code != canonical and tuple(stored_code) != tuple(canonical):
                             continue
                     seen_in_shard.add(ep_id)
+                    if cam_allowed is not None and ep_id not in cam_allowed:
+                        continue
                     if similarity_cache is None:
                         sim = similarity_fn(q_code, stored_code, sparse_activity=(s_idx == 1))
                     else:
@@ -2584,6 +2588,7 @@ class SBCVSAShardedHippocampus:
 
         ranked = heapq.nsmallest(max(1, top_k), candidate_scores.items(),
                                  key=lambda kv: (-kv[1], kv[0]))
+        record_dht_version_if_scoped(self, ranked, inspected_records)
         flat_scan_records = len(self.episodes_vsa) * self.n_shards
         speedup = (round(float(flat_scan_records) / float(inspected_records), 3)
                    if flat_scan_records > 0 and inspected_records > 0 else None)
