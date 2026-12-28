@@ -1,0 +1,17 @@
+# V596 — real-source multi-BPE teacher capture and calibrated STOP/CONTINUE margin
+
+A bounded final single-seed diagnostic, not native activation. Seed 5961, actual 2×128 Coincidence core, full GPT-2 BPE vocabulary 50,257, full teacher temporal window (3 ticks/token), 10 real integrated IUPAC source observations / 95 physical ticks and 25 native updates. Latest-revision four source facts and two unchanged controls form six training questions; independent held-out paraphrases for evaluation. This reuses the established `native_full_vocab_retention.py` source-sphere and actual physical-window receipt mechanisms, extends their single-token capture to actual multi-BPE source target sequences, with genuine target-blind first prefill observed before teacher continuation. No external answer routing. No native file changes. Source owner window explicitly closed before same-disposable-owner evaluation/fit, exact non-W and anchor restore checked.
+
+[Probe](../../../tools/probes/native_source_margin_v596.py) captures 13 actual eventful teacher positions (7 content, 6 terminal EOS), 81 physical capture ticks including target-blind discarded scout. The stock raw winner is EOS at **all 13 captured positions**, despite actual physical content features. Two equal bounded 12-step projected source-sphere fits using same anchor and exact train captures: full vocabulary CE vs CE plus supervised joint raw margin 0.1 (CONTINUE: correct content exceeds EOS; STOP: EOS exceeds strongest full-vocabulary other token). No fixed output mask or forced length. Only eight supported columns can change; 50,249 unsupported columns preserved byte-exact in each fit. Full norm/untouched competitors verified. Current source owner has no live journal rebound after closing; evaluation exact restored non-W state throughout and original projector restored at end.
+
+| Fit | CONTINUE train positions meeting 0.1 margin | STOP meeting 0.1 margin | Min CONTINUE margin | Held-out completed correct |
+|---|---:|---:|---:|---:|
+| Stock | 0/7 | 6/6 | −4.2481 | 0/6 |
+| Source-sphere CE | 0/7 | 6/6 | −3.4081 | 0/6 |
+| Source-sphere CE + joint margin | 3/7 | 6/6 | −1.8341 | 0/6 |
+
+CE train objective 107.443→95.030 and joint objective 136.183→102.699 (objectives differ, do not compare absolute values across arms). 12 accepted steps each; supported norm max errors ~2e-8/9e-9. All 18 held-out actual free generations consume 90 physical ticks, all immediately EOS/empty, none exact content or completed correct. Improved supervised train margin on 3 of 7 positions **is not a free answer improvement**. No change admitted for release. One seed with six known-source training prompts and novel held-out paraphrases; no training generalization or retention score on zero baseline. Next gate: broaden independent factual train families, use actual eventful source capture and matched validation-only margin/credit tuning, require revised held-out complete answers and meaningful old/unrelated controls. No decoding patch.
+
+[Raw capture, fit and rollout evidence](summary.json). Actual probe elapsed ~106 s; all source, training and raw generation evidence retained; original owner anchor restored. Existing full-vocab fit/receipt tests selected on actual main overlay separately, not full suite.
+
+Current receiver `66bd740a94804974921c4d4e96e6f6cfeeb805ce`: [236 selected tests passed](current_main_pytest.txt), including existing full-vocabulary fit probe and prior cycle checks. [STEPGUARD gate](source_gate.txt) unchanged. No native edits.
