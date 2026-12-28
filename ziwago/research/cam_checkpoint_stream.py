@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 _MAGIC=b"CAMSTRM1"
+_TYPED_MAGIC=b"CAMSTRM2"
 _HEADER=struct.Struct("<8sQQI32s32s")
 _RECORD=struct.Struct("<BIIQ")
 _LIMIT=8*1024**3
@@ -96,25 +97,36 @@ def _exclusive_temp(path):
     path=Path(path);fd,tmp=tempfile.mkstemp(prefix=".cam-stream-",dir=path.parent)
     return fd,tmp,path
 
-def create_stream_delta(reference_path,target_path,delta_path,*,chunk_size=1<<20,max_size=_LIMIT,adjacent_refs=False):
+def create_stream_delta(reference_path,target_path,delta_path,*,chunk_size=1<<20,max_size=_LIMIT,adjacent_refs=False,
+                        reference_attestation=None,target_attestation=None):
     if (type(chunk_size) is not int or not _CHUNK_MIN<=chunk_size<=_CHUNK_MAX or type(max_size) is not int or not 1<=max_size<=_LIMIT or type(adjacent_refs) is not bool):
         raise ValueError("Explicit bounded stream geometry")
     bsize,bsha=_sha_file(reference_path);tsize,tsha=_sha_file(target_path)
     if not 1<=bsize<=max_size or not 1<=tsize<=max_size:raise ValueError("Native checkpoint exceeds streaming bound")
     _,branges=_members(reference_path,bsize,chunk_size);_,tranges=_members(target_path,tsize,chunk_size)
-    exact={};by_id={};similar={}
+    typed=reference_attestation is not None or target_attestation is not None
+    if typed:
+        from .cam_typed_checkpoint import TypedStorageAttestation
+        from .cam_ordered_words import ordered_residual
+        if (type(reference_attestation) is not TypedStorageAttestation or type(target_attestation) is not TypedStorageAttestation
+            or reference_attestation.file_sha256!=bsha.hex() or target_attestation.file_sha256!=tsha.hex() or chunk_size%4):
+            raise ValueError("Exact source-bound typed storage attestations required")
+    exact={};by_id={};similar={};reference_widths={}
     with Path(reference_path).open("rb") as bf:
         for i,(off,n,name,pos) in enumerate(_chunks(branges,bsize,chunk_size)):
             if i>=_MAX_RECORDS:raise ValueError("Bounded reference chunk count")
             if name is None:continue
             raw=_read_at(bf,off,n);exact.setdefault((n,hashlib.sha256(raw).digest()),off);by_id[(name,pos,n)]=off
+            if typed:
+                width=reference_attestation.members.get(name)
+                if width in (2,4):reference_widths[off]=width
             for k,signature in enumerate(_signatures(raw)):
                 offsets=similar.setdefault((n,k,signature),[])
                 if len(offsets)<2:offsets.append(off)
     stats={};count=0;fd,tmp,path=_exclusive_temp(delta_path)
     try:
         with os.fdopen(fd,"wb") as out,Path(reference_path).open("rb") as bf,Path(target_path).open("rb") as tf:
-            out.write(_HEADER.pack(_MAGIC,bsize,tsize,chunk_size,bsha,tsha))
+            out.write(_HEADER.pack(_TYPED_MAGIC if typed else _MAGIC,bsize,tsize,chunk_size,bsha,tsha))
             for off,n,name,pos in _chunks(tranges,tsize,chunk_size):
                 count+=1
                 if count>_MAX_RECORDS:raise ValueError("Bounded target record count")
@@ -142,8 +154,12 @@ def create_stream_delta(reference_path,target_path,delta_path,*,chunk_size=1<<20
                             candidate=by_id.get((f"data/{nearby}",pos,n))
                             if candidate is not None and candidate not in refs and len(refs)<3:refs.append(candidate)
                     for ref in refs:
-                        diff=_xor(raw,_read_at(bf,ref,n));choices.append((3,ref,zlib.compress(diff,6)))
+                        prior=_read_at(bf,ref,n);diff=_xor(raw,prior);choices.append((3,ref,zlib.compress(diff,6)))
                         if n%4==0:choices.append((5,ref,zlib.compress(_plane(diff),6)))
+                        if typed:
+                            width=target_attestation.members.get(name)
+                            if width in (2,4) and reference_widths.get(ref)==width and n%width==0:
+                                choices.append((6 if width==2 else 7,ref,zlib.compress(ordered_residual(raw,prior,width),6)))
                     mode,ref,payload=min(choices,key=lambda v:len(v[2]))
                 out.write(_RECORD.pack(mode,n,len(payload),ref));out.write(payload)
                 row=stats.setdefault(str(mode),dict(records=0,logical_bytes=0,payload_bytes=0));row["records"]+=1;row["logical_bytes"]+=n;row["payload_bytes"]+=len(payload)
@@ -168,16 +184,16 @@ def reconstruct_stream_delta(reference_path,delta_path,target_path,*,trusted_bas
             header=df.read(_HEADER.size)
             if len(header)!=_HEADER.size:raise ValueError("Invalid streaming archive header")
             magic,bs,ts,chunk,base_pin,target_pin=_HEADER.unpack(header)
-            if magic!=_MAGIC or bs!=bsize or base_pin!=bsha or target_pin.hex()!=trusted_target_sha256 or not 1<=ts<=max_size or not _CHUNK_MIN<=chunk<=_CHUNK_MAX:
+            if magic not in (_MAGIC,_TYPED_MAGIC) or bs!=bsize or base_pin!=bsha or target_pin.hex()!=trusted_target_sha256 or not 1<=ts<=max_size or not _CHUNK_MIN<=chunk<=_CHUNK_MAX:
                 raise ValueError("Invalid trusted streaming archive geometry")
             cursor=0;count=0;digest=hashlib.sha256()
             while cursor<ts:
                 meta=df.read(_RECORD.size);count+=1
                 if len(meta)!=_RECORD.size or count>_MAX_RECORDS:raise ValueError("Invalid bounded streaming record")
                 mode,n,pn,ref=_RECORD.unpack(meta)
-                if mode not in range(6) or not 1<=n<=min(chunk,ts-cursor) or not 0<=pn<=n:
+                if mode not in range(8 if magic==_TYPED_MAGIC else 6) or not 1<=n<=min(chunk,ts-cursor) or not 0<=pn<=n:
                     raise ValueError("Invalid record source or payload extent")
-                if mode in (0,3,5):
+                if mode in (0,3,5,6,7):
                     if ref>bsize-n or n>bsize:raise ValueError("Invalid reference extent")
                 elif ref!=0:raise ValueError("Unexpected streaming reference")
                 data=df.read(pn)
@@ -192,6 +208,9 @@ def reconstruct_stream_delta(reference_path,delta_path,target_path,*,trusted_bas
                     raw=_inflate(data,n)
                     if mode in (4,5):raw=_unplane(raw)
                     if mode in (3,5):raw=_xor(raw,_read_at(bf,ref,n))
+                    if mode in (6,7):
+                        from .cam_ordered_words import restore_ordered
+                        raw=restore_ordered(raw,_read_at(bf,ref,n),2 if mode==6 else 4)
                 out.write(raw);digest.update(raw);cursor+=n
             if df.read(1) or cursor!=ts or digest.digest()!=target_pin:raise ValueError("Exact streaming target SHA mismatch")
             out.flush();os.fsync(out.fileno())
