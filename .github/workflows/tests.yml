@@ -27,6 +27,15 @@ jobs:
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
         run: python -m pytest tests -q --collect-only
+      - name: Measure Wave54 native contextual sequence and physiological stabilization
+        env:
+          WAVE54_REPORT_DIR: wave54-reports
+        run: python -m pytest -q -s tests/test_wave54_native_contextual_sequence.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave54-native-contextual-sequence
+          path: wave54-reports/*.json
+          if-no-files-found: error
       - name: Measure Wave53 native read-first teaching and retention
         env:
           WAVE53_REPORT_DIR: wave53-reports
@@ -260,6 +269,7 @@ jobs:
           tests/test_wave51_role_address.py
           tests/test_wave52_adaptive_theta.py
           tests/test_wave53_read_first_consolidation.py
+          tests/test_wave54_contextual_sequence.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py

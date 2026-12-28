@@ -54,11 +54,16 @@ class TokenErrorBalance:
 
 
 class _TrainingScope:
-    def __init__(self, core, max_ticks, balance, episodic_contrast=None):
+    def __init__(self, core, max_ticks, balance, episodic_contrast=None, physiology=None):
         self.core = core
         self.max_ticks = max_ticks
         self.balance = balance
         self.episodic_contrast = episodic_contrast
+        if physiology is None:
+            self.physiology = None
+        else:
+            from .physiological_stabilization import PhysiologicalStabilizer
+            self.physiology = PhysiologicalStabilizer(physiology)
         self.query_rows = []
         self.executed_ticks = 0
         self.errors = TokenErrorBalance()
@@ -93,7 +98,7 @@ def current_training_scope(core, *, physical_tick=False):
 
 
 @contextmanager
-def token_training_scope(core, *, max_ticks, balance, episodic_contrast=None):
+def token_training_scope(core, *, max_ticks, balance, episodic_contrast=None, physiology=None):
     if (type(max_ticks) is not int or not 1 <= max_ticks <= 8192
             or type(balance) is not bool
             or (episodic_contrast is not None and type(episodic_contrast) is not bool)):
@@ -103,7 +108,7 @@ def token_training_scope(core, *, max_ticks, balance, episodic_contrast=None):
     if (getattr(core, "_evaluation_depth", 0) or not core.learning_enabled
             or not core.life.learning_enabled or core.life.training_active):
         raise RuntimeError("Wave50 requires a paused learning-enabled native owner")
-    scope = _TrainingScope(core, max_ticks, balance, episodic_contrast)
+    scope = _TrainingScope(core, max_ticks, balance, episodic_contrast, physiology)
     token = _SCOPE.set(scope)
     try:
         yield scope

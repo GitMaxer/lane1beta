@@ -224,7 +224,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                          disposable=False, rounds=2, max_tokens=4,
                          recovery_extra_windows=1, max_train_ticks=512,
                          max_eval_ticks=4096, max_seconds=300., compare_role_address=False,
-                         compare_adaptive_theta=False, compare_read_first=False):
+                         compare_adaptive_theta=False, compare_read_first=False, compare_contextual_sequence=False):
     """Exact source, four arms, fixed order and opportunities; no held-out fit.
 
     Caller must use an exclusive disposable recipient. Hard tick budgets
@@ -239,10 +239,11 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
              and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
              and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
-    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first))
-             and sum((compare_role_address, compare_adaptive_theta, compare_read_first)) <= 1,
+    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence))
+             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence)) <= 1,
              "Invalid or conflicting query comparison flags")
-    role_comparison = compare_role_address or compare_adaptive_theta or compare_read_first
+    fixed_learned = compare_read_first or compare_contextual_sequence
+    role_comparison = compare_role_address or compare_adaptive_theta or fixed_learned
     for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
         _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
     from tools.probes.memory_resilience import prepare_pressure, prepare_native_pairs
@@ -303,7 +304,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
         assert_current(core, anchor_receipt)
 
     eval_ticks = 0
-    def measure(query_mode="native"):
+    def measure(query_mode="native", *, probe_arm="baseline"):
         nonlocal eval_ticks
         results = {}
         for case_id, (prompt, options, split) in cases.items():
@@ -312,7 +313,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             with core.evaluation_context(strict_content=True):
                 if eval_ticks >= max_eval_ticks:
                     raise TimeoutError("Wave50 evaluation tick budget exhausted")
-                with recall_probe(core, "baseline", max_eval_ticks-eval_ticks,
+                with recall_probe(core, probe_arm, max_eval_ticks-eval_ticks,
                                   capture_context_discrimination=True,
                                   capture_role_addressing=role_comparison) as scope:
                     start = int(core.chemistry.tick)
@@ -344,6 +345,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                     "decoder_ids": output.get("selected_decoder_decision_token_ids"),
                     "diagnostic": d, "first_stage": loc["stage"], "first": first,
                     "selected_ticks": ticks, "executed_ticks": executed}
+                if compare_contextual_sequence:
+                    results[case_id]["wave54_probe"] = {"arm": probe_arm, "actuator_rows": scope.actuator_rows}
                 if role_comparison:
                     query, = scope.query_rows
                     prep = [r for r in scope.hippo_rows if r["tick"] <= query["end_tick"]]
@@ -361,15 +364,15 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
         return results
 
     try:
-        before = measure("role_address_theta" if compare_adaptive_theta or compare_read_first else "native")
+        before = measure("role_address_theta" if compare_adaptive_theta or fixed_learned else "native")
     finally:
         assert_current(core, anchor_receipt)
     reports = {}
-    arms = ({"fixed": (True, False)} if compare_read_first else
+    arms = ({"fixed": (True, False)} if fixed_learned else
             dict.fromkeys(ADAPTIVE_ARMS, (True, False)) if compare_adaptive_theta else
             dict.fromkeys(ROLE_ARMS, (True, False)) if compare_role_address else ARMS)
     for arm, (dendritic, balance) in arms.items():
-        query_mode, contrast = (ADAPTIVE_ARMS[arm] if compare_adaptive_theta or compare_read_first else
+        query_mode, contrast = (ADAPTIVE_ARMS[arm] if compare_adaptive_theta or fixed_learned else
                                 (ROLE_ARMS[arm], None) if compare_role_address else ("native", None))
         check_time()
         assert_current(core, anchor_receipt)
@@ -434,6 +437,14 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                         core, native, [p.key for p in plan.pairs], after, measure=measure,
                         check_time=check_time, max_ticks=max_train_ticks-train_ticks,
                         recovery_extra_windows=recovery_extra_windows)
+                if compare_contextual_sequence:
+                    from tools.probes.contextual_sequence import run_contextual_sequence, continuation_evidence
+                    for row in after.values():
+                        row["wave54_continuation"] = continuation_evidence(row)
+                    reports[arm]["contextual_sequence"] = run_contextual_sequence(
+                        core, native, [p.key for p in plan.pairs], after, measure=measure,
+                        check_time=check_time, max_ticks=max_train_ticks-train_ticks,
+                        recovery_extra_windows=recovery_extra_windows)
                 raise _RollbackArm()
         except _RollbackArm:
             pass
@@ -441,7 +452,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             assert_current(core, anchor_receipt)
     _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
     scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
-    return {"schema": ("ziwago.read_first_consolidation.v1" if compare_read_first else
+    return {"schema": ("ziwago.contextual_sequence.v1" if compare_contextual_sequence else
+                        "ziwago.read_first_consolidation.v1" if compare_read_first else
                         "ziwago.adaptive_theta_credit.v1" if compare_adaptive_theta else
                         "ziwago.role_addressing.v1" if compare_role_address else "ziwago.context_learning.v1"),
             "status": "NATIVE_DIAGNOSTIC_ONLY" if scored else "INCONCLUSIVE_NO_SCORED_MESH_LEARNING",

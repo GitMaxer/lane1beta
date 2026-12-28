@@ -1319,6 +1319,8 @@ class IntegratedOrganism:
         training_scope = current_training_scope(core, physical_tick=True)
         if training_scope is not None:
             training_scope.admit_tick()
+            if training_scope.physiology is not None:
+                capture_refractory_dwell = True
         from .recall_probe import current_probe
         recall_probe = current_probe(core)
         if recall_probe is not None:
@@ -1582,6 +1584,16 @@ class IntegratedOrganism:
             ctx.update(self._volume_h2s_context(h2s_occupancy))
         if recall_probe is not None:
             recall_probe.apply(ctx, chem.phase, chem.tick)
+        # Wave54 is an explicitly scoped training-only receptor intervention.
+        # Read the same last committed measurements the native controller uses;
+        # never mutate the chemical pools or predicted token distribution.
+        if training_scope is not None and training_scope.physiology is not None:
+            training_scope.physiology.apply(
+                ctx, phase=chem.phase, tick=int(chem.tick), source_tick=applied_load_source_tick,
+                calcium=float(self.previous_ca), spike_count=float(self._last_spike_total),
+                cell_count=int(self.n_zones*self.n_neurons), atp_min=float(chem.zone_atp.min()),
+                ado_max=float(chem.zone_ado.max()), energy_threshold=float(chem.cfg.theta_energy),
+                plastic=plastic, chemistry_enabled=chemistry_enabled)
         # I-11 opt-in sleep receptor regulation; chemistry still receives the
         # unmodified measured currents, spikes and calcium on the next tick.
         if metabolic_mode != "off":
