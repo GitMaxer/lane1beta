@@ -100,8 +100,11 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
         blocks=hippo.theta_gate_blocks-baseline[1]
         attempts=elapsed-blocks
         state=classify_state(bound["scope_status"],bool(bound["allowed"]),supported,elapsed,blocks)
+        direct=[r for r in bound["rows"] if "actual_ids" in r]
         state_receipt=dict(state=state,scope_status=bound["scope_status"],elapsed_hippo_ticks=elapsed,
-                           blocked_hippo_ticks=blocks,gate_attempts=attempts)
+                           blocked_hippo_ticks=blocks,gate_attempts=attempts,
+                           actual_direct_calls_at_cue=len(direct),
+                           actual_inspected_at_cue=sum(r["actual_inspected_records"] for r in direct))
     if policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
         result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"),
                             geometry="simplex" if "simplex" in policy.mode else "factor") if position==0 else mesh

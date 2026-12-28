@@ -1,0 +1,179 @@
+"""Experimental, bounded native learned-action controller.
+
+A staged, disposable read-only receiver. Actual raw next+learned EOS plus
+same-query current scoped eligible miss/pending can authorize ONE additional
+physical search. The first decode rolls back to its post-presentation state;
+the next stage uses the original prompt, never generated text. No external
+receipt, answer label, inference hook, logits override, W write or learning.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from contextlib import contextmanager
+import math
+from types import SimpleNamespace
+import torch
+
+from .cam_context import FactKey
+from .cam_dht_version import NativeVersionIndex
+from .cam_eligible_bucket import eligible_bucket_trial
+from .cam_source_availability import AvailabilityPolicy,source_availability_trial
+from .cam_stepwise import _identity
+from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
+
+
+@dataclass(frozen=True)
+class NativeRetryPolicy:
+    mode:str="learned"
+    first_events:bool=True
+    recovery_windows:int=0
+    availability:AvailabilityPolicy=AvailabilityPolicy("epistemic_simplex",1.)
+
+    def __post_init__(self):
+        if (self.mode not in ("none","learned","eligible","always")
+                or type(self.first_events) is not bool
+                or type(self.recovery_windows) is not int or self.recovery_windows not in (0,1)
+                or type(self.availability) is not AvailabilityPolicy):
+            raise ValueError("Bounded native retry policy required")
+
+
+def _exact_action(row,next_id,eos_id):
+    """Typed raw decoder sequence, not surface/substrings or silent prefixes."""
+    ids=row.get("decision_ids")
+    raw=row.get("raw_decisions")
+    return (type(ids) is list and all(type(i) is int for i in ids) and ids==[next_id,eos_id]
+            and row.get("finish_reason")=="learned_eos" and row.get("native_surface_verified") is True
+            and type(raw) is list and len(raw)==2
+            and all(type(r) is dict and r.get("eventful") is True and type(r.get("argmax")) is int
+                    and r.get("argmax")==expected and r.get("selected")==expected
+                    and r.get("status")=="selected_by_search" for r,expected in zip(raw,ids,strict=True))
+    )
+
+
+def _eligibility(first):
+    """Current scoped physical observation, not absence inferred from text."""
+    cue=first["cues"][0];dec=first["decision"]
+    return (cue["position"]==0 and cue["scope_status"]==dec["status"]=="known"
+            and bool(dec["allowed_ids"]) and cue["supported"] is False
+            and cue["state"] in ("pending","searched_miss")
+            and type(cue["gate_attempts"]) is int and cue["gate_attempts"]>=0
+            and cue["elapsed_hippo_ticks"]-cue["blocked_hippo_ticks"]==cue["gate_attempts"]
+            and type(cue["actual_direct_calls_at_cue"]) is int and cue["actual_direct_calls_at_cue"]>=0
+            and ((cue["state"]=="pending")==(cue["gate_attempts"]==0))
+            and ((cue["state"]=="pending")==(cue["actual_direct_calls_at_cue"]==0))
+            and cue["actual_direct_calls_at_cue"]<=sum("actual_ids" in r for r in first["receipts"])
+            and set(cue["source_ids"])<=set(dec["allowed_ids"]))
+
+
+def _choose(first,policy,next_id,eos_id):
+    action=_exact_action(first["free"],next_id,eos_id)
+    eligible=_eligibility(first)
+    if policy.mode=="none":admit=False;why="no_retry_policy"
+    elif policy.mode=="always":admit=True;why="explicit_always_control"
+    elif policy.mode=="eligible":admit=eligible;why="eligible_control" if eligible else "ineligible_control"
+    else:
+        admit=action and eligible
+        why=("learned_exact_eligible" if admit else "blocked_ineligible_action" if action else
+             "missing_learned_action" if eligible else "no_eligible_action")
+    return dict(raw_exact_action=bool(action),eligible_incomplete=bool(eligible),admitted=bool(admit),
+                reason=why,false_trip=bool(action and not eligible),missed_action=bool(eligible and not action))
+
+
+def _raw_generation(core,prompt,recovery_windows):
+    """Unscored actual native trajectory with independent raw ledger validation."""
+    from ziwago.evaluation.native_generation_probe import _observe_raw_eos,_validate_observed_rollout,_native_clock
+    from ziwago.research.cam_delivery import observe_fast_release,validate_fast_release
+    start=_native_clock(core);prior=_identity(core)
+    with core.evaluation_context(strict_content=True):
+        with observe_fast_release(core) as observed_release,_observe_raw_eos(core,strict=True,detailed=True) as receipts:
+            generated=core.pure_neural_generate_response(prompt,max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,
+                        mesh_recovery_extra_windows=recovery_windows,release_adaptation=True,query_preparation_mode="consistent")
+        end=_native_clock(core)
+        verified=_validate_observed_rollout(core,SimpleNamespace(prompt=prompt),generated,receipts,start_tick=start,end_tick=end,
+                         max_tokens=3,release_adaptation=True,recovery_windows=recovery_windows,detailed=True)
+        validate_fast_release(generated,observed_release,True)
+        if (generated.get("generation_route")!="beam_decoder" or generated.get("main_beam_entered") is not True
+                or generated.get("online_dopamine_imprinted_tokens")!=0 or generated.get("anti_repeat_heuristics_enabled") is not False
+                or generated.get("legacy_ngram_request",{}).get("active") is not False
+                or generated.get("query_preparation_mode")!="consistent"
+                or not 1<=end-start<=256):
+            raise RuntimeError("Unexpected native action trajectory or budget")
+        ids=list(generated["selected_decoder_decision_token_ids"])
+        raw=[]
+        for t,r in zip(generated["token_evidence_trace"],receipts,strict=True):
+            raw.append(dict(position=r["position"],prefix=list(r["prefix"]),eventful=r["eventful"],argmax=r["argmax"],
+                     selected=t["decision"].get("selected_token_id"),status=t["decision"].get("status"),
+                     query_sha256=r["query_sha256"],raw_logits_sha256=data_sha256(r["raw_logits"]),
+                     logits=r["raw_logits"].tolist(),vocab=r["decoder_tokens"],ticks=r["frame_ticks"],delivery=r["delivery"]))
+        result=dict(decision_ids=ids,surface_ids=list(generated["selected_surface_token_ids"]),
+                    observed_output=generated["pure_weight_generated_response"],finish_reason=generated["generation_finish_reason"],
+                    learned_eos=generated["stopped_by_learned_eos"],eventless_decisions=sum(not r["eventful"] for r in raw),
+                    raw_decisions=raw,physical_ticks=end-start,recovery=dict(generated["mesh_recovery"]),**verified)
+    if _identity(core)!=prior or _native_clock(core)!=start:raise RuntimeError("Native action rollback failed")
+    return result
+
+
+def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,policy,
+                     anchor_sha256,source_sha256,disposable=False):
+    """Execute an explicit bounded staged controller; restore exact owner.
+
+    No caller-supplied action or expected answer. In learned mode only
+    independently verified current raw action + eligible incomplete receipt
+    authorizes retry. Controls use the same second-stage physical budget.
+    """
+    if (disposable is not True or type(index) is not NativeVersionIndex or type(key) is not FactKey
+            or type(policy) is not NativeRetryPolicy or not isinstance(prompt,str) or not prompt.strip() or len(prompt)>512
+            or any(t in prompt.lower() for t in ("in detail","elaborate","full paragraph","two sentences"))
+            or type(next_token_id) is not int or next_token_id==core.eos_token_id or next_token_id not in core.spiking_language_loop.token_ids
+            or core._evaluation_depth or core.life.training_active or index.owner is not core.life.hippo.episodic
+            or _identity(core)!=anchor_sha256 or runtime_source_sha256()!=source_sha256):
+        raise ValueError("Exact idle owner-bound disposable retry controller required")
+    if any(type(x) not in (int,float) or not math.isfinite(x) for x in (valid_at,known_at)):
+        raise ValueError("Explicit finite query scope required")
+    query_identity=data_sha256([prompt,key.entity,key.relation,key.context,valid_at,known_at])
+    start=core.chemistry.tick
+    def stage(mode,n,events):
+        stage_anchor=_identity(core)
+        q=core.compute_stimulus_vec64(core.encode_text(prompt));qsha=data_sha256(q)
+        with eligible_bucket_trial(index,key,valid_at=valid_at,known_at=known_at,mode=mode,disposable=True) as (dec,receipts,exp),source_availability_trial(core,policy.availability,disposable=True,observe_states=True) as cues:
+            warm=[]
+            for _ in range(n):
+                t=int(core.chemistry.tick);theta=core.life.hippo.theta;before=theta._token_index
+                out=core.life.tick(core,q.clone(),hippocampal_learning_override=False,token_event=events)
+                if (int(core.chemistry.tick)!=t+1 or theta._token_index!=before+int(events)
+                        or len(out.zone_event_frames)!=1 or out.zone_event_frames[0].tick_id!=t+1):
+                    raise RuntimeError("Retry presentation is not an actual contiguous physical tick")
+                warm.append(dict(tick=t+1,q_sha=qsha,token_index=theta._token_index,ids=list(core.life._last_hippo.recalled_episode_ids)))
+            prep=_identity(core)
+            free=_raw_generation(core,prompt,policy.recovery_windows)
+            if prep!=_identity(core) or len(cues)!=len(free["raw_decisions"]):
+                raise RuntimeError("Action receipt does not bind current physical stage")
+            for c,r in zip(cues,free["raw_decisions"],strict=True):
+                if c["position"]!=r["position"] or not set(c["source_ids"])<=set(dec["allowed_ids"]):
+                    raise RuntimeError("Action receipt source/prefix mismatch")
+        return dict(mode=mode,query_identity=query_identity,anchor_before=stage_anchor,anchor_after=prep,warm=warm,
+                    cues=cues,decision=dec,receipts=receipts,expansions=exp,free=free)
+    first=None;second=None
+    with core.evaluation_context(strict_content=True):
+        first=stage("native",4,policy.first_events)
+        disposition=_choose(first,policy,next_token_id,core.eos_token_id)
+        if _identity(core)!=first["anchor_after"] or first["query_identity"]!=query_identity or index.owner is not core.life.hippo.episodic:
+            raise RuntimeError("Stale or foreign learned action")
+        if disposition["admitted"]:
+            second=stage("expand",8,True)
+            if (second["anchor_before"]!=first["anchor_after"] or second["query_identity"]!=query_identity
+                    or second["decision"]!=first["decision"] or second["warm"][0]["q_sha"]!=first["warm"][0]["q_sha"]
+                    or second["warm"][0]["tick"]!=first["warm"][-1]["tick"]+1):
+                raise RuntimeError("Retry scope or staged ownership changed")
+        final=second if second is not None else first
+        repeat=second is not None and _exact_action(second["free"],next_token_id,core.eos_token_id)
+        outcome=dict(final_stage="second" if second is not None else "first",exhausted_repeat_next=bool(repeat),
+                     raw_output=final["free"]["observed_output"],raw_decision_ids=final["free"]["decision_ids"],
+                     finish_reason=final["free"]["finish_reason"])
+    if _identity(core)!=anchor_sha256 or core.chemistry.tick!=start:
+        raise RuntimeError("Controller changed disposable receiver")
+    return dict(policy=policy.mode,first_events=policy.first_events,recovery_windows=policy.recovery_windows,
+                next_token_id=next_token_id,eos_id=core.eos_token_id,query_identity=query_identity,
+                anchor=anchor_sha256,source_sha256=source_sha256,first=first,second=second,disposition=disposition,
+                outcome=outcome,actual_retry_count=int(second is not None),
+                physical_ticks=4+first["free"]["physical_ticks"]+(8+second["free"]["physical_ticks"] if second is not None else 0),
+                state_restored=True,staged_decoder_rollback=True,execution_permitted=False)
