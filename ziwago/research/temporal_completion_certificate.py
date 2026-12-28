@@ -12,8 +12,12 @@ def _validated(prefix,total,w):
     if (type(total) is not int or total<2 or prefix.ndim!=2 or len(prefix)>total or
         len(prefix)<1 or prefix.device.type!="cpu" or w.device.type!="cpu" or
         w.dtype!=torch.float32 or w.ndim!=2 or w.shape[1]<2 or w.shape[0]!=4*prefix.shape[1]+1 or
-        not bool(((prefix==0)|(prefix==1)).all()) or not bool(torch.isfinite(w).all())):
+        not bool(((prefix==0)|(prefix==1)).all()) or not bool(torch.isfinite(w).all()) or
+        torch.get_float32_matmul_precision()!="highest"):
         raise ValueError("invalid binary native prefix or linear readout")
+    magnitude=w.double().abs();tiny=torch.finfo(torch.float32).tiny
+    if bool(((magnitude>0)&(magnitude<tiny)).any()) or float(magnitude.sum(0).max())>torch.finfo(torch.float32).max/2:
+        raise ValueError("outside supported float32 product range")
 
 def _window_lower(s,n,a,b,tau,*,gap=1,previous_last=None,suffix=None,vectorized=False):
     # a,b shape [neurons,rivals]. Native features are FP32, not exact reals:
@@ -81,7 +85,7 @@ def certify(prefix,total,w,tau=20.,*,minimum_gap=1,_cache=None,vectorized=False)
     # Double bound accumulation roundoff plus FP32 exp rounding. The native
     # latency exp may differ by a few ULP between vector/scalar kernels.
     err+=2.**-20*(wd[2*d:4*d].abs().sum(0)+wd[2*d:4*d,winner].abs().sum())
-    err+=1e-12*(1+wd.abs().sum(0)+wd[:,winner].abs().sum())
+    err+=1e-12*(1+wd.abs().sum(0)+wd[:,winner].abs().sum())+4*k*torch.finfo(torch.float32).tiny
     l=l-err;l[winner]=torch.inf;minimum=float(l.min())
     return dict(winner=winner,certified=minimum>0,minimum_margin=minimum)
 

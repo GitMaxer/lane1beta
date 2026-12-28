@@ -55,3 +55,14 @@ def test_cached_refractory_bound_matches_scalar_candidate():
             assert (a["winner"],a["certified"])==(b["winner"],b["certified"])
             assert abs(a["minimum_margin"]-b["minimum_margin"])<1e-6
     assert c.tensor_bytes()>w.numel()*w.element_size()
+
+def test_unsupported_precision_subnormal_and_overflow_refused():
+    import pytest
+    p=torch.ones(2,1);w=torch.ones(5,2)
+    old=torch.get_float32_matmul_precision()
+    try:
+        torch.set_float32_matmul_precision("medium")
+        with pytest.raises(ValueError):certify(p,3,w)
+    finally:torch.set_float32_matmul_precision(old)
+    for value in (1e-40,torch.finfo(torch.float32).max):
+        with pytest.raises(ValueError):certify(p,3,torch.full_like(w,value))

@@ -15,12 +15,14 @@ def certify(m,x,mode="restored"):
         x.ndim!=2 or x.shape[1]!=m.width or x.dtype!=torch.float64 or x.device.type!="cpu" or
         not bool(torch.isfinite(x).all())):raise ValueError("unbound ridge certificate input")
     w=m.solve(mode);p=x@w;u=x@m.b.T
+    if not bool(torch.isfinite(w).all() and torch.isfinite(p).all() and torch.isfinite(u).all()):raise ValueError("nonfinite ridge certificate")
     # Lower matrix L = B^TB + lambda I is PSD below actual Gram + ridge.
     # x^T L^-1 x computed by Woodbury, with conservative norm fallback.
     lam=m.ridge
     L_inv=torch.eye(len(m.b),dtype=torch.float64)+m.b@m.b.T/lam
     mah=x.square().sum(1)/lam-(u*torch.linalg.solve(L_inv,u.T).T).sum(1)/(lam*lam)
     upper_mah=(mah+1e-8*(1+x.square().sum(1)/lam)).clamp(min=0.)
+    if not bool(torch.isfinite(upper_mah).all()):raise ValueError("nonfinite ridge quadratic form")
     # Bound exact FD matrix gap ideal; SVD numerical allowance explicitly
     # proportional to trace and number of observations, not a formal BLAS proof.
     delta=m.total_shrink+1e-9*(1+float(m.diagonal.sum()))*max(1,m.n)

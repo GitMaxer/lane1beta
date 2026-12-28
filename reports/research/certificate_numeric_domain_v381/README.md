@@ -1,0 +1,3 @@
+# V381 detached certificate numerical admission hardening
+
+The temporal completion certificate assumes standard FP32 CPU products. Explicitly refuse reduced-precision matmul mode, subnormal coefficient inputs and potential sum overflow. Add absolute underflow allowance. The diagonal ridge certificate refuses nonfinite weights/scores and quadratic form. Focused test receipts in [tests.txt](tests.txt): exhaustive binary and refractory completions, scalar/vector/cache agreement, ties, numerical domain refusal, FD spectral/raw-winner bound, folded source integrity and mutation refusal. No new physical native data; earlier V355–374 use standard highest precision; this is a numerical guard correction, not a new performance measurement or release permit.
