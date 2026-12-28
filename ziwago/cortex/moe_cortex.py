@@ -406,7 +406,22 @@ def _resolve_runtime_class(module, name):
             or module.startswith("torch.nn.") or module == "types"
             or (module == "__main__" and name in _MAIN_RUNTIME_CLASSES)):
         raise ValueError("Unsupported runtime class tag")
-    return getattr(importlib.import_module(module), name)
+    resolved = getattr(importlib.import_module(module), name)
+    if not isinstance(resolved, type):
+        raise ValueError("Runtime object tag must resolve to a class")
+    return resolved
+
+
+def _resolve_runtime_torch_type(name):
+    """Resolve only the dtype/device values emitted by the runtime exporter."""
+    if not isinstance(name, str):
+        raise ValueError("Runtime torch type must be a string")
+    if name.startswith("torch."):
+        resolved = getattr(torch, name[6:])
+        if not isinstance(resolved, torch.dtype):
+            raise ValueError("Runtime torch type must resolve to a dtype")
+        return resolved
+    return torch.device(name)
 
 
 def validate_runtime_tree_data(state) -> None:
@@ -500,7 +515,7 @@ def validate_runtime_tree_data(state) -> None:
             if not isinstance(name, str):
                 raise ValueError(f"Invalid runtime torch type at {path}")
             try:
-                getattr(torch, name[6:]) if name.startswith("torch.") else torch.device(name)
+                _resolve_runtime_torch_type(name)
             except Exception as exc:
                 raise ValueError(f"Invalid runtime torch type at {path}") from exc
             return
@@ -632,7 +647,7 @@ def load_runtime_tree(current, state, _tensor_memo=None, _reuse_current_tensors=
         return gen
     if "__torch_type__" in state:
         name = state["__torch_type__"]
-        return getattr(torch, name[6:]) if name.startswith("torch.") else torch.device(name)
+        return _resolve_runtime_torch_type(name)
     if "__object_ref__" in state:
         objects = _tensor_memo.get(_RUNTIME_OBJECTS, {})
         object_ref = state["__object_ref__"]
@@ -2486,7 +2501,21 @@ class CorticalSynapticMesh:
             proposed = torch.where(would_prune, before, proposed)
             row_sum = proposed.sum(dim=-1, keepdim=True)
             normalized = proposed / row_sum.clamp_min(1e-8)
-            weights.copy_(torch.where(row_sum > 1e-8, normalized, proposed))
+            # Zero represented request must not renormalize an already
+            # valid rounded probability row. At FP32, w + delta can round
+            # to w for every contact while a second division by the rounded
+            # row sum still moves weights and reports phantom task learning.
+            # A support-rejected row must likewise remain precisely before.
+            # Retain ordinary normalization of representably changed rows
+            # and the historical recovery of a materially off-normalized
+            # non-rejected row (not ordinary rounding drift).
+            changed = (proposed != before).any(dim=-1, keepdim=True)
+            normalization_tolerance = 8.0 * torch.finfo(before.dtype).eps * before.shape[-1]
+            prior_repair = ((row_sum > 1e-8)
+                            & ((row_sum - 1.0).abs() > normalization_tolerance))
+            write = (~would_prune) & (changed | prior_repair)
+            candidate = torch.where(row_sum > 1e-8, normalized, proposed)
+            weights.copy_(torch.where(write, candidate, before))
 
         apply_nonstructural_update(
             self.zone_connection_weights, delta, weights_before)

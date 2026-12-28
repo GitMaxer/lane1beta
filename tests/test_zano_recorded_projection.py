@@ -4,7 +4,7 @@ import torch
 
 from ziwago.cortex.moe_cortex import CorticalSynapticMesh,MeshChemicalSnapshot
 from ziwago.organism.trainer_handoff import data_sha256
-from tools.probes.zano_research.recorded_projection import Recorder
+from tools.probes.zano_research_lean2_3dda260.recorded_projection import Recorder
 from nightlab_native_fixtures import owner as flat_owner
 
 
@@ -97,7 +97,7 @@ def test_native_failure_at_new_segment_keeps_only_completed_prefix():
 
 
 def test_recorded_payload_guard_rejects_before_native_call(monkeypatch):
-    from tools.probes.zano_research import recorded_projection as rp
+    from tools.probes.zano_research_lean2_3dda260 import recorded_projection as rp
     owner=CorticalSynapticMesh(2,8,seed=19,connections_per_source=2)
     monkeypatch.setattr(rp,"_MAX_RETAINED_TENSOR_BYTES",1)
     rec=Recorder(owner,4)

@@ -4,8 +4,8 @@ import pytest
 import torch
 
 from ziwago.cortex.moe_cortex import CorticalSynapticMesh,MeshChemicalSnapshot
-from tools.probes.zano_research.recorded_projection import Recorder,_same
-from tools.probes.zano_research.compiled_recorded_projection import (
+from tools.probes.zano_research_lean2_3dda260.recorded_projection import Recorder,_same
+from tools.probes.zano_research_lean2_3dda260.compiled_recorded_projection import (
     KernelUnavailable,qualify_compiled,qualified_kernel,_Compiled)
 
 

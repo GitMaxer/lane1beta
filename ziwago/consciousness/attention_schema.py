@@ -93,6 +93,8 @@ class AttentionSchema:
         winner = 1.0, проигравшие ≈ alpha_ast (базовое открытие)."""
         floor = float(min(max(self.cfg.alpha_ast, 0.0), 1.0))
         spread = float(logits.max() - logits.min())
+        if not math.isfinite(spread):
+            raise ValueError("AST logits spread must be finite")
         if spread > 1e-6:
             scaled = (logits - logits.min()) / spread * self.competition_margin
         else:
@@ -127,53 +129,79 @@ class AttentionSchema:
         feat = self.state.new_tensor([novelty, error, drive, actual_gain])
         feat = torch.nn.functional.pad(feat, (0, max(
             0, c.d_schema - feat.numel())))[:c.d_schema]
-        self.state = 0.8 * self.state + 0.2 * feat
-        if self.state.numel() > 4:
-            self.state[4] = 0.0
+        # Stage derived fields before owning state is modified. Finite
+        # input scalars alone do not ensure a representable native projection.
+        next_state = 0.8 * self.state + 0.2 * feat
+        if next_state.numel() > 4:
+            next_state[4] = 0.0
         # Фокус: argmax модуля по схеме
-        logits = self.w_pred @ self.state
+        logits = self.w_pred @ next_state
         # topk tie order is unspecified and can report the focus itself as
         # runner-up when argmax uses a different tie order. One stable order
         # defines both positions (equal scores resolve by lower module ID).
         ranked = torch.argsort(logits, descending=True, stable=True)
-        self.focus = int(ranked[0])
-        self.prediction = int(ranked[1])
+        focus = int(ranked[0])
+        prediction = int(ranked[1])
         # Причина фокуса: доминирующий признак
         reason_features = (novelty, error, drive)
         if max(reason_features) <= 1e-6:
-            self.reason = "baseline"
+            reason = "baseline"
         else:
             top_value = max(reason_features)
             leaders = [index for index, value in enumerate(reason_features)
                        if top_value - value <= 1e-6]
-            self.reason = ("novelty", "error", "drive")[leaders[0]] \
+            reason = ("novelty", "error", "drive")[leaders[0]] \
                 if len(leaders) == 1 else "mixed"
         # Вероятностное распределение внимания (для обучения) и КОНКУРЕНТНЫЙ
         # приоритет (для TRN) — разные величины, обе честно названы.
-        self.prob = torch.softmax(logits, dim=0)
-        self.priority = self._competitive_priority(logits)
-        tgt = self.prob.new_zeros(c.n_modules)
+        prob = torch.softmax(logits, dim=0)
+        priority = self._competitive_priority(logits)
+        tgt = prob.new_zeros(c.n_modules)
         if actual_focus is not None:
             tgt[actual_focus] = 1.0
+        next_weight = None
+        next_accuracy = self.exp_acc
+        # Reports already materialize these small vectors on the host. Read
+        # each once rather than per element, and reuse those exact values for
+        # finite admission (avoids redundant per-output device reductions).
+        probability_values = prob.tolist()
+        priority_values = priority.tolist()
+        finite = torch.isfinite(next_state).all()
         if learn and actual_focus is not None:
-            # L_schema: предсказание фокуса и гейна
-            self.w_pred += c.lr * torch.outer(tgt - self.prob, self.state)
-            self.exp_acc = min(1.0, max(
+            # L_schema: предсказание фокуса и гейна. Check the actual
+            # represented learned value, not just the scalar learning rate.
+            next_weight = self.w_pred + c.lr * torch.outer(tgt - prob, next_state)
+            finite = finite & torch.isfinite(next_weight).all()
+            next_accuracy = min(1.0, max(
                 0.0, self.exp_acc + c.lr * (actual_gain - self.exp_acc)))
+        if (not all(math.isfinite(v) for v in probability_values + priority_values)
+                or not math.isfinite(next_accuracy) or not bool(finite)):
+            raise ValueError("AST derived state, priority, probability or weights must be finite")
         report = {
             "attention_state": {
-                "current_focus": self.MODULES[self.focus],
-                "gain": [round(float(g), 3) for g in self.priority],
-                "attention_probability": [round(float(p), 3) for p in self.prob],
-                "expected_accuracy": round(self.exp_acc, 3),
-                "reason": self.reason,
-                "schema_loss": float((tgt - self.prob).pow(2).mean())
+                "current_focus": self.MODULES[focus],
+                "gain": [round(g, 3) for g in priority_values],
+                "attention_probability": [round(p, 3) for p in probability_values],
+                "expected_accuracy": round(next_accuracy, 3),
+                "reason": reason,
+                "schema_loss": float((tgt - prob).pow(2).mean())
                              if learn and actual_focus is not None else 0.0,
                 "supervision_available": actual_focus is not None,
-                "runner_up": int(self.prediction),
-                "prediction": self.MODULES[self.prediction],
+                "runner_up": prediction,
+                "prediction": self.MODULES[prediction],
             }
         }
+        # Preserve the accepted weight tensor and its single in-place
+        # version increment. Rejected derived arithmetic never reaches here.
+        if next_weight is not None:
+            self.w_pred.copy_(next_weight)
+        self.state = next_state
+        self.focus = focus
+        self.prediction = prediction
+        self.reason = reason
+        self.prob = prob
+        self.priority = priority
+        self.exp_acc = next_accuracy
         return ASTOut(focus=self.focus,
                       gain=self.priority,
                       expected_accuracy=self.exp_acc,

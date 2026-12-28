@@ -621,6 +621,56 @@ class SpikingLanguageLoop:
             tick_credit[start:end].add_(credit[bin_index] / float(end - start))
         return tick_credit
 
+    def _learning_parameter_preflight(self, modulation, *, representation, projector):
+        """Reject invalid *effective* local scalar controls before credit consumption.
+
+        This is scalar admission, not a transaction around arbitrary physical
+        writers or a change to the CE/optimizer/local credit law. In particular,
+        a Python finite learning rate may overflow its actual tensor alpha.
+        Inactive writer controls remain unconsumed.
+        """
+        if not (representation or projector):
+            return
+        gain_scale = min(2.5, max(0.0, float(modulation)))
+        try:
+            rate = float(self.learning_rate)
+            if not math.isfinite(rate):
+                raise ValueError("learning_rate must be finite")
+            def require_scalar(value, tensors, name):
+                if (not math.isfinite(value) or any(
+                        abs(value) > torch.finfo(t.dtype).max for t in tensors)):
+                    raise ValueError(f"{name} is nonfinite or unrepresentable")
+            if representation:
+                require_scalar(rate * 0.1 * gain_scale,
+                               (self.temporal_encoder, self.mesh_vector_encoder),
+                               "SLL representation gain")
+            if projector:
+                opt = getattr(self, "projector_optimizer", "sgd")
+                if opt not in ("sgd", "rmsprop"):
+                    raise ValueError(f"Unknown projector optimizer: {opt!r}")
+                gain = rate * gain_scale
+                require_scalar(gain, (self.w_projector,), "SLL projector gain")
+                decay = float(getattr(self, "projector_weight_decay", 0.0))
+                rms_decay = float(getattr(self, "projector_rms_decay", 0.99))
+                rms_eps = float(getattr(self, "projector_rms_eps", 1e-4))
+                if not all(math.isfinite(v) for v in (decay, rms_decay, rms_eps)):
+                    raise ValueError("SLL projector controls must be finite")
+                # Match the existing signed/disabled decay convention; check
+                # the represented multiplier only if the writer uses it.
+                if decay > 0.0:
+                    require_scalar(1.0 - decay * gain, (self.w_projector,),
+                                   "SLL projector decay multiplier")
+                if opt == "rmsprop":
+                    if not 0.0 <= rms_decay <= 1.0 or rms_eps <= 0.0:
+                        raise ValueError("Invalid SLL RMS decay or epsilon")
+                    require_scalar(rms_eps, (self.w_projector,), "SLL RMS epsilon")
+                    # Reject even a positive Python scalar that becomes zero
+                    # in the actual dtype, rather than allowing a zero divisor.
+                    if float(torch.tensor(rms_eps, dtype=self.w_projector.dtype)) <= 0.0:
+                        raise ValueError("SLL RMS epsilon underflows dtype")
+        except (TypeError, OverflowError, AttributeError) as exc:
+            raise ValueError("Invalid SLL effective learning scalar") from exc
+
     def _learning_control_preflight(self, task_modulation, modulators):
         """Validate all effective plasticity controls before consuming a score.
 
@@ -648,6 +698,9 @@ class SpikingLanguageLoop:
             raise ValueError("SLL plasticity modulators must be finite scalars") from exc
         if not all(math.isfinite(value) for value in controls.values()):
             raise ValueError("SLL plasticity modulators must be finite scalars")
+        self._learning_parameter_preflight(mod,
+            representation=bool(getattr(self, "representation_updates_enabled", True)),
+            projector=bool(getattr(self, "projector_updates_enabled", True)))
         return mod, controls
 
     def learn(self, cortical_out, target_token: int, token_ids: Optional[Sequence[int]] = None,
@@ -1159,6 +1212,9 @@ class SpikingLanguageLoop:
             raise ValueError("task_modulation must be finite")
         if outs_window is not None:
             mod, modulators = self._learning_control_preflight(mod, modulators)
+        elif mod > 0.0:
+            self._learning_parameter_preflight(mod, representation=False,
+                projector=bool(getattr(self, "projector_updates_enabled", True)))
         ids = list(self.token_ids) if token_ids is None else list(token_ids)
         self.ensure_tokens(ids + [int(t) for t in tgt.reshape(-1).tolist()])
         receipts: list = []

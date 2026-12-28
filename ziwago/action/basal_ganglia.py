@@ -62,8 +62,9 @@ class BasalGanglia:
         self._pending_ms = 0.0
         self._last_action: Optional[int] = None
 
-    def _prepare_context(self, ctx: torch.Tensor) -> torch.Tensor:
-        """Validate one context and align state/weights to its device and dtype."""
+    @staticmethod
+    def _validate_context(ctx: torch.Tensor) -> torch.Tensor:
+        """Validate one context without allocating or moving the owner state."""
         if not torch.is_tensor(ctx):
             raise TypeError("ctx must be a torch.Tensor")
         if ctx.ndim == 1:
@@ -76,7 +77,11 @@ class BasalGanglia:
             raise TypeError("ctx must use a floating-point dtype")
         if ctx.shape[-1] <= 0 or not bool(torch.isfinite(ctx).all()):
             raise ValueError("ctx must be non-empty and finite")
+        return ctx
 
+    def _prepare_context(self, ctx: torch.Tensor) -> torch.Tensor:
+        """Validate one context and align state/weights to its device and dtype."""
+        ctx = self._validate_context(ctx)
         context_dim = int(ctx.shape[-1])
         if self._context_dim is None:
             if context_dim != self.w_go.shape[1]:
@@ -183,23 +188,62 @@ class BasalGanglia:
         for name, value in (("reward", r), ("da", da), ("ado", ado)):
             if not math.isfinite(float(value)):
                 raise ValueError(f"{name} must be finite")
-        ctx = self._prepare_context(ctx_mean).squeeze(0).detach()
+        # A committed action already pins the context geometry. Validate the
+        # prospective reward context without moving any live tensor: even .to()
+        # could otherwise modify owner dtype/device before a derived overflow.
+        ctx = self._validate_context(ctx_mean).squeeze(0).detach()
+        if self._context_dim is None:
+            raise RuntimeError("committed action has no pinned context")
+        if ctx.numel() != self._context_dim:
+            raise ValueError(
+                f"context width changed from {self._context_dim} to {ctx.numel()}; "
+                "refusing to discard learned basal-ganglia weights"
+            )
         c = self.cfg
-        v_now = float(ctx @ self.w_v) if ctx.numel() else 0.0
-        delta = float(r) + c.gamma_td * v_now - self.v_prev
-        self.v_prev = v_now
+        action = self._last_action
+        if type(action) is not int or not 0 <= action < c.n_actions:
+            raise RuntimeError("committed action index is invalid")
+        device, dtype = ctx.device, ctx.dtype
+        w_go, w_nogo, w_v, acc, e_pre = (
+            tensor.to(device=device, dtype=dtype) for tensor in
+            (self.w_go, self.w_nogo, self.w_v, self.acc, self.e_pre))
 
+        # Finite scalar inputs do not imply finite arithmetic in the actual
+        # tensor dtype. Stage the complete reward transition before publishing
+        # any update. Validate raw Go/NoGo deltas BEFORE clipping so saturation
+        # cannot conceal overflow. This keeps the original valid reward law and
+        # most-recent-commit semantics; no FIFO/policy or learning-rate change.
+        v_now = float(ctx @ w_v)
+        delta = float(r) + c.gamma_td * v_now - self.v_prev
         decay = math.exp(-1.0 / c.eligibility_tau_ms)
-        self.e_pre = self.e_pre * decay + ctx
         d2 = 1.0 - c.k_het * float(ado)
-        act_vec = torch.zeros(c.n_actions, device=ctx.device, dtype=ctx.dtype)
-        act_vec[self._last_action] = 1.0
-        outer = torch.outer(act_vec, self.e_pre)
-        self.w_go.add_(c.alpha_rl * delta * outer * float(da)).clamp_(
-            min=c.weight_min, max=c.weight_max)
-        self.w_nogo.add_(c.alpha_rl * (-delta) * outer * d2).clamp_(
-            min=c.weight_min, max=c.weight_max)
-        self.w_v.add_(c.alpha_rl * delta * ctx)
+        if not all(math.isfinite(value) for value in (v_now, delta, decay, d2)):
+            raise ValueError("derived reward scalar is nonfinite")
+
+        next_e_pre = e_pre * decay + ctx
+        act_vec = torch.zeros(c.n_actions, device=device, dtype=dtype)
+        act_vec[action] = 1.0
+        outer = torch.outer(act_vec, next_e_pre)
+        next_go = w_go.clone().add_(c.alpha_rl * delta * outer * float(da))
+        next_nogo = w_nogo.clone().add_(c.alpha_rl * (-delta) * outer * d2)
+        next_v = w_v.clone().add_(c.alpha_rl * delta * ctx)
+        if not bool(torch.stack([torch.isfinite(t).all() for t in
+                                (acc, next_e_pre, next_go, next_nogo, next_v)]).all()):
+            raise ValueError("derived reward tensor is nonfinite")
+        next_go.clamp_(min=c.weight_min, max=c.weight_max)
+        next_nogo.clamp_(min=c.weight_min, max=c.weight_max)
+        if not bool(torch.stack([torch.isfinite(t).all() for t in
+                                (next_go, next_nogo)]).all()):
+            raise ValueError("reward weight clamp is nonfinite")
+
+        # Commit only after arithmetic admission. Same dtype/device preserves
+        # the established live weight object identities and in-place semantics.
+        w_go.copy_(next_go)
+        w_nogo.copy_(next_nogo)
+        w_v.copy_(next_v)
+        self.w_go, self.w_nogo, self.w_v, self.acc = w_go, w_nogo, w_v, acc
+        self.e_pre = next_e_pre
+        self.v_prev = v_now
         self._last_action = None
         return float(delta)
 

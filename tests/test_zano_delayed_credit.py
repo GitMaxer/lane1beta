@@ -2,7 +2,7 @@
 import pytest
 import torch
 
-from tools.probes.zano_research.delayed_credit import qualify, _fit
+from tools.probes.zano_research_lean2_3dda260.delayed_credit import qualify, _fit
 
 
 @pytest.fixture(autouse=True)

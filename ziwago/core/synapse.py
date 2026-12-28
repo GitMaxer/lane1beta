@@ -364,6 +364,17 @@ class SynOut:
     ltp_mask: torch.Tensor   # гетеросинаптическая LTP (NO-окрестность)
 
 
+def _apply_pdsr_post_gate(drive: torch.Tensor, gate: torch.Tensor) -> torch.Tensor:
+    """Select only per-sample open rows; preserve finite legacy signed zeros.
+
+    The shared GEMM may overflow in a row closed for one sample but open for
+    another. Multiplying an already nonfinite closed projection by zero emits
+    NaN (IEEE Inf*0), violating the closed-gate contract. Do not mask an open
+    exceptional value or change the shared GEMM/owner/telemetry semantics.
+    """
+    return torch.where(gate, drive, torch.copysign(torch.zeros_like(drive), drive))
+
+
 class GenesisSynapse:
     # Тензоры, которые МЕНЯЮТСЯ в read-only оценке: их нельзя переиспользовать
     # в «лёгком» снимке — только клонировать. Замер (16.11, tools/probes/
@@ -985,8 +996,8 @@ class GenesisSynapse:
             # Фиксированный буфер + маска (режим без хостовых синхронизаций):
             # без чтения числа открытых строк, без nonzero/index_select по
             # строкам и без index_copy_ — закрытые строки/сэмплы гасятся
-            # пост-гейтом, результат побитово совпадает с индексным путём
-            # (0 * g = 0), а полностью закрытая колонка даёт те же нули.
+            # пост-гейтом. Selection avoids Inf*0 in a closed sample,
+            # preserving finite legacy signed zeros without an extra host sync.
             w_sub = self._effective_weight()
             if n_act_pre == self.n_pre:
                 x_sub = x2d
@@ -999,7 +1010,7 @@ class GenesisSynapse:
                 # Only the already-gated reduction moves. All effective weights,
                 # resource clocks, eligibility and learning stay on their owner.
                 out_sub = host_projection(x_sub, w_sub)
-            out = out_sub * post_open_by_sample.to(out_sub.dtype)
+            out = _apply_pdsr_post_gate(out_sub, post_open_by_sample)
         else:
             if self.last_pdsr_open_rows == 0:
                 out = x2d.new_zeros(bsz, self.n_post)
@@ -1026,9 +1037,9 @@ class GenesisSynapse:
                 # resource clocks, eligibility and learning stay on their owner.
                 out_sub = host_projection(x_sub, w_sub)
             if idx_post is None:
-                out = out_sub * post_open_by_sample.to(out_sub.dtype)
+                out = _apply_pdsr_post_gate(out_sub, post_open_by_sample)
             else:
-                out_sub = out_sub * post_open_by_sample.index_select(1, idx_post).to(out_sub.dtype)
+                out_sub = _apply_pdsr_post_gate(out_sub, post_open_by_sample.index_select(1, idx_post))
                 out = x2d.new_zeros(bsz, self.n_post)
                 out.index_copy_(1, idx_post, out_sub)
 

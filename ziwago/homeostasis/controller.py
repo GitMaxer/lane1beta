@@ -226,6 +226,25 @@ class HomeostaticController:
             if not math.isfinite(met_gain) or met_gain <= 0.0:
                 raise ValueError("local met_gain must be positive and finite")
             intrinsic_inputs.append((local_target, rate_mean))
+        # A due scaling pass previously validated each column's pathology
+        # thresholds only when its synapse writer ran, after the controller
+        # clock and earlier physical columns had already advanced. Stage all
+        # scalar arguments before publishing any zone or elapsed-clock update.
+        scaling_thresholds = []
+        if do_wnorm and allow_weight_updates:
+            for col in columns:
+                pathology_cfg = getattr(col, "pathology_cfg", None)
+                weight_explode = float(getattr(pathology_cfg, "w_explode", 1e3))
+                weight_collapse = float(getattr(pathology_cfg, "w_collapse", 1e-6))
+                # Preserve the scaling writer's disabled-learning admission:
+                # it reports blocked without consuming numeric thresholds.
+                if any(bool(getattr(w, "learning_enabled", True))
+                       for w in (col.w_ff, col.w_fb, col.w_rec)):
+                    if not math.isfinite(weight_explode) or weight_explode <= 0.0:
+                        raise ValueError("weight_explode must be positive and finite")
+                    if not math.isfinite(weight_collapse) or weight_collapse < 0.0:
+                        raise ValueError("weight_collapse must be finite and non-negative")
+                scaling_thresholds.append((weight_explode, weight_collapse))
         self._tick += 1
         legacy_to_zone_ids: Dict[str, List[str]] = {}
         for label, key in zip(labels, zone_keys):
@@ -346,13 +365,13 @@ class HomeostaticController:
                     sigma_factor = 1.0
                 scaling_by_column[zone_key] = {}
                 weight_pathology_by_column[zone_key] = {}
-                pathology_cfg = getattr(col, "pathology_cfg", None)
+                weight_explode, weight_collapse = scaling_thresholds[column_index]
                 for synapse_name, w in (("ff", col.w_ff), ("fb", col.w_fb), ("rec", col.w_rec)):
                     scale_stats = w.homeostatic_scale(
                         sigma_factor=sigma_factor,
                         rate=1.0,
-                        weight_explode=float(getattr(pathology_cfg, "w_explode", 1e3)),
-                        weight_collapse=float(getattr(pathology_cfg, "w_collapse", 1e-6)),
+                        weight_explode=weight_explode,
+                        weight_collapse=weight_collapse,
                     )
                     scaling_by_column[zone_key][synapse_name] = scale_stats
                     weight_pathology_by_column[zone_key][synapse_name] = {

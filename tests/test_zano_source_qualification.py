@@ -1,0 +1,95 @@
+"""Explicit second consumer version, old record refusal and import-time aggregate gate."""
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+import torch
+
+from tools.probes.zano_research import native_factorized_dynamics as legacy
+from tools.probes import prepare_wave42_source_qualification as prior
+from tools.probes import prepare_wave42_second_safety_source_qualification as preparation
+from tools.probes.zano_research_lean2_3dda260 import native_factorized_dynamics as qualified
+from ziwago.cortex import moe_cortex
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def fixture_checkout(tmp_path):
+    for path in (ROOT/'ziwago').rglob('*.py'):
+        dst=tmp_path/path.relative_to(ROOT);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dst)
+    parent=tmp_path/'tools/probes';original=parent/'zano_research';original.mkdir(parents=True)
+    shutil.copyfile(ROOT/'tools/probes/prepare_wave42_source_qualification.py',parent/'prepare_wave42_source_qualification.py')
+    for name,_,_ in prior.MODULES:
+        shutil.copyfile(ROOT/'tools/probes/zano_research'/name,original/name)
+    return parent,original,parent/preparation.QUALIFIED_PACKAGE
+
+
+def import_fixture(root):
+    env=os.environ.copy();env['PYTHONPATH']=str(root);env['PYTHONDONTWRITEBYTECODE']='1'
+    return subprocess.run([sys.executable,'-c','import tools.probes.zano_research_lean2_3dda260'],cwd=root,env=env,capture_output=True,text=True,timeout=30)
+
+
+def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
+    parent,original,target=fixture_checkout(tmp_path)
+    with pytest.raises(ValueError,match='unreviewed native runtime package/consumer bytes'):
+        prior.prepare(tmp_path,prior.RECORD_ID)
+    assert not (parent/prior.QUALIFIED_PACKAGE).exists()
+    assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
+    assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
+    for name,old,new in prior.MODULES:
+        assert hashlib.sha256((original/name).read_bytes()).hexdigest()==old
+        expected=preparation.INIT_OUTPUT_SHA256 if name=='__init__.py' else new
+        assert hashlib.sha256((target/name).read_bytes()).hexdigest()==expected
+    res=import_fixture(tmp_path);assert res.returncode==0,res.stderr
+    (target/'held_mesh_replay.py').write_bytes(b'changed')
+    with pytest.raises(ValueError,match='unreviewed qualified input bytes'):
+        preparation.prepare(tmp_path,preparation.RECORD_ID)
+    assert (target/'held_mesh_replay.py').read_bytes()==b'changed'
+
+
+@pytest.mark.parametrize('bad',['native','consumer','module','helper','record','stale'])
+def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,bad):
+    parent,original,target=fixture_checkout(tmp_path);record=preparation.RECORD_ID
+    if bad=='native':
+        p=tmp_path/'ziwago/cortex/moe_cortex.py';p.write_bytes(p.read_bytes()+b'\n')
+    elif bad=='consumer':
+        p=tmp_path/'ziwago/cortex/spiking_language.py';p.write_bytes(p.read_bytes()+b'\n')
+    elif bad=='module':(original/'held_mesh_replay.py').write_bytes(b'changed')
+    elif bad=='helper':
+        p=parent/'prepare_wave42_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
+    elif bad=='stale':
+        s=parent/prior.QUALIFIED_PACKAGE;s.mkdir();(s/'marker').write_bytes(b'unchanged')
+    else:record='unknown-record'
+    with pytest.raises(ValueError):preparation.prepare(tmp_path,record)
+    assert not target.exists()
+    if bad=='stale':assert (s/'marker').read_bytes()==b'unchanged'
+
+
+@pytest.mark.parametrize('bad',['consumer','helper'])
+def test_new_fresh_import_checks_exact_full_aggregate_and_helper_once(tmp_path,bad):
+    parent,_,_=fixture_checkout(tmp_path)
+    preparation.prepare(tmp_path,preparation.RECORD_ID)
+    if bad=='consumer':p=tmp_path/'ziwago/organism/flat.py'
+    else:p=parent/'prepare_wave42_source_qualification.py'
+    p.write_bytes(p.read_bytes()+b'\n')
+    res=import_fixture(tmp_path)
+    assert res.returncode!=0 and 'second Wave42 native runtime package/consumer bytes not qualified' in res.stderr
+
+
+def test_current_import_and_legacy_moe_guard_distinct(tmp_path):
+    previous=torch.get_num_threads();torch.set_num_threads(1)
+    try:
+        assert hashlib.sha256(Path(moe_cortex.__file__).read_bytes()).hexdigest()==preparation.QUALIFIED_SOURCE_SHA256
+        assert prior.runtime_package_sha256(ROOT)==(preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256,preparation.QUALIFIED_RUNTIME_FILE_COUNT)
+        assert prior.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
+        assert qualified.NATIVE_SOURCE_SHA256==preparation.QUALIFIED_SOURCE_SHA256
+        assert legacy.NATIVE_SOURCE_SHA256==prior.LEGACY_SOURCE_SHA256
+        with pytest.raises(ValueError,match='source not qualified'):legacy._source_guard()
+        qualified._source_guard()
+        # Prior per-call MoE-only guard intentionally unchanged; a manually
+        # imported stale module is outside new preparation/import boundary.
+    finally:torch.set_num_threads(previous)
