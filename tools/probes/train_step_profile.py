@@ -5,13 +5,14 @@
 сокращать корпус, надо понять, что именно занимает время: если это горячее
 место в коде, его правка меняет масштаб всего прогона.
 
-Запуск: python tools/probes/train_step_profile.py [--records 1]
+Запуск: python tools/probes/train_step_profile.py [--curriculum train.jsonl] [--records 1]
 """
 from __future__ import annotations
 
 import argparse
 import cProfile
 import io
+from itertools import islice
 import json
 import pstats
 import sys
@@ -27,14 +28,26 @@ import torch                                         # noqa: E402
 CURRICULUM = Path(r"D:\Ziwago18-storage\data\hf\squad\language_v19_v9_subset2500\train.jsonl")
 
 
+def load_records(path: Path, limit: int) -> list[dict]:
+    """Read only the requested nonempty prefix before building the organism."""
+    if type(limit) is not int or limit < 1:
+        raise ValueError("record limit must be positive")
+    with path.open(encoding="utf-8") as source:
+        rows = [json.loads(line) for line in islice((s for s in source if s.strip()), limit)]
+    if not rows:
+        raise ValueError("empty curriculum")
+    return rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--curriculum", type=Path, default=CURRICULUM)
     parser.add_argument("--records", type=int, default=1)
     parser.add_argument("--top", type=int, default=25)
     args = parser.parse_args()
 
     torch.set_num_threads(4)
-    records = [json.loads(line) for line in CURRICULUM.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = load_records(args.curriculum, args.records)
 
     from ziwago_assistant import ZiwagoBiologicalSNNAssistant
     from train_ziwago_v14_pure_synaptic_dialogue import TokenizedDialogPair
@@ -49,7 +62,7 @@ def main() -> int:
     profiler.enable()
     timings = []
     try:
-        for index, item in enumerate(records[: args.records]):
+        for index, item in enumerate(records):
             q_ids = core.encode_text(item["prompt"])
             r_ids = core.encode_text(item["response"])
             t0 = time.perf_counter()

@@ -76,19 +76,17 @@ def owner(core):
 
 def evaluate(core, cases, ids, emit, label):
     before = owner(core)
-    rows = []
     generate = partial(core.pure_neural_generate_response, query_preparation_mode="consistent")
     with patch.object(core, "pure_neural_generate_response", generate), ExternalEvaluationBackupCache() as cache:
         for case in cases:
             row = free(core, case, ids, cache, recovery=1, release=True, max_tokens=3)
-            rows.append(row)
             emit("free", label=label, row=row)
     check_vocab(core, ids)
     after = owner(core)
     if before != after:
         raise RuntimeError(f"evaluation did not restore {label}")
-    emit("restore", label=label, before=before, after=after, count=len(rows))
-    return rows
+    emit("restore", label=label, before=before, after=after, count=len(cases))
+    return before["projector"]
 
 
 @contextmanager
@@ -102,17 +100,29 @@ def training_window(core, policy, second):
         yield
 
 
+def frozen_digest(core):
+    loop = core.spiking_language_loop
+    mesh = core.moe_cortex.synaptic_mesh
+    return data_sha256((loop.mesh_vector_encoder, loop.temporal_encoder,
+                        mesh.zone_connection_weights, mesh.recurrent_connection_weights,
+                        core.moe_cortex.w_router))
+
+
 def train(core, cases, policy, family, wave, second, emit):
     lessons = schedule(cases, family, wave)
     pairs = [TokenizedDialogPair("ask_to_test_ca3_source", core.encode_text(c.prompt),
                                  [c.target], 1., split="train") for c in lessons]
     before = int(core.chemistry.tick)
+    frozen = frozen_digest(core) if second and policy.name != "stock" else None
     with training_window(core, policy, second):
         result = core.train_wave_with_neuromodulator_reward(
             pairs, wave_idx=wave + 3*second, training_modules=("spiking", "dendritic", "hippocampus"),
             query_preparation_mode="consistent", mesh_recovery_extra_windows=0)
     ticks = int(core.chemistry.tick) - before
+    if frozen is not None and frozen_digest(core) != frozen:
+        raise RuntimeError("frozen encoder, Mesh or router changed")
     emit("train", family=family, wave=wave, ticks=ticks, schedule=[c.key for c in lessons],
+         frozen_sha256=frozen,
          credits=policy.take_receipts(), updated=result["spiking_token_updates"],
          eventless=result["spiking_eventless_tokens"], awake=bool(core.chemistry.is_awake))
     return ticks
@@ -157,10 +167,14 @@ def experiment(args, emit):
                 if ticks != 120 or not core.chemistry.is_awake:
                     emit("abstain", reason="dose_or_phase", ticks=ticks, phase=core.chemistry.phase)
                     return
-                evaluate(core, cases, ids, emit, f"{family}{120*wave}")
+                if policy.guard:
+                    policy.guard.check_owner(loop.w_projector)
+                restored = evaluate(core, cases, ids, emit, f"{family}{120*wave}")
+                if policy.guard:
+                    policy.guard.resume_after_restore(loop.w_projector, restored)
         if signature() != initial_source:
             raise RuntimeError("diagnostic source changed during experiment")
-        emit("complete", owner=owner(core))
+        emit("complete", owner=owner(core), source=initial_source)
     finally:
         core.close()
 
@@ -175,6 +189,8 @@ def main():
     args = parser.parse_args()
     if len(args.order) == 1 and args.policy != "stock":
         parser.error("single-family controls use stock")
+    if not 0 <= args.seed < 2**32:
+        parser.error("seed must be an unsigned 32-bit integer")
     started = time.monotonic()
     with args.out.open("x", encoding="utf-8") as out:
         def emit(stage, **data):

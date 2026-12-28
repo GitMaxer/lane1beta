@@ -1,0 +1,249 @@
+"""Public CPU contracts for the opt-in A/B experiment. No external assets."""
+import copy
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+import torch
+
+from tools.probes.continual.audit import classify, summarize
+from tools.probes.continual.policy import MarginGuard, TrainingPolicy, margins
+from tools.probes.continual.run import make_cases, schedule, training_window
+from ziwago.cortex.spiking_language import _PREDICTIONS, _update_projector
+from test_wave36_prediction_provenance import fixture
+
+
+def reference():
+    w = torch.tensor([[2., 0., -1.], [0., 0., 1.]])
+    x = torch.tensor([1., 0.])
+    return w, x, MarginGuard(w, [(x, 0), (x, 2)])
+
+
+@pytest.mark.parametrize("name", ["adaptive", "compensated"])
+def test_accept_largest_safe_grid_fraction_and_preserve_fixed_floor(name):
+    w, x, g = reference()
+    assert len(g.labels) == 1 and g.floors.tolist() == [1.]
+    for expected in (.5, 0.):
+        result = g.apply(w, torch.ones(2), torch.tensor([-1., 1., 0.]), 1., name)
+        assert result["fraction"] == expected
+        assert margins((x @ w)[None], torch.tensor([0])).item() == 1.
+        assert w[1, 1] > 0
+    assert result["scale"] == (2. if name == "compensated" else 1.)
+
+
+def test_all_competitors_including_previously_third_column_count():
+    w, x, g = reference()
+    result = g.apply(w, x, torch.tensor([0., -3., 3.]), 1., "adaptive")
+    assert result["fraction"] == .5
+    assert (x @ w).argmax().item() == 0
+
+
+def test_full_feasible_write_matches_stock_and_hard_projection_is_orthogonal():
+    for name in ("adaptive", "hard"):
+        w, x, g = reference()
+        before = w.clone()
+        candidate = torch.tensor([.1, 1.])
+        error = torch.tensor([1., -1., 0.])
+        result = g.apply(w, candidate, error, .2, name)
+        if name == "adaptive":
+            assert result["fraction"] == 1.
+            _update_projector(before, candidate, error, .2)
+            assert torch.equal(w, before)
+        else:
+            assert torch.equal(x @ w, x @ before)
+            assert not torch.equal(w, before)
+
+
+def test_no_correct_old_rows_never_silently_disables_protection():
+    w, x, _ = reference()
+    g = MarginGuard(w, [(x, 2)])
+    before = w.clone()
+    with pytest.raises(RuntimeError, match="no correct"):
+        g.apply(w, x, torch.ones(3), 1., "adaptive")
+    assert torch.equal(w, before)
+
+
+def test_reject_foreign_mutated_or_nonfinite_before_write():
+    w, x, g = reference()
+    before = w.clone()
+    with pytest.raises(RuntimeError, match="foreign"):
+        g.apply(w.clone(), x, torch.ones(3), .2, "adaptive")
+    for value in (float("nan"), float("inf"), -1.):
+        with pytest.raises(ValueError):
+            g.apply(w, x, torch.ones(3), value, "adaptive")
+    with pytest.raises(ValueError):
+        g.apply(w, x*float("nan"), torch.ones(3), .2, "adaptive")
+    assert torch.equal(w, before)
+    w.add_(1)
+    with pytest.raises(RuntimeError, match="changed"):
+        g.apply(w, x, torch.ones(3), .2, "adaptive")
+
+
+def test_staging_failure_does_not_apply_partial_step():
+    w, x, g = reference()
+    before = w.clone()
+
+    def fail(staged, *args):
+        staged.zero_()
+        raise RuntimeError("staged failure")
+
+    with patch("tools.probes.continual.policy._update_projector", fail):
+        with pytest.raises(RuntimeError, match="staged failure"):
+            g.apply(w, x, torch.ones(3), .2, "adaptive")
+    assert torch.equal(w, before)
+
+
+def test_training_window_restores_instance_on_error():
+    _, _, loop = fixture()
+    cfg = SimpleNamespace(language_full_window=False)
+    core = SimpleNamespace(life=SimpleNamespace(cfg=cfg), spiking_language_loop=loop)
+    policy = TrainingPolicy("stock", 102)
+    with pytest.raises(RuntimeError):
+        with training_window(core, policy, False):
+            assert cfg.language_full_window and "learn" in vars(loop)
+            raise RuntimeError("stop")
+    assert not cfg.language_full_window and "learn" not in vars(loop)
+    assert loop.representation_updates_enabled and loop.mesh_synapse_updates_enabled
+
+
+def test_clocked_stock_preserves_native_update_and_collects_only_scored_train_features():
+    _, out, loop = fixture()
+    _, ro, ref = fixture()
+    policy = TrainingPolicy("stock", 101)
+    actual = policy.wrap(loop, False)(out, 102, loop.token_ids, task_modulation=1., modulators={})
+    expected = ref.learn(ro, 102, ref.token_ids, task_modulation=1., modulators={})
+    assert actual == expected and torch.equal(loop.w_projector, ref.w_projector)
+    assert len(policy.examples) == 1 and policy.examples[0][1] == loop.token_to_col[102]
+    assert loop not in _PREDICTIONS
+    with pytest.raises(RuntimeError, match="unbound"):
+        policy.wrap(loop, False)(out, 102, loop.token_ids, task_modulation=1., modulators={})
+
+
+def test_balanced_orders_have_identical_per_family_schedules_and_exclude_holdout():
+    cases = panel()
+    for family in "AB":
+        for wave in range(1, 4):
+            lessons = schedule(cases, family, wave)
+            assert len(lessons) == 12
+            assert all(c.family == family and c.split == "train" for c in lessons)
+            assert {lessons.count(c) for c in lessons} == {3}
+            assert all(lessons[i].color != lessons[i+1].color for i in range(0, 12, 2))
+    assert schedule(cases, "A", 1)[0].color == "tan"
+    assert schedule(cases, "B", 1)[0].color == "pink"
+
+
+def panel():
+    vocab = {}
+    return make_cases(lambda s: [vocab.setdefault(s, len(vocab))])
+
+
+def result(c, ids):
+    eos = 50256
+    event = bool(ids)
+    return dict(case_id=c.key, family=c.family, target=c.target, split=c.split,
+                native_surface_verified=True, learned_eos=bool(ids and ids[-1] == eos),
+                decision_ids=ids, eventless_decisions=int(not event),
+                finish_reason="learned_eos" if ids and ids[-1] == eos else
+                              "token_budget" if event else "no_mesh_event",
+                observed_output="", physical_ticks=6, exact_eos=ids == [c.target, eos],
+                full_rank=[dict(eventful=event, target=c.target, full_vocabulary_count=50257,
+                                rank=1 if event else None, winner=ids[0] if ids else None, margin=.1)])
+
+
+def test_distinguish_silence_lexical_and_eos_errors():
+    c = panel()[0]
+    for ids, status in (([], "silent_onset"), ([50256], "immediate_eos"),
+                        ([77, 50256], "wrong_word"), ([c.target], "wrong_stop"),
+                        ([c.target, 50256], "exact")):
+        assert classify(result(c, ids), vars(c), 50256) == status
+
+
+def records():
+    cases = panel()
+    start = dict(stage="start", schema=1, order="AB", seed=7, eos=50256,
+                 policy="stock", cases=[vars(c) for c in cases], owner={"clock": 0}, source={})
+    data = [start]
+    for n, label in enumerate(["initial", "A120", "A240", "A360", "B120", "B240", "B360"]):
+        if n == 4:
+            data.append(dict(stage="protection", policy="stock"))
+        if n:
+            wave = (n-1) % 3 + 1
+            plan = schedule(cases, label[0], wave)
+            data.append(dict(stage="train", family=label[0], wave=wave, ticks=120,
+                             awake=True, eventless=0, updated=24, schedule=[c.key for c in plan],
+                             credits=[dict(target=t, frames=[120*(n-1)+i+1], delta=.5, updated=True)
+                                      for i, t in enumerate(t for c in plan for t in (c.target, 50256))]))
+        for c in cases:
+            ok = n >= 3 and c.family == "A" or n >= 4
+            data.append(dict(stage="free", label=label, row=result(c, [c.target, 50256] if ok else [])))
+        data.append(dict(stage="restore", label=label, count=16,
+                         before={"clock": 120*n}, after={"clock": 120*n}))
+    data.append(dict(stage="complete", elapsed=1., owner={"clock": 720}))
+    return data
+
+
+def test_audit_rejects_incomplete_rollback_heldout_and_false_scores():
+    log = records()
+    report = summarize(log)
+    assert report["comparisons"]["360"]["joint_screen"] and not report["release_permitted"]
+    assert report["train_ticks"] == 720
+    for bad in (log[:-1], log + [log[-1]]):
+        with pytest.raises(ValueError):
+            summarize(bad)
+    for stage, field, value in (("restore", "after", {}), ("train", "schedule", ["A-heldout-0-red"]),
+                                ("train", "ticks", 119)):
+        bad = copy.deepcopy(log)
+        next(item for item in bad if item["stage"] == stage)[field] = value
+        with pytest.raises(ValueError):
+            summarize(bad)
+    log[1]["row"]["exact_eos"] = True
+    with pytest.raises(ValueError):
+        summarize(log)
+
+
+def clocked_policy():
+    # Keep real physical frames, register a fresh two-column native receiver.
+    from ziwago.cortex.spiking_language import SpikingLanguageLoop
+    moe, out, _ = fixture()
+    loop = SpikingLanguageLoop(moe, seed=22)
+    loop.ensure_tokens([0, 1])
+    scores = loop.predict(out, loop.token_ids)
+    winner = int(scores.argmax())
+    assert loop.last_spike_nonzero and scores[0] != scores[1]
+    loop.mesh_synapse_updates_enabled = loop.representation_updates_enabled = False
+    policy = TrainingPolicy("adaptive", winner)
+    policy.examples.append((loop.last_features.clone(), winner))
+    policy.start_second(loop.w_projector)
+    return loop, out, policy, winner
+
+
+def test_gated_eos_consumes_real_credit_without_projector_write():
+    loop, out, policy, eos = clocked_policy()
+    before = loop.w_projector.clone()
+    result = policy.wrap(loop, True)(out, eos, loop.token_ids, task_modulation=1., modulators={})
+    assert result["updated"] and result["readout_applied_delta_norm"] == 0.
+    assert policy.receipts[0]["skip"] == "already_correct_eos"
+    assert out._credit_used and loop not in _PREDICTIONS
+    assert torch.equal(loop.w_projector, before) and loop.projector_updates_enabled
+
+
+def test_live_adaptive_writer_preserves_native_scalar_preflight_and_retry():
+    loop, out, policy, eos = clocked_policy()
+    fn = policy.wrap(loop, True)
+    old = loop.learning_rate
+    loop.learning_rate = float("nan")
+    with pytest.raises(ValueError):
+        fn(out, 1-eos, loop.token_ids, task_modulation=1., modulators={})
+    assert loop in _PREDICTIONS and not policy.receipts and loop.projector_updates_enabled
+    loop.learning_rate = old
+    result = fn(out, 1-eos, loop.token_ids, task_modulation=1., modulators={})
+    assert result["updated"] and loop not in _PREDICTIONS and loop.projector_updates_enabled
+    assert policy.receipts[0]["min_slack"] >= 0
+
+
+def test_abstain_before_projector_write_on_wrong_optimizer():
+    loop, out, policy, _ = clocked_policy()
+    loop.projector_optimizer = "rmsprop"
+    with pytest.raises(ValueError, match="SGD"):
+        policy.wrap(loop, True)
+    assert loop in _PREDICTIONS and not getattr(out, "_credit_used", False)

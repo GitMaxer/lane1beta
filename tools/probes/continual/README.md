@@ -1,0 +1,82 @@
+# Sequential learning in a disposable Flat
+
+This opt-in CPU experiment asks whether a second skill can be acquired while
+the first one survives. It uses the two short lexical families of
+[issue 44](https://github.com/GitMaxer/lane1beta/issues/44), seed 1877, stock
+4 × 256 Coincidence SLL and all 50,257 GPT-2 BPE competitors. No checkpoint is
+loaded or written. Nothing imports this package on the live path.
+
+## Fixed protocol
+
+Each process constructs a fresh owner. A is tan/red and B is blue/pink.
+There are four train and four heldout prompts per family. Within each family
+both training and heldout objects occur with both colors. Heldout changes
+objects within the same two templates. It cannot certify transfer to a new
+grammar. Each wave is three repetitions of two balanced pairs. The AB order
+matches the historical balanced schedule. BA keeps the very same per-family
+sequences, including which color comes first. The global wave number advances.
+
+Run A and B alone or as the first halves of AB and BA. The first three waves
+always use the original online rule. Both groups are measured before any
+training and after **every** 120 training ticks. The second stage is measured
+even if the first one fails. A non-awake transition or incorrect physical dose
+ends with an explicit abstention. Each evaluation checks real decisions, the
+full vocabulary, physical windows and runtime digest restoration. The targets
+are used only for scoring during free generation.
+
+Run one CPU process at a time with the repository dependencies. Give the
+public GPT-2 assets as ROOT/data/gpt2/vocab.json and merges.txt. The probe
+checks both hashes before creating Flat. On Windows use the resource wrapper
+from AGENTS.md around each native run. Each log must be a new path.
+
+```bash
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m tools.probes.continual.run --assets ROOT --order BA --policy stock --out ba.jsonl
+python -m tools.probes.continual.run --assets ROOT --order AB --policy compensated --out ab.jsonl
+python -m tools.probes.continual.audit ba.jsonl ab.jsonl
+python -m pytest -q tests/test_continual_flat.py
+```
+
+For direct policy comparisons, repeat each order with the same seed across
+policies. Comparing BA stock against AB compensated alone confounds the order
+and the update rule. Compare an individual family at 120/240/360 ticks against
+the same family trained first. The clock age differs across stages.
+
+## Projector-only experiment within the protected training scope
+
+* **stock** keeps the ordinary training updates throughout.
+* **hard** follows the projection and redundant STOP control in
+  [092c77f](https://github.com/GitMaxer/lane1beta/tree/092c77f61548797f0239152927bd2da596ac1f10/tools/probes/ca3_fix/results/nested-stop-credit).
+  All three protected modes inhibit E/T, Mesh and router updates during
+  second-stage training, check their weight digests and leave other native
+  learning active. If the bound eventful EOS lesson already predicts EOS,
+  only its W update is skipped. There is no inference-time suppression.
+* **adaptive** keeps the residual direction orthogonal to the span of real
+  first-stage train reads. It also tries fractions 1, 1/2, 1/4, 1/8, 1/16,
+  1/32 and 0 of the parallel component. Only positively ranked first-stage
+  training decisions at the stage boundary are protected (strictly positive
+  target margin). Every such row must retain at least half its original
+  full-vocabulary margin. The floor is fixed across all three waves.
+* **compensated** uses the same search with residual multiplier
+  `min(4, ||read||² / max(||residual||², 1e-12))`. This asks whether recovering
+  part of the immediate score change helps. The step size can increase.
+  Compare the measured norm budget as well as the physical dose.
+
+All four policies consume the actual native forward receipt. For the three
+protected variants an instance-scoped wrapper temporarily disables the
+projector writer, lets native SLL compute its entire upstream credit, then
+uses the resulting native error in the original SGD writer. No module-level
+patch or alternative decoder. The adaptive modes stage rounded FP32 proposals
+in reusable scratch and check all columns before installation. If no proposal
+passes, the W step is skipped and recorded. A failed runtime operation
+invalidates the disposable run. Only a terminal complete record is admitted.
+
+The fixed-row test uses batched FP32 scores, which can differ numerically from
+single-vector decoding. It cannot guarantee stability on future reads or any
+heldout row. The half-margin floor, grid and compensation cap are experimental
+choices. Evaluate through native generation including EOS. Count silence
+separately. Report exact retained identities, newly correct identities, raw
+answers and train credit versus actual W writes. The provisional per-endpoint
+screen requires 8/8 first, then at least 6/8 retained and 6/8 newly acquired
+including 3/4 heldout in each. It never authorizes release. Independent seeds,
+other templates, matched step cost, sleep and durable restore remain separate.
