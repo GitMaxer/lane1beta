@@ -51,3 +51,16 @@ Actual A360 70/72 native updates, all 36 registrations unique, eight distinct po
 
 ## Seed1877 guard + consistent: no incremental effect replicated
 All32/32 actual native raw rows exactly match second-seed consistent-only, final W/bank exact, 8 unique poles / 0 ambiguity / 0 complete aliases. A6/8 (4 train,2 heldout), strict gate fails; no B learning, same actual train-only binary contrast. Thus source guard adds no benefit after consistent transport on either seed in this concrete protocol. [Raw native](seed1877-guard_consistent-native.jsonl.gz), [trace](seed1877-guard_consistent-trace.jsonl.gz), [summary](seed1877-guard_consistent-summary.json), [geometry](seed1877-guard_consistent-geometry.json), [guard](seed1877-guard_consistent.guard).
+
+## Original fixed ten-arm plan completed
+Second seed1877 guard+consistent+prompt-only lookup: 40 actual source-only cleanup calls, final W/bank exact guard+consistent, all32 identical actual native physical windows, decisions, distributions and full rank receipts; after-A resonance differs on16/16 but not actual selected trajectory. Eight unique poles, zero full aliases/ambiguity, A6/8 (4 train,2 heldout), strict gate fails. [Raw native](seed1877-guard_prompt_consistent-native.jsonl.gz), [lookup trace](seed1877-guard_prompt_consistent-trace.jsonl.gz), [summary](seed1877-guard_prompt_consistent-summary.json), [geometry](seed1877-guard_prompt_consistent-geometry.json), [guard](seed1877-guard_prompt_consistent.guard).
+
+| fixed short arms | seed1871 A train/heldout | seed1877 A train/heldout | ambiguous per arm | cross-target aliases per arm |
+|---|---:|---:|---:|---:|
+|historical stock|2/2|2/2|34/36 observed seed1871|48|
+|guard only|2/2|2/2|0/36|48|
+|consistent|2/2|4/2|0/36|0|
+|guard+consistent|2/2|4/2|0/36|0|
+|guard+consistent+prompt-only lookup|2/2|4/2|0/36|0|
+
+All eight short candidates fail strict A gate; native source guard does not change read behavior alone; consistent transport breaks alias and gives partial train acquisition on seed1877 but no extra heldout, source guard and prompt-only lookup add no improvement. Fixed long protection candidate loses one heldout (A7/8 vs stock8/8) and cannot enter B. Stock long reaches B actual 24/24 genuine native updates but old A2/8, B0/8, all12 B writes merge existing source poles. Across ten fixed completed CPU arms, **336 actual free / 2,423 physical evaluation ticks, 3,720 native training / 716 genuine updated**, every group exact restore, no GPU or policy activation. [Fixed ten aggregate](fixed-ten-summary.json). Supplemental prospective order and quiet availability tests reported separately, not selected as successful arms of this original study.
