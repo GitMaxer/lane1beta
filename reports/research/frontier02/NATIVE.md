@@ -1,6 +1,6 @@
 # Frontier 02.3 — native last-writer integration pilot
 
-Status at implementation: native execution pending. The initial detached
+Status: first native execution complete; see measured result below. The initial detached
 Frontier 02 code and results are unchanged. This pilot adds no `ziwago/`
 bytes, no production hooks or inference substitutions and never loads the
 master checkpoint. Exact source qualification is prepared by the existing
@@ -88,3 +88,71 @@ python -m tools.probes.frontier_native_readout_trial --assets /path/to/disposabl
 ```
 Dedicated workflow: `.github/workflows/frontier02-native.yml`.
 No evidence is asserted here before its actual run.
+
+## Actual completed run (GitHub Actions 52360076901)
+
+[Workflow execution](https://github.com/GitMaxer/lane1beta/actions/runs/52360076901),
+[raw artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52360076901/artifacts/18077901449).
+Head `82160f92fef350abbe2792cf57c8e91e56fdf919`; runtime SHA
+`6dac19019ffd18de570809a18b61409f04dbf9e8f2e64d51bbcab8c42f206f99`.
+Both verified public tokenizer assets, reviewed source qualification,
+three Torch footprint tests, and both CPU execution steps succeeded.
+The workflow is green because a prespecified scientific abstention
+is recorded as a valid experiment outcome, **not** because retention passed.
+
+**Controlled real native physical fixture (32 IDs):** actual 2 training
+pairs produced 4/4 scored Mesh and dendritic writes. The next actual
+two-role wave had both scored physical credits, 8 physical ticks;
+the EOS writer's realized 1,344 coordinates occupied 2 disjoint basal
+blocks, stock norm 0.0098104656. Both native old roles rank 1 with
+physical events. From the same-wave zero-writer control, local STOP
+loss 1.01265454 -> 0.94758731, gain 0.06506723. Worst observed old
+normalized drift 0.56431174 (below 1). Seven actual native probe
+readbacks (including both zero controls) restored the complete origin;
+an independent accepted trial matched the stock trial, max norm
+0.0098104656. **The algorithm accepted the unmodified stock proposal**,
+alignment 1, not a superior corrective update. Complete terminal
+fixture owner exactly restored. 454.8 MiB peak RSS, 11.61 s.
+No claim of true language retention from a controlled fixture.
+
+**Fresh 4x256 full native owner:** actual 50,257 GPT-2 BPE vocabulary,
+seed 1885; initial A exact with EOS 0/8, after 36 supervised pairs
+across three 120-tick waves **A 8/8, heldout 4/4 newly exact**, all
+eight first native events available. 360 train ticks, 69 actual Mesh
+updates (24/22/23), 72 dendritic writer updates. All eight repeated
+raw free rows exactly identical from the same owner. 24 observed
+free rollouts, 176 total free ticks; actual outputs initial and final
+are preserved in the raw JSONL. The first fixed old train case
+A-train-0-black provided two actual eventful teacher readbacks.
+
+The single stock B event then produced the prespecified **new STOP
+credit unavailable** refusal. No full-owner trust-region trial or
+B endpoint efficacy was measured; no silent substitute or relabeling.
+A narrow instrument limitation: the original STOP gate emitted its
+raw B writer receipts only after qualification, so the detailed
+failed credit receipt is not available in this first run. Full
+pre-B exported owner restored exactly at
+`5f36e1038f91c57f24833cb337357f8a11988aa8bebbfd69feec2e5010a820a7`.
+977.3 MiB peak RSS, 119.78 s. This is a genuine newly acquired native
+A state, but it does not demonstrate guard efficacy on new B training.
+
+[Raw FRONTIER023 records from the Actions log](native-run-52360076901.jsonl)
+are preserved without reformatting their JSON payloads; the run artifact
+contains the original command streams including guard logs.
+
+## Separate prospective CONTINUE diagnostic (after the STOP refusal)
+
+Do not replace or reinterpret the completed STOP result. A new
+fixed diagnostic uses the same seed, panel, exact assets, curriculum,
+A gate and prior tolerances, no reseed. On qualification, capture the
+first B native writer at its immediate exit (full exported state),
+finish the single stock wave solely to bind actual physical role
+receipts, and always log **both** even if qualification refuses.
+Restore the actual mid-batch owner exactly before candidate tests,
+rather than pretending subtraction across the later EOS writer is
+a real state. Measure two predeclared arms: fixed pre-B old anchor;
+and same-mid-writer zero-step anchor strictly for local mechanism
+validation, never pre-B retention. No completed-wave B efficacy,
+no inference changes and no production commit. Full terminal pre-B
+restore required. Run in separate workflow
+`.github/workflows/frontier02-native-content.yml`.
