@@ -15,6 +15,10 @@ import math
 import torch
 
 _SCOPE=ContextVar('cam_yoked_training_scope',default=None)
+# Explicit research-only projector gains. Every native target still receives
+# positive local credit. No score, timing, memory, or inference override.
+PROJECTOR_MODES=('projector_native','projector_half_eos','projector_uniform')
+
 
 
 @dataclass(frozen=True)
@@ -47,7 +51,7 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     from ziwago.organism.trainer_handoff import runtime_source_sha256
     from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
     positions=tuple(positions)
-    if (disposable is not True or _SCOPE.get() is not None or mode not in ('observe','active','sham','hold_eos','hold_content')
+    if (disposable is not True or _SCOPE.get() is not None or mode not in ('observe','active','sham','hold_eos','hold_content',*PROJECTOR_MODES)
             or not positions or len(positions)>256 or any(type(p) is not int or p<0 for p in positions)
             or not isinstance(training_sha256,str) or len(training_sha256)!=64
             or any(c not in '0123456789abcdef' for c in training_sha256)
@@ -58,6 +62,8 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     if _identity(core)!=anchor_sha256 or runtime_source_sha256()!=source_sha256:
         raise ValueError('Exact training source or starting state mismatch')
     require_quiescent_prediction_credit(core.spiking_language_loop,'yoked training')
+    if mode in PROJECTOR_MODES:
+        _projector_preflight(core.spiking_language_loop)
     state={'core':core,'mode':mode,'plan':plan,'positions':positions,'rows':[],'pending':None,'training_sha256':training_sha256,'admitted':False,'targets':None}
     token=_SCOPE.set(state)
     try:
@@ -190,6 +196,53 @@ def finish_credit(core,control,update):
         if updated or update.get('loss') is not None or _credit_weights(loop)!=before:
             raise ValueError('Held recovery credit nevertheless changed decoder learning')
         update['skip_reason']='cam_yoked_direct_recovery_credit_held'
+    if s['mode'] in PROJECTOR_MODES:
+        if bool(row.get('projector_credit')) is not updated:
+            raise ValueError('Scoped projector ledger differs from native learning')
     row.update(learning_observed=True,updated=updated,loss=update.get('loss'),skip_reason=update.get('skip_reason'),
                update_count_delta=delta,held_weights_verified=bool(row['recovery_credit_held']))
     s['pending']=None
+
+
+def _projector_preflight(loop):
+    from . import (cam_fork_credit, cam_axis_credit, cam_mistake_projector,
+                   cam_meta_projector, cam_margin_step, cam_historic_margin,
+                   cam_rms_margin, cam_blind_gain)
+    if (getattr(loop,'projector_optimizer','sgd')!='sgd'
+            or getattr(loop,'projector_weight_decay',0.)!=0.
+            or not getattr(loop,'projector_updates_enabled',True)
+            or any(m._SCOPE.get() is not None for m in (
+                cam_fork_credit,cam_axis_credit,cam_mistake_projector,cam_meta_projector,
+                cam_margin_step,cam_historic_margin,cam_rms_margin,cam_blind_gain))):
+        raise ValueError('Position gain requires unstacked native SGD without decay')
+
+
+def projector_update_if_scoped(loop,read,error,out,target,gain):
+    """Use the native rank-one update at the actual eventful learning boundary.
+
+    Position/target comes only from the admitted TRAIN manifest. The yoke
+    already verifies exact cortical receipt and clock; forbid other credit
+    operators and apply gain after the local transpose credit has been formed.
+    """
+    s=_SCOPE.get()
+    if s is None or s['mode'] not in PROJECTOR_MODES or s['core'].spiking_language_loop is not loop:
+        return None
+    from ziwago.organism.trainer_handoff import data_sha256
+    from ziwago.cortex.spiking_language import _update_projector
+    _projector_preflight(loop)
+    if (not s['core'].life.training_active or getattr(s['core'],'_evaluation_depth',0)
+            or s['pending'] is None or s['pending'][0] is not out or not math.isfinite(gain) or gain<=0):
+        raise RuntimeError('No exact eventful native training credit owner')
+    row=s['pending'][1]
+    if ('projector_credit' in row or not row['any_eventful'] or row['target_token_id']!=target
+            or row['recovery_credit_held']):
+        raise RuntimeError('Unexpected or reused native position credit')
+    factor=(.5 if row['target_is_eos'] else 1.) if s['mode']=='projector_half_eos' else (.75 if s['mode']=='projector_uniform' else 1.)
+    W=loop.w_projector
+    x,e=read.detach().to(W),error.detach().to(W)
+    before=data_sha256(W)
+    result=_update_projector(W,x,e,gain*factor,optimizer='sgd',weight_decay=0.)
+    row['projector_credit']=dict(factor=factor,requested_gain=gain,applied_gain=gain*factor,
+        feature=x.detach().cpu().tolist(),error=e.detach().cpu().tolist(),
+        before_sha256=before,after_sha256=data_sha256(W),requested_update_norm=result[0],applied_delta_norm=result[1])
+    return result

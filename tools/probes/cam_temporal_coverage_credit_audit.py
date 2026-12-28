@@ -241,3 +241,27 @@ def main():
     with a.out.open("x") as f:json.dump(dict(status="INDEPENDENT_NATIVE_TEMPORAL_COVERAGE_CREDIT_AUDIT",raw_sha256=hashlib.sha256(buf).hexdigest(),rows=rows),f,indent=2,allow_nan=False)
     for r in rows:print(r["seed"],r["train"]["chosen"],r["credit"] and (r["credit"]["added"],r["credit"]["adopted_triplets"]),[(k,a["selection_reason"],a["held_after"] and (a["held_after"]["arms"]["learned_phase_aligned"]["known_supported_exact"],a["held_after"]["arms"]["learned_phase_aligned"]["invalid_halt"])) for k,a in r["arms"].items()],flush=True)
 if __name__=="__main__":main()
+
+
+def check_archived_observation(W,stage,observed):
+    """Portable offline-only receipt check; does not replace live native exactness.
+
+    Frozen FP32 matvec bytes depend on kernel/CPU. Authenticated original bytes
+    and all stage bindings stay exact. Recompute the mathematical dot products
+    in FP64 with the existing independent audit's absolute error limit.
+    """
+    raw=stage["free"]["raw_decisions"];cues=stage["cues"]
+    assert 1<=len(raw)<=3 and len(raw)==len(observed)==len(cues)
+    for p,(o,r,c) in enumerate(zip(observed,raw,cues,strict=True)):
+        assert o["pos"]==r["position"]==p and o["prefix"]==r["prefix"]
+        for a,b in (("q_sha","query_sha256"),("ticks","ticks"),("source_frame_sha256","frame_sha256"),
+                    ("delivery","delivery"),("vocab","vocab"),("logits","logits"),
+                    ("logits_sha256","raw_logits_sha256"),("argmax","argmax")):
+            assert o[a]==r[b]
+        assert o["eventful"] is r["eventful"] and o["sources"]==c["source_ids"] and o["episodic_norm"]==c["episodic_norm"]
+        x=torch.tensor(o["feature"],dtype=torch.float32);z=torch.tensor(o["logits"],dtype=torch.float32)
+        assert x.shape==(W.shape[0],) and z.shape==(W.shape[1],) and torch.isfinite(x).all() and torch.isfinite(z).all()
+        assert data_sha256(x)==o["feature_sha256"] and data_sha256(z)==o["logits_sha256"]
+        if o["eventful"]:
+            assert float(x.norm())>1e-8 and float((x.double()@W.double()-z.double()).abs().max())<2e-5
+            assert o["vocab"][int(z.argmax())]==o["argmax"]

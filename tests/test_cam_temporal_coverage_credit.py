@@ -95,10 +95,26 @@ def test_mixed_rowspace_preserves_energy_initial_logits_and_joint_budget():
 
 
 @pytest.mark.parametrize("cohort,seeds",[("primary",[1597,1601,1607]),("simplex",[1597,1601])])
-def test_archived_expanded_actual_temporal_coverage(cohort,seeds):
+def test_archived_expanded_actual_temporal_coverage(cohort,seeds,monkeypatch):
     import gzip,hashlib,json
     from pathlib import Path
-    from tools.probes.cam_temporal_coverage_credit_audit import audit
+    from tools.probes.cam_temporal_coverage_credit_audit import audit,check_archived_observation
+    from ziwago.research import cam_temporal_coverage_credit,cam_symmetric_pending_credit
+    # The archive has already been independently authenticated below. Only
+    # the detached historical selection replay uses portable numerical
+    # verification; real native capture and every live gate remain exact.
+    monkeypatch.setattr(cam_temporal_coverage_credit,"_check_observation",check_archived_observation)
+    monkeypatch.setattr(cam_symmetric_pending_credit,"_check_observation",check_archived_observation)
+    def compare(a,b):
+        if isinstance(a,dict):
+            assert a.keys()==b.keys()
+            for k,v in a.items():
+                if k=="norm":assert v==pytest.approx(b[k],abs=2e-6,rel=1e-7)
+                else:compare(v,b[k])
+        elif isinstance(a,list):
+            assert len(a)==len(b)
+            for x,y in zip(a,b,strict=True):compare(x,y)
+        else:assert a==b
     root=Path(__file__).resolve().parents[1]/"docs"/"archive"
     prefix=f"cam_phase119_temporal_coverage_{cohort}"
     buf=gzip.decompress((root/f"{prefix}_2026-12-28.json.gz").read_bytes());raw=json.loads(buf)
@@ -119,7 +135,7 @@ def test_archived_expanded_actual_temporal_coverage(cohort,seeds):
         Y=torch.tensor([vocab.index(m[j,w]["target"] if p==0 else f["eos_id"]) for j,w,p in sel["selected"]])
         T=torch.tensor([m[j,w]["conditional"][p]["feature"] for j,w,p in sel["protected"]],dtype=torch.float32)
         A,B,credit=temporal_coverage_banks(W,X,Y,T,f["train_before"],f["eos_id"])
-        assert credit==a["unadmitted_coverage"]==b["unadmitted_coverage"]
+        compare(credit,a["unadmitted_coverage"]);compare(credit,b["unadmitted_coverage"])
         assert credit["distinct_selected_triplet_targets"]==6 and 0<credit["added"]<=12
         for bank in (A,B):
             assert len(bank[0])==len(X)+credit["added"] and torch.equal(bank[0][:len(X)],X) and torch.equal(bank[1][:len(Y)],Y) and torch.equal(bank[2],T)
@@ -140,3 +156,22 @@ def test_archived_detached_capacity_and_factorization_envelopes():
     b=factorized(raw,r,sha)
     assert all(all(x["status"]=="certified_infeasible" for x in t["cases"].values()) for t in b)
     assert all(t["cases"]["shared"]["compressed_dimension"]==72 for t in b)
+
+
+def test_portable_archived_projection_bound_remains_strict_about_receipts():
+    from tools.probes.cam_temporal_coverage_credit_audit import check_archived_observation
+    from ziwago.research.cam_staged_source_credit import _check_observation
+    W,_,_,_,rows,_=_synthetic()
+    row=rows[0];st=row["arms"]["eligible_phase_aligned"]["first"];obs=row["observed"]["eligible_phase_aligned"]["first"]
+    _check_observation(W,st,obs);check_archived_observation(W,st,obs)
+    # One ULP difference can be a different CPU reduction order; it is
+    # tolerated only in archive replay when both exact receipt hashes bind.
+    o=obs[0];r=st["free"]["raw_decisions"][0]
+    z=torch.tensor(o["logits"]);z[0]=torch.nextafter(z[0],torch.tensor(float("inf")))
+    o["logits"]=r["logits"]=z.tolist();o["logits_sha256"]=r["raw_logits_sha256"]=data_sha256(z)
+    check_archived_observation(W,st,obs)
+    with pytest.raises(ValueError,match="Feature, logits"):_check_observation(W,st,obs)
+    z[0]+=.001;o["logits"]=r["logits"]=z.tolist();o["logits_sha256"]=r["raw_logits_sha256"]=data_sha256(z)
+    with pytest.raises(AssertionError):check_archived_observation(W,st,obs)
+    r["raw_logits_sha256"]="wrong"
+    with pytest.raises(AssertionError):check_archived_observation(W,st,obs)
