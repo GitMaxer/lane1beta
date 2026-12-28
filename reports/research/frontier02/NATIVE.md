@@ -156,3 +156,74 @@ validation, never pre-B retention. No completed-wave B efficacy,
 no inference changes and no production commit. Full terminal pre-B
 restore required. Run in separate workflow
 `.github/workflows/frontier02-native-content.yml`.
+
+## Actual completed CONTINUE diagnostic (GitHub Actions 52361651728)
+
+[Workflow execution](https://github.com/GitMaxer/lane1beta/actions/runs/52361651728);
+[original raw artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52361651728/artifacts/18077349571).
+The 52 raw JSON records are retained in the Actions execution and artifact;
+the separate full-vector JSONL mirror is not committed (publication
+review blocked the additional raw-state copy).
+Head `35fb08903ffda76063eb23eb387467d32a120f62`; same runtime SHA as
+the completed STOP run. All three native Torch contracts, both public
+tokenizer hashes, source qualification and the real full-vocab run
+passed. 1174.9 MiB peak RSS, 292.43 s, exit 0.
+The experiment reproduced the 36 A training pairs, 360 ticks,
+69 Mesh updates and 72 dendritic writes. Initial free A was 0/8,
+after-A A 8/8 including all four newly exact heldouts; eight repeated
+same-owner raw A rows were identical. The heldouts were not used by
+the guard, but this remains one seed and the same panel, not independent
+generalization evidence.
+
+The B-train-0-purple stock wave used ten physical ticks and emitted both
+roles. CONTINUE target ID 14032, prefix empty, native Mesh event
+available, scored native Mesh loss 11.85318565 (predicted ID 2330);
+STOP target ID 50256, prefix [14032], **eventless**, no scored loss.
+This independently reproduces the reason for the earlier STOP
+abstention, without manufacturing an EOS credit. The saved actual
+mid-content-writer full owner was restored exactly with
+`training_active=True`; realized content writer and bank updates each 1.
+The proposed footprint had 841 FP32 coordinates in four disjoint
+orthonormal directions (32 and 681 w_dend_out coordinates, 32 and 96
+w_core_dend_out coordinates); stock norm 0.0007868589463. Exact stock
+image reconstruction and complete trial restoration were verified.
+
+| Prospective arm | Zero old ratio | Stock old ratio | Outcome |
+|---|---:|---:|---|
+| Fixed pre-B A anchor | 8.791290604 | 8.791290604 | anchor_already_violated; zero update |
+| Same mid-writer zero control | 0 | 0.002403259 | accepted unchanged stock; independently repeated |
+
+Real local content loss 12.0581550598 -> 12.0455341339
+(gain 0.0126209259), stock alignment 1.0, local nonlinear linearization
+error ratio 0.00163800136. Twelve actual solver readbacks (1 and 11),
+plus exact independent accepted repeat and the separately recorded
+zero/stock controls. Each reported exact full exported trial restore.
+The accepted value uses the captured four active dendritic readout
+tokens and native auxiliary logits; it is **not** a new 50,257-ID
+Mesh loss or a completed-wave generation result. No superiority
+over stock was observed.
+
+The 8.79129 ratio is driven by old STOP Mesh L2 drift 0.87912906
+against fixed 0.10 budget; it is identical with the current
+readout write zeroed and with stock. Old CONTINUE Mesh L2 drift
+0.84440895 is also identical. Old CONTINUE margin changes from
+2.00591660 to 1.54099274; old STOP margin changes from 3.13003540 to
+3.36755943; both old role ranks remain 1. Thus the severe representation
+drift is not caused by the isolated write and does not by itself prove
+behavioral forgetting. The zero control retains all other mid-B
+side effects, including the native bank update; it does not locate a
+specific causal upstream component. A guard over this narrow
+footprint alone cannot repair an already-violated anchor under the
+current admission contract.
+
+The terminal complete pre-B owner was restored exactly at
+`ab400facb224c907892e8dcf60c00cae33ef3ccd61b601b85d69d2e0e45a3fe4`.
+This establishes a full-vocabulary physical train-only measurement
+seam and correct fail-closed behavior, **not** full-wave learning,
+native continual-learning retention, or improved generalization.
+The next preregistered step should isolate the causal change across
+native pre-event/context/bank/readout/mesh transitions before widening
+the protected footprint; qualify eventful STOP independently, then
+perform matched full B waves with an independent free-output panel
+and cost accounting. No runtime files or master state changed.
+
