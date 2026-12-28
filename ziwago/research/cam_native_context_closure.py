@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import math
 from .cam_dht_successor import TemporalDHTIndex,temporal_dht_trial,_SCOPE as temporal_scope
 from .cam_dht_version import _bank_digest,_SCOPE as version_scope
+from .cam_scope_lease import scoped_state
 
 @dataclass(frozen=True)
 class ClosurePlan:
@@ -81,9 +82,8 @@ def plan_context_closure(index,*,seed_episode_ids,budget,metadata_allowed=None,d
     allowed=frozenset(live if metadata_allowed is None else set(live)&set(metadata_allowed))
     s=dict(dht=dht,allowed=allowed,digest=digest,rows=[])
     if version_scope.get() is not None:raise ValueError("Independent exact native closure scope")
-    t=version_scope.set(s)
-    try:rank=dht.ppr_associative_recall(seed_episode_ids=list(seed_episode_ids),top_k=len(index.address_pairs))
-    finally:version_scope.reset(t)
+    with scoped_state(version_scope,s):
+        rank=dht.ppr_associative_recall(seed_episode_ids=list(seed_episode_ids),top_k=len(index.address_pairs))
     scores={i:float(v) for i,v in zip(rank["ranked_episode_ids"],rank["ranked_scores"],strict=True)}
     if any(i not in allowed for i in scores) or _bank_digest(dht)!=digest:raise RuntimeError("Native temporal score provenance changed")
     selected,blocked,value=choose_closed_prefixes(paths,scores,allowed,budget)
@@ -106,8 +106,8 @@ def context_closure_trial(plan,*,require_observed_prefix=False,observed_replan=F
         s.update(consumer_only=True,observed_replan=(plan.paths,plan.budget))
     if require_observed_prefix:
         s["observed_requirements"]={i:tuple(path[:k]) for path in plan.paths for k,i in enumerate(path) if i in plan.selected}
-    t=version_scope.set(s)
-    try:yield s["rows"]
+    try:
+        with scoped_state(version_scope,s):
+            yield s["rows"]
     finally:
-        version_scope.reset(t)
         if _bank_digest(dht)!=plan.bank_sha256:raise RuntimeError("Native closure retrieval changed owner inventory")

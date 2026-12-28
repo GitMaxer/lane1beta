@@ -241,6 +241,8 @@ def apply_sparse_terminal_margin(core,*,policy,X,Y,T,bank_sha256,anchor_sha256,s
     """
     from ziwago.organism.evaluation_ownership import require_evaluation_access
     require_evaluation_access(core)
+    from .cam_scope_lease import require_retrieval_scope_access
+    require_retrieval_scope_access()
     from .cam_stepwise import _identity
     from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
     from ziwago.cortex.spiking_language import require_quiescent_prediction_credit

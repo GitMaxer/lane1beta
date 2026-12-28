@@ -160,6 +160,8 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
     """
     from ziwago.organism.evaluation_ownership import require_evaluation_access
     require_evaluation_access(core)
+    from .cam_scope_lease import require_retrieval_scope_access
+    require_retrieval_scope_access()
     if (disposable is not True or type(index) is not NativeVersionIndex or type(key) is not FactKey
             or type(policy) is not NativeRetryPolicy or not isinstance(prompt,str) or not prompt.strip() or len(prompt)>512
             or any(t in prompt.lower() for t in ("in detail","elaborate","full paragraph","two sentences"))

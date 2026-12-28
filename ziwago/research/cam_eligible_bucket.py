@@ -7,6 +7,7 @@ salience, top-k and PPR remain authoritative; no target or token injection.
 from contextlib import contextmanager
 from contextvars import ContextVar
 from .cam_dht_version import NativeVersionIndex,_SCOPE,dht_version_trial
+from .cam_scope_lease import scoped_state,require_live_scope
 
 _EXP=ContextVar("cam_eligible_bucket",default=None)
 
@@ -16,15 +17,14 @@ def eligible_bucket_trial(index,key,*,valid_at,known_at,mode,disposable=False,ma
         or _EXP.get() is not None or _SCOPE.get() is not None or type(max_extra) is not int or not 1<=max_extra<=256):
         raise ValueError("Exact explicit native resident context bucket scope")
     with dht_version_trial(index,key,valid_at=valid_at,known_at=known_at,disposable=True) as (decision,receipts):
-        s=_SCOPE.get();report=[]
-        token=_EXP.set(dict(dht=index.owner.vsa_dht,scope=s,mode=mode,allowed=s["allowed"],max_extra=max_extra,rows=report))
-        try:yield decision,receipts,report
-        finally:_EXP.reset(token)
+        s=require_live_scope(_SCOPE.get());report=[]
+        with scoped_state(_EXP,dict(dht=index.owner.vsa_dht,scope=s,mode=mode,allowed=s["allowed"],max_extra=max_extra,rows=report)):
+            yield decision,receipts,report
 
 def expanded_buckets_if_scoped(dht,shard,probed,allowed):
-    s=_EXP.get()
+    s=require_live_scope(_EXP.get())
     if s is None or s["dht"] is not dht:return probed
-    if _SCOPE.get() is not s["scope"] or allowed is not s["allowed"]:
+    if require_live_scope(_SCOPE.get()) is not s["scope"] or allowed is not s["allowed"]:
         raise RuntimeError("Actual native versioned bucket owner mismatch")
     initial=set(probed);extra=set();witness=[]
     # Stable bounded ordering; do not score before native iteration.

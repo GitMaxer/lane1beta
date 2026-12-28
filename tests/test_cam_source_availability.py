@@ -44,6 +44,7 @@ def test_exact_scope_rejects_foreign_or_unattested_source_and_resets():
     from types import SimpleNamespace
     from ziwago.research.cam_source_availability import source_availability_trial
     from ziwago.research.cam_dht_version import _SCOPE
+    from ziwago.research.cam_scope_lease import scoped_state
     dht=object()
     core=SimpleNamespace(_evaluation_depth=1,learning_enabled=False,
         life=SimpleNamespace(hippo=SimpleNamespace(episodic=SimpleNamespace(vsa_dht=dht))))
@@ -53,8 +54,7 @@ def test_exact_scope_rejects_foreign_or_unattested_source_and_resets():
             provenance={"mesh_source_episode_ids":ids},cortical_learning=False,include_auxiliary_heads=False)
     with pytest.raises(ValueError):
         with source_availability_trial(core,AvailabilityPolicy("signed",1.),disposable=True):pass
-    token=_SCOPE.set({"dht":dht,"allowed":frozenset({17})})
-    try:
+    with scoped_state(_SCOPE,{"dht":dht,"allowed":frozenset({17})}):
         with source_availability_trial(core,AvailabilityPolicy("signed",1.),disposable=True) as rows:
             assert transport(object(),[99]) is x
             assert transport(core,[17],1) is x and rows[-1]["supported"]
@@ -64,8 +64,6 @@ def test_exact_scope_rejects_foreign_or_unattested_source_and_resets():
             with pytest.raises(ValueError):
                 with source_availability_trial(core,AvailabilityPolicy(),disposable=True):pass
         assert transport(core,[99]) is x
-    finally:
-        _SCOPE.reset(token)
 
 
 def test_archived_native_availability_retention_and_negative_controls():

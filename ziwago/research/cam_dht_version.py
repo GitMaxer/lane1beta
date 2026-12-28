@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 
 from .cam_context import FactKey,FactVersion,VersionLedger,capture_dht_address
+from .cam_scope_lease import scoped_state,require_live_scope
 
 _SCOPE=ContextVar("cam_dht_version",default=None)
 
@@ -143,11 +144,10 @@ def _native_version_scope(index,decision,*,disposable=False):
     digest=_bank_digest(dht)
     s=dict(dht=dht,allowed=frozenset(decision["allowed_ids"]),digest=digest,rows=[],
            scope_status=decision["status"])
-    t=_SCOPE.set(s)
     try:
-        yield decision,s["rows"]
+        with scoped_state(_SCOPE,s):
+            yield decision,s["rows"]
     finally:
-        _SCOPE.reset(t)
         if _bank_digest(dht)!=digest:
             raise RuntimeError("Scoped native DHT retrieval changed index storage")
 
@@ -176,7 +176,7 @@ def dht_version_graph_trial(index,keys,*,valid_at,known_at,disposable=False):
 
 
 def dht_eligible_if_scoped(dht):
-    s=_SCOPE.get()
+    s=require_live_scope(_SCOPE.get())
     if s is None or s["dht"] is not dht:return None
     from .cam_version_batch import deferred_digest_if_batch
     if deferred_digest_if_batch(s):return s["allowed"]
@@ -187,7 +187,7 @@ def dht_eligible_if_scoped(dht):
 
 
 def record_dht_version_if_scoped(dht,ranked,inspected):
-    s=_SCOPE.get()
+    s=require_live_scope(_SCOPE.get())
     if s is None or s["dht"] is not dht:return
     if s.get("consumer_only"):raise ValueError("Observed replan is a language-consumer-only scope")
     ids=[i for i,_ in ranked]
@@ -196,7 +196,7 @@ def record_dht_version_if_scoped(dht,ranked,inspected):
 
 
 def record_dht_graph_if_scoped(dht,seeds,ranked,chain,concept_chain):
-    s=_SCOPE.get()
+    s=require_live_scope(_SCOPE.get())
     if s is None or s["dht"] is not dht:return
     if s.get("consumer_only"):raise ValueError("Observed replan is a language-consumer-only scope")
     if (any(i not in s["allowed"] for i in (*seeds,*[i for i,_ in ranked],*chain))
@@ -209,7 +209,7 @@ def record_dht_graph_if_scoped(dht,seeds,ranked,chain,concept_chain):
 def version_language_filter_if_scoped(dht,ids,scores,*,retained,tick):
     allowed=dht_eligible_if_scoped(dht)
     if allowed is None:return None
-    s=_SCOPE.get();accepted=[(i,v) for i,v in zip(ids,scores,strict=True) if i in allowed]
+    s=require_live_scope(_SCOPE.get());accepted=[(i,v) for i,v in zip(ids,scores,strict=True) if i in allowed]
     extra={}
     if "relation_observed" in s:
         from .cam_relation_prior import observed_relation_choose

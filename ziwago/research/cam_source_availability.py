@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import math
 import torch
 import torch.nn.functional as F
+from .cam_scope_lease import scoped_state,require_live_scope
 
 _SCOPE = ContextVar("cam_source_availability", default=None)
 
@@ -58,7 +59,7 @@ def source_availability_trial(core, policy, *, disposable=False, observe_states=
             or type(observe_states) is not bool):
         raise ValueError("Exact disposable read-only availability receiver required")
     from .cam_dht_version import _SCOPE as version_scope
-    bound = version_scope.get()
+    bound = require_live_scope(version_scope.get())
     if bound is None or bound["dht"] is not core.life.hippo.episodic.vsa_dht:
         raise ValueError("Authenticated resident version scope required")
     rows = []
@@ -68,22 +69,19 @@ def source_availability_trial(core, policy, *, disposable=False, observe_states=
             raise ValueError("Single-key authenticated resolution required")
         hippo=core.life.hippo
         baseline=(hippo.tick_n,hippo.theta_gate_blocks)
-    token = _SCOPE.set((core, policy, bound, rows, baseline))
-    try:
+    with scoped_state(_SCOPE,dict(core=core,policy=policy,bound=bound,rows=rows,baseline=baseline)):
         yield rows
-    finally:
-        _SCOPE.reset(token)
 
 
 def transport_availability(core, mesh, *, position, episodic, provenance,
                            cortical_learning, include_auxiliary_heads):
-    scope = _SCOPE.get()
-    if scope is None or scope[0] is not core:
+    scope = require_live_scope(_SCOPE.get())
+    if scope is None or scope["core"] is not core:
         return mesh
     from .cam_dht_version import _SCOPE as version_scope
     from ziwago.organism.trainer_handoff import data_sha256
-    _, policy, bound, rows, baseline = scope
-    if (version_scope.get() is not bound or not core._evaluation_depth or core.learning_enabled
+    policy,bound,rows,baseline=(scope[k] for k in ("policy","bound","rows","baseline"))
+    if (require_live_scope(version_scope.get()) is not bound or not core._evaluation_depth or core.learning_enabled
             or cortical_learning is not False or include_auxiliary_heads is not False
             or len(rows) >= 128):
         raise RuntimeError("Availability cue requires exact read-only versioned scope")
