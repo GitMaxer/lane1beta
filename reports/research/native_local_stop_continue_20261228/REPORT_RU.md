@@ -32,7 +32,7 @@ V618 показала, что общий столбец EOS является п�
 
 Исследовательские модули: `native_split_local_projector.py`, `native_guarded_local_projector.py`, `native_selective_behavior_audit.py`; единый нативный runner `native_split_local_v619.py`. Явные квитанции реальных токенных событий, два математически ограниченных алгоритма и staged control; различение точного отказа, eventful EOS, безсобытийного молчания, незавершённого точного содержимого и ошибочного ответа. Реальные feature-архивы исходного A (три × 26×516) прошли проверку byte digest, feature digest, label digest и физических событий. `verify_results.py` строит `AGGREGATE.json` из сырых данных. Источники и пределы интерпретации в `RESEARCH_NOTES.md`.
 
-Тесты на detached текущем main (66bd740, с исследовательскими файлами): 318 passed, 1 warning, selected suite; неизменная квалификация source gate 6dac1901. Это не весь native suite, не G3, не GPU и не аппаратная энергия.
+Тесты на detached main, зафиксированном на старте пакета (66bd740, с исследовательскими файлами): 318 passed, 1 warning, selected suite; неизменная квалификация source gate 6dac1901. Это не весь native suite, не G3, не GPU и не аппаратная энергия. При финальной сверке удалённый main уже продвинулся до 30bda21 независимо от этой работы: новые TDR/trust-region/profiling diagnostics и CI, без изменения production-исходников. Новый main не выдаётся за отдельно протестированный нами; пуш осуществлён только в исследовательскую ветку.
 
 ## Решение для V622+
 
