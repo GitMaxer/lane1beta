@@ -2137,3 +2137,15 @@ Maximum retained relative error 4.158e-7, 0 fabricated missing
 timestamps across 750 queries. Spread/hash/first worse; no inferred
 reward time, no native write or activation (existing trace stays).
 20 focused CPU tests; further actual batch/gated contracts required.
+
+## Deep Research V.25 — batch/gated credit and age-density stress
+
+[Report](../reports/research/batch_credit_v25/README.md). 360 actual
+batched events, 840 neuron sample-steps, 360/360 exact aged-add,
+90/90 closed gates zero. B2 rank1 mean error .06775, B4 rank2 .03712;
+full factors 136/264 bytes respectively, B4 exceeds dense 256;
+outer-of-means incorrect. Fresh 90 trajectories with 585 actual
+singleton events at variable density/age; recent-3 33/45 at 5 events,
+25/45 at 8, ages80/112 0/9 at 8. 945 new measured native increments
+total, 11,880 local ticks, 26 CPU tests. No native learning activation.
+Next V26 algebraic successor generalization beyond signed coordinate map.
