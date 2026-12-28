@@ -2114,3 +2114,14 @@ relative error .79817→.73624, cosine .74457→.87995; adjacent error
 cosine improves. 9 focused CPU tests. Not promoted; 10× native state
 bytes, no unknown-delay inference or language/G3 claim. V23 compress
 and qualify at equal byte budgets.
+
+## Deep Research V.23 — projected temporal credit frontier
+
+[Report](../reports/research/projected_credit_v23/README.md). 810 new actual
+native event increments, 20,736 local ticks, 162 stock reward calls; 90
+train /72 heldout trajectories, 21 matched arms. Native fitted 268
+tensor bytes, rank1 candidate 252 but worse both regimes. Full FP32
+cascade 1340 bytes vs FP64 2680, separated error .77557→.66659 and
+adjacent .79153→.72762; FP64 aggregate same to 1e-8, no byte parity.
+14 focused CPU tests. No low-state projection promotion or GPU claim.
+Next V24 bounded time-tagged actual singleton factor receipt.
