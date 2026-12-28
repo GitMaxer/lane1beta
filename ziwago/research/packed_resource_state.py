@@ -38,6 +38,18 @@ class PackedResourceState:
             if n<int(.35*x.shape[1]):
                 ix=active.nonzero().flatten();return x.index_select(1,ix)@w.index_select(1,ix).T
         return x@w.T
+    def regulate(self,mode,factor,mask):
+        self.validate(mask)
+        if mode not in ("depression","potentiation","hold") or not math.isfinite(factor) or factor<0:raise ValueError("invalid native resource regulation")
+        if mode=="hold":return 0
+        count=self.active.numel()+self.inactive.numel()+self.values.numel()
+        for u in (self.active,self.inactive,self.values):
+            if mode=="depression":u.mul_(factor).clamp_(.05,1.)
+            else:u.add_(factor).clamp_(max=1.)
+        if len(self.values):
+            chosen=torch.where(mask.flatten()[self.indices],self.active[self.indices%self.shape[1]],self.inactive[self.indices%self.shape[1]])
+            keep=self.values.view(torch.int32)!=chosen.view(torch.int32);self.indices=self.indices[keep];self.values=self.values[keep]
+        return count
     def step(self,pre,dt,gln,mask,*,verify_mask=True):
         if verify_mask:self.validate(mask)
         if pre.shape!=(self.shape[1],) or pre.dtype!=torch.float32 or not torch.isfinite(pre).all() or not math.isfinite(dt) or dt<0 or not math.isfinite(gln):raise ValueError("invalid native resource tick")
