@@ -1,0 +1,132 @@
+{
+  "source": {
+    "stage": "start",
+    "source_commit": "a1666d01d7dfccb0d9ec6ebb15177b300e8a4844",
+    "runtime_source_sha": "2277ab9a822342ce636b118daf9bfd311f48192889927aaf578c8db30a08d4dc",
+    "torch": "2.14.1+cpu",
+    "seed": 71,
+    "shape": [
+      4,
+      256
+    ],
+    "initial_stochastic": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "test_stochastic": true,
+    "anchor": "dad6531e759d079594e3a4fabfcad214feba408b27e8e006556868e796c3b36e",
+    "W_sha": "ca5a2460d28d95f0caf5fd7a856e3d4185a045c01dada3a04dd40dc3cd667080",
+    "public_report_W_sha": "0180e798caf0b725567de1bfbe4be3ef48326e8c115f40414a6b5142b709d011"
+  },
+  "fit": {
+    "stage": "fitted",
+    "source_train_events": 8,
+    "fit_W_sha": "1e0b6a0cad82a49ee7ae1664d0fafb58812a3aae670f446f21554e93d7376d1e",
+    "matches_independent_kaggle_W": false,
+    "fit_active": 3,
+    "learned_state": "e414e1beb94334b8a6f7948de3f2d1c0c6054b090e57d70a1b7e0eb02f334e69",
+    "fit": {
+      "objective": "full_vocab_cross_entropy_source_sphere_frozen_unsupported",
+      "ridge": 0.1,
+      "train_eos_weight": 1.0,
+      "train_eos_id": null,
+      "joint_margin": null,
+      "joint_margin_coefficient": 0.0,
+      "max_iter": 40,
+      "objective_calls": 133,
+      "accepted_steps": 28,
+      "stop_reason": "no_decreasing_projected_step",
+      "loss_before": 86.89921286150067,
+      "loss_after": 74.3910542652026,
+      "unsupported_columns_preserved": 50254,
+      "all_columns_present": 50257,
+      "max_active_norm_after": 1.0000001192092896,
+      "max_norm_error": 2.6134792108223337e-09,
+      "max_active_delta_norm": 1.3427053359609784
+    }
+  },
+  "cases": [
+    {
+      "case": "A-heldout-0-green",
+      "draw_counts": {
+        "basal_bernoulli": 8,
+        "ou_standard_normal": 8
+      },
+      "phys_steps": 8,
+      "spikes_by_tick": {
+        "1": 0,
+        "2": 0,
+        "3": 349,
+        "4": 375
+      },
+      "native_ids": [
+        4077,
+        50256
+      ],
+      "exact": true,
+      "margins": [
+        0.21902894973754883,
+        0.0726395845413208
+      ],
+      "physical_ticks": 4
+    },
+    {
+      "case": "B-heldout-0-orange",
+      "draw_counts": {
+        "basal_bernoulli": 8,
+        "ou_standard_normal": 8
+      },
+      "phys_steps": 8,
+      "spikes_by_tick": {
+        "1": 0,
+        "2": 0,
+        "3": 346,
+        "4": 372
+      },
+      "native_ids": [
+        7872,
+        50256
+      ],
+      "exact": false,
+      "margins": [
+        0.10560488700866699,
+        0.014739513397216797
+      ],
+      "physical_ticks": 4
+    },
+    {
+      "case": "B-heldout-0-purple",
+      "draw_counts": {
+        "basal_bernoulli": 10,
+        "ou_standard_normal": 10
+      },
+      "phys_steps": 10,
+      "spikes_by_tick": {
+        "1": 0,
+        "2": 0,
+        "3": 346,
+        "4": 370,
+        "5": 166
+      },
+      "native_ids": [
+        7872,
+        7872,
+        7872
+      ],
+      "exact": false,
+      "margins": [
+        0.07942116260528564,
+        0.02657032012939453,
+        0.04585826396942139
+      ],
+      "physical_ticks": 5
+    }
+  ],
+  "total_draw_calls": 52,
+  "total_neuron_steps": 26,
+  "native_score_positions": 7,
+  "all_exact_same_cpu": true,
+  "gpu_not_run": true
+}
