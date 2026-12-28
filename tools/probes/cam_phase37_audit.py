@@ -7,6 +7,9 @@ from ziwago.organism.trainer_handoff import data_sha256
 
 def reconstruct(r):
     old=r["old_training"]; bank=[dict(x,feature=torch.tensor(x["feature"],dtype=torch.float32)) for x in r["historical_bank"]]
+    for b in bank:
+        if "sketch_feature" in b:b["sketch_feature"]=torch.tensor(b["sketch_feature"],dtype=torch.float64)
+        if "sketch_error" in b:b["sketch_error"]=torch.tensor(b["sketch_error"],dtype=torch.float32)
     assert data_sha256(bank)==r["bank_sha256"]==old["capture"]["bank_sha256"]
     assert len(bank)==old["capture"]["records"]==len(old["gate"]["rows"])
     assert old["capture"]["feature_bytes"]==sum(e["feature"].numel()*4 for e in bank)

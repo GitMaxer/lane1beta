@@ -35,9 +35,9 @@ class EventRetentionPolicy:
     budget:int=128
     seed:int=17
     def __post_init__(self):
-        if (self.mode not in ("all","delta","recent","uniform","online_gram") or type(self.budget) is not int
+        if (self.mode not in ("all","delta","recent","uniform","online_gram","online_sketch") or type(self.budget) is not int
             or not 1<=self.budget<=_MAX or (self.mode=="all" and self.budget!=_MAX)
-            or (self.mode=="online_gram" and self.budget>64)
+            or (self.mode in ("online_gram","online_sketch") and self.budget>64)
             or type(self.seed) is not int or not 0<=self.seed<=2**32-1):
             raise ValueError("Bounded native event retention policy")
 
@@ -56,6 +56,9 @@ def event_replay_capture_trial(core,*,training_sha256,source_sha256,retention=Ev
     bank=[];loop.cam_event_replay_bank=bank
     s=dict(core=core,loop=loop,mistake=m,bank=bank,manifest=training_sha256,source=source_sha256,slots=set(),
            retention=retention,random=random.Random(retention.seed),pending=None,priorities={},observed=[])
+    if retention.mode=="online_sketch":
+        from .cam_online_history_sketch import sketch_init
+        s["history_sketch"]=sketch_init(loop.w_projector.shape[0],loop.w_projector.shape[1],retention.seed)
     t=_SCOPE.set(s);summary=dict(records=0)
     try:
         yield summary
@@ -88,6 +91,11 @@ def capture_actual_event_if_scoped(loop,read,logits,out,slot,row,context_key):
         target=int(row["target"]),tick_ids=list(row["physical_tick_ids"]),context_key=context_key,
         logits_sha256=row["raw_logits_sha256"],manifest=s["manifest"],source_sha256=s["source"],
         architecture_id=loop.architecture_id,token_ids=list(loop.token_ids))
+    if retention.mode=="online_sketch":
+        from .cam_online_history_sketch import projected_feature
+        p=projected_feature(feature,s["history_sketch"])
+        e=-torch.softmax(logits.detach().cpu().float(),dim=0);e[loop.token_to_col[row["target"]]]+=1.
+        entry.update(sketch_feature=p,sketch_error=e)
     s["pending"]=(slot,entry)
 
 
@@ -101,15 +109,21 @@ def finish_event_capture_if_scoped(loop,slot,*,applied,applied_norm):
     policy=s["retention"];bank=s["bank"]
     if policy.mode=="all":bank.append(entry);return
     tick=entry["tick_ids"][-1]
-    if policy.mode=="online_gram":
+    if policy.mode in ("online_gram","online_sketch"):
         from .cam_online_coreset import actual_online_victim
         entry.update(retention_slot=list(slot),actual_applied_norm=float(applied_norm),retention_score=0.,
                      after_projector_sha256=data_sha256(loop.w_projector))
         observed=dict(slot=list(slot),tick=tick,feature_sha256=entry["feature_sha256"],target=entry["target"],
                       applied_norm=float(applied_norm),score=0.,after_projector_sha256=entry["after_projector_sha256"],union=None)
+        if policy.mode=="online_sketch":
+            from .cam_online_history_sketch import add_actual_direction,choose_sketch_victim
+            sketch=s["history_sketch"];add_actual_direction(sketch,entry["sketch_feature"],entry["sketch_error"])
+            observed.update(sketch_prefix_sha256=data_sha256(sketch["total"]),sketch_count=sketch["n"],
+                            sketch_feature_sha256=data_sha256(entry["sketch_feature"]),sketch_error_sha256=data_sha256(entry["sketch_error"]))
         s["observed"].append(observed);prior=s["priorities"]
         if len(bank)>=policy.budget:
-            victim,receipt=actual_online_victim(loop,bank,entry)
+            if policy.mode=="online_sketch":victim,receipt=choose_sketch_victim(sketch,list(bank)+[entry],policy.budget)
+            else:victim,receipt=actual_online_victim(loop,bank,entry)
             observed["union"]=receipt
             if victim==len(bank):return
             old=bank.pop(victim);del prior[tuple(old["retention_slot"])]
