@@ -1,0 +1,71 @@
+# Lane 1 — 10h autonomous research cycle (2026-12-28)
+
+Requested window 00:57:41–10:57:41 UTC (02:57:41–12:57:41 EET).
+Branch research/deep-research-v-integration. Starting SHA 2ee61cc;
+independent main pin 5efa67e. This ledger records actual work,
+not a claim of uninterrupted inference between blocks. No main
+merge, private weights, G3, GPU or default activation. Update
+with completed phase time, commit, evidence and next step.
+
+## Block 1 — 00:57–01:24 UTC
+
+| Phase | Approx. UTC | Commit | Result |
+|---|---|---|---|
+|V21|00:58–01:03|fac9c071766a09cdfbbb8cd91c651d781a486b26|[Receiver requalification](main_requalification_v21/README.md), 69 tests on actual detached main; 4 useful mechanisms, stock output unchanged.|
+|V22|01:03–01:06|ef025b5958f69101232e96ecac44532747ec8997|[Temporal cascades](cascading_credit_v22/README.md), 1395 real increments, adjacent-delay errors negative.|
+|V23|01:06–01:09|d0d27277949afd95be7b914b6b77bcd626adee50|[Projection](projected_credit_v23/README.md), 810 real increments; low-rank comparable-byte candidate loses.|
+|V24|01:09–01:11|4481ffd8633dab1a747f8db1b054b3dbcd1795b4|[Factor log](factor_credit_v24/README.md), 750/750 native aged-add exact, recent-3 119/150 at252 bytes.|
+|V25|01:11–01:13|6a92ad867d01ea9bfd94fd71932d306fb4410608|[Batch/gated](batch_credit_v25/README.md), 945 native increments; density shift exposes missing old events.|
+|V26|01:14–01:24 (experiments overlap V27/28)|249fb91|[Algebraic successor](algebraic_successor_v26/README.md), 2540 actual residents, 1150 edges, XOR/degree3 verified on heldout, switch no confirmation.|
+|V27|01:15–01:22|0cf3e70|[Public BPE native receiver](public_bpe_v27/README.md), 65/65 oracle IDs, 90 free rollouts; actual transfer negative.|
+|V28|01:20–01:22|383584c|[Gradient rehearsal](gradient_rehearsal_v28/README.md), 270 free, random equals/beats gradient selection.|
+
+Combined research tests `python -m pytest -q tests/test_research_*.py`:
+140 passed (57.40 s). Main still independently `5efa67e` at 01:19
+UTC; verify again at each new block. Off-default data-only modules
+and explicit disposable fixture invocations only. Public GPT2
+tokenizer assets acquired into a local temporary directory, exact
+hashes in V27; no GPT2 model weights or private corpus. Reprovision
+by commands in V27 if necessary; tokenizers 0.22.1 oracle only.
+
+## Next priority (V29)
+Public BPE is now available; V27 only one train family per class and
+two stages, generalization negative. Expand to 2–3 training families
+per class and two independent holdout templates, include explicit
+role/distractor swaps and non-exact lexical overlap. Match teacher
+physical ticks and full registered BPE competition across arms,
+compare old-only/new-only/cumulative/protected, actual on-policy
+free trajectories separately acquired, retain old/new/EOS and count
+all costs; no V14 cross-path reuse on current main. Try gradient
+rehearsal V28 only if a genuine improvement versus matched random
+on harder real BPE, not synthetic ceiling. Do not equate public
+small BPE controlled data with G3.
+
+Then alternate distinct directions:
+1. Algebraic successor drift/bounded calibration and active verified
+   correction; require independent observation and no automatic
+   truth or missing-owner injection.
+2. Current-version SWR detached admission on fresh main receiver,
+   original clock/writer evidence and matched retention, then
+   curated rehearsal under actual native gate (not synthetic dream
+   generation or reward label injection). V19 random comparator
+   often wins; Google Sleep 2026 suggests gradient+diversity but
+   V28 had no advantage.
+3. [LIF Recurrent Memory](https://proceedings.mlr.press/v306/liu26do.html)
+   and [timestep-scalable neurons](https://proceedings.mlr.press/v306/ye26k.html):
+   actual native temporal storage, stability/silence/retention
+   equal state and event cost (V17 baseline). Avoid comparing
+   simulated neuron FLOPs to measured GPU throughput.
+4. [Bullet Trains](https://proceedings.mlr.press/v306/morrill26a.html)
+   event scan: isolated analytical hard-reset/silent interval
+   comparisons before any optimization. Genuine native controls
+   must preserve clocks, resource/debit, chemistry, RNG, full owner
+   and telemetry; no skipping physical ticks on unqualified path.
+5. Seek fresh primary sources in diverse regions/labs, HF/code,
+   journals and conferences; distinguish evidence/model assumptions,
+   code license, actual measured results, negative findings and
+   feasible new experiments. User requested quality, no source quota.
+
+Stop new work near the explicitly requested cutoff and provide
+complete actual branch/phase/test/evidence report. Record blockers
+honestly (private G3/GPU unavailable).
