@@ -1,0 +1,159 @@
+{
+  "seed": 4253,
+  "family": "observatory",
+  "old_cost": {
+    "ticks": 32,
+    "teacher_ticks": 44,
+    "updates": 8
+  },
+  "new_cost": {
+    "ticks": 16,
+    "teacher_ticks": 22,
+    "updates": 4
+  },
+  "conflicts": [
+    {
+      "source": [
+        1629,
+        262,
+        3799,
+        2870,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        31733,
+        30
+      ],
+      "old_episodes": [
+        0
+      ],
+      "new_episodes": [
+        4
+      ]
+    },
+    {
+      "source": [
+        1629,
+        262,
+        3799,
+        2870,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        5440,
+        30
+      ],
+      "old_episodes": [
+        1
+      ],
+      "new_episodes": [
+        5
+      ]
+    }
+  ],
+  "old_episode_count": 4,
+  "new_episode_count": 6,
+  "old_archive_bytes": 17512,
+  "append_archive_bytes": 26108,
+  "retracted_archive_bytes": 17542,
+  "row_states": {
+    "old": 4,
+    "append": {
+      "active": 6,
+      "rows": 12,
+      "row_tensor_bytes": 24960,
+      "tombstones": 0
+    },
+    "retracted": {
+      "active": 4,
+      "rows": 8,
+      "row_tensor_bytes": 16640,
+      "tombstones": 2
+    }
+  },
+  "arms": [
+    {
+      "arm": "pre",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "old_readout_after_native_update",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 0,
+          "old_exact": 2,
+          "first_correct": 0
+        },
+        "retained": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 3,
+          "first_correct": 3
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "append_only",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 0,
+          "first_correct": 4
+        },
+        "retained": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 3,
+          "first_correct": 3
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "exact_retract",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 0,
+          "first_correct": 4
+        },
+        "retained": {
+          "n": 4,
+          "exact": 0,
+          "old_exact": 0,
+          "first_correct": 0
+        }
+      },
+      "physical_ticks": 64
+    }
+  ],
+  "release_permitted": false
+}

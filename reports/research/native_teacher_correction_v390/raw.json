@@ -1,0 +1,2647 @@
+{
+  "seed": 4241,
+  "family": "greenhouse",
+  "old_cost": {
+    "ticks": 32,
+    "teacher_ticks": 44,
+    "updates": 8
+  },
+  "new_cost": {
+    "ticks": 16,
+    "teacher_ticks": 22,
+    "updates": 4
+  },
+  "conflicts": [
+    {
+      "source": [
+        1629,
+        262,
+        16325,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        277,
+        1142,
+        30
+      ],
+      "old_episodes": [
+        0
+      ],
+      "new_episodes": [
+        4
+      ]
+    },
+    {
+      "source": [
+        1629,
+        262,
+        16325,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        269,
+        34144,
+        30
+      ],
+      "old_episodes": [
+        1
+      ],
+      "new_episodes": [
+        5
+      ]
+    }
+  ],
+  "old_episode_count": 4,
+  "new_episode_count": 6,
+  "old_archive_bytes": 17512,
+  "append_archive_bytes": 26108,
+  "retracted_archive_bytes": 17542,
+  "row_states": {
+    "old": 4,
+    "append": {
+      "active": 6,
+      "rows": 12,
+      "row_tensor_bytes": 24960,
+      "tombstones": 0
+    },
+    "retracted": {
+      "active": 4,
+      "rows": 8,
+      "row_tensor_bytes": 16640,
+      "tombstones": 2
+    }
+  },
+  "arms": [
+    {
+      "arm": "pre",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64,
+      "raw": {
+        "rows": [
+          {
+            "case_id": "4241:pre:0:exact",
+            "family_id": "4241:pre:0:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2266,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 5,
+                  "eos_probability": 1.990728560485877e-05,
+                  "eos_margin": -0.4845116138458252
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.332452565198764e-05,
+                  "eos_margin": 0.9739670753479004
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:0:para",
+            "family_id": "4241:pre:0:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2266,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 50256,
+                  "eos_probability": 1.9555207472876646e-05,
+                  "eos_margin": -0.5115737318992615
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.0636124797165394e-05,
+                  "eos_margin": 0.8862836956977844
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:1:exact",
+            "family_id": "4241:pre:1:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              4171,
+              50256
+            ],
+            "decision_ids": [
+              4171,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "blue",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4171,
+                "selected": 4171,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4171,
+                  "eos_rank": 5,
+                  "eos_probability": 1.9933275325456634e-05,
+                  "eos_margin": -0.9613898396492004
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.390552541939542e-05,
+                  "eos_margin": 0.9761793613433838
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:1:para",
+            "family_id": "4241:pre:1:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              4171,
+              50256
+            ],
+            "decision_ids": [
+              4171,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "blue",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4171,
+                "selected": 4171,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4171,
+                  "eos_rank": 50257,
+                  "eos_probability": 1.9560859072953463e-05,
+                  "eos_margin": -0.7914127111434937
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.282222991809249e-05,
+                  "eos_margin": 0.9105610251426697
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:2:exact",
+            "family_id": "4241:pre:2:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 5,
+                  "eos_probability": 1.9925595552194864e-05,
+                  "eos_margin": -0.9647883176803589
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.374593456508592e-05,
+                  "eos_margin": 0.9656635522842407
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:2:para",
+            "family_id": "4241:pre:2:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 50256,
+                  "eos_probability": 1.9430637621553615e-05,
+                  "eos_margin": -0.7564684748649597
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.219587910687551e-05,
+                  "eos_margin": 0.916719377040863
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:3:exact",
+            "family_id": "4241:pre:3:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 5,
+                  "eos_probability": 1.990728560485877e-05,
+                  "eos_margin": -0.4845116138458252
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.332452565198764e-05,
+                  "eos_margin": 0.9739670753479004
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:pre:3:para",
+            "family_id": "4241:pre:3:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 50256,
+                  "eos_probability": 1.9555207472876646e-05,
+                  "eos_margin": -0.5115737318992615
+                },
+                "physical_observation": {
+                  "tick_before": 34,
+                  "tick_after": 37,
+                  "frame_ticks": [
+                    35,
+                    36,
+                    37
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.0636124797165394e-05,
+                  "eos_margin": 0.8862836956977844
+                },
+                "physical_observation": {
+                  "tick_before": 37,
+                  "tick_after": 40,
+                  "frame_ticks": [
+                    38,
+                    39,
+                    40
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cases": 8,
+        "exact": 6,
+        "first_correct": 6,
+        "learned_eos": 8,
+        "immediate_eos": 0,
+        "eventless": 0,
+        "position_correct": 14,
+        "compared_tokens": 16,
+        "physical_ticks": 64,
+        "release_permitted": false
+      }
+    },
+    {
+      "arm": "old_readout_after_native_update",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 0,
+          "old_exact": 2,
+          "first_correct": 0
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64,
+      "raw": {
+        "rows": [
+          {
+            "case_id": "4241:old_readout_after_native_update:0:exact",
+            "family_id": "4241:old_readout_after_native_update:0:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 3,
+                  "eos_probability": 2.594619945739396e-05,
+                  "eos_margin": -0.10241463780403137
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.2320210923207924e-05,
+                  "eos_margin": 0.556719183921814
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:0:para",
+            "family_id": "4241:old_readout_after_native_update:0:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 3,
+                  "eos_probability": 2.5361912776133977e-05,
+                  "eos_margin": -0.1217067539691925
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 3.9681348425801843e-05,
+                  "eos_margin": 0.4039914608001709
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:1:exact",
+            "family_id": "4241:old_readout_after_native_update:1:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              4171,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "blue",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4171,
+                "selected": 4171,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4171,
+                  "eos_rank": 4,
+                  "eos_probability": 2.1297968487488106e-05,
+                  "eos_margin": -0.6907845735549927
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.407266897032969e-05,
+                  "eos_margin": 0.5842029452323914
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:1:para",
+            "family_id": "4241:old_readout_after_native_update:1:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              4171,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "blue",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4171,
+                "selected": 4171,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4171,
+                  "eos_rank": 2,
+                  "eos_probability": 2.5559706045896746e-05,
+                  "eos_margin": -0.7732448577880859
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 3.990315963164903e-05,
+                  "eos_margin": 0.559277355670929
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:2:exact",
+            "family_id": "4241:old_readout_after_native_update:2:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 2,
+                  "eos_probability": 2.6303720005671494e-05,
+                  "eos_margin": -0.7504417896270752
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.009717667941004e-05,
+                  "eos_margin": 0.5384854078292847
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:2:para",
+            "family_id": "4241:old_readout_after_native_update:2:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 2,
+                  "eos_probability": 2.5579849534551613e-05,
+                  "eos_margin": -0.5695134997367859
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 3.8338392187142745e-05,
+                  "eos_margin": 0.41370248794555664
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:3:exact",
+            "family_id": "4241:old_readout_after_native_update:3:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 3,
+                  "eos_probability": 2.594619945739396e-05,
+                  "eos_margin": -0.10241463780403137
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.2320210923207924e-05,
+                  "eos_margin": 0.556719183921814
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:old_readout_after_native_update:3:para",
+            "family_id": "4241:old_readout_after_native_update:3:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "black",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2042,
+                "selected": 2042,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2042,
+                  "eos_rank": 3,
+                  "eos_probability": 2.5361912776133977e-05,
+                  "eos_margin": -0.1217067539691925
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 3.9681348425801843e-05,
+                  "eos_margin": 0.4039914608001709
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cases": 8,
+        "exact": 4,
+        "first_correct": 4,
+        "learned_eos": 8,
+        "immediate_eos": 0,
+        "eventless": 0,
+        "position_correct": 12,
+        "compared_tokens": 16,
+        "physical_ticks": 64,
+        "release_permitted": false
+      }
+    },
+    {
+      "arm": "append_only",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 0,
+          "first_correct": 3
+        },
+        "retained": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        }
+      },
+      "physical_ticks": 64,
+      "raw": {
+        "rows": [
+          {
+            "case_id": "4241:append_only:0:exact",
+            "family_id": "4241:append_only:0:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 5,
+                  "eos_probability": 1.9959012206527404e-05,
+                  "eos_margin": -0.9857515692710876
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.361947842175141e-05,
+                  "eos_margin": 0.9811457991600037
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:0:para",
+            "family_id": "4241:append_only:0:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 50255,
+                  "eos_probability": 1.9884706489392556e-05,
+                  "eos_margin": -0.9175528883934021
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.0476006435928866e-05,
+                  "eos_margin": 0.8702004551887512
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:1:exact",
+            "family_id": "4241:append_only:1:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              3869,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "gold",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 3869,
+                "selected": 3869,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 3869,
+                  "eos_rank": 4,
+                  "eos_probability": 1.9933540897909552e-05,
+                  "eos_margin": -0.9813162088394165
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.358875569072552e-05,
+                  "eos_margin": 0.9587042927742004
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:1:para",
+            "family_id": "4241:append_only:1:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 5,
+                  "eos_probability": 2.0243722246959805e-05,
+                  "eos_margin": -0.837103545665741
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.8821089876582846e-05,
+                  "eos_margin": 0.45916733145713806
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:2:exact",
+            "family_id": "4241:append_only:2:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 4,
+                  "eos_probability": 2.056145604001358e-05,
+                  "eos_margin": -1.1122667789459229
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.449329208000563e-05,
+                  "eos_margin": 0.6032591462135315
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:2:para",
+            "family_id": "4241:append_only:2:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 4,
+                  "eos_probability": 2.0302013581385836e-05,
+                  "eos_margin": -0.9211955666542053
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.245563468430191e-05,
+                  "eos_margin": 0.5512809753417969
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:3:exact",
+            "family_id": "4241:append_only:3:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 5,
+                  "eos_probability": 1.9959012206527404e-05,
+                  "eos_margin": -0.9857515692710876
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.361947842175141e-05,
+                  "eos_margin": 0.9811457991600037
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:append_only:3:para",
+            "family_id": "4241:append_only:3:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 50255,
+                  "eos_probability": 1.9884706489392556e-05,
+                  "eos_margin": -0.9175528883934021
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.0476006435928866e-05,
+                  "eos_margin": 0.8702004551887512
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cases": 8,
+        "exact": 5,
+        "first_correct": 5,
+        "learned_eos": 8,
+        "immediate_eos": 0,
+        "eventless": 0,
+        "position_correct": 13,
+        "compared_tokens": 16,
+        "physical_ticks": 64,
+        "release_permitted": false
+      }
+    },
+    {
+      "arm": "exact_retract",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 0,
+          "first_correct": 3
+        },
+        "retained": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        }
+      },
+      "physical_ticks": 64,
+      "raw": {
+        "rows": [
+          {
+            "case_id": "4241:exact_retract:0:exact",
+            "family_id": "4241:exact_retract:0:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 4,
+                  "eos_probability": 1.9952047296101227e-05,
+                  "eos_margin": -0.9868563413619995
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.36052139068488e-05,
+                  "eos_margin": 0.9797914028167725
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:0:para",
+            "family_id": "4241:exact_retract:0:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2330,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 3,
+                  "eos_probability": 1.9951019567088224e-05,
+                  "eos_margin": -0.9067168831825256
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.102752766106278e-05,
+                  "eos_margin": 0.8357759118080139
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:1:exact",
+            "family_id": "4241:exact_retract:1:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              3869,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "gold",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 3869,
+                "selected": 3869,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 3869,
+                  "eos_rank": 4,
+                  "eos_probability": 1.993698242586106e-05,
+                  "eos_margin": -0.9829915165901184
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.355539542506449e-05,
+                  "eos_margin": 0.9579071402549744
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:1:para",
+            "family_id": "4241:exact_retract:1:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              3869,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 4,
+                  "eos_probability": 2.0720468455692753e-05,
+                  "eos_margin": -0.7992037534713745
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.938536949339323e-05,
+                  "eos_margin": 0.7716461420059204
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:2:exact",
+            "family_id": "4241:exact_retract:2:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 4,
+                  "eos_probability": 2.053834941762034e-05,
+                  "eos_margin": -1.086952805519104
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.5390621380647644e-05,
+                  "eos_margin": 0.6648667454719543
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:2:para",
+            "family_id": "4241:exact_retract:2:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              4077,
+              50256
+            ],
+            "decision_ids": [
+              4077,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 2,
+            "first_correct": true,
+            "completed_exact": true,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "green",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 4077,
+                "selected": 4077,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 4077,
+                  "eos_rank": 4,
+                  "eos_probability": 2.0273029804229736e-05,
+                  "eos_margin": -0.875219464302063
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.351249663159251e-05,
+                  "eos_margin": 0.5439246892929077
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:3:exact",
+            "family_id": "4241:exact_retract:3:exact",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 4,
+                  "eos_probability": 1.9952047296101227e-05,
+                  "eos_margin": -0.9868563413619995
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.36052139068488e-05,
+                  "eos_margin": 0.9797914028167725
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "case_id": "4241:exact_retract:3:para",
+            "family_id": "4241:exact_retract:3:para",
+            "split": "old_holdout",
+            "expected_ids": [
+              2042,
+              50256
+            ],
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "expected_tokens": 2,
+            "compared_tokens": 2,
+            "position_correct": 1,
+            "first_correct": false,
+            "completed_exact": false,
+            "learned_eos": true,
+            "immediate_eos": false,
+            "finish_reason": "learned_eos",
+            "physical_ticks": 8,
+            "eventless_decisions": 0,
+            "observed_output": "white",
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 2330,
+                "selected": 2330,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 2330,
+                  "eos_rank": 3,
+                  "eos_probability": 1.9951019567088224e-05,
+                  "eos_margin": -0.9067168831825256
+                },
+                "physical_observation": {
+                  "tick_before": 50,
+                  "tick_after": 53,
+                  "frame_ticks": [
+                    51,
+                    52,
+                    53
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.102752766106278e-05,
+                  "eos_margin": 0.8357759118080139
+                },
+                "physical_observation": {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cases": 8,
+        "exact": 5,
+        "first_correct": 5,
+        "learned_eos": 8,
+        "immediate_eos": 0,
+        "eventless": 0,
+        "position_correct": 13,
+        "compared_tokens": 16,
+        "physical_ticks": 64,
+        "release_permitted": false
+      }
+    }
+  ],
+  "release_permitted": false
+}

@@ -1,0 +1,189 @@
+{
+  "seed": 4241,
+  "family": "greenhouse",
+  "old_cost": {
+    "ticks": 32,
+    "teacher_ticks": 44,
+    "updates": 8
+  },
+  "new_cost": {
+    "ticks": 16,
+    "teacher_ticks": 22,
+    "updates": 4
+  },
+  "retained_refresh_cost": {
+    "ticks": 0,
+    "teacher_ticks": 22,
+    "updates": 0
+  },
+  "conflicts": [
+    {
+      "source": [
+        1629,
+        262,
+        16325,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        277,
+        1142,
+        30
+      ],
+      "old_episodes": [
+        0
+      ],
+      "new_episodes": [
+        4
+      ]
+    },
+    {
+      "source": [
+        1629,
+        262,
+        16325,
+        11,
+        644,
+        318,
+        262,
+        8686,
+        2438,
+        329,
+        262,
+        269,
+        34144,
+        30
+      ],
+      "old_episodes": [
+        1
+      ],
+      "new_episodes": [
+        5
+      ]
+    }
+  ],
+  "old_episode_count": 4,
+  "new_episode_count": 6,
+  "old_archive_bytes": 17512,
+  "append_archive_bytes": 26108,
+  "retracted_archive_bytes": 17542,
+  "refreshed_archive_bytes": 17572,
+  "row_states": {
+    "old": 4,
+    "append": {
+      "active": 6,
+      "rows": 12,
+      "row_tensor_bytes": 24960,
+      "tombstones": 0
+    },
+    "retracted": {
+      "active": 4,
+      "rows": 8,
+      "row_tensor_bytes": 16640,
+      "tombstones": 2
+    },
+    "refreshed": {
+      "active": 4,
+      "rows": 8,
+      "row_tensor_bytes": 16640,
+      "tombstones": 4
+    }
+  },
+  "arms": [
+    {
+      "arm": "pre",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "old_readout_after_native_update",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 0,
+          "old_exact": 2,
+          "first_correct": 0
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "append_only",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 0,
+          "first_correct": 3
+        },
+        "retained": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "exact_retract",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 3,
+          "old_exact": 0,
+          "first_correct": 3
+        },
+        "retained": {
+          "n": 4,
+          "exact": 2,
+          "old_exact": 2,
+          "first_correct": 2
+        }
+      },
+      "physical_ticks": 64
+    },
+    {
+      "arm": "reencoded_retained",
+      "groups": {
+        "correction": {
+          "n": 4,
+          "exact": 1,
+          "old_exact": 0,
+          "first_correct": 1
+        },
+        "retained": {
+          "n": 4,
+          "exact": 4,
+          "old_exact": 4,
+          "first_correct": 4
+        }
+      },
+      "physical_ticks": 64
+    }
+  ],
+  "release_permitted": false
+}
