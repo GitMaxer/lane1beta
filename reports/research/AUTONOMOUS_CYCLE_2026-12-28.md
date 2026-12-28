@@ -114,3 +114,82 @@ retention, quality sources [NeuroBench](https://arxiv.org/abs/2304.04640),
 Prioritize genuine memory/learning efficacy, compute matched
 costs, actual source controls, independent current main verification,
 failed hypotheses. Continue to cutoff, don't repeat V29–39.
+
+## Block 3 — 01:58 UTC onward
+
+Main verified unchanged 5efa67e35fc44ecc0d2fe97d071442ce73ee8c3f
+at 02:21 UTC. Fresh detached receiver worktrees V44/V45, no
+tracked native source changes. New evidence independently
+published on research branch; no private G3, GPU or default
+runtime activation. Actual phase timestamps approximate and
+overlapping short tests/experiment processes; do not sum them
+as independent wall time.
+
+| Phase | UTC | Commit | Result |
+|---|---|---|---|
+|V40|01:58–02:01|b4f6849|[SHD chronology](shd_temporal_robustness_v40/README.md), 108,000 local native ticks; anti52/100 vs histogram54/100 with shift aug; reversal destroys order-sensitive results.|
+|V41|02:00–02:02|05aca71|[Dual clock](shd_dual_clock_v41/README.md),103,680 ticks; event-only exact silence invariance, no physical scheduler skip.|
+|V42|02:02–02:03|605ed06|[Packed exact DHT](packed_dht_scan_v42/README.md),192 full score exact comparisons, improved moderate perturbation but slower than LSH.|
+|V43|02:03–02:05|e4c221d|[Vector exact DHT](vector_dht_scan_v43/README.md),192 exact comparisons including real eviction, query faster but total checked cost slower.|
+|V44|02:05–02:07|29e5ba7|[Main identity guard](main_dht_window_v44/README.md),192 fresh exact comparisons, all bucket checks retained.|
+|V45|02:07–02:08|3093a4d|[Main fused guard](main_dht_fused_v45/README.md),192 fresh exact comparisons, 4096 residents ~286 vs310ms 96q including full build/guard; 1024 slower.|
+|V46|02:08|333e9b5|[Storkey CA3](storkey_ca3_v46/README.md),256 real local ticks,1024 native writer calls, small-load local field advantage.|
+|V47|02:09–02:10|b67c28c|[Public CA3 load](shd_ca3_retention_v47/README.md),38,520 local ticks, no-decay fails at128, actual CA3 collisions.|
+|V48|02:10–02:13|a015d0c|[Public native multimodal identity](shd_multimodal_identity_v48/README.md),79,332 ticks; exact/onset disambiguation, jitter and novel failure.|
+|V49|02:12–02:15|f05db59|[Selective DHT](shd_selective_identity_v49/README.md),118,800 local ticks,481/720 correct accepted,0 observed wrong+novel, jitter1/240 coverage.|
+|V50|02:15–02:17|93981be|[Causal gain](shd_gain_identity_v50/README.md),190,080 ticks,120/120 constant gain recall, changing gain fails.|
+|V51|02:15–02:16|2908331|[Margin gate](ca3_margin_gate_v51/README.md),1024 local source ticks,4096 actual native writer calls; repeated vs matched random gain but inferior full slow at 8 flips.|
+|V52|02:17–02:20|f1c7eb2|[Leaky gain](shd_leaky_gain_identity_v52/README.md),221,760 local ticks,100/100 early gain switch with frozen V49 veto, no observed false accepts.|
+|V53|02:18–02:19|91af1f6|[Soft quantizer](soft_dht_scan_v53/README.md),1344 actual local ticks, moderate noise64/64 vs strict31/64 but novel false accepts.|
+|V54|02:19–02:21|7de0744|[Soft selective](soft_dht_selectivity_v54/README.md),5568 actual local ticks,86/96 moderate,8/96 new .20,1/192 novel false; no safety guarantee.|
+|V55|02:20–02:22|9272f90|[Hard gain](shd_hard_gain_identity_v55/README.md),221,760 local ticks; near-event switch and fluctuation partially recover, dropout fails, frozen strict veto low coverage.|
+|V56|02:22–02:24|25e1ba0|[Public soft-transfer](shd_soft_transfer_v56/README.md),126,720 local ticks; fast gain + soft top1 79/80 late and77/80 fluctuation; frozen synthetic guard false accepts, not ready.|
+
+Third block: 17 phases, sum **1,233,876 measured *local* native
+source clock advances** across independent experiments (not
+whole-organism language ticks, not hardware measurements),
+additional direct native writer/retrieval calls separately in
+each report. Actual elapsed block is not sum of isolated phase
+durations. [Inventory audit](autonomous_cycle_third_inventory_audit.txt)
+confirms 2345 distinct official SHD indexed records through V56,
+2025 train and320 official test, no split/index duplicated
+across inventories and same archive hashes. Some inventories
+explicitly include durations excluded before presentation.
+Only V39–41 speaker-disjoint classification; later SHD train
+records for observed individual memory/identity, not classification.
+Main detached V44 eight tests, V45 nine tests, separately counted.
+No claim of trained SHD full benchmark. No live authority from
+read-only research proposals.
+
+### Next V57 — associative memory and fast-weight learning
+
+Use actual native CA3 causal pair observation with native
+`ca3_store_pair` baseline rather than repeating V46 autoassociation
+or prior V20/V26 successor algebra. Research sources:
+[Schlag et al. ICML21 fast weight delta](https://proceedings.mlr.press/v139/schlag21a.html),
+[Gated DeltaNet](https://arxiv.org/abs/2412.06464),
+[Google Titans NeurIPS25](https://research.google/pubs/titans-learning-to-memorize-at-test-time-2/),
+[Google Nested Learning](https://research.google/blog/introducing-nested-learning-a-new-ml-paradigm-for-continual-learning/),
+[Kalman Delta Networks](https://arxiv.org/abs/2609.07816),
+[Kronecker Delta Rule](https://arxiv.org/abs/2610.26834).
+Use formula normalized residual row-local delta ΔW_ij =
+eta (target_i - W_i x) x_j / sum_(k≠i) x_k², j≠i,
+zero diagonal and same native box, measured native actual
+CA3 writer then detached candidate, identical physical
+cue/target exposure, retention/revision after conflicting
+repeat pairs and matched native Hebb, gated/uncertainty
+controls. No external weights, no fabricated observed link.
+Evaluate actual `ca3_retrieve` and direct association drive
+separately, stored and heldout/novel, old vs new, switch
+regime, digest/no unrelated native mutation. Then probe
+fresh native recurrent physiology/credit stability and actual
+public BPE language transfer with new hypotheses. For later
+public event work, V56 real-source calibration required;
+don't repeat protected fixed empirical panels. Source assets
+remain in /tmp, prior inventory audit includes V56.
+
+Combined research suite on third block: **184 passed in 56.55s**,
+[raw pytest](autonomous_cycle_third_tests.txt), 02:24 UTC.
+Block3 executed ~01:58–02:24 UTC, final check/publish afterward.
+No tracked diff in detached pinned main; `git diff --check`
+clean across new commits. Continue next scheduled block at V57.
