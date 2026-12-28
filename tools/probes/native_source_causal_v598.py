@@ -62,9 +62,9 @@ def probe(core,prompt,answer,ids,cache):
                 scout_ticks=scout_ticks,physical_ticks=scout_ticks+sum(r["actual_ticks"] for r in rows),
                 exact_runtime_rollback=True,execution_permitted=False)
 
-def run(seed,assets,out,*,probe_fn=probe):
+def run(seed,assets,out,*,probe_fn=probe,training_query_mode="native",probe_factory=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
-    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False)
+    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,training_query_mode=training_query_mode)
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
     with tempfile.TemporaryDirectory(prefix="v598-source-causal-") as tmp:
         root=Path(tmp);target=root/"data"/"gpt2";target.mkdir(parents=True)
@@ -81,10 +81,11 @@ def run(seed,assets,out,*,probe_fn=probe):
             for phase,batch in (("old",old),("revision",new)):
                 for f in batch:
                     o=observe_source_fact(core,w,j,f,expected_head=j.head,expected_revision=w.revision,
-                        previous=heads.get(f.key),modules=("hippocampus","spiking"),disposable=True)
+                        previous=heads.get(f.key),modules=("hippocampus","spiking"),query_mode=training_query_mode,disposable=True)
                     r=o["row"];heads[f.key]=r.version_sha256
                     obs.append(dict(phase=phase,key=f.key,version=r.version_sha256,eid=r.claim.native_episode_id,
                                     physical_ticks=o["physical_ticks"],actual_updates=o["train_report"]["spiking_token_updates"]))
+            if probe_factory is not None:probe_fn=probe_factory(j)
             w.close(d,expected_revision=w.revision)
             core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False
             core.online_learning_enabled=False;core.dialogue_writes_enabled=False;core.external_online_learning_allowed=False
