@@ -1867,3 +1867,61 @@ No external executable, mutable cache, callback, or live owner mutation.
   replay, budget, state hashes and held-out accuracy. No GPU/speech/
   biological ATP or general performance claim. Five pure, two native
   tests and dedicated native CPU workflow. Research branch only.
+
+## Wave 56 — Predictive Interoceptive Dynamics (research only)
+
+* Wave55 forecasts were useful relative to a fixed prior, but stationary
+  prediction was weak for individual opportunities and abrupt minted-budget
+  shifts; unconditional candidate reranking had adverse quality/cost. Keep
+  Wave54 ordinary signed donor ranking, and isolate forecasting from action.
+* Joint source/credit bitset history unchanged. Age-conditioned renewal
+  hazard in bins 0..6 since last opportunity, unknown left-censored age
+  ignored for conditional counts; shrink each bin by four pseudo-observations
+  to past stationary mean. Propagate probability over age x opportunity
+  count for a finite horizon, absorbing at the unchanged required count.
+  Probability by 4/8/16 and expected capped span; no Monte Carlo or
+  future observations; exchangeability replaced by a simplified renewal
+  hypothesis, not a calibrated or biological model.
+* Four observed state channels per admitted UID: actual minted token proxy,
+  suffix ticks, fraction of presynaptic active populations, final mean
+  population activity. Last/short-3/long-24 predictors compared by
+  prequential discounted absolute error (decay .8). Discrete minted jump
+  >=2 resets its own history; noisy channels reset after two same-direction
+  residuals beyond their channel threshold, then 3-observation unsettled
+  period. Reset only predictive state, never graph, physical chemistry,
+  credit or normal growth ledger. Actual samples remain in the original
+  causal coverage tape. No future, target labels, or causal outcome in state
+  learning; these are scalar proxies, not full chemical trajectory or
+  language prediction.
+* Compare renewal, stationary and repriced stationary forecast on the same
+  candidate, using actual terminal coverage including timeout. Estimate
+  nominal paired cost using predicted future mint/ticks; screening and
+  true budget remain original. Keep 24 matched prior horizon-8 Brier
+  losses per UID and global diagnostic calibration; empirical event-rate
+  prior also issued before outcome. Trust only if >=6 resolved reports
+  and selected candidate-specific model beats empirical base by .005,
+  local when mature, global calibration (not other-UID credit) otherwise.
+  Confidence version blocks early checking during minted/timing transient.
+* New active modes only use forecast to allow early check at 4 when two
+  current live donor witnesses and signed local candidate already qualify,
+  forecast p8 >= .75 and predicted nominal cost affordable. First eligible
+  inherited ranking; ordinary nomination at 8 absolutely unchanged.
+  No edit without distinct actual later covered tape and original paired
+  native replay, repeated gain, harm veto, unchanged budget and rollback.
+* Five paired arms: unmodified Wave54 coverage, exact-state interoception
+  shadow, Wave55 full predictive arbitration, Wave56 ungated renewal
+  early forecast, Wave56 confidence-gated early forecast. Three fresh
+  seeds 5603/5611/5639, reuse/conflict/rare/shift/decoupled recipient
+  regimes, one blind negative fixture. Shift couples frequency, chemistry,
+  tempo; decoupled alternates chemistry every 16 and tempo every 24
+  with balanced cue tape. Eight balanced checkpoints and negative
+  triplets. 80 runs / 23,040 scheduled native training episodes. Observer
+  regime and context labels never enter controller.
+* Compare every one-step channel predictor to unreset24 and last-value
+  baselines, candidate forecast to same-tape stationary, empirical
+  prior, always-positive; timing and normalized retained numeric payload
+  (not RSS); resolved-window coverage Brier and span/cost MAE, censor
+  unfinished windows. Record each confidence/deferral receipt plus
+  native graph hashes and actual replay. Five pure and three native tests,
+  smoke + full dedicated CPU workflow. No main/core/trainer changes,
+  GPU/speech claim, biological ATP or general performance claim.
