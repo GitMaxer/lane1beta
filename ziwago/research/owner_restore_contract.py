@@ -9,11 +9,13 @@ checkpoint/identity semantics are outside this explicit isolated contract.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from functools import lru_cache
 import torch
 from ziwago.config import USSynapseCfg
 from ziwago.core.synapse import GenesisSynapse
 from ziwago.cortex.moe_cortex import export_runtime_tree,load_runtime_tree,validate_runtime_tree_data
-from ziwago.organism.trainer_handoff import data_sha256,runtime_source_sha256
+from ziwago.organism.trainer_handoff import data_sha256
+from .owner_source_identity import runtime_source_sha256
 from .resource_owner_checkpoint import ResourceOwnerCheckpoint,reconstruct,valid_scope
 from .tensor_tree_history import TYPES
 
@@ -114,6 +116,17 @@ def _compatible(prior,source,cap):
             if not isinstance(b,torch.Tensor) or a.dtype!=b.dtype or a.shape!=b.shape:raise ValueError('owner restore tensor geometry mismatch')
 
 
+@lru_cache(maxsize=256)
+def _short_string_key_digest(key):
+    # Pure canonical key order only, never cached tensor/owner/source bytes.
+    return data_sha256(key)
+
+
+def _layout_key_digest(key):
+    if type(key) is str and len(key)<=128:return _short_string_key_digest(key)
+    return data_sha256(key)
+
+
 def tensor_layout_sha256(tree):
     """Digest slot alias equivalence and exact logical tensor strides.
 
@@ -126,7 +139,7 @@ def tensor_layout_sha256(tree):
             slot=slots.setdefault(id(v),len(slots))
             records.append((path,slot,str(v.dtype),tuple(v.shape),tuple(v.stride())))
         elif type(v) is dict:
-            for k in sorted(v,key=data_sha256):visit(v[k],path+(("key",k),))
+            for k in sorted(v,key=_layout_key_digest):visit(v[k],path+(("key",k),))
         elif type(v) in (list,tuple):
             for i,x in enumerate(v):visit(x,path+(("index",i),))
     visit(tree,());return data_sha256(records)
