@@ -83,10 +83,109 @@ No policy promoted automatically. Wider tiny-fixture panel still does
 not establish full-checkpoint, semantic or production quality.
 
 Local pure regression Waves41–56: **116 tests passed**.
-Native CPU action is the independent physical measurement; results
-will be recorded only from the actual artifact.
+The native CPU gate passed, and the actual artifact was independently inspected.
 
 Files: `ziwago/organism/transition_credit.py`,
 `ziwago/scco/replay_specificity.py`, `ziwago/scco/fresh_replay.py`,
 `tools/probes/transition_replay.py`, `tools/probes/contextual_sequence.py`,
 `tools/probes/context_learning.py`.
+
+## Measured native result (source commit 2693f6c)
+
+[CI #564](https://github.com/GitMaxer/lane1beta/actions/runs/52302930168)
+and [complete native JSON](https://github.com/GitMaxer/lane1beta/actions/runs/52302930168/artifacts/18053191677).
+Compilation, full test-module collection, the Wave56 native test and
+artifact upload passed. Both source hashes restored. All three lesson
+schedules and 36 retention waits matched: 576 Wave56 physical ticks
+(288 lesson + 288 wait), plus 72 base training ticks = 648. Evaluation
+executed 3,800 rollback ticks. 24 natural cycles (2 NREM, 2 REM, 4 awake
+ticks each) and 12 awake controls, no forced wake or extra replay ticks.
+
+| Pre-update teacher evidence | Wave55 position | Transition balance | Transition contrast |
+|---|---:|---:|---:|
+| Scored / planned | 23/24 | 23/24 | 24/24 |
+| Correct onset | 0/6 | 0/6 | 2/6 |
+| Correct distinct transition | 0/6 | 0/6 | 1/6 |
+| Correct shared transition | 5/6 | 4/6 | 5/6 |
+| Correct EOS | 6/6 | 6/6 | 5/6 |
+| Mean distinct NLL (scored) | 2.66373 | 2.63752 | 2.50126 |
+| Mean distinct rank (1 best) | 4.0 | 4.0 | 3.0 |
+| Mean distinct target minus winning logit | -0.66361 | -0.56806 | -0.34109 |
+| Actual distinct contrast updates | 0 | 0 | 5 |
+| Summed distinct gain | 8.25575 | 9.43797 | 9.95691 |
+| Summed shared gain | 7.50707 | 5.82713 | 5.37931 |
+| Calcium-acting ticks | 48 | 48 | 48 |
+| Summed pump load | 38.60729 | 38.60988 | 38.73792 |
+
+All five applied contrast receipts preserve the target positive mass
+exactly and negative mass to a maximum observed difference 1.19e-7.
+The observed wrong winners were two EOS, two shared periods, one
+repetition of the preceding onset. This is not a new inference bias.
+
+### Prompt-only generation (actual committed EOS required for exact)
+
+| Exact training cases / 2 | Wave55 position | Transition balance | Transition contrast |
+|---|---:|---:|---:|
+| Round 1 | 0/2 | 0/2 | 0/2 |
+| Round 2 | 0/2 | 1/2 | 1/2 |
+| Round 3 | 0/2 | **2/2** | **2/2** |
+| Correct committed distinct transition, round 3 | 0/2 | 2/2 | 2/2 |
+
+The trained responses after round three in both new arms were exactly
+`Agent 1.` and `Person 2.` with committed native EOS. In the contrast
+arm, round two already committed both distinguishable second tokens but
+one response omitted the period. The previous arm's responses were
+`...` and `Person..`. This is a genuine free-generation improvement in
+this fixture, not just teacher argmax improvement. It does NOT prove
+semantic abstraction: the differentiating continuations are identity
+tokens (1 and 2). All four protected cases were incorrect at baseline
+and throughout; no known protected retention denominator and no
+held-out generalization demonstrated.
+
+### Replay and repeatable recall
+
+| Credit / policy | Positive fresh / carried | Total applied L1 | Distinct fresh L1 |
+|---|---:|---:|---:|
+| Wave55 / fresh balanced | 4 / 4 | 0.01200170 | 0.00659042 |
+| Wave55 / fresh specific | 4 / 4 | 0.01200170 | 0.00774666 |
+| Balance / fresh balanced | 4 / 4 | 0.01887597 | 0.01109950 |
+| Balance / fresh specific | 4 / 4 | 0.01887597 | 0.01258240 |
+| Contrast / fresh balanced | 4 / 4 | 0.02156462 | 0.01411364 |
+| Contrast / fresh specific | 4 / 4 | 0.02156462 | 0.01543721 |
+
+All 48 physical captures were positive, 24 fresh and 24 carried.
+Queue removal matched attempts exactly; all audits had zero
+out-of-cue changes, zero consumption without transfer, and zero maximum
+sum error. Minimum paired zone release 0.737947 vs 0.2 native floor.
+Fresh-specific did not increase total transfers or final distinct address
+coverage: both policies captured two distinct transitions and two
+onsets per trained arm. It captured both distinct addresses within the
+first two cycles (instead of three) and increased actual L1 associated
+with distinct fresh cues by 17.54%, 13.36%, and 9.38%, respectively.
+This is selection/capture specificity, not proof of episode-exclusive
+weight attribution.
+
+| Exact known trained responses / 2, contrast credit | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 |
+|---|---:|---:|---:|---:|
+| Awake hold | 2 | 2 | 1 | 1 |
+| Fresh balanced | 2 | 1 | 0 | 1 |
+| Fresh specific | **2** | **2** | **2** | 1 |
+
+Fresh-specific retained both exact learned responses for three cycles
+vs one for fresh balanced and two for awake hold. Over all four cycles,
+correct-case observations were 7/8 vs 4/8 and 6/8; final exact retention
+was 1/2 in all three waits. Distinct beginnings/transitions themselves
+were retained 2/2 throughout the specific and awake-control branches;
+the fourth specific-wait response lacked a terminal period. Balance-only
+retained 1/2 exact throughout each wait (awake control switched which
+case was correct at the fourth hold). Wave55 exact retention remains
+undefined because there were no known full responses before waiting.
+
+Outcome: **native learned full sequences and early address-specific
+retention confirmed on one bounded fixture**. No sustained complete
+retention or protected generalization demonstrated. The contrast arm
+lost one correct EOS teacher prediction; shared terminator credit is now
+a potentially weak link. Next experiment should separate shared suffix
+closure from EOS and test longer delays plus several disjoint trained
+and protected families without leaking evaluation targets. Until wider
+verification, all mechanisms remain diagnostic default-off.
