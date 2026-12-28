@@ -15,6 +15,7 @@ from .cam_episode_frames import seal_frame,open_frame,_frame_raw_size
 from .cam_packed_episode import _tree_shallow_bytes
 
 _FORMAT="cam.event-replay-block.v1"
+_TENSOR_FORMAT="cam.event-replay-block.uint8.v1"
 _MAX_ROWS=128
 _MAX_FEATURES=8192
 _MAX_RAW=8*1024*1024
@@ -40,14 +41,30 @@ def _restore_matrix(raw,n,d,mode):
     return torch.from_numpy(a.view("<f4").reshape(n,d))
 
 
+def frame_payload_bytes(encoded):
+    """Data-only frame may be native uint8 storage or original byte string."""
+    if type(encoded) is not dict:raise ValueError("Invalid native replay frame owner")
+    frame=encoded.get("frame")
+    if encoded.get("format")==_TENSOR_FORMAT:
+        if (type(frame) is not torch.Tensor or frame.device.type!="cpu" or frame.dtype!=torch.uint8
+            or frame.ndim!=1 or not frame.is_contiguous() or frame.requires_grad or frame.storage_offset()!=0
+            or not 6<=frame.numel()<=_MAX_RAW+5 or frame.untyped_storage().nbytes()!=frame.numel()):
+            raise ValueError("Invalid native replay uint8 storage")
+        return frame.numpy().tobytes()
+    if encoded.get("format")==_FORMAT and type(frame) is bytes:
+        return frame
+    raise ValueError("Invalid native replay frame storage format")
+
+
 def decode_event_bank(encoded,*,expected_sha256):
     from ziwago.organism.trainer_handoff import data_sha256
     if (sys.byteorder!="little" or type(encoded) is not dict or set(encoded)!={"format","logical_sha256","frame"}
-        or encoded["format"]!=_FORMAT or encoded["logical_sha256"]!=expected_sha256
-        or type(expected_sha256) is not str or len(expected_sha256)!=64
-        or _frame_raw_size(encoded["frame"])>_MAX_RAW):
+        or encoded["format"] not in (_FORMAT,_TENSOR_FORMAT) or encoded["logical_sha256"]!=expected_sha256
+        or type(expected_sha256) is not str or len(expected_sha256)!=64):
         raise ValueError("Invalid bounded exact replay frame")
-    block=open_frame(encoded["frame"])
+    frame=frame_payload_bytes(encoded)
+    if _frame_raw_size(frame)>_MAX_RAW:raise ValueError("Replay frame raw bound")
+    block=open_frame(frame)
     if type(block) is not dict or set(block)!={"mode","shape","metadata","features"}:
         raise ValueError("Invalid replay block schema")
     shape=block["shape"]
@@ -64,9 +81,9 @@ def decode_event_bank(encoded,*,expected_sha256):
     return decoded
 
 
-def encode_event_bank(bank,*,expected_sha256):
+def encode_event_bank(bank,*,expected_sha256,storage_format="bytes"):
     from ziwago.organism.trainer_handoff import data_sha256
-    if sys.byteorder!="little" or type(bank) is not list or not 1<=len(bank)<=_MAX_ROWS or data_sha256(bank)!=expected_sha256:
+    if storage_format not in ("bytes","uint8") or sys.byteorder!="little" or type(bank) is not list or not 1<=len(bank)<=_MAX_ROWS or data_sha256(bank)!=expected_sha256:
         raise ValueError("Exact bounded dense observed replay bank")
     features=[r["feature"] for r in bank]
     if any(type(x) is not torch.Tensor or x.device.type!="cpu" or x.dtype!=torch.float32 or x.ndim!=1
@@ -79,9 +96,11 @@ def encode_event_bank(bank,*,expected_sha256):
         if _frame_raw_size(frame)>_MAX_RAW:raise ValueError("Replay frame raw bound")
         candidates[mode]=frame
     best=min(candidates,key=lambda k:len(candidates[k]))
-    encoded=dict(format=_FORMAT,logical_sha256=expected_sha256,frame=candidates[best])
+    frame=candidates[best]
+    if storage_format=="uint8":frame=torch.frombuffer(bytearray(frame),dtype=torch.uint8)
+    encoded=dict(format=_FORMAT if storage_format=="bytes" else _TENSOR_FORMAT,logical_sha256=expected_sha256,frame=frame)
     decode_event_bank(encoded,expected_sha256=expected_sha256)
-    return encoded,dict(codec=best,candidate_frame_sizes={k:len(v) for k,v in candidates.items()},feature_bytes=x.nbytes)
+    return encoded,dict(codec=best,storage_format=storage_format,candidate_frame_sizes={k:len(v) for k,v in candidates.items()},feature_bytes=x.nbytes)
 
 
 def resolve_event_bank(loop,source,owner_bank,expected):
@@ -91,7 +110,7 @@ def resolve_event_bank(loop,source,owner_bank,expected):
     return bank
 
 
-def pack_native_replay_bank(core,*,expected_sha256,anchor_sha256,source_sha256,disposable=False):
+def pack_native_replay_bank(core,*,expected_sha256,anchor_sha256,source_sha256,storage_format="bytes",disposable=False):
     from .cam_stepwise import _identity
     from .cam_projector_replay import _validate_bank,_SCOPE as capture
     from .cam_mistake_projector import _SCOPE as mistake
@@ -108,8 +127,8 @@ def pack_native_replay_bank(core,*,expected_sha256,anchor_sha256,source_sha256,d
     refs=[weakref.ref(r["feature"]) for r in old]
     storages={r["feature"].untyped_storage().data_ptr():r["feature"].untyped_storage().nbytes() for r in old}
     dense=_tree_shallow_bytes(old)+sum(storages.values())
-    encoded,receipt=encode_event_bank(old,expected_sha256=expected_sha256)
-    packed=_tree_shallow_bytes(encoded)
+    encoded,receipt=encode_event_bank(old,expected_sha256=expected_sha256,storage_format=storage_format)
+    packed=_tree_shallow_bytes(encoded)+(encoded["frame"].untyped_storage().nbytes() if storage_format=="uint8" else 0)
     if packed>=dense:raise ValueError("Replay owner block is not smaller")
     state=core.export_runtime_state();state["spiking_language_loop"].pop("cam_event_replay_bank")
     other=data_sha256(state);del state
