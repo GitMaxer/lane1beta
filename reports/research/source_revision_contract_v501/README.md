@@ -1,0 +1,5 @@
+# V501 original absence-to-current-known source revision plan contract
+
+Unit-only explicit source inventory fixture; actual source V494 and V499 pending. Original absence, current unique native full target, actual positive teacher row binding and original active EOS teacher receipt required. Exact source token sequence, never heuristic or inferred missing facts. Preserve unrelated negative, stale source snapshot and contradictory current key refused. Plan is read-only and carries execution_permitted=false; original teacher row retraction is distinct from deleting native episodic memory. Caller-attested scope, not external signature.
+
+[Shared focused tests](../anchored_revision_contract_v500/tests.txt). [Hippocampal-like Sequential Editing (NeurIPS 2025)](https://proceedings.neurips.cc/paper_files/paper/2025/hash/0d230e3015b806e7c9cc9afd5ac2c4a9-Abstract-Conference.html) and [latent cause memory update versus separation](https://www.sciencedirect.com/science/article/pii/S1053811926002132) motivate separating source provenance and outdated evidence.

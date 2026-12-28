@@ -1,0 +1,5 @@
+# V500 hard retained-source score anchor mathematical contract
+
+Unit-only controlled feature fixture, not a native behavioral test. Given original folded projector W0, paired old/current retained-source rows R_old/R, target scores B = R_old W0. Minimal translation Wc = W0 + R^+ (B - R W0), then Q = A - (A R^+)R and ridge update along Q^T with Q Q^T + lambda I. Exact real arithmetic preserves feasible retained scores; numerical SVD rank cutoff, infeasible and rounded FP32 error refusal. Only union of old/new vocabulary support and common absent column materialized. No arbitrary held-out anchor selection. Fixture demonstrates near-exact retained scores and new row winners; rank-inconsistent anchors refused. Actual native V499 pending.
+
+[Focused tests](tests.txt). Inspired by [WISE](https://papers.neurips.cc/paper_files/paper/2024/hash/60960ad78868fce5c165295fbd895060-Abstract-Conference.html) and [PMPh hard-constrained editing](https://www.sciengine.com/doi/10.3724/dra-202600102). Independent algebra, not reproduction.
