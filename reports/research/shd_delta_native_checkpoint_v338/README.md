@@ -1,0 +1,2 @@
+# V338: actual matched acoustic DHT checkpoint owner rollback
+Actual1886 native clocks400 writes, two128/256 live owners,8 actual store/evict each. Native exact complete owner rollback hashes restore original live address set; both post-mutation same-native-owner indices fail freshness and are rebuilt,24 pre/post exact query scores/hits/IDs. Restore23/51ms plus build13/26ms. No unverified cross-checkpoint index reuse, no default.
