@@ -1,0 +1,1380 @@
+{
+  "seed": 6121,
+  "untrained_input_audit": true,
+  "source_calibration": {
+    "forms": [
+      "What is the chemical symbol for element {n}?",
+      "Element {n}: state its chemical symbol.",
+      "State the symbol for atomic number {n}.",
+      "For element {n}, report its symbol.",
+      "The element with atomic number {n} has what symbol?"
+    ],
+    "train_values": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+    ],
+    "phase_pin": "2820950b38c08bf4b0db03e4bfc9ccee3ead11001d57b22ba986dfd18d277f75",
+    "role_model": "RoleAnchorMap(forms=(AnchorForm(left=('91fac09b0fabcd0d93c8e6202219845f80747d8b4867aea39545edb442ddd716', 'cec32fcb7b6865b1c0d896e9f94a4962cebbb207e810f9139e13a521f5957977', '8941b05c8aff0ba54aa64b7b37b2140425ac3abcabbb3b6a2135a1d6d01411a6', '6cc87adae2c3e711ffccfc68770c408275ea8fca3c403289cb75269e13a4dc02', 'd14478963157beb974f3df908cfe4e9802d1b9b70e5bdc5bde4ade61a7996735'), right=('1b070b8430cfca54b6126aa0176afefd563ac4bb1e90bd4d82fb3960db82de24',)), AnchorForm(left=('7a478edcfe05544611ab09e2c12228e63a9de776b04373f7431c151c5cd8454b',), right=('c078682e52862d084b1166b5030e9417cc90a54a78e0624404c994172957da2d', '178e09733eb866553532bba6407a17d302f6fed02cc42d3f6e86f149176021e3', '174bca664a2c968c33db9d80042cf5646009329b859243da491cbca5836f3dba', '6cc87adae2c3e711ffccfc68770c408275ea8fca3c403289cb75269e13a4dc02', '8941b05c8aff0ba54aa64b7b37b2140425ac3abcabbb3b6a2135a1d6d01411a6')), AnchorForm(left=('edeefb73d29a8168b5ed05d0a43bf7c9f1bcf13544d32b3cb27d6dfd845bef7e', '688b4ef3b9060aad85621a0cb441349b16f8016ff6b9183dc24047bbf50ec69c', 'cec32fcb7b6865b1c0d896e9f94a4962cebbb207e810f9139e13a521f5957977', '8941b05c8aff0ba54aa64b7b37b2140425ac3abcabbb3b6a2135a1d6d01411a6', 'd14478963157beb974f3df908cfe4e9802d1b9b70e5bdc5bde4ade61a7996735'), right=('a27586b0ff4da7f63784d732b4993be4e53c9d9be5023c7606ca79eb6c190258',)), AnchorForm(left=('91fac09b0fabcd0d93c8e6202219845f80747d8b4867aea39545edb442ddd716', 'e9a2cc8d744d0d139ac8563e6bb6c51b5642ad746eebd754ffbe478e1371afb7'), right=('fda93e9d59d5bfce2b285f43ea3003dd55167935c9900a130a2e05ae8e2f6d50', 'a0b13affa5d4d5f04562661c7b6d446d3d8b4ca1861ff03392924885696c07df', '174bca664a2c968c33db9d80042cf5646009329b859243da491cbca5836f3dba', '8941b05c8aff0ba54aa64b7b37b2140425ac3abcabbb3b6a2135a1d6d01411a6', 'a27586b0ff4da7f63784d732b4993be4e53c9d9be5023c7606ca79eb6c190258')), AnchorForm(left=('edeefb73d29a8168b5ed05d0a43bf7c9f1bcf13544d32b3cb27d6dfd845bef7e', '688b4ef3b9060aad85621a0cb441349b16f8016ff6b9183dc24047bbf50ec69c', '2ef3a56516274138bb856ea83a1c2e535b4aee613093b5b06c199cce08979938', '91fac09b0fabcd0d93c8e6202219845f80747d8b4867aea39545edb442ddd716', '6fc9b07d239565656ae2888aeff015c86b283487e2577e0d315d3c7b3e8183e5'), right=('5904a80b93f9500d3627aa3f7ae23cf594bd669655539c0344a2419a1c9c7e1c', 'd870774e541c7db21863cf252191f14e3e5657285f422663e58f1d50d4358646', '8941b05c8aff0ba54aa64b7b37b2140425ac3abcabbb3b6a2135a1d6d01411a6', '1b070b8430cfca54b6126aa0176afefd563ac4bb1e90bd4d82fb3960db82de24'))), reference_slot=7, training_form_count=5, training_filler_count=6, radius=5)",
+    "answer_used": false
+  },
+  "rows": [
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 20?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 20",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 20, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 20",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 20: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 20",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 20 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 20",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 20? What is the chemical symbol for element 29?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 20",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 29",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 20 and 29 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 20",
+        " and",
+        " 29",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 29?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 29",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 29, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 29",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 29: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 29",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 29 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 29",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 29? What is the chemical symbol for element 35?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 29",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 35",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 29 and 35 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 29",
+        " and",
+        " 35",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 35?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 35",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 9,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 35, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 35",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 35: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 35",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 35 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 35",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 35? What is the chemical symbol for element 47?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 35",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 47",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 35 and 47 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 35",
+        " and",
+        " 47",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 47?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 47",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 47, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 47",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 47: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 47",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 47 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 47",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 47? What is the chemical symbol for element 53?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 47",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 53",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 47 and 53 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 47",
+        " and",
+        " 53",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 53?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 53",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 53, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 53",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 53: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 53",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 53 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 53",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 53? What is the chemical symbol for element 82?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 53",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 82",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 16,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 53 and 82 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 53",
+        " and",
+        " 82",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "new-0",
+      "prompt": "Which chemical abbreviation is assigned to atomic number 82?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " abbre",
+        "viation",
+        " is",
+        " assigned",
+        " to",
+        " atomic",
+        " number",
+        " 82",
+        "?"
+      ],
+      "expected_position": 9,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 9,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 9,
+        "candidates": [
+          {
+            "position": 9,
+            "score": 0.8284671532846716,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-1",
+      "prompt": "State the abbreviation of element 82, please.",
+      "token_pieces": [
+        " State",
+        " the",
+        " abbre",
+        "viation",
+        " of",
+        " element",
+        " 82",
+        ",",
+        " please",
+        "."
+      ],
+      "expected_position": 6,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 6,
+      "known_position": null,
+      "open_position": 6,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.6070559610705596,
+            "left_form": 3,
+            "right_form": 3,
+            "left": 0.6666666666666666,
+            "right": 0.5474452554744526
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-2",
+      "prompt": "Atomic number 82: what is its symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 82",
+        ":",
+        " what",
+        " is",
+        " its",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 10,
+      "known_position": null,
+      "open_position": 2,
+      "open_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5443169968717414,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6506777893639207
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new-3",
+      "prompt": "What is element 82 called symbolically?",
+      "token_pieces": [
+        " What",
+        " is",
+        " element",
+        " 82",
+        " called",
+        " symbol",
+        "ically",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "stock_position": 7,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two-roles",
+      "prompt": "What is the chemical symbol for element 82? What is the chemical symbol for element 20?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 82",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 20",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 16,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "unrelated",
+      "prompt": "The sum of 82 and 20 is requested.",
+      "token_pieces": [
+        " The",
+        " sum",
+        " of",
+        " 82",
+        " and",
+        " 20",
+        " is",
+        " requested",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "stock_position": 12,
+      "known_position": null,
+      "open_position": null,
+      "open_receipt": {
+        "status": "missing",
+        "candidates": []
+      }
+    }
+  ],
+  "summary": {
+    "new-0": {
+      "stock": {
+        "correct": 1,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "new-1": {
+      "stock": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "new-2": {
+      "stock": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "new-3": {
+      "stock": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "two-roles": {
+      "stock": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "unrelated": {
+      "stock": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "open": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    }
+  },
+  "release_permitted": false,
+  "candidate": "crossform_direct_bracketing"
+}

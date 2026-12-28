@@ -1,0 +1,6 @@
+# V612 — Compositional role bracketing across independently observed forms
+Same input-only training contrast inventory as V611; combine one invariant *direct* left and one invariant direct right anchor across different paired forms. Unique bracketing permits selection; multiple candidate positions always refuse. Fixed input rule, no target/filler lookup. No tuning on V611 reserve: these are four separate newly declared formulations.
+
+Actual untrained independent BPE/VSA owners 6121 and 6123, six unobserved values each. Correct role localization on 36/48 (three of four novel wordings, 6/6 each seed), decline 12/48, zero wrong positions. Both ambiguous-role and unrelated negative groups refused 24/24. Stock global shift 19/48 positive positions; exact known identity baseline 0/48. This is cross-form role localization only, not a 36/48 factual answer score. It does not show semantic understanding or arbitrary grammar; known learned anchors still required. No training answers, physical ticks or native generation in this audit.
+
+V613 tests actual new source observations with this fixed open role rule on the same organism after a nonzero acquired-A gate. No input membership update for unseen B.
