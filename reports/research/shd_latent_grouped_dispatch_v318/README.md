@@ -1,0 +1,2 @@
+# V318: matched acoustic measured grouped row dispatch
+28,800 actual native acquisition ticks, same source-only method. At 8/16/32/64KiB logical solve design budget choose chunk2/4/8/16, reserve all4 fastest (regret1.0). Reserve cold total including index setup23.54/20.13/17.33/14.25ms vs primal28.71ms, actual repeated append/join/retract W/decision parity. Four randomized measured chains each method, not physical tick savings; no default.
