@@ -43,16 +43,20 @@ class SourceFact:
     def digest(self):
         return data_sha256(("curated.source.fact.v1",self.key,self.source,self.url,self.publication,self.valid_from,self.answer))
 
-def observe_source_fact(core,window,journal,fact,*,expected_head,expected_revision,previous=None,modules=("hippocampus",),disposable=False):
+def observe_source_fact(core,window,journal,fact,*,expected_head,expected_revision,previous=None,modules=("hippocampus",),recovery_windows=0,disposable=False):
     """Observe exactly one terminal store from actual public training entry."""
     if (disposable is not True or type(fact) is not SourceFact
             or type(window) is not VersionedExactDHT or type(journal) is not NativeKnowledgeJournal
             or modules not in (("hippocampus",),("hippocampus","spiking"))
+            or type(recovery_windows) is not int or not 0<=recovery_windows<=2
+            or (recovery_windows and modules!=("hippocampus","spiking"))
             or not _sha(expected_head) or journal.head!=expected_head
             or type(core) is not ZiwagoPureSynapticDialogueOrganismV14
             or getattr(core.train_wave_with_neuromodulator_reward,"__func__",None) is not _STOCK_TRAIN):
         raise ValueError("language source observation scope")
     life=core.life;hip=life.hippo;native=hip.episodic;d=native.vsa_dht
+    if recovery_windows and getattr(life.cfg,"language_full_window",False) is not True:
+        raise ValueError("language source recovery requires stock full temporal window")
     if (type(life) is not IntegratedOrganism or getattr(life.record_credit,"__func__",None) is not _STOCK_CREDIT
             or type(hip) is not DualHippocampus or not window.current(d,expected_revision)):
         raise ValueError("language source current native owner required")
@@ -106,7 +110,8 @@ def observe_source_fact(core,window,journal,fact,*,expected_head,expected_revisi
         return admitted
     hip.store_episode=terminal
     try:
-        report=core.train_wave_with_neuromodulator_reward([pair],training_modules=list(modules))
+        report=core.train_wave_with_neuromodulator_reward([pair],training_modules=list(modules),
+            **({"mesh_recovery_extra_windows":recovery_windows} if recovery_windows else {}))
     finally:
         del hip.store_episode
     if len(captured)!=1 or captured[0][1] is not True:
@@ -121,5 +126,5 @@ def observe_source_fact(core,window,journal,fact,*,expected_head,expected_revisi
         raise ValueError("language source allocator mismatch")
     row,=journal.commit(((proposed,query,receipt),),expected_head=expected_head,expected_revision=rev)
     return dict(row=row,query=query,receipt=receipt,terminal_receipt=lr,terminal_tick=tick,
-                physical_ticks=core.chemistry.tick-before_tick,train_report=report,
+                physical_ticks=core.chemistry.tick-before_tick,train_report=report,declared_training_recovery_windows=recovery_windows,
                 execution_permitted=False)

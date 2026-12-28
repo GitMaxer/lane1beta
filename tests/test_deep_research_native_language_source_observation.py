@@ -68,3 +68,12 @@ def test_source_fact_schema_and_non_disposable_rejection():
         with pytest.raises(ValueError):replace(fact(),**changes)
     with pytest.raises(ValueError,match="scope"):observe_source_fact(c,w,j,fact(),expected_head=j.head,expected_revision=w.revision,disposable=False)
     assert c.chemistry.tick==0 and len(j.rows)==0
+
+
+def test_training_recovery_requires_joint_stock_scope_and_bounded_windows():
+    c,h,d,w,j=fixture()
+    for windows,modules in [(True,("hippocampus","spiking")),(3,("hippocampus","spiking")),(1,("hippocampus",))]:
+        with pytest.raises(ValueError,match="scope"):
+            observe_source_fact(c,w,j,fact(),expected_head=j.head,expected_revision=w.revision,
+                                recovery_windows=windows,modules=modules,disposable=True)
+    assert c.chemistry.tick==0 and not j.rows and "store_episode" not in vars(c.life.hippo)
