@@ -180,16 +180,10 @@ def _directory(path):
     return fd,p.name
 
 
-def publish_archive(path,audit,*,expected_head):
-    """Exclusive POSIX publish: fsync data, atomic absent-name link, fsync dir.
-
-    Caller owns trusted parent directory path, no concurrent parent rename.
-    No overwrite or symlink following at final name. File and directory fsync
-    errors raise; if link already succeeded, outcome is uncertain, caller
-    should verify pinned bytes instead of assuming rollback. Not a power-loss
-    guarantee for filesystems/storage that do not honor fsync.
-    """
-    raw,pin=encode_archive(audit,expected_head=expected_head)
+def _publish_bytes(path,raw):
+    """Same-directory POSIX absent-name publication for already qualified bytes."""
+    if type(raw) is not bytes or not 1<=len(raw)<=MAX_BYTES:
+        raise ValueError("archive byte budget")
     dirfd,name=_directory(path)
     temporary=".lane-archive-"+secrets.token_hex(16)+".tmp"
     created=False
@@ -209,23 +203,43 @@ def publish_archive(path,audit,*,expected_head):
                 os.fsync(dirfd)
         finally:
             os.close(dirfd)
+
+
+def _read_bytes(path,*,byte_count,max_bytes=MAX_BYTES):
+    """Bounded regular final file; bytes still require an external digest."""
+    if type(byte_count) is not int or not 1<=byte_count<=max_bytes:
+        raise ValueError("archive regular file/byte budget")
+    dirfd,name=_directory(path)
+    try:
+        fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=dirfd)
+        with os.fdopen(fd,"rb") as stream:
+            info=os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size!=byte_count:
+                raise ValueError("archive regular file/byte budget")
+            return stream.read(byte_count+1)
+    finally:
+        os.close(dirfd)
+
+
+def publish_archive(path,audit,*,expected_head):
+    """Exclusive POSIX publish: fsync data, atomic absent-name link, fsync dir.
+
+    Caller owns trusted parent directory path, no concurrent parent rename.
+    No overwrite or symlink following at final name. File and directory fsync
+    errors raise; if link already succeeded, outcome is uncertain, caller
+    should verify pinned bytes instead of assuming rollback. Not a power-loss
+    guarantee for filesystems/storage that do not honor fsync.
+    """
+    raw,pin=encode_archive(audit,expected_head=expected_head)
+    _publish_bytes(path,raw)
     return pin
 
 
 def load_archive(path,*,expected_pin):
     """Bounded regular final file; no logical restoration from an unsigned pin."""
     _pin(expected_pin)
-    dirfd,name=_directory(path)
-    try:
-        fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=dirfd)
-        with os.fdopen(fd,"rb") as stream:
-            info=os.fstat(stream.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_size!=expected_pin.byte_count:
-                raise ValueError("archive regular file/byte budget")
-            raw=stream.read(expected_pin.byte_count+1)
-    finally:
-        os.close(dirfd)
-    return decode_archive(raw,expected_pin=expected_pin)
+    return decode_archive(_read_bytes(path,byte_count=expected_pin.byte_count),
+                          expected_pin=expected_pin)
 
 
 @dataclass(frozen=True, slots=True)
