@@ -1,0 +1,179 @@
+{
+  "metrics": {
+    "old:old": {
+      "n": 40,
+      "correct": 22
+    },
+    "old:new": {
+      "n": 40,
+      "correct": 0
+    },
+    "joint:old": {
+      "n": 40,
+      "correct": 12
+    },
+    "joint:new": {
+      "n": 40,
+      "correct": 16
+    },
+    "retracted:old": {
+      "n": 40,
+      "correct": 5
+    },
+    "retracted:new": {
+      "n": 40,
+      "correct": 15
+    }
+  },
+  "archives": [
+    {
+      "count": {
+        "original_bytes": 40960,
+        "packed_payload_bytes": 1620,
+        "source_digest_bytes": 32,
+        "archive_digest_bytes": 32,
+        "group_bit_widths": [
+          2,
+          2,
+          1,
+          0
+        ]
+      },
+      "latency_payload_bytes": 4053,
+      "payload_bytes": 5673,
+      "original_float_bytes": 81920,
+      "digest_bytes": 128
+    },
+    {
+      "count": {
+        "original_bytes": 40960,
+        "packed_payload_bytes": 1940,
+        "source_digest_bytes": 32,
+        "archive_digest_bytes": 32,
+        "group_bit_widths": [
+          2,
+          2,
+          1,
+          1
+        ]
+      },
+      "latency_payload_bytes": 4207,
+      "payload_bytes": 6147,
+      "original_float_bytes": 81920,
+      "digest_bytes": 128
+    }
+  ],
+  "details": [
+    {
+      "old": {
+        "active": 40,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "3a7937d646afe4ab95a68cdfbff862bc58d1eb97066d57ebf0db1067d57877b8"
+      },
+      "joint": {
+        "active": 80,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "6517a53c24ca3c42ac4dcf63927ff469763a08db5ecb51952c1f53856e5a9072"
+      },
+      "retracted": {
+        "active": 66,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "e429bf318e2639e959c2411a35f81109f7043a948d94cbceb36dd5b4abcaf44d"
+      }
+    },
+    {
+      "old": {
+        "active": 40,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "7d65acc83d36947fa1595a7dfcef3807b61b32b9a4a56f9a9ff29f6782caa42e"
+      },
+      "joint": {
+        "active": 80,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "6950b4a264f2b4716c105341deb76a80c465bfb017203a3891f941c05b5ccddb"
+      },
+      "retracted": {
+        "active": 66,
+        "max_weight_delta": 0.0,
+        "max_logit_delta": 0.0,
+        "state_sha256": "82eafeb8597395b422b862924bfb352a07cc9fc44ea3083f505d90566a938f3f"
+      }
+    }
+  ],
+  "timings": [
+    {
+      "old": {
+        "primal_ns": 15192769,
+        "dual_ns": 23539656,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 40,
+        "gram_bytes": 12800,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 200
+      },
+      "joint": {
+        "primal_ns": 12776909,
+        "dual_ns": 48519433,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 80,
+        "gram_bytes": 51200,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 640
+      },
+      "retracted": {
+        "primal_ns": 5627458,
+        "dual_ns": 8309658,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 66,
+        "gram_bytes": 34848,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 706
+      }
+    },
+    {
+      "old": {
+        "primal_ns": 9511293,
+        "dual_ns": 20731664,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 40,
+        "gram_bytes": 12800,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 200
+      },
+      "joint": {
+        "primal_ns": 8576099,
+        "dual_ns": 45693288,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 80,
+        "gram_bytes": 51200,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 640
+      },
+      "retracted": {
+        "primal_ns": 5849314,
+        "dual_ns": 7235035,
+        "primal_stats_bytes": 569512,
+        "dual_weight_delta": 0.0,
+        "active": 66,
+        "gram_bytes": 34848,
+        "peak_design_bytes": 32896,
+        "decoded_rows": 706
+      }
+    }
+  ],
+  "refusals": 4,
+  "removed": 28,
+  "actual_native_ticks": 28800,
+  "actual_native_spikes": 15948,
+  "release_permitted": false
+}

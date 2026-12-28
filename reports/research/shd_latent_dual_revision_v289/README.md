@@ -1,0 +1,2 @@
+# V289: matched acoustic actual dual revision
+28,800 native acquisition ticks15,948 native spikes,40→80→66 active each. Raw weights/logits delta0 vs matched primal refit, all decisions equal. 28 original source retractions,4 atomic refusals. Joint K51,200B vs persistent primal569,512B (11.1x), paired design32,896B. Repeated decodes slower old/joint/retract, exact old/new12/16→5/15 on evidence removal. No default. 
