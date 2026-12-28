@@ -2160,3 +2160,14 @@ abstains rank40. At 75 pairs rank65 GF2 solves degree3 12/12
 and XOR/mixed/permutation each 12/12. Shift train-pair→test-triple
 produces wrong proposals and zero verification; no false native
 ID. 5 focused tests. No new recall or live generation authority.
+
+## Deep Research V.27 — public BPE native receiver
+
+[Report](../reports/research/public_bpe_v27/README.md). Full fresh
+native Flat/VSA/BPE, pinned public GPT2 assets only; 65/65 oracle
+ID/roundtrip observations, 287 registered candidate IDs, 40 actual
+teacher positions/120 ticks, 90 free rollouts/819 ticks, zero
+eventless. Old-fit 7/10, new-only old0/10 new7/10, cumulative
+old2/10 new3/10, protected policy old7/10 new0/10. Real BPE
+restricted fixture transfer gate negative. No G3, pretrained weights
+or output substitution. Two focused guard tests.
