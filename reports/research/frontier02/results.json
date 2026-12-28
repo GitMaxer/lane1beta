@@ -1,0 +1,409 @@
+{
+  "kind": "synthetic_nonlinear_counterexample_not_native",
+  "numpy": "2.3.5",
+  "seeds": [
+    7,
+    17,
+    29,
+    41,
+    71
+  ],
+  "steps_per_arm": 48,
+  "radius_cap": 0.12,
+  "old_tolerance_per_row": 0.025,
+  "policy": {
+    "min_radius": 0.0005,
+    "max_radius": 0.12,
+    "fd_step": 0.0001,
+    "reserve": 0.1,
+    "min_gain": 1e-10,
+    "min_alignment": 0.05,
+    "projection_tol": 1e-09,
+    "max_sweeps": 256,
+    "max_trials": 8,
+    "recenter": true
+  },
+  "summary": {
+    "stock": {
+      "n": 5,
+      "mean_final_new_loss": 1.4675964846482813e-17,
+      "mean_initial_new_loss": 1.735949672586956,
+      "worst_peak_old_drift_ratio": 27.569627838231405,
+      "old_budget_survival": 0,
+      "mean_heldout_monitor_drift": 0.9705847569335198,
+      "total_readbacks": 0
+    },
+    "scalar_guard": {
+      "n": 5,
+      "mean_final_new_loss": 1.15240231415029,
+      "mean_initial_new_loss": 1.735949672586956,
+      "worst_peak_old_drift_ratio": 0.9974993225032047,
+      "old_budget_survival": 5,
+      "mean_heldout_monitor_drift": 0.3739328698148315,
+      "total_readbacks": 1776
+    },
+    "static_guard": {
+      "n": 5,
+      "mean_final_new_loss": 1.1524023141502897,
+      "mean_initial_new_loss": 1.735949672586956,
+      "worst_peak_old_drift_ratio": 0.9974993227069273,
+      "old_budget_survival": 5,
+      "mean_heldout_monitor_drift": 0.37393286981483154,
+      "total_readbacks": 1776
+    },
+    "dynamic_no_recenter": {
+      "n": 5,
+      "mean_final_new_loss": 0.9522833553092174,
+      "mean_initial_new_loss": 1.735949672586956,
+      "worst_peak_old_drift_ratio": 0.9999999999999132,
+      "old_budget_survival": 5,
+      "mean_heldout_monitor_drift": 0.4997793814169217,
+      "total_readbacks": 4725
+    },
+    "dynamic": {
+      "n": 5,
+      "mean_final_new_loss": 1.750375240881354e-05,
+      "mean_initial_new_loss": 1.735949672586956,
+      "worst_peak_old_drift_ratio": 0.9943154228883855,
+      "old_budget_survival": 5,
+      "mean_heldout_monitor_drift": 0.9702907463981898,
+      "total_readbacks": 3603
+    }
+  },
+  "incompatible_control": {
+    "final_new_loss": 0.47775312500000006,
+    "peak_old_drift": 0.022499999999999992,
+    "reachable_target": false,
+    "statuses": {
+      "accepted": 1,
+      "no_admissible_direction": 47
+    }
+  },
+  "by_seed": {
+    "7": {
+      "stock": {
+        "initial_new_loss": 1.8049544610365198,
+        "final_new_loss": 1.9861210871030705e-17,
+        "old_max_drift": 0.6478856444190939,
+        "peak_old_drift_ratio": 25.915425776763755,
+        "accepted_steps": 48,
+        "readbacks": 0,
+        "heldout_monitor_drift": 0.9687819250624919,
+        "statuses": {
+          "stock": 48
+        }
+      },
+      "scalar_guard": {
+        "initial_new_loss": 1.8049544610365198,
+        "final_new_loss": 1.2294704232378781,
+        "old_max_drift": 0.024862488855362283,
+        "peak_old_drift_ratio": 0.9944995542144913,
+        "accepted_steps": 5,
+        "readbacks": 358,
+        "heldout_monitor_drift": 0.34692002443574244,
+        "statuses": {
+          "accepted": 5,
+          "no_admissible_progress": 43
+        }
+      },
+      "static_guard": {
+        "initial_new_loss": 1.8049544610365198,
+        "final_new_loss": 1.2294704232378777,
+        "old_max_drift": 0.024862488906606722,
+        "peak_old_drift_ratio": 0.9944995562642689,
+        "accepted_steps": 5,
+        "readbacks": 358,
+        "heldout_monitor_drift": 0.34692002443574255,
+        "statuses": {
+          "accepted": 5,
+          "no_admissible_progress": 43
+        }
+      },
+      "dynamic_no_recenter": {
+        "initial_new_loss": 1.8049544610365198,
+        "final_new_loss": 1.0509006064653987,
+        "old_max_drift": 0.02499999999999783,
+        "peak_old_drift_ratio": 0.9999999999999132,
+        "accepted_steps": 24,
+        "readbacks": 934,
+        "heldout_monitor_drift": 0.45540896415831256,
+        "statuses": {
+          "accepted": 24,
+          "nonlinear_old_drift": 24
+        }
+      },
+      "dynamic": {
+        "initial_new_loss": 1.8049544610365198,
+        "final_new_loss": 2.0335910122577635e-06,
+        "old_max_drift": 0.02250003648704263,
+        "peak_old_drift_ratio": 0.9846714108461008,
+        "accepted_steps": 48,
+        "readbacks": 721,
+        "heldout_monitor_drift": 0.9686721693361217,
+        "statuses": {
+          "accepted": 48
+        }
+      }
+    },
+    "17": {
+      "stock": {
+        "initial_new_loss": 1.6748227293797369,
+        "final_new_loss": 1.0787976619939815e-17,
+        "old_max_drift": 0.6892406959557852,
+        "peak_old_drift_ratio": 27.569627838231405,
+        "accepted_steps": 48,
+        "readbacks": 0,
+        "heldout_monitor_drift": 0.9687196924784087,
+        "statuses": {
+          "stock": 48
+        }
+      },
+      "scalar_guard": {
+        "initial_new_loss": 1.6748227293797369,
+        "final_new_loss": 1.1084915096333745,
+        "old_max_drift": 0.024920927971296275,
+        "peak_old_drift_ratio": 0.996837118851851,
+        "accepted_steps": 6,
+        "readbacks": 354,
+        "heldout_monitor_drift": 0.36804645080792586,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "static_guard": {
+        "initial_new_loss": 1.6748227293797369,
+        "final_new_loss": 1.1084915096333745,
+        "old_max_drift": 0.02492092799451512,
+        "peak_old_drift_ratio": 0.9968371197806047,
+        "accepted_steps": 6,
+        "readbacks": 354,
+        "heldout_monitor_drift": 0.3680464508079258,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "dynamic_no_recenter": {
+        "initial_new_loss": 1.6748227293797369,
+        "final_new_loss": 0.9074200125630827,
+        "old_max_drift": 0.02499999999848171,
+        "peak_old_drift_ratio": 0.9999999999392684,
+        "accepted_steps": 25,
+        "readbacks": 926,
+        "heldout_monitor_drift": 0.49888871462046586,
+        "statuses": {
+          "accepted": 25,
+          "nonlinear_old_drift": 23
+        }
+      },
+      "dynamic": {
+        "initial_new_loss": 1.6748227293797369,
+        "final_new_loss": 7.227131382814369e-06,
+        "old_max_drift": 0.022500135773443924,
+        "peak_old_drift_ratio": 0.9756607827494468,
+        "accepted_steps": 48,
+        "readbacks": 721,
+        "heldout_monitor_drift": 0.9685019227565977,
+        "statuses": {
+          "accepted": 48
+        }
+      }
+    },
+    "29": {
+      "stock": {
+        "initial_new_loss": 1.7894905918299675,
+        "final_new_loss": 1.8415650895414184e-17,
+        "old_max_drift": 0.5069342714097848,
+        "peak_old_drift_ratio": 20.27737085639139,
+        "accepted_steps": 48,
+        "readbacks": 0,
+        "heldout_monitor_drift": 0.9804078690004346,
+        "statuses": {
+          "stock": 48
+        }
+      },
+      "scalar_guard": {
+        "initial_new_loss": 1.7894905918299675,
+        "final_new_loss": 1.1333698245570987,
+        "old_max_drift": 0.024937483062580118,
+        "peak_old_drift_ratio": 0.9974993225032047,
+        "accepted_steps": 6,
+        "readbacks": 354,
+        "heldout_monitor_drift": 0.43917953179631913,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "static_guard": {
+        "initial_new_loss": 1.7894905918299675,
+        "final_new_loss": 1.1333698245570982,
+        "old_max_drift": 0.024937483067673183,
+        "peak_old_drift_ratio": 0.9974993227069273,
+        "accepted_steps": 6,
+        "readbacks": 354,
+        "heldout_monitor_drift": 0.43917953179631913,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "dynamic_no_recenter": {
+        "initial_new_loss": 1.7894905918299675,
+        "final_new_loss": 0.8331585653571256,
+        "old_max_drift": 0.024999999998467193,
+        "peak_old_drift_ratio": 0.9999999999386877,
+        "accepted_steps": 26,
+        "readbacks": 930,
+        "heldout_monitor_drift": 0.6254226292318961,
+        "statuses": {
+          "accepted": 26,
+          "nonlinear_old_drift": 22
+        }
+      },
+      "dynamic": {
+        "initial_new_loss": 1.7894905918299675,
+        "final_new_loss": 3.859461356957396e-07,
+        "old_max_drift": 0.022500010470648674,
+        "peak_old_drift_ratio": 0.9866785846527837,
+        "accepted_steps": 48,
+        "readbacks": 720,
+        "heldout_monitor_drift": 0.9803756151251937,
+        "statuses": {
+          "accepted": 48
+        }
+      }
+    },
+    "41": {
+      "stock": {
+        "initial_new_loss": 1.7199690286845195,
+        "final_new_loss": 1.2833303339503187e-17,
+        "old_max_drift": 0.6034861109084274,
+        "peak_old_drift_ratio": 24.139444436337094,
+        "accepted_steps": 48,
+        "readbacks": 0,
+        "heldout_monitor_drift": 0.9763400569725897,
+        "statuses": {
+          "stock": 48
+        }
+      },
+      "scalar_guard": {
+        "initial_new_loss": 1.7199690286845195,
+        "final_new_loss": 1.1269050564303134,
+        "old_max_drift": 0.02492218033225077,
+        "peak_old_drift_ratio": 0.9968872132900308,
+        "accepted_steps": 7,
+        "readbacks": 352,
+        "heldout_monitor_drift": 0.39831133678112574,
+        "statuses": {
+          "accepted": 7,
+          "no_admissible_progress": 41
+        }
+      },
+      "static_guard": {
+        "initial_new_loss": 1.7199690286845195,
+        "final_new_loss": 1.1269050564303131,
+        "old_max_drift": 0.024922180355070656,
+        "peak_old_drift_ratio": 0.9968872142028262,
+        "accepted_steps": 7,
+        "readbacks": 352,
+        "heldout_monitor_drift": 0.3983113367811258,
+        "statuses": {
+          "accepted": 7,
+          "no_admissible_progress": 41
+        }
+      },
+      "dynamic_no_recenter": {
+        "initial_new_loss": 1.7199690286845195,
+        "final_new_loss": 0.966743955851372,
+        "old_max_drift": 0.02499999999845548,
+        "peak_old_drift_ratio": 0.9999999999382192,
+        "accepted_steps": 19,
+        "readbacks": 948,
+        "heldout_monitor_drift": 0.5029981753378384,
+        "statuses": {
+          "accepted": 19,
+          "nonlinear_old_drift": 29
+        }
+      },
+      "dynamic": {
+        "initial_new_loss": 1.7199690286845195,
+        "final_new_loss": 1.3231342506863077e-05,
+        "old_max_drift": 0.02250025749419822,
+        "peak_old_drift_ratio": 0.9943154228883855,
+        "accepted_steps": 48,
+        "readbacks": 720,
+        "heldout_monitor_drift": 0.97610962043557,
+        "statuses": {
+          "accepted": 48
+        }
+      }
+    },
+    "71": {
+      "stock": {
+        "initial_new_loss": 1.6905115520040368,
+        "final_new_loss": 1.1481682506526163e-17,
+        "old_max_drift": 0.6428504525079576,
+        "peak_old_drift_ratio": 25.714018100318302,
+        "accepted_steps": 48,
+        "readbacks": 0,
+        "heldout_monitor_drift": 0.9586742411536735,
+        "statuses": {
+          "stock": 48
+        }
+      },
+      "scalar_guard": {
+        "initial_new_loss": 1.6905115520040368,
+        "final_new_loss": 1.163774756892785,
+        "old_max_drift": 0.024904217278725035,
+        "peak_old_drift_ratio": 0.9961686911490014,
+        "accepted_steps": 6,
+        "readbacks": 358,
+        "heldout_monitor_drift": 0.3172070052530443,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "static_guard": {
+        "initial_new_loss": 1.6905115520040368,
+        "final_new_loss": 1.163774756892785,
+        "old_max_drift": 0.02490421724623297,
+        "peak_old_drift_ratio": 0.9961686898493188,
+        "accepted_steps": 6,
+        "readbacks": 358,
+        "heldout_monitor_drift": 0.3172070052530443,
+        "statuses": {
+          "accepted": 6,
+          "no_admissible_progress": 42
+        }
+      },
+      "dynamic_no_recenter": {
+        "initial_new_loss": 1.6905115520040368,
+        "final_new_loss": 1.0031936363091076,
+        "old_max_drift": 0.024999999999679737,
+        "peak_old_drift_ratio": 0.9999999999871895,
+        "accepted_steps": 17,
+        "readbacks": 987,
+        "heldout_monitor_drift": 0.41617842373609565,
+        "statuses": {
+          "accepted": 17,
+          "nonlinear_old_drift": 31
+        }
+      },
+      "dynamic": {
+        "initial_new_loss": 1.6905115520040368,
+        "final_new_loss": 6.464075100643674e-05,
+        "old_max_drift": 0.022500945956889593,
+        "peak_old_drift_ratio": 0.984925153857506,
+        "accepted_steps": 48,
+        "readbacks": 721,
+        "heldout_monitor_drift": 0.957794404337466,
+        "statuses": {
+          "accepted": 48
+        }
+      }
+    }
+  }
+}
