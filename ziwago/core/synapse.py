@@ -42,6 +42,14 @@ def _packed_scalar_readbacks(*values: torch.Tensor):
     if all(type(t) is torch.Tensor and t.device == first.device
            and t.dtype == first.dtype and t.layout == torch.strided and t.ndim == 0
            for t in values):
+        # The values have already been reduced at their original precision.
+        # Stack is a transfer representation, not a physical operation. An
+        # ambient AMP region can promote an otherwise exact stack or reject
+        # FP16 inputs under BF16 autocast; serial .item() has neither effect.
+        device_type = first.device.type
+        if device_type in ("cpu", "cuda") and torch.is_autocast_enabled(device_type):
+            with torch.autocast(device_type=device_type, enabled=False):
+                return torch.stack(values).cpu().tolist()
         return torch.stack(values).cpu().tolist()
     return [t.item() for t in values]
 
