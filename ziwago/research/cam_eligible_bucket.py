@@ -12,13 +12,13 @@ from .cam_scope_lease import scoped_state,require_live_scope
 _EXP=ContextVar("cam_eligible_bucket",default=None)
 
 @contextmanager
-def eligible_bucket_trial(index,key,*,valid_at,known_at,mode,disposable=False,max_extra=64):
+def eligible_bucket_trial(index,key,*,valid_at,known_at,mode,disposable=False,max_extra=64,prune_empty=False):
     if (type(index) is not NativeVersionIndex or mode not in ("native","expand") or disposable is not True
-        or _EXP.get() is not None or _SCOPE.get() is not None or type(max_extra) is not int or not 1<=max_extra<=256):
+        or type(prune_empty) is not bool or _EXP.get() is not None or _SCOPE.get() is not None or type(max_extra) is not int or not 1<=max_extra<=256):
         raise ValueError("Exact explicit native resident context bucket scope")
     with dht_version_trial(index,key,valid_at=valid_at,known_at=known_at,disposable=True) as (decision,receipts):
         s=require_live_scope(_SCOPE.get());report=[]
-        with scoped_state(_EXP,dict(dht=index.owner.vsa_dht,scope=s,mode=mode,allowed=s["allowed"],max_extra=max_extra,rows=report)):
+        with scoped_state(_EXP,dict(dht=index.owner.vsa_dht,scope=s,mode=mode,allowed=s["allowed"],max_extra=max_extra,prune_empty=prune_empty,rows=report)):
             yield decision,receipts,report
 
 def expanded_buckets_if_scoped(dht,shard,probed,allowed):
@@ -44,3 +44,16 @@ def expanded_buckets_if_scoped(dht,shard,probed,allowed):
     s["rows"].append(dict(shard=shard,initial=sorted(initial),eligible_primary=witness,proposed_extra=sorted(extra),added=sorted(chosen),
                            budget_limited=limited,allowed_count=len(allowed)))
     return initial|chosen
+
+
+def prune_empty_bucket_scan_if_scoped(dht,allowed):
+    """Exact empty eligible-set proof; retain real LSH and slice receipts.
+
+    False outside explicit disposable expansion scope; a revoked or foreign
+    context fails closed. Never accept caller-supplied empty sets.
+    """
+    s=require_live_scope(_EXP.get())
+    if s is None or s["dht"] is not dht:return False
+    if require_live_scope(_SCOPE.get()) is not s["scope"] or allowed is not s["allowed"]:
+        raise RuntimeError("Actual native versioned bucket owner mismatch")
+    return s["prune_empty"] and not s["allowed"]

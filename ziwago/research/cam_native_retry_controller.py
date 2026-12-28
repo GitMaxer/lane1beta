@@ -28,12 +28,14 @@ class NativeRetryPolicy:
     recovery_windows:int=0
     availability:AvailabilityPolicy=AvailabilityPolicy("epistemic_simplex",1.)
     retry_dwell:str="fixed"
+    prune_empty_scope:bool=False
 
     def __post_init__(self):
         if (self.mode not in ("none","learned","eligible","always")
                 or type(self.first_events) is not bool
                 or type(self.recovery_windows) is not int or self.recovery_windows not in (0,1)
                 or type(self.availability) is not AvailabilityPolicy
+                or type(self.prune_empty_scope) is not bool
                 or self.retry_dwell not in ("fixed","first_hit","phase_aligned")):
             raise ValueError("Bounded native retry policy required")
 
@@ -176,7 +178,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
     def stage(mode,n,events,dwell="fixed"):
         stage_anchor=_identity(core)
         q=core.compute_stimulus_vec64(core.encode_text(prompt));qsha=data_sha256(q)
-        with eligible_bucket_trial(index,key,valid_at=valid_at,known_at=known_at,mode=mode,disposable=True) as (dec,receipts,exp),source_availability_trial(core,policy.availability,disposable=True,observe_states=True) as cues:
+        with eligible_bucket_trial(index,key,valid_at=valid_at,known_at=known_at,mode=mode,disposable=True,prune_empty=policy.prune_empty_scope) as (dec,receipts,exp),source_availability_trial(core,policy.availability,disposable=True,observe_states=True) as cues:
             warm=[];stop_reason={"fixed":"fixed_budget","first_hit":"budget_no_hit","phase_aligned":"budget_no_gate"}[dwell]
             for _ in range(n):
                 t=int(core.chemistry.tick);theta=core.life.hippo.theta;before=theta._token_index
@@ -237,7 +239,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
                      finish_reason=final["free"]["finish_reason"])
     if _identity(core)!=anchor_sha256 or core.chemistry.tick!=start:
         raise RuntimeError("Controller changed disposable receiver")
-    return dict(policy=policy.mode,first_events=policy.first_events,recovery_windows=policy.recovery_windows,retry_dwell=policy.retry_dwell,
+    return dict(policy=policy.mode,first_events=policy.first_events,recovery_windows=policy.recovery_windows,retry_dwell=policy.retry_dwell,prune_empty_scope=policy.prune_empty_scope,
                 next_token_id=next_token_id,eos_id=core.eos_token_id,query_identity=query_identity,
                 anchor=anchor_sha256,source_sha256=source_sha256,first=first,second=second,disposition=disposition,
                 outcome=outcome,actual_retry_count=int(second is not None),

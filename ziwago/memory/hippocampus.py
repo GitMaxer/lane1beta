@@ -2574,6 +2574,8 @@ class SBCVSAShardedHippocampus:
         """
         from ..research.cam_dht_version import dht_eligible_if_scoped, record_dht_version_if_scoped
         cam_allowed = dht_eligible_if_scoped(self)
+        from ..research.cam_eligible_bucket import expanded_buckets_if_scoped, prune_empty_bucket_scan_if_scoped
+        cam_prune_empty = prune_empty_bucket_scan_if_scoped(self, cam_allowed)
         n_probes = self.adaptive_num_probes(ca1_mismatch)
         candidate_scores: Dict[int, float] = {}
         candidate_shards: Dict[int, set] = {}
@@ -2588,8 +2590,12 @@ class SBCVSAShardedHippocampus:
                 b_id2 = (q_code[4] * 131 + q_code[5] * 37 + q_code[6] * 7 + q_code[7]) % self.n_lsh_buckets
                 probed_buckets.add(int(b_id2))
 
-            from ziwago.research.cam_eligible_bucket import expanded_buckets_if_scoped
             probed_buckets=expanded_buckets_if_scoped(self,s_idx,probed_buckets,cam_allowed)
+            # Authenticated empty scope => no candidate can pass eligibility.
+            # Keep actual probe addresses and native receipt, but visit zero
+            # bucket records. Unscoped and nonempty paths are unchanged.
+            if cam_prune_empty:
+                continue
             seen_in_shard = set()
             # Native block_similarity is a pure scalar function of a code and
             # the fixed query/shard. Repeated addresses are common; share only

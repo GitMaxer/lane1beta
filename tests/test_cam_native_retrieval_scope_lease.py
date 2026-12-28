@@ -32,6 +32,25 @@ def test_actual_native_retrieval_scope_revoked_before_physical_or_dht_mutation()
         dht=index.owner.vsa_dht;cue=tuple(dht.episode_slot_codes[index.bindings[0].episode_id])
         def direct():return dht.retrieve_multiprobe(cue,ca1_mismatch=.25,top_k=3)
         ordinary=direct();assert _identity(c)==trained
+        from ziwago.research.cam_eligible_bucket import prune_empty_bucket_scan_if_scoped
+        assert prune_empty_bucket_scan_if_scoped(dht,None) is False
+        empty={}
+        for prune in (False,True):
+            with eligible_bucket_trial(index,KEYS[0],valid_at=0,known_at=0,mode="expand",disposable=True,prune_empty=prune) as (decision,rs,ex):
+                assert not decision["allowed_ids"]
+                result=direct()
+                empty[prune]=(result,rs,ex)
+                if prune:
+                    copied=copy_context()
+                    with ThreadPoolExecutor(1) as pool:
+                        with pytest.raises(RuntimeError,match="foreign"):
+                            pool.submit(copied.run,direct).result(timeout=10)
+        before,after=empty[False],empty[True]
+        assert before[0]["inspected_records"]>0
+        assert after[0]==dict(before[0],inspected_records=0,speedup_vs_flat_scan=None)
+        assert before[2]==after[2] and after[1]==[dict(before[1][0],actual_inspected_records=0)]
+        with pytest.raises(RuntimeError,match="Expired or foreign"):copied.run(direct)
+        assert _identity(c)==trained and direct()==ordinary
         with c.evaluation_context(strict_content=True),eligible_bucket_trial(index,KEYS[0],valid_at=0,known_at=end,mode="expand",disposable=True) as (decision,receipts,exp),source_availability_trial(c,AvailabilityPolicy("epistemic_simplex",1.),disposable=True,observe_states=True) as cues:
             current=_identity(c);got=direct();assert set(got["top_episode_ids"])<=set(decision["allowed_ids"]) and len(receipts)==1
             assert _identity(c)==current

@@ -32,3 +32,28 @@ def test_real_frozen_bank_radius_archive_all_attempts():
         assert r["lower"]>=1.75 and r["upper"]<2. and len(r["attempts"])==8
     statuses=[s for r in rows for _,s in r["attempts"]]
     assert statuses.count("certified_feasible")==22 and statuses.count("certified_infeasible")==18
+
+@pytest.mark.parametrize("scale",[.5,1.,2.,4.])
+@pytest.mark.parametrize("radius",[.25,1.75,2.])
+def test_unchanged_full_witness_proves_closed_zero_radius(scale,radius):
+    import torch
+    from ziwago.research.cam_sparse_terminal_margin import SparseTerminalPolicy,solve_sparse_terminal_margin
+    from tools.probes.cam_sparse_terminal_radius_probe import radius_bracket
+    W=torch.eye(3,dtype=torch.float32)*scale;X=torch.eye(3,dtype=torch.float32)[:2]
+    Y=torch.tensor([0,1]);T=torch.eye(3,dtype=torch.float32)[2:];copy=W.clone()
+    C,r=solve_sparse_terminal_margin(W,X,Y,T,2,SparseTerminalPolicy(radius=radius))
+    assert C is None and torch.equal(copy,W) and r["status"]=="already_satisfied"
+    rows=[{"receipt":r}]
+    assert radius_bracket(rows)==dict(lower=0.,upper=0.,lower_inclusive=True)
+    assert bounds(rows)==(0.,0.) and next_radius(rows) is None
+    with pytest.raises(RuntimeError):bounds(rows+[case(.25,"certified_infeasible")])
+    r["scan"]["rounded_primal_lower"]=-1.
+    with pytest.raises(RuntimeError):bounds(rows)
+
+def test_unknown_does_not_exclude_zero_or_assert_zero_proof():
+    from tools.probes.cam_sparse_terminal_radius_probe import radius_bracket
+    rows=[case(1.75,"unresolved_no_candidate"),case(2.,"certified_feasible")]
+    assert radius_bracket(rows)==dict(lower=0.,upper=2.,lower_inclusive=True)
+    with pytest.raises(RuntimeError):bounds([case(1.75,"already_satisfied")])
+    rows.append(case(1.,"certified_infeasible"))
+    assert radius_bracket(rows)==dict(lower=1.,upper=2.,lower_inclusive=False)
