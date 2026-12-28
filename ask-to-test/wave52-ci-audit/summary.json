@@ -1,0 +1,1656 @@
+{
+  "artifact_sha256": "e58443e0669b6fb4971db289ae4cc9d63baedc2f975ea2cb55dd4687c1c90ba7",
+  "status": "NATIVE_DIAGNOSTIC_ONLY",
+  "source_restored": true,
+  "eval_executed_ticks_including_before": 410,
+  "arms": {
+    "fixed": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 2,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "early_eos_shorter_than_all_accepted",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "fixed_credit": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 2,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "early_eos_shorter_than_all_accepted",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "fixed_retry": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 2,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "early_eos_shorter_than_all_accepted",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 1,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "fixed_retry_credit": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 2,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "early_eos_shorter_than_all_accepted",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": false,
+            "retry": true,
+            "deferred_associative": 1,
+            "completed_extra": 6,
+            "stop_status": "fixed_budget",
+            "last_recall_status": null,
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 1,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 7,
+          "prep_ticks": 5,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 3,
+            "stop_status": "verified_recall",
+            "last_recall_status": "supported",
+            "verified_episode_ids": [
+              0
+            ]
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive_credit": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 1,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 7,
+          "prep_ticks": 5,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 3,
+            "stop_status": "verified_recall",
+            "last_recall_status": "supported",
+            "verified_episode_ids": [
+              0
+            ]
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": false,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive_retry": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 1,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 7,
+          "prep_ticks": 5,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 3,
+            "stop_status": "verified_recall",
+            "last_recall_status": "supported",
+            "verified_episode_ids": [
+              0
+            ]
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 1,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive_retry_credit": {
+      "train_ticks": 72,
+      "weights_sha256": "c2a7c74557cf470ca70668c007924cc17b7841e18f6e4cbdbfba8da53cd2465e",
+      "credit_counts": {
+        "positions": 16,
+        "verified_episode_positions": 0,
+        "verified_next_positions": 0,
+        "requested_positions": 0,
+        "status_no_verified_next": 12,
+        "status_native_eos": 4
+      },
+      "reported_applied_positions": 0,
+      "credit_delta_sum": null,
+      "discrimination": {
+        "train_cases": 2,
+        "distinct_expected_onsets": 2,
+        "committed_first_decisions": 2,
+        "correct_onsets": 0,
+        "distinct_selected_onsets": 1,
+        "all_correct_distinct_onsets": false,
+        "exact_train_recall": 0,
+        "exact_protected_recall": 0,
+        "statuses": {
+          "incorrect": 4
+        }
+      },
+      "recalls": [
+        {
+          "case": "protected/a",
+          "split": "protected",
+          "expected_ids": [
+            [
+              19
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "protected/b",
+          "split": "protected",
+          "expected_ids": [
+            [
+              15
+            ]
+          ],
+          "decoder_ids": [
+            1,
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "committed_eos_nonmatching",
+          "executed_ticks": 12,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 0,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 7,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 8,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            }
+          ]
+        },
+        {
+          "case": "train/2c5cb9b1f9d380116e5ee626fc35c77920e401c1dfc99a56b0ea8066cc20211a",
+          "split": "train",
+          "expected_ids": [
+            [
+              11,
+              2,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 7,
+          "prep_ticks": 5,
+          "prep_direct_recall_ticks": 1,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 0,
+            "completed_extra": 3,
+            "stop_status": "verified_recall",
+            "last_recall_status": "supported",
+            "verified_episode_ids": [
+              0
+            ]
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": true,
+              "direct_ids": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "case": "train/e7a9835b861d80e3276acf01a44ff2df46ceee97fdeba023d5f93e26539fad13",
+          "split": "train",
+          "expected_ids": [
+            [
+              12,
+              3,
+              1
+            ]
+          ],
+          "decoder_ids": [
+            31
+          ],
+          "status": "incorrect",
+          "diagnostic": "premature_eos_empty",
+          "executed_ticks": 10,
+          "prep_ticks": 8,
+          "prep_direct_recall_ticks": 0,
+          "prep_consumed_windows": 1,
+          "theta_control": {
+            "adaptive": true,
+            "retry": true,
+            "deferred_associative": 1,
+            "completed_extra": 6,
+            "stop_status": "budget_exhausted",
+            "last_recall_status": "no_recall",
+            "verified_episode_ids": []
+          },
+          "allowed": [
+            {
+              "tick": 5,
+              "retrieval_consumed": false,
+              "direct_ids": []
+            },
+            {
+              "tick": 6,
+              "retrieval_consumed": true,
+              "direct_ids": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
