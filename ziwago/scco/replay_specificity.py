@@ -6,9 +6,9 @@ from collections import Counter
 from ..organism.transition_credit import KINDS
 
 
-def _metadata(receipt):
+def _metadata(receipt, namespace="wave56"):
     event, pos, target, kind, prediction = (receipt.get(k) for k in (
-        "event_id","event_position","target_token_id","wave56_transition_kind","predicted_before_update"))
+        "event_id","event_position","target_token_id",f"{namespace}_transition_kind","predicted_before_update"))
     prefix, target_pos = receipt.get("prefix_ids"), receipt.get("target_position")
     if (receipt.get("loss_status") != "scored" or receipt.get("mesh_event_available") is not True
             or not isinstance(event,str) or not event

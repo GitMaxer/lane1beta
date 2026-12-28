@@ -77,10 +77,10 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
     _require(core.eos_token_id not in pair.response_ids and bool(pair.response_ids), "Invalid EOS sequence")
     _require(physiology != "calcium_feedback" or getattr(core,"scco_metabolic_mode","off") == "off",
              "Costed awake calcium probe cannot stack a competing native metabolic policy")
-    _require(presentation_namespace in ("wave54","wave55","wave56") and
+    _require(presentation_namespace in ("wave54","wave55","wave56","wave57") and
              (credit_controller is None or full_sequence and presentation_namespace == "wave55") and
-             ((transition_controller is None and presentation_namespace != "wave56") or
-              (transition_controller is not None and full_sequence and presentation_namespace == "wave56")),
+             ((transition_controller is None and presentation_namespace not in ("wave56","wave57")) or
+              (transition_controller is not None and full_sequence and presentation_namespace in ("wave56","wave57"))),
              "Invalid position-credit protocol")
     loop.validate_online_learning()
     clock, replays, phases = int(chem.tick), life.replay_events, len(chem.phase_events)
@@ -119,16 +119,22 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 score_hash = data_sha256(scores) if predicted is not None else None
                 gain = core._language_learning_gain()
                 control = credit_controller.control(target,pos,core.eos_token_id,gain) if credit_controller is not None else None
-                transition = (transition_controller.control(key,prefix,target,pos,core.eos_token_id,gain,predicted)
-                              if transition_controller is not None else None)
-                applied_gain = (transition["applied_gain"] if transition is not None else
-                                control["applied_gain"] if control is not None else gain)
-                target_rank, target_margin = None,None
-                if transition is not None and predicted is not None:
+                target_rank, target_margin, competition_margin = None,None,None
+                if transition_controller is not None and predicted is not None:
                     col = ids.index(target)
                     target_score = scores[col]
                     target_rank = 1+int((scores > target_score).sum())+int((scores[:col] == target_score).sum())
                     target_margin = float(target_score-scores.max())
+                    if presentation_namespace=="wave57":
+                        _require(len(ids)>1,"Closure competition needs another token")
+                        other = max(float(scores[:col].max()) if col else -float("inf"),
+                                    float(scores[col+1:].max()) if col+1<len(ids) else -float("inf"))
+                        competition_margin=float(target_score)-other
+                transition = (transition_controller.control(key,prefix,target,pos,core.eos_token_id,gain,predicted,
+                                **({"margin":competition_margin} if presentation_namespace=="wave57" else {}))
+                              if transition_controller is not None else None)
+                applied_gain = (transition["applied_gain"] if transition is not None else
+                                control["applied_gain"] if control is not None else gain)
                 kwargs = ({"contrastive_fraction":transition["requested_fraction"]}
                           if transition is not None and transition["requested_fraction"] else {})
                 update = loop.learn(out, target, ids, task_modulation=applied_gain,
@@ -142,11 +148,14 @@ def native_sequence_lesson(core, pair, key, epoch, *, full_sequence, physiology,
                 # presentation provenance. No effect on replay priority/selection.
                 credit = credit_controller.consume(control,receipt) if control is not None else None
                 receipt[f"{presentation_namespace}_presentation_id"] = f"{presentation_namespace}/{key}/{epoch}/{pos}"
-                if presentation_namespace in ("wave55","wave56"):
+                if presentation_namespace in ("wave55","wave56","wave57"):
                     receipt[f"{presentation_namespace}_admitted_tick"] = int(chem.tick)
                 if transition is not None:
                     transition = transition_controller.consume(transition,receipt,update)
-                    receipt["wave56_transition_kind"] = transition["kind"]
+                    receipt[f"{presentation_namespace}_transition_kind"] = transition["kind"]
+                    if presentation_namespace=="wave57":
+                        receipt["wave57_boundary"]=transition["boundary"]
+                        receipt["wave57_competition_margin"]=competition_margin if transition["scored"] else None
                 previous = tuple(life.replay)
                 if teach:
                     stored = life.record_credit(core, cue, out, receipt["loss"],

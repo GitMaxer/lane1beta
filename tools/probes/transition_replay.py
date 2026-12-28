@@ -12,13 +12,13 @@ from ziwago.scco.replay_specificity import pin_specificity
 WAITS = ("awake_hold","fresh_balanced",SPECIFIC_MODE)
 
 
-def transition_summary(lessons):
+def transition_summary(lessons, namespace="wave56"):
     rows = {k:[] for k in KINDS}
     for l in lessons:
         for i,p in enumerate(l["positions"]):
             c,r = p["transition_credit"],p["receipt"]
             _require(c["target"]==r["target_token_id"]==l["targets"][i] and c["position"]==i
-                     and c["kind"]==r["wave56_transition_kind"] and r["prefix_ids"]==l["targets"][:i]
+                     and c["kind"]==r[f"{namespace}_transition_kind"] and r["prefix_ids"]==l["targets"][:i]
                      and .25<=c["gain_factor"]<=1 and 0<=c["applied_gain"]<=c["native_gain"]<=2.2
                      and c["scored"]==(r["loss_status"]=="scored"), "Misaddressed transition credit")
             rows[c["kind"]].append(p)
@@ -59,16 +59,29 @@ def evaluated_panel(panel,plan):
 
 
 def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          rounds=3, cycles=4, retention_ticks=8):
+                          rounds=3, cycles=4, retention_ticks=8, closure=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=2 and len(set(keys))==len(keys)
-             and type(rounds) is int and 1<=rounds<=4 and type(cycles) is int and 1<=cycles<=4
+             and type(rounds) is int and 1<=rounds<=4 and type(cycles) is int and 1<=cycles<=(8 if closure else 4) and type(closure) is bool
              and type(retention_ticks) is int and 1<=retention_ticks<=4096
              and type(max_ticks) is int and max_ticks>0, "Invalid Wave56 schedule")
     plan = TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     kinds = {key:[plan.kind(key,seq[:pos],t,pos,plan.eos) for pos,t in enumerate(seq)]
              for key,seq in plan.sequences.items()}
     _require(any("distinct_transition" in k for k in kinds.values()), "No supervised distinct transition")
+    namespace="wave57" if closure else "wave56"
+    modes,wait_modes,controller_type,pin = MODES,WAITS,TransitionCredit,pin_specificity
+    if closure:
+        from ziwago.organism.closure_credit import ClosureCredit,MODES as CLOSURE_MODES
+        from ziwago.scco.closure_specificity import pin_closure
+        from ziwago.scco.fresh_replay import CLOSURE_MODE
+        from tools.probes.sequence_closure import annotate_closure,boundary_summary
+        # The focused experiment isolates gain from contrast; the four-case
+        # predeclared wider experiment compares the full policy with Wave56.
+        modes = CLOSURE_MODES if len(pairs)==2 else ("wave56","closure_contrast")
+        wait_modes = ("awake_hold",SPECIFIC_MODE,CLOSURE_MODE)
+        controller_type,pin=ClosureCredit,pin_closure
+        annotate_closure(evaluated_panel(baseline,plan))
     learned = export_native_bundle(core)["export_sha256"]
     spent = 0
     def remaining():
@@ -76,13 +89,14 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
         _require(spent < max_ticks,"Wave56 physical budget exhausted")
         return max_ticks-spent
     def observe():
-        return evaluated_panel(measure("role_address_theta"),plan)
+        panel=evaluated_panel(measure("role_address_theta"),plan)
+        return annotate_closure(panel) if closure else panel
     def snapshot():
-        return _queue_snapshot(core,"wave56_presentation_id")
+        return _queue_snapshot(core,f"{namespace}_presentation_id")
     arms = {}
-    for mode in MODES:
+    for mode in modes:
         with _branch(core) as start:
-            controller = TransitionCredit(plan,mode)
+            controller = controller_type(plan,mode)
             first_tick = int(core.chemistry.tick)
             lessons,evaluations = [],[]
             _require(all(pid is None for _,pid in snapshot()),"Wave56 source already has current cohort")
@@ -90,19 +104,19 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 for key,pair in zip(keys,pairs,strict=True):
                     row = native_sequence_lesson(core,pair,key,epoch,full_sequence=True,
                         physiology="calcium_feedback",max_ticks=remaining(),
-                        transition_controller=controller,presentation_namespace="wave56")
+                        transition_controller=controller,presentation_namespace=namespace)
                     spent += row["ticks"]
                     lessons.append(row)
                 recall = observe()
                 evaluations.append({"round":epoch,"recall":recall,"delta":retention_delta(baseline,recall)})
             fresh = pin_fresh(core.life.replay,first_tick=first_tick,final_tick=int(core.chemistry.tick),
-                              namespace="wave56")
-            admitted = {p["receipt"]["wave56_presentation_id"]:p["receipt"]
+                              namespace=namespace)
+            admitted = {p["receipt"][f"{namespace}_presentation_id"]:p["receipt"]
                         for l in lessons for p in l["positions"] if p["replay_admitted"]}
-            specificity = pin_specificity(core.life.replay,fresh,admitted)
+            specificity = pin(core.life.replay,fresh,admitted)
             trained = evaluations[-1]["recall"]
             retention = {}
-            for wait in WAITS:
+            for wait in wait_modes:
                 with _branch(core) as wait_start:
                     cfg = core.life.cfg
                     cfg.replay_qualification_enabled = True
@@ -110,7 +124,7 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     _require(not (cfg.replay_balanced_enabled or cfg.replay_resilience_enabled
                                   or cfg.replay_homeostasis_enabled),"Conflicting Wave56 replay policy")
                     with fresh_replay_scope(core,"fresh_balanced" if wait=="awake_hold" else wait,
-                            fresh,namespace="wave56",specificity=specificity) as scope:
+                            fresh,namespace=namespace,specificity=specificity) as scope:
                         waits = []
                         for cycle in range(cycles):
                             if not core.chemistry.is_awake:
@@ -137,12 +151,14 @@ def run_transition_replay(core,pairs,keys,baseline,*,measure,check_time,max_tick
                           "fresh_cohort":fresh,"specificity":specificity,"admitted_presentations":len(admitted),
                           "training_ticks":sum(r["ticks"] for r in lessons),
                           "credit":sequence_summary(lessons,core.eos_token_id),
-                          "transition_credit":transition_summary(lessons)}
+                          "transition_credit":transition_summary(lessons,namespace)}
+            if closure:
+                arms[mode]["boundary_credit"]=boundary_summary(lessons)
     schedules = [[(r["key"],r["round"],r["targets"],r["ticks"]) for r in a["lessons"]] for a in arms.values()]
     _require(all(s==schedules[0] for s in schedules) and all(a["start_sha256"]==learned for a in arms.values()),
              "Unmatched transition training schedules")
     _require(export_native_bundle(core)["export_sha256"]==learned,"Wave56 learned source changed")
-    return {"protocol":"native_content_transition_credit_specific_replay","source_restored":True,
+    return {"protocol":"native_sequence_closure_retention" if closure else "native_content_transition_credit_specific_replay","source_restored":True,
             "initial_learned_sha256":learned,"total_physical_ticks":spent,"arms":arms,
             "train_transition_kinds":kinds,"matched_training_ticks":True,
             "matched_retention_cycles":all(len(r["cycles"])==cycles and all(

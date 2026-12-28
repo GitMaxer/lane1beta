@@ -11,7 +11,8 @@ import math
 _SCOPE = ContextVar("native_fresh_replay", default=None)
 MODES = ("qualified_priority", "fresh_balanced")
 SPECIFIC_MODE = "fresh_specific"
-NAMESPACES = ("wave55","wave56")
+CLOSURE_MODE = "fresh_closure"
+NAMESPACES = ("wave55","wave56","wave57")
 
 
 def identity(record, namespace="wave55"):
@@ -67,9 +68,10 @@ def energy_release(atp, ado, floor):
 
 class FreshReplay:
     def __init__(self, core, mode, fresh, namespace="wave55", specificity=None):
-        if (mode not in (*MODES,SPECIFIC_MODE) or namespace not in NAMESPACES
-                or (namespace=="wave56") != (specificity is not None)
-                or mode==SPECIFIC_MODE and namespace!="wave56"):
+        if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE) or namespace not in NAMESPACES
+                or (namespace in ("wave56","wave57")) != (specificity is not None)
+                or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
+                or mode==CLOSURE_MODE and namespace!="wave57"):
             raise ValueError("Invalid fresh replay mode or specificity")
         self.core, self.mode, self.fresh = core, mode, dict(fresh)
         self.namespace = namespace
@@ -78,7 +80,11 @@ class FreshReplay:
             from .replay_specificity import ReplaySpecificity
             if set(specificity) != set(fresh):
                 raise ValueError("Incomplete fresh specificity")
-            self.specificity = ReplaySpecificity(specificity)
+            if namespace=="wave57":
+                from .closure_specificity import ClosureSpecificity
+                self.specificity = ClosureSpecificity(specificity)
+            else:
+                self.specificity = ReplaySpecificity(specificity)
         self.positives = Counter()
         self.scans, self.captures, self.energy = [], [], []
         self.pending = None
@@ -94,10 +100,12 @@ class FreshReplay:
         from .replay_qualification import _select_capture_ordered
         if self.pending is not None:
             raise RuntimeError("Unconsumed replay candidate")
-        mode = "fresh_balanced" if self.mode==SPECIFIC_MODE else self.mode
+        mode = "fresh_balanced" if self.mode in (SPECIFIC_MODE,CLOSURE_MODE) else self.mode
         order, cohorts, preferred = cohort_order(queue,self.fresh,self.positives,mode,self.namespace)
         if self.mode==SPECIFIC_MODE:
             order = self.specificity.order(queue,order,cohorts)
+        elif self.mode==CLOSURE_MODE:
+            order = self.specificity.closure_order(queue,order,cohorts)
         index, stats = _select_capture_ordered(columns,queue,factor,order)
         row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
                "available": dict(Counter(cohorts)), "prior_positive": dict(self.positives),

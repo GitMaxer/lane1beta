@@ -27,6 +27,24 @@ jobs:
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
         run: python -m pytest tests -q --collect-only
+      - name: Measure Wave57 native focused closure and eight-cycle retention
+        env:
+          WAVE57_REPORT_DIR: wave57-focused-reports
+        run: python -m pytest -q -s tests/test_wave57_native_sequence_closure.py::test_native_focused_closure_eight_cycles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave57-native-focused-closure
+          path: wave57-focused-reports/*.json
+          if-no-files-found: error
+      - name: Measure Wave57 native multifamily closure and six-cycle retention
+        env:
+          WAVE57_REPORT_DIR: wave57-multifamily-reports
+        run: python -m pytest -q -s tests/test_wave57_native_sequence_closure.py::test_native_multifamily_closure_six_cycles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave57-native-multifamily-closure
+          path: wave57-multifamily-reports/*.json
+          if-no-files-found: error
       - name: Measure Wave56 native transition credit and specific replay
         env:
           WAVE56_REPORT_DIR: wave56-reports
@@ -290,6 +308,7 @@ jobs:
           tests/test_wave54_contextual_sequence.py
           tests/test_wave55_position_credit_replay.py
           tests/test_wave56_transition_replay.py
+          tests/test_wave57_sequence_closure.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py
