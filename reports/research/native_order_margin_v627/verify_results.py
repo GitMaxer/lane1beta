@@ -69,6 +69,12 @@ def verify(path):
         m=d[key]
         x,y=load_teacher_features(path.parent/m["file"],m,receipts,expected_anchor_sha256=pin,expected_archive_sha256=m["sha256"])
         out["archives"][key]=dict(shape=list(x.shape),sha256=m["sha256"],source_W=pin)
+    positions=[r for rec in d["wide_source_trace"]["receipts"] for r in rec["positions"]]
+    out["post_source"]=dict(outcome=outcome(d["arms"]["native_B"]),projector_exact_unchanged=d["A_weight_sha256"]==d["B_post_weight_sha256"],
+        wide_eventful_content=sum(r["eventful"] and r["target"]!=50256 for r in positions),
+        wide_eventful_stop=sum(r["eventful"] and r["target"]==50256 for r in positions),
+        wide_eventless_content=sum(not r["eventful"] and r["target"]!=50256 for r in positions),
+        wide_eventless_stop=sum(not r["eventful"] and r["target"]==50256 for r in positions))
     out["B4"]=verify_stage(d["B4"],d["vocab_count"])
     for a,v in d["order_arms"].items():
         if v["same_owner_anchor"]!=d["B4"]["owner_anchor"] or v["original_score_max_abs_drift"]>2e-6:
