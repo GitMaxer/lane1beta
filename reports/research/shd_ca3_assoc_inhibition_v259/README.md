@@ -1,0 +1,3 @@
+# V259 — Frozen acoustic heteroassociative inhibitory recall reserve
+
+Same V258 actual native t20→t50 pair store, masked association+quarter-auto, source-only candidate calibration and independent multimodal equality veto; fresh SHD recordings. Actual15,360 native source ticks48 writes736 native recalls. Both selected fixed inhibition0/cue.1. Base24/24 exact verified; dropout1/24 exact and0/24 verified, zero observed novel accepts. Inhibition beneficial for autoassembly completion does not transfer to this heteroassociation architecture. Negative dropout and integration result, no target substitution/default.
