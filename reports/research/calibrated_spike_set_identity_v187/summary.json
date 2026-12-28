@@ -1,0 +1,95 @@
+{
+  "metrics": {
+    "center": {
+      "base": {
+        "known": 40,
+        "novel": 60,
+        "correct": 36,
+        "wrong": 0,
+        "novel_false": 0,
+        "actual_ticks": 7013,
+        "full_ticks": 8401
+      },
+      "delay": {
+        "known": 40,
+        "novel": 60,
+        "correct": 36,
+        "wrong": 0,
+        "novel_false": 0,
+        "actual_ticks": 8212,
+        "full_ticks": 9600
+      },
+      "dropout": {
+        "known": 40,
+        "novel": 60,
+        "correct": 10,
+        "wrong": 0,
+        "novel_false": 0,
+        "actual_ticks": 8049,
+        "full_ticks": 8401
+      }
+    },
+    "calibrated": {
+      "base": {
+        "known": 40,
+        "novel": 60,
+        "correct": 39,
+        "wrong": 0,
+        "novel_false": 2,
+        "actual_ticks": 7257,
+        "full_ticks": 8401
+      },
+      "delay": {
+        "known": 40,
+        "novel": 60,
+        "correct": 24,
+        "wrong": 0,
+        "novel_false": 1,
+        "actual_ticks": 8884,
+        "full_ticks": 9600
+      },
+      "dropout": {
+        "known": 40,
+        "novel": 60,
+        "correct": 33,
+        "wrong": 0,
+        "novel_false": 1,
+        "actual_ticks": 7677,
+        "full_ticks": 8401
+      }
+    }
+  },
+  "policies": [
+    {
+      "weight": 1.0,
+      "floor": 0.9,
+      "gap": 0.1,
+      "correct": 50,
+      "wrong": 0,
+      "false": 0,
+      "estimated_ticks": 11998
+    },
+    {
+      "weight": 0.75,
+      "floor": 0.85,
+      "gap": 0.1,
+      "correct": 48,
+      "wrong": 0,
+      "false": 0,
+      "estimated_ticks": 11537
+    }
+  ],
+  "costs": {
+    "center": {
+      "full": 26402,
+      "stopped": 23274
+    },
+    "calibrated": {
+      "full": 26402,
+      "stopped": 23818
+    }
+  },
+  "calibration_ticks": 52812,
+  "storage_ticks": 6721,
+  "release_permitted": false
+}
