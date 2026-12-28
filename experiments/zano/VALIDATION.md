@@ -1668,3 +1668,50 @@ No external executable, mutable cache, callback, or live owner mutation.
   workflow; full historical audit continues. No production trainer/core
   changes; no new neurons, context-specific topology banks, joint
   multi-contact motif transactions, GPU, speech or biological ATP claims.
+
+## Wave 52 — Contextual Topological Engrams (research only)
+
+* Wave49 immutable UID lifecycle meets Wave50 recurrent contact growth and
+  Wave51 exact causal screening. A fixed common native prefix encoder
+  produces an actual recurrent activity vector at a silent boundary.
+  Route without observer IDs or teacher data; retain that physical state
+  while switching a single native owner's graph/weight/generation/signed
+  credit/importance image. Reset traces/router history at the boundary;
+  normal capped native suffix credit settlement. Fixed shared sensory
+  projection and no learned common-base consolidation.
+* Sparse absolute-row overlays: exact immutable content-deduplicated row
+  pool with collision checks, reference counts and independent copies.
+  Dense comparator holds independent images. UID quarantine and reactivation
+  restore all five fields; expiration/eviction removes graph and scheduler
+  state. Active merges prohibited (graph equality alone cannot qualify
+  scheduler equivalence). Report numeric payload + portable 36-byte index
+  per retained overlay reference, not Python peak RSS or total runtime memory.
+* Per-UID nomination window, separate later causal validation window;
+  one shared physical replay token/edit budget across UIDs. Donor references
+  can prioritize a contact only after its independent local nomination.
+  No donor weights, credit or installed links copied. Same native causal
+  validation, generation increment, row-credit invalidation, rollback.
+  Zero-effect certificates start from actual nonzero common prefix state.
+  Dense audit physically replays both arms of every certified-zero pair,
+  asserts exact utility equality, accounts audit-only ticks separately.
+  No reinvestment of dense control work into decisions.
+* Four matched modes: global growth, fixed topology with context-specific
+  weights/credit, sparse context topology, dense context topology. Six
+  prospective seeds (5209/5211/5227/5231/5233/5237), six regimes (sequential
+  contradictory switch, interleaved, cold mixture, ordered prefix with
+  identical marker source set, partially shared teachers with initial
+  recurrent vacancies, physically absent marker). Native random recurrent
+  initial contacts; common sensory identity projection for a controlled
+  experiment, not production topology. 192 delivered trials per run,
+  144 runs/27,648 planned trials; independent waveform-jittered paired
+  held-out tests at 0/48/96/144/192 and physically identical no-marker
+  negative pairs. For conflicting teachers both answers must be correct
+  for paired success; identical physical negative arms must be bitwise
+  equal. All seeds, policies and thresholds fixed before full audit.
+* Store/route/graph/credit receipts, separate causal replay IDs, observed
+  boundary activity, budgets, generation edits, per-seed metrics, timing
+  and raw input tapes saved. Sparse/dense exact per-episode parity, five
+  checkpoints plus negative hash parity. Pure/native unit tests, smoke and
+  dedicated CPU Actions workflow; no changes to main, trainer, core, speech,
+  new neuron count or biological claims. This is a controlled-prefix
+  laboratory test, not a fully autonomous speech context boundary detector.

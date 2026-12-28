@@ -1,0 +1,33 @@
+name: ZANO Wave52 topological engrams CPU
+on:
+  push:
+    branches: [research/zano-neurodynamics]
+    paths:
+      - 'experiments/zano/*contextual_topological_engrams.py'
+      - '.github/workflows/zano-topological-engrams-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s experiments/zano -p '*contextual_topological_engrams.py' -v
+      - run: python experiments/zano/audit_contextual_topological_engrams.py --smoke > /tmp/wave52-smoke.json
+      - run: python experiments/zano/audit_contextual_topological_engrams.py > zano-topological-engrams.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-topological-engrams-cpu
+          path: zano-topological-engrams.json
+          if-no-files-found: error
