@@ -24,6 +24,30 @@ ARMS = {
     "joint": (True, True),
 }
 
+# Fixed training modules; only the query representation and sensory
+# exposure budget differ. No selection from the protected cases.
+ROLE_ARMS = {
+    "native": "native",
+    "role_address": "role_address",
+    "native_theta": "native_theta",
+    "role_address_theta": "role_address_theta",
+}
+
+
+def role_geometry(rows):
+    """Distinguish actual cue separation from successful generation."""
+    train = [r["role_preparation"]["query"] for r in rows.values()
+             if r["split"] == "train"]
+    pairs = []
+    for i, a in enumerate(train):
+        for b in train[i+1:]:
+            av, bv = a["chosen_vector"], b["chosen_vector"]
+            denom = math.sqrt(sum(x*x for x in av)*sum(x*x for x in bv))
+            pairs.append({"chosen_cosine": sum(x*y for x,y in zip(av,bv))/denom if denom else None,
+                          "native_same_hash": a["native_sha256"] == b["native_sha256"],
+                          "chosen_same_hash": a["chosen_sha256"] == b["chosen_sha256"]})
+    return pairs
+
 
 def credit_summary(presentations, eos):
     """Denominators retain all planned targets, including unpresented ones."""
@@ -149,7 +173,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                          expected_panel_sha256, anchor_path, anchor_receipt,
                          disposable=False, rounds=2, max_tokens=4,
                          recovery_extra_windows=1, max_train_ticks=512,
-                         max_eval_ticks=4096, max_seconds=300.):
+                         max_eval_ticks=4096, max_seconds=300., compare_role_address=False):
     """Exact source, four arms, fixed order and opportunities; no held-out fit.
 
     Caller must use an exclusive disposable recipient. Hard tick budgets
@@ -164,6 +188,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
              and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
              and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
+    _require(type(compare_role_address) is bool, "Invalid role-address comparison flag")
     for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
         _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
     from tools.probes.memory_resilience import prepare_pressure, prepare_native_pairs
@@ -224,7 +249,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
         assert_current(core, anchor_receipt)
 
     eval_ticks = 0
-    def measure():
+    def measure(query_mode="native"):
         nonlocal eval_ticks
         results = {}
         for case_id, (prompt, options, split) in cases.items():
@@ -234,13 +259,15 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                 if eval_ticks >= max_eval_ticks:
                     raise TimeoutError("Wave50 evaluation tick budget exhausted")
                 with recall_probe(core, "baseline", max_eval_ticks-eval_ticks,
-                                  capture_context_discrimination=True) as scope:
+                                  capture_context_discrimination=True,
+                                  capture_role_addressing=compare_role_address) as scope:
                     start = int(core.chemistry.tick)
                     output = core.pure_neural_generate_response(
                         prompt, max_tokens=max_tokens, use_ngrams=False,
                         enable_active_inference=False, release_adaptation=False,
                         beam_width=1, branch_factor=1,
-                        mesh_recovery_extra_windows=recovery_extra_windows)
+                        mesh_recovery_extra_windows=recovery_extra_windows,
+                        **({"query_preparation_mode": query_mode} if compare_role_address else {}))
                     ticks = int(core.chemistry.tick)-start
                     executed = scope.executed_ticks
                 _require(0 <= ticks <= executed, "Invalid free-generation clock")
@@ -263,6 +290,18 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                     "decoder_ids": output.get("selected_decoder_decision_token_ids"),
                     "diagnostic": d, "first_stage": loc["stage"], "first": first,
                     "selected_ticks": ticks, "executed_ticks": executed}
+                if compare_role_address:
+                    query, = scope.query_rows
+                    prep = [r for r in scope.hippo_rows if r["tick"] <= query["end_tick"]]
+                    _require(prep and len(prep) == query["end_tick"],
+                             "Missing actual hippocampal preparation tick")
+                    results[case_id]["role_preparation"] = {
+                        "query": query, "hippo_rows": scope.hippo_rows,
+                        "prep_hippo_ticks": len(prep),
+                        "prep_allowed": sum(not r["gate_blocked"] for r in prep),
+                        "prep_direct_recall_ticks": sum(bool(r["direct_ids"]) for r in prep),
+                        "prep_consumed_windows": sum(r["retrieval_consumed"] for r in prep),
+                    }
             _require(weights() == before, "Read-only rollback weight mismatch")
             eval_ticks += executed
         return results
@@ -272,7 +311,9 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
     finally:
         assert_current(core, anchor_receipt)
     reports = {}
-    for arm, (dendritic, balance) in ARMS.items():
+    arms = (dict.fromkeys(ROLE_ARMS, (True, False)) if compare_role_address else ARMS)
+    for arm, (dendritic, balance) in arms.items():
+        query_mode = ROLE_ARMS[arm] if compare_role_address else "native"
         check_time()
         assert_current(core, anchor_receipt)
         try:
@@ -287,7 +328,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                             check_time()
                             result = core.train_wave_with_neuromodulator_reward(
                                 [deepcopy(pair)], wave_idx=epoch*len(native)+i+1, training_modules=modules,
-                                mesh_recovery_extra_windows=recovery_extra_windows)
+                                mesh_recovery_extra_windows=recovery_extra_windows,
+                                **({"query_preparation_mode": query_mode} if compare_role_address else {}))
                             row, = result["pair_training_statuses"]
                             presentations.append({"key": plan.pairs[i].key, "round": epoch,
                                 "targets": [*pair.response_ids, eos], "receipts": row["token_credit_receipts"],
@@ -303,13 +345,18 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                 _require(int(core.chemistry.tick)-clock == train_ticks, "Training clock mismatch")
                 credits = credit_summary(presentations, eos)
                 trained_weights = weights()
-                after = measure()
+                after = measure(query_mode)
                 reports[arm] = {"modules": modules, "balance_enabled": balance,
                     "physical_training_ticks": train_ticks, "initial_weights_sha256": start_weights,
                     "final_weights_sha256": trained_weights,
                     "schedule_sha256": _digest([(p["key"], p["round"], p["targets"]) for p in presentations]),
                     "credit": credits, "presentations": presentations, "recall": after,
                     "discrimination": discrimination(after)}
+                if compare_role_address:
+                    readout = core.dendritic_plateau_readout
+                    reports[arm].update(query_mode=query_mode, role_geometry=role_geometry(after),
+                        readout_pole_statuses=[readout.episode_trace_status(i) for i in
+                                              range(int(readout.w_ca3_attractors.shape[0]))])
                 raise _RollbackArm()
         except _RollbackArm:
             pass
@@ -317,7 +364,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             assert_current(core, anchor_receipt)
     _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
     scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
-    return {"schema": "ziwago.context_learning.v1",
+    return {"schema": ("ziwago.role_addressing.v1" if compare_role_address else "ziwago.context_learning.v1"),
             "status": "NATIVE_DIAGNOSTIC_ONLY" if scored else "INCONCLUSIVE_NO_SCORED_MESH_LEARNING",
             "source_restored": True, "release_permitted": False, "automatic_policy_selection": False,
             "anchor_sha256": anchor["runtime_sha256"], "plan_sha256": plan.sha256,

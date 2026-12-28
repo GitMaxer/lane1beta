@@ -1528,9 +1528,24 @@ class IntegratedOrganism:
         hippocampal_plastic = plastic if hippocampal_learning_override is None else bool(
             hippocampal_learning_override and self.learning_enabled
             and core.learning_enabled and bundle["f_mod"] > 0)
+        role_probe = (recall_probe if recall_probe is not None and
+                      recall_probe.capture_role_addressing and self.hippo is not None else None)
+        if role_probe is not None:
+            blocks = self.hippo.theta_gate_blocks
+            recalls = self.hippo.theta_recalls
         self._update_hippocampus(bundle, relay, hippocampal_plastic, concepts=concepts,
                                  token_event=token_event,
                                  modulate_chemistry=chemistry_enabled)
+        if role_probe is not None:
+            h = self._last_hippo
+            role_probe.hippo_rows.append({
+                "tick": role_probe.executed_ticks, "theta": dict(h.theta),
+                "gate_blocked": self.hippo.theta_gate_blocks > blocks,
+                "retrieval_consumed": self.hippo.theta_recalls > recalls,
+                "direct_ids": list(h.recalled_episode_ids),
+                "direct_scores": [float(x) for x in h.recall_scores],
+                "token_event": bool(token_event),
+            })
         broadcast = resample(self.broadcast, self.n_neurons) * self.cfg.broadcast_gain
         self.last_relay_norm = float(relay.norm())
         self.last_broadcast_norm = float(broadcast.norm())

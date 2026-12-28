@@ -993,7 +993,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired",
+                                         "role_address", "native_theta", "role_address_theta"))
 
     eos_token_id = 50256
 
@@ -2374,7 +2375,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def _prepare_language_sequence(self, q_vec: torch.Tensor, clause_poles=None, *,
                                    fast: bool = False,
                                    concepts: Optional[List[str]] = None,
-                                   hippocampal_learning_override: Optional[bool] = None):
+                                   hippocampal_learning_override: Optional[bool] = None,
+                                   extra_query_presentations: int = 0):
+        from ..cognition.language.role_address import EXTRA_QUERY_PRESENTATIONS
+        if type(extra_query_presentations) is not int or not 0 <= extra_query_presentations <= EXTRA_QUERY_PRESENTATIONS:
+            raise ValueError("Invalid query presentation budget")
         poles = [q_vec] if clause_poles is None else clause_poles
         life = self._require_life()
         hippo = getattr(life, "hippo", None)
@@ -2409,6 +2414,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             out = step(motor)
             if list(out.active_expert_names) != self.last_cortical_trajectory_trace[-1]:
                 self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
+            # Explicit experimental sensory exposures, not a theta override.
+            # Each exposure consumes the same native single-tick path as
+            # training/free query preparation, and carries no answer token.
+            for _ in range(extra_query_presentations):
+                out = self._single_tick_cortical_step(
+                    q_vec, concepts=concepts,
+                    hippocampal_learning_override=hippocampal_learning_override)
+                if list(out.active_expert_names) != self.last_cortical_trajectory_trace[-1]:
+                    self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
             return first
         except BaseException:
             if getattr(cortex, "capture_query_integration", False):
@@ -2436,6 +2450,20 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
+        from ..cognition.language.role_address import (
+            split_scene_request, bind_request, MAX_REQUEST_TOKENS, EXTRA_QUERY_PRESENTATIONS)
+        from .recall_probe import current_probe
+        probe = current_probe(self)
+        capture_address = probe is not None and probe.capture_role_addressing
+        requested_mode = query_preparation_mode
+        role_address = requested_mode in ("role_address", "role_address_theta")
+        extra = EXTRA_QUERY_PRESENTATIONS if requested_mode in ("native_theta", "role_address_theta") else 0
+        # The new experimental modes do not touch the retired N-gram path.
+        if use_ngrams and (role_address or extra):
+            raise ValueError("Wave51 query modes require native decoding")
+        if role_address or extra:
+            query_preparation_mode = "native"
+        role_status = "native"
         addressed = query_preparation_mode == "addressed"
         if addressed:
             query_preparation_mode = "consistent"
@@ -2465,13 +2493,36 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     self.last_selected_ca3_pole_indices[0], prompt, poles[0])
                 poles = [transmitted]
         q_vec = poles[0]
+        native_address = q_vec.detach().clone() if capture_address else None
+        if role_address:
+            parts = split_scene_request(prompt)
+            role_status = "native_fallback"
+            # Explicit multi-hop remains a native multi-pole operation.
+            if parts is not None and not enable_multi_hop:
+                scene, request = parts
+                request_ids = self.encode_text(request)
+                if 0 < len(request_ids) <= MAX_REQUEST_TOKENS:
+                    scene_vec = self.compute_stimulus_vec64(self.encode_text(scene))
+                    code = q_raw.new_tensor(bind_request([
+                        self.get_vec64(t).detach().cpu().tolist() for t in request_ids]))
+                    request_vec = self._transmit_temporal_vector(code)
+                    # Preserve a continuous scene component while the ordered
+                    # request key bypasses nearest-pole collapse. This is an
+                    # input representation only: the native CA3/readout still
+                    # owns learning, trace conflicts and recall validation.
+                    if float(request_vec.norm()) > 0. and float(scene_vec.norm()) > 0.:
+                        chosen = F.normalize(.35 * scene_vec.to(q_raw) + .65 * request_vec, dim=0)
+                        if float(chosen.norm()) > 0.:
+                            q_vec, poles = chosen, [chosen]
+                            role_status = "bound_request"
         if query_preparation_mode == "native" or len(poles) != 1:
             # Preserve the original call order and pole routing by default, and
             # retain the native multi-pole route for clause/multi-hop requests.
             prompt_concepts = self._language_concept_labels(self.encode_text(prompt))
             first = self._prepare_language_sequence(
                 q_vec, poles, fast=fast, concepts=prompt_concepts,
-                hippocampal_learning_override=hippocampal_learning_override)
+                hippocampal_learning_override=hippocampal_learning_override,
+                **({"extra_query_presentations": extra} if extra else {}))
         else:
             # Compute the V6 ordered-residual input from prompt-only BPE
             # vectors and the already selected native pole. The legacy arm
@@ -2532,6 +2583,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 )
                 first = prepared["first"]
             q_vec = chosen
+        if capture_address:
+            from .trainer_handoff import data_sha256
+            chosen = self._decoder_query(q_vec, poles)
+            probe.query_rows.append({
+                "mode": requested_mode, "status": role_status,
+                "native_sha256": data_sha256(native_address),
+                "chosen_sha256": data_sha256(chosen),
+                "chosen_vector": chosen.detach().cpu().float().tolist(),
+                "extra_query_presentations": extra,
+                "end_tick": probe.executed_ticks,
+            })
         return q_vec, poles, first
 
     # ── Диагностика конфликта «префикс ↔ эпизод» ──

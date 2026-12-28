@@ -27,6 +27,15 @@ jobs:
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
       - name: Import every test module
         run: python -m pytest tests -q --collect-only
+      - name: Measure Wave51 native role addressing and theta retrieval
+        env:
+          WAVE51_REPORT_DIR: wave51-reports
+        run: python -m pytest -q -s tests/test_wave51_native_role_address.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave51-native-role-address
+          path: wave51-reports/*.json
+          if-no-files-found: error
       - name: Measure Wave50 native context learning and distinct event pressure
         env:
           WAVE50_REPORT_DIR: wave50-reports
@@ -230,6 +239,7 @@ jobs:
           tests/test_wave48_memory_allocation.py
           tests/test_wave49_causal_recall.py
           tests/test_wave50_context_learning.py
+          tests/test_wave51_role_address.py
           tests/test_v21_local_fisher.py
           tests/test_v21_mca.py
           tests/test_v22_readout_wiring.py
