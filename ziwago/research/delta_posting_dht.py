@@ -10,14 +10,14 @@ import math
 import numpy as np
 from ziwago.organism.trainer_handoff import data_sha256
 from .packed_dht_scan import _records,pack,activity_mask
-from .dht_read_window import _capture,current
+from .dht_read_window import _capture,current,_immutable_codes,ReadWindow
 
 class DeltaPostingDHT:
-    def __init__(self,dht,*,capacity=None,max_bytes=64*1024*1024,hybrid=False):
+    def __init__(self,dht,*,capacity=None,max_bytes=64*1024*1024,hybrid=False,reuse_immutable_receipt=False):
         rows=_records(dht);self.owner=dht;self.geometry=(dht.n_shards,dht.n_blocks,dht.block_len)
         self.capacity=dht.shard_capacity if capacity is None else capacity
         if type(self.capacity) is not int or not len(rows)<=self.capacity<=dht.shard_capacity or self.capacity<1:raise ValueError("invalid native slot capacity")
-        self.max_bytes=max_bytes;self.hybrid=bool(hybrid);self.ids=np.full(self.capacity,-1,dtype=np.int64);self.sal=np.zeros(self.capacity,dtype=np.float64);self.dg=np.zeros(self.capacity,dtype=np.int16)
+        self.max_bytes=max_bytes;self.hybrid=bool(hybrid);self.reuse_immutable_receipt=bool(reuse_immutable_receipt);self.ids=np.full(self.capacity,-1,dtype=np.int64);self.sal=np.zeros(self.capacity,dtype=np.float64);self.dg=np.zeros(self.capacity,dtype=np.int16)
         self.slots={};self.posts=[{} for _ in range(dht.n_shards)];self.receipt=_capture(dht,data_sha256(rows));self.updates=0
         for slot,(eid,codes,sal) in enumerate(rows):
             self.slots[eid]=slot;self.ids[slot]=eid;self.sal[slot]=sal;self.dg[slot]=activity_mask(codes[1],dht.block_len).bit_count()
@@ -67,7 +67,18 @@ class DeltaPostingDHT:
         # Identity receipt plus full current bucket membership proof. Chain is
         # a revision identity, not a canonical full-state cryptographic hash.
         chain=data_sha256((self.receipt.receipt_sha256,tuple(new_rows),removed,d.next_ep_id))
-        receipt=_capture(d,chain)
+        if self.reuse_immutable_receipt:
+            # Surviving immutable native tuples were validated at admission;
+            # exact identity is already required above. Validate each new
+            # tuple once, and retain full live bucket proof before/after.
+            for ep in added:
+                live=d.episodes_vsa[ep];src=d.episode_slot_codes[ep]
+                if (type(live[1]) is not float or not _immutable_codes(src,d.n_blocks,d.n_shards)
+                    or not _immutable_codes(live[0],d.n_blocks,d.n_shards)):
+                    raise ValueError("immutable canonical new native receipt required")
+            entries=tuple((ep,*old[ep]) if ep in old else (ep,d.episodes_vsa[ep],d.episode_slot_codes[ep]) for ep in sorted(new))
+            receipt=ReadWindow(self.geometry,d,self.receipt.roles,entries,chain)
+        else:receipt=_capture(d,chain)
         if not current(d,receipt):raise ValueError("unknown or incomplete native membership")
         ids=self.ids.copy();sal=self.sal.copy();dg=self.dg.copy();slots=self.slots.copy();posts=[p.copy() for p in self.posts];changed=set()
         def edit(s,key,slot,on):
