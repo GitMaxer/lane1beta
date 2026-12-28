@@ -2,8 +2,8 @@
 import pytest
 import torch
 
-from tools.probes.zano_research_lean2_3dda260.matched_metaplasticity import Selector, RemapBook, Consensus
-from tools.probes.zano_research_lean2_3dda260.matched_delayed_learning import qualify, MATCH, META_MODES
+from tools.probes.zano_research_release_01d21b2.matched_metaplasticity import Selector, RemapBook, Consensus
+from tools.probes.zano_research_release_01d21b2.matched_delayed_learning import qualify, MATCH, META_MODES
 
 
 def test_selected_only_finite_probe_and_invalid_receipt():

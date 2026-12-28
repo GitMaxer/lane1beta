@@ -47,7 +47,10 @@ def test_online_user_learning_and_policy_changes_are_blocked_during_evaluation()
 
 @pytest.mark.parametrize("name", ["beam_width", "branch_factor"])
 def test_public_generation_rejects_out_of_range_beam_controls(name):
-    core = object.__new__(ZiwagoPureSynapticDialogueOrganismV14)
-
+    from test_v19_spiking_language import tiny_core
+    from ziwago.organism.trainer_handoff import data_sha256
+    core = tiny_core()
+    before = data_sha256(core.export_runtime_state())
     with pytest.raises(ValueError, match=r"\[1, 8\]"):
         core.pure_neural_generate_response("question", **{name: 9})
+    assert data_sha256(core.export_runtime_state()) == before

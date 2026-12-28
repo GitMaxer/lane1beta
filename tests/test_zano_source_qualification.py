@@ -1,4 +1,4 @@
-"""Explicit second consumer version, old record refusal and import-time aggregate gate."""
+"""Explicit release consumer version, old record refusal and import-time aggregate gate."""
 import hashlib
 import os
 from pathlib import Path
@@ -11,8 +11,9 @@ import torch
 
 from tools.probes.zano_research import native_factorized_dynamics as legacy
 from tools.probes import prepare_wave42_source_qualification as prior
-from tools.probes import prepare_wave42_second_safety_source_qualification as preparation
-from tools.probes.zano_research_lean2_3dda260 import native_factorized_dynamics as qualified
+from tools.probes import prepare_wave42_second_safety_source_qualification as prior_second
+from tools.probes import prepare_wave42_release_source_qualification as preparation
+from tools.probes.zano_research_release_01d21b2 import native_factorized_dynamics as qualified
 from ziwago.cortex import moe_cortex
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,6 +24,7 @@ def fixture_checkout(tmp_path):
         dst=tmp_path/path.relative_to(ROOT);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dst)
     parent=tmp_path/'tools/probes';original=parent/'zano_research';original.mkdir(parents=True)
     shutil.copyfile(ROOT/'tools/probes/prepare_wave42_source_qualification.py',parent/'prepare_wave42_source_qualification.py')
+    shutil.copyfile(ROOT/'tools/probes/prepare_wave42_second_safety_source_qualification.py',parent/'prepare_wave42_second_safety_source_qualification.py')
     for name,_,_ in prior.MODULES:
         shutil.copyfile(ROOT/'tools/probes/zano_research'/name,original/name)
     return parent,original,parent/preparation.QUALIFIED_PACKAGE
@@ -30,7 +32,7 @@ def fixture_checkout(tmp_path):
 
 def import_fixture(root):
     env=os.environ.copy();env['PYTHONPATH']=str(root);env['PYTHONDONTWRITEBYTECODE']='1'
-    return subprocess.run([sys.executable,'-c','import tools.probes.zano_research_lean2_3dda260'],cwd=root,env=env,capture_output=True,text=True,timeout=30)
+    return subprocess.run([sys.executable,'-c','import tools.probes.zano_research_release_01d21b2'],cwd=root,env=env,capture_output=True,text=True,timeout=30)
 
 
 def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
@@ -38,6 +40,9 @@ def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
     with pytest.raises(ValueError,match='unreviewed native runtime package/consumer bytes'):
         prior.prepare(tmp_path,prior.RECORD_ID)
     assert not (parent/prior.QUALIFIED_PACKAGE).exists()
+    with pytest.raises(ValueError,match='unreviewed second native runtime package/consumer bytes'):
+        prior_second.prepare(tmp_path,prior_second.RECORD_ID)
+    assert not (parent/prior_second.QUALIFIED_PACKAGE).exists()
     assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
     assert preparation.prepare(tmp_path,preparation.RECORD_ID)==target
     for name,old,new in prior.MODULES:
@@ -51,7 +56,7 @@ def test_previous_record_refuses_new_and_new_exact_materialization(tmp_path):
     assert (target/'held_mesh_replay.py').read_bytes()==b'changed'
 
 
-@pytest.mark.parametrize('bad',['native','consumer','module','helper','record','stale'])
+@pytest.mark.parametrize('bad',['native','consumer','module','helper','record','stale','stale_second','second_helper'])
 def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,bad):
     parent,original,target=fixture_checkout(tmp_path);record=preparation.RECORD_ID
     if bad=='native':
@@ -61,12 +66,14 @@ def test_new_materialization_refuses_unreviewed_or_stale_before_writes(tmp_path,
     elif bad=='module':(original/'held_mesh_replay.py').write_bytes(b'changed')
     elif bad=='helper':
         p=parent/'prepare_wave42_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
-    elif bad=='stale':
-        s=parent/prior.QUALIFIED_PACKAGE;s.mkdir();(s/'marker').write_bytes(b'unchanged')
+    elif bad in ('stale','stale_second'):
+        s=parent/(prior.QUALIFIED_PACKAGE if bad=='stale' else prior_second.QUALIFIED_PACKAGE);s.mkdir();(s/'marker').write_bytes(b'unchanged')
+    elif bad=='second_helper':
+        p=parent/'prepare_wave42_second_safety_source_qualification.py';p.write_bytes(p.read_bytes()+b'\n')
     else:record='unknown-record'
     with pytest.raises(ValueError):preparation.prepare(tmp_path,record)
     assert not target.exists()
-    if bad=='stale':assert (s/'marker').read_bytes()==b'unchanged'
+    if bad in ('stale','stale_second'):assert (s/'marker').read_bytes()==b'unchanged'
 
 
 @pytest.mark.parametrize('bad',['consumer','helper'])
@@ -77,7 +84,7 @@ def test_new_fresh_import_checks_exact_full_aggregate_and_helper_once(tmp_path,b
     else:p=parent/'prepare_wave42_source_qualification.py'
     p.write_bytes(p.read_bytes()+b'\n')
     res=import_fixture(tmp_path)
-    assert res.returncode!=0 and 'second Wave42 native runtime package/consumer bytes not qualified' in res.stderr
+    assert res.returncode!=0 and 'release Wave42 native runtime package/consumer bytes not qualified' in res.stderr
 
 
 def test_current_import_and_legacy_moe_guard_distinct(tmp_path):
@@ -86,6 +93,7 @@ def test_current_import_and_legacy_moe_guard_distinct(tmp_path):
         assert hashlib.sha256(Path(moe_cortex.__file__).read_bytes()).hexdigest()==preparation.QUALIFIED_SOURCE_SHA256
         assert prior.runtime_package_sha256(ROOT)==(preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256,preparation.QUALIFIED_RUNTIME_FILE_COUNT)
         assert prior.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
+        assert prior_second.QUALIFIED_RUNTIME_PACKAGE_SHA256!=preparation.QUALIFIED_RUNTIME_PACKAGE_SHA256
         assert qualified.NATIVE_SOURCE_SHA256==preparation.QUALIFIED_SOURCE_SHA256
         assert legacy.NATIVE_SOURCE_SHA256==prior.LEGACY_SOURCE_SHA256
         with pytest.raises(ValueError,match='source not qualified'):legacy._source_guard()
