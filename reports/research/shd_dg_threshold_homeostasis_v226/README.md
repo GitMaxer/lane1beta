@@ -1,0 +1,3 @@
+# V226 — Frozen native DG threshold homeostasis acoustic reserve
+
+Same V225 unsupervised native DG usage threshold update and fixed/shuffled controls, inspired by [DG inhibitory plasticity](https://doi.org/10.1016/j.isci.2026.114878), fresh SHD recordings. Actual25,200 native source ticks72 writes120 recalls840 recurrent iterations. Fixed14/24 exact, homeostat15, shuffled10; outside-positive336→285/shuffled492, missed-positive29→41/49. Zero observed false-known among16 novel for all. DG usage std falls both owners. Modest context-specific improvement; no statistical or biological replication claim. No release.
