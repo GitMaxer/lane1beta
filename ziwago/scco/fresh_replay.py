@@ -7,6 +7,7 @@ from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 import math
+from .episodic_replay import EPISODIC_MODE, PERSISTENT_MODE
 
 _SCOPE = ContextVar("native_fresh_replay", default=None)
 MODES = ("qualified_priority", "fresh_balanced")
@@ -67,20 +68,27 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None):
-        if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE) or namespace not in NAMESPACES
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False):
+        if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
-                or mode==CLOSURE_MODE and namespace!="wave57"):
+                or mode==CLOSURE_MODE and namespace!="wave57"
+                or type(wave58) is not bool or wave58 and namespace!="wave57"
+                or mode in (EPISODIC_MODE,PERSISTENT_MODE) and not wave58):
             raise ValueError("Invalid fresh replay mode or specificity")
         self.core, self.mode, self.fresh = core, mode, dict(fresh)
         self.namespace = namespace
+        self.wave58 = wave58
+        self.reserve_receipts = []
         self.specificity = None
         if specificity is not None:
             from .replay_specificity import ReplaySpecificity
             if set(specificity) != set(fresh):
                 raise ValueError("Incomplete fresh specificity")
-            if namespace=="wave57":
+            if wave58:
+                from .episodic_replay import EpisodicSpecificity
+                self.specificity = EpisodicSpecificity(specificity)
+            elif namespace=="wave57":
                 from .closure_specificity import ClosureSpecificity
                 self.specificity = ClosureSpecificity(specificity)
             else:
@@ -96,20 +104,52 @@ class FreshReplay:
                             "floor": float(chem.cfg.theta_energy), "permitted": permitted})
         return permitted
 
+    def opportunities(self, columns, queue, factor, cohorts=None):
+        """Read-only pre-scan or explicit boundary probe; no clock changes."""
+        if not self.wave58:
+            raise RuntimeError("Opportunity profile requires Wave58")
+        from .replay_qualification import opportunity_profile
+        if cohorts is None:
+            _,cohorts,_=cohort_order(queue,self.fresh,self.positives,"fresh_balanced",self.namespace)
+        profiles=opportunity_profile(columns,queue,factor)
+        out=[]
+        for record,cohort,profile in zip(queue,cohorts,profiles,strict=True):
+            meta=self.specificity.row(record) if cohort=="fresh" else None
+            out.append({**profile,"cohort":cohort,
+                    "presentation_id":identity(record,self.namespace)[0],
+                    "event_id":meta["event_id"] if meta else None,
+                    "lane":meta["lane"] if meta else None})
+        return out
+
     def select(self, columns, queue, factor, tick):
         from .replay_qualification import _select_capture_ordered
         if self.pending is not None:
             raise RuntimeError("Unconsumed replay candidate")
-        mode = "fresh_balanced" if self.mode in (SPECIFIC_MODE,CLOSURE_MODE) else self.mode
+        mode = "fresh_balanced" if self.mode in (SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) else self.mode
         order, cohorts, preferred = cohort_order(queue,self.fresh,self.positives,mode,self.namespace)
         if self.mode==SPECIFIC_MODE:
             order = self.specificity.order(queue,order,cohorts)
         elif self.mode==CLOSURE_MODE:
             order = self.specificity.closure_order(queue,order,cohorts)
+        elif self.mode in (EPISODIC_MODE,PERSISTENT_MODE):
+            order = self.specificity.episodic_order(queue,order,cohorts)
+        opportunity = self.opportunities(columns,queue,factor,cohorts) if self.wave58 else None
         index, stats = _select_capture_ordered(columns,queue,factor,order)
         row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
                "available": dict(Counter(cohorts)), "prior_positive": dict(self.positives),
                "selected": cohorts[index] if index is not None else None, **stats}
+        if opportunity is not None:
+            row["opportunity"]=opportunity
+            row["tag_reserve"]=0.
+            if index is not None:
+                if opportunity[index]["status"]!="positive":
+                    raise RuntimeError("Wave58 opportunity disagrees with native capture preview")
+                if self.mode==PERSISTENT_MODE:
+                    eligible={r["event_id"] for i,r in enumerate(opportunity) if i!=index
+                              and r["cohort"]=="fresh" and r["lane"]=="distinct" and r["status"]=="positive"}
+                    row["tag_reserve"]=self.specificity.reserve(cohorts[index],self.specificity.row(queue[index]),eligible)
+            elif any(r["status"]=="positive" for r in opportunity):
+                raise RuntimeError("Wave58 empty scan had positive native opportunity")
         if index is not None:
             pid, admitted = identity(queue[index],self.namespace)
             row.update(presentation_id=pid, admitted_tick=admitted,
@@ -122,6 +162,22 @@ class FreshReplay:
         self.scans.append(row)
         return index,stats
 
+    def capture_function(self, record):
+        from .replay_qualification import qualified_capture
+        if not self.wave58 or self.mode!=PERSISTENT_MODE:
+            return qualified_capture
+        if self.pending is None or self.pending[0] is not record:
+            raise RuntimeError("Tag reserve lacks selected admission")
+        reserve=self.pending[1]["tag_reserve"]
+        if not reserve:
+            return qualified_capture
+        def capture(syn,cue,factor,return_stats=True):
+            result=qualified_capture(syn,cue,factor,return_stats=True,tag_reserve=reserve)
+            self.reserve_receipts.append({k:result[k] for k in
+                ("reserved_contacts","reserved_tag_l1","tag_before_l1","tag_after_l1","applied_transfer_l1")})
+            return result if return_stats else result["matching_synapses"]
+        return capture
+
     def captured(self, record, stats, audit, tick):
         if self.pending is None or self.pending[0] is not record or self.pending[1]["tick"] != tick:
             raise RuntimeError("Replay capture lacks exact selected candidate")
@@ -133,6 +189,9 @@ class FreshReplay:
             self.positives[row["selected"]] += 1
         if self.specificity is not None:
             self.specificity.observe(row["specificity"],applied>0)
+        if self.wave58:
+            row={**row,"reserve_receipts":list(self.reserve_receipts)}
+            self.reserve_receipts.clear()
         self.captures.append({**row,"transfer": dict(stats),"audit": dict(audit),"positive": applied>0})
         self.pending = None
 
@@ -151,11 +210,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)

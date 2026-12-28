@@ -1,0 +1,52 @@
+name: Wave58 native competition
+
+on:
+  push:
+    paths:
+      - '.github/workflows/wave58.yml'
+      - 'ziwago/organism/episodic_competition.py'
+      - 'ziwago/organism/integrated.py'
+      - 'ziwago/scco/episodic_replay.py'
+      - 'ziwago/scco/fresh_replay.py'
+      - 'ziwago/scco/replay_qualification.py'
+      - 'tools/probes/episodic_competition.py'
+      - 'tools/probes/context_learning.py'
+      - 'tools/probes/transition_replay.py'
+      - 'tests/test_wave58*.py'
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: Native Wave58 ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [primary, replication]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Compile Wave58
+        run: python -m compileall -q ziwago tools tests
+      - name: Verify native replay kernel and Wave58 contracts
+        run: >-
+          python -m pytest -q tests/test_replay_qualification.py
+          tests/test_wave57_sequence_closure.py tests/test_wave58_episodic_competition.py
+          tests/test_wave58_native_episodic_competition.py::test_native_tag_reserve_local_conservation_and_opportunity
+      - name: Measure matched multifamily retention
+        env:
+          WAVE58_REPORT_DIR: wave58-reports
+        run: python -m pytest -q -s "tests/test_wave58_native_episodic_competition.py::test_native_${{ matrix.seed }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave58-native-${{ matrix.seed }}
+          path: wave58-reports/*.json
+          if-no-files-found: error

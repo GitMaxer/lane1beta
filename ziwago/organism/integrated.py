@@ -1686,7 +1686,8 @@ class IntegratedOrganism:
                     from ..scco.tagged_audit import audited_capture
                     if qualified_replay:
                         from ..scco.replay_qualification import qualified_capture
-                        result, audit = audited_capture(syn, item["pre"], self.cfg.replay_transfer, capture_fn=qualified_capture)
+                        result, audit = audited_capture(syn, item["pre"], self.cfg.replay_transfer,
+                            capture_fn=fresh_scope.capture_function(replay_item) if fresh_scope is not None and fresh_scope.wave58 else qualified_capture)
                     else:
                         result, audit = audited_capture(syn, item["pre"], self.cfg.replay_transfer)
                     for key, value in audit.items():
