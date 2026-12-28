@@ -1,0 +1,836 @@
+{
+  "seed": 4241,
+  "family": "greenhouse",
+  "cutoff": 0.25,
+  "stages": [
+    {
+      "wave": 1,
+      "cost": {
+        "train_ticks": 32,
+        "teacher_ticks": 44,
+        "updates": 8
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            393,
+            28402,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            21628,
+            88,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        }
+      ],
+      "arms": [
+        {
+          "arm": "initial",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "cost": {
+        "train_ticks": 16,
+        "teacher_ticks": 22,
+        "updates": 4
+      },
+      "refresh_cost": {
+        "train_ticks": 0,
+        "teacher_ticks": 22,
+        "updates": 0
+      },
+      "drift": {
+        "conflict_only:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.673263082593444,
+          "minimum_cosine": 0.7731261065875266,
+          "execution_permitted": false
+        },
+        "conflict_only:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6300712434426632,
+          "minimum_cosine": 0.8013029897403391,
+          "execution_permitted": false
+        },
+        "refresh_all:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.673263082593444,
+          "minimum_cosine": 0.7731261065875266,
+          "execution_permitted": false
+        },
+        "refresh_all:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6300712434426632,
+          "minimum_cosine": 0.8013029897403391,
+          "execution_permitted": false
+        },
+        "drift:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.673263082593444,
+          "minimum_cosine": 0.7731261065875266,
+          "execution_permitted": false
+        },
+        "drift:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6300712434426632,
+          "minimum_cosine": 0.8013029897403391,
+          "execution_permitted": false
+        }
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            393,
+            28402,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            21628,
+            88,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "targets": [
+            2330,
+            50256
+          ],
+          "episode": 4
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "targets": [
+            3869,
+            50256
+          ],
+          "episode": 5
+        }
+      ],
+      "conflicts": [
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "original": [
+            0
+          ],
+          "correction": [
+            4
+          ]
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "original": [
+            1
+          ],
+          "correction": [
+            5
+          ]
+        }
+      ],
+      "arms": [
+        {
+          "arm": "history",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 3,
+              "first": 3,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 26180,
+          "row_state": {
+            "active": 6,
+            "rows": 12,
+            "row_tensor_bytes": 24960,
+            "tombstones": 0
+          },
+          "retracted": 0
+        },
+        {
+          "arm": "conflict_only",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 3,
+              "first": 3,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17602,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 2
+          },
+          "retracted": 2
+        },
+        {
+          "arm": "refresh_all",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 1,
+              "first": 1,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17652,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 4
+          },
+          "retracted": 4
+        },
+        {
+          "arm": "drift",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 1,
+              "first": 1,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17652,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 4
+          },
+          "retracted": 4
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "cost": {
+        "train_ticks": 16,
+        "teacher_ticks": 22,
+        "updates": 4
+      },
+      "refresh_cost": {
+        "train_ticks": 0,
+        "teacher_ticks": 22,
+        "updates": 0
+      },
+      "drift": {
+        "conflict_only:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.695316482968915,
+          "minimum_cosine": 0.7579853541262381,
+          "execution_permitted": false
+        },
+        "conflict_only:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6573641640235597,
+          "minimum_cosine": 0.7836850596807935,
+          "execution_permitted": false
+        },
+        "refresh_all:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6374373441184227,
+          "minimum_cosine": 0.796807869628868,
+          "execution_permitted": false
+        },
+        "refresh_all:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6208522250071838,
+          "minimum_cosine": 0.8072434521381036,
+          "execution_permitted": false
+        },
+        "drift:orchid": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6374373441184227,
+          "minimum_cosine": 0.796807869628868,
+          "execution_permitted": false
+        },
+        "drift:ivy": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.6208522250071838,
+          "minimum_cosine": 0.8072434521381036,
+          "execution_permitted": false
+        }
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            393,
+            28402,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            21628,
+            88,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "targets": [
+            2330,
+            50256
+          ],
+          "episode": 4
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "targets": [
+            3869,
+            50256
+          ],
+          "episode": 5
+        }
+      ],
+      "conflicts": [
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            277,
+            1142,
+            30
+          ],
+          "original": [
+            0
+          ],
+          "correction": [
+            4
+          ]
+        },
+        {
+          "source": [
+            1629,
+            262,
+            16325,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            269,
+            34144,
+            30
+          ],
+          "original": [
+            1
+          ],
+          "correction": [
+            5
+          ]
+        }
+      ],
+      "arms": [
+        {
+          "arm": "history",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 34800,
+          "row_state": {
+            "active": 8,
+            "rows": 16,
+            "row_tensor_bytes": 33280,
+            "tombstones": 0
+          },
+          "retracted": 0
+        },
+        {
+          "arm": "conflict_only",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 0,
+              "first": 0,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17644,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 4
+          },
+          "retracted": 2
+        },
+        {
+          "arm": "refresh_all",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17740,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 8
+          },
+          "retracted": 4
+        },
+        {
+          "arm": "drift",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17740,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 8
+          },
+          "retracted": 4
+        }
+      ]
+    }
+  ],
+  "release_permitted": false
+}

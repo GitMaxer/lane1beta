@@ -1,0 +1,829 @@
+{
+  "seed": 4531,
+  "family": "station",
+  "cutoff": 0.25,
+  "refresh_budget": 1,
+  "stages": [
+    {
+      "wave": 1,
+      "cost": {
+        "train_ticks": 32,
+        "teacher_ticks": 44,
+        "updates": 8
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8946,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            5852,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        }
+      ],
+      "arms": [
+        {
+          "arm": "initial",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "cost": {
+        "train_ticks": 16,
+        "teacher_ticks": 22,
+        "updates": 4
+      },
+      "refresh_cost": {
+        "train_ticks": 0,
+        "teacher_ticks": 22,
+        "updates": 0
+      },
+      "drift": {
+        "conflict_only:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.5017168530504407,
+          "minimum_cosine": 0.8740759368955817,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "conflict_only:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.49028609010477564,
+          "minimum_cosine": 0.8797511646621263,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "refresh_all:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.5017168530504407,
+          "minimum_cosine": 0.8740759368955817,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "refresh_all:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.49028609010477564,
+          "minimum_cosine": 0.8797511646621263,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "budget:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.5017168530504407,
+          "minimum_cosine": 0.8740759368955817,
+          "execution_permitted": false,
+          "budget_selected": true
+        },
+        "budget:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.49028609010477564,
+          "minimum_cosine": 0.8797511646621263,
+          "execution_permitted": false,
+          "budget_selected": false
+        }
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8946,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            5852,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "targets": [
+            2330,
+            50256
+          ],
+          "episode": 4
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "targets": [
+            3869,
+            50256
+          ],
+          "episode": 5
+        }
+      ],
+      "conflicts": [
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "original": [
+            0
+          ],
+          "correction": [
+            4
+          ]
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "original": [
+            1
+          ],
+          "correction": [
+            5
+          ]
+        }
+      ],
+      "arms": [
+        {
+          "arm": "history",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 26180,
+          "row_state": {
+            "active": 6,
+            "rows": 12,
+            "row_tensor_bytes": 24960,
+            "tombstones": 0
+          },
+          "retracted": 0
+        },
+        {
+          "arm": "conflict_only",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17602,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 2
+          },
+          "retracted": 2
+        },
+        {
+          "arm": "refresh_all",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17652,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 4
+          },
+          "retracted": 4
+        },
+        {
+          "arm": "budget",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 2,
+              "first": 2,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17627,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 3
+          },
+          "retracted": 3
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "cost": {
+        "train_ticks": 16,
+        "teacher_ticks": 22,
+        "updates": 4
+      },
+      "refresh_cost": {
+        "train_ticks": 0,
+        "teacher_ticks": 22,
+        "updates": 0
+      },
+      "drift": {
+        "conflict_only:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.49527187936718975,
+          "minimum_cosine": 0.8772892767078926,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "conflict_only:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.48744947612739886,
+          "minimum_cosine": 0.8811353864222646,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "refresh_all:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.3827561340333677,
+          "minimum_cosine": 0.9267591521976997,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "refresh_all:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.38309557306223885,
+          "minimum_cosine": 0.9266287775439321,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "budget:gate": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.3827561340333677,
+          "minimum_cosine": 0.9267591521976997,
+          "execution_permitted": false,
+          "budget_selected": false
+        },
+        "budget:seat": {
+          "refresh": true,
+          "reason": "feature_drift",
+          "relative": 0.48744947612739886,
+          "minimum_cosine": 0.8811353864222646,
+          "execution_permitted": false,
+          "budget_selected": true
+        }
+      },
+      "native_episodes": [
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "targets": [
+            2266,
+            50256
+          ],
+          "episode": 0
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "targets": [
+            4171,
+            50256
+          ],
+          "episode": 1
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8946,
+            30
+          ],
+          "targets": [
+            4077,
+            50256
+          ],
+          "episode": 2
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            5852,
+            30
+          ],
+          "targets": [
+            2042,
+            50256
+          ],
+          "episode": 3
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "targets": [
+            2330,
+            50256
+          ],
+          "episode": 4
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "targets": [
+            3869,
+            50256
+          ],
+          "episode": 5
+        }
+      ],
+      "conflicts": [
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            8801,
+            30
+          ],
+          "original": [
+            0
+          ],
+          "correction": [
+            4
+          ]
+        },
+        {
+          "source": [
+            1629,
+            262,
+            4429,
+            11,
+            644,
+            318,
+            262,
+            8686,
+            2438,
+            329,
+            262,
+            1051,
+            30
+          ],
+          "original": [
+            1
+          ],
+          "correction": [
+            5
+          ]
+        }
+      ],
+      "arms": [
+        {
+          "arm": "history",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 34800,
+          "row_state": {
+            "active": 8,
+            "rows": 16,
+            "row_tensor_bytes": 33280,
+            "tombstones": 0
+          },
+          "retracted": 0
+        },
+        {
+          "arm": "conflict_only",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17644,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 4
+          },
+          "retracted": 2
+        },
+        {
+          "arm": "refresh_all",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17740,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 8
+          },
+          "retracted": 4
+        },
+        {
+          "arm": "budget",
+          "groups": {
+            "changed": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            },
+            "retained": {
+              "n": 4,
+              "exact": 4,
+              "first": 4,
+              "stale_target": 0
+            }
+          },
+          "ticks": 64,
+          "archive_bytes": 17694,
+          "row_state": {
+            "active": 4,
+            "rows": 8,
+            "row_tensor_bytes": 16640,
+            "tombstones": 6
+          },
+          "retracted": 3
+        }
+      ]
+    }
+  ],
+  "release_permitted": false
+}
