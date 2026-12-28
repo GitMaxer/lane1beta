@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -93,6 +93,14 @@ class FreshReplay:
         if capacity_mode is not None and (capacity_mode not in CAPACITY_MODES or pace_cycles is None
                                           or mode!=PERSISTENT_MODE or event_mass_fair):
             raise ValueError("Invalid capacity-aware replay policy")
+        from .replay_budget import MODES as LEAD_MODES
+        if (type(contact_audit) is not bool or (lead_mode is not None or contact_audit) and (
+                pace_cycles is None or mode!=PERSISTENT_MODE or capacity_mode is not None or event_mass_fair)
+                or lead_mode is not None and lead_mode not in LEAD_MODES):
+            raise ValueError("Invalid replay budget lead policy")
+        self.lead_mode=lead_mode
+        self.contact_audit=contact_audit
+        self._lead_decided=False
         self.capacity_mode=capacity_mode
         self.capacity_debt=0
         self.pace_cycles=pace_cycles
@@ -132,11 +140,22 @@ class FreshReplay:
         if self.cycle_receipts and int(self.core.chemistry.tick)-self.cycle_receipts[-1]["tick"]!=self.pace_cycle_ticks:
             raise RuntimeError("Paced allowance cannot be released before its physical cycle")
         released=released_mass(self.mass_cap,cycle,self.pace_cycles)
+        lead=None
+        if self.lead_mode is not None:
+            from .replay_budget import release_with_lead
+            lead=release_with_lead(self.mass_cap,cycle,self.pace_cycles,mode=self.lead_mode,applied=self.applied_mass)
+            released=lead["released_cap"]
+        self._lead_decided=self.lead_mode!="adaptive_lead" or cycle==self.pace_cycles
+        if released<self.released_cap:
+            raise RuntimeError("Replay release cannot move backwards")
         self.cycle=cycle
         self.cycle_receipts.append({"cycle":cycle,"tick":int(self.core.chemistry.tick),
                                     "release_before":self.released_cap,"released_cap":released,
                                     "applied_before":self.applied_mass,
                                     "carried_allowance":max(0.,self.released_cap-self.applied_mass)})
+        if lead is not None:
+            self.cycle_receipts[-1]["lead"]=lead
+            self.cycle_receipts[-1]["initial_released_cap"]=released
         self.released_cap=released
         return dict(self.cycle_receipts[-1])
 
@@ -209,6 +228,19 @@ class FreshReplay:
                 remaining=max(0.,self.released_cap-self.applied_mass),
                 slots=admission["capacity_clock"]["estimated_slots"],mode=self.capacity_mode,debt=self.capacity_debt)
         index, stats = _select_capture_ordered(columns,queue,factor,order)
+        lead_decision=None
+        if self.lead_mode=="adaptive_lead" and not self._lead_decided:
+            from .replay_budget import release_with_lead
+            admission=self.energy[-1]
+            if (admission["tick"]!=tick or not admission["permitted"] or not admission["mass_permitted"]
+                    or self.core.chemistry.phase!="nrem"):
+                raise RuntimeError("Lead selection lacks physical NREM admission")
+            lead_decision=release_with_lead(self.mass_cap,self.cycle,self.pace_cycles,
+                mode=self.lead_mode,applied=self.applied_mass,selected_preview=stats["predicted_l1"])
+            self.released_cap=lead_decision["released_cap"]
+            self.cycle_receipts[-1].update(released_cap=self.released_cap,lead=lead_decision,decision_tick=int(tick))
+            admission.update(released_cap=self.released_cap,pace_lead=lead_decision)
+            self._lead_decided=True
         if capacity is not None and index!=capacity["selected_index"]:
             raise RuntimeError("Capacity prediction disagrees with native selection")
         row = {"tick": int(tick), "preferred": preferred if mode == "fresh_balanced" else None,
@@ -216,6 +248,11 @@ class FreshReplay:
                "selected": cohorts[index] if index is not None else None, **stats}
         if capacity is not None:
             row["capacity"]=capacity
+        if self.contact_audit:
+            from .replay_budget import contact_union_profile
+            row["contact_union"]=contact_union_profile(columns,queue,factor,opportunity)
+        if lead_decision is not None:
+            row["pace_lead"]=lead_decision
         if opportunity is not None:
             row["opportunity"]=opportunity
             if self.pace_cycles is not None:
@@ -325,11 +362,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode,lead_mode=lead_mode,contact_audit=contact_audit)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)

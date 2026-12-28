@@ -8,12 +8,14 @@ from .episodic_residual import ARMS, ResidualBank, BLEND
 
 
 class ResidualLearningSession:
-    def __init__(self, core, bank, arm):
-        if not isinstance(bank,ResidualBank) or bank.core is not core or not bank.sealed or arm not in ARMS:
+    def __init__(self, core, bank, arm, *, agreement_gate=False):
+        if (not isinstance(bank,ResidualBank) or bank.core is not core or not bank.sealed or arm not in ARMS
+                or type(agreement_gate) is not bool or agreement_gate and arm!="residual_stored"):
             raise ValueError("Residual learning needs an owner-bound sealed bank")
         self.core=core
         self.residual_bank=bank
         self.arm=arm
+        self.agreement_gate=agreement_gate
         self.residual_live={}
         self.rows=[]
         self.pending=None
@@ -56,6 +58,14 @@ class ResidualLearningSession:
                     or residual["stored_activity"]["last_tick"]>=ticks[0]))
                 or (residual["status"]!="applied" and residual["alpha"]!=0)):
             raise RuntimeError("Invalid residual input intervention")
+        if self.agreement_gate:
+            from .episodic_residual import agreement_alpha
+            if residual.get("agreement_gate") is not True:
+                raise RuntimeError("Missing residual agreement provenance")
+            base=residual["alpha_unqualified"]
+            if base is not None and (residual["agreement_scale"]!=max(0.,residual["residual_cosine"])
+                    or residual["alpha"]!=agreement_alpha(base,residual["residual_cosine"])):
+                raise RuntimeError("Invalid residual agreement dose")
         row={"position":pos,"prefix":list(prefix),"residual":dict(residual),"physical_ticks":ticks,
              "eligibility":eligibility,"input_sha256":data_sha256(out.presented_input)}
         self.pending=(out,row)

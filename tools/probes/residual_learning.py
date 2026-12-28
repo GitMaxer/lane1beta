@@ -19,6 +19,8 @@ from ziwago.scco.replay_mass import MASS_CAP,MASS_TOL
 from ziwago.scco.replay_pacing import released_mass
 
 CAPACITY=("paced_persistent","paced_capacity_strict","paced_capacity_borrow")
+LEAD_CAPACITY=("paced_persistent","paced_fixed_lead","paced_adaptive_lead")
+AGREEMENT_ARMS=("residual_observe","residual_stored","residual_stored_agreement")
 
 
 def training_summary(lessons):
@@ -41,7 +43,8 @@ def training_summary(lessons):
 
 def teacher_comparison(arms):
     result={}
-    for a,b in ((ARMS[0],ARMS[1]),(ARMS[0],ARMS[2]),(ARMS[1],ARMS[2])):
+    first,second,third=arms
+    for a,b in ((first,second),(first,third),(second,third)):
         counts=Counter(); first=None; first_onset=True
         for l,m in zip(arms[a]["lessons"],arms[b]["lessons"],strict=True):
             _require(l["key"]==m["key"] and l["targets"]==m["targets"] and l["ticks"]==m["ticks"],
@@ -88,6 +91,12 @@ def capacity_summary(branches):
                       "reasons":dict(Counter(r["reason"] for r in receipts)),
                       "positive_borrows":sum(c["positive"] and c["capacity"]["borrowed"] for c in rows if "capacity" in c),
                       "terminal_debt":b["capacity_debt"]}
+        if b.get("contact_audit"):
+            contact=[c["contact_union"] for c in rows]
+            result[name].update(lead_l1_by_cycle=[w["release"].get("lead",{}).get("lead_l1",0.) for w in b["cycles"]],
+                last_contact_union=contact[-1] if contact else None,
+                contact_union_l1_by_capture=[c["union"]["predicted_l1"] for c in contact],
+                max_fraction_of_union_by_capture=[c["max_fraction_of_union"] for c in contact])
     baseline=result[CAPACITY[0]]
     return {"by_branch":result,"comparisons":{name:{"mass_delta":r["total_l1"]-baseline["total_l1"],
         "equal_actual_mass":abs(r["total_l1"]-baseline["total_l1"])<=MASS_TOL,
@@ -96,11 +105,13 @@ def capacity_summary(branches):
 
 
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8):
+                          cycles=6,retention_ticks=8,wave62=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0,"Invalid Wave61 schedule")
+             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool,"Invalid residual learning schedule")
+    teacher_arms=AGREEMENT_ARMS if wave62 else ARMS
+    capacity_arms=LEAD_CAPACITY if wave62 else CAPACITY
     plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     bank=ResidualBank(core)
     learned=export_native_bundle(core)["export_sha256"]
@@ -143,10 +154,11 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                          "Conflicting Wave61 replay policy")
                 paced=name!="awake_hold"
                 policy={"paced_capacity_strict":"strict","paced_capacity_borrow":"borrow"}.get(name)
+                lead={"paced_fixed_lead":"fixed_lead","paced_adaptive_lead":"adaptive_lead"}.get(name)
                 with fresh_replay_scope(core,PERSISTENT_MODE if paced else "fresh_balanced",fresh,
                     namespace="wave57",specificity=specificity,wave58=True,mass_cap=MASS_CAP if paced else None,
                     pace_cycles=cycles if paced else None,pace_cycle_ticks=retention_ticks if paced else None,
-                    capacity_mode=policy) as scope:
+                    capacity_mode=policy,lead_mode=lead,contact_audit=wave62 and paced) as scope:
                     waits=[]
                     for cycle in range(1,cycles+1):
                         if not core.chemistry.is_awake: break
@@ -162,8 +174,15 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                             and sorted(r["presentation_id"] for r in captures if r["selected"]=="fresh")
                             ==delta["new_presentation_ids_removed"],"Unreconciled Wave61 replay")
                         if paced:
-                            _require(scope.applied_mass<=released_mass(MASS_CAP,cycle,cycles)+MASS_TOL,
+                            if wave62:
+                                release=dict(scope.cycle_receipts[-1])
+                            _require(scope.applied_mass<=release["released_cap"]+MASS_TOL,
                                      "Exceeded physical cycle allowance")
+                            if wave62:
+                                base=released_mass(MASS_CAP,cycle,cycles)
+                                limit=0. if cycle==cycles else .5*MASS_CAP/cycles
+                                _require(base<=release["released_cap"]<=base+limit+MASS_TOL,
+                                         "Exceeded bounded future release")
                         recall=observe() if row["end_phase"]=="awake" else None
                         waits.append({**row,"cycle":cycle,"release":release,"queue_provenance":delta,
                             "native_captures":captures,"native_scans":scope.scans[b:],"energy":scope.energy[c:],
@@ -173,13 +192,15 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     return {"start_sha256":wait_start,"cycles":waits,"final_residual":final,
                         "applied_transfer_l1":sum(c["transfer"]["applied_transfer_l1"] for c in scope.captures),
                         "actual_distinct_mass":dict(scope.distinct_mass),"positive_by_cohort":dict(scope.positives),
-                        "capacity_debt":scope.capacity_debt,"capacity_mode":policy,**scope.specificity.summary()}
-        for arm in ARMS:
+                        "capacity_debt":scope.capacity_debt,"capacity_mode":policy,
+                        **({"lead_mode":lead,"contact_audit":wave62 and paced} if wave62 else {}),**scope.specificity.summary()}
+        for arm in teacher_arms:
             with _branch(core) as train_start:
                 ctl=deepcopy(controller)
                 lessons=[]
                 for key,pair in zip(keys,pairs,strict=True):
-                    session=ResidualLearningSession(core,bank,arm)
+                    gated=arm=="residual_stored_agreement"
+                    session=ResidualLearningSession(core,bank,"residual_stored" if gated else arm,agreement_gate=gated)
                     row=native_sequence_lesson(core,pair,key,2,full_sequence=True,
                         physiology="calcium_feedback",max_ticks=remaining(),transition_controller=ctl,
                         presentation_namespace="wave57",residual_training=session)
@@ -192,7 +213,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 trained=comparison(); passive=trained["panels"][ARMS[0]]
                 awake=wait_branch("awake_hold",fresh,specificity,passive)
                 if arm==ARMS[0]:
-                    for name in CAPACITY:
+                    for name in capacity_arms:
                         capacity[name]=wait_branch(name,fresh,specificity,passive)
                     _require(len({r["start_sha256"] for r in [awake,*capacity.values()]})==1,
                              "Unmatched capacity replay source")
@@ -200,6 +221,12 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     "training_ticks":sum(l["ticks"] for l in lessons),"training":training_summary(lessons),
                     "transition_credit":transition_summary(lessons,"wave57"),"boundary_credit":boundary_summary(lessons),
                     "trained":trained,"delta_from_common":retention_delta(common,passive),"awake_hold":awake}
+                if wave62:
+                    receipts=[p["wave61_residual_learning"]["residual"] for l in lessons for p in l["positions"]]
+                    arms[arm]["residual_dose"]={"alpha_sum":sum(r["alpha"] for r in receipts),
+                        "alpha_unqualified_sum":sum(r.get("alpha_unqualified") or 0. for r in receipts),
+                        "agreement_abstentions":sum(r["status"]=="agreement_abstain" for r in receipts),
+                        "gated":arm=="residual_stored_agreement"}
         _require(len({r["start_sha256"] for r in arms.values()})==1 and bank.summary()==sealed,
                  "Unmatched teacher anchor or mutated sealed bank")
         result={"start_sha256":start,"bank":sealed,"seal_tick":seal_tick,"acquisition_lessons":acquired,
@@ -208,7 +235,8 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 "capacity":capacity_summary(capacity)}
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":"native_capacity_replay_residual_eligibility_learning","source_restored":True,
+    return {"protocol":("native_contact_budget_agreement_gated_credit" if wave62 else
+                        "native_capacity_replay_residual_eligibility_learning"),"source_restored":True,
             "release_permitted":False,"total_physical_ticks":spent,"initial_learned_sha256":learned,
             "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
                 w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])

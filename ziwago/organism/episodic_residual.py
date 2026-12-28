@@ -149,14 +149,26 @@ def capture_live(probe,prefix,pos,l5,eventful):
     probe.residual_live[key]=l5.detach().clone() if eventful and _valid_vector(l5) else None
 
 
-def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous):
+def agreement_alpha(alpha, cosine):
+    """Wave62: only positive past stored/live agreement authorizes a dose."""
+    if (type(alpha) not in (int,float) or not math.isfinite(alpha) or not 0<=alpha<=BLEND
+            or type(cosine) not in (int,float) or not math.isfinite(cosine) or not -1<=cosine<=1):
+        raise ValueError("Invalid residual agreement evidence")
+    return alpha*max(0.,cosine)
+
+
+def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous,*,agreement_gate=False):
     import torch
     import torch.nn.functional as F
+    if type(agreement_gate) is not bool or agreement_gate and probe.arm!="residual_stored":
+        raise ValueError("Agreement gating requires stored residual teacher")
     status,alpha_gate=prefix_gate(ctx,prefix,pos,len(poles))
     norm=float(cue.norm())
     row={"arm":probe.arm,"status":status,"alpha":0.,"norm_before":norm,"norm_after":norm,
          "stored_ratio":None,"live_ratio":None,"residual_cosine":None,"basis_rank":None,
          "max_abs_basis_cosine":None,"stored_activity":None}
+    if agreement_gate:
+        row.update(agreement_gate=True,alpha_unqualified=None,agreement_scale=None)
     if not alpha_gate:
         return cue,row
     if not _valid_vector(cue):
@@ -183,6 +195,12 @@ def residual_context(core,probe,ctx,prefix,pos,cue,poles,query,previous):
         row["status"]="eligible_observe"
         return cue,row
     alpha=BLEND*min(1.,float(ctx["resonance"]))
+    if agreement_gate:
+        row.update(alpha_unqualified=alpha,agreement_scale=max(0.,row["residual_cosine"]))
+        alpha=agreement_alpha(alpha,row["residual_cosine"])
+        if not alpha:
+            row["status"]="agreement_abstain"
+            return cue,row
     source=(a if probe.arm=="residual_stored" else b).to(cue)
     out=F.normalize((1-alpha)*F.normalize(cue,dim=0)+alpha*source,dim=0)*norm
     row.update(status="applied",alpha=alpha,norm_after=float(out.norm()))

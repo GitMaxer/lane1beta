@@ -3255,7 +3255,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             residual_probe = residual_training
             apical_context, wave60_residual = residual_context(
                 self, residual_probe, apical_ctx, prefix, pos, apical_context,
-                ro.w_ca3_attractors, syntax_query, previous[-1])
+                ro.w_ca3_attractors, syntax_query, previous[-1],
+                agreement_gate=residual_training.agreement_gate)
         # At the first response token, ``previous[-1]`` is the query fallback
         # used by the dendritic readout because no surface token exists yet.
         # The query is already an explicit mesh cue, so do not count that
