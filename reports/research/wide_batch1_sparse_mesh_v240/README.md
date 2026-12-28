@@ -1,0 +1,3 @@
+# V240 — Actual wide native mesh sparse projection and full mesh parity
+
+V239 B=1 ordered sparse projection; fresh16 actual N-MNIST wide512-channel recordings, 4 actual native sensor pools → actual CorticalSynapticMesh width64/256/512, initialized native topology. Actual13,824 native sensor ticks6912 native mesh calls; full raw mesh output and full mesh state match every tick. Actual soma events2666/10634/21092 per width, all1152 ticks admitted. Logical active edges10664/42536/84368 vs dense1.18/4.72/9.44M (~111×). Measured projection native34.6/44.2/64.1ms vs candidate133.5/153.9/209.6; actual full mesh293/329/437ms vs350/383/490ms slower. Exact but negative runtime outcome, no energy/default.
