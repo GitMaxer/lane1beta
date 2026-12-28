@@ -383,8 +383,18 @@ def run(assets):
 
 def fixture():
     """32-ID physical seam; not real language/heldout retention."""
-    from nightlab_native_fixtures import owner
-    core=owner(761)
+    from nightlab_native_fixtures import fixture as controlled_fixture, WORDS, EOS, VOCAB
+    core=controlled_fixture(761,capacitance=.1,ff_strength=2.,dwell=3)
+    # The standard owner() eagerly registers all 32 readout addresses.
+    # This fixture deliberately constructs its roster *before* training:
+    # omit one fixed stand-in address, while preserving all Mesh outputs.
+    core.encode_text=lambda text:[WORDS[w] for w in text.lower().split()]
+    core._id_to_token_raw={v:(" "+k) for k,v in WORDS.items()}
+    core._id_to_token_raw[EOS]="<|endoftext|>"
+    novel_id=WORDS["tok30"]
+    for token in range(VOCAB):
+        if token!=novel_id:
+            core.dendritic_plateau_readout._ensure_token_col(token)
     try:
         core.spiking_language_loop.learning_enabled=True
         core.learning_enabled=True
@@ -393,7 +403,7 @@ def fixture():
         case=Case("seam-train-0","seam","train","fixture","alpha gives beta query agent",
                   core.encode_text("alpha")[0],"alpha","seam-train-0",-1,-1)
         novel=Case("seam-train-1","seam","train","fixture","beta gives alpha query agent",
-                  core.encode_text("beta")[0],"beta","seam-train-1",-1,-1)
+                  novel_id,"tok30","seam-train-1",-1,-1)
         train_wave(core,[pair(core,case)]*2,1)
         source=AddressLedger.from_source(registry(core))
         ref=observe_train(core,case,ids);anchor=observation(case,ref,ref)
@@ -412,7 +422,8 @@ def fixture():
         require(stock["available"] and gated["available"] and stats["tdr_pending_excluded"]>0,
                 "fixture native observation/address gate unavailable")
         emit("fixture_result",stock=stock,joint=gated,allocation=proof,gate_stats=stats,
-             exact_restore=digest(core)==fp,stand_in_codec=True,full_vocab=False)
+             exact_restore=digest(core)==fp,stand_in_codec=True,full_vocab=False,
+             pretraining_omitted_address=novel_id)
     finally:
         core.close()
 

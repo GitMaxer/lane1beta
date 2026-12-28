@@ -115,3 +115,14 @@ Only if physical credit and both endpoint gates pass may a release be
 labeled a research candidate; it is not installed. Independent multi-seed,
 full-wave old/new free retention and causal-path qualification remain
 necessary before a production proposal.
+
+## Controlled fixture setup correction
+
+First workflow [52384000913](https://github.com/GitMaxer/lane1beta/actions/runs/52384000913)
+passed source/asset and contract tests but correctly refused the 32-ID
+seam before the full run: standard `owner()` eagerly registers every
+readout address, leaving no novel allocation. The preliminary run did
+not produce a full-vocabulary result. Construct the same physical
+fixture and stand-in codec with a predeclared single omitted readout
+address (ID 30) **before** any A training; Mesh still holds all 32 IDs.
+No full-run seed, panel, anchor, thresholds or target changed.
