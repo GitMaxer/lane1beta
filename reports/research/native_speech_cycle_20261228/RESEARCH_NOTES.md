@@ -9,3 +9,6 @@ This is a targeted follow-up to the broad Deep Research program, not another lit
 - [Hippocampal theta coordinates memory processing during visual exploration](https://pubmed.ncbi.nlm.nih.gov/32167468/) (2020): phase-dependent processing and updating motivate testing fresh vs retained recall separately. V605 waits for the current gate only; a historical receipt does not become fresh because it improves a score.
 
 Each result is a research-only diagnostic on the tested owner, data, and phase. No energy, full-scale language, biological-equivalence or release claim.
+
+## Separate positive retention control for a future cycle
+Verified prior direct native evidence in [issue #22, independent receipt #8155705686](https://github.com/GitMaxer/lane1beta/issues/22#issuecomment-8155705686), [pinned code/report](https://github.com/GitMaxer/lane1beta/tree/d0aa107d364346809b434324829da5d8aafca940/ask-to-test/native-factorized-w). This is a different task and receiver (c91c016e/a352312e), not the IUPAC cycle: prior A was acquired 8/8; seed1885/B120 factorized control retained A8/8 and acquired one held-out B+EOS (1/8), while norm sham had A3/8/B4/8 and higher B doses eroded A. Use this independently pinned nonzero retention baseline for prospective tests of memory protection; do not aggregate it with current phase results or infer IUPAC retention.
