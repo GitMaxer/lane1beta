@@ -17,6 +17,7 @@ def stage(target):
         write(ROOT/f"ziwago/research/{name}.py",package/f"{name}.py")
     for name in ("packed_dht_scan","vector_dht_scan","dht_read_window"):
         write(ROOT/f"tests/test_research_{name}.py",target/f"tests/test_main_dht_{name}.py")
-    write(ROOT/"tools/probes/main_requalification/dht_window_panel_v44.py",package/"dht_window_panel_v44.py")
+    for name in ("dht_window_panel_v44","dht_window_panel_v45"):
+        write(ROOT/f"tools/probes/main_requalification/{name}.py",package/f"{name}.py")
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("target",type=Path);stage(p.parse_args().target)

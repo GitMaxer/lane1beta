@@ -1,7 +1,7 @@
 import pytest
 from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
 from ziwago.research.vector_dht_scan import compile_dht
-from ziwago.research.dht_read_window import prepare,current
+from ziwago.research.dht_read_window import prepare,current,compile_window
 
 def fixture():
     d=SBCVSAShardedHippocampus(shard_capacity=10);q=[(1,)*16]*4
@@ -25,3 +25,13 @@ def test_membership_missing_or_role_replaced():
 def test_same_value_rebuilt_owner_refused():
     d,q=fixture();r=prepare(d,compile_dht(d));other,_=fixture()
     assert not current(other,r)
+
+
+def test_fused_compilation_matches_strict_value_snapshot():
+    from ziwago.research.vector_dht_scan import retrieve
+    d,q=fixture();reference=compile_dht(d)
+    s,r=compile_window(d)
+    assert reference.receipt_sha256==s.receipt_sha256==r.receipt_sha256
+    assert retrieve(s,q)==retrieve(reference,q) and current(d,r)
+    d.shard_buckets[1].clear()
+    with pytest.raises(ValueError):compile_window(d)

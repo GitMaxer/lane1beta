@@ -6,9 +6,9 @@ re-fingerprinting every symbol. Bucket membership still fully scanned.
 Equal-value replacement conservatively refuses; no live write lock.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
-from .vector_dht_scan import current as strict_current
+from .vector_dht_scan import current as strict_current,compile_dht
 
 @dataclass(frozen=True)
 class ReadWindow:
@@ -21,8 +21,7 @@ class ReadWindow:
 def _immutable_codes(codes,n,s):
     return type(codes) is tuple and len(codes)==s and all(type(c) is tuple and len(c)==n and all(type(v) is int for v in c) for c in codes)
 
-def prepare(dht,snapshot):
-    if not strict_current(dht,snapshot):raise ValueError("snapshot not current")
+def _capture(dht,digest):
     n=dht.n_blocks;s=dht.n_shards;roles=tuple(dht.role_codes)
     if not _immutable_codes(roles,n,s):raise ValueError("immutable role receipt required")
     entries=[]
@@ -32,7 +31,21 @@ def prepare(dht,snapshot):
             or not _immutable_codes(source,n,s) or not _immutable_codes(live[0],n,s)):
             raise ValueError("immutable canonical native receipt required")
         entries.append((ep,live,source))
-    return ReadWindow((s,n,dht.block_len),dht,roles,tuple(entries),snapshot.receipt_sha256)
+    return ReadWindow((s,n,dht.block_len),dht,roles,tuple(entries),digest)
+
+def prepare(dht,snapshot):
+    if not strict_current(dht,snapshot):raise ValueError("snapshot not current")
+    receipt=_capture(dht,snapshot.receipt_sha256)
+    if not current(dht,receipt):raise ValueError("receipt changed")
+    return receipt
+
+def compile_window(dht):
+    """Single exact value scan; pre/post identities conservatively bound it."""
+    receipt=_capture(dht,"")
+    snapshot=compile_dht(dht)
+    receipt=replace(receipt,receipt_sha256=snapshot.receipt_sha256)
+    if not current(dht,receipt):raise ValueError("receipt changed during compile")
+    return snapshot,receipt
 
 def current(dht,receipt):
     if (type(receipt) is not ReadWindow or dht is not receipt.owner or type(dht) is not SBCVSAShardedHippocampus
