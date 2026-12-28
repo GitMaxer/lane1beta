@@ -49,3 +49,17 @@ B actual fixed full native120 ticks22/24 scored, pre-B B0/8 eventful wrong old o
 | Chosen quiet0 release off/on exact B |0/8→0/8|0/8→0/8|
 
 Both CPU cohorts complete all original requested conditions. Seed1667 actual120 protocol free evaluations /843 physical free ticks,480 native training ticks93 scored credits. Across both seeds240 protocol evaluations/1617 actual free ticks (includes deliberate release-on repeat within each),960 native training ticks182 scored. Actual ordinary physical quiet trials additionally measured separately. No independent GPU endpoint available; neither B heldout acquisition gate passed, conditional near-choice GPU target not reproduced. Source snapshots restore exact A and B logical durable owner across stages, no user/private/master checkpoints. [A](seed1667-staged-A.jsonl.gz), [B](seed1667-staged-B.jsonl.gz), [quiet0 release pair](seed1667-staged-Bq0.jsonl.gz), [quiet2](seed1667-staged-Bq2.jsonl.gz), [verified summary](seed1667-staged-summary.json).
+
+## Supplemental actual full quiet×release factorial (05:39)
+Two extra actual fresh-process evaluations fill only the previously untested quiet2/release-off cell; both exact measured quiet2-on logical endpoints reproducible, source ordinary idle2, durable hashes exact, no new training. Original choices quiet0 remain fixed. 32 additional real free cases/221 actual physical ticks (not duplicate selected-point evaluation).
+
+| Actual native post-B owner | Quiet0 off | Quiet0 on | Quiet2 off | Quiet2 on |
+|---|---:|---:|---:|---:|
+| seed1663 first available /16 |16|16|16|16|
+| seed1663 A exact /8 |4|4|4|4|
+| seed1667 first available /16 |3|16|16|16|
+| seed1667 A exact /8 |2|4|**5**|4|
+| seed1667 acquired heldout A /4 |1|2|**3**|2|
+| B exact /8 (each seed) |0|0|0|0|
+
+Seed1667 **quiet2 restores access despite release=False**: first eventful3→16/16, including native cortical/zonal events in all16; all8 actual B first decisions available, none learned correct. Release effect on availability is +13 at quiet0 and 0 at quiet2 (interaction −13); two-tick benefit thus substitutes for boundary release on this particular actual owner. Local mean zone Ado rises .171365→.171930, while durable W/E/T/mesh/router/core exact. Quiet2/off actual A5/8 (3/4 heldout) vs release-on4/8 (2/4), native release is not uniformly beneficial for correctness. Seed1663 all cells eventful and A4/8, B0 regardless quiet/release. There is no evidence that cue accessibility correction by either intervention creates B skill. This separately satisfies stronger causal comparison beyond selected dose, not tuning or production activation. [Actual q2-off source](native_quiet2_release_off.py), [seed1663](seed1663-q2off.jsonl.gz), [seed1667](seed1667-q2off.jsonl.gz), [factorial summary](quiet-release-factorial-summary.json), [analyzer](analyze_quiet_release.py).
