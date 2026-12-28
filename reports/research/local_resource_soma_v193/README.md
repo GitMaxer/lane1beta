@@ -1,0 +1,3 @@
+# V193 — Native visual task-supervised resource+soma reserve
+
+Same frozen V188 mechanism inspired by [local credit through STP](https://arxiv.org/abs/2611.41080); actual owner conductance2, recovery16, early write gain .5–1.5, exact local resource sensitivity and partial task gradient through resource only, no discrete soma derivative. Two fresh N-MNIST recording-separated owners and matched frozen/shuffled controls. 201,600 actual native synapse/soma ticks,114,529 actual soma spikes. Combined/resource 56/80 all arms, rate41/80 all arms. Both local and shuffled chose epoch0 on independent validation in both owners, meaning no learned gain survives calibration; honest negative. Modest V175 local gain benefit does not generalize to this combined setup. No release.
