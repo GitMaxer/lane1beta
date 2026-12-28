@@ -141,7 +141,8 @@ def _native_version_scope(index,decision,*,disposable=False):
     dht=index.owner.vsa_dht
     if not 1<=len(dht.episodes_vsa)<=256:raise ValueError("Bounded native DHT scope")
     digest=_bank_digest(dht)
-    s=dict(dht=dht,allowed=frozenset(decision["allowed_ids"]),digest=digest,rows=[])
+    s=dict(dht=dht,allowed=frozenset(decision["allowed_ids"]),digest=digest,rows=[],
+           scope_status=decision["status"])
     t=_SCOPE.set(s)
     try:
         yield decision,s["rows"]

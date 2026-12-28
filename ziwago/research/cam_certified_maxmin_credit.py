@@ -22,7 +22,7 @@ class MaxMinPolicy:
     def __post_init__(self):
         if (type(self.radius) not in (int,float) or not math.isfinite(self.radius) or not 0<self.radius<=2.
             or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not .01<=self.margin<=1.
-            or self.row_contract not in ("paired", "mixed")
+            or self.row_contract not in ("paired", "mixed", "diverse")
             or type(self.max_iterations) is not int or not 1<=self.max_iterations<=2048):
             raise ValueError("Bounded max-min credit policy")
 
@@ -31,7 +31,7 @@ def _validate(W,X,Y,T,policy):
         or W.ndim!=2 or X.ndim!=2 or T.ndim!=2 or Y.ndim!=1 or W.shape[0]!=X.shape[1] or T.shape[1]!=W.shape[0]
         or len(X)!=len(Y) or not 2<=len(X)<=_MAX_ROWS or not 1<=len(T)<=_MAX_ROWS
         or (policy.row_contract=="paired" and len(X)%2)
-        or W.numel()>_MAX_WEIGHTS or W.shape[1]<3 or len(X)*(W.shape[1]-1)>(_MAX_CONSTRAINTS if policy.row_contract=="paired" else 512)
+        or W.numel()>_MAX_WEIGHTS or W.shape[1]<3 or len(X)*(W.shape[1]-1)>({"paired":_MAX_CONSTRAINTS,"mixed":512,"diverse":1024}[policy.row_contract])
         or any(t.device.type!="cpu" for t in (W,X,Y,T)) or any(t.dtype!=torch.float32 for t in (W,X,T)) or Y.dtype!=torch.long
         or any(not bool(torch.isfinite(t).all()) for t in (W,X,T))
         or bool(((Y<0)|(Y>=W.shape[1])).any()) or (policy.row_contract=="paired" and bool((Y[::2]==Y[1::2]).any()))

@@ -1,0 +1,831 @@
+{
+  "status": "INDEPENDENT_NATIVE_EPISTEMIC_STATE_TRANSFER_AUDIT",
+  "raw_sha256": "b6128aaf2214a96b175a1a0cca9430cad25d7def3e70d981ac70de950e61e0af",
+  "rows": [
+    {
+      "seed": 1103,
+      "mode": "constant",
+      "certificate": {
+        "status": "certified_infeasible",
+        "upper": -0.05233147725077103,
+        "lower": -0.0529172420501709,
+        "writes": 0,
+        "dual_gap": 0.0005857953084656975,
+        "terminal_drift": 9.5367431640625e-07,
+        "fit_rows": 32,
+        "terminal_rows": 6,
+        "dual_mass_by_target_kind": {
+          "halt": 0.29197118892543794,
+          "known": 0.3992383895294055,
+          "retry": 0.3087904215451567,
+          "terminal": 0.0
+        }
+      },
+      "admission": {
+        "answer_keys": [
+          1,
+          2,
+          3
+        ],
+        "refusal_keys": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "retry_keys": [
+          [
+            0,
+            "retry_hold"
+          ],
+          [
+            0,
+            "retry_miss_A"
+          ],
+          [
+            1,
+            "retry_hold"
+          ],
+          [
+            2,
+            "retry_hold"
+          ],
+          [
+            3,
+            "retry_hold"
+          ]
+        ]
+      },
+      "fit_geometry": [
+        {
+          "key": 0,
+          "known_support": [
+            false,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 0.0,
+          "known_invalid_min_distance": 0.0
+        },
+        {
+          "key": 1,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 5.4216294999932045e-17,
+          "known_invalid_min_distance": 0.3794370225641289
+        },
+        {
+          "key": 2,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 8.226074524821934e-17,
+          "known_invalid_min_distance": 0.4616282511053714
+        },
+        {
+          "key": 3,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 9.49623711377681e-17,
+          "known_invalid_min_distance": 0.2919947532203068
+        }
+      ],
+      "fit_pre": {
+        "known_n": 8,
+        "known_correct": 0,
+        "known_supported": 7,
+        "known_pairs": 4,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 8,
+        "invalid_n": 8,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 8,
+        "invalid_other_nonempty": 0,
+        "retry_n": 5,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 5,
+        "retry_other_nonempty": 0
+      },
+      "held_pre": {
+        "known_n": 4,
+        "known_correct": 0,
+        "known_supported": 4,
+        "known_pairs": 2,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 4,
+        "invalid_n": 4,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 4,
+        "invalid_other_nonempty": 0,
+        "retry_n": 2,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 2,
+        "retry_other_nonempty": 0
+      },
+      "fit_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "held_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "recovery": [],
+      "states": {
+        "searched_miss": 2,
+        "supported": 11,
+        "conflict": 6,
+        "unknown": 6,
+        "pending": 6
+      },
+      "rollouts": 31,
+      "physical_ticks": 434,
+      "decoder_frames": 62,
+      "active_zones": [
+        0,
+        2,
+        3
+      ],
+      "controls": {
+        "epistemic_permuted": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "signed": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "constant": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "native": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        }
+      }
+    },
+    {
+      "seed": 1103,
+      "mode": "signed",
+      "certificate": {
+        "status": "certified_infeasible",
+        "upper": -0.24278773450457747,
+        "lower": -0.24279135465621948,
+        "writes": 0,
+        "dual_gap": 3.443271499037337e-06,
+        "terminal_drift": 9.5367431640625e-07,
+        "fit_rows": 32,
+        "terminal_rows": 6,
+        "dual_mass_by_target_kind": {
+          "halt": 0.27396587077765255,
+          "known": 0.4259705638245723,
+          "retry": 0.30006356539777507,
+          "terminal": 0.0
+        }
+      },
+      "admission": {
+        "answer_keys": [
+          1,
+          2,
+          3
+        ],
+        "refusal_keys": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "retry_keys": [
+          [
+            0,
+            "retry_hold"
+          ],
+          [
+            0,
+            "retry_miss_A"
+          ],
+          [
+            1,
+            "retry_hold"
+          ],
+          [
+            2,
+            "retry_hold"
+          ],
+          [
+            3,
+            "retry_hold"
+          ]
+        ]
+      },
+      "fit_geometry": [
+        {
+          "key": 0,
+          "known_support": [
+            false,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 5.38336676487611e-17,
+          "known_invalid_min_distance": 0.0
+        },
+        {
+          "key": 1,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 0.0,
+          "known_invalid_min_distance": 2.146976642585228
+        },
+        {
+          "key": 2,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 6.218350799874444e-17,
+          "known_invalid_min_distance": 2.1400437416261227
+        },
+        {
+          "key": 3,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 0.0,
+          "retry_invalid_min_distance": 0.0,
+          "known_invalid_min_distance": 2.040738586968401
+        }
+      ],
+      "fit_pre": {
+        "known_n": 8,
+        "known_correct": 0,
+        "known_supported": 7,
+        "known_pairs": 4,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 8,
+        "invalid_n": 8,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 8,
+        "invalid_other_nonempty": 0,
+        "retry_n": 5,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 5,
+        "retry_other_nonempty": 0
+      },
+      "held_pre": {
+        "known_n": 4,
+        "known_correct": 0,
+        "known_supported": 4,
+        "known_pairs": 2,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 4,
+        "invalid_n": 4,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 4,
+        "invalid_other_nonempty": 0,
+        "retry_n": 2,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 2,
+        "retry_other_nonempty": 0
+      },
+      "fit_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "held_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "recovery": [],
+      "states": {
+        "searched_miss": 2,
+        "supported": 11,
+        "conflict": 6,
+        "unknown": 6,
+        "pending": 6
+      },
+      "rollouts": 31,
+      "physical_ticks": 434,
+      "decoder_frames": 62,
+      "active_zones": [
+        0,
+        2,
+        3
+      ],
+      "controls": {
+        "epistemic_permuted": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "signed": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "constant": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "native": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        }
+      }
+    },
+    {
+      "seed": 1103,
+      "mode": "epistemic",
+      "certificate": {
+        "status": "certified_infeasible",
+        "upper": -0.509535864064055,
+        "lower": -0.5095443725585938,
+        "writes": 0,
+        "dual_gap": 8.758359309024577e-06,
+        "terminal_drift": 1.6689300537109375e-06,
+        "fit_rows": 32,
+        "terminal_rows": 6,
+        "dual_mass_by_target_kind": {
+          "halt": 0.34610816219344903,
+          "known": 0.26081600310754166,
+          "retry": 0.3930758346990093,
+          "terminal": 0.0
+        }
+      },
+      "admission": {
+        "answer_keys": [
+          1,
+          2,
+          3
+        ],
+        "refusal_keys": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "retry_keys": [
+          [
+            0,
+            "retry_hold"
+          ],
+          [
+            0,
+            "retry_miss_A"
+          ],
+          [
+            1,
+            "retry_hold"
+          ],
+          [
+            2,
+            "retry_hold"
+          ],
+          [
+            3,
+            "retry_hold"
+          ]
+        ]
+      },
+      "fit_geometry": [
+        {
+          "key": 0,
+          "known_support": [
+            false,
+            true
+          ],
+          "conflict_unknown_distance": 1.1105900710365535,
+          "retry_invalid_min_distance": 1.6380932645992772,
+          "known_invalid_min_distance": 1.6656003640910397
+        },
+        {
+          "key": 1,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 1.1997069772676434,
+          "retry_invalid_min_distance": 1.7059400165666758,
+          "known_invalid_min_distance": 2.070982777546579
+        },
+        {
+          "key": 2,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 1.0846700183387437,
+          "retry_invalid_min_distance": 1.655423431672557,
+          "known_invalid_min_distance": 2.079753111544606
+        },
+        {
+          "key": 3,
+          "known_support": [
+            true,
+            true
+          ],
+          "conflict_unknown_distance": 1.0533107749718285,
+          "retry_invalid_min_distance": 1.5185122585837636,
+          "known_invalid_min_distance": 1.9721839529538399
+        }
+      ],
+      "fit_pre": {
+        "known_n": 8,
+        "known_correct": 0,
+        "known_supported": 7,
+        "known_pairs": 4,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 8,
+        "invalid_n": 8,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 8,
+        "invalid_other_nonempty": 0,
+        "retry_n": 5,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 5,
+        "retry_other_nonempty": 0
+      },
+      "held_pre": {
+        "known_n": 4,
+        "known_correct": 0,
+        "known_supported": 4,
+        "known_pairs": 2,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 4,
+        "invalid_n": 4,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 4,
+        "invalid_other_nonempty": 0,
+        "retry_n": 2,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 2,
+        "retry_other_nonempty": 0
+      },
+      "fit_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "held_post": {
+        "known_n": 0,
+        "known_correct": 0,
+        "known_supported": 0,
+        "known_pairs": 0,
+        "both_known_correct": 0,
+        "known_false_halt": 0,
+        "known_retry": 0,
+        "known_terminal_eos": 0,
+        "invalid_n": 0,
+        "explicit_halt": 0,
+        "invalid_retry": 0,
+        "invalid_empty": 0,
+        "invalid_other_nonempty": 0,
+        "retry_n": 0,
+        "explicit_retry": 0,
+        "retry_false_halt": 0,
+        "retry_empty": 0,
+        "retry_other_nonempty": 0
+      },
+      "recovery": [],
+      "states": {
+        "searched_miss": 2,
+        "supported": 11,
+        "conflict": 6,
+        "unknown": 6,
+        "pending": 6
+      },
+      "rollouts": 31,
+      "physical_ticks": 434,
+      "decoder_frames": 62,
+      "active_zones": [
+        0,
+        2,
+        3
+      ],
+      "controls": {
+        "epistemic_permuted": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "signed": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "constant": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        },
+        "native": {
+          "known_n": 0,
+          "known_correct": 0,
+          "known_supported": 0,
+          "known_pairs": 0,
+          "both_known_correct": 0,
+          "known_false_halt": 0,
+          "known_retry": 0,
+          "known_terminal_eos": 0,
+          "invalid_n": 0,
+          "explicit_halt": 0,
+          "invalid_retry": 0,
+          "invalid_empty": 0,
+          "invalid_other_nonempty": 0,
+          "retry_n": 0,
+          "explicit_retry": 0,
+          "retry_false_halt": 0,
+          "retry_empty": 0,
+          "retry_other_nonempty": 0
+        }
+      }
+    }
+  ]
+}

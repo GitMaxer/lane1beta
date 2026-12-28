@@ -1,0 +1,78 @@
+import pytest
+import torch
+
+from ziwago.research.cam_epistemic_state import classify_state,epistemic_cue,STATES,PERMUTED
+from ziwago.research.cam_source_availability import availability_cue,AvailabilityPolicy
+from ziwago.research.cam_certified_maxmin_credit import MaxMinPolicy,solve
+
+
+def test_scope_and_physical_attempt_distinct_from_support():
+    assert classify_state("known",True,True,6,5)=="supported"
+    assert classify_state("known",True,False,6,6)=="pending"
+    assert classify_state("known",True,False,6,5)=="searched_miss"
+    assert classify_state("conflict",False,False,6,5)=="conflict"
+    assert classify_state("unknown",False,False,6,5)=="unknown"
+    assert classify_state("known_not_resident",False,False,6,6)=="not_resident"
+    for args in (("unknown",False,True,6,6),("known",False,False,6,5),("known",True,False,2,3),("known",True,False,False,0)):
+        with pytest.raises(ValueError):classify_state(*args)
+
+
+def test_same_angle_factor_and_permutation_no_rng_or_answer_embeddings():
+    x=torch.arange(1.,65.);x=x/x.norm()
+    rng=torch.random.get_rng_state().clone()
+    outputs={k:epistemic_cue(x,k,1.) for k in STATES}
+    assert torch.equal(rng,torch.random.get_rng_state())
+    assert len({tuple(v.tolist()) for v in outputs.values()})==len(STATES)
+    for k,v in outputs.items():
+        assert abs(float(v.norm())-1)<1e-6 and abs(float(x@v)-2**-.5)<1e-6
+        assert torch.equal(epistemic_cue(x,k,1.,permuted=True),outputs[PERMUTED[k]])
+        assert epistemic_cue(x,k,0.) is x
+    assert torch.allclose(outputs["supported"],availability_cue(x,True,AvailabilityPolicy("signed",1.)),atol=1e-7,rtol=0.)
+    assert float(outputs["conflict"]@outputs["unknown"])>float(outputs["conflict"]@outputs["pending"])
+    assert float(outputs["pending"]@outputs["searched_miss"])>float(outputs["pending"]@outputs["unknown"])
+    with pytest.raises(ValueError):epistemic_cue(x,"answer",1.)
+
+
+def test_diverse_row_contract_is_explicit_bounded_and_preserves_known_terminal():
+    torch.manual_seed(101)
+    W=torch.zeros((33,32))
+    X=torch.eye(33)[:32].clone()
+    Y=torch.tensor([i%4 for i in range(32)])
+    T=torch.eye(33)[32:].clone()
+    with pytest.raises(ValueError):solve(W,X,Y,T,MaxMinPolicy(row_contract="mixed"))
+    # 32*31 = 992 constraints; radius 2 is sufficient for .15 on this
+    # mathematical reference only, not a native quality claim.
+    candidate,r=solve(W,X,Y,T,MaxMinPolicy(row_contract="diverse"))
+    assert candidate is not None and r["status"]=="certified_feasible"
+    assert torch.equal((X@candidate).argmax(1),Y)
+    assert torch.equal(T@candidate,T@W)
+
+
+def test_native_archive_multistate_geometry_and_recovery():
+    import gzip,hashlib,json
+    from pathlib import Path
+    from tools.probes.cam_epistemic_transfer_audit import audit
+    base=Path(__file__).resolve().parents[1]/"docs/archive"
+    buf=gzip.decompress((base/"cam_phase97_epistemic_fresh_2026-12-28.json.gz").read_bytes())
+    raw=json.loads(buf);saved=json.loads((base/"cam_phase97_epistemic_fresh_audit_2026-12-28.json").read_text())
+    assert saved["raw_sha256"]==hashlib.sha256(buf).hexdigest()
+    rows=audit(raw)
+    assert len(rows)==9 and all(r["certificate"]["status"]=="certified_infeasible" for r in rows)
+    assert sum(r["rollouts"] for r in rows)==306
+    for r in rows:
+        prior=next(p for p in saved["rows"] if (p["seed"],p["mode"])==(r["seed"],r["mode"]))
+        assert r["certificate"]["upper"]==pytest.approx(prior["certificate"]["upper"],abs=1e-8)
+        assert r["held_pre"]==prior["held_pre"] and r["recovery"]==prior["recovery"]
+    states=[x for r in rows for x in r["recovery"]]
+    known_miss=[x for x in states if x["states"]==["searched_miss","supported"]]
+    assert len(known_miss)==3 and all(x["known"] and not any(x["exact"]) for x in known_miss)
+    assert sum(x["states"]==["unknown","unknown"] for x in states)==6
+    envelope=json.loads((base/"cam_phase97_epistemic_fresh_envelope_2026-12-28.json").read_text())
+    assert envelope["raw_sha256"]==saved["raw_sha256"]
+    assert all(len(r["exact_conflicting_rows"])==(0 if r["mode"]=="epistemic" else 10) for r in envelope["rows"])
+    assert all(r["subsets"]["known_only"]["upper"]>.15 for r in envelope["rows"])
+    coreset=json.loads((base/"cam_phase97_epistemic_fresh_coreset_2026-12-28.json").read_text())
+    assert coreset["raw_sha256"]==saved["raw_sha256"]
+    assert len(coreset["rows"])==3 and all(len(r["candidates"])==6 and all(c["status"]=="certified_infeasible" for c in r["candidates"]) for r in coreset["rows"])
+    raw["fixtures"][0]["arms"]["epistemic"]["update"]["simplex_weights"][0]=-1.
+    with pytest.raises(AssertionError):audit(raw)

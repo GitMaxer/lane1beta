@@ -19,7 +19,7 @@ class AvailabilityPolicy:
     mode: str = "native"
     gain: float = 0.
     def __post_init__(self):
-        if (self.mode not in ("native", "signed", "constant", "inverted")
+        if (self.mode not in ("native", "signed", "constant", "inverted", "epistemic", "epistemic_permuted")
                 or type(self.gain) not in (int, float)
                 or not math.isfinite(self.gain) or not 0 <= self.gain <= 1
                 or (self.mode == "native" and self.gain != 0)):
@@ -31,7 +31,7 @@ def availability_cue(mesh, supported, policy):
     if (type(policy) is not AvailabilityPolicy or type(supported) is not bool
             or type(mesh) is not torch.Tensor or mesh.ndim != 1
             or not mesh.is_floating_point() or not bool(torch.isfinite(mesh).all())
-            or len(mesh) < 2):
+            or len(mesh) < 2 or policy.mode in ("epistemic","epistemic_permuted")):
         raise ValueError("Exact finite mesh and measured support required")
     if policy.mode == "native" or policy.gain == 0:
         return mesh
@@ -51,16 +51,23 @@ def availability_cue(mesh, supported, policy):
 
 
 @contextmanager
-def source_availability_trial(core, policy, *, disposable=False):
+def source_availability_trial(core, policy, *, disposable=False, observe_states=False):
     if (type(policy) is not AvailabilityPolicy or disposable is not True
-            or _SCOPE.get() is not None or not core._evaluation_depth or core.learning_enabled):
+            or _SCOPE.get() is not None or not core._evaluation_depth or core.learning_enabled
+            or type(observe_states) is not bool):
         raise ValueError("Exact disposable read-only availability receiver required")
     from .cam_dht_version import _SCOPE as version_scope
     bound = version_scope.get()
     if bound is None or bound["dht"] is not core.life.hippo.episodic.vsa_dht:
         raise ValueError("Authenticated resident version scope required")
     rows = []
-    token = _SCOPE.set((core, policy, bound, rows))
+    baseline = None
+    if observe_states or policy.mode in ("epistemic","epistemic_permuted"):
+        if bound.get("scope_status") not in ("known","known_not_resident","conflict","unknown"):
+            raise ValueError("Single-key authenticated resolution required")
+        hippo=core.life.hippo
+        baseline=(hippo.tick_n,hippo.theta_gate_blocks)
+    token = _SCOPE.set((core, policy, bound, rows, baseline))
     try:
         yield rows
     finally:
@@ -74,7 +81,7 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
         return mesh
     from .cam_dht_version import _SCOPE as version_scope
     from ziwago.organism.trainer_handoff import data_sha256
-    _, policy, bound, rows = scope
+    _, policy, bound, rows, baseline = scope
     if (version_scope.get() is not bound or not core._evaluation_depth or core.learning_enabled
             or cortical_learning is not False or include_auxiliary_heads is not False
             or len(rows) >= 128):
@@ -84,8 +91,21 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
     if not set(ids) <= bound["allowed"] or not math.isfinite(norm):
         raise RuntimeError("Unverified episodic source")
     supported = bool(ids and norm > 1e-8)
-    result = availability_cue(mesh, supported, policy) if position == 0 else mesh
-    rows.append(dict(position=position, source_ids=ids, episodic_norm=norm,
+    state_receipt = {}
+    if baseline is not None:
+        from .cam_epistemic_state import classify_state, epistemic_cue
+        hippo=core.life.hippo
+        elapsed=hippo.tick_n-baseline[0]
+        blocks=hippo.theta_gate_blocks-baseline[1]
+        attempts=elapsed-blocks
+        state=classify_state(bound["scope_status"],bool(bound["allowed"]),supported,elapsed,blocks)
+        state_receipt=dict(state=state,scope_status=bound["scope_status"],elapsed_hippo_ticks=elapsed,
+                           blocked_hippo_ticks=blocks,gate_attempts=attempts)
+    if policy.mode in ("epistemic","epistemic_permuted"):
+        result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode=="epistemic_permuted") if position==0 else mesh
+    else:
+        result = availability_cue(mesh, supported, policy) if position == 0 else mesh
+    rows.append(dict(**state_receipt,position=position, source_ids=ids, episodic_norm=norm,
                      supported=supported, mode=policy.mode, gain=policy.gain,
                      before=data_sha256(mesh), after=data_sha256(result),
                      displacement=float((result-mesh).norm())))
