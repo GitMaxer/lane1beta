@@ -1,0 +1,3 @@
+# V222 — Frozen acoustic exact native count+first-latency replay
+
+Same V221 actual native two-window count and exp(first_latency/20) features, fresh independent SHD recordings and official unseen speakers. Actual28,800 native ticks, exact integer code archive preservation. Old/new rate13/9, latency12/15, hybrid12/16 of40; exact count+latency preserves all, onebit hybrid7/17. Hybrid float old40,960→3,720/4,840B payload (+128 digest bytes) across owners, rate820/980B and latency2900/3860. Hybrid improves joint correct22→28 vs rate alone on this small acoustic reserve, not significant or broad SNN benchmark. First latency code does not reconstruct full raster nor alter actual physical spikes. No release.
