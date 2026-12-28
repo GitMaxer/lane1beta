@@ -72,3 +72,89 @@ The initial experiment is deliberately bounded to two train and two
 protected cases and one short cycle per arm. Full-sequence teaching,
 longitudinal retention, genuinely acquired protected knowledge, real
 checkpoint transfer and more seeds remain independent follow-up gates.
+
+## Observed native result (2026-12-28)
+
+Source commit [`6bd3294`](https://github.com/GitMaxer/lane1beta/commit/6bd329419b60f95df5b5a8f756c88ba1f81b8f66),
+[Tests run #545](https://github.com/GitMaxer/lane1beta/actions/runs/52293128395),
+[raw artifact](https://github.com/GitMaxer/lane1beta/actions/runs/52293128395/artifacts/18048193099).
+The dedicated native test and artifact upload succeeded. This is a tiny
+native fixture, not checkpoint transfer. Base joint acquisition took 72
+physical ticks, the eight isolated factorial lessons 80, repeated teacher
+lessons 128, and four retention waits 32 (312 total); prompt-only evaluation
+executed another 750 ticks. The exact source and learned branches restored.
+
+### Factorial: a useful negative result
+
+All four arms had identical query/search rows, input/score hashes, native
+loss and target prediction on each pinned case. Query 1 recovered DHT id 0
+at prep tick 5 (score 0.3379), and query 2 missed in all four arms. The
+observed DG→CA3 weights stayed identical even with prep plasticity enabled.
+Thus neither factor explains direct retrieval on this learned state; the
+original joint-training vs learned-anchor distinction remains unresolved.
+Reward timing did change actual Mesh plasticity, not prediction:
+
+| Pinned case | Pre-update NLL | Mesh update norm, reward before | Mesh update norm, reward after |
+|---|---:|---:|---:|
+| Agent onset | 2.769686699 | 0.000122218073 | 0.000122789075 |
+| Person onset | 2.865282774 | 0.000062620544 | 0.000062912899 |
+
+Projector delta norms were unchanged within each case; the final full
+weight fingerprints grouped by reward timing, not by prep-plasticity flag.
+This does not isolate a particular neurotransmitter or explain the earlier
+misses. Keep both factors independently observable.
+
+### Sequential teaching: acquired onset, not full answer
+
+Both arms used 64 physical lesson ticks, scored five of six teacher targets,
+and admitted five real replay rows. Contrast applied only at the first
+lesson (fraction 0.15); subsequent retrieval missed the verified-next gate.
+In round 2 (zero-based round index 1), all four free prompts had unavailable
+first events in both arms. One third-round teacher event also remained
+unscored. The lower observed teacher NLL is not a matched complete-sequence
+loss or proof of recovery at every round.
+
+| Stage | Native exact onset (two train prompts) | Contrast exact onset | Exact full answers (either arm) |
+|---|---:|---:|---:|
+| Base learned state | 0/2 | 0/2 | 0/2 |
+| After round 1 | 2/2 | 2/2 | 0/2 (one unavailable) |
+| After round 2 | both unavailable | both unavailable | both unavailable |
+| After round 3 | 2/2 | 2/2 | 0/2 |
+| After matched awake hold | 2/2 | 2/2 | 0/2 |
+| After natural sleep cycle | 2/2 | 2/2 | 0/2 |
+
+Final free generation began with the correct `Agent` / `Person` onsets,
+but repeatedly emitted those content tokens rather than the intended full
+answer and learned EOS. Protected prompts were never exactly correct even
+at baseline; their retention rate remains null. Neither arm had any exact
+full-answer acquisition. Contrast changed the weights and slightly lowered
+observed NLL on the following scored lessons but did not change exact or
+onset accuracy in this panel.
+
+### Native consolidation, not yet a sleep-specific recall gain
+
+Each requested sleep branch entered NREM, naturally transitioned to REM,
+then naturally woke; native elapsed phase ticks were NREM 2, REM 2, awake
+4. The matched controls stayed awake all 8 ticks, with no replay. Both
+sleep branches attempted two real cortical replay events, queue 21 → 19;
+positive located tagged weight transfer was 0.002707553591 L1 (native,
+274 matching synapses) and 0.002620795683 L1 (contrast, 272 matching
+synapses). The awake holds left persistent weights unchanged. Both sleep
+and awake endpoint outputs were identical within each teaching arm; no
+causal recall advantage from sleep is demonstrated. The artifact has tagged
+locators but no enabled replay audit; event locators can overlap base
+acquisition and repeated onset events, so the exact new replay cohort is
+not identified. Do not equate transfer with full-answer retention.
+
+### Next gates
+
+1. Localize the real eventlessness in round 2 (AHP, calcium, ATP and PV/SST
+   inhibition) before further increasing learning pressure.
+2. Add read-first full-sequence credit, including context-conditioned
+   continuation and genuine EOS teaching; compare to the onset-only control
+   at a matched physical budget, with no EOS suppression.
+3. Add a pre-qualified protected panel with genuinely acquired exact
+   responses and trace source-unique replay admissions to consumption;
+   measure multiple naturally completed cycles and long-delay retention.
+4. Require more seeds and actual checkpoint transfer before any live
+   policy change. No checkpoint is promoted by Wave53.
