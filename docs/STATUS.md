@@ -2086,3 +2086,17 @@ No merge/promotion attempted. Next phase is an explicit compatibility
 port of safe detached mechanisms to fresh main, then actual authorized
 G3/real BPE data and measured resource/causal/retention admission. Do not
 activate the experimental policies just because isolated tests pass.
+
+## Deep Research V.21 — selective receiver requalification
+
+Main pin `5efa67e` (independent sixth-wave changes), detached and no native
+source edits. [V21 experiment and reproducible selective staging](../reports/research/main_requalification_v21/README.md):
+69 CPU focused tests; 75 real DHT appends, 363 diagnostic reads with exact
+stock votes; 264/264 known expected positive/max support, 99/99 abstention;
+10,482 hippocampal ticks, age128 order 30/60 → 38/60 at equal shadow state;
+72 signed/zero local DA windows (48 signed, 1184/1184 aligned eligible
+contacts); 576 DHT residents and 240 train edges in successor experiment,
+signed coordinate permutation 24/24 exact/verified, XOR 24/24 abstained.
+No native vote gate or teacher/free cross-path reuse port, no G3 admission,
+no main merge, no default activation. V22: actual multi-event cascade
+eligibility attribution, train-only comparison against matched state.
