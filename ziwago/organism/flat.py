@@ -6655,13 +6655,20 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         extra_metadata: Optional[Dict[str, object]] = None,
         use_fp16: bool = False,
         reuse_tensors: bool = True,
+        *,
+        episode_frames: bool = False,
     ) -> Dict[str, object]:
         if int(getattr(self, "_evaluation_depth", 0)) > 0:
             raise RuntimeError("Checkpoint saving is forbidden during evaluation.")
+        if type(episode_frames) is not bool or (episode_frames and use_fp16):
+            raise ValueError("Exact experimental episode-frame checkpoint requires lossless mode")
         ckpt_path = Path(ckpt_path)
         ckpt_path.parent.mkdir(parents=True, exist_ok=True)
         payload, val_info = self.export_checkpoint_payload(extra_metadata, use_fp16,
                                                            reuse_tensors=reuse_tensors)
+        if episode_frames:
+            from ziwago.research.cam_checkpoint_frames import pack_checkpoint_payload
+            payload = pack_checkpoint_payload(payload)
         fd, tmp_name = tempfile.mkstemp(
             prefix=f".{ckpt_path.name}.", suffix=".tmp", dir=str(ckpt_path.parent))
         os.close(fd)
@@ -7459,12 +7466,29 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         adopt_checkpoint_tensors: bool = False,
         trusted_sha256: Optional[str] = None,
         vsa_state_override: Optional[Dict[str, object]] = None,
+        *,
+        allow_episode_frames: bool = False,
     ) -> Dict[str, object]:
-        """Validate and restore a checkpoint as one rollback-safe operation."""
+        """Validate and restore a checkpoint as one rollback-safe operation.
+
+        Research frame checkpoints require explicit opt-in and an independently
+        pinned SHA256 of the entire file. They reconstruct the canonical payload
+        before the unchanged checkpoint validator and transactional restore.
+        """
         require_quiescent_prediction_credit(self.spiking_language_loop, "checkpoint restore")
         if int(getattr(self, "_evaluation_depth", 0)) > 0:
             raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
         ckpt_path = Path(ckpt_path)
+        if type(allow_episode_frames) is not bool:
+            raise ValueError("Explicit episode-frame checkpoint flag must be Boolean")
+        if allow_episode_frames:
+            if (not transactional or mmap or adopt_checkpoint_tensors
+                or preloaded_payload is not None or vsa_state_override is not None or not strict_schema
+                or type(trusted_sha256) is not str or len(trusted_sha256)!=64):
+                raise CheckpointCompatibilityError(
+                    "Episode-frame checkpoint requires strict transactional file restore and independently trusted SHA256")
+            if _sha256_checkpoint_file(ckpt_path).lower() != trusted_sha256.lower():
+                raise CheckpointCompatibilityError("Episode-frame checkpoint bytes do not match trusted SHA256")
         mmap_used = False
         if preloaded_payload is None:
             if not ckpt_path.exists():
@@ -7473,6 +7497,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         else:
             raw_payload = preloaded_payload
             mmap_used = bool(mmap)
+        if allow_episode_frames or (isinstance(raw_payload, dict) and "format" in raw_payload):
+            from ziwago.research.cam_checkpoint_frames import is_frame_checkpoint, unpack_checkpoint_payload
+            framed = is_frame_checkpoint(raw_payload)
+            if framed and not allow_episode_frames:
+                raise CheckpointCompatibilityError("Experimental episode-frame checkpoint requires explicit opt-in")
+            if allow_episode_frames:
+                if not framed:
+                    raise CheckpointCompatibilityError("Explicit episode-frame restore requires its versioned envelope")
+                raw_payload = unpack_checkpoint_payload(raw_payload)
         # mmap selects how source storage is read; only the explicit adoption
         # option may leave a live owner backed by that mapping.  By default we
         # copy checkpoint bytes into ordinary organism-owned buffers so later

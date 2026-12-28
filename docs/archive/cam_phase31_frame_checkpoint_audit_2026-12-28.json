@@ -1,0 +1,86 @@
+{
+  "status": "AUDITED_NATIVE_FRAME_CHECKPOINT",
+  "source_sha256": "2aa2661dafaec97145cdcaf2730f5ef41ed82ce3ece81cb40c4c492b20dae4bd",
+  "fixtures": 6,
+  "totals": {
+    "records": 120,
+    "native_file_bytes": 41684107,
+    "packed_file_bytes": 41185842,
+    "frame_bytes": 177869,
+    "rejected_attempts": 30,
+    "actual_physical_ticks": 576,
+    "actual_graph_reads": 240,
+    "actual_isolated_swr_calls": 12,
+    "actual_apical_updates": 112,
+    "actual_accepted_transitions": 30
+  },
+  "whole_file_saving": 0.011953356707389728,
+  "by_count": {
+    "8": {
+      "fixtures": 3,
+      "native_file_bytes": 19713331,
+      "packed_file_bytes": 19614131,
+      "frame_bytes": 35625,
+      "whole_file_saving": 0.005032127751520066
+    },
+    "32": {
+      "fixtures": 3,
+      "native_file_bytes": 21970776,
+      "packed_file_bytes": 21571711,
+      "frame_bytes": 142244,
+      "whole_file_saving": 0.01816344584278684
+    }
+  },
+  "timings": [
+    {
+      "seed": 17,
+      "count": 8,
+      "native_save_seconds": 0.08164169399969978,
+      "packed_save_seconds": 0.12966309300099965,
+      "native_load_seconds": 0.43088767600420397,
+      "packed_load_seconds": 0.4004972140028258
+    },
+    {
+      "seed": 31,
+      "count": 8,
+      "native_save_seconds": 0.03629691300011473,
+      "packed_save_seconds": 0.11354157599998871,
+      "native_load_seconds": 0.4466333740056143,
+      "packed_load_seconds": 0.3558992539983592
+    },
+    {
+      "seed": 53,
+      "count": 8,
+      "native_save_seconds": 0.041242111001338344,
+      "packed_save_seconds": 0.11916258400015067,
+      "native_load_seconds": 0.3299944919999689,
+      "packed_load_seconds": 0.4196945229996345
+    },
+    {
+      "seed": 17,
+      "count": 32,
+      "native_save_seconds": 0.11822482300340198,
+      "packed_save_seconds": 0.2999190689952229,
+      "native_load_seconds": 0.5472968809990562,
+      "packed_load_seconds": 0.7610980730023584
+    },
+    {
+      "seed": 31,
+      "count": 32,
+      "native_save_seconds": 0.07286107700201683,
+      "packed_save_seconds": 0.26922929599822965,
+      "native_load_seconds": 0.4818072869966272,
+      "packed_load_seconds": 0.7195933800030616
+    },
+    {
+      "seed": 53,
+      "count": 32,
+      "native_save_seconds": 0.09467025699996157,
+      "packed_save_seconds": 0.3058376370026963,
+      "native_load_seconds": 0.49782848600443685,
+      "packed_load_seconds": 0.6865905000013299
+    }
+  ],
+  "G3_tested": false,
+  "release_permitted": false
+}
