@@ -16,4 +16,31 @@ Matched independent seeds 19/20 and 29/30, 4 train cases in 2 families and 6 pro
 
 ## Verification
 
-18 local pure contracts passed (5 new + 13 prior), compile passed. Native excitatory/inhibitory disjoint partition tests and both matched physical fixtures configured in `.github/workflows/wave64.yml`; native results pending. No master/checkpoint promotion.
+18 local pure contracts passed (5 new + 13 prior), compile passed. Native excitatory/inhibitory disjoint partition tests and both matched physical fixtures configured in `.github/workflows/wave64.yml`; both native jobs passed. No master/checkpoint promotion.
+
+## Measured native results — 2026-12-29
+
+Source [4910dc86b22419a77245d2983fcae62f9a063e72](https://github.com/GitMaxer/lane1beta/commit/4910dc86b22419a77245d2983fcae62f9a063e72), [run 52411033604](https://github.com/GitMaxer/lane1beta/actions/runs/52411033604). Both jobs success: 31 kernel/contract tests + 1 matched fixture per seed (299.00 / 331.21 s for matched fixtures). Artifact ZIP SHA-256 verified: primary 18099620683 `ca4f8735094566b5c2841333864bf5378ce4e3e20c1f3148e9aa9057e65ab8b6`; replication 18099501986 `389c7722b09f0ff1a1ce1f2bc00711dd84371863c8ced1fa854dbb50e37ebfc0`. 656 physical experimental ticks each, 8592 / 9410 evaluation ticks, exact rollback, 16 sealed bank addresses per seed. Paths under `arms.fixed.contact_allocation.experiment`.
+
+| Seed | Sleep branch | Total actual L1 | Budget filled | Fresh actual L1 | Post / support actual L1 (split arms only) | Distinct fresh events | Exact recall across cycles 1–6 |
+|---|---|---:|---:|---:|---:|---:|---|
+| 19/20 | Adaptive lead | 0.200000 | 100.00% | 0.116667 | not partitioned | 3 | 3, 3, 3, 2, 2, 2 |
+| 19/20 | Post fallback | 0.123997 | 62.00% | 0.015884 | not partitioned | 4 | 2, 3, 3, 2, 2, 2 |
+| 19/20 | Capacity post | 0.138393 | 69.20% | 0.075561 | 0.075561 / 0 | 3 | 2, 3, 3, 2, 2, 2 |
+| 19/20 | Adaptive post | 0.127173 | 63.59% | 0.075668 | 0.008748 / 0.066920 | 4 | 2, 3, 3, 2, 2, 2 |
+| 29/30 | Adaptive lead | 0.200000 | 100.00% | 0.121368 | not partitioned | 4 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Post fallback | 0.139587 | 69.79% | 0.079754 | not partitioned | 4 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Capacity post | 0.128498 | 64.25% | 0.046217 | 0.046217 / 0 | 3 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Adaptive post | 0.173391 | 86.70% | 0.109306 | 0.037625 / 0.071680 | 4 | 0, 2, 2, 2, 2, 2 |
+
+All rows: six positive cycles, no non-provenanced contact write/consumption, no cap or lead violation, no capacity borrowing/debt, fully restored source. Actual total mass from `capacity.by_branch`; partitions from `native_captures[].mass_receipt.allocation`, fresh mass from `selected == fresh` and `transfer.applied_transfer_l1`. Native positive captures lead/fallback/capacity/adaptive 6/12/12/12 and 7/12/12/10 (fresh subset 3/6/6/6 and 4/6/6/5). Ranking changed candidate relative to base 5/3 times on the primary capacity/adaptive branches and 6/0 on replication. Both partitioned modes respected actual post-first per selected record; support-positive counts 0/6 and 0/5. Actual support fraction of fresh mass was 88.44% and 65.58% in adaptive, despite each transfer using at most 50% of its local remaining allowance. Not a post-fraction guarantee.
+
+At identical first scan, primary fresh full/post maximum candidate L1 0.1851705 / 0.0597134; full/post union 0.1851705 / 0.1841132. Replication candidate 0.1964063 / 0.0501334; union 0.1964063 / 0.1785045. These are native-factor opportunity estimates, not actual transfer. Key first-scan causal localization (primary): base index 39 had post forecast 0.00007829. Strict same-class capacity ranking selected index 36 with 0.03319250 (needed 0.025). Adaptive retained index 39 with combined forecast 0.02507829 including 0.025 support, crossing the same threshold. Its actual first fresh transfer was 0.00007829 post + 0.01666666 support. In replication, both ranked branches selected base index 43 (post 0.02634648 already exceeded needed 0.025); adaptive added 0.02365351 actual support and used the available lead. Later histories are not identical, so these first-scan results localize a mechanism but do not attribute every later difference causally to one capture.
+
+The passive teacher's immediate and awake-hold exact recall 3/4 → 2/4, 2/4 → 2/4; stored-residual teacher 2/4 → 3/4, 1/4 → 1/4; agreement teacher 1/4 → 1/4, 2/4 → 2/4. All protected correct counts 0/6 in all cycles and teacher panels used here. Capacity and adaptive branches do not improve final passive recall or generalization. Capacity post improves total transfer relative to fallback on primary (+11.61%) but decreases it on replication (-7.94%); adaptive improves total transfer on replication (+24.22%) and slightly on primary (+2.56%). None of the specialized arms matched lead actual L1; therefore no mass-matched efficacy or efficiency comparison. Absolute post mass is higher in capacity-only vs adaptive on both seeds; support can mask genuine post insufficiency in the ranking. No release or checkpoint promotion.
+
+Actual raw cycle-6 responses. Train order `2c5cb9, e7a983, 2ec9a9, 7ff277`; protected order `a, b, dev-48ea09, dev-a8106e, reserve-15d2e7, reserve-b2b189`. Full case IDs and expected token IDs in artifacts.
+- Primary lead/fallback/capacity train ["Agent.","Person 2.","Agent..","Person 4."]; adaptive ["Agent..","Person 2.","Agent..","Person 4."]. Protected lead ["","","Agent..","Person..","","Agent.."]; fallback/capacity ["","","Person 4.","Person..","","Agent.."]; adaptive ["","","Agent.","Person..","","Agent.."].
+- Replication all four train ["Agent.","Person 2.","Agent..","Person 4."]. Protected lead/fallback [".",".","Person.","Person..","Person..","Agent.."]; capacity [".",".","Person.","Person.","Person..","Agent.."]; adaptive [".",".","Agent.","Person..","Person..","Agent.."].
+
+Next research candidate (not implemented or approved for release): keep rolling selection priority post-only within the same class, reserve post before considering support, and constrain realized non-post transfer to an explicit cumulative share of actual fresh mass, including abstention when there is no post evidence. Verify against strict capacity, with post/support receipts and matched actual mass. The present results do not establish an optimal share or stable improvement in memory.
