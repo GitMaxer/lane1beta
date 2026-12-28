@@ -1,0 +1,2 @@
+# V327: matched bakery actual teacher receipt archive continuation
+64 native training88 teacher acquisition ticks, three authenticated portable checkpoints, wrong owner binding refusals, future append/retract exact bit parity. Archive17512→34704→30421B incl identity metadata with external full vocabulary coordinate binding. Actual raw old4→4→3 and new0→4→4 of4, matched V322, retraction not a retention promise. No runtime default, dense live W for decode.
