@@ -69,3 +69,48 @@ Then alternate distinct directions:
 Stop new work near the explicitly requested cutoff and provide
 complete actual branch/phase/test/evidence report. Record blockers
 honestly (private G3/GPU unavailable).
+
+## Block 2 — 01:27–01:56 UTC
+
+| Phase | Approx. UTC, overlapping independent test processes | Commit | Result |
+|---|---|---|---|
+|V29|01:27–01:37|c657a4a|[Public BPE role pairs](public_roles_v29/README.md), 208 native free rollouts, 104 same-bag pairs zero both exact.|
+|V30|01:29–01:32|6c9fe6c|[LIF topology](lif_memory_v30/README.md), 20,964 native ticks, self-sustaining spikes falsify strong feedback.|
+|V31|01:33–01:34|5fd2300|[Main SWR](main_sleep_v31/README.md), 300 actual windows, zero default changes.|
+|V32|01:34–01:37|7898e35|[Equal-dose SWR](main_sleep_priority_v32/README.md), deficit20/35 vs random13/35, costly actual preview.|
+|V33|01:36–01:44|f73ec5f|[Focus dead path](anchor_focus_v33/README.md), full prompt transmits changed but actual native features exact native.|
+|V34|01:38–01:46|ff12e9b|[Exact read-only SWR selection](main_sleep_preview_v34/README.md),300/300 parity V32 actual records +72 fresh actual interleave/reverse windows.|
+|V35|01:41–01:49|fc8bf9f|[Reserve calibration](calibrated_successor_v35/README.md),1320 actual residents, noisy fit12/12 recovered with clean reserve, shift veto.|
+|V36|01:44–01:51|51911e1|[Existing native ordered BPE pole](ordered_public_pole_v36/README.md), effective q/features, completion gain but no both-role pairs.|
+|V37|01:44–01:46|35602e8|[Idle roundoff](idle_roundoff_v37/README.md),90 actual matched clones,450/450 component bounds, only24/90 full exact.|
+|V38|01:48–01:55|a4cd940|[Actual pole focus](pole_anchor_focus_v38/README.md), causal changes, focus8/16 vs sham11/16, no semantic superiority.|
+|V39|01:52–01:55|2f48e14|[Actual public SHD events](shd_native_memory_v39/README.md),50,400 native resampled EC-bin ticks,3.28M input events,140 unseen-speaker test examples.|
+
+Main still independently 5efa67e throughout block, last verified 01:54 UTC.
+No default changes or private G3. See focused tests in each report;
+main-only detached checks run separately, not conflated with core
+research suite.
+
+## Next block V40
+
+Public SHD official dataset actually acquired and verified archive
+MD5/HDF5 SHA256, /tmp/lane-shd/shd_train.h5 and shd_test.h5
+(compressed archives too); h5py 3.15.1 /tmp/lane-shd-deps and
+existing /tmp/ziwago-deps, repo/tests. V39 pilot and reserve sample
+inventories saved. New V40 broaden public real event-data qualification:
+predeclare frozen train/test subset and temporal reversal/shift control,
+compare native Laplace vs anti vs fixed time histogram, evaluate
+speaker-disjoint train calibration, exact input event mass,
+separately count native ticks/state bytes; robustness to onset
+shifts and temporal reordering rather than tuning on exposed test.
+Do not claim full SHD or GPU benchmark.
+Then alternate native physical-state coupling/stability and memory
+retention, quality sources [NeuroBench](https://arxiv.org/abs/2304.04640),
+[ZAPBench](https://research.google/pubs/zapbench-a-benchmark-for-whole-brain-activity-prediction-in-zebrafish/)
+(ICLR25, calcium activity not exact spikes), [YANA](https://arxiv.org/abs/2604.03432),
+[SE-adLIF](https://www.nature.com/articles/s41467-025-60878-z),
+[Google Sleep](https://arxiv.org/abs/2606.03979),
+[Bullet Trains](https://proceedings.mlr.press/v306/morrill26a.html).
+Prioritize genuine memory/learning efficacy, compute matched
+costs, actual source controls, independent current main verification,
+failed hypotheses. Continue to cutoff, don't repeat V29–39.
