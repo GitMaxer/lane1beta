@@ -466,6 +466,8 @@ class Hippocampus:
         dw.fill_diagonal_(0.0)
         if self.n_stored >= self.capacity:
             self.w_ca3.mul_(self.capacity / (self.capacity + 1.0))
+        from ziwago.research.cam_ca3_auto_writer import auto_delta_if_scoped
+        dw = auto_delta_if_scoped(self, xi, dw)
         self.w_ca3 += dw
         self.w_ca3.clamp_(-1.0, 1.0)
 
@@ -1119,8 +1121,10 @@ class Hippocampus:
                                                         sensory_write_after_native)
         from ziwago.research.cam_ca3_gap import (gap_begin_if_scoped, gap_after_store_if_scoped,
                                                 gap_finish_if_scoped)
+        from ziwago.research.cam_ca3_auto_writer import auto_begin_if_scoped, auto_finish_if_scoped
         sensory_scope = sensory_preflight(self, ec_in, learn)
         gap_scope = gap_begin_if_scoped(self, ec_in, learn)
+        auto_scope = auto_begin_if_scoped(self, ec_in, learn)
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
@@ -1175,6 +1179,7 @@ class Hippocampus:
         self._context_ema = 0.7 * self._context_ema + 0.3 * ec_base.detach().mean(0)
         sensory_write_after_native(self, sensory_scope, ec_in, ec_base, dg, ca3, mismatch)
         gap_finish_if_scoped(self, gap_scope)
+        auto_finish_if_scoped(self, auto_scope)
         return HippoOut(ec=ec_base, dg=dg, ca3=ca3_full, ca1_out=recon,
                         mismatch=mismatch, vta_da_burst=burst_da,
                         lc_ne_burst=burst_ne, replayed=replayed,
