@@ -1166,11 +1166,14 @@ class ZiwagoOrganism:
             "apical_replay_skipped": 0, "locators": [],
             "locator_status_counts": {},
         }
-        result = hippo.sleep_cycle(
-            cortical_write=None, adenosine=local_adenosine, ach=ach, rem=False,
-            swr_adenosine_threshold=SWR_ADENOSINE_THRESHOLD,
-            swr_ach_max=SWR_ACH_MAX,
-            language_replay_write=self._swr_language_replay_writer(swr_language_stats))
+        from .research.cam_physical_swr import physical_swr_call_if_scoped
+        with physical_swr_call_if_scoped(self, sample) as swr_options:
+            result = hippo.sleep_cycle(
+                cortical_write=None, adenosine=local_adenosine, ach=ach, rem=False,
+                swr_adenosine_threshold=SWR_ADENOSINE_THRESHOLD,
+                swr_ach_max=SWR_ACH_MAX,
+                language_replay_write=self._swr_language_replay_writer(swr_language_stats),
+                **swr_options)
         monitor["swr_attempted"] = True
         monitor["swr_attempt_time_ms"] = float(chemistry.time_ms)
         monitor["swr_attempt_elapsed_nrem_ms"] = sample["elapsed_nrem_ms"]
