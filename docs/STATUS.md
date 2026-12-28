@@ -1723,3 +1723,55 @@ Targeted regression sweep **140 passed** (122 research and acceleration,
 pytest/anyio deprecation warning only. Default tiny receipt replay
 15/15 identical to V.13 using the same documented process-local identity
 normalization. No default-path source changes.
+
+## Deep Research V.15 — fixed-budget positional teaching
+
+Fresh scope seeds 163,167,173. Reuse V.14 first-distribution acquisition
+for full or actual first-position-only teaching, with explicit omitted
+positions and no synthetic continuation/EOS rows. Preserve nested input-
+only ordering, actual tick debit, native full-vocabulary free generation
+and cumulative compact exact rebuild. All 45 stages clean rebuild exact;
+3,132 actual acquisitions; 5,280 free rollouts, 60,510 physical evaluation
+ticks, 4,534 learned EOS, zero eventless decisions. Four matched arms
+cost exactly 5,544 acquisition ticks over nine seed/stage cells.
+
+| Arm | Inputs per stage | Observed positions over panel | Omitted positions | Joint novel reserve exact /264 | A initially correct retained | Acquisition ticks |
+|---|---:|---:|---:|---:|---:|---:|
+| legacy44 | 44 | 1,188 | 0 | 49 | 140/149 | 5,544 |
+| reuse56 | 56 | 1,512 | 0 | 96 | 184/188 | 5,544 |
+| balanced74 | 74 | 1,404 | 594 | 56 | 144/161 | 5,544 |
+| broad86 | 86 | 1,332 | 990 | 25 | 106/140 | 5,544 |
+| full88 (more cost) | 88 | 2,376 | 0 | 176 | 264/264 | 8,712 |
+
+Familiar reserve exact counts equal crossed counts for each arm. Reuse56
+beats legacy44 in all three seeds (15→33, 20→33, 14→30 /88), gaining 64
+previously incorrect but losing 17 previously exact crossed cases. The
+net +47/264 is a fixed-physical-budget gain using more complete observed
+teaching sequences, not a pure isolated effect of reuse on the same
+learning data (V.14 established that latter parity separately). Balanced74
+beats legacy44 by seven net but trails reuse56 by 40. Broad86 loses 24
+net against legacy44 and 71 against reuse56. Wider first-position coverage
+by itself is not a substitute for real continuation learning. Different
+exposure counts confound the source of the defect, so do not ascribe it
+solely to EOS absence or prefix geometry. No arm closed an entire novel
+eight-case block on any seed. No candidate passes strict gate (0/3 each);
+full88 is a higher-cost and still imperfect reference, not a budget match.
+
+Raw correct seed163 reuse56 `163:reserve:before:1:0:note:copy:orient0`:
+expected and observed 21 12 31 (`out5 out9`). Raw regression same arm
+`163:reserve:before:1:0:scope:swap:orient0` expected 24 21 31, observed
+21 11 31 (`out5 out10`), learned EOS. Full receipt inventory, selected
+positions, paired gains/losses and native raw free outputs under
+`reports/research/position_budget_v15/`.
+
+Decision: prioritize actual full continuation acquisitions with the
+saved budget rather than broad first-only sampling in this tested
+regime. Preserve prefix acquisition as explicit research tooling for
+future tasks with separately justified position value. No production
+policy, native defaults, master or checkpoints changed; G3 and actual
+runtime energy remain unverified. Next V.16: transactional native
+DHT/versioned knowledge commitment and old/current/revision retention.
+
+Regression: 143 targeted tests passed; installed pytest/anyio deprecation
+warning only. V.14 full observation parity tests and default native
+seam/rollback/causal controls included.

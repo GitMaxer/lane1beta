@@ -1549,3 +1549,44 @@ Preserve raw paired receipt hashes and free outputs. Include separate
 actual eventless, stochastic-neuron and exceptional rollback tests. This
 is parity and acquisition accounting on the tiny synthetic fixture,
 not generalization improvement, G3, live plasticity or release approval.
+
+## Deep Research V.15 — physical debit allocation by observed prefix
+
+Use the V.14 first-distribution reuse on a fresh synthetic scope panel,
+seeds 163, 167, 173, 88 input prompts per stage, three stages. Expose
+only InputOption prompt and operation/mode/orientation/block metadata.
+Create a deterministic seeded, nested order: rotate block order and
+operation/mode cells; first 44 cover one orientation per operation/mode
+for every family; next 44 cover complementary orientations. No
+output/teacher-feature/holdout feedback or physical tick during selection.
+Preserve original candidate order for acquisition. Pre-register:
+
+| Arm | Full three-position observations | First-position only | Physical acquisition ticks/stage |
+|---|---:|---:|---:|
+| legacy44 | 44 | 0 | 616 |
+| reuse56 | 56 | 0 | 616 |
+| balanced74 | 41 | 33 | 616 |
+| broad86 | 31 | 55 | 616 |
+| full88 (more-cost reference) | 88 | 0 | 968 |
+
+Legacy first 44 uses unchanged V.13 capture (14 native ticks each).
+Other arms charge observed production prefill + first (5 ticks) and
+actual remaining teacher continuation (6 ticks for full). The costs
+are a fixture hypothesis from V.14, not a universal scheduler: reject
+on any measured mismatch, do not impute or refund work. Every admitted
+input is captured once on its arm's preceding W. Partial observations
+use only the first real native feature/label (eventless rows censored),
+never charge or insert fabricated continuation/EOS; record omitted
+positions distinctly from physical eventless observations. Allocation
+changes both number of inputs and first/continuation exposure; no
+causal claim that missing EOS alone explains a performance difference.
+
+Use the existing compact cumulative projector, exact clean rebuild for
+every stage, binding/rollback checks, independent native free generations
+on known A crossed after A and C and both novel reserve cells after C.
+Compare each equal-cost candidate against legacy44; for prefix policies
+also against reuse56. Full88 costs more and is a quality reference,
+not matched budget. Report exact free answers, learned EOS, eventless,
+retention, per-block closure, scope veto, paired gains and losses; no
+promotion solely on an aggregate improvement. Actual observed prefix
+traces and costs in `reports/research/position_budget_v15`.

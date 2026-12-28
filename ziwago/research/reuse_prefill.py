@@ -82,17 +82,22 @@ def _public(rows):
 
 
 @torch.no_grad()
-def capture_reused_sequence(core, case, *, query_preparation_mode='native'):
+def capture_reused_sequence(core, case, *, query_preparation_mode='native', max_positions=None):
     """One production distribution plus genuine teacher continuation.
 
     Returns native TrainingCapture (ticks include all observed training rows,
     including reused first row) and disjoint actual acquisition debit. The
+    Optional max_positions bounds native teacher work to an actual prefix,
+    never synthesizing omitted observations. The
     free one-step's after-choice state is discarded in favour of the exact
     pre-choice snapshot. Failed capture refuses use; no silent approximation.
     """
     loop = core.spiking_language_loop
     vocab = tuple(loop.token_ids)
     _validate_cases((case,), core.eos_token_id, vocab, TRAIN_SPLITS)
+    limit = len(case.target_ids) if max_positions is None else max_positions
+    if type(limit) is not int or not 1 <= limit <= len(case.target_ids):
+        raise ValueError('invalid native observation prefix length')
     before = data_sha256(core.export_runtime_state())
     binding, coords = projector_binding(loop), feature_coordinates(loop)
     with core.evaluation_context():
@@ -113,9 +118,9 @@ def capture_reused_sequence(core, case, *, query_preparation_mode='native'):
             core.load_runtime_state(snapshot, remove_missing_attributes=True)
             if data_sha256(core.export_runtime_state(reuse_tensors=True)) != first['state_sha256']:
                 raise RuntimeError('post-distribution snapshot failed exact restore')
-            for pos in range(1, len(case.target_ids)):
+            for pos in range(1, limit):
                 core._language_token_distribution(q, list(case.target_ids[:pos]), pos, use_tdr=True)
-            if len(records) != len(case.target_ids):
+            if len(records) != limit:
                 raise RuntimeError('unexpected continuation distribution count')
             for pos, row in enumerate(records):
                 if row['position'] != pos or row['prefix'] != list(case.target_ids[:pos]):
@@ -126,7 +131,7 @@ def capture_reused_sequence(core, case, *, query_preparation_mode='native'):
                 raise RuntimeError('native projector or feature coordinates mutated')
     if data_sha256(core.export_runtime_state()) != before:
         raise RuntimeError('reused capture failed full owner rollback')
-    rows = [(r['feature'], t) for r, t in zip(records, case.target_ids, strict=True) if r['eventful']]
+    rows = [(r['feature'], t) for r, t in zip(records, case.target_ids[:limit], strict=True) if r['eventful']]
     features = torch.stack([x for x, _ in rows]) if rows else torch.empty((0, loop.d_features), dtype=loop.w_projector.dtype)
     ticks = sum(r['end_tick']-r['start_tick'] for r in records)
     reused = first['end_tick']-first['start_tick']
@@ -137,7 +142,8 @@ def capture_reused_sequence(core, case, *, query_preparation_mode='native'):
                               features, torch.tensor([t for _, t in rows], dtype=torch.long),
                               len(records), ticks, len(records)-len(rows))
     return receipt, dict(cost=cost, positions=_public(records), rollback_sha256=before,
-                         release_permitted=False)
+                         planned_positions=limit, omitted_positions=list(range(limit, len(case.target_ids))),
+                         capture_sha256=data_sha256(vars(receipt)), release_permitted=False)
 
 
 @torch.no_grad()
