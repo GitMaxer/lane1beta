@@ -17,13 +17,13 @@ from ziwago.research.native_source_gate import parse_source_key
 from ziwago.research.weighted_teacher_ledger import WeightedTeacherLedger,receipt
 from ziwago.research.weighted_teacher_archive import pack,restore
 from ziwago.research.source_revision_plan import observe_native_inventory,bind_observed_row,plan
-from ziwago.research.anchored_folded_revision import anchored_revision
+from ziwago.research.anchored_folded_revision import anchored_revision,soft_anchored_revision
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
 FAMILIES=((("gallery","depot","workshop"),("badge","card","tag")),(("clinic","airport","bank"),("box","label","ticket")))
 VALUES=("red","blue","green","black")
 @torch.no_grad()
-def run(path,f,rule,policy,anchor=False):
+def run(path,f,rule,policy,anchor=False,soft=False):
     seed=(4943,4949)[f];contexts,objects=FAMILIES[f];c,o=contexts,objects
     facts=[(c[0],o[0],VALUES[0]),(c[0],o[1],VALUES[1]),(c[1],o[0],VALUES[2]),(c[1],o[1],VALUES[3])]
     old=facts[:3];new=facts[3:];missing=source(*new[0][:2]);permanent=source(c[2],o[1]);gate=PairGate(policy);extra=1;mode="native"
@@ -116,13 +116,20 @@ def run(path,f,rule,policy,anchor=False):
                     aw,anchor_report=anchored_revision(initial_fold,old_rows,cur_rows,new_rows,new_y,weights=ww)
                 except ValueError as exc:anchor_report=dict(refused=str(exc),execution_permitted=False)
                 else:arms.append(evaluate("hard_source_score_anchor",aw))
+                if soft:
+                    reports={}
+                    for mu in (.1,1.):
+                        sw,sr=soft_anchored_revision(initial_fold,old_rows,cur_rows,new_rows,new_y,retention_weight=mu)
+                        k=f"soft_source_score_{mu:g}";reports[k]=sr;arms.append(evaluate(k,sw))
+                    sw,sr=soft_anchored_revision(initial_fold,old_rows,cur_rows,new_rows,new_y,retention_weight=1.,energy_balance=True)
+                    reports["soft_source_energy"]=sr;arms.append(evaluate("soft_source_energy",sw));anchor_report["soft_reports"]=reports
                 print(seed,"anchor",anchor_report,[(x["arm"],x["groups"]) for x in arms[-2:]],flush=True)
             return dict(seed=seed,scope=scope,contexts=contexts,original_inventory=dict(entries=a.entries,sha256=a.sha256(),owner_sha256=a.owner_sha256),current_inventory=dict(entries=b.entries,sha256=b.sha256(),owner_sha256=b.owner_sha256),original_train=t1,new_train=t2,actual_acquisition_ticks=dict(old_teacher=pcost,negative=ncost,new_teacher=npcost,refresh=refresh_cost),planned=planned,expected_retract=expected,stale_rejected=True,anchor_report=anchor_report,arms=arms,release_permitted=False)
         finally:core.close()
 def main():
-    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
+    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");q.add_argument("--soft",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
     rule=tuple(json.loads((ROOT/"reports/research/context_address_adaptive_v285/summary.json").read_text())["rule"]);policy=tuple(json.loads((ROOT/"reports/research/context_pair_binding_v296/summary.json").read_text())["policy"])
-    r=run(a.assets,a.family,rule,policy,anchor=a.anchor);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
+    r=run(a.assets,a.family,rule,policy,anchor=a.anchor,soft=a.soft);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
     for x in r["arms"]:x.pop("raw")
     (a.output_dir/"summary.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n");print(r,flush=True)
 if __name__=="__main__":main()

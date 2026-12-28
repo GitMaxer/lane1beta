@@ -34,3 +34,17 @@ def test_distinct_shared_storage_views_refused_atomically():
         h.append({"x":x,"transposed_view":x.T})
     assert h.pack()==old
     h.append({"x":x,"alias":x});assert len(h.frames)==2
+
+def test_bounded_tree_structure_and_malformed_schema():
+    h=TensorTreeHistory(max_tree_depth=2,max_nodes=5,max_records=1)
+    h.append({"a":torch.ones(1)});before=h.pack()
+    with pytest.raises(ValueError):h.append([[[[1]]]])
+    with pytest.raises(ValueError):h.append(list(range(10)))
+    with pytest.raises(ValueError):h.append({"new":torch.zeros(1)})
+    assert h.pack()==before
+    b=h.pack();d=hashlib.sha256(b).hexdigest()
+    with pytest.raises(ValueError):TensorTreeHistoryReader(b,d,max_nodes=1).frame(0)
+    h2=TensorTreeHistory();h2.append([[[[1]]]]);b2=h2.pack()
+    with pytest.raises(ValueError):TensorTreeHistoryReader(b2,hashlib.sha256(b2).hexdigest(),max_tree_depth=2).frame(0)
+    cyc=[];cyc.append(cyc)
+    with pytest.raises(ValueError):h2.append(cyc)

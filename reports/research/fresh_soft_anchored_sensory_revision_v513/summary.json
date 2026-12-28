@@ -1,0 +1,1358 @@
+{
+  "asset_hashes": {
+    "Train": {
+      "md5": "20959b8e626244a1b502305a9e6e2031",
+      "sha256": "1a54ee392a5e5082a0bef52911cd9211f63b950a4905ccd8890553804d3335f9"
+    },
+    "Test": {
+      "md5": "69ca8762b2fe404d9b9bad1103e97832",
+      "sha256": "6ecfd5d85dbb49a631961d8dc3101871c5be53e645004ee34064f6557d169f09"
+    }
+  },
+  "matched_inventory": "reports/research/fresh_slow_predictor_v399/inventory.json",
+  "runs": [
+    {
+      "seed": 5101,
+      "actual_native_ticks": 7200,
+      "actual_native_spikes": 4241,
+      "old_train": 30,
+      "new_train": 30,
+      "records": [
+        {
+          "mode": "old_only",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.0,
+          "old_source_rms_score_drift": 0.0,
+          "old_test_agreement": 20,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 11
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "append_unconstrained",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 1.4737301971621397,
+          "old_source_rms_score_drift": 0.40684340257228385,
+          "old_test_agreement": 1,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 1
+            },
+            "new": {
+              "n": 20,
+              "correct": 14
+            }
+          }
+        },
+        {
+          "mode": "joint_refit",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.06105666994745204,
+          "old_source_rms_score_drift": 0.011055531945334462,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "mode": "anchor_1_per_class",
+          "anchor_count": 5,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/1/18494.bin",
+            "Train/2/35444.bin",
+            "Train/3/12464.bin",
+            "Train/4/42953.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 5,
+            "anchor_rank": 5,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 5.440092820663267e-15,
+            "rounded_constraint_error": 3.985511817794496e-08,
+            "new_residual": 0.007661555562109032,
+            "new_raw_ideal_residual": 50.746929794403265,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.25279419712629,
+          "old_source_rms_score_drift": 0.33552607006302815,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 4
+            },
+            "new": {
+              "n": 20,
+              "correct": 11
+            }
+          }
+        },
+        {
+          "mode": "anchor_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 4.9710235927591384e-14,
+            "rounded_constraint_error": 4.789507396241177e-08,
+            "new_residual": 0.010457072579535948,
+            "new_raw_ideal_residual": 50.746929794403265,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.2341240902807649,
+          "old_source_rms_score_drift": 0.29568153870571556,
+          "old_test_agreement": 8,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 6
+            },
+            "new": {
+              "n": 20,
+              "correct": 9
+            }
+          }
+        },
+        {
+          "mode": "anchor_4_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 9.546530232995565e-14,
+            "rounded_constraint_error": 6.942051830605145e-08,
+            "new_residual": 0.023910764391302082,
+            "new_raw_ideal_residual": 50.746929794403265,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.1242643811117337,
+          "old_source_rms_score_drift": 0.2218842792798554,
+          "old_test_agreement": 11,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 9
+            },
+            "new": {
+              "n": 20,
+              "correct": 11
+            }
+          }
+        },
+        {
+          "mode": "anchor_all",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/0/07814.bin",
+            "Train/0/12881.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/1/09111.bin",
+            "Train/1/20853.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/2/02185.bin",
+            "Train/2/12952.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/3/49021.bin",
+            "Train/3/47158.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin",
+            "Train/4/28824.bin",
+            "Train/4/55324.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "anchor_rank": 30,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.757621825859701e-13,
+            "rounded_constraint_error": 7.168162727277938e-08,
+            "new_residual": 0.05714124712082723,
+            "new_raw_ideal_residual": 50.746929794403265,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 7.168162732829053e-08,
+          "old_source_rms_score_drift": 1.9104980841940464e-08,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "anchor_rank_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/02397.bin",
+            "Train/1/09111.bin",
+            "Train/2/12952.bin",
+            "Train/3/53157.bin",
+            "Train/4/39111.bin",
+            "Train/0/33848.bin",
+            "Train/1/15398.bin",
+            "Train/2/02185.bin",
+            "Train/3/49021.bin",
+            "Train/4/42953.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 8.767986336977174e-14,
+            "rounded_constraint_error": 5.6092450739786415e-08,
+            "new_residual": 0.009678706458771127,
+            "new_raw_ideal_residual": 50.746929794403265,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.1199987449667514,
+          "old_source_rms_score_drift": 0.2900396855891043,
+          "old_test_agreement": 5,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 5
+            },
+            "new": {
+              "n": 20,
+              "correct": 12
+            }
+          }
+        },
+        {
+          "mode": "soft_all_0.1",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/0/07814.bin",
+            "Train/0/12881.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/1/09111.bin",
+            "Train/1/20853.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/2/02185.bin",
+            "Train/2/12952.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/3/49021.bin",
+            "Train/3/47158.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin",
+            "Train/4/28824.bin",
+            "Train/4/55324.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "new_rows": 30,
+            "retention_weight": 0.1,
+            "energy_balance": false,
+            "retained_max_score_error": 0.3198020954499575,
+            "new_residual": 0.033025543902925586,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 0.3198020954499575,
+          "old_source_rms_score_drift": 0.06282000567240384,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 7
+            },
+            "new": {
+              "n": 20,
+              "correct": 12
+            }
+          }
+        },
+        {
+          "mode": "soft_all_1",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/0/07814.bin",
+            "Train/0/12881.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/1/09111.bin",
+            "Train/1/20853.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/2/02185.bin",
+            "Train/2/12952.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/3/49021.bin",
+            "Train/3/47158.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin",
+            "Train/4/28824.bin",
+            "Train/4/55324.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "new_rows": 30,
+            "retention_weight": 1.0,
+            "energy_balance": false,
+            "retained_max_score_error": 0.0610566703234392,
+            "new_residual": 0.052163989066104414,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 0.06105667032343917,
+          "old_source_rms_score_drift": 0.01105553102906876,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "mode": "soft_all_10",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/0/07814.bin",
+            "Train/0/12881.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/1/09111.bin",
+            "Train/1/20853.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/2/02185.bin",
+            "Train/2/12952.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/3/49021.bin",
+            "Train/3/47158.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin",
+            "Train/4/28824.bin",
+            "Train/4/55324.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "new_rows": 30,
+            "retention_weight": 10.0,
+            "energy_balance": false,
+            "retained_max_score_error": 0.00697453799465908,
+            "new_residual": 0.056572863482772226,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 0.006974537994659108,
+          "old_source_rms_score_drift": 0.0012324244752546047,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "soft_all_energy_balance",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/02529.bin",
+            "Train/0/02527.bin",
+            "Train/0/33848.bin",
+            "Train/0/02397.bin",
+            "Train/0/07814.bin",
+            "Train/0/12881.bin",
+            "Train/1/18494.bin",
+            "Train/1/15398.bin",
+            "Train/1/58277.bin",
+            "Train/1/15558.bin",
+            "Train/1/09111.bin",
+            "Train/1/20853.bin",
+            "Train/2/35444.bin",
+            "Train/2/03143.bin",
+            "Train/2/52502.bin",
+            "Train/2/07934.bin",
+            "Train/2/02185.bin",
+            "Train/2/12952.bin",
+            "Train/3/12464.bin",
+            "Train/3/21286.bin",
+            "Train/3/36133.bin",
+            "Train/3/53157.bin",
+            "Train/3/49021.bin",
+            "Train/3/47158.bin",
+            "Train/4/42953.bin",
+            "Train/4/22000.bin",
+            "Train/4/39111.bin",
+            "Train/4/14638.bin",
+            "Train/4/28824.bin",
+            "Train/4/55324.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "new_rows": 30,
+            "retention_weight": 0.9018200113619191,
+            "energy_balance": true,
+            "retained_max_score_error": 0.06672019322245593,
+            "new_residual": 0.05170151043776232,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 0.06672019322245595,
+          "old_source_rms_score_drift": 0.012115584950431474,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        }
+      ],
+      "actual_source_receipts": [
+        {
+          "index": "Train/0/02529.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "44ab3cee34b942ef4b1af48bcbbdc0d54084f5fcf3ee4c114ca017027b6e7d58",
+          "native_raster_sha256": "1c8f44a726e66a923791f4ac51df9c40d4b2848b9ced6388f60548dfab939df8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/0/02527.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "e2a6e508383013bcae6ad2a80a17ebedb5afc0ce4677f8eff4d8a73531e503b2",
+          "native_raster_sha256": "6f4c1c197d2f43049e26e355e4215a4b365533aa707e356772c371a3dace8f49",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/0/33848.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "72438bdf3c344b63b4ddd6ca5b6848602572278abbf48bff28c9cd0fd4fd15f6",
+          "native_raster_sha256": "4eb4a1b81b04d5adef1be9e8b65d7352df3625be1fbaf5d98b0962154e1eaa93",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/0/02397.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "289a13e3dc4a54a5612138de104ccc803d7873e0986cd7da915fe6c44ff9eb15",
+          "native_raster_sha256": "113242d10bff803e3514fc446dca0a14bd2c942be6606a18537980c6cd45b754",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/0/07814.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "f800020b45b35c2d7386767d5bb1960f70c0771e6b55ce299210ad2b82984fbc",
+          "native_raster_sha256": "0a605e8746c70b2b117c5e12125f353dd0f69ca9b3a46c482b142117a67aeda8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/0/12881.bin",
+          "split": "Train",
+          "label": 0,
+          "input_sha256": "33f91c632de16cd0eb517689b1c6d833127999e029e195b31454cad84dc7f028",
+          "native_raster_sha256": "8f8c5085bf475ce7b22f79009052fee927069247127ca9891d3af8927e580e17",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/18494.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "01159be1444fc9552d4dd98544376a9ffc1c6e8ec923405ea68f73da26a17b7b",
+          "native_raster_sha256": "ac675e08019f8f3217816920f42f0f91d44625a98e1ad248a24aa72332e27939",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/15398.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "54a6f5756c07c549f3b37097dceaecb7ef004f7dde7054d1fb9e91d429704de5",
+          "native_raster_sha256": "8ac4e6be755485b240bdd2715f06cc0f636ba81e8dc5503c417b490a8eeaed1c",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/58277.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "cd203c93b04ceff46c05f44d6deddd923e629ffd33dd41ac42a82a87d73336cb",
+          "native_raster_sha256": "9d8737a4bd4ba61b0df844326ae5bcd043cb88ea1a9cf2c9a6a4fff5aa57bf67",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/15558.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "48c7efa4d3733769fed6096621700b6a8ececfbed7f5eac262bc1df6646a914b",
+          "native_raster_sha256": "0d8409fe1a724568c913a39a4762e6787754afdf2679ac7a2f44215bf1f5ca8c",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/09111.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "933d12ba67cd5f1eb9348356fb690d73fba6bb741d4ccc8187037ef04fd6b9b4",
+          "native_raster_sha256": "b6ed4de16de2ba7ccfc4284d90955d3ffeb9f455787f30c872386412c105a87b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/1/20853.bin",
+          "split": "Train",
+          "label": 1,
+          "input_sha256": "270c9dd389417ee2fda11cd075f14dee4f5ebc0e7673ad9c4cc1011047f3a635",
+          "native_raster_sha256": "87a4f05e4e30cf9e0aebb87e324ac9fcedd5973f7d2164de78fffbd93ed17bc2",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/35444.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "6bc4ad77d03a0d1f94b70ee234692d12f5145f66154fc91d1a01ebaa92b5dd7d",
+          "native_raster_sha256": "7c17cb68bce728d2d8aed449b007c44c9251568dbd1c4f1694724116be695836",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/03143.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "45d29e2f2d054eb11414a574d1d83e5d8aff20bf4a9ab65b8521b7b765b58c62",
+          "native_raster_sha256": "8e03bbbef6797df82e72e7925d4017eb72912663ed3f0b55434f97b419535865",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/52502.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "97b901bceaeaa02948a3b66040d9b73a82c7d1e65222d8f3c8889771dbb54d81",
+          "native_raster_sha256": "1fcbf83007544ce457d4864d62408b5f80ba9d23da94246b2f590c072f21dc4a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/07934.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "00e41d2e232ac60f10848784ea5beae2f7355c51f9aac8ae1f1c406ed8d47f19",
+          "native_raster_sha256": "31de9085fa5a199c1139d0eab41ce547fe69ba3e6a10eaa73682d7c1af78e2fb",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/02185.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "5e2b5d8159f114abc2f780249083662ecdfe7d2dd4702a6c4687580c64598ac5",
+          "native_raster_sha256": "cb7bb953a20fac4ad3566ae24e993a3fa0e4eaf0badad7b318ceb330014dc71c",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/2/12952.bin",
+          "split": "Train",
+          "label": 2,
+          "input_sha256": "a50d0f6a3275a4ccb785627904d449be483b2b76f815f06c371bc1c003bf3922",
+          "native_raster_sha256": "793d97b9183c3da821484afb7abb8a9f18e481ce31b38a83206681d23c41a923",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/12464.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "0990d189d0c1f989cfec0513c067d8200c98e22fefd27958b31b194c421b2336",
+          "native_raster_sha256": "cbd56aa7214cbc1207775c797d329a05bde602e2fc285e9d91b6365a9af20c1a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/21286.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "fdf60aa79900bdeeb662f74511c2bda4cdf567d2ee36144d6de2ad541f849e22",
+          "native_raster_sha256": "1da1fb57b51dbdc8beda29b9a413647372e8369c4b2ac8b0848350d6fe8fe9c1",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/36133.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "807ee8d65bed82a0c0912f43806bdcf6d9ab3b26933466544e8149476b591489",
+          "native_raster_sha256": "c995820e73c9b277a4be41b9698e8babca91d032021d47956c3e28917296db21",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/53157.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "7e28024d71950b29d075ea1b579420dc396bd84144f52a0720de3679ad796d33",
+          "native_raster_sha256": "87a1f86cf69831895bde6888076bf46b2b681c7fe92e91813944d92f581ec266",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/49021.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "c65906a21ea3e14ef732ff53f0cae04a41ed1ac3fb108b6db41b4f36dcc2bd52",
+          "native_raster_sha256": "8247c978afe395cca6e1ddd0b5b3f2fe62571763757a5468774c92fca0b6b9b3",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/3/47158.bin",
+          "split": "Train",
+          "label": 3,
+          "input_sha256": "24805e73f46122d587264976aca0fdd359d83360bc9a84d4c20036256788bbb5",
+          "native_raster_sha256": "dfde975c082848210410e3e1f631d9acd102d27f24e5152deb817190886ec697",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/42953.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "50e48a7895c3db1595f34e64383e6d421f4627ca8c70472b9bf2ad9a58be36d8",
+          "native_raster_sha256": "3dd8ca47df198b0234c881fb4c04a1458bd3e9d6bb0057b46c849474f12310ca",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/22000.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "7b8333194960ef8dc01b0a2b551408266dde1a971107c70db43a6dad66d35d38",
+          "native_raster_sha256": "3c613dbc4a4e402a4559a8af1f899a8e6d724246ca5c1f250e03108a143c55e5",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/39111.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "498c3b78b5323bf74eca906d0d9f6308cc34790d4b3b51def4573600bfc2b877",
+          "native_raster_sha256": "7a9547ab8b736e94e1e190565bc4bde1ad336d04d45113760d61a6dd5b8d903b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/14638.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "4c76d845945bab5cc404e09e2ba9bb1e9ab62744ac348bbda1e6b92dbe53b43c",
+          "native_raster_sha256": "dbbf5e4402e6200b13377a7b6809c8939b69402b764583baef27d2e78c9b6666",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/28824.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "5f68691169b1afd0f534781885de93b50a2a910a5c64e8cdaa1c314fef2fac0e",
+          "native_raster_sha256": "7c30e6a2ba8902e121c72e091e35c86a900505cb10b7dbc04fdd74a1a4b3df61",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/4/55324.bin",
+          "split": "Train",
+          "label": 4,
+          "input_sha256": "4c5b3ede734cee778819be207d9aa8d2ddbbf84c0f9a117e0d0f30876bbcd371",
+          "native_raster_sha256": "8dc4abaae9b4a2da53b42207dbd68729d7053767ea308762a66ac7f512a6171b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/38793.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "5fc563f6ab4f9968c1da8cbff68ac95360cb83e6ae1690f2bb4a512475de1e27",
+          "native_raster_sha256": "0a45114a7eece34f130eb27a412d5e3acf83081c177a1f5db076d46801512c4a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/55805.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "fb7559e1ceb9ddf690bcece2bb4ce8b5e319bbc5b24e2cf0f434c9822e91ebcf",
+          "native_raster_sha256": "18ad39c6d836e52c581a95803bb8e2b2b708a427a68a05cc1f90d62b3c1e1420",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/29831.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "e92ae67c2191926ad690d8e139656e4f83fca2535509795937afcf6bdd442641",
+          "native_raster_sha256": "ddbe54afd8123325528d33b087e4d190d93f9006b07dd3e72f7df9b5bc156118",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/13822.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "269c2a6ed98ed3faabea4c7b0668d0ff1c106a84a6a30f9803da72cda16a24e9",
+          "native_raster_sha256": "5635fc495d84bc00c0fced207ee3a1cc434c4e031fddff1becb564a57f80f2af",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/01357.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "d0af4b02e72b6cd8700f5e30a9ca2ae4bb173e3bf223bc91cc10d9ba463390eb",
+          "native_raster_sha256": "905cf63eab47d8ba2113b7a4d050df926585ae178466142001fc319845f85e1b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/5/38774.bin",
+          "split": "Train",
+          "label": 5,
+          "input_sha256": "3a3393722bfcaa7f41e88dc58bc9d8e9b47d24dcfd501d6a8459877600eea65d",
+          "native_raster_sha256": "ff77c82c262f7fd49136ed1f108c31e5e0fa5093072cfcfd69b885d344d49fc6",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/01258.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "c9525a880cbd3c9dc70e2bff46cca433dcc8a7704be47622765e8402fdc28fcb",
+          "native_raster_sha256": "d89b6cf1b50f62fc01a2606d0ffbe7f146ff61198f1d2fbe0488ad000b1d28ea",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/01160.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "71c160455b8cdc2cefa475cd75eeae696d5c4a5c47fe4cbfc0049651e2c65c22",
+          "native_raster_sha256": "87a3c306df64438ca33e98fd7e723e2bbd5d03dccf92a9c7fddd03f6baf8cf24",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/22192.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "3b209c24259df0d8812d120782ac7102b1b5019133a91b74d257e5c7472bb0db",
+          "native_raster_sha256": "6cb73a0fa71640dd3715877895c7c110dbe6121685f6340c1da9b74d154e0db0",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/33487.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "d75b798940fba1d938fcf2330cc11ec555a286ffa9041fb0ca18bc6c82274238",
+          "native_raster_sha256": "cc038de9a4feb5fffc34cc8f1b496ff90462683caddb165961537b5540e8d78d",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/39948.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "a695b7feaa9e0b41e7c1bec919d8f7b99dea83b70c92422e1f6e8fa1c14348b5",
+          "native_raster_sha256": "33aab3157a878cf7a5f979ab5e0a789215d90de2436a98a8af51a5c024851b5f",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/6/59842.bin",
+          "split": "Train",
+          "label": 6,
+          "input_sha256": "77300bd4a09106fe623215787accc18f93c1be793cc4d8642212a60795d62c99",
+          "native_raster_sha256": "6c42ff1359d391dfe5f3acf5c31093a186534e947addd9eacfa7f2f5d48adf28",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/39535.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "d537111da1aa4af245ec37c3297e22ae08745f0f6fd954a5fd679e006a12c30d",
+          "native_raster_sha256": "23c1beddf4ee5207cfb9134a5b18c07271ab1f158156fdf4cce4c9f1b9eeb391",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/39061.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "f3474df4f4fb7e5f10fab7940025ca81f1d515432893b5943327ac5988df5d78",
+          "native_raster_sha256": "f2a64770683b39b3f85f476e3e7fb8d8c8592e0c7aec1a2f44c9b2c44435bf8b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/57610.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "c44464413597242f6c3bbf41c34e21a7ad623e952e6ca36988ee28ec4551db29",
+          "native_raster_sha256": "01b945e03289844bb5ad3d293b40acb2d65202ef17e64d22b741fa4f40627e42",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/45952.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "a4dc86a3a9706f5a2e42e1177f5a8b38c08855db4d1e902e0374f28a6c19a736",
+          "native_raster_sha256": "810c25b0a82d2e35dd705145c91f1fdc8ae48265064115ce106303a0a9aea890",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/57045.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "32a8fa09b77955bfb67548c3ed6dad6207b50e3a8627b527bfe4e60f1ab1215b",
+          "native_raster_sha256": "6ca79a237e3a113083a035f8e0ff5af6e0cba635bbd258fd6f0178c5e6e4a616",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/7/13124.bin",
+          "split": "Train",
+          "label": 7,
+          "input_sha256": "b9fc6f7b6c553576e03633e5a66ccd67e2b805b4b6b8d9f35f6949700f553d25",
+          "native_raster_sha256": "826b85bfac933d5689860a7fb3ec05469e80b59a0fc13bc4288a69ede66957c8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/43755.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "a646f8d57f3f86d5255394645b9ce838b7e548ba322f1bac0a14a0bd22174052",
+          "native_raster_sha256": "935d6e3ffc821f00f6ba23abc1724a9fb1f5040f772a1bfcfbd35a7ff0620933",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/16173.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "06bd33a83b16b77a468f2d2c8e1ca1b11375a26e53ffa35412643c616fe15566",
+          "native_raster_sha256": "b3901e45d6c0b4030377c8f04d6dbee0b3f95d8460ec232f84066107e3439ce3",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/20522.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "465296d1eec3bd6a3526502ce3cc4d17e574f290e278e29908aa2d756c48342d",
+          "native_raster_sha256": "a246e73905f1574e1505416135dcd1212eca66babb0391900b312bf17225aeb8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/14481.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "382e061d3b18a31298fdb27fedf2d2a3fb7badc5fa4e4671466177a7a407e462",
+          "native_raster_sha256": "eaf72cb2eb842e2cb4110f20ffc8160b5f63737b8231b47bfaee74af7c2685da",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/58658.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "3612fd71cb051d3e1b845fe6b50ffc307bcd08696db52c255fee5232aebf5b80",
+          "native_raster_sha256": "9a00fccc83536b16a0c76603732d47b5d34d1bd9c4409270afadc9c760869c77",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/8/12610.bin",
+          "split": "Train",
+          "label": 8,
+          "input_sha256": "d24cbb035ad5ea977cd2ad717671b235f2499ae6ecac44d7f6dd964fa73d0429",
+          "native_raster_sha256": "caaeb5817dc6716d3070b797cdbe5477ddb101b465ed411c42a52180de3bde10",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/54056.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "79bbc817119ee9fdef2d7b1548ac7621cbd93ec32bf87d8537090fc490e676b7",
+          "native_raster_sha256": "f8520fc58d702997d5f30f215d09f9e6b8b5832ff6bae4916d00945c60567c6e",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/20639.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "ea57ef0864210a748e66d15545c88e05482249be878d9d82efdf9132c6532bf4",
+          "native_raster_sha256": "394da56271b8a7d2d36b9796c376c96aaff09a5679bc12040b996936a94ff442",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/54579.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "46a29801cbc31a2ee5dfc2d2cef29fc825811fe163d76da8963baaadcc787715",
+          "native_raster_sha256": "40610ef0bc43ab868897d708a0bfd057c9f69b7f1d62d6167af734919641cf0a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/12826.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "9f5ecf4107c9d42f5815e11fef5c1402bf69ee1ffc494f15f5994c70b5de460e",
+          "native_raster_sha256": "69dca4169b95b00be72c914fe5080186539fb44bdf00e665968afc35f44c9729",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/15594.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "118f973bb18d5a8765b8c1b2b8c7e9861df9d75f8bccaac8d830755b2393de17",
+          "native_raster_sha256": "3a9c99fbfc9676233a57c5a4062a19efa0da69c7b8cab616378aa5014201e722",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Train/9/18698.bin",
+          "split": "Train",
+          "label": 9,
+          "input_sha256": "9b1f7e64bba92e6c5e5d3eb502bbf7c81f9e64e03521339da775411306f6972e",
+          "native_raster_sha256": "4dde0266d011f9dbda15199562f2afbb402799430db823cda9e1672d9b9d66ac",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/0/05953.bin",
+          "split": "Test",
+          "label": 0,
+          "input_sha256": "db7db85253201ebf7014d08257895a3d73521925d5d7d3d097304517796c8a24",
+          "native_raster_sha256": "4834c6ef2aec1b58c3be70987e633ca234b266897e4710439bd7d5629d12415f",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/0/03941.bin",
+          "split": "Test",
+          "label": 0,
+          "input_sha256": "2b08093844687830abf33e9f10a7b052d03a1fa561c15ceb21c0f67d688a0d0e",
+          "native_raster_sha256": "9d452373b75ebd88e0550e432db275a36c66519140352c7441f15091ffeb4089",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/0/02945.bin",
+          "split": "Test",
+          "label": 0,
+          "input_sha256": "032f8b239bfe476ee9ee4834d86d97dafa677a3de0295ba3bba10c6491df532b",
+          "native_raster_sha256": "02d6ead38204373982ecadd1cf2b498bf658e6fa2685d3468f6006c620238494",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/0/07382.bin",
+          "split": "Test",
+          "label": 0,
+          "input_sha256": "471bb9154cb65d933e43688dfb3db3932e3b24e72f9b9a876cd5a1a73a75ecb3",
+          "native_raster_sha256": "d7da488e6abb80bae38a51bc2d9ae2ba8f9648f15f4cf51c54c28802566f24be",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/1/01084.bin",
+          "split": "Test",
+          "label": 1,
+          "input_sha256": "91eb9c2b59cb5465c71b7fee778f9cc4a8074917adc4bd65d5e88ec4ce4a9473",
+          "native_raster_sha256": "7ca955435d4079205c3eeae855b72c82846382f3ce8ef02a9062580051dd8384",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/1/02758.bin",
+          "split": "Test",
+          "label": 1,
+          "input_sha256": "d765c706a87b59d618fee745939a9cacf2fb053f943fadc6ed73741b705fcecf",
+          "native_raster_sha256": "c12a02f8247a18e5995692cf363f98d702917c27c1cf17a4e8d721835867b079",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/1/01940.bin",
+          "split": "Test",
+          "label": 1,
+          "input_sha256": "0290ba2cc0166a7f1dab1e66a8e70ecc97f55013a6ed665434687d504dbfd5f0",
+          "native_raster_sha256": "e9e912d333503344745e4d0f7f13af372bab5eac234ee2eaee36af705f17d411",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/1/00755.bin",
+          "split": "Test",
+          "label": 1,
+          "input_sha256": "78c75896673512dbd8de3bd1d7468033f106e1f780ca287f6b8ec0445b9525e4",
+          "native_raster_sha256": "cdaf68b5dfe2914a59c3e8add4562dd4a3e160284e57790f5e055935a7519f46",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/2/05495.bin",
+          "split": "Test",
+          "label": 2,
+          "input_sha256": "314e28254452becca9365927cdf4fc5fa56e4c186f464491318498dbdc4c68e9",
+          "native_raster_sha256": "3b141e1345ff010ad34d84d136e88f5a2072edb2d58ea194b88977391b40e789",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/2/04806.bin",
+          "split": "Test",
+          "label": 2,
+          "input_sha256": "cd529abaa5388e67ba1b0044235cc077d2ce62bf13e2fff5aab1c50e254d8f63",
+          "native_raster_sha256": "6996ad243fb8d78dea179ecf4e3c67cdcc0c71ca659ffe24bf2e3bcb93b65c2b",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/2/09905.bin",
+          "split": "Test",
+          "label": 2,
+          "input_sha256": "312958a0a1df972bc8296b522a45d66bc17d722a121d8721f9687a298feea03d",
+          "native_raster_sha256": "5e34212e82f6ce1f104509bbd2373981c1a207676d02f24f6711204fb046104f",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/2/01413.bin",
+          "split": "Test",
+          "label": 2,
+          "input_sha256": "2889195e4abb4a72f26c7aecedf1f18f4a54a62eacdef2886cb1185d5de39ece",
+          "native_raster_sha256": "9b8f7b041f9d30800d10c50a0b8be109ddec0dac87713a8db6e08f3de32477a9",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/3/07011.bin",
+          "split": "Test",
+          "label": 3,
+          "input_sha256": "133e424d8eeeef2f2870dc9fded11a04264f64576764bd6de15c77772026b8e8",
+          "native_raster_sha256": "89c564e4f833f4923e88ab2002f75b71751dfe5d66f532fe8b04239e0e71aba5",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/3/05330.bin",
+          "split": "Test",
+          "label": 3,
+          "input_sha256": "f4b814d110022addd6f73cbca11f937d6b7e97745ad9d31c4768532b0a3165ce",
+          "native_raster_sha256": "623815e7d39e77e2ec8efa66fd24eb8a0967ae92dbdad171a68823aff42795b9",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/3/02512.bin",
+          "split": "Test",
+          "label": 3,
+          "input_sha256": "73c6312e4794faac7a16ef9734e84a7459ff5113a10fcfb45eeb2404ee8a62a7",
+          "native_raster_sha256": "885dc49e3595a2b56b59237103add51d6979442307a8194284f844ceac66f2e0",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/3/08562.bin",
+          "split": "Test",
+          "label": 3,
+          "input_sha256": "7e93b705f619b33b5b755240d7281c2c1dcb47ea5e8ae8bd4ce87015c885339c",
+          "native_raster_sha256": "735b5384dec450e95918a47adee25942e1705c0c52cb586193808a756d5e6700",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/4/05261.bin",
+          "split": "Test",
+          "label": 4,
+          "input_sha256": "25bb67c55b949e2e1e0724cb13d188f848384b17059b42793ce5495f4bbeca89",
+          "native_raster_sha256": "253fe4730c8fed8a1be678b211ff2d1383001d4ae302797908780a61bd4f81f9",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/4/05085.bin",
+          "split": "Test",
+          "label": 4,
+          "input_sha256": "f4a64cc6c1aff6209b769e19fdc58e00e3a7c2c46d29f97275770fb6ea9889a8",
+          "native_raster_sha256": "05103e51128ff91575d912b96aac385c7d24c39983a7d3cde3064c2f53cf5e14",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/4/05889.bin",
+          "split": "Test",
+          "label": 4,
+          "input_sha256": "6e8b35eca87e8130efc4d3edf7280920efdc33637013a25f2435154f82ce1c1a",
+          "native_raster_sha256": "44746050752c9dc3b51bb04b90c3d49991996dd585c3472a514c3fc15897ef73",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/4/00932.bin",
+          "split": "Test",
+          "label": 4,
+          "input_sha256": "2870a5a14c01ab01918de936b168d2c6449f2a541aaa1186b86d0b49498dd56e",
+          "native_raster_sha256": "737999429193cd6973e2d7573392fa2b8603eb7fdd7934d4ff958130dfed959a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/5/00867.bin",
+          "split": "Test",
+          "label": 5,
+          "input_sha256": "7ef63b19712b49acdeb32ca8acd78fd38046c480bd45c5f6106923e5091b18eb",
+          "native_raster_sha256": "925182e05914424769a0b38ca19e2023dfd1c734b1fb36111f653b40a2472c82",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/5/03120.bin",
+          "split": "Test",
+          "label": 5,
+          "input_sha256": "a8642674f2159e69319826cc72d741b59abf83164b77fada1ef5beab70ae6ed9",
+          "native_raster_sha256": "4d7ee2710b915255219f37db177caec62da56e5fbb50e2f5e37b467f70883659",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/5/06601.bin",
+          "split": "Test",
+          "label": 5,
+          "input_sha256": "664100cf7431763881c0c798909ceb9b7c06f6415db427ac032b98b5bac80b89",
+          "native_raster_sha256": "2bfb034b6eb2c4783713c1fddd701084ffb29905a35963444a4b76cbf78a0280",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/5/04341.bin",
+          "split": "Test",
+          "label": 5,
+          "input_sha256": "70634aa35d016d0786e0630c6f1c51fb78e9bd105171ecc7fbd4396be06057b7",
+          "native_raster_sha256": "bfc6540e931b026db4b9b9c39dfc7f164de0a79f3fa8f8e03ab86defddff82dc",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/6/01492.bin",
+          "split": "Test",
+          "label": 6,
+          "input_sha256": "74b29b7eb5f7a13208d276f2db550ccaa688f6706d2476663bd0cf567794f56c",
+          "native_raster_sha256": "644fa734e24d3a39676f41ec1104a9f4c567ab990679be284091bed303e61e7d",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/6/08745.bin",
+          "split": "Test",
+          "label": 6,
+          "input_sha256": "a53045e6272b5d6f98827e75e1f697da816caf9018e7b4121b84a0d9cb0dc20a",
+          "native_raster_sha256": "6af995e3eb29bc232e6473b7b47d3721313ac4fd580ad95f6b55a60affbd56f0",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/6/03429.bin",
+          "split": "Test",
+          "label": 6,
+          "input_sha256": "fe0628d64c33487577efebcb24cd440abdf45fdbf3b6987c01efc2e879d68ac0",
+          "native_raster_sha256": "21c46159f5d7b2a82b5a86a13aed1274d1142707c217101ffd025773ab7a972a",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/6/04695.bin",
+          "split": "Test",
+          "label": 6,
+          "input_sha256": "85413986eb33545376fcf61f7cb40bf1bdae8e13c5e053b45ce79da998be3204",
+          "native_raster_sha256": "2fc1b3cf017f2d0c688db797bfe9659f1df300c708fbb55f1dbdf5f66ff44888",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/7/04152.bin",
+          "split": "Test",
+          "label": 7,
+          "input_sha256": "33385394adcf4a2697c3f769afbad69b66fe198ccfe716785940fd7fcfba6be3",
+          "native_raster_sha256": "566201884f84f4b1e13158484d8022430e91b8ba0b3a8ea07bd4ba5fb9d984a8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/7/03879.bin",
+          "split": "Test",
+          "label": 7,
+          "input_sha256": "eb47b29220dc10df8f6218e1bbfbd6f09a51e35445157246df65b7d21702f3d6",
+          "native_raster_sha256": "3de63bdc80221fd2c680104ee9152d77da855c0201029110a5a9437f6bc60272",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/7/07080.bin",
+          "split": "Test",
+          "label": 7,
+          "input_sha256": "d725320f1b7355e798cbb997bd559909d9f7fd1661abca123a3e8cdc570daac5",
+          "native_raster_sha256": "97b1b82513adab43da0eea126ea0e5c36b1b896be560e0e8678ff90b44f58597",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/7/09651.bin",
+          "split": "Test",
+          "label": 7,
+          "input_sha256": "728189120bc8f4dde3b5e39a95380f823abb4610385ebbc4e7d53ba138115ac3",
+          "native_raster_sha256": "1c501378586d56740284b9f56dbd2774ded0b347e74c7e3f0bf282fd21d7be75",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/8/00554.bin",
+          "split": "Test",
+          "label": 8,
+          "input_sha256": "4f67df5e818404e575ed618aca33eef77549b35fb1e94990e45d4dfc1d41b17f",
+          "native_raster_sha256": "0cfd83006fae0ef60224d972f37a9feb2daaa5251ec66ae49d9db721c0baa938",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/8/07310.bin",
+          "split": "Test",
+          "label": 8,
+          "input_sha256": "8485eeb2f84bdc3f34d1b9993917bab475b24bbc5d19e44c1c72c3c70b759775",
+          "native_raster_sha256": "06958bd4cd59eed9a1213ca9b4842e87b907c3524f71b8c7d3c6923a558860a8",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/8/03645.bin",
+          "split": "Test",
+          "label": 8,
+          "input_sha256": "aef911752332fabec7f1cacd962ad94642cdab4fc33026084b39e1ef7eb4df68",
+          "native_raster_sha256": "d11eb25dd793d0bdf9d29f30b72b80f2ad440bf9d4e781868b9de15b446d787f",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/8/03024.bin",
+          "split": "Test",
+          "label": 8,
+          "input_sha256": "0f4a04bd44b9623bc0fb7cf6624889ad4297e760b98e66856c376cca69ef40e2",
+          "native_raster_sha256": "271503beafedfe4a31faa5f7183ca2a99901ab30a3eab85c44eeff2028096bf2",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/9/02478.bin",
+          "split": "Test",
+          "label": 9,
+          "input_sha256": "3fe720430862fd6e10452a8b061020e3d306bd80d8c161dff1d3f00309b74ba4",
+          "native_raster_sha256": "7a8c8cf2d031f1859127192901da414b748b3f131440bbc126c721a0e29dc8e1",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/9/02927.bin",
+          "split": "Test",
+          "label": 9,
+          "input_sha256": "73450a460f0209d87120f907176dbd20f6779fba2f294a55ce61d0a1a2d0eba0",
+          "native_raster_sha256": "3760e00d8c2c661f5c6472d23379ae4a8fca3a4fd6ae5cc347de272e742cfef4",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/9/04175.bin",
+          "split": "Test",
+          "label": 9,
+          "input_sha256": "0fe508f23185a29b25e16aa4df9b9159c95fda12727ccadb01ecae0f522e9b67",
+          "native_raster_sha256": "6cbc525e5a43cc56baf25d37fc6d73a3762925f7a2d3f96d8901c8204844cc45",
+          "actual_ticks": 72
+        },
+        {
+          "index": "Test/9/03388.bin",
+          "split": "Test",
+          "label": 9,
+          "input_sha256": "fac85f13dbb12a897fe6e3e45efd2d7c37cb281a4fd3d7036ebe166c00622382",
+          "native_raster_sha256": "becfc048a01f749d9fa3ab418caacfc448f3f0c92407ee3abd549a2b65c25931",
+          "actual_ticks": 72
+        }
+      ],
+      "fresh_source": true,
+      "soft_source_penalty": true,
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}

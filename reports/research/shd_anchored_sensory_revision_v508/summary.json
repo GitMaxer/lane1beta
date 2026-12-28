@@ -1,0 +1,730 @@
+{
+  "asset_hashes": {
+    "train": {
+      "official_archive_md5": "d47c9825dee33347913e8ce0f2be08b0",
+      "hdf5_sha256": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1"
+    },
+    "test": {
+      "official_archive_md5": "3062a80ec0c5719404d5b02e166543b1",
+      "hdf5_sha256": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3"
+    }
+  },
+  "matched_inventory": "reports/research/shd_latent_stats_revision_v250/inventory.json",
+  "runs": [
+    {
+      "seed": 3709,
+      "actual_native_ticks": 14400,
+      "actual_native_spikes": 7945,
+      "old_train": 40,
+      "new_train": 40,
+      "records": [
+        {
+          "mode": "old_only",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.0,
+          "old_source_rms_score_drift": 0.0,
+          "old_test_agreement": 20,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "append_unconstrained",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 2.3992647212896476,
+          "old_source_rms_score_drift": 0.36206390694545365,
+          "old_test_agreement": 2,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 1
+            },
+            "new": {
+              "n": 20,
+              "correct": 9
+            }
+          }
+        },
+        {
+          "mode": "joint_refit",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.3724926751703841,
+          "old_source_rms_score_drift": 0.0826655927489243,
+          "old_test_agreement": 10,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 6
+            },
+            "new": {
+              "n": 20,
+              "correct": 6
+            }
+          }
+        },
+        {
+          "mode": "anchor_1_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            6102,
+            3146,
+            2154,
+            6336,
+            7034,
+            4368,
+            599,
+            7802,
+            6877,
+            1967
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.2796153026073398e-12,
+            "rounded_constraint_error": 2.4282428492949926e-07,
+            "new_residual": 7.53010075955131,
+            "new_raw_ideal_residual": 99.7507733578536,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 2.2839300903579716,
+          "old_source_rms_score_drift": 0.3044271624621766,
+          "old_test_agreement": 4,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 1
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "mode": "anchor_2_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            6102,
+            5970,
+            3146,
+            4508,
+            2154,
+            5751,
+            6336,
+            260,
+            7034,
+            4674,
+            4368,
+            1815,
+            599,
+            7467,
+            7802,
+            5027,
+            6877,
+            1486,
+            1967,
+            4515
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 5.710654171764418e-12,
+            "rounded_constraint_error": 1.933267756437651e-07,
+            "new_residual": 13.927894532846214,
+            "new_raw_ideal_residual": 99.7507733578536,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.2595899011651774,
+          "old_source_rms_score_drift": 0.21702104960834107,
+          "old_test_agreement": 14,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 4
+            }
+          }
+        },
+        {
+          "mode": "anchor_4_per_class",
+          "anchor_count": 40,
+          "anchor_ids": [
+            6102,
+            5970,
+            657,
+            4512,
+            3146,
+            4508,
+            7906,
+            7350,
+            2154,
+            5751,
+            251,
+            389,
+            6336,
+            260,
+            1513,
+            6894,
+            7034,
+            4674,
+            4460,
+            2353,
+            4368,
+            1815,
+            1389,
+            5019,
+            599,
+            7467,
+            4095,
+            6612,
+            7802,
+            5027,
+            5904,
+            7716,
+            6877,
+            1486,
+            2963,
+            3365,
+            1967,
+            4515,
+            1475,
+            7291
+          ],
+          "anchor_report": {
+            "anchor_rows": 40,
+            "anchor_rank": 40,
+            "new_rows": 40,
+            "protected_source_scale": 1.037865199331945,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.440410291042582e-11,
+            "rounded_constraint_error": 1.8315203566265925e-07,
+            "new_residual": 29.108468919776385,
+            "new_raw_ideal_residual": 99.7507733578536,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.831520355932703e-07,
+          "old_source_rms_score_drift": 6.214189236413808e-08,
+          "old_test_agreement": 15,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 9
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "anchor_all",
+          "anchor_count": 40,
+          "anchor_ids": [
+            6102,
+            5970,
+            657,
+            4512,
+            3146,
+            4508,
+            7906,
+            7350,
+            2154,
+            5751,
+            251,
+            389,
+            6336,
+            260,
+            1513,
+            6894,
+            7034,
+            4674,
+            4460,
+            2353,
+            4368,
+            1815,
+            1389,
+            5019,
+            599,
+            7467,
+            4095,
+            6612,
+            7802,
+            5027,
+            5904,
+            7716,
+            6877,
+            1486,
+            2963,
+            3365,
+            1967,
+            4515,
+            1475,
+            7291
+          ],
+          "anchor_report": {
+            "anchor_rows": 40,
+            "anchor_rank": 40,
+            "new_rows": 40,
+            "protected_source_scale": 1.037865199331945,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.440410291042582e-11,
+            "rounded_constraint_error": 1.8315203566265925e-07,
+            "new_residual": 29.108468919776385,
+            "new_raw_ideal_residual": 99.7507733578536,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.831520355932703e-07,
+          "old_source_rms_score_drift": 6.214189236413808e-08,
+          "old_test_agreement": 15,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 9
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "anchor_rank_2_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            5970,
+            7350,
+            251,
+            1513,
+            4460,
+            1389,
+            4095,
+            7802,
+            1486,
+            1475,
+            657,
+            4508,
+            389,
+            6894,
+            2353,
+            5019,
+            7467,
+            5904,
+            2963,
+            1967
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 40,
+            "protected_source_scale": 1.037865199331945,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 3.872901999102396e-12,
+            "rounded_constraint_error": 1.838222850950033e-07,
+            "new_residual": 12.850437535599216,
+            "new_raw_ideal_residual": 99.7507733578536,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.0642415087391015,
+          "old_source_rms_score_drift": 0.15226360968323288,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 4
+            },
+            "new": {
+              "n": 20,
+              "correct": 3
+            }
+          }
+        }
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 3719,
+      "actual_native_ticks": 14400,
+      "actual_native_spikes": 8003,
+      "old_train": 40,
+      "new_train": 40,
+      "records": [
+        {
+          "mode": "old_only",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.0,
+          "old_source_rms_score_drift": 0.0,
+          "old_test_agreement": 20,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 12
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "append_unconstrained",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 2.2683880265033416,
+          "old_source_rms_score_drift": 0.3688991956199511,
+          "old_test_agreement": 2,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 1
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "joint_refit",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.36009251061324093,
+          "old_source_rms_score_drift": 0.07847897724552094,
+          "old_test_agreement": 7,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 5
+            },
+            "new": {
+              "n": 20,
+              "correct": 5
+            }
+          }
+        },
+        {
+          "mode": "anchor_1_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            3715,
+            3167,
+            2532,
+            3026,
+            4839,
+            2609,
+            6631,
+            7634,
+            7597,
+            6534
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.4828069327954552e-12,
+            "rounded_constraint_error": 1.1339679018007587e-07,
+            "new_residual": 6.731654861655246,
+            "new_raw_ideal_residual": 96.47756775604422,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.7391209574771482,
+          "old_source_rms_score_drift": 0.3440419930531566,
+          "old_test_agreement": 5,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 3
+            },
+            "new": {
+              "n": 20,
+              "correct": 5
+            }
+          }
+        },
+        {
+          "mode": "anchor_2_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            3715,
+            7652,
+            3167,
+            7490,
+            2532,
+            2904,
+            3026,
+            1231,
+            4839,
+            1078,
+            2609,
+            4793,
+            6631,
+            7051,
+            7634,
+            898,
+            7597,
+            4453,
+            6534,
+            6998
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 2.5884294707623212e-12,
+            "rounded_constraint_error": 2.221990002687635e-07,
+            "new_residual": 11.731050546930856,
+            "new_raw_ideal_residual": 96.47756775604422,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.4553859737241701,
+          "old_source_rms_score_drift": 0.22183485420240973,
+          "old_test_agreement": 8,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 6
+            },
+            "new": {
+              "n": 20,
+              "correct": 3
+            }
+          }
+        },
+        {
+          "mode": "anchor_4_per_class",
+          "anchor_count": 40,
+          "anchor_ids": [
+            3715,
+            7652,
+            2664,
+            4106,
+            3167,
+            7490,
+            4495,
+            1021,
+            2532,
+            2904,
+            2698,
+            5927,
+            3026,
+            1231,
+            5741,
+            4894,
+            4839,
+            1078,
+            6138,
+            5713,
+            2609,
+            4793,
+            6686,
+            6460,
+            6631,
+            7051,
+            1869,
+            4496,
+            7634,
+            898,
+            778,
+            7369,
+            7597,
+            4453,
+            7093,
+            2210,
+            6534,
+            6998,
+            7574,
+            6213
+          ],
+          "anchor_report": {
+            "anchor_rows": 40,
+            "anchor_rank": 40,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.5956971854969026e-11,
+            "rounded_constraint_error": 1.8164636995943173e-07,
+            "new_residual": 25.423442686311347,
+            "new_raw_ideal_residual": 96.47756775604422,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.8164636961248704e-07,
+          "old_source_rms_score_drift": 5.542066132574396e-08,
+          "old_test_agreement": 13,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 1
+            }
+          }
+        },
+        {
+          "mode": "anchor_all",
+          "anchor_count": 40,
+          "anchor_ids": [
+            3715,
+            7652,
+            2664,
+            4106,
+            3167,
+            7490,
+            4495,
+            1021,
+            2532,
+            2904,
+            2698,
+            5927,
+            3026,
+            1231,
+            5741,
+            4894,
+            4839,
+            1078,
+            6138,
+            5713,
+            2609,
+            4793,
+            6686,
+            6460,
+            6631,
+            7051,
+            1869,
+            4496,
+            7634,
+            898,
+            778,
+            7369,
+            7597,
+            4453,
+            7093,
+            2210,
+            6534,
+            6998,
+            7574,
+            6213
+          ],
+          "anchor_report": {
+            "anchor_rows": 40,
+            "anchor_rank": 40,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.5956971854969026e-11,
+            "rounded_constraint_error": 1.8164636995943173e-07,
+            "new_residual": 25.423442686311347,
+            "new_raw_ideal_residual": 96.47756775604422,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.8164636961248704e-07,
+          "old_source_rms_score_drift": 5.542066132574396e-08,
+          "old_test_agreement": 13,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 1
+            }
+          }
+        },
+        {
+          "mode": "anchor_rank_2_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            7652,
+            4495,
+            5927,
+            4894,
+            6138,
+            6686,
+            1869,
+            778,
+            2210,
+            6213,
+            2664,
+            1021,
+            2698,
+            5741,
+            5713,
+            6460,
+            7051,
+            7634,
+            4453,
+            7574
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 40,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.6504922428772772e-12,
+            "rounded_constraint_error": 2.4842153351772867e-07,
+            "new_residual": 11.003308825568963,
+            "new_raw_ideal_residual": 96.47756775604422,
+            "folded_bytes": 21748,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 0.7519877111117752,
+          "old_source_rms_score_drift": 0.16002177120266023,
+          "old_test_agreement": 7,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 6
+            },
+            "new": {
+              "n": 20,
+              "correct": 6
+            }
+          }
+        }
+      ],
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}

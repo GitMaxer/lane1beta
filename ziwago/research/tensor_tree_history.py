@@ -37,17 +37,21 @@ def unprimitive(x):
     raise ValueError("invalid primitive encoding")
 
 class TensorTreeHistory:
-    def __init__(self,*,max_bytes=64*1024*1024,max_frames=1024,compress=True,compress_metadata=False,payload_codec_search=False,max_delta_depth=0,max_delta_frame_bytes=64*1024*1024,max_metadata_bytes=64*1024*1024):
+    def __init__(self,*,max_bytes=64*1024*1024,max_frames=1024,compress=True,compress_metadata=False,payload_codec_search=False,max_delta_depth=0,max_delta_frame_bytes=64*1024*1024,max_tree_depth=128,max_nodes=100_000,max_records=100_000,max_metadata_bytes=64*1024*1024):
         if type(max_bytes) is not int or max_bytes<1 or type(max_frames) is not int or max_frames<1:raise ValueError("tree history budget")
         self.max_bytes=max_bytes;self.max_frames=max_frames;self.compress=bool(compress);self.compress_metadata=bool(compress_metadata);self.max_metadata_bytes=max_metadata_bytes;self.payload_codec_search=bool(payload_codec_search)
         if type(max_delta_depth) is not int or not 0<=max_delta_depth<=32 or type(max_delta_frame_bytes) is not int or max_delta_frame_bytes<1:raise ValueError("tensor delta budget")
+        if any(type(q) is not int or q<1 for q in (max_tree_depth,max_nodes,max_records)) or max_tree_depth>256:raise ValueError("tensor tree structure budget")
+        self.max_tree_depth=max_tree_depth;self.max_nodes=max_nodes;self.max_records=max_records
         self.max_delta_depth=max_delta_depth;self.max_delta_frame_bytes=max_delta_frame_bytes;self.last_raw=[]
         self.records={};self.payload={};self.frames=[]
     def append(self,tree):
         if len(self.frames)>=self.max_frames:raise ValueError("tree history frame budget")
-        records=self.records.copy();payload=self.payload.copy();local={};keys=[];storage_owners={};current_raw=[];current_bytes=0
-        def encode(v):
-            nonlocal current_bytes
+        records=self.records.copy();payload=self.payload.copy();local={};keys=[];storage_owners={};current_raw=[];current_bytes=0;nodes=0
+        def encode(v,depth=0):
+            nonlocal current_bytes,nodes
+            nodes+=1
+            if nodes>self.max_nodes or depth>self.max_tree_depth:raise ValueError("tensor tree frame structure budget")
             if isinstance(v,torch.Tensor):
                 ident=id(v)
                 if ident in local:return ["t",local[ident]]
@@ -60,6 +64,7 @@ class TensorTreeHistory:
                     storage_owners[storage_id]=ident
                 key=data_sha256(v);i=len(keys);local[ident]=i;keys.append([key,list(v.stride())])
                 if key not in records:
+                    if len(records)>=self.max_records:raise ValueError("tensor record budget")
                     if self.payload_codec_search and self.compress:
                         codec,p=choose_payload(raw,v.element_size(),is_bool=v.dtype==torch.bool,search=True)
                     else:
@@ -83,9 +88,9 @@ class TensorTreeHistory:
                     if current_bytes>self.max_delta_frame_bytes:raise ValueError("tensor delta frame budget")
                     current_raw.append((key,raw))
                 return ["t",i]
-            if type(v) is dict:return ["d",[[primitive(k),encode(x)] for k,x in v.items()]]
-            if type(v) is list:return ["l",[encode(x) for x in v]]
-            if type(v) is tuple:return ["q",[encode(x) for x in v]]
+            if type(v) is dict:return ["d",[[primitive(k),encode(x,depth+1)] for k,x in v.items()]]
+            if type(v) is list:return ["l",[encode(x,depth+1) for x in v]]
+            if type(v) is tuple:return ["q",[encode(x,depth+1) for x in v]]
             return primitive(v)
         frame=dict(tree=encode(tree),local_keys=keys,sha256=data_sha256(tree))
         frames=self.frames+[frame];meta=js(dict(records=list(records.values()),frames=frames))
@@ -98,7 +103,7 @@ class TensorTreeHistory:
         return metadata_bytes(meta,self.compress_metadata)+b"".join(self.payload[k] for k in self.records)
 
 class TensorTreeHistoryReader:
-    def __init__(self,blob,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024,max_frames=1024,max_metadata_bytes=64*1024*1024,max_delta_depth=32,max_decode_work_bytes=None):
+    def __init__(self,blob,expected_sha256,*,max_bytes=64*1024*1024,max_decoded_bytes=64*1024*1024,max_frames=1024,max_metadata_bytes=64*1024*1024,max_delta_depth=32,max_decode_work_bytes=None,max_tree_depth=128,max_nodes=100_000,max_records=100_000):
         if type(blob) is not bytes or len(blob)>max_bytes or len(blob)<HEADER.size or sha(blob)!=expected_sha256:raise ValueError("tree history receipt")
         magic,n=HEADER.unpack_from(blob)
         if magic==MAGIC_Z:
@@ -111,15 +116,21 @@ class TensorTreeHistoryReader:
             if pos>len(blob) or n>max_metadata_bytes:raise ValueError("tree history header")
             raw=blob[HEADER.size:pos]
         else:raise ValueError("tree history header")
-        m=json.loads(raw);self.records={};self.blob=blob;self.max_decoded_bytes=max_decoded_bytes
+        try:m=json.loads(raw)
+        except (ValueError,TypeError,RecursionError) as exc:raise ValueError("invalid bounded history metadata") from exc
+        if type(m) is not dict or type(m.get("records")) is not list:raise ValueError("invalid history schema")
+        if any(type(q) is not int or q<1 for q in (max_tree_depth,max_nodes,max_records)) or max_tree_depth>256 or len(m["records"])>max_records:raise ValueError("tensor tree structure budget")
+        self.max_tree_depth=max_tree_depth;self.max_nodes=max_nodes
+        self.records={};self.blob=blob;self.max_decoded_bytes=max_decoded_bytes
         if type(max_delta_depth) is not int or not 0<=max_delta_depth<=32:raise ValueError("delta decode depth")
         if max_decode_work_bytes is None:max_decode_work_bytes=max_decoded_bytes*4
         if type(max_decode_work_bytes) is not int or max_decode_work_bytes<1:raise ValueError("delta decode work budget")
         self.max_decode_work_bytes=max_decode_work_bytes
         if type(m.get("frames")) is not list or not 1<=len(m["frames"])<=max_frames:raise ValueError("tree history frame count")
         for r in m["records"]:
+            if type(r) is not dict or not {"key","dtype","shape","raw_bytes","payload_bytes","codec","sha256"}<=set(r):raise ValueError("invalid tensor record schema")
             key=r["key"];dtype=r["dtype"];shape=r["shape"];raw=r["raw_bytes"];p=r["payload_bytes"]
-            if type(key) is not str or key in self.records or dtype not in TYPES or type(shape) is not list or any(type(v) is not int or v<0 for v in shape) or len(shape)>16:raise ValueError("invalid tensor metadata")
+            if type(key) is not str or len(key)!=64 or any(c not in "0123456789abcdef" for c in key) or key in self.records or dtype not in TYPES or type(shape) is not list or any(type(v) is not int or v<0 for v in shape) or len(shape)>16:raise ValueError("invalid tensor metadata")
             if type(raw) is not int or raw!=math.prod(shape)*torch.empty((),dtype=TYPES[dtype]).element_size() or raw>max_decoded_bytes or type(p) is not int or p<0 or pos+p>len(blob) or r["codec"] not in (*CODECS,"xor_ref"):raise ValueError("invalid tensor payload")
             if r["codec"]=="xor_ref":
                 ref=r.get("ref");depth=r.get("depth")
@@ -132,8 +143,10 @@ class TensorTreeHistoryReader:
         self.frames=m["frames"]
     def frame(self,index):
         if type(index) is not int or not 0<=index<len(self.frames):raise ValueError("history frame index")
-        f=self.frames[index];local=f["local_keys"];cache={};decoded=0;work=0
-        if type(local) is not list:raise ValueError("local tensor inventory")
+        f=self.frames[index]
+        if type(f) is not dict or not {"local_keys","tree","sha256"}<=set(f):raise ValueError("invalid tensor frame schema")
+        local=f["local_keys"];cache={};decoded=0;work=0;nodes=0
+        if type(local) is not list or len(local)>self.max_nodes:raise ValueError("local tensor inventory")
         def payload(key):
             nonlocal work
             r,pos=self.records[key];n=r["raw_bytes"];item=torch.empty((),dtype=TYPES[r["dtype"]]).element_size()
@@ -144,8 +157,10 @@ class TensorTreeHistoryReader:
             else:raw=decode_payload(r["codec"],p,n,item,is_bool=r["dtype"]=="torch.bool",max_bytes=self.max_decoded_bytes)
             if len(raw)!=n or sha(raw)!=r["sha256"]:raise ValueError("tensor payload mismatch")
             return raw
-        def decode(z):
-            nonlocal decoded
+        def decode(z,depth=0):
+            nonlocal decoded,nodes
+            nodes+=1
+            if nodes>self.max_nodes or depth>self.max_tree_depth or type(z) is not list or len(z)!=2:raise ValueError("tensor tree decoded structure budget")
             kind,v=z
             if kind=="t":
                 if type(v) is not int or not 0<=v<len(local):raise ValueError("invalid local tensor reference")
@@ -173,10 +188,10 @@ class TensorTreeHistoryReader:
                 for k,x in v:
                     key=unprimitive(k)
                     if key in d:raise ValueError("duplicate runtime tree key")
-                    d[key]=decode(x)
+                    d[key]=decode(x,depth+1)
                 return d
             if kind in ("l","q"):
-                a=[decode(x) for x in v];return a if kind=="l" else tuple(a)
+                a=[decode(x,depth+1) for x in v];return a if kind=="l" else tuple(a)
             return unprimitive(z)
         out=decode(f["tree"])
         if data_sha256(out)!=f["sha256"]:raise ValueError("native runtime tree hash mismatch")

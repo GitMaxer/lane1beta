@@ -1,0 +1,620 @@
+{
+  "asset_hashes": {
+    "Train": {
+      "md5": "20959b8e626244a1b502305a9e6e2031",
+      "sha256": "1a54ee392a5e5082a0bef52911cd9211f63b950a4905ccd8890553804d3335f9"
+    },
+    "Test": {
+      "md5": "69ca8762b2fe404d9b9bad1103e97832",
+      "sha256": "6ecfd5d85dbb49a631961d8dc3101871c5be53e645004ee34064f6557d169f09"
+    }
+  },
+  "matched_inventory": "reports/research/latent_stats_revision_v249/inventory.json",
+  "runs": [
+    {
+      "seed": 3697,
+      "actual_native_ticks": 7200,
+      "actual_native_spikes": 4233,
+      "old_train": 30,
+      "new_train": 30,
+      "records": [
+        {
+          "mode": "old_only",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.0,
+          "old_source_rms_score_drift": 0.0,
+          "old_test_agreement": 20,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 12
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "append_unconstrained",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 1.6270557974352577,
+          "old_source_rms_score_drift": 0.4047467709075296,
+          "old_test_agreement": 0,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 0
+            },
+            "new": {
+              "n": 20,
+              "correct": 12
+            }
+          }
+        },
+        {
+          "mode": "joint_refit",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.05028574968400451,
+          "old_source_rms_score_drift": 0.009527091214166459,
+          "old_test_agreement": 10,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 10
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "anchor_1_per_class",
+          "anchor_count": 5,
+          "anchor_ids": [
+            "Train/0/52618.bin",
+            "Train/1/47234.bin",
+            "Train/2/16061.bin",
+            "Train/3/15032.bin",
+            "Train/4/32263.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 5,
+            "anchor_rank": 5,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.532107773982716e-14,
+            "rounded_constraint_error": 3.552781255300452e-08,
+            "new_residual": 0.005974289177416374,
+            "new_raw_ideal_residual": 51.69092976420305,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.2552046362375249,
+          "old_source_rms_score_drift": 0.3360599976964175,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 5
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "mode": "anchor_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/52618.bin",
+            "Train/0/53488.bin",
+            "Train/1/47234.bin",
+            "Train/1/16637.bin",
+            "Train/2/16061.bin",
+            "Train/2/05481.bin",
+            "Train/3/15032.bin",
+            "Train/3/51618.bin",
+            "Train/4/32263.bin",
+            "Train/4/40574.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.1218803663837207e-13,
+            "rounded_constraint_error": 3.228378922526254e-08,
+            "new_residual": 0.012029876892713436,
+            "new_raw_ideal_residual": 51.69092976420305,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.7278922377723396,
+          "old_source_rms_score_drift": 0.2893959308747118,
+          "old_test_agreement": 8,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 7
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "anchor_4_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            "Train/0/52618.bin",
+            "Train/0/53488.bin",
+            "Train/0/58511.bin",
+            "Train/0/22214.bin",
+            "Train/1/47234.bin",
+            "Train/1/16637.bin",
+            "Train/1/51510.bin",
+            "Train/1/12442.bin",
+            "Train/2/16061.bin",
+            "Train/2/05481.bin",
+            "Train/2/29356.bin",
+            "Train/2/41862.bin",
+            "Train/3/15032.bin",
+            "Train/3/51618.bin",
+            "Train/3/51764.bin",
+            "Train/3/53413.bin",
+            "Train/4/32263.bin",
+            "Train/4/40574.bin",
+            "Train/4/17159.bin",
+            "Train/4/56188.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 3.20049542423817e-13,
+            "rounded_constraint_error": 4.3730248977524866e-08,
+            "new_residual": 0.022684143700210102,
+            "new_raw_ideal_residual": 51.69092976420305,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.5206178459994824,
+          "old_source_rms_score_drift": 0.2001774989446934,
+          "old_test_agreement": 10,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 10
+            }
+          }
+        },
+        {
+          "mode": "anchor_all",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/52618.bin",
+            "Train/0/53488.bin",
+            "Train/0/58511.bin",
+            "Train/0/22214.bin",
+            "Train/0/24941.bin",
+            "Train/0/25981.bin",
+            "Train/1/47234.bin",
+            "Train/1/16637.bin",
+            "Train/1/51510.bin",
+            "Train/1/12442.bin",
+            "Train/1/14795.bin",
+            "Train/1/06538.bin",
+            "Train/2/16061.bin",
+            "Train/2/05481.bin",
+            "Train/2/29356.bin",
+            "Train/2/41862.bin",
+            "Train/2/05450.bin",
+            "Train/2/58374.bin",
+            "Train/3/15032.bin",
+            "Train/3/51618.bin",
+            "Train/3/51764.bin",
+            "Train/3/53413.bin",
+            "Train/3/06298.bin",
+            "Train/3/38912.bin",
+            "Train/4/32263.bin",
+            "Train/4/40574.bin",
+            "Train/4/17159.bin",
+            "Train/4/56188.bin",
+            "Train/4/25645.bin",
+            "Train/4/08038.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "anchor_rank": 30,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 4.514583151760121e-13,
+            "rounded_constraint_error": 6.15004725895707e-08,
+            "new_residual": 0.04765100076205938,
+            "new_raw_ideal_residual": 51.69092976420305,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 6.150047257569291e-08,
+          "old_source_rms_score_drift": 2.5064471825343676e-08,
+          "old_test_agreement": 10,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 10
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "anchor_rank_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/52618.bin",
+            "Train/1/47234.bin",
+            "Train/2/41862.bin",
+            "Train/3/51618.bin",
+            "Train/4/25645.bin",
+            "Train/0/22214.bin",
+            "Train/1/16637.bin",
+            "Train/2/05450.bin",
+            "Train/3/38912.bin",
+            "Train/4/08038.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 2.042810365310288e-14,
+            "rounded_constraint_error": 4.2431554742039523e-08,
+            "new_residual": 0.006135196020303856,
+            "new_raw_ideal_residual": 51.69092976420305,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.523212709555286,
+          "old_source_rms_score_drift": 0.3022587551311775,
+          "old_test_agreement": 9,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 11
+            }
+          }
+        }
+      ],
+      "release_permitted": false
+    },
+    {
+      "seed": 3701,
+      "actual_native_ticks": 7200,
+      "actual_native_spikes": 4151,
+      "old_train": 30,
+      "new_train": 30,
+      "records": [
+        {
+          "mode": "old_only",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.0,
+          "old_source_rms_score_drift": 0.0,
+          "old_test_agreement": 20,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 14
+            },
+            "new": {
+              "n": 20,
+              "correct": 0
+            }
+          }
+        },
+        {
+          "mode": "append_unconstrained",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 1.2412253883409077,
+          "old_source_rms_score_drift": 0.3864696623852388,
+          "old_test_agreement": 1,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 1
+            },
+            "new": {
+              "n": 20,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "mode": "joint_refit",
+          "anchor_count": 0,
+          "anchor_ids": [],
+          "anchor_report": null,
+          "old_source_max_score_drift": 0.06191241209714238,
+          "old_source_rms_score_drift": 0.014178839917426727,
+          "old_test_agreement": 8,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 7
+            },
+            "new": {
+              "n": 20,
+              "correct": 4
+            }
+          }
+        },
+        {
+          "mode": "anchor_1_per_class",
+          "anchor_count": 5,
+          "anchor_ids": [
+            "Train/0/14920.bin",
+            "Train/1/11940.bin",
+            "Train/2/15419.bin",
+            "Train/3/39416.bin",
+            "Train/4/10304.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 5,
+            "anchor_rank": 5,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.2961853812498703e-14,
+            "rounded_constraint_error": 3.8449522427042027e-08,
+            "new_residual": 0.012189374831430299,
+            "new_raw_ideal_residual": 66.76497959744569,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.1658718649586928,
+          "old_source_rms_score_drift": 0.3446460093709028,
+          "old_test_agreement": 3,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 3
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        },
+        {
+          "mode": "anchor_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/14920.bin",
+            "Train/0/11163.bin",
+            "Train/1/11940.bin",
+            "Train/1/18708.bin",
+            "Train/2/15419.bin",
+            "Train/2/24592.bin",
+            "Train/3/39416.bin",
+            "Train/3/50196.bin",
+            "Train/4/10304.bin",
+            "Train/4/49875.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 2.2051804826617172e-14,
+            "rounded_constraint_error": 3.9561288828204866e-08,
+            "new_residual": 0.02045659416302499,
+            "new_raw_ideal_residual": 66.76497959744569,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.234167551084635,
+          "old_source_rms_score_drift": 0.3003038881121258,
+          "old_test_agreement": 5,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 5
+            },
+            "new": {
+              "n": 20,
+              "correct": 6
+            }
+          }
+        },
+        {
+          "mode": "anchor_4_per_class",
+          "anchor_count": 20,
+          "anchor_ids": [
+            "Train/0/14920.bin",
+            "Train/0/11163.bin",
+            "Train/0/31370.bin",
+            "Train/0/54998.bin",
+            "Train/1/11940.bin",
+            "Train/1/18708.bin",
+            "Train/1/01175.bin",
+            "Train/1/33109.bin",
+            "Train/2/15419.bin",
+            "Train/2/24592.bin",
+            "Train/2/25753.bin",
+            "Train/2/32798.bin",
+            "Train/3/39416.bin",
+            "Train/3/50196.bin",
+            "Train/3/35059.bin",
+            "Train/3/55867.bin",
+            "Train/4/10304.bin",
+            "Train/4/49875.bin",
+            "Train/4/17741.bin",
+            "Train/4/20769.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 20,
+            "anchor_rank": 20,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 1.2179146580137967e-13,
+            "rounded_constraint_error": 6.163315237339706e-08,
+            "new_residual": 0.04742682896339203,
+            "new_raw_ideal_residual": 66.76497959744569,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.5333641056875886,
+          "old_source_rms_score_drift": 0.27979287110344137,
+          "old_test_agreement": 9,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 8
+            },
+            "new": {
+              "n": 20,
+              "correct": 6
+            }
+          }
+        },
+        {
+          "mode": "anchor_all",
+          "anchor_count": 30,
+          "anchor_ids": [
+            "Train/0/14920.bin",
+            "Train/0/11163.bin",
+            "Train/0/31370.bin",
+            "Train/0/54998.bin",
+            "Train/0/25920.bin",
+            "Train/0/52527.bin",
+            "Train/1/11940.bin",
+            "Train/1/18708.bin",
+            "Train/1/01175.bin",
+            "Train/1/33109.bin",
+            "Train/1/15717.bin",
+            "Train/1/51742.bin",
+            "Train/2/15419.bin",
+            "Train/2/24592.bin",
+            "Train/2/25753.bin",
+            "Train/2/32798.bin",
+            "Train/2/54796.bin",
+            "Train/2/33527.bin",
+            "Train/3/39416.bin",
+            "Train/3/50196.bin",
+            "Train/3/35059.bin",
+            "Train/3/55867.bin",
+            "Train/3/08396.bin",
+            "Train/3/44511.bin",
+            "Train/4/10304.bin",
+            "Train/4/49875.bin",
+            "Train/4/17741.bin",
+            "Train/4/20769.bin",
+            "Train/4/52730.bin",
+            "Train/4/18246.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 30,
+            "anchor_rank": 30,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 2.254862963013693e-13,
+            "rounded_constraint_error": 1.1646346931293294e-07,
+            "new_residual": 0.10681011851119766,
+            "new_raw_ideal_residual": 66.76497959744569,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.1646346942395525e-07,
+          "old_source_rms_score_drift": 3.325562379562464e-08,
+          "old_test_agreement": 8,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 7
+            },
+            "new": {
+              "n": 20,
+              "correct": 4
+            }
+          }
+        },
+        {
+          "mode": "anchor_rank_2_per_class",
+          "anchor_count": 10,
+          "anchor_ids": [
+            "Train/0/52527.bin",
+            "Train/1/18708.bin",
+            "Train/2/24592.bin",
+            "Train/3/39416.bin",
+            "Train/4/52730.bin",
+            "Train/0/14920.bin",
+            "Train/1/11940.bin",
+            "Train/2/33527.bin",
+            "Train/3/55867.bin",
+            "Train/4/20769.bin"
+          ],
+          "anchor_report": {
+            "anchor_rows": 10,
+            "anchor_rank": 10,
+            "new_rows": 30,
+            "protected_source_scale": 1.0,
+            "base_constraint_error": 0.0,
+            "fp64_constraint_error": 2.786659791809143e-14,
+            "rounded_constraint_error": 4.8761637408412106e-08,
+            "new_residual": 0.01802580025043901,
+            "new_raw_ideal_residual": 66.76497959744569,
+            "folded_bytes": 11388,
+            "execution_permitted": false
+          },
+          "old_source_max_score_drift": 1.0540348486260904,
+          "old_source_rms_score_drift": 0.2771601775719489,
+          "old_test_agreement": 6,
+          "groups": {
+            "old": {
+              "n": 20,
+              "correct": 6
+            },
+            "new": {
+              "n": 20,
+              "correct": 7
+            }
+          }
+        }
+      ],
+      "release_permitted": false
+    }
+  ],
+  "release_permitted": false
+}
