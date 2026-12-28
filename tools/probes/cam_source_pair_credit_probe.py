@@ -22,7 +22,7 @@ from ziwago.research.cam_source_pair_credit import MODES,SourcePairPolicy,apply_
 TRAIN_KEYS=(0,1);HELD_KEYS=(2,3)
 
 @contextmanager
-def observe(core):
+def observe(core,*,capture_delivery=False):
     name="_language_token_distribution";original=getattr(core,name);had=name in vars(core);prior=vars(core).get(name);rows=[]
     @wraps(original)
     def wrapped(q,prefix,pos,*args,**kwargs):
@@ -32,10 +32,19 @@ def observe(core):
         event=bool(loop.last_spike_nonzero)
         if event:
             assert torch.equal(x@loop.w_projector,logits) and float(x.norm())>0
-        rows.append(dict(pos=pos,prefix=list(prefix),q_sha=data_sha256(q),ticks=[int(f.tick_id) for f in out.zone_event_frames],
+        row=dict(pos=pos,prefix=list(prefix),q_sha=data_sha256(q),ticks=[int(f.tick_id) for f in out.zone_event_frames],
             sources=list(core._last_pool_c_meta["mesh_source_episode_ids"]),episodic_norm=float(core._last_mesh_context.get("episodic_norm",0.)),
             feature=x.tolist(),feature_sha256=data_sha256(x),logits=logits.detach().cpu().tolist(),vocab=list(tokens),
-            logits_sha256=data_sha256(logits),eventful=event,argmax=int(tokens[int(logits.argmax())])))
+            logits_sha256=data_sha256(logits),eventful=event,argmax=int(tokens[int(logits.argmax())]))
+        if capture_delivery:
+            from ziwago.research.cam_delivery import capture_distribution_delivery,_window_counts
+            cap=kwargs.get("mesh_recovery_extra_windows",0)
+            frames=tuple(out.zone_event_frames)
+            delivery=capture_distribution_delivery(core,frames,out,event)
+            windows,extra_ticks=_window_counts(delivery,cap)
+            row.update(delivery=delivery,recovery_cap=cap,extra_windows=windows,extra_ticks=extra_ticks,
+                       source_frame_sha256=[data_sha256([f.spikes_by_zone,f.mesh_winner_zones,f.mesh_final_source,f.mesh_activity]) for f in frames])
+        rows.append(row)
         return tokens,logits,out,l5
     setattr(core,name,wrapped)
     try:yield rows

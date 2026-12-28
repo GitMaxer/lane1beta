@@ -24,7 +24,12 @@ from ziwago.research.cam_certified_maxmin_credit import MaxMinPolicy,apply_certi
 from ziwago.research.cam_epistemic_state import classify_state
 from ziwago.research.cam_source_availability import AvailabilityPolicy,source_availability_trial
 
-def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand",events=True,policy=AvailabilityPolicy(),retry=False,recovery_windows=0):
+def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand",events=True,policy=AvailabilityPolicy(),retry=False,recovery_windows=0,
+            terminal_recovery_windows=None,capture_terminal_delivery=False):
+    if (type(capture_terminal_delivery) is not bool or capture_terminal_delivery and not terminal
+            or terminal_recovery_windows is not None and (not terminal or type(terminal_recovery_windows) is not int or not 0<=terminal_recovery_windows<=4)):
+        raise ValueError("Explicit bounded conditional terminal-only recovery")
+    terminal_cap=recovery_windows if terminal_recovery_windows is None else terminal_recovery_windows
     anchor=_identity(core);prompt=f"cuefam{j} corge"
     resolution=index.ledger.query(key,valid_at=v,known_at=known)
     expected=resolution.value if resolution.status=="known" else None
@@ -47,7 +52,7 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
             assert o["eventful"] is r["eventful"] and o["q_sha"]==r["query_sha256"] and o["logits_sha256"]==r["raw_logits_sha256"]
         condition=[]
         if terminal:
-            with core.evaluation_context(strict_content=True),observe(core) as condition:
+            with core.evaluation_context(strict_content=True),observe(core,capture_delivery=capture_terminal_delivery) as condition:
                 core.moe_cortex.release_fast_spike_adaptation()
                 qraw=core.compute_stimulus_vec64(core.encode_text(prompt))
                 bindings=core.role_filler_binder.extract_slot_bindings(prompt)
@@ -55,7 +60,7 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
                 qv=core._decoder_query(qvec,poles).detach().clone()
                 core.son_column.reset_for_new_stimulus(qvec,initial_epistemic_drive=1.)
                 core._language_token_distribution(qv,[],0,mesh_recovery_extra_windows=recovery_windows)
-                core._language_token_distribution(qv,[target],1,mesh_recovery_extra_windows=recovery_windows)
+                core._language_token_distribution(qv,[target],1,mesh_recovery_extra_windows=terminal_cap)
             assert _identity(core)==prep and len(condition)==2 and condition[0]["prefix"]==[] and condition[1]["prefix"]==[target]
     assert _identity(core)==anchor
     for o in observed+condition:assert set(o["sources"])<=set(decision["allowed_ids"])
@@ -66,7 +71,9 @@ def collect(core,index,key,j,world,v,known,*,terminal=False,bucket_mode="expand"
     assert len(cue_rows)==len(observed)+len(condition)
     for o,cue in zip(observed+condition,cue_rows,strict=True):
         assert o["pos"]==cue["position"] and o["sources"]==cue["source_ids"] and abs(o["episodic_norm"]-cue["episodic_norm"])<1e-8
-    return dict(key=j,world=world,prompt=prompt,expected=expected,label=label,target=target,retry=retry,cues=cue_rows,decision=decision,warm=warm,receipts=receipts,expansions=exp,free=free,observed=observed,conditional=condition,valid_at=v,known_at=known,bucket_mode=bucket_mode,token_events=events,recovery_windows=recovery_windows)
+    row=dict(key=j,world=world,prompt=prompt,expected=expected,label=label,target=target,retry=retry,cues=cue_rows,decision=decision,warm=warm,receipts=receipts,expansions=exp,free=free,observed=observed,conditional=condition,valid_at=v,known_at=known,bucket_mode=bucket_mode,token_events=events,recovery_windows=recovery_windows)
+    if capture_terminal_delivery or terminal_recovery_windows is not None:row["terminal_recovery_windows"]=terminal_cap
+    return row
 
 
 TRAIN_KEYS=(0,1,2,3);HELD_KEYS=(4,5)
@@ -91,18 +98,18 @@ def fixture(core,seed,*,variant="standard"):
             line.append((f"fact-{j}",k));specs.append(dict(key=j,value=value,start=start,end=end,prompt=prompt,query=query))
     return keys,pairs,tuple(dec),tuple(line),specs
 
-def collect_split(c,index,keys,which,end,policy,*,terminal=True,extra_retry=True,recovery_windows=0):
+def collect_split(c,index,keys,which,end,policy,*,terminal=True,extra_retry=True,recovery_windows=0,capture_terminal_delivery=False):
     rows=[]
     for j in which:
-        group=[collect(c,index,keys[j],j,w,v,end,terminal=terminal,policy=policy,recovery_windows=recovery_windows) for w,v in WORLDS]
+        group=[collect(c,index,keys[j],j,w,v,end,terminal=terminal,policy=policy,recovery_windows=recovery_windows,capture_terminal_delivery=capture_terminal_delivery) for w,v in WORLDS]
         rows.extend(group)
         if extra_retry:
-            rows.append(collect(c,index,keys[j],j,"retry_hold",5,end,terminal=terminal,policy=policy,events=False,retry=True,recovery_windows=recovery_windows))
+            rows.append(collect(c,index,keys[j],j,"retry_hold",5,end,terminal=terminal,policy=policy,events=False,retry=True,recovery_windows=recovery_windows,capture_terminal_delivery=capture_terminal_delivery))
             # A naturally failed eligible retrieval, not a synthetic no-source
             # modification. Preceding same query is repeated exactly.
             miss=next((r for r in group[:2] if r["cues"][0]["state"]=="searched_miss"),None)
             if miss is not None:
-                retry=collect(c,index,keys[j],j,"retry_miss_"+miss["world"],miss["valid_at"],end,terminal=terminal,policy=policy,retry=True,recovery_windows=recovery_windows)
+                retry=collect(c,index,keys[j],j,"retry_miss_"+miss["world"],miss["valid_at"],end,terminal=terminal,policy=policy,retry=True,recovery_windows=recovery_windows,capture_terminal_delivery=capture_terminal_delivery)
                 assert retry["observed"][0]["feature_sha256"]==miss["observed"][0]["feature_sha256"]
                 rows.append(retry)
     return rows
