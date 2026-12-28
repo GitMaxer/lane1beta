@@ -1424,3 +1424,77 @@ No external executable, mutable cache, callback, or live owner mutation.
   movement, probe/owner costs and full evaluation curves. No post-hoc
   threshold or selected regime used for admission. 6 pure tests and 4 native
   tests; upload early Wave47 raw evidence before Wave46 and older regression.
+
+### Wave48 — Contextual Recurrent Engrams (research only)
+
+* Pinned Wave46 original CPU FP32 B1 native mesh and native learn; single
+  private owner, same fixed graph, no structural pruning/sprouting or
+  production hook. Common context-encoding weights frozen in all modes.
+  Explicit independent episodes: base view for prefix, bind only after an
+  observed silent prefix tick (>=2 ticks), take actual population state
+  (no input marker, task ID, later cue/label or regime passed to recognizer).
+  Clear transient eligibility at boundary, preserve recurrent population
+  state and monotonic ticks; then one native budgeted History learn call
+  per cue reward. This is a staged context-prefix experiment, not general
+  live context discovery. Prefix trace is excluded, subsequent recurrence
+  still receives native credit. Original source owner unchanged.
+* Unsupervised normalized cosine prototype admission (max 2 slots in this
+  experiment, min norm .035, accept .88 with .12 separation, novelty .60,
+  two matching novel observations, bounded pending candidates; EMA .125).
+  Silent, ambiguous, provisional or full/novel unmatched context routes
+  to a separate fallback bank. Evaluation freezes prototype/pending
+  state and never learns or allocates. The fixed thresholds are hypotheses,
+  not a calibrated semantic reliability measure.
+* Row memory: one immutable FP32 base plus normalized native absolute row
+  overrides. Compact exact arrays store int32 indices and FP32 weights
+  only for rows whose bits differ from base; dense ablation stores complete
+  weights per active bank. Both materialize the same native tensors,
+  preserve target/contact support, row norm, signed-zero bits, and use
+  no additive approximation. Cap-12 ablation ranks changed rows by L1
+  departure from frozen base, deterministic ties by row index; discards
+  whole rows, records discarded L1/row count and effective installed
+  drift, explicitly lossy. Retained ndarray bytes (base, support mask,
+  overlays) and prototype/teacher signature bytes measured separately,
+  not Python overhead, peak RSS or physical energy. Common graph never
+  duplicated; native working copy and router costs separate.
+* Reward trust: observed dominant cue source (ambiguous unkeyed) plus
+  inferred bank, delivered teacher sign only at reward. Bounded LRU 64
+  entries, two consistent observations to trust or confirm a change.
+  Single contradiction scales *proposal cap* .15 if trusted, .5 if
+  tentative; repeated matching contradiction releases normal cap.
+  No replacement of teacher, no extra native learn, no hidden clean
+  labels. Incorrect repeated rewards can still confirm; report downweight
+  true/corrupt counts, actual proposed/installed mass. All modes share
+  .035 L1 upper cap and <=16 amplification, but trust arms deliberately
+  spend less on challenged rewards, not exactly equal total update mass.
+* Four paired conditions (clean, noisy, ambiguous, blind), six new seeds
+  4801/4807/4813/4817/4831/4837, six variants global, global+trust,
+  context-dense, context-sparse, context-cap12, context+trust. 96 balanced
+  interleaved episodes: all six cues have different correct class in
+  each of two contexts. 2 zones, width32, fanout4, sparse cue/distractor
+  rows have shared access to class nodes, designated synthetic context
+  marker source rows project to disjoint populations (controlled wiring,
+  no task IDs at route); recurrent graph retains native random topology.
+  Observe native state after 2–4 silent ticks, cue and 4–8 delay ticks.
+  Noise independent ~15% wrong delivered targets, clean/noisy identical
+  input and true-label tapes. Ambiguous condition independently replaces
+  ~22% context pulses by equal mixture, ~13% by silence; blind always
+  silent. No artificially supplied task identity or future reward.
+* Detached held-out evaluation uses alternate marker source rows reaching
+  same controlled populations with different weights, cue/marker amplitude
+  jitter, 2–5 silence ticks; evaluate direct and 3-silent-tick recurrence.
+  Joint accuracy requires strict correct classification of BOTH conflicting
+  labels under their respective contextual probes. Blind primary eval
+  identical absent marker for both; additional absent/mixed/unknown probes
+  for every mode. Physically identical paired inputs must produce identical
+  patterns and cannot get both contradictory labels correct. Report
+  fallback/recognition, confusion only observer-side permutation diagnostic,
+  never used by router. Full paired learning curves, receipts, budgets,
+  memory and costs. Sparse vs dense bitwise weight hashes at EVERY reward,
+  equal actual deltas, and output hashes at every checkpoint/negative probe;
+  blind exact vs global and blind trust vs global trust same parity. No
+  claim of learned general context, speech, GPU, actual metabolic benefit.
+* 5 pure unit tests and 4 native unit tests; upload early Wave48 evidence,
+  retain historical regression coverage. Raise research-only CI timeout
+  15->30 min after Wave47 historical workflow cancellation; no production
+  workflow changes.
