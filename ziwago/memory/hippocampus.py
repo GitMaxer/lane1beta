@@ -553,10 +553,14 @@ class Hippocampus:
         read_steps = current_ca3_steps(self, nominal_steps)
         from ziwago.research.cam_adaptive_ca3 import adaptive_steps_if_scoped
         read_steps = adaptive_steps_if_scoped(self, cue, cue_gain, nominal_steps, read_steps)
+        from ziwago.research.cam_ca3_bitguard import capture_if_scoped, correct_if_captured
+        bitguard_capture = capture_if_scoped(self, cue, nominal_steps, read_steps)
         for _ in range(read_steps):
             rec = a @ self.w_ca3.t()
             seq = a @ self.w_ca3_seq.t()
             a = torch.tanh(2.0 * rec + 0.35 * seq + 2.0 * assoc + cue_gain * cue)
+            if bitguard_capture is not None:
+                bitguard_capture.append(a.detach().clone())
         # Only the final recurrence drives enter last_ca3_metrics; earlier
         # scalar reductions never feed the state transition.
         if cue.device.type == "cpu":
@@ -587,7 +591,8 @@ class Hippocampus:
         }
         if read_steps != nominal_steps:
             self.last_ca3_metrics["cam_nominal_steps"] = int(nominal_steps)
-        return (a > 0).float()
+        binary = (a > 0).float()
+        return correct_if_captured(self, cue, bitguard_capture, binary)
 
     def ca3_metrics(self) -> Dict[str, float]:
         """Метрики живости CA3: масштаб матрицы и вклад каналов в последнем retrieval."""
