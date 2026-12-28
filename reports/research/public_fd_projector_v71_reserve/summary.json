@@ -1,0 +1,179 @@
+{
+  "metrics": {
+    "ridge:old": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 1,
+      "learned_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "ridge:new": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 1,
+      "learned_eos": 2,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "fd8_full_cross:old": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 2,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "fd8_full_cross:new": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 0,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "fd8_projected:old": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 0,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 32,
+      "both_pairs": 0
+    },
+    "fd8_projected:new": {
+      "cases": 4,
+      "exact": 1,
+      "first_correct": 1,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 32,
+      "both_pairs": 0
+    },
+    "fd16_full_cross:old": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 2,
+      "learned_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "fd16_full_cross:new": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 1,
+      "learned_eos": 0,
+      "eventless": 0,
+      "physical_ticks": 56,
+      "both_pairs": 0
+    },
+    "fd16_projected:old": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 0,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 38,
+      "both_pairs": 0
+    },
+    "fd16_projected:new": {
+      "cases": 4,
+      "exact": 0,
+      "first_correct": 1,
+      "learned_eos": 4,
+      "eventless": 0,
+      "physical_ticks": 38,
+      "both_pairs": 0
+    }
+  },
+  "counts": {
+    "teacher_actual_ticks": 168,
+    "teacher_eventful": 36,
+    "teacher_eventless": 0,
+    "codec_exact": 25
+  },
+  "fits": [
+    {
+      "exact_subspace": {
+        "rank": 36,
+        "active_columns": 5,
+        "tensor_bytes": 160456,
+        "dense_stats_bytes": 3317080,
+        "compact_support_stats_bytes": 2150768,
+        "discarded_max": 0.0,
+        "discarded_sq": 0.0,
+        "orthogonality_error": 1.1102230246251565e-15,
+        "weight_bit_exact": true,
+        "weight_max_abs": 0.0
+      },
+      "fd8_full_cross": {
+        "rank_cap": 8,
+        "retained_rows": 8,
+        "shrinks": 28,
+        "delta_sum": 5.0511615339130245,
+        "active_columns": 5,
+        "tensor_bytes": 53704,
+        "dense_stats_bytes": 3317080,
+        "covariance_min_eig": -2.928265954110708e-15,
+        "covariance_max_eig": 5.044288405489295,
+        "weight_max_abs": 617.4882202148438,
+        "teacher_score_delta": 1672.3880588549857,
+        "teacher_correct": 26,
+        "teacher_n": 36
+      },
+      "fd8_projected": {
+        "rank_cap": 8,
+        "retained_rows": 8,
+        "shrinks": 28,
+        "delta_sum": 5.0511615339130245,
+        "active_columns": 5,
+        "tensor_bytes": 53704,
+        "dense_stats_bytes": 3317080,
+        "covariance_min_eig": -2.928265954110708e-15,
+        "covariance_max_eig": 5.044288405489295,
+        "weight_max_abs": 4.238855838775635,
+        "teacher_score_delta": 3.842247148851202,
+        "teacher_correct": 23,
+        "teacher_n": 36
+      },
+      "fd16_full_cross": {
+        "rank_cap": 16,
+        "retained_rows": 16,
+        "shrinks": 20,
+        "delta_sum": 0.887061218248387,
+        "active_columns": 5,
+        "tensor_bytes": 86728,
+        "dense_stats_bytes": 3317080,
+        "covariance_min_eig": -3.840999505549841e-15,
+        "covariance_max_eig": 0.8870608784180642,
+        "weight_max_abs": 297.8391418457031,
+        "teacher_score_delta": 195.80432555554674,
+        "teacher_correct": 20,
+        "teacher_n": 36
+      },
+      "fd16_projected": {
+        "rank_cap": 16,
+        "retained_rows": 16,
+        "shrinks": 20,
+        "delta_sum": 0.887061218248387,
+        "active_columns": 5,
+        "tensor_bytes": 86728,
+        "dense_stats_bytes": 3317080,
+        "covariance_min_eig": -3.840999505549841e-15,
+        "covariance_max_eig": 0.8870608784180642,
+        "weight_max_abs": 3.959277629852295,
+        "teacher_score_delta": 1.8058630665723123,
+        "teacher_correct": 30,
+        "teacher_n": 36
+      }
+    }
+  ],
+  "statuses": [
+    "completed"
+  ]
+}
