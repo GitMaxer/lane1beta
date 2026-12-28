@@ -14,14 +14,15 @@ def audit_cue(c,mode):
         status=c["source_residual_status"]
         if c["position"]!=0 or not c["supported"]:assert status=="absent_or_later"
         else:
-            assert status in ("applied","degenerate")
+            assert status in ("applied","degenerate","reverted_split_fallback")
+            if status=="reverted_split_fallback":assert c["split_status"]!="split" and c["before"]==c["after"]
             if status=="applied":
                 assert 0<c["source_residual_norm"]<=1+1e-6 and c["source_residual_gain"]==.5
                 assert c["source_alignment_after"]>=c["source_alignment_before"]-1e-6
     if c["position"]!=0:
         assert c["split_status"]=="later_position_native" and c["before"]==c["after"] and c["displacement"]==0.;return
     if c["split_status"]!="split":
-        assert c["split_status"] in ("zero_mesh","degenerate_basis","degenerate_content")
+        assert c["split_status"] in ("zero_mesh","degenerate_basis","degenerate_content","unstable_geometry")
         assert c["before"]==c["after"] and c["displacement"]==0.;return
     assert 0<c["split_content_retention"]<=1+1e-6
     assert abs(c["split_content_state_cosine"])<1e-5 and c["split_basis_orthogonality_error"]<1e-5
@@ -62,7 +63,7 @@ def audit(raw,modes=("epistemic_simplex","epistemic_split","epistemic_split_perm
                         if stage is not None:cues.extend(stage["cues"])
             for c in cues:audit_cue(c,mode)
             split=[c for c in cues if c.get("split_status")=="split"]
-            carrier[mode]=dict(cues=len(cues),split=len(split),source_residual_applied=sum(c.get("source_residual_status")=="applied" for c in cues),fallback=sum(c.get("split_status") in ("zero_mesh","degenerate_basis","degenerate_content") for c in cues),
+            carrier[mode]=dict(cues=len(cues),split=len(split),source_residual_applied=sum(c.get("source_residual_status")=="applied" for c in cues),fallback=sum(c.get("split_status") in ("zero_mesh","degenerate_basis","degenerate_content","unstable_geometry") for c in cues),
                 min_content_retention=min((c["split_content_retention"] for c in split),default=None),
                 max_basis_error=max((c["split_basis_orthogonality_error"] for c in split),default=None),train_feature_geometry=observed_geometry(arm["fit"]))
             one={k:f[k] for k in ("seed","geometry","record_count","train_keys","held_keys","source_sha256","start_projector","eos_id","halt_id","retry_id","initial_restored")}

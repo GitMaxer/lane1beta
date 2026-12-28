@@ -97,14 +97,27 @@ def epistemic_split_cue(mesh,state,gain,*,permuted=False):
         if float(v.norm())<=1e-8:return mesh,dict(split_status="degenerate_basis")
         axes.append(F.normalize(v,dim=0))
     B=torch.stack(axes,dim=1);content=n-B@(B.T@n);cn=float(content.norm())
-    if cn<=1e-8:return mesh,dict(split_status="degenerate_content")
+    # Relative to a unit mesh, an exactly in-span FP32 vector may leave
+    # a ~2e-7 rounding artifact. Never normalize that into false content.
+    if cn<=max(1e-8,32*torch.finfo(n.dtype).eps):
+        return mesh,dict(split_status="degenerate_content",split_content_retention=cn)
     z=torch.tensor(SIMPLEX_CODES[PERMUTED[state] if permuted else state],dtype=n.dtype,device=n.device)
     z=F.normalize(z,dim=0);state_vec=B@z;content_vec=content/content.norm()
     out=F.normalize(content_vec+gain*state_vec,dim=0)
     state_projection=B.T@out;expected=float(gain/math.sqrt(1+gain*gain))
-    return out,dict(split_status="split",split_content_retention=cn,
+    receipt=dict(split_status="split",split_content_retention=cn,
         split_content_state_cosine=float(torch.dot(content_vec,state_vec)),
         split_state_projection_norm=float(state_projection.norm()),
         split_expected_projection_norm=expected,
         split_state_alignment=float(F.cosine_similarity(state_projection,z,dim=0)),
         split_basis_orthogonality_error=float((B.T@B-torch.eye(4,dtype=n.dtype,device=n.device)).abs().max()))
+    # Near-span cancellation or low precision can amplify leaked state-axis
+    # components even beyond the magnitude floor. Independently validate the
+    # promised geometry; fail closed without modifying the native cue.
+    tol=1e-5
+    errs=(abs(receipt["split_content_state_cosine"]),abs(receipt["split_state_projection_norm"]-expected),
+          abs(receipt["split_state_alignment"]-1.),receipt["split_basis_orthogonality_error"])
+    if not all(math.isfinite(x) and x<tol for x in errs):
+        receipt["split_status"]="unstable_geometry"
+        return mesh,receipt
+    return out,receipt

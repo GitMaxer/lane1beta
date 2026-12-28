@@ -74,6 +74,21 @@ def source_residual_cue(mesh,episodic,gain):
                     source_alignment_before=float(before),source_alignment_after=float(torch.dot(out,e)),
                     source_residual_displacement=float((out-m).norm()))
 
+def source_epistemic_split_cue(mesh,episodic,state,gain):
+    """Atomic positive source contrast and fixed state split.
+
+    If the split cannot prove its geometry, roll back source contrast too;
+    the combined opt-in arm must not silently become a source-only arm.
+    """
+    from .cam_epistemic_state import epistemic_split_cue
+    prepared,source_receipt=source_residual_cue(mesh,episodic,gain)
+    result,split_receipt=epistemic_split_cue(prepared,state,gain)
+    if split_receipt["split_status"]!="split" and source_receipt["source_residual_status"]=="applied":
+        result=mesh
+        source_receipt["source_residual_status"]="reverted_split_fallback"
+    return result,dict(**split_receipt,**source_receipt)
+
+
 @contextmanager
 def source_availability_trial(core, policy, *, disposable=False, observe_states=False):
     if (type(policy) is not AvailabilityPolicy or disposable is not True
@@ -128,15 +143,13 @@ def transport_availability(core, mesh, *, position, episodic, provenance,
     split_receipt={}
     if policy.mode in ("epistemic_split","epistemic_split_permuted","epistemic_split_source"):
         from .cam_epistemic_state import epistemic_split_cue
-        source_receipt={}
-        prepared=mesh
-        if policy.mode=="epistemic_split_source":
-            source_receipt=dict(source_residual_status="absent_or_later")
-            if position==0 and supported and policy.gain>0:
-                prepared,source_receipt=source_residual_cue(mesh,episodic,policy.gain)
-        if position==0:result,split_receipt=epistemic_split_cue(prepared,state,policy.gain,permuted=policy.mode.endswith("_permuted"))
-        else:result=mesh;split_receipt=dict(split_status="later_position_native")
-        split_receipt.update(source_receipt)
+        if position==0 and policy.mode=="epistemic_split_source" and supported and policy.gain>0:
+            result,split_receipt=source_epistemic_split_cue(mesh,episodic,state,policy.gain)
+        else:
+            if position==0:result,split_receipt=epistemic_split_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"))
+            else:result=mesh;split_receipt=dict(split_status="later_position_native")
+            if policy.mode=="epistemic_split_source":
+                split_receipt["source_residual_status"]="absent_or_later"
     elif policy.mode in ("epistemic","epistemic_permuted","epistemic_simplex","epistemic_simplex_permuted"):
         result=epistemic_cue(mesh,state,policy.gain,permuted=policy.mode.endswith("_permuted"),
                             geometry="simplex" if "simplex" in policy.mode else "factor") if position==0 else mesh
