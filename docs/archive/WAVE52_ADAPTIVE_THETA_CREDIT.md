@@ -65,3 +65,32 @@ raw free-generation onset and exact recall. Record training cost separately
 because physical presentation budgets are intentionally not equal. Do not
 conflate math tests, native activation and measured language improvement.
 Artifact: `wave52-native-adaptive-credit`.
+
+## First native result and read-first qualification
+
+[First Wave52 result](https://github.com/GitMaxer/lane1beta/actions/runs/52290845657/artifacts/18048576964)
+(on commit 4d28b6ae): all eight arms trained 16/16 scored positions with
+72 ticks each and identical final trainable weight hashes. All 32 post-train
+free responses wrong (0/16 correct train onsets). Fixed mode returned "."
+for one trained request and "" for the other; adaptive mode produced ""
+for both. Adaptive stop observed at physical preparation tick 5 rather
+than 8 for one of the two train prompts in all four adaptive arms; direct
+DHT receipt retained, query preparation 8 -> 5 ticks, total corresponding
+free run 12 -> 7 ticks (partly due to earlier erroneous EOS). Second
+trained request still missed direct DHT despite one genuine deferral and
+one additional permitted search. All 96 content lessons across eight arms
+had no verified next receipt, so no contrast was requested or applied.
+This is a nonactivation result, not a negative causal test of contrastive
+credit itself. Early stop led to a worse EOS margin for the retrieved case
+(-.00418 -> +.06239); no default promotion.
+
+Follow-up diagnostic uses the exact learned state of the fixed arm and
+both pinned training onsets independently. Read-first single native
+cortical lesson: prepare query with hippocampal learning closed and native
+reward delayed until after retrieval; then score through physical Mesh and
+consume the ordinary native SLL stamp. No forced memory or fabricated
+receipt. Contrast on/off share before-image, actual input/score fingerprints,
+loss, physical time and physiological gain. Restore the learned anchor
+after each; separately record actual DHT/search receipts, contrast
+admission, applied mass, projector/mesh deltas and final weight hashes.
+This is a controlled teaching protocol, not the normal training route.

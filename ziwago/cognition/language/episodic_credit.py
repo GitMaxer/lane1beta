@@ -42,6 +42,12 @@ def credit_control(target, eos, votes, diagnostics, *, enabled):
         raise ValueError("Invalid Wave52 credit flag")
     nxt, owners = verified_next(diagnostics)
     row = {"enabled": enabled, "verified_episode_ids": owners,
+           "retrieval_status": diagnostics.get("status", "missing"),
+           "direct_episode_ids": list(diagnostics.get("recalled_episode_ids", ())),
+           "positive_comparisons": [
+               {k: c.get(k) for k in ("dht_episode_id", "prefix_match", "query_match",
+                                     "ca3_match", "strength", "next_token_id")}
+               for c in diagnostics.get("episode_comparisons", ()) if c.get("status") == "positive"],
            "verified_next_id": nxt, "target_score": None, "foil_score": None,
            "relative_advantage": None, "requested_fraction": 0.}
     if target == eos:

@@ -538,15 +538,22 @@ class DualHippocampus:
             top_k=5, _query_retrieval=shared_retrieval)
         # An associative-only recall also spends the current theta window.
         # Without theta_gate this method remains available for diagnostics.
-        deferred = False
-        if theta_gate and gate_allowed and (recall["top_episode_ids"] or ppr["ranked_episode_ids"]):
+        deferred, consumed = False, False
+        preparation = None
+        if theta_gate:
             from .adaptive_theta import current_theta_preparation
             preparation = current_theta_preparation(self)
+        if theta_gate and gate_allowed and (recall["top_episode_ids"] or ppr["ranked_episode_ids"]):
             deferred = (preparation is not None and preparation.defer_associative(
                 recall["top_episode_ids"], ppr["ranked_episode_ids"]))
             if not deferred:
                 self.theta.mark_retrieved()
                 self.theta_recalls += 1
+                consumed = True
+        if preparation is not None:
+            preparation.observe_search(phase=self.theta.current_theta(), allowed=gate_allowed,
+                direct_ids=recall["top_episode_ids"], scores=recall["top_scores"],
+                associative_ids=ppr["ranked_episode_ids"], deferred=deferred, consumed=consumed)
         predicted = None
         if self.episodic.n_stored > 0:
             predicted = self.episodic.ca3_predict_next(ca3_q.mean(0))

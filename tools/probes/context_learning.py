@@ -421,6 +421,12 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                 if compare_adaptive_theta:
                     reports[arm].update(episodic_contrast_enabled=contrast,
                                         episodic_credit=contrast_summary(presentations))
+                    if arm == "fixed":
+                        from tools.probes.episodic_credit_qualification import qualify_rehearsal
+                        reports[arm]["read_first_rehearsal"] = qualify_rehearsal(
+                            core, native, [p.key for p in plan.pairs], check_time=check_time,
+                            max_ticks=max_train_ticks,
+                            recovery_extra_windows=recovery_extra_windows)
                 raise _RollbackArm()
         except _RollbackArm:
             pass

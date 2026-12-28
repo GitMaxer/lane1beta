@@ -112,6 +112,18 @@ def test_native_adaptive_theta_and_episodic_credit_factorial(tiny, tmp_path):
                       "direct": p["role_preparation"]["prep_direct_recall_ticks"],
                       "episodic": p["first"]["sources"]["episodic"]["retrieval_status"] if p["first"] else None}
                      for k,p in arm["recall"].items()}}
+    rehearsal = result["arms"]["fixed"]["read_first_rehearsal"]
+    assert rehearsal["source_restored"] and len(rehearsal["pairs"]) == 2
+    for rows in rehearsal["pairs"].values():
+        native, contrast = rows["native"], rows["contrast"]
+        assert native["score_sha256"] == contrast["score_sha256"]
+        assert native["input_sha256"] == contrast["input_sha256"]
+        assert native["teacher_receipt"]["loss"] == contrast["teacher_receipt"]["loss"]
+        assert native["initial_weights_sha256"] == contrast["initial_weights_sha256"]
+        assert native["ticks"] == contrast["ticks"]
+        if contrast["native_credit"] and contrast["native_credit"]["applied_fraction"] > 0:
+            assert native["final_weights_sha256"] != contrast["final_weights_sha256"]
+    compact["read_first_rehearsal"] = rehearsal
     result["theta_base_means"] = theta
     directory = Path(os.environ.get("WAVE52_REPORT_DIR", str(tmp_path)))
     directory.mkdir(parents=True, exist_ok=True)
