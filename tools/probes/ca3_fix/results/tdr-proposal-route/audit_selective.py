@@ -137,14 +137,15 @@ def audit(tag):
   previous={r['case_id']:r for r in prior}
   for x in rp:
    label='route_'+x['mode'];rows=valid['bank-separate',label];base=rows_panel(rows)
-   b=[v for v in c if v['stage']=='bank_blend'and v['mode']==x['mode']]
+   anchor=x['mode']=='anchor'
+   b=[v for v in c if (v['stage']=='bank_anchor' if anchor else v['stage']=='bank_blend'and v['mode']==x['mode'])]
    current=None;cases=collections.defaultdict(list)
    for v in b:
     if v['case'] is not None:current=v['case'][1]
     if current:cases[current].append(v)
    for r in rows:
     assert len(cases[r['case_id']])==len(r['distributions'])
-   res['route_panels'][x['mode']]={'families':base,'calls':len(b),'actual_blends':sum(v['eligible']for v in b),'changed_score':sum(v['stock_sha']!=v['actual_sha']for v in b),'old_improvements':[r['case_id']for r in rows if r['family']=='A' and r['exact_eos'] and not previous[r['case_id']]['exact_eos']],'old_losses':[r['case_id']for r in rows if r['family']=='A' and not r['exact_eos'] and previous[r['case_id']]['exact_eos']],'new_improvements':[r['case_id']for r in rows if r['family']=='B' and r['exact_eos'] and not previous[r['case_id']]['exact_eos']],'new_losses':[r['case_id']for r in rows if r['family']=='B' and not r['exact_eos'] and previous[r['case_id']]['exact_eos']],'first_step':[{'case':k,'eligible':v[0]['eligible'],'selected':v[0]['selected'],'cosines':v[0]['cosines'],'weights':v[0]['weights'],'stock_delta':v[0]['stock_delta']}for k,v in cases.items()]}
+   res['route_panels'][x['mode']]={'families':base,'calls':len(b),'actual_blends':sum(v['eligible']for v in b),'changed_score':sum(v['stock_sha']!=v['actual_sha']for v in b),'old_improvements':[r['case_id']for r in rows if r['family']=='A' and r['exact_eos'] and not previous[r['case_id']]['exact_eos']],'old_losses':[r['case_id']for r in rows if r['family']=='A' and not r['exact_eos'] and previous[r['case_id']]['exact_eos']],'new_improvements':[r['case_id']for r in rows if r['family']=='B' and r['exact_eos'] and not previous[r['case_id']]['exact_eos']],'new_losses':[r['case_id']for r in rows if r['family']=='B' and not r['exact_eos'] and previous[r['case_id']]['exact_eos']],'first_step':[({'case':k,'eligible':v[0]['eligible'],'pole':v[0]['pole'],'reason':v[0]['reason'],'stock_route':v[0]['stock_route'],'anchor_route':v[0]['anchor_route'],'stock_delta':v[0]['stock_delta']} if anchor else {'case':k,'eligible':v[0]['eligible'],'selected':v[0]['selected'],'cosines':v[0]['cosines'],'weights':v[0]['weights'],'stock_delta':v[0]['stock_delta']})for k,v in cases.items()]}
  if any(v['stage']=='target_step'for v in n):
   target=[v for v in n if v['stage']=='target_step']
   by=collections.defaultdict(list)
