@@ -1,0 +1,11 @@
+# V.90: detached native dictionary compute on actual free features
+
+Primary conceptual source [Deep Compression](https://arxiv.org/abs/1510.00149), Han et al.; here exact duplicate full columns, not learned quantization/sparsification. V89 established bit-exact persistence; test arithmetic without changing production decoder. For actual full W=[U[:,map(j)]], compute xU then gather all original columns. No token exclusion; original byte hash and full reconstruction checked before use.
+
+Fresh independent acquisition known material mechanism seed1447 (not new language generalization),12 actual teaching captures,168 physical teacher ticks. Install ordinary native ridge and execute 8 real native free rollouts,112 physical free clocks,32 actual eventful native decoder feature receipts (zero eventless). Observer captures actual decoder coordinates, not synthetic features; compare projector term only, not whole mixed native score/generation.
+
+516×287 full projector; six unique byte columns, detached tensor dictionary+int64 map14,680 B. Algebraic product count148,092→3,096 per feature (47.83×), plus gather all287 columns. On each of 32 independently observed single-row inputs, dense vs gathered projector score **32/32 bit exact**, max abs0, argmax32/32. A single batch of all32 rows has max difference2.5034e-6 (FP32 kernel-dependent accumulation), so no universal bit-exact compute claim. Reconstructed full projector remains the qualified bit-exact storage path.
+
+Single-thread CPU detached computation on these same actual features, 50 warm-up calls, 7 alternating 500-repetition blocks, median microseconds per batch: dense105.88, dictionary45.89 (~2.31×). Dictionary includes finite validation and gather; allocation/cache/hardware behavior not controlled beyond this bounded comparison. Measurements include only detached projector products, **not native organism inference/wall-clock/energy acceleration**. Full archive loading and native state unchanged. No activation; a production use requires native score parity for all relevant shapes, devices and tie semantics.
+
+Reproduce: python tools/probes/deep_research_v_projector_column_compute.py --assets /tmp/lane-public-gpt2 --output-dir reports/research/projector_column_compute_v90. Unit tests test_research_projector_column_compute.py 2 passed.
