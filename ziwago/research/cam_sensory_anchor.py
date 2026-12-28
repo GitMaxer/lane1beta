@@ -89,10 +89,15 @@ def _eligible(owner):
 
 
 @contextmanager
-def sensory_read_trial(owner,policy,*,disposable=False):
+def sensory_read_trial(owner,policy,*,disposable=False,manifest=None,expected_manifest_sha256=None):
     from ziwago.memory.hippocampus import Hippocampus
     if (type(owner) is not Hippocampus or type(policy) is not SensoryPolicy or not _unstacked() or disposable is not True):
         raise ValueError("Explicit disposable sensory read scope required")
+    if (manifest is None)!=(expected_manifest_sha256 is None):
+        raise ValueError("Both independent sensory manifest and SHA256 required")
+    if manifest is not None:
+        from .cam_sensory_manifest import verify_sensory_owner_manifest
+        verify_sensory_owner_manifest(owner,manifest,expected_manifest_sha256=expected_manifest_sha256,disposable=disposable)
     active,rejected=_eligible(owner)
     index=None
     if policy.mode=="certified_raw" and active:
