@@ -2588,6 +2588,8 @@ class SBCVSAShardedHippocampus:
                 b_id2 = (q_code[4] * 131 + q_code[5] * 37 + q_code[6] * 7 + q_code[7]) % self.n_lsh_buckets
                 probed_buckets.add(int(b_id2))
 
+            from ziwago.research.cam_eligible_bucket import expanded_buckets_if_scoped
+            probed_buckets=expanded_buckets_if_scoped(self,s_idx,probed_buckets,cam_allowed)
             seen_in_shard = set()
             # Native block_similarity is a pure scalar function of a code and
             # the fixed query/shard. Repeated addresses are common; share only
