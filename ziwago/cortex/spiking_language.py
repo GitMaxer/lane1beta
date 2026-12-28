@@ -940,9 +940,13 @@ class SpikingLanguageLoop:
             temporal_encoder_before = self.temporal_encoder.clone()
             if not freeze_representation:
                 from ziwago.research.cam_temporal_eligibility import temporal_update_if_scoped
-                temporal_candidate = temporal_update_if_scoped(
-                    self,cortical_out,logits,vector_bins,population_ticks,latent_credit,event_frames,
-                    forward_event_mask,encoder_update,self.learning_rate * 0.1 * mod)
+                from ziwago.research.cam_representation_trust import representation_update_if_scoped
+                temporal_candidate=representation_update_if_scoped(self,"temporal_encoder",self.temporal_encoder,
+                    encoder_update,self.learning_rate * 0.1 * mod,cortical_out,logits,vector_bins,latent_credit)
+                if temporal_candidate is None:
+                    temporal_candidate = temporal_update_if_scoped(
+                        self,cortical_out,logits,vector_bins,population_ticks,latent_credit,event_frames,
+                        forward_event_mask,encoder_update,self.learning_rate * 0.1 * mod)
                 if temporal_candidate is None:
                     self.temporal_encoder.add_(encoder_update.to(self.temporal_encoder),
                                               alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
@@ -959,9 +963,14 @@ class SpikingLanguageLoop:
             mesh_vector_encoder_update = mesh_vector_encoder_update / float(self.temporal_bins)
             mesh_vector_encoder_before = self.mesh_vector_encoder.clone()
             if not freeze_representation:
-                self.mesh_vector_encoder.add_(
-                    mesh_vector_encoder_update.to(self.mesh_vector_encoder),
-                    alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+                mesh_candidate=representation_update_if_scoped(self,"mesh_vector_encoder",self.mesh_vector_encoder,
+                    mesh_vector_encoder_update,self.learning_rate * 0.1 * mod,cortical_out,logits,population_ticks,vector_tick_credit,
+                    binding if coincidence is not None else None)
+                if mesh_candidate is None:
+                    self.mesh_vector_encoder.add_(
+                        mesh_vector_encoder_update.to(self.mesh_vector_encoder),
+                        alpha=self.learning_rate * 0.1 * mod).clamp_(-2.0, 2.0)
+                else:self.mesh_vector_encoder.copy_(mesh_candidate)
             mesh_vector_encoder_applied_delta_norm = float(
                 (self.mesh_vector_encoder - mesh_vector_encoder_before).norm())
             dopamine = float((modulators or {}).get(
