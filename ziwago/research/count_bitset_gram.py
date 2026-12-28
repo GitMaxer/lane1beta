@@ -4,9 +4,10 @@ import numpy as np
 import torch
 _POP=np.asarray([int(i).bit_count() for i in range(256)],dtype=np.uint8)
 
-def code_masks(archive):
+def code_masks(archive,max_mask_bytes=8*1024*1024):
     if archive._digest()!=archive.archive_sha256:raise ValueError("archive binding mismatch")
     n,d=archive.shape;rowbytes=archive.group//8;stride=n*rowbytes;pos=0;groups=[]
+    if max_mask_bytes<1 or sum(min((1<<w)-1,archive.denominator)*stride for w in archive.widths)>max_mask_bytes:raise ValueError("code mask budget exceeded")
     for width in archive.widths:
         if width>8:raise ValueError("direct code mask only for at most 8 bits")
         planes=[]
@@ -22,16 +23,25 @@ def code_masks(archive):
         groups.append(masks)
     if pos!=len(archive.payload):raise ValueError("archive size mismatch")
     return groups
-def gram(left,right):
+def gram(left,right,*,pair_budget_bytes=4*1024*1024,gram_budget_bytes=64*1024*1024,mask_budget_bytes=16*1024*1024):
     if left.shape[1]!=right.shape[1] or left.group!=right.group or left.denominator!=right.denominator:raise ValueError("incompatible rate archives")
-    a=code_masks(left);b=code_masks(right);out=np.ones((left.shape[0],right.shape[0]),np.float64)  # bias
+    nr,nc=left.shape[0],right.shape[0];rowbytes=left.group//8
+    if type(pair_budget_bytes) is not int or pair_budget_bytes<1 or nr*nc*8>gram_budget_bytes:raise ValueError("Gram budget exceeded")
+    # Account for intersection, lookup and reduced int/float temporaries.
+    pair_bytes_per_pair=2*rowbytes+16
+    if pair_budget_bytes<pair_bytes_per_pair:raise ValueError("pair budget too small")
+    pairs=pair_budget_bytes//pair_bytes_per_pair
+    cb=min(nc,max(1,int(pairs**.5)));rb=min(nr,max(1,pairs//cb))
+    a=code_masks(left,mask_budget_bytes//2);b=code_masks(right,mask_budget_bytes//2);out=np.ones((nr,nc),np.float64)  # bias
     for lm,rm in zip(a,b,strict=True):
         for i,x in lm.items():
             f=float(np.float32(i)/np.float32(left.denominator))
             for j,y in rm.items():
                 g=float(np.float32(j)/np.float32(right.denominator))
-                hits=_POP[x[:,None,:]&y[None,:,:]].sum(-1,dtype=np.int64)
-                out+=hits*(f*g)
+                for r in range(0,nr,rb):
+                    for c in range(0,nc,cb):
+                        hits=_POP[x[r:r+rb,None,:]&y[None,c:c+cb,:]].sum(-1,dtype=np.int64)
+                        out[r:r+rb,c:c+cb]+=hits*(f*g)
     return torch.from_numpy(out),sum(v.nbytes for g in a+b for v in g.values())
 
 def fit_bitset_dual(old_archive,new_archive,old_y,new_y,chunk=16,regularization=.1):
