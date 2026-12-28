@@ -1,0 +1,24 @@
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 6024, in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 6275, in _pure_neural_generate_response_impl
+    neural_beams = self._synthesize_neural_beam_search(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 5182, in _synthesize_neural_beam_search
+    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/research/native_continual.py", line 125, in observer
+    return original(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/probes/deep_research_v_context_eos_physical_recovery.py", line 26, in watch
+    result=native(q,prefix,pos,*args,**kw);ids,logits,out,l5=result;loop=core.spiking_language_loop
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 3601, in _language_token_distribution
+    memory, recall_status = self._episodic_language_votes(q_vec, prefix)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/probes/deep_research_v_context_native_veto.py", line 59, in vote_watch
+    result=native_votes(self,q,prefix,*args,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ZiwagoPureSynapticDialogueOrganismV14._episodic_language_votes() got an unexpected keyword argument 'capture_vote_ancestry'
