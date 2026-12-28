@@ -1990,3 +1990,56 @@ verification, without extrapolating stale or unsupported transitions.
 Regression: 53 targeted sleep, replay qualification, memory revision,
 transactional writer and tagged consolidation tests passed; installed
 pytest/anyio deprecation warning only.
+
+## Deep Research V.20 — predictive observed successor map and confirmation
+
+Detached `ObservedSuccessorMap` learns only from actual current, uniquely
+adjacent native CA3 populations with exact V.16 version ownership and
+chronology. Source recalled/route validated before prediction, fit
+lineages forbidden in heldout proposal. Three feature predictors:
+nearest observed exemplar, ridge successor matrix and signed coordinate
+permutation learned from cross-correlation with unique assignment and
+hard confidence gap. Prediction is a feature only, not a decoded answer.
+After all heldout proposals frozen, observe real successor stimulus and
+actual separate DHT native recall. Confirmation uses at most one check,
+current same-scope candidates, cosine ≥.9 / gap ≥.1 and actual adjacent
+source chronology before accepting a proposed match. No external output,
+DHT insertion, estimated missing observation or native mutation.
+
+Initial three seeds359/367/373, hidden signed-permutation and nonlinear
+XOR regimes, 20 observed pair calibration lineages each. All 24 heldout
+source and target IDs per regime already recalled. Coordinate map
+conservatively abstains on every seed at this sample size. Initial
+permutation bit accuracy nearest .60482, ridge .75130; neither yields a
+verified successor. XOR nearest .50521, ridge .48112, no confirmations.
+
+Fresh independent seeds379/383/389, 40 calibration pairs per regime,
+unchanged thresholds (no relaxation after initial abstention):
+
+| Regime / method | Proposals /24 | Mean bit accuracy | Exact feature | Verified after actual next observation |
+|---|---:|---:|---:|---:|
+| signed permutation / nearest | 24 | .62370 | 0 | 0 |
+| signed permutation / ridge | 24 | .88867 | 0 | 2 |
+| signed permutation / learned coordinate | 24 | 1.0 | 24 | 24 |
+| nonlinear XOR / nearest | 24 | .52214 | 0 | 0 |
+| nonlinear XOR / ridge | 24 | .50391 | 0 | 0 |
+| nonlinear XOR / learned coordinate | 0 | — | 0 | 0 |
+
+Initial + larger panels: 12 independent disposable native receivers,
+912 real resident observations, 360 actual calibration transition pairs,
+96 unseen next-event lineages (both source and target 96/96 already
+recalled), 288 arm proposals or declared abstentions. Verified 26/288
+(24 exact coordinate + 2 approximate ridge feature matches), wrong
+confirmed successor zero; nonlinear regime all 72 larger-panel and all
+72 initial checks abstain. Ridge feature matching is approximate, not
+exact target reconstruction. Separate native target stimulus verification
+is confirmation after observation, not clairvoyant prediction or improved
+raw retrieval. Sparse signed coordinate map succeeds only on the
+synthetic transform family at sufficient calibration; cannot represent
+XOR. Do not select as default architecture. Evidence in
+`reports/research/successor_map_v20{,_larger}/`. No G3, physical chemistry
+or free-language generation, master untouched, release forbidden.
+
+Regression: 57 focused successor, current/historical version binding,
+transactional revision and original research kernel tests passed; one
+installed pytest/anyio deprecation warning.

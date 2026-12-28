@@ -1736,3 +1736,39 @@ current seed, report native-attempt fallback with no authorized writer;
 never fabricate a version. Compare to same native attempt count and
 seeded-window random matched writer count, explicitly charge every
 attempt and actual write. No inference bypass, no automatic promotion.
+
+## Deep Research V.20 — observed successor feature map and confirmation
+
+Opt-in `fit_successor_map` uses V.16 journal, exact current native bindings,
+actual distinct source/trajectory step receipts and provenance-adjacent
+previous tick. No DHT graph-proximity shortcut. Every explicit calibration
+lineage must contribute at least one uniquely eligible native transition
+in same scope. Feature is actual resident informative bipolar CA3
+population. Learn detached nearest exemplar, ridge successor matrix and
+signed sparse coordinate map from actual paired CA3 vectors. A coordinate
+map requires one-to-one assignment, absolute correlation ≥.5 and gap
+≥.25 for every target coordinate; otherwise abstain. No target answer
+words or native decoder score paths. Model/journal digest pinned and
+heldout lineage forbidden from calibration. No native weight mutation.
+
+Fresh seeds359/367/373, two synthetic regimes (hidden signed permutation
+and nonlinear XOR negative control), 20 calibration trajectories and 8
+separate heldout trajectories per regime/seed; each two actual native
+resident observations with contiguous source chronology. Source cue is
+actually recalled through native DHT, then freeze all feature proposals
+before a separate real next-stimulus native recall. Report bit accuracy
+and exact next-feature prediction separately from confirmation. A budgeted
+confirmation on separately observed recalls requires unique current
+same-scope feature match (cosine ≥.9 with gap ≥.1) AND exact observed
+native forward adjacency. Unknown, stale, wrong, ambiguous, unobserved
+or absent native recall abstains. Never insert an episode or emit a
+fact; confirmation only after observed evidence. Shared target recall
+per heldout stimulus is not a physical organism tick or future oracle.
+Raw results in `reports/research/successor_map_v20/`; no live G3 rollout
+or automatic promotion.
+
+Follow-up independent seeds379/383/389 at 40 calibration trajectories
+and eight heldout per seed/regime test whether the same hard coordinate
+margin can admit a larger signed-permutation sample. Keep thresholds and
+arms unchanged; no threshold relaxation on the initial failed map.
+Include the initial small-sample and larger results separately.
