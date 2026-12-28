@@ -1,0 +1,3 @@
+# V258 — Native heteroassociative CA3 recall inhibition integration
+
+V236 autoassembly inhibition was promising; test actual later-target pair recall (t20→t50) under native masked ridge association+quarter-auto and separate multimodal source verifier. Independent 12 calibration pairs per owner tune inhibition/cue, separate12 stored/8 novel with actual base/dropout observations; no stored target substitution, actual native recall only. Actual9216 source ticks48 writes736 native recalls. Both selected inhibition0 and stronger cue1; masked fixed vs selected base24/24 exact+verified, dropout10/24 exact+verified both. Outside dropout195→222, no novel accept. Therefore autoassembly recall inhibition does not transfer to independent later-target association; no release.
