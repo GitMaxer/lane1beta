@@ -1686,13 +1686,17 @@ class Hippocampus:
         n_ep = len(self.episodes)
         if transition_report is not None:
             transition_report.update(policy=transition_policy, eligible=0, accepted=0, skipped=0)
-        seed_idx = int(torch.multinomial(probs, 1, generator=self._rng).item())
+        from ziwago.research.cam_chronological_replay import replay_selection_if_scoped, replay_window_if_scoped
+        cam_selection = replay_selection_if_scoped(self, probs, errs, k, direction, learn, transition_policy)
+        seed_idx = int(torch.multinomial(probs if cam_selection is None else cam_selection[0], 1, generator=self._rng).item())
         if len(self.episode_epochs) != len(epochs):
             self.episode_epochs[:] = epochs
         if interleaved:
             self.interleaved_replays += 1
 
-        step_dir, idx = _swr_window(seed_idx, k, n_ep, direction, errs)
+        cam_window = replay_window_if_scoped(self, cam_selection, seed_idx, probs)
+        step_dir, idx = (_swr_window(seed_idx, k, n_ep, direction, errs)
+                         if cam_window is None else cam_window)
 
         self._dbg_replayed = list(idx)
         self._last_replay_dir = "reverse" if step_dir == -1 else "forward"
