@@ -4,7 +4,7 @@ from pathlib import Path
 D=Path(__file__).parent/'optimizer-study';out={}
 for seed in (71,83,101):
  pair={}
- for opt in ('sgd','rmsprop','tangent'):
+ for opt in ('sgd','rmsprop','rms-scaled','tangent','anchor-null','random-energy'):
   p=D/f'seed{seed}-{opt}.jsonl.gz'
   if not p.exists():continue
   with gzip.open(p,'rt')as f:rows=list(map(json.loads,f))
@@ -15,7 +15,7 @@ for seed in (71,83,101):
    for fam in 'AB':
     famrows=[r for r in rr if r['family']==fam];held=[r for r in famrows if r['split']=='heldout'];ids=[r['decision_ids']for r in famrows];ranks=[r['full_rank'][0]['rank']for r in famrows if r['full_rank'][0]['rank'] is not None]
     results[stage][fam]={'n':len(famrows),'exact':sum(r['decision_ids']==[r['target'],50256] for r in famrows),'heldout_n':len(held),'heldout_exact':sum(r['decision_ids']==[r['target'],50256]for r in held),'immediate_eos':sum(z==[50256]for z in ids),'repetition_to_budget':sum(r['finish_reason']=='token_budget' and len(set(r['decision_ids']))==1 for r in famrows),'first_correct':sum(z[:1]==[r['target']]for z,r in zip(ids,famrows)),'median_rank':statistics.median(ranks)if ranks else None,'decisions':{r['case_id']:r['decision_ids']for r in famrows}}
-  trs=stages.get('native_B_train',{});pair[opt]={'status':stages.get('summary',{}).get('status','partial'),'summary':stages.get('summary'),'initial':stages['start']['initial'],'A_fit_W_sha':stages.get('sphere_A_fit',{}).get('W_sha'),'pre_B':trs.get('before'),'post_B':trs.get('after'),'physical_ticks':trs.get('physical_ticks'),'receipt':trs.get('training_receipt'),'geometry':[{k:v for k,v in x.items()if k in ('target','tick_ids','columns','rms_max','task_modulation','reported_update')}for x in updates],'all_col_norm_retraction':stages.get('norm_retraction'),'optimizer_receipt':stages.get('optimizer_receipt'),'results':results}
+  trs=stages.get('native_B_train',{});pair[opt]={'status':stages.get('summary',{}).get('status','partial'),'summary':stages.get('summary'),'initial':stages['start']['initial'],'A_fit_W_sha':stages.get('sphere_A_fit',{}).get('W_sha'),'pre_B':trs.get('before'),'post_B':trs.get('after'),'physical_ticks':trs.get('physical_ticks'),'receipt':trs.get('training_receipt'),'geometry':[{k:v for k,v in x.items()if k in ('target','tick_ids','columns','rms_max','task_modulation','reported_update')}for x in updates],'all_col_norm_retraction':stages.get('norm_retraction'),'fixed_A_train_logits':stages.get('fixed_A_train_logits'),'gain_matches':[r for r in rows if r['stage']=='actual_rms_gain_match'],'projection_receipts':[r for r in rows if r['stage']=='actual_projection'],'optimizer_receipt':stages.get('optimizer_receipt'),'results':results}
  if not pair:continue
  if 'sgd'in pair and 'rmsprop'in pair:
   a,b=pair['sgd'],pair['rmsprop'];d={'initial_equal':a['initial']==b['initial'],'A_fit_equal':a['A_fit_W_sha']==b['A_fit_W_sha'],'pre_B_equal':a['pre_B']==b['pre_B'],'ticks_equal':a['physical_ticks']==b['physical_ticks'],'geometry_tick_address_equal':[r['tick_ids'] for r in a['geometry']]==[r['tick_ids']for r in b['geometry']]}

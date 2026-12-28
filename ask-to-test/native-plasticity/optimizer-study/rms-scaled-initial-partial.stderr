@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "ask-to-test/native-plasticity/native_rms_scaled_ablation.py", line 86, in <module>
+    result=c.train_wave_with_neuromodulator_reward(pairs,wave_idx=1,training_modules=('spiking','hippocampus'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 4107, in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/organism/flat.py", line 4455, in _train_wave_with_neuromodulator_reward
+    spiking_update = self.spiking_language_loop.learn(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ask-to-test/native-plasticity/native_rms_scaled_ablation.py", line 65, in learn
+    rv=original(owner,out,target_token,token_ids,task_modulation,modulators)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/cortex/spiking_language.py", line 678, in learn
+    return self._learn_token(cortical_out, target_token, self.token_ids,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "ziwago/cortex/spiking_language.py", line 985, in _learn_token
+    readout_update_norm, readout_applied_delta_norm = _update_projector(
+                                                      ^^^^^^^^^^^^^^^^^^
+  File "ask-to-test/native-plasticity/native_rms_scaled_ablation.py", line 82, in scaled_rms
+    actual=kwargs['rms_state'];row.update(actual_proposed_l2=raw,actual_applied_l2=applied,ema_expected_exact=bool(torch.equal(actual,new)));assert row['ema_expected_exact'];assert abs(raw-baseline)<max(1e-5,baseline*1e-5)
+                                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+GUARD peak RSS MiB 981.2 exit 1
