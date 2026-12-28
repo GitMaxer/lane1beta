@@ -1,0 +1,3 @@
+# V242 — Frozen acoustic DG + CA3 factorial native control
+
+Same V241 independent DG calibration10, CA3 calibration12, stored12, novel8 per owner, actual SHD source. [CA3 reduced scales](https://arxiv.org/abs/2612.25084) & [DG inhibitory plasticity](https://doi.org/10.1016/j.isci.2026.114878). Actual22,560 native source ticks96 writes736 recalls5152 iterations. Fixed DG/fixed recall10/24 exact; fixed DG/selected recall18; homeostat DG/fixed10; homeostat/selected17. Outside-positive331→101 fixed+recall, homeostat+selected119; missing36→9 fixed+recall, homeostat+selected15. One novel false from homeostat+fixed, zero observed in remaining arms. Recall inhibition/cue calibration strong cross-modal modest fixture gain; DG addition not reliably additive. No release.
