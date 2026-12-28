@@ -517,7 +517,10 @@ class SpikingLanguageLoop:
         self.last_mesh_population_bins = mesh_population_bins.detach().clone()
         self.last_mesh_vector_tick_ids = tuple(tick_ids)
         self.temporal_encoder = self.temporal_encoder.to(mesh_vector_bins)
-        latent = mesh_vector_bins @ self.temporal_encoder
+        from ziwago.research.cam_temporal_compression import temporal_projection_if_scoped
+        latent = temporal_projection_if_scoped(self,mesh_vector_bins,'bins')
+        if latent is None:
+            latent = mesh_vector_bins @ self.temporal_encoder
         pattern_direction = latent.reshape(-1)
         # F.normalize maps the zero vector to zero, so a separate scalar norm
         # readback is unnecessary. Eventless frames were zeroed above.

@@ -417,7 +417,10 @@ class CoincidenceLanguageLoop(SpikingLanguageLoop):
         binding = F.normalize((torch.cat((u, prior)) @ basis).square(), dim=0)
         # Keep the physical amplitude. Normalizing a weak population
         # independently can amplify sparse state changes into large votes.
-        population = self.last_mesh_vector_bins.mean(0) @ self.temporal_encoder
+        from ziwago.research.cam_temporal_compression import temporal_projection_if_scoped
+        population = temporal_projection_if_scoped(self,self.last_mesh_vector_bins.mean(0),'population')
+        if population is None:
+            population = self.last_mesh_vector_bins.mean(0) @ self.temporal_encoder
         if self.trace_control == "no-post":
             population = torch.zeros_like(population)
             rates = torch.zeros_like(rates)
