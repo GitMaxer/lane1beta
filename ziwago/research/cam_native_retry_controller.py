@@ -34,7 +34,7 @@ class NativeRetryPolicy:
                 or type(self.first_events) is not bool
                 or type(self.recovery_windows) is not int or self.recovery_windows not in (0,1)
                 or type(self.availability) is not AvailabilityPolicy
-                or self.retry_dwell not in ("fixed","first_hit")):
+                or self.retry_dwell not in ("fixed","first_hit","phase_aligned")):
             raise ValueError("Bounded native retry policy required")
 
 
@@ -88,6 +88,32 @@ def _fresh_recall_hit(ids,allowed,receipts,cursor):
     indices=[i for i in range(cursor,len(receipts))
              if "actual_ids" in receipts[i] and set(receipts[i]["actual_ids"])&current]
     return sorted({eid for i in indices for eid in receipts[i]["actual_ids"] if eid in current}),indices
+
+
+def _theta_snapshot(theta):
+    # This is read-only clock metadata, not a synthetic event or a receipt.
+    from ziwago.memory.dual_hippocampus import ThetaClock
+    if type(theta) is not ThetaClock:
+        raise ValueError("Exact native theta clock required")
+    return dict(mode=theta.mode,cycle_steps=float(theta.cycle_steps),
+                token_index=theta._token_index,last_sign=float(theta._last_phase_sign),
+                retrieved=bool(theta._retrieved_in_cycle))
+
+
+def _next_native_gate(clock):
+    """Prediction for one real upcoming token event; never advance the clock."""
+    if clock["mode"]!="token":
+        return None
+    steps=clock["cycle_steps"];index=clock["token_index"];sign=clock["last_sign"]
+    if (type(index) is not int or index<0 or not math.isfinite(steps) or steps<=0
+            or not math.isfinite(sign) or type(clock["retrieved"]) is not bool):
+        raise ValueError("Invalid native theta clock snapshot")
+    # Same floating operation order as ThetaClock.step: no half-cycle
+    # rounding, no assumption that cycle length is an integer.
+    frac=((index+1)%steps)/steps
+    next_sign=math.sin(2.0*math.pi*frac)
+    retrieved=clock["retrieved"] and not (next_sign>0.0 and sign<=0.0)
+    return bool(next_sign<=0.0 and not retrieved)
 
 
 def _raw_generation(core,prompt,recovery_windows):
@@ -147,7 +173,7 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
         stage_anchor=_identity(core)
         q=core.compute_stimulus_vec64(core.encode_text(prompt));qsha=data_sha256(q)
         with eligible_bucket_trial(index,key,valid_at=valid_at,known_at=known_at,mode=mode,disposable=True) as (dec,receipts,exp),source_availability_trial(core,policy.availability,disposable=True,observe_states=True) as cues:
-            warm=[];stop_reason="fixed_budget" if dwell=="fixed" else "budget_no_hit"
+            warm=[];stop_reason={"fixed":"fixed_budget","first_hit":"budget_no_hit","phase_aligned":"budget_no_gate"}[dwell]
             for _ in range(n):
                 t=int(core.chemistry.tick);theta=core.life.hippo.theta;before=theta._token_index
                 receipt_cursor=len(receipts)
@@ -160,11 +186,19 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
                 # can witness a hit. Neither historical retained IDs nor
                 # eligible metadata alone is sufficient.
                 hit,indices=_fresh_recall_hit(ids,dec["allowed_ids"],receipts,receipt_cursor)
+                clock=_theta_snapshot(theta)
+                next_gate=_next_native_gate(clock)
                 warm.append(dict(tick=t+1,q_sha=qsha,token_index=theta._token_index,ids=ids,
                                  receipt_cursor_before=receipt_cursor,receipt_cursor_after=len(receipts),
-                                 hit_ids=hit,hit_receipt_indices=indices))
+                                 hit_ids=hit,hit_receipt_indices=indices,theta_after=clock,next_gate_ready=next_gate))
                 if dwell=="first_hit" and hit:
                     stop_reason="native_recall_hit";break
+                # Query preparation clears the previous recall by design.
+                # Reserve the next native retrieval window for that actual
+                # preparation token instead of consuming it in warmup.
+                if dwell=="phase_aligned" and next_gate is True:
+                    stop_reason="next_native_gate";break
+            warm_direct=sum("actual_ids" in r for r in receipts)
             prep=_identity(core)
             free=_raw_generation(core,prompt,policy.recovery_windows)
             if prep!=_identity(core) or len(cues)!=len(free["raw_decisions"]):
@@ -172,7 +206,13 @@ def run_native_retry(core,index,key,*,valid_at,known_at,prompt,next_token_id,pol
             for c,r in zip(cues,free["raw_decisions"],strict=True):
                 if c["position"]!=r["position"] or not set(c["source_ids"])<=set(dec["allowed_ids"]):
                     raise RuntimeError("Action receipt source/prefix mismatch")
+        prep_direct=cues[0]["actual_direct_calls_at_cue"]-warm_direct
+        if prep_direct<0:
+            raise RuntimeError("Query prep direct receipt cursor moved backwards")
+        # Prediction is not evidence; distinguish actual post-warm direct
+        # search, and later mesh consumption, from clock readiness.
         return dict(mode=mode,query_identity=query_identity,anchor_before=stage_anchor,anchor_after=prep,warm=warm,stop_reason=stop_reason,
+                    actual_query_prep_direct_calls=prep_direct,
                     cues=cues,decision=dec,receipts=receipts,expansions=exp,free=free)
     first=None;second=None
     with core.evaluation_context(strict_content=True):
