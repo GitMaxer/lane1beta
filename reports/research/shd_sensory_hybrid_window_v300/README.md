@@ -1,0 +1,2 @@
+# V300: actual matched acoustic inclusive exact hybrid owner window
+10,700 native steps,192 unique native sensory queries exact full scores, randomized six measured 96-query windows. At512 stock25.69ms,hybrid45.61ms,checked packed117.51ms;256 stock15.09ms,hybrid36.49ms,checked packed59.71ms. Exact hybrid improves checked packed complete search, does not yet beat approximate stock inclusive. Current owner identity+membership proof before/after, no concurrent/ABA permit. No default.
