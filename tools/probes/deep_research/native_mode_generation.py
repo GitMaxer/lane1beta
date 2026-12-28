@@ -5,6 +5,11 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.evaluation.native_generation_probe import (
     _validate_cases,_native_clock,_observe_raw_eos,_validate_observed_rollout,score_raw_generation)
 
+def physical_observation(rec,recovery_windows):
+    keys=("tick_before","tick_after","frame_ticks")
+    if recovery_windows:keys+=("physical_frame_ticks","recovery_windows")
+    return {key:rec[key] for key in keys}
+
 def evaluate_mode(core,cases,mode,*,cache,max_tokens=4,max_seconds=180,max_ticks=3500,recovery_windows=1,release_adaptation=True):
     if mode not in ("native","consistent","phase"):raise ValueError("unapproved mode")
     if type(recovery_windows) is not int or not 0<=recovery_windows<=16 or type(release_adaptation) is not bool:raise ValueError("invalid native recovery policy")
@@ -28,7 +33,7 @@ def evaluate_mode(core,cases,mode,*,cache,max_tokens=4,max_seconds=180,max_ticks
                          max_tokens=max_tokens,expected_vocab_count=len(core.spiking_language_loop.token_ids))
             row.update(verified,query_mode=mode,declared_recovery=dict(generated["mesh_recovery"]),declared_release_adaptation=release_adaptation)
             for record,rec in zip(row["raw_decisions"],receipts,strict=True):
-                record["physical_observation"]={key:rec[key] for key in ("tick_before","tick_after","frame_ticks","physical_frame_ticks","recovery_windows")}
+                record["physical_observation"]=physical_observation(rec,recovery_windows)
         if _native_clock(core)!=tick:raise RuntimeError("clock rollback failed")
         used+=end-tick
         if used>max_ticks or time.monotonic()-t0>=max_seconds:raise TimeoutError("no partial report")

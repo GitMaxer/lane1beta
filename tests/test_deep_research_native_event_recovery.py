@@ -34,3 +34,10 @@ def test_actual_native_zero_input_tick_no_learning_and_pins():
     assert weight_pins(c)["projector"]==w["projector"]
     with pytest.raises(RuntimeError,match="closed learning"):
         c.learning_enabled=True;idle_tick(c)
+
+def test_no_extra_window_receipt_does_not_invent_optional_keys():
+    from tools.probes.deep_research.native_mode_generation import physical_observation
+    base={"tick_before":10,"tick_after":13,"frame_ticks":[11,12,13]}
+    assert physical_observation(base,0)==base
+    extra={**base,"physical_frame_ticks":[11,12,13],"recovery_windows":[{"actual_ticks":3}]}
+    assert physical_observation(extra,1)==extra

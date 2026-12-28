@@ -9,14 +9,15 @@ from tools.probes.deep_research.native_selective_behavior_audit import summarize
 def outcome(v):
     first=[r["raw_decisions"][0] for r in v["rows"] if r["raw_decisions"]]
     margins=[x["raw_eos"]["eos_margin"] for x in first if x["raw_eos"]["available"]]
-    windows=[w for x in first for w in x["physical_observation"]["recovery_windows"]]
-    before=[x["physical_observation"]["recovery_windows"][0]["final_zonal_event"] for x in first]
-    end=[x["physical_observation"]["recovery_windows"][-1]["final_zonal_event"] for x in first]
+    windows=[w for x in first for w in x["physical_observation"].get("recovery_windows",[])]
+    zero_recovery=sum(not x["physical_observation"].get("recovery_windows") for x in first)
+    before=[x["physical_observation"]["recovery_windows"][0]["final_zonal_event"] if x["physical_observation"].get("recovery_windows") else x["eventful"] for x in first]
+    end=[x["physical_observation"]["recovery_windows"][-1]["final_zonal_event"] if x["physical_observation"].get("recovery_windows") else x["eventful"] for x in first]
     return dict(behavior=summarize_behavior(v),exact=v["completed_correct"],
                 first_eventful=sum(x["eventful"] for x in first),first_window_eventful=sum(before),
                 first_recovered=sum(not a and b for a,b in zip(before,end)),
                 median_first_raw_eos_margin=statistics.median(margins) if margins else None,
-                first_windows=len(windows),first_extra_windows=len(windows)-len(first),
+                first_windows=len(windows)+zero_recovery,first_extra_windows=len(windows)+zero_recovery-len(first),
                 physical_generation_ticks=v["physical_ticks"])
 
 def trace_summary(t,path,expected_W):
