@@ -1115,6 +1115,9 @@ class Hippocampus:
                                   learn=learn, valence=valence, salience_boost=salience_boost)
 
     def _step_from_ec(self, ec_in, ach, adenosine, *, learn, valence, salience_boost):
+        from ziwago.research.cam_sensory_anchor import (sensory_preflight, sensory_read_if_scoped,
+                                                        sensory_write_after_native)
+        sensory_scope = sensory_preflight(self, ec_in, learn)
         self.tick_n += 1
         if not learn:
             # Sequence weights are learned only across uninterrupted learning
@@ -1145,6 +1148,7 @@ class Hippocampus:
         ach_gain = float(torch.clamp(torch.tensor(ach), 0.0, 1.0))
         ca3 = ca3_raw * (0.5 + 0.5 * ach_gain)
         ca3_full = self.ca3_retrieve(ca3)
+        ca3_full = sensory_read_if_scoped(self, sensory_scope, ec_in, ec_base, dg, ca3, ca3_full)
         # CA1-компаратор: CA3-реконструкция vs прямой EC_III-вход
         recon = ca3_full @ self.w_ca3_ca1.t() + ec @ self.w_ec_ca1.t()
         mismatch = float((recon - ec).pow(2).mean())
@@ -1165,6 +1169,7 @@ class Hippocampus:
         replayed: List[int] = []
         # Контекст эпизода: медленная EMA входа EC (отдельная модальность адреса)
         self._context_ema = 0.7 * self._context_ema + 0.3 * ec_base.detach().mean(0)
+        sensory_write_after_native(self, sensory_scope, ec_in, ec_base, dg, ca3, mismatch)
         return HippoOut(ec=ec_base, dg=dg, ca3=ca3_full, ca1_out=recon,
                         mismatch=mismatch, vta_da_burst=burst_da,
                         lc_ne_burst=burst_ne, replayed=replayed,

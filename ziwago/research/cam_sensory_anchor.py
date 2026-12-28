@@ -1,0 +1,203 @@
+"""Experimental native pre-grid sensory cue ownership and read-only completion.
+
+Actual learning step stores its observed input/EC/DG/CA3 writer pattern through
+native store_episode, then binds a typed owner-side input anchor to the native
+DHT address and actual row digest. No language payload or inferred chronology.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
+import math
+import torch
+
+_SCOPE=ContextVar("cam_sensory_anchor_trial",default=None)
+_FORMAT="cam.sensory-anchor.v1"
+_MAX=64
+
+
+@dataclass(frozen=True)
+class SensoryPolicy:
+    mode:str="raw_scan"
+    threshold:float=.8
+    margin:float=.1
+    fallback:str="centered"
+    def __post_init__(self):
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw")
+            or self.fallback not in ("centered","native")
+            or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
+            or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2):
+            raise ValueError("Invalid sensory completion policy")
+
+
+def _unstacked():
+    from .cam_policy import _ACTIVE as fixed
+    from .cam_adaptive_ca3 import _ACTIVE as adaptive
+    from .cam_ca3_bitguard import _ACTIVE as bitguard
+    return all(x.get() is None for x in (_SCOPE,fixed,adaptive,bitguard))
+
+
+@contextmanager
+def sensory_write_trial(owner,*,namespace,count,disposable=False):
+    from ziwago.memory.hippocampus import Hippocampus
+    if (type(owner) is not Hippocampus or not _unstacked() or disposable is not True
+        or type(namespace) is not str or not namespace.strip() or type(count) is not int or not 1<=count<=_MAX
+        or type(owner.episodes) is not list or owner.episodes or owner.vsa_dht.episodes_vsa
+        or getattr(owner,"cam_sensory_anchors",None) is not None
+        or owner.max_episodes<count or owner.vsa_dht.shard_capacity<count):
+        raise ValueError("Exact empty bounded disposable sensory owner required")
+    owner.cam_sensory_anchors={}
+    report=[];s=dict(owner=owner,mode="write",namespace=namespace,count=count,report=report)
+    token=_SCOPE.set(s)
+    try:
+        yield report
+        if len(report)!=count:raise RuntimeError("Incomplete actual sensory write trial")
+    finally:_SCOPE.reset(token)
+
+
+def _eligible(owner):
+    from ziwago.organism.trainer_handoff import data_sha256
+    from .cam_context import capture_dht_address
+    ledger=getattr(owner,"cam_sensory_anchors",None)
+    if type(ledger) is not dict or not 1<=len(ledger)<=_MAX or type(owner.episodes) is not list or len(owner.episodes)>_MAX:
+        raise ValueError("Bounded native sensory ledger required")
+    digests={}
+    for i,row in enumerate(owner.episodes):digests.setdefault(data_sha256(row),[]).append(i)
+    active={};rejected=[]
+    for eid,entry in ledger.items():
+        try:
+            if type(eid) is not int or type(entry) is not dict or entry.get("format")!=_FORMAT:raise ValueError("type")
+            matches=digests.get(entry["row_sha256"],[])
+            if len(matches)!=1:raise ValueError("row_missing_or_ambiguous")
+            receipt=capture_dht_address(owner.vsa_dht,eid,owner_namespace=entry["namespace"])
+            if receipt.status!="attested" or receipt.address_id!=entry["address_id"]:raise ValueError("stale_dht_address")
+            raw=entry["input"]
+            if (type(raw) is not torch.Tensor or raw.device.type!="cpu" or raw.dtype!=torch.float32
+                or tuple(raw.shape)!=(owner.cfg.n_ec,) or not bool(torch.isfinite(raw).all())
+                or not bool(raw.double().norm()>0) or data_sha256(raw)!=entry["input_sha256"]):
+                raise ValueError("input_identity")
+            row=owner.episodes[matches[0]]
+            if data_sha256(row[2])!=entry["ca3_writer_sha256"]:raise ValueError("writer_identity")
+            active[eid]=(matches[0],entry,data_sha256(entry))
+        except (KeyError,ValueError,TypeError,RuntimeError,OverflowError) as exc:
+            rejected.append(dict(eid=str(eid),reason=str(exc)))
+    return active,rejected
+
+
+@contextmanager
+def sensory_read_trial(owner,policy,*,disposable=False):
+    from ziwago.memory.hippocampus import Hippocampus
+    if (type(owner) is not Hippocampus or type(policy) is not SensoryPolicy or not _unstacked() or disposable is not True):
+        raise ValueError("Explicit disposable sensory read scope required")
+    active,rejected=_eligible(owner)
+    report=[];s=dict(owner=owner,mode="read",policy=policy,report=report,active=active,rejected=rejected,
+                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors))
+    token=_SCOPE.set(s)
+    try:yield report
+    finally:_SCOPE.reset(token)
+
+
+def sensory_preflight(owner,ec_in,learn):
+    s=_SCOPE.get()
+    if s is None or s["owner"] is not owner:return None
+    from .cam_policy import _ACTIVE as fixed
+    from .cam_adaptive_ca3 import _ACTIVE as adaptive
+    from .cam_ca3_bitguard import _ACTIVE as bitguard
+    if any(x.get() is not None for x in (fixed,adaptive,bitguard)):
+        raise RuntimeError("No stacked sensory read control")
+    if (ec_in.device.type!="cpu" or ec_in.dtype!=torch.float32 or tuple(ec_in.shape)!=(1,owner.cfg.n_ec)
+        or not bool(torch.isfinite(ec_in).all()) or not bool(ec_in.double().norm()>0)):
+        raise ValueError("One finite nonzero native FP32 sensory input required")
+    if s["mode"]=="write":
+        if (not learn or len(s["report"])>=s["count"] or len(owner.episodes)!=len(s["report"])
+            or len(owner.vsa_dht.episodes_vsa)!=len(s["report"])
+            or len(owner.cam_sensory_anchors)!=len(s["report"])):
+            raise RuntimeError("Sensory write scope requires exact next physical observation")
+        return (s,int(owner.n_stored))
+    if learn or id(owner.episodes)!=s["bank_id"] or id(owner.cam_sensory_anchors)!=s["ledger_id"]:
+        raise RuntimeError("Sensory read scope forbids learning or bank replacement")
+    return (s,None)
+
+
+def sensory_write_after_native(owner,scope,raw_input,ec,dg,ca3,mismatch):
+    if scope is None or scope[0]["mode"]!="write":return
+    s,before_count=scope
+    from ziwago.organism.trainer_handoff import data_sha256
+    from .cam_context import capture_dht_address
+    if owner.n_stored!=before_count+1:
+        raise RuntimeError("No actual informative native CA3 writer event")
+    old=set(owner.vsa_dht.episodes_vsa);before=len(owner.episodes)
+    if not owner.store_episode(ec,dg,ca3,float(mismatch),max(0.,min(1.,float(mismatch)))):
+        raise RuntimeError("Actual native sensory store failed")
+    ids=set(owner.vsa_dht.episodes_vsa)-old
+    if len(ids)!=1 or len(owner.episodes)!=before+1:raise RuntimeError("Sensory native DHT store receipt missing")
+    eid=next(iter(ids));row=owner.episodes[-1]
+    dht_receipt=capture_dht_address(owner.vsa_dht,eid,owner_namespace=s["namespace"])
+    if dht_receipt.status!="attested" or data_sha256(row[2])!=data_sha256(ca3.detach().clone()):
+        raise RuntimeError("Sensory native CA3 writer/address mismatch")
+    anchor=raw_input.detach().flatten().clone()
+    entry=dict(format=_FORMAT,namespace=s["namespace"],address_id=dht_receipt.address_id,tick=int(owner.tick_n),
+               row_sha256=data_sha256(row),ca3_writer_sha256=data_sha256(row[2]),input_sha256=data_sha256(anchor),input=anchor)
+    owner.cam_sensory_anchors[eid]=entry
+    s["report"].append(dict(eid=eid,row_index=before,**{k:v for k,v in entry.items() if k!="input"},
+                            anchor_bytes=anchor.numel()*anchor.element_size(),writer_count=owner.n_stored))
+
+
+def _cos(a,b):
+    av=a.detach().double().flatten();bv=b.detach().double().flatten()
+    denom=float(av.norm()*bv.norm())
+    if not math.isfinite(denom) or denom<=0:return -1.
+    v=float(torch.dot(av,bv))/denom
+    if not math.isfinite(v):return -1.
+    return max(-1.,min(1.,v))
+
+
+def _rank(scores,ids):
+    return sorted(((eid,scores[eid]) for eid in ids),key=lambda x:(-x[1],x[0]))
+
+
+def select_ranked(ranks,policy):
+    if not ranks:return None
+    eid,score=ranks[0]
+    # A shortlist cannot manufacture certainty from an absent runner-up.
+    if len(ranks)<2:return None
+    if score<policy.threshold or score<=ranks[1][1] or score-ranks[1][1]<policy.margin:return None
+    return eid
+
+
+def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
+    if scope is None or scope[0]["mode"]!="read":return native_output
+    from ziwago.organism.trainer_handoff import data_sha256
+    from .cam_context import capture_dht_address
+    s=scope[0];policy=s["policy"];active=s["active"]
+    raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
+    raw_scores={};grid_scores={}
+    for eid,(i,entry,_) in active.items():
+        raw_scores[eid]=_cos(raw_input,entry["input"])
+        grid_scores[eid]=_cos(ec,owner.episodes[i][0])
+    # Actual native DHT retrieval on native current observed modalities; not a
+    # target injection. Fixed mismatch probe setting avoids feedback leakage.
+    nxt_context=.7*owner._context_ema+.3*ec.detach().mean(0)
+    codes=owner.modality_codes(ec,dg,ca3,context=nxt_context)
+    dht=owner.vsa_dht.retrieve_multiprobe(codes,ca1_mismatch=.25,top_k=8)
+    dht_ids=[eid for eid in dht["top_episode_ids"] if eid in active]
+    ranks=dict(raw_scan=_rank(raw_scores,active),grid_scan=_rank(grid_scores,active),dht_raw=_rank(raw_scores,dht_ids))
+    chosen=select_ranked(ranks[policy.mode],policy) if policy.mode in ranks else None
+    output=native_output if policy.mode in ("native","observe") or policy.fallback=="native" else raw_bits
+    source="native" if output is native_output else "centered_cue"
+    if policy.mode=="centered":output=raw_bits;source="centered_cue"
+    if chosen is not None:
+        i,entry,pinned_entry=active[chosen];row=owner.episodes[i]
+        address=capture_dht_address(owner.vsa_dht,chosen,owner_namespace=entry["namespace"])
+        if (address.address_id!=entry["address_id"] or data_sha256(row)!=entry["row_sha256"]
+            or data_sha256(entry)!=pinned_entry or data_sha256(entry["input"])!=entry["input_sha256"]):
+            chosen=None
+        else:
+            output=(owner._binarize(row[2])>0).float().reshape(native_output.shape);source="attested_sensory_episode"
+    s["report"].append(dict(tick=int(owner.tick_n),source=source,chosen_eid=chosen,
+        eligible_ids=sorted(active),rejected=s["rejected"],ranks=ranks,dht=dht,
+        input_sha256=data_sha256(raw_input.detach().flatten()),native_bits=native_output.flatten().int().tolist(),
+        raw_bits=raw_bits.flatten().int().tolist(),returned_bits=output.flatten().int().tolist(),
+        output_sha256=data_sha256(output),target_blind=True))
+    return output
