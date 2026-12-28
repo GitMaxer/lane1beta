@@ -43,3 +43,13 @@ def test_protected_raw_score_equality_restricts_margin():
     assert r["primal_margin_lower"]==pytest.approx(-.75,abs=1e-5)
     assert r["dual_margin_upper"]==pytest.approx(-.75,abs=1e-5)
     assert r["protected_raw_score_max_abs_error"]<2e-6
+
+def test_priority_margin_floor_with_identical_conflicting_features():
+    # A and B have identical x. Prioritize A by .2; B cannot exceed -.2.
+    w=torch.tensor([[0.,0.,0.],[1.,1.,.1],[0.,0.,.1]],dtype=torch.float32)
+    x=torch.tensor([[1.,0.,0.],[1.,0.,0.]])
+    fitted,_,r=convex_margin_sphere_fit(w,x,(0,1),(0,1,2),eos=1,priority_floor={0:.2})
+    assert r["priority_feasible"] and r["priority_min_floor_slack"]>=-2e-6
+    assert r["primal_margin_lower"]==pytest.approx(-.2,abs=1e-5)
+    assert r["dual_margin_upper"]==pytest.approx(-.2,abs=1e-5)
+    assert r["objective_margin_is_B_only"] and torch.equal(fitted[:,2],w[:,2])
