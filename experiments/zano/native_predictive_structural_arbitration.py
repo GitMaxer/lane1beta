@@ -34,7 +34,8 @@ class PredictionSession(EvidenceSession):
 
     @property
     def predictive_bytes(self):
-        # global history carries state baseline; per UID history and wait map.
+        # Normalized bitmap/state + waiting-map payload only (not Python
+        # overhead or one pending forecast object per UID).
         return self.global_history.payload_bytes+sum(h.payload_bytes for h in self.histories.values())+sum(w.payload_bytes for w in self.waiters.values())
 
     def train(self,trial):

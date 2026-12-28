@@ -32,15 +32,23 @@ class NativePredictionTests(unittest.TestCase):
         self.assertEqual(a.probe_ticks,b.probe_ticks)
 
     def test_predictive_does_not_skip_negative_tape_or_causal_gate(self):
-        s=PredictionSession(owner(),"predictive_full");valid=0
-        for i in range(64):
-            q=s.train(trial(i,i//24,target=6 if i%8<3 else 7))
+        s=PredictionSession(owner(),"predictive_full");nom=None
+        for i in range(16):
+            q=s.train(trial(i,0,target=6))
             r=q["structure"]
-            if r and r["kind"]=="validate" and r["nomination"]:
-                valid+=1;self.assertEqual(r["prediction"].cutoff,r["nomination"].cutoff)
-                self.assertEqual(tuple(x.episode_id for x in r["coverage"]["samples"]),r["ids"])
-                if r["verdict"]:
-                    self.assertEqual(len(r["certificates"]),len(r["ids"]))
-                    self.assertTrue(r["rollback"]);self.assertEqual(r["coverage"]["status"],"covered")
-                if r["reason"]=="coverage_timeout":self.assertEqual(r["actual_ticks"],0)
-        self.assertGreater(valid,0);s.budget.check()
+            if r and r["kind"]=="nominate" and r["nomination"]:
+                nom=r["nomination"];cut=i;break
+        self.assertIsNotNone(nom);self.assertEqual(nom.target,6)
+        for j in range(cut+1,cut+5):
+            q=s.train(trial(j,0,target=7));self.assertIsNone(q["structure"])
+        rec=None
+        for j in range(cut+5,cut+17):
+            q=s.train(trial(j,0,target=6));r=q["structure"]
+            if r and r["kind"]=="validate":rec=r;break
+        self.assertIsNotNone(rec);self.assertEqual(rec["prediction"].cutoff,cut)
+        self.assertEqual(rec["ids"],tuple(range(cut+1,j+1)))
+        self.assertGreaterEqual(len(rec["ids"]),6)
+        self.assertEqual(tuple(x.episode_id for x in rec["coverage"]["samples"]),rec["ids"])
+        self.assertEqual(rec["coverage"]["status"],"covered")
+        self.assertEqual(len(rec["certificates"]),len(rec["ids"]))
+        self.assertIsNotNone(rec["verdict"]);self.assertTrue(rec["rollback"]);s.budget.check()

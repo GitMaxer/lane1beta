@@ -1865,5 +1865,5 @@ No external executable, mutable cache, callback, or live owner mutation.
   coverage Brier scores vs fixed Beta prior, expected span/cost errors
   (resolved windows only; unfinished windows right-censored), actual
   replay, budget, state hashes and held-out accuracy. No GPU/speech/
-  biological ATP or general performance claim. Four pure, two native
+  biological ATP or general performance claim. Five pure, two native
   tests and dedicated native CPU workflow. Research branch only.

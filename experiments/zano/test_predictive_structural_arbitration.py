@@ -37,6 +37,13 @@ class PredictiveTests(unittest.TestCase):
         self.assertEqual(h.state().suffix_ticks,3.5)
         with self.assertRaises(ValueError):h.observe(11,pre,credit,.08,4,3)
 
+    def test_float32_threshold_matches_coverage_float_semantics(self):
+        h=SelfStateHistory(8);pre=np.zeros(8,np.float32);credit=pre.copy();credit[1]=1.
+        pre[0]=np.float32(.08)
+        h.observe(1,pre,credit,.08,4,3)
+        pre[0]=np.nextafter(pre[0],np.float32(np.inf));h.observe(2,pre,credit,.08,4,3)
+        self.assertEqual(h.contact(0,1,4,16,2,40,160,4,1200).hits,1)
+
     def test_forecast_does_not_consume_tokens_or_mask_budget(self):
         h=SelfStateHistory(8)
         x=np.ones(8,np.float32)

@@ -101,7 +101,7 @@ class SelfStateHistory:
             if (not isinstance(a,np.ndarray) or a.dtype!=np.float32 or a.shape!=(self.width,)
                     or not np.isfinite(a).all() or np.any(a<lo) or np.any(a>hi)):
                 raise ValueError("state signal domain")
-        self.rows.append(StateObservation(episode_id,np.packbits(pre>=source_floor,bitorder="little").tobytes(),
+        self.rows.append(StateObservation(episode_id,np.packbits(pre.astype(np.float64)>=source_floor,bitorder="little").tobytes(),
                          np.packbits(credit>0,bitorder="little").tobytes(),minted,suffix_ticks))
         self.last_id=episode_id
 
