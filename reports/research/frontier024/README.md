@@ -106,3 +106,29 @@ with certified quiescence and frozen old anchors. Stop credit is not
 repaired by relabeling missing events; recovery must be actual and its
 physical cost measured. Only after independent matched full-wave A/B
 and multi-seed tests should a coordinated update be proposed for runtime.
+
+## Aggregate evidence auditor and current verification
+
+`frontier_causal_audit.py` consumes the aggregate Actions log or local
+`causal.log`, verifies declared cut order, clocks, denominator, first
+observed crossing, old endpoint and teacher gain arithmetic, free-output
+counts, rollback assertions, and distinguishes traced-path coverage from
+an endpoint-only verdict. It cannot authenticate the native state without
+the actual source run. Run:
+```sh
+PYTHONPATH=. python -m tools.probes.frontier_causal_audit /path/to/causal.log
+PYTHONPATH=. python -m unittest discover -s tests -p 'test_frontier_causal_*.py'
+```
+The local standard-library suite passed 28/28 (21 engine and 7 audit).
+A separate deterministic local stress check passed 5,000 randomized
+traces and 10,000 admission combinations. These are logic contracts, not
+native efficacy.
+
+[First native qualification run 52379218126](https://github.com/GitMaxer/lane1beta/actions/runs/52379218126)
+at `4e5791bf745e788c75aff72fcc2afa4ef2552716` passed source qualification,
+public tokenizer SHA verification, 24 CPU contracts (21 engine + 3 prior
+native footprint), and the controlled native fixture, including all 23
+quiescent boundaries and exact terminal restoration. The 25-second
+fixture step used a 32-ID stand-in codec. The full-vocabulary diagnostic
+continues in this same workflow; do not infer its outcome from the
+fixture or green setup steps.
