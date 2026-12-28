@@ -1,0 +1,3 @@
+# V203 — Frozen acoustic affine resource learning clock reserve
+
+Same V202 [ChronoProp](https://arxiv.org/abs/2611.34381) / [STPx](https://arxiv.org/abs/2611.41080) inspired exact affine composition on fresh 48 SHD recordings; original failed FP32-coefficient precheck retained, corrected FP64. Actual17,280 native clocks inc finite differences;13,821 clamp branch resets. Exact endpoint error ≤8.89e−16 over bin1/4/12/24/120; commits5760→48 (120× fewer endpoint applications), but per-tick coefficient/composition retained. Count-only final mean RMSE .0629/.0630/.0631/.0659/.1761; actual native gain finite difference mean RMSE .00111. No full recurrent gradient or speed claim. Cross-modal exact receipt confirmed; count-only approximation misses saturation history.
