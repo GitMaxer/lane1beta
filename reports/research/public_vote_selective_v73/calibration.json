@@ -1,0 +1,1003 @@
+{
+  "policy": {
+    "query_min": 1.1,
+    "ca3_min": 0.8,
+    "strength_min": 0.2,
+    "margin": 0.05
+  },
+  "metrics": {
+    "correct": 0,
+    "wrong": 0,
+    "novel_false": 0,
+    "n": 24,
+    "by_kind": {
+      "exact": {
+        "n": 8,
+        "correct": 0,
+        "wrong": 0,
+        "novel_false": 0
+      },
+      "paraphrase": {
+        "n": 8,
+        "correct": 0,
+        "wrong": 0,
+        "novel_false": 0
+      },
+      "novel": {
+        "n": 8,
+        "correct": 0,
+        "wrong": 0,
+        "novel_false": 0
+      }
+    }
+  },
+  "grid_count": 448,
+  "runs": [
+    {
+      "seed": 1607,
+      "training_ticks": 32,
+      "tokens_trained": 64,
+      "pairs": 4,
+      "rows": [
+        {
+          "status": "supported",
+          "actual_recalled": [
+            2
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 2,
+              "dht_episode_id": 2,
+              "recall_weight": 0.25,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.5057621598243713,
+              "query_match": 0.9089369177818298,
+              "strength": 0.11492647467036132,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4077,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4077": 0.17238971200554198,
+            "50256": 0.14653125520471066
+          },
+          "native_source_ids": [
+            2
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 0,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 0,
+          "kind": "exact",
+          "prompt": "The depot sticker for the jar says red. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 0,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 0,
+          "kind": "paraphrase",
+          "prompt": "A red sticker is on the jar at the depot. Name the color."
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 0,
+          "kind": "novel",
+          "prompt": "The depot sticker for the jar says blue. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 1,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 1,
+          "kind": "exact",
+          "prompt": "The depot sticker for the spoon says blue. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 1,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 1,
+          "kind": "paraphrase",
+          "prompt": "A blue sticker is on the spoon at the depot. Name the color."
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 1,
+          "kind": "novel",
+          "prompt": "The depot sticker for the spoon says green. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 2,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 2,
+          "kind": "exact",
+          "prompt": "The depot sticker for the sack says green. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 2,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 2,
+          "kind": "paraphrase",
+          "prompt": "A green sticker is on the sack at the depot. Name the color."
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 2,
+          "kind": "novel",
+          "prompt": "The depot sticker for the sack says black. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 3,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 3,
+          "kind": "exact",
+          "prompt": "The depot sticker for the chair says black. What does its sticker say?"
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": 3,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 3,
+          "kind": "paraphrase",
+          "prompt": "A black sticker is on the chair at the depot. Name the color."
+        },
+        {
+          "status": "no_recall",
+          "actual_recalled": [],
+          "comparisons": [],
+          "native_votes": {},
+          "native_source_ids": [],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1607,
+          "index": 3,
+          "kind": "novel",
+          "prompt": "The depot sticker for the chair says red. What does its sticker say?"
+        }
+      ]
+    },
+    {
+      "seed": 1609,
+      "training_ticks": 32,
+      "tokens_trained": 64,
+      "pairs": 4,
+      "rows": [
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.8589398860931396,
+              "strength": 0.07904176164977571,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.887887179851532,
+              "strength": 0.12426415751102418,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.11856264247466355,
+            "50256": 0.15843680082655584,
+            "2042": 0.18639623626653629
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 0,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 0,
+          "kind": "exact",
+          "prompt": "The depot sticker for the jar says red. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.4909632205963135,
+              "strength": 0.045179643522773885,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.5749056935310364,
+              "strength": 0.08046086628581704,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.06776946528416083,
+            "50256": 0.10258760451441673,
+            "2042": 0.12069129942872556
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 0,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 0,
+          "kind": "paraphrase",
+          "prompt": "A red sticker is on the jar at the depot. Name the color."
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.9459906816482544,
+              "strength": 0.087052390036108,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.8491857051849365,
+              "strength": 0.11884769666666004,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.130578585054162,
+            "50256": 0.15153081324999154,
+            "2042": 0.17827154499999004
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 0,
+          "kind": "novel",
+          "prompt": "The depot sticker for the jar says blue. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 1.0000001192092896,
+              "strength": 0.09202247136502986,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.7935418486595154,
+              "strength": 0.1110600665389765,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.1380337070475448,
+            "50256": 0.14160158483719504,
+            "2042": 0.16659009980846476
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 1,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 1,
+          "kind": "exact",
+          "prompt": "The depot sticker for the spoon says blue. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.6696748733520508,
+              "strength": 0.061625129510631184,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.5019413828849792,
+              "strength": 0.07024915381090435,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.09243769426594678,
+            "50256": 0.08956767110890305,
+            "2042": 0.10537373071635653
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 1,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 1,
+          "kind": "paraphrase",
+          "prompt": "A blue sticker is on the spoon at the depot. Name the color."
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.8759955167770386,
+              "strength": 0.08061126274889821,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.8138307332992554,
+              "strength": 0.11389959526943663,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.12091689412334732,
+            "50256": 0.1452219839685317,
+            "2042": 0.17084939290415496
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 1,
+          "kind": "novel",
+          "prompt": "The depot sticker for the spoon says green. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.7554428577423096,
+              "strength": 0.06951771045735114,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.7959188222885132,
+              "strength": 0.11139273563493385,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.10427656568602671,
+            "50256": 0.14202573793454065,
+            "2042": 0.16708910345240077
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 2,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 2,
+          "kind": "exact",
+          "prompt": "The depot sticker for the sack says green. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.41629543900489807,
+              "strength": 0.038308530548488054,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.499144971370697,
+              "strength": 0.06985778232952479,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.05746279582273208,
+            "50256": 0.0890686724701441,
+            "2042": 0.10478667349428719
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 2,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 2,
+          "kind": "paraphrase",
+          "prompt": "A green sticker is on the sack at the depot. Name the color."
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.7959739565849304,
+              "strength": 0.073247481895366,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.9188936352729797,
+              "strength": 0.1286036627407242,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.10987122284304901,
+            "50256": 0.16396966999442336,
+            "2042": 0.19290549411108632
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 2,
+          "kind": "novel",
+          "prompt": "The depot sticker for the sack says black. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.7935418486595154,
+              "strength": 0.0730236733401229,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 1.000000238418579,
+              "strength": 0.13995492891189948,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.10953551001018436,
+            "50256": 0.17844253436267182,
+            "2042": 0.20993239336784922
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 3,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 3,
+          "kind": "exact",
+          "prompt": "The depot sticker for the chair says black. What does its sticker say?"
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.48904159665107727,
+              "strength": 0.045002810959379115,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.7428158521652222,
+              "strength": 0.10396071499824974,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.06750421643906868,
+            "50256": 0.1325499116227684,
+            "2042": 0.1559410724973746
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": 3,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 3,
+          "kind": "paraphrase",
+          "prompt": "A black sticker is on the chair at the depot. Name the color."
+        },
+        {
+          "status": "supported",
+          "actual_recalled": [
+            3,
+            1
+          ],
+          "comparisons": [
+            {
+              "episode_idx": 1,
+              "dht_episode_id": 1,
+              "recall_weight": 0.2031,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.4530894160270691,
+              "query_match": 0.8182265758514404,
+              "strength": 0.0752952226705056,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                4171,
+                50256
+              ]
+            },
+            {
+              "episode_idx": 3,
+              "dht_episode_id": 3,
+              "recall_weight": 0.2188,
+              "prefix_match": true,
+              "prefix_mismatch_count": 0,
+              "prefix_recovery_gain": 1.0,
+              "ca3_pattern_source": "query_ca3_prediction",
+              "ca3_match": 0.6396476030349731,
+              "query_match": 0.9375098943710327,
+              "strength": 0.13120909933821323,
+              "status": "positive",
+              "current_owner": true,
+              "target_ids": [
+                2042,
+                50256
+              ]
+            }
+          ],
+          "native_votes": {
+            "4171": 0.11294283400575841,
+            "50256": 0.16729160165622187,
+            "2042": 0.19681364900731985
+          },
+          "native_source_ids": [
+            1,
+            3
+          ],
+          "theta": -0.8660254037844384,
+          "target_episode": null,
+          "actual_ticks": 5,
+          "output": "",
+          "seed": 1609,
+          "index": 3,
+          "kind": "novel",
+          "prompt": "The depot sticker for the chair says red. What does its sticker say?"
+        }
+      ]
+    }
+  ]
+}
