@@ -137,3 +137,24 @@ def crossform_role_phase(vectors,phase,model):
     if not 0<=slot<len(rms) or rms[slot]<=0:raise ValueError("role calibration mismatch")
     residual=np.zeros_like(center);residual[slot]=(_unit_np(np.asarray(vectors)[j])-center[slot])*rms[slot]
     return (residual,j-slot),receipt
+
+def locate_role_span_crossform(vectors,model,*,max_span=4):
+    """Bounded complete sensory span bracketed by learned direct markers.
+
+    A span may contain multiple previously unobserved vectors. Do not bridge
+    another trained boundary marker or choose among multiple bracketed spans.
+    This is syntax/localization, not mapping a textual value to a fact.
+    """
+    if type(model) is not RoleAnchorMap or type(max_span) is not int or not 1<=max_span<=8:
+        raise ValueError("invalid span localization budget")
+    tokens=_fingerprints(vectors);rows=[]
+    left_markers={f.left[0] for f in model.forms};right_markers={f.right[0] for f in model.forms}
+    all_markers=left_markers|right_markers
+    for start in range(1,len(tokens)-1):
+        if tokens[start-1] not in left_markers:continue
+        for stop in range(start+1,min(len(tokens),start+max_span+1)):
+            if tokens[stop] not in right_markers:continue
+            if any(t in all_markers for t in tokens[start:stop]):continue
+            rows.append(dict(start=start,stop=stop,length=stop-start))
+    if len(rows)!=1:return None,dict(status="missing" if not rows else "ambiguous",candidates=rows)
+    r=rows[0];return (r["start"],r["stop"]),dict(status="unique",span=[r["start"],r["stop"]],candidates=rows)

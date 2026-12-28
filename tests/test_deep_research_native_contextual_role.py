@@ -28,3 +28,11 @@ def test_crossform_composition_requires_two_direct_anchors_and_refuses_two_roles
     assert locate_role_crossform(seq([1,2,20,7,8]),m)[0]==2
     assert locate_role_crossform(seq([1,2,20,9,8]),m)[0] is None
     assert locate_role_crossform(seq([1,2,20,7,8,5,6,21,3,4]),m)[0] is None
+
+def test_open_multitoken_span_exact_bracket_and_ambiguity():
+    from tools.probes.deep_research.native_contextual_role import locate_role_span_crossform
+    m=fit_role_anchors([[seq([1,2,k,3,4]) for k in (10,11,12)],
+                        [seq([5,6,k,7,8]) for k in (10,11,12)]],2)
+    assert locate_role_span_crossform(seq([1,2,20,21,22,7,8]),m)[0]==(2,5)
+    assert locate_role_span_crossform(seq([1,2,20,21,22,23,24,7,8]),m)[0] is None
+    assert locate_role_span_crossform(seq([1,2,20,7,8,5,6,21,3,4]),m)[0] is None
