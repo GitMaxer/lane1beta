@@ -1,0 +1,31 @@
+Local detached validation on source 4aa429014f4a06ddc96b5140081389e98d477b6b, CPU, December 28 2026.
+
+test_collinear_and_area_collision_not_order_equivalence (test_source_chronology.ChronologyTests.test_collinear_and_area_collision_not_order_equivalence) ... ok
+test_malformed_and_nonfinite (test_source_chronology.ChronologyTests.test_malformed_and_nonfinite) ... ok
+test_missing_tick_never_imputed_or_merged (test_source_chronology.ChronologyTests.test_missing_tick_never_imputed_or_merged) ... ok
+test_observed_zero_separate_from_missing (test_source_chronology.ChronologyTests.test_observed_zero_separate_from_missing) ... ok
+test_simultaneous_group_no_arbitrary_intratick_area (test_source_chronology.ChronologyTests.test_simultaneous_group_no_arbitrary_intratick_area) ... ok
+test_split_merge_and_reversal (test_source_chronology.ChronologyTests.test_split_merge_and_reversal) ... ok
+test_state_differences_not_source_vectors (test_source_chronology.ChronologyTests.test_state_differences_not_source_vectors) ... ok
+test_state_rows_require_one_channel (test_source_chronology.ChronologyTests.test_state_rows_require_one_channel) ... ok
+test_swap_same_sum_opposite_signed_area (test_source_chronology.ChronologyTests.test_swap_same_sum_opposite_signed_area) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.040s
+
+OK
+all 12 channel receipts replay exact; actual reversed input signed-area sign L2 residual 2.964524164554547e-15
+
+Native one-thread run:
+prepared 71 [2266, 21831, 4171, 6512] 0 d6b986d05d9b4ca3d3763530286bc79c528b3d74798e92cdc10026c735bf585e
+ordered 7 130.9883739419739 [] True
+reverse 7 130.9883739419739 [] True
+repeated_mean 7 0.0 [] True
+exit code 0; 21 real ticks; elapsed 27.357385139000144 seconds. Source and details in compressed receipt.
+sha256 2e74c090eeb0d54ff8dd5442f4536be2ee9d1d85510365d0f26fc30d2ac30b43 native_receipt.json.gz
+
+Offline verify_receipt.py:
+All 12 observed channel receipts replay exact; read SHA verified; actual reverse area sign L2 residual 2.964524164554547e-15
+Full vocabulary logits only hash/metrics in receipt; not independently replayable from this artifact.
+exit code 0.
+
