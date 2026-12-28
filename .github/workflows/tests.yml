@@ -145,6 +145,9 @@ jobs:
           tests/test_zano_known_silent_mesh_gap.py
           tests/test_cam_dht_tuple_intern.py
           tests/test_cam_sparse_maxmin_verifier.py
+          tests/test_frontier_tdr_ablation.py
+          tests/test_frontier_dynamic_trust_region.py
+          tests/test_frontier_dynamic_trust_region_admission.py
           tests/test_weighted_source_rows.py
           tests/test_deep_research_native_count_latency_row.py
           tests/test_immutable_resource_history.py
@@ -371,6 +374,7 @@ jobs:
           tests/test_scalable_unified_credit.py
           tests/test_scalable_synapse.py
           tests/test_role_clock_scope.py
+          tests/test_train_step_profile.py
       - name: Run Night Lab native regression tests
         run: python -m pytest -q tests/test_night*.py
       - name: Replay paired single-contact interventions on CPU
