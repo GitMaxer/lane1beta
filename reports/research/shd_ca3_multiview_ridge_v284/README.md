@@ -1,0 +1,2 @@
+# V284: acoustic independent corruption view CA3 ridge
+Matched V276 actual SHD,23,040 native source ticks,48 writes,1104 native retrievals. Disjoint train/test channel-drop masks, same native later target, frozen method. Source chooses augmentation weight0 both; base24/24 and dropout0/24 across all arms; augmentation outside errors364→413, no verified robustness. Single raw false-known on base novel in all arms, independent verifier blocks. Negative. No default.
