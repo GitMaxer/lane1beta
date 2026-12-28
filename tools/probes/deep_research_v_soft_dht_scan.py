@@ -14,7 +14,7 @@ from tools.probes.deep_research_v_shd_multimodal_identity import unique_margin
 ARMS=("native_lsh","exact","soft2","soft4")
 
 @torch.no_grad()
-def run(seed,n):
+def run(seed,n,*,noises=(0.,.1,.35),novel_n=32):
     g=torch.Generator().manual_seed(seed);h=DualHippocampus(HippocampusCfg(n_ec=32,n_dg=96,n_ca3=64),input_dim=32,seed=seed).episodic
     d=h.vsa_dht;items=[];clusters=torch.randn(32,32,generator=g)
     for i in range(n):
@@ -32,14 +32,14 @@ def run(seed,n):
             rows.append(dict(seed=seed,n=n,target=target,noise=noise,arm=arm,top5=ranks,scores=scores,selected=selected))
     for ix in torch.randperm(n,generator=g)[:32].tolist():
         ep,ec,dg,ca3,ctx=items[ix]
-        for noise in (0.,.1,.35):
+        for noise in noises:
             if noise:
                 e=ec+noise*torch.randn(ec.shape,generator=g);dg2=h.dg_code(e,track_usage=False);c=ca3+noise*torch.randn(ca3.shape,generator=g);context=ctx+noise*torch.randn(ctx.shape,generator=g)
                 q=h.modality_codes(e,dg2,c,context=context)
             else:q=h.modality_codes(ec,dg,ca3,context=ctx)
             assess(q,ep,noise)
     # New physically observed EC inputs, never stored in DHT.
-    for i in range(32):
+    for i in range(novel_n):
         out=h.step(torch.randn(1,32,generator=g),ach=.7,adenosine=.1,learn=False)
         assess(h.modality_codes(out.ec,out.dg,out.ca3,context=h._context_ema),None,"novel")
     if not current(d,receipt):raise RuntimeError("native DHT current receipt changed")
