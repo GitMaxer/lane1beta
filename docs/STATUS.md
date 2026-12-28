@@ -2043,3 +2043,46 @@ or free-language generation, master untouched, release forbidden.
 Regression: 57 focused successor, current/historical version binding,
 transactional revision and original research kernel tests passed; one
 installed pytest/anyio deprecation warning.
+
+## Cross-wave admission audit — V.15–V.20 cycle
+
+Pinned research V.14 `0bafb85`, six published waves V.15 `5450ff5`,
+V.16 `56fce15`, V.17 `5a526ed`, V.18 `506a3fd`, V.19 `53b0f06`, V.20
+`da30122`. Combined **348 targeted CPU tests passed** (including a new
+actual same-owner cross-wave test); installed pytest/anyio deprecation
+warning only. Default tiny receipt replay 15/15 exact versus V.13 using
+existing documented process-local identity normalization. All branch
+changes since V.14 are research modules, probes, research tests, raw
+research evidence and canonical documentation; no native default source,
+checkpoint or trainer edits.
+
+New same-owner compatibility smoke: populate actual versioned native
+hippocampus; fit observed successor; run production SWR writer through
+current-seeded gate; exact successor feature stays unchanged and SLL W
+protected; then actual new version changes journal hash and old fitted
+model fails closed on that new journal; V.14 native capture still exact
+on post-sleep/post-revision receiver with full rollback. This links
+specific new interfaces in one tiny owner, not a fully autonomous
+closed-loop organism or proof of speech/continual learning quality.
+
+Main independently moved during the cycle to
+`1a315fda486a8a5828c61570eee869ab42735065` (merge base `22816b8`).
+44 cycle files before this audit, only `docs/STATUS.md` path overlaps
+changes on current main relative to merge base; file nonoverlap **does
+not establish native contract compatibility**. Main's fifth selective
+review explicitly reports separate exact teacher-prefix acquisition
+90→51 ticks, but whole pre/post runtime state differs when crossing
+free/teacher paths; cross-path reuse prohibited on that new receiver.
+Our V.14 proof uses the pinned research branch and exact in-call
+pre-choice boundary, not permission to override current main's rule.
+Any main port requires new exact source binding, owner/clock/RNG parity
+and respect for the existing prohibition. Main also has independently
+qualified detached native Mesh delayed-credit experiments with ATP
+tradeoffs; V.18 smooth/block and Genesis receipt tests do not subsume
+those physiological/payable tests. See current main
+`docs/archive/FIFTH_SELECTIVE_RESEARCH_2026-12-28.md` at the pinned SHA.
+
+No merge/promotion attempted. Next phase is an explicit compatibility
+port of safe detached mechanisms to fresh main, then actual authorized
+G3/real BPE data and measured resource/causal/retention admission. Do not
+activate the experimental policies just because isolated tests pass.
