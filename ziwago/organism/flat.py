@@ -994,7 +994,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     """
 
     QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired",
-                                         "role_address", "native_theta", "role_address_theta"))
+                                         "role_address", "native_theta", "role_address_theta",
+                                         "role_address_adaptive", "role_address_theta_retry",
+                                         "role_address_adaptive_retry"))
 
     eos_token_id = 50256
 
@@ -2376,7 +2378,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    fast: bool = False,
                                    concepts: Optional[List[str]] = None,
                                    hippocampal_learning_override: Optional[bool] = None,
-                                   extra_query_presentations: int = 0):
+                                   extra_query_presentations: int = 0,
+                                   theta_control=None):
         from ..cognition.language.role_address import EXTRA_QUERY_PRESENTATIONS
         if type(extra_query_presentations) is not int or not 0 <= extra_query_presentations <= EXTRA_QUERY_PRESENTATIONS:
             raise ValueError("Invalid query presentation budget")
@@ -2417,12 +2420,24 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # Explicit experimental sensory exposures, not a theta override.
             # Each exposure consumes the same native single-tick path as
             # training/free query preparation, and carries no answer token.
+            # Adaptive termination uses only the actual retained/native DHT
+            # receipt, owner/address validation and the immediate next-token
+            # consistency check. It never observes the supervised target.
+            decoder_query = self._decoder_query(q_vec, poles) if theta_control is not None else None
             for _ in range(extra_query_presentations):
+                if theta_control is not None and theta_control.stop_after(
+                        getattr(life, "_last_hippo", None), decoder_query):
+                    break
                 out = self._single_tick_cortical_step(
                     q_vec, concepts=concepts,
                     hippocampal_learning_override=hippocampal_learning_override)
+                if theta_control is not None:
+                    theta_control.completed_extra += 1
                 if list(out.active_expert_names) != self.last_cortical_trajectory_trace[-1]:
                     self.last_cortical_trajectory_trace.append(list(out.active_expert_names))
+            # The last allowed presentation can also be the first valid hit.
+            if theta_control is not None and theta_control.stop_status == "budget_exhausted":
+                theta_control.stop_after(getattr(life, "_last_hippo", None), decoder_query)
             return first
         except BaseException:
             if getattr(cortex, "capture_query_integration", False):
@@ -2456,8 +2471,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         probe = current_probe(self)
         capture_address = probe is not None and probe.capture_role_addressing
         requested_mode = query_preparation_mode
-        role_address = requested_mode in ("role_address", "role_address_theta")
-        extra = EXTRA_QUERY_PRESENTATIONS if requested_mode in ("native_theta", "role_address_theta") else 0
+        adaptive = requested_mode in ("role_address_adaptive", "role_address_adaptive_retry")
+        retry = requested_mode in ("role_address_theta_retry", "role_address_adaptive_retry")
+        role_address = requested_mode in ("role_address", "role_address_theta") or adaptive or retry
+        extra = EXTRA_QUERY_PRESENTATIONS if (
+            requested_mode in ("native_theta", "role_address_theta") or adaptive or retry) else 0
+        from .token_balance import current_training_scope
+        training_scope = current_training_scope(self)
+        capture_training_query = training_scope is not None and training_scope.episodic_contrast is not None
+        theta_control = None
+        if adaptive or retry or (capture_training_query and extra):
+            from ..memory.adaptive_theta import ThetaPreparation
+            theta_control = ThetaPreparation(getattr(self._require_life(), "hippo", None),
+                                               adaptive=adaptive, retry=retry)
         # The new experimental modes do not touch the retired N-gram path.
         if use_ngrams and (role_address or extra):
             raise ValueError("Wave51 query modes require native decoding")
@@ -2519,10 +2545,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             # Preserve the original call order and pole routing by default, and
             # retain the native multi-pole route for clause/multi-hop requests.
             prompt_concepts = self._language_concept_labels(self.encode_text(prompt))
-            first = self._prepare_language_sequence(
-                q_vec, poles, fast=fast, concepts=prompt_concepts,
-                hippocampal_learning_override=hippocampal_learning_override,
-                **({"extra_query_presentations": extra} if extra else {}))
+            options = {"fast": fast, "concepts": prompt_concepts,
+                       "hippocampal_learning_override": hippocampal_learning_override}
+            if extra:
+                options["extra_query_presentations"] = extra
+            if theta_control is None:
+                first = self._prepare_language_sequence(q_vec, poles, **options)
+            else:
+                from ..memory.adaptive_theta import theta_preparation
+                with theta_preparation(theta_control):
+                    first = self._prepare_language_sequence(
+                        q_vec, poles, theta_control=theta_control, **options)
         else:
             # Compute the V6 ordered-residual input from prompt-only BPE
             # vectors and the already selected native pole. The legacy arm
@@ -2583,6 +2616,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 )
                 first = prepared["first"]
             q_vec = chosen
+        theta_report = (theta_control.report() if theta_control is not None else
+                        {"adaptive": False, "retry": False, "deferred_associative": 0,
+                         "completed_extra": extra, "stop_status": "fixed_budget",
+                         "last_recall_status": None, "verified_episode_ids": []})
+        if capture_training_query:
+            training_scope.query_rows.append({"mode": requested_mode, "status": role_status,
+                                              "theta_control": theta_report})
         if capture_address:
             from .trainer_handoff import data_sha256
             chosen = self._decoder_query(q_vec, poles)
@@ -2592,6 +2632,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 "chosen_sha256": data_sha256(chosen),
                 "chosen_vector": chosen.detach().cpu().float().tolist(),
                 "extra_query_presentations": extra,
+                "theta_control": theta_report,
                 "end_tick": probe.executed_ticks,
             })
         return q_vec, poles, first
@@ -4484,6 +4525,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             for pos, target_token in token_positions:
                 prefix = response_targets[:pos]
                 memory_votes = self._episodic_language_votes(q_vec, prefix)[0]
+                episode_credit = None
+                if token_scope is not None and token_scope.episodic_contrast is not None:
+                    from ..cognition.language.episodic_credit import credit_control
+                    # Snapshot native retrieval BEFORE the prediction; the
+                    # teacher token is used only to admit local training.
+                    episode_credit = credit_control(
+                        target_token, self.eos_token_id, memory_votes,
+                        self._last_pool_c_meta.get("retrieval_diagnostics", {}),
+                        enabled=token_scope.episodic_contrast)
                 is_episode_end = pos == len(response_targets) - 1
                 components, cortical_out, l5, mesh_token_ids = self._language_token_components(
                     q_vec, prefix, pos,
@@ -4530,7 +4580,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                         cortical_out, target_token, mesh_token_ids,
                         task_modulation=(token_control["applied_gain"]
                                          if token_control is not None else f_mod),
-                        modulators=self.modulator_bundle())
+                        modulators=self.modulator_bundle(),
+                        **({"contrastive_fraction": episode_credit["requested_fraction"]}
+                           if episode_credit is not None and episode_credit["requested_fraction"] > 0 else {}))
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(
@@ -4569,6 +4621,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     # original native receipt and unscaled pre-update NLL.
                     audit_receipt["wave50_balance"] = token_scope.consume(
                         token_control, learning_receipt, spiking_update)
+                if episode_credit is not None:
+                    audit_receipt["wave52_credit"] = {
+                        **episode_credit, "native_credit": spiking_update.get("wave52_contrastive_credit"),
+                        "readout_applied_delta_norm": spiking_update.get("readout_applied_delta_norm")}
                 pair_status["token_credit_receipts"].append(audit_receipt)
                 if life is not None and learn_hippocampus:
                     hippocampal_episode_store_attempts += int(is_episode_end)

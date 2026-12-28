@@ -179,6 +179,31 @@ def _credit_stamp(loop, out, scores):
             tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
 
 
+def _redistribute_native_error(error, logits, target_position, fraction):
+    """Shift a bounded share of existing CE negative mass to the native winner.
+
+    The teacher's positive credit, total negative mass and raw NLL do not
+    increase. This is a local learning error, never a forward score. Do not
+    focus a lesson whose native argmax is already the supervised target.
+    """
+    winner = int(logits.argmax())
+    if winner == target_position:
+        return error, {"status": "native_winner_correct", "applied_fraction": 0.}
+    negative_mass = -error[torch.arange(error.numel(), device=error.device) != target_position].sum()
+    shifted = error * (1. - fraction)
+    shifted[target_position] = error[target_position]
+    shifted[winner] -= negative_mass * fraction
+    negative_after = -shifted[torch.arange(error.numel(), device=error.device) != target_position].sum()
+    return shifted, {"status": "applied", "applied_fraction": float(fraction),
+                     "foil_position": winner,
+                     "target_credit_before": float(error[target_position]),
+                     "target_credit_after": float(shifted[target_position]),
+                     "negative_mass_before": float(negative_mass),
+                     "negative_mass_after": float(negative_after),
+                     "foil_credit_before": float(error[winner]),
+                     "foil_credit_after": float(shifted[winner])}
+
+
 @dataclass(frozen=True)
 class MeshVectorFrame:
     """One tick-preserving 256D projection of recurrent mesh population state."""
@@ -644,10 +669,19 @@ class SpikingLanguageLoop:
 
     def learn(self, cortical_out, target_token: int, token_ids: Optional[Sequence[int]] = None,
               task_modulation: float = 1.0,
-              modulators: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+              modulators: Optional[Dict[str, float]] = None, *,
+              contrastive_fraction: float = 0.) -> Dict[str, float]:
+        from ziwago.cognition.language.episodic_credit import MAX_CONTRAST
+        if (type(contrastive_fraction) not in (int, float)
+                or not math.isfinite(contrastive_fraction)
+                or not 0. <= contrastive_fraction <= MAX_CONTRAST):
+            raise ValueError("Invalid Wave52 native contrast fraction")
         self.validate_online_learning()
         task_modulation, modulators = self._learning_control_preflight(task_modulation, modulators)
         receipt = _PREDICTIONS.get(self)
+        if contrastive_fraction and (not self.requires_prediction_credit or receipt is None
+                                     or receipt[0] is not cortical_out):
+            raise ValueError("Wave52 contrast requires the current native coincidence prediction")
         if getattr(cortical_out, "_credit_used", False):
             raise ValueError("Forward already consumed")
         if receipt is not None and receipt[0] is cortical_out:
@@ -667,6 +701,8 @@ class SpikingLanguageLoop:
             cortical_out._credit_used = True
             kwargs = ({"coincidence": (previous, scores.detach())} if previous is not None
                       else {"predicted": scores.detach()})
+            if contrastive_fraction:
+                kwargs["contrastive_fraction"] = contrastive_fraction
             return self._learn_token(cortical_out, target_token, self.token_ids,
                                      task_modulation, modulators, **kwargs)
         if self.requires_prediction_credit:
@@ -684,7 +720,7 @@ class SpikingLanguageLoop:
         return self._learn_token(cortical_out, target_token, token_ids, task_modulation, modulators)
 
     def _learn_token(self, cortical_out, target_token, token_ids, task_modulation,
-                     modulators, *, coincidence=None, predicted=None):
+                     modulators, *, coincidence=None, predicted=None, contrastive_fraction=0.):
         if not self.learning_enabled or self.mode != "normal" or task_modulation <= 0.0:
             return {"loss": None, "loss_status": "not_updated",
                     "apical_error_norm": 0.0,
@@ -759,6 +795,13 @@ class SpikingLanguageLoop:
             error = -torch.softmax(logits, dim=0)
             error[target_position] += 1.0
             self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
+            contrast_receipt = None
+            if contrastive_fraction:
+                error, contrast_receipt = _redistribute_native_error(
+                    error, logits, target_position, contrastive_fraction)
+                contrast_receipt["requested_fraction"] = float(contrastive_fraction)
+                if "foil_position" in contrast_receipt:
+                    contrast_receipt["foil_token_id"] = int(self.token_ids[contrast_receipt["foil_position"]])
             # Local transpose credit assignment at the token synapse; no global BPTT.
             device_error = error.to(weights)
             credit = self.decoder_input((weights @ device_error).to(features))
@@ -1008,7 +1051,8 @@ class SpikingLanguageLoop:
                 "readout_update_norm": readout_update_norm,
                 "readout_applied_delta_norm": readout_applied_delta_norm,
                 "mesh_winner_count": int(self.last_mesh_winner_count),
-                "updated": True}
+                "updated": True,
+                **({"wave52_contrastive_credit": contrast_receipt} if contrast_receipt is not None else {})}
 
     @torch.no_grad()
     def _apply_router_credit(self, event_frames, credit_by_tick, task_modulation: float

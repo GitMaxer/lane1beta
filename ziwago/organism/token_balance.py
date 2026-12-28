@@ -54,10 +54,12 @@ class TokenErrorBalance:
 
 
 class _TrainingScope:
-    def __init__(self, core, max_ticks, balance):
+    def __init__(self, core, max_ticks, balance, episodic_contrast=None):
         self.core = core
         self.max_ticks = max_ticks
         self.balance = balance
+        self.episodic_contrast = episodic_contrast
+        self.query_rows = []
         self.executed_ticks = 0
         self.errors = TokenErrorBalance()
 
@@ -91,16 +93,17 @@ def current_training_scope(core, *, physical_tick=False):
 
 
 @contextmanager
-def token_training_scope(core, *, max_ticks, balance):
+def token_training_scope(core, *, max_ticks, balance, episodic_contrast=None):
     if (type(max_ticks) is not int or not 1 <= max_ticks <= 8192
-            or type(balance) is not bool):
+            or type(balance) is not bool
+            or (episodic_contrast is not None and type(episodic_contrast) is not bool)):
         raise ValueError("Invalid Wave50 training scope")
     if _SCOPE.get() is not None:
         raise RuntimeError("Nested Wave50 training scope")
     if (getattr(core, "_evaluation_depth", 0) or not core.learning_enabled
             or not core.life.learning_enabled or core.life.training_active):
         raise RuntimeError("Wave50 requires a paused learning-enabled native owner")
-    scope = _TrainingScope(core, max_ticks, balance)
+    scope = _TrainingScope(core, max_ticks, balance, episodic_contrast)
     token = _SCOPE.set(scope)
     try:
         yield scope

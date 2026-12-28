@@ -538,9 +538,15 @@ class DualHippocampus:
             top_k=5, _query_retrieval=shared_retrieval)
         # An associative-only recall also spends the current theta window.
         # Without theta_gate this method remains available for diagnostics.
+        deferred = False
         if theta_gate and gate_allowed and (recall["top_episode_ids"] or ppr["ranked_episode_ids"]):
-            self.theta.mark_retrieved()
-            self.theta_recalls += 1
+            from .adaptive_theta import current_theta_preparation
+            preparation = current_theta_preparation(self)
+            deferred = (preparation is not None and preparation.defer_associative(
+                recall["top_episode_ids"], ppr["ranked_episode_ids"]))
+            if not deferred:
+                self.theta.mark_retrieved()
+                self.theta_recalls += 1
         predicted = None
         if self.episodic.n_stored > 0:
             predicted = self.episodic.ca3_predict_next(ca3_q.mean(0))
@@ -559,7 +565,8 @@ class DualHippocampus:
             "theta_gate": {"allowed": bool(gate_allowed),
                            "is_retrieval": bool(self.theta.is_retrieval_phase()),
                            "retrieved_in_cycle": bool(self.theta._retrieved_in_cycle),
-                           "theta": round(float(self.theta.current_theta()), 4)},
+                           "theta": round(float(self.theta.current_theta()), 4),
+                           **({"wave52_associative_deferred": True} if deferred else {})},
         }
 
     # -- единый такт -------------------------------------------------------
@@ -659,7 +666,8 @@ class DualHippocampus:
             concept_chain=ver["concept_chain"],
             predicted_next=ver["predicted_next"],
             arbiter=decision,
-            theta=theta_st,
+            theta={**theta_st, **({"wave52_associative_deferred": True}
+                   if ver["theta_gate"].get("wave52_associative_deferred") else {})},
         )
 
     # -- эпизодическая запись / сон (делегирование живому core) ------------
@@ -863,6 +871,9 @@ class DualHippocampus:
                 "status": "positive" if strength > 0 else "nonpositive_similarity",
             })
             if strength > 0:
+                # The actual immediate next identity from the validated
+                # recalled owner, separate from the wider candidate horizon.
+                diagnostics["episode_comparisons"][-1]["next_token_id"] = targets[len(prefix)]
                 recovered_prefix = recovered_prefix or mismatch_count > 0
                 # Pool C is a short candidate horizon, not an unbounded replay
                 # of the stored response. The CA3 match gates the episode;
