@@ -16,3 +16,19 @@ def test_folded_source_score_drift_matches_dense_with_common_multiplicity():
     d=folded_source_drift(a,b,[x])[0]
     expected=float((x.double()@(b.materialize().double()-a.materialize().double())).norm())
     assert abs(d-expected)<1e-10
+
+def test_folded_signed_loss_matches_dense_and_does_not_promote_improvement():
+    from ziwago.research.interference_anchor_selection import folded_source_loss_increase,select_by_priority
+    from ziwago.research.weighted_teacher_ledger import FoldedWeightedProjector
+    a=FoldedWeightedProjector((11,12,13,14,15),torch.tensor([0,2]),torch.tensor([[0.,.1],[.2,.3]]),torch.tensor([.01,.02]),"a"*64)
+    b=FoldedWeightedProjector(a.vocab,torch.tensor([2,4]),torch.tensor([[.2,.5],[.1,.2]]),torch.tensor([.04,.05]),"b"*64)
+    x=torch.tensor([[1.,.5],[1.,2.]])
+    ids=torch.tensor([15,12]);w=torch.tensor([.5,2.])
+    y=torch.nn.functional.one_hot(torch.tensor([4,1]),5).double()-1/5
+    p0=x.double()@a.materialize().double();p1=x.double()@b.materialize().double()
+    expected=float((((p1-y).square()-(p0-y).square()).sum(1)*w).sum())
+    z=folded_source_loss_increase(a,b,[(x,ids,w)])[0]
+    assert abs(z-expected)<1e-10
+    # Beneficial score movement can be larger than harmful movement;
+    # rank on positive signed loss, not absolute change.
+    assert select_by_priority(x,torch.tensor([0,0]),torch.tensor([0.,.1]),per_label=1,rank_aware=False).tolist()==[1]

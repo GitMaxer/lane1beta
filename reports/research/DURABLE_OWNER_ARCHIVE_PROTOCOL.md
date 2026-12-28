@@ -90,3 +90,34 @@ owner only; independent full-organism G3/real private corpus only under a
 separate authorized environment. Profile peak RSS and target hardware before
 making any memory/runtime/energy claim. Keep the current native dense runtime
 and current main behavior as baseline.
+
+## Streaming alternative
+
+[StreamingOwnerHistory](../../ziwago/research/streaming_owner_history.py)
+accepts individual authenticated native checkpoints from an exclusive caller,
+without retaining prior full native exported tensor trees. The explicit
+LiveOwnerArchiveSession wraps one actual GenesisSynapse instance and run ID,
+refuses other owner instances, and can seal or atomically publish a portable
+artifact. It is not a default runtime path.
+
+The default records exact aggregate byte length and digest after each
+append. An explicit exact_receipt_each_append=False option uses a conservative
+raw metadata upper bound and bounded previous-frame payload. A byte-exact
+check is performed when the bound reaches the cap. Until seal (unless the
+near-cap exact check was required), the append response deliberately has no
+exact archive digest or final serialized length, only a safe upper bound.
+The final seal is byte-identical to batch and requires the same trusted digest
+and scope as the ordinary reader. Structural, alias and source guards remain.
+
+Actual separate paired source arms V532–539 stored exactly the same durable
+archives as batch, independently restarted and verified future native
+drive/state. On fresh acoustic width128, 20 owners: batch-retained logical
+partial tensors plus resource archive 74,150,060 B vs stream split final
+serialized envelope plus bounded previous raw 4,858,005 B (not peak RSS).
+The final conservative bound mode median split encode+seal 99.26 ms vs batch
+82.44 ms, an explicit latency tradeoff; exact-main repeat has same byte hashes.
+No live-race or full organism qualification.
+
+[Streaming V532](streaming_owner_history_v532/README.md),
+[fast acoustic V537](shd_fast_streaming_owner_history_v537/README.md),
+[exact pinned main V539](main_shd_fast_streaming_owner_history_v539/README.md).

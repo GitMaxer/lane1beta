@@ -48,3 +48,10 @@ def test_bounded_tree_structure_and_malformed_schema():
     with pytest.raises(ValueError):TensorTreeHistoryReader(b2,hashlib.sha256(b2).hexdigest(),max_tree_depth=2).frame(0)
     cyc=[];cyc.append(cyc)
     with pytest.raises(ValueError):h2.append(cyc)
+
+def test_conservative_metadata_budget_does_not_change_archive_acceptance():
+    h=TensorTreeHistory(compress_metadata=True);x={"same_metadata_key_"+str(i):[1,2,"same"] for i in range(100)};h.append(x);b=h.pack()
+    q=TensorTreeHistory(compress_metadata=True,conservative_metadata_budget=True,max_bytes=len(b));q.append(x)
+    assert q.pack()==b
+    with pytest.raises(ValueError):q.append({"other":"x"*10000})
+    assert q.pack()==b

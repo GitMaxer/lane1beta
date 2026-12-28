@@ -18,14 +18,14 @@ from ziwago.research.weighted_teacher_ledger import WeightedTeacherLedger,receip
 from ziwago.research.weighted_teacher_archive import pack,restore
 from ziwago.research.source_revision_plan import observe_native_inventory,bind_observed_row,plan
 from ziwago.research.anchored_folded_revision import anchored_revision,soft_anchored_revision
-from ziwago.research.interference_anchor_selection import folded_source_drift
+from ziwago.research.interference_anchor_selection import folded_source_drift,folded_source_loss_increase
 from ziwago.app.data import TokenizedDialogPair
 from ziwago.organism.trainer_handoff import data_sha256
-FAMILIES=((("gallery","depot","workshop"),("badge","card","tag")),(("clinic","airport","bank"),("box","label","ticket")))
+FAMILIES=((("gallery","depot","workshop"),("badge","card","tag")),(("clinic","airport","bank"),("box","label","ticket")),(("market","station","library"),("stamp","card","tag")),(("office","garage","school"),("badge","label","card")))
 VALUES=("red","blue","green","black")
 @torch.no_grad()
-def run(path,f,rule,policy,anchor=False,soft=False,budget=False):
-    seed=(4943,4949)[f];contexts,objects=FAMILIES[f];c,o=contexts,objects
+def run(path,f,rule,policy,anchor=False,soft=False,budget=False,loss_budget=False,cheap_budget=False,budget_refit=False):
+    seed=(4943,4949,5297,5303)[f];contexts,objects=FAMILIES[f];c,o=contexts,objects
     facts=[(c[0],o[0],VALUES[0]),(c[0],o[1],VALUES[1]),(c[1],o[0],VALUES[2]),(c[1],o[1],VALUES[3])]
     old=facts[:3];new=facts[3:];missing=source(*new[0][:2]);permanent=source(c[2],o[1]);gate=PairGate(policy);extra=1;mode="native"
     with tempfile.TemporaryDirectory(prefix="lane-source-revision-plan-") as directory:
@@ -107,15 +107,48 @@ def run(path,f,rule,policy,anchor=False,soft=False,budget=False):
                 # rows, before any current retained-source forward.
                 drift=folded_source_drift(initial_fold,w,[z[2].features for z in p1])
                 chosen=max(range(len(drift)),key=lambda j:(drift[j],-j));budget_report=dict(original_source_score_drift=drift,chosen_index=chosen,arms={})
-                for n,(name,j) in enumerate((("first_source_budget",0),("predicted_drift_budget",chosen))):
+                choices=[("first_source_budget",0),("predicted_drift_budget",chosen)]
+                if loss_budget:
+                    loss=folded_source_loss_increase(initial_fold,w,[(z[2].features,z[2].targets,z[3]) for z in p1])
+                    bad=max(range(len(loss)),key=lambda j:(max(0.,loss[j]),-j));budget_report.update(original_source_loss_increase=loss,loss_selected_index=bad)
+                    choices.append(("predicted_loss_budget",bad))
+                if cheap_budget:
+                    # Cheap first-decision actual observations from the current
+                    # native owner under provisional candidate; source targets
+                    # used only to score the raw first decision.
+                    saved=loop.w_projector.detach().clone();loop.w_projector.copy_(w.materialize());screen=[];screen_ticks=0
+                    try:
+                        for j,(cc,oo,vv) in enumerate(old):
+                            pp=source(cc,oo);yy=tuple(core.encode_text(vv))+(eos,);case=SequenceCase(f"{seed}:screen:{j}",f"{seed}:screen:{j}",pp,"old_holdout",yy);before=data_sha256(core.export_runtime_state())
+                            with core.evaluation_context():
+                                with ctx(pp):
+                                    with observe_features(core) as observed:raw,_=actual_recovery_free(core,(case,),extra,mode=mode,max_tokens=1)
+                            if data_sha256(core.export_runtime_state())!=before or len(observed)!=1:raise RuntimeError("actual source screen rollback")
+                            obs=observed[0];rr=raw["rows"][0];screen_ticks+=raw["physical_ticks"]
+                            prior=p1[j][2]
+                            if prior.targets[0].item()!=yy[0]:raise RuntimeError("original first teacher feature not content")
+                            drift_score=float((obs["feature"]-prior.features[0]).norm()/prior.features[0].norm()) if obs["eventful"] else None
+                            screen.append(dict(index=j,old_actual_first_score_correct=bool(rr["first_correct"]),eventful=bool(obs["eventful"]),relative_first_feature_drift=drift_score,physical_ticks=raw["physical_ticks"],observed_receipt_sha256=rr["observed_receipt_sha256"]))
+                    finally:loop.w_projector.copy_(saved)
+                    selected=max(range(len(screen)),key=lambda j:(not screen[j]["old_actual_first_score_correct"],not screen[j]["eventful"],screen[j]["relative_first_feature_drift"] or 0.,-j))
+                    budget_report.update(current_first_source_screen=screen,screen_physical_ticks=screen_ticks,screen_selected_index=selected)
+                    choices.append(("actual_first_source_budget",selected))
+                for n,(name,j) in enumerate(choices):
                     ps,pc=positive([old[j]],4+n,b);ns,nc=negative((permanent,),b,f"budget_neg_{n}")
                     olds=[p1[j],next(z for z in n1 if z[0].key==tuple(core.encode_text(permanent)))];curr=ps+ns
                     if any(z[0].key!=q[0].key or not torch.equal(z[2].targets,q[2].targets) or z[2].coordinates_sha256!=q[2].coordinates_sha256 or z[2].observed_positions!=q[2].observed_positions or z[2].eventless_positions!=q[2].eventless_positions for z,q in zip(olds,curr,strict=True)):
                         raise RuntimeError("budget retained source identity or position mismatch")
                     ox=torch.cat([z[2].features for z in olds]);cx=torch.cat([z[2].features for z in curr]);nx=torch.cat([z[2].features for z in p2]);ny=torch.cat([z[2].targets for z in p2]);ww=torch.cat([z[3] for z in p2])
                     aw,ar=anchored_revision(initial_fold,ox,cx,nx,ny,weights=ww)
-                    budget_report["arms"][name]=dict(selected_index=j,physical_teacher_ticks=pc,physical_negative_ticks=nc,anchor_report=ar)
+                    budget_report["arms"][name]=dict(selected_index=j,physical_teacher_ticks=pc,physical_negative_ticks=nc,physical_screen_ticks=budget_report.get("screen_physical_ticks",0) if name=="actual_first_source_budget" else 0,anchor_report=ar)
                     arms.append(evaluate(name,aw));print(seed,name,budget_report["arms"][name],arms[-1]["groups"],flush=True)
+                    if budget_refit:
+                        partial=restore(base,vocab,coords,base_sha)
+                        remove=planned["retract"]+tuple((z[0].case_id,z[0].teacher_receipt) for z in olds)
+                        pw=partial.revise(add=add(ps+ns+p2),retract=remove,expected_sha256=partial.sha256())
+                        active=partial.active;ref=fit_weighted(torch.cat([v[1] for v in active.values()]),torch.cat([v[2] for v in active.values()]),vocab,ridge=.01,weights=torch.cat([v[3] for v in active.values()]))
+                        if not torch.equal(ref,pw.materialize()):raise RuntimeError("actual partial-refresh dense parity")
+                        arms.append(evaluate(name+"_partial_refit",pw));print(seed,name+"_partial_refit",arms[-1]["groups"],flush=True)
             if anchor:
                 retained_pos,rcost=positive(old,3,b);retained_neg,rncost=negative((permanent,),b,"refresh_neg")
                 old_retained={z[0].key:z for z in p1+[z for z in n1 if z[0].key==tuple(core.encode_text(permanent))]}
@@ -143,9 +176,9 @@ def run(path,f,rule,policy,anchor=False,soft=False,budget=False):
             return dict(seed=seed,scope=scope,contexts=contexts,original_inventory=dict(entries=a.entries,sha256=a.sha256(),owner_sha256=a.owner_sha256),current_inventory=dict(entries=b.entries,sha256=b.sha256(),owner_sha256=b.owner_sha256),original_train=t1,new_train=t2,actual_acquisition_ticks=dict(old_teacher=pcost,negative=ncost,new_teacher=npcost,refresh=refresh_cost),planned=planned,expected_retract=expected,stale_rejected=True,anchor_report=anchor_report,budget_report=budget_report,arms=arms,release_permitted=False)
         finally:core.close()
 def main():
-    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");q.add_argument("--soft",action="store_true");q.add_argument("--budget",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
+    q=argparse.ArgumentParser(description=__doc__);q.add_argument("--assets",type=Path,required=True);q.add_argument("--output-dir",type=Path,required=True);q.add_argument("--family",type=int,required=True);q.add_argument("--anchor",action="store_true");q.add_argument("--soft",action="store_true");q.add_argument("--budget",action="store_true");q.add_argument("--loss-budget",action="store_true");q.add_argument("--cheap-budget",action="store_true");q.add_argument("--budget-refit",action="store_true");a=q.parse_args();torch.set_num_threads(1);check_assets(a.assets)
     rule=tuple(json.loads((ROOT/"reports/research/context_address_adaptive_v285/summary.json").read_text())["rule"]);policy=tuple(json.loads((ROOT/"reports/research/context_pair_binding_v296/summary.json").read_text())["policy"])
-    r=run(a.assets,a.family,rule,policy,anchor=a.anchor,soft=a.soft,budget=a.budget);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
+    r=run(a.assets,a.family,rule,policy,anchor=a.anchor,soft=a.soft,budget=a.budget,loss_budget=a.loss_budget,cheap_budget=a.cheap_budget,budget_refit=a.budget_refit);a.output_dir.mkdir(parents=True,exist_ok=True);(a.output_dir/"raw.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n")
     for x in r["arms"]:x.pop("raw")
     (a.output_dir/"summary.json").write_text(json.dumps(r,indent=2,allow_nan=False)+"\n");print(r,flush=True)
 if __name__=="__main__":main()

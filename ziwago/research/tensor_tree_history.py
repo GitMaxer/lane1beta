@@ -37,9 +37,9 @@ def unprimitive(x):
     raise ValueError("invalid primitive encoding")
 
 class TensorTreeHistory:
-    def __init__(self,*,max_bytes=64*1024*1024,max_frames=1024,compress=True,compress_metadata=False,payload_codec_search=False,max_delta_depth=0,max_delta_frame_bytes=64*1024*1024,max_tree_depth=128,max_nodes=100_000,max_records=100_000,max_metadata_bytes=64*1024*1024):
+    def __init__(self,*,max_bytes=64*1024*1024,max_frames=1024,compress=True,compress_metadata=False,conservative_metadata_budget=False,payload_codec_search=False,max_delta_depth=0,max_delta_frame_bytes=64*1024*1024,max_tree_depth=128,max_nodes=100_000,max_records=100_000,max_metadata_bytes=64*1024*1024):
         if type(max_bytes) is not int or max_bytes<1 or type(max_frames) is not int or max_frames<1:raise ValueError("tree history budget")
-        self.max_bytes=max_bytes;self.max_frames=max_frames;self.compress=bool(compress);self.compress_metadata=bool(compress_metadata);self.max_metadata_bytes=max_metadata_bytes;self.payload_codec_search=bool(payload_codec_search)
+        self.max_bytes=max_bytes;self.max_frames=max_frames;self.compress=bool(compress);self.compress_metadata=bool(compress_metadata);self.conservative_metadata_budget=bool(conservative_metadata_budget);self.max_metadata_bytes=max_metadata_bytes;self.payload_codec_search=bool(payload_codec_search)
         if type(max_delta_depth) is not int or not 0<=max_delta_depth<=32 or type(max_delta_frame_bytes) is not int or max_delta_frame_bytes<1:raise ValueError("tensor delta budget")
         if any(type(q) is not int or q<1 for q in (max_tree_depth,max_nodes,max_records)) or max_tree_depth>256:raise ValueError("tensor tree structure budget")
         self.max_tree_depth=max_tree_depth;self.max_nodes=max_nodes;self.max_records=max_records
@@ -94,7 +94,11 @@ class TensorTreeHistory:
             return primitive(v)
         frame=dict(tree=encode(tree),local_keys=keys,sha256=data_sha256(tree))
         frames=self.frames+[frame];meta=js(dict(records=list(records.values()),frames=frames))
-        if len(meta)>self.max_metadata_bytes or len(metadata_bytes(meta,self.compress_metadata))+sum(map(len,payload.values()))>self.max_bytes:raise ValueError("tree history total budget")
+        if len(meta)>self.max_metadata_bytes:raise ValueError("tree history total budget")
+        data_bytes=sum(map(len,payload.values()))
+        upper=HEADER.size+len(meta)+data_bytes
+        if not self.conservative_metadata_budget or upper>self.max_bytes:
+            if len(metadata_bytes(meta,self.compress_metadata))+data_bytes>self.max_bytes:raise ValueError("tree history total budget")
         self.records=records;self.payload=payload;self.frames=frames;self.last_raw=current_raw
         return dict(frames=len(frames),unique_tensors=len(records),frame_local_tensors=len(keys))
     def pack(self):
