@@ -1,0 +1,91 @@
+{
+  "metrics": {
+    "native_ridge": {
+      "cases": 8,
+      "exact": 1,
+      "first_correct": 4,
+      "learned_eos": 8,
+      "both_pairs": 0,
+      "physical_ticks": 91
+    },
+    "gcv": {
+      "cases": 8,
+      "exact": 3,
+      "first_correct": 3,
+      "learned_eos": 8,
+      "both_pairs": 0,
+      "physical_ticks": 76
+    },
+    "family_position": {
+      "cases": 8,
+      "exact": 3,
+      "first_correct": 3,
+      "learned_eos": 8,
+      "both_pairs": 0,
+      "physical_ticks": 76
+    }
+  },
+  "teacher_ticks": 168,
+  "models": [
+    {
+      "seed": 1801,
+      "status": "completed",
+      "gcv": {
+        "ridge": 10.0,
+        "gcv": 0.7524396615261705,
+        "effective_df": 2.538729204267095
+      },
+      "family_position": {
+        "ridge": 0.1,
+        "weights": [
+          1.0,
+          1.0,
+          0.25
+        ],
+        "correct": [
+          3,
+          5,
+          6
+        ],
+        "totals": [
+          6,
+          6,
+          6
+        ],
+        "macro_accuracy": 0.7777777777777778,
+        "loss": 0.45222799452392753
+      },
+      "dual_baseline_delta": 2.3283064365386963e-10
+    },
+    {
+      "seed": 1811,
+      "status": "completed",
+      "gcv": {
+        "ridge": 10.0,
+        "gcv": 0.7612817432006387,
+        "effective_df": 2.6326005469196425
+      },
+      "family_position": {
+        "ridge": 0.01,
+        "weights": [
+          0.5,
+          1.0,
+          2.0
+        ],
+        "correct": [
+          3,
+          4,
+          6
+        ],
+        "totals": [
+          6,
+          6,
+          6
+        ],
+        "macro_accuracy": 0.7222222222222222,
+        "loss": 0.4836180095018103
+      },
+      "dual_baseline_delta": 0.0
+    }
+  ]
+}
