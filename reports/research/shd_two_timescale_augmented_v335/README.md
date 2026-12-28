@@ -1,0 +1,2 @@
+# V335: matched acoustic actual two-timescale feature augmentation
+28,800 actual native clocks15,948 spikes, exact normalized sparse endpoint recurrence within FP64 rounding. Source train-only grid ties all α, chooses α0; reserve exact rate/latency baseline14/40 preserved with α0 (source14/40). Fixed α1 source12/40, reserve14/40; no demonstrated temporal complement advantage. Same padded width512, time reverse control, no physical ticks skipped, no default. 
