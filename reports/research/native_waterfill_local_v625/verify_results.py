@@ -91,6 +91,10 @@ def verify(path):
         out["arms"][a]=dict(unsupported_columns_exact=v["unsupported_columns_exact"],memory_unchanged=True,stages={})
         for name,stage in v["stages"].items():
             stats=summarize_stage(stage);stats["competition_support"]=support_summary(stage["local_receipts"],"waterfill" if a=="waterfill_wide" else a)
+            first=[r["raw_decisions"][0]["raw_eos"]["eos_margin"] for r in stage["result"]["A"]["rows"]
+                   if r["raw_decisions"] and r["raw_decisions"][0]["raw_eos"]["available"]]
+            stats["A_first_eos"]=dict(rows=len(first),median_raw_margin=statistics.median(first) if first else None,
+                eventful_immediate_eos=sum(r["immediate_eos"] and r["learned_eos"] and r["eventless_decisions"]==0 for r in stage["result"]["A"]["rows"]))
             out["arms"][a]["stages"][name]=stats
         c=v["orthogonal_summary"]
         assert c["full_old_score_max_abs_drift"]<=c["tolerance"]<=2e-6
