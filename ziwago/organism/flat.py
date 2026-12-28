@@ -1042,7 +1042,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     verified independently of cortical confidence, and evaluation is read-only.
     """
 
-    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired"))
+    QUERY_PREPARATION_MODES = frozenset(("native", "legacy", "consistent", "addressed", "angle_control", "phase", "paired",
+                                         "successor", "successor_shift"))
 
     eos_token_id = 50256
 
@@ -2473,6 +2474,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         fast: bool = False,
         hippocampal_learning_override: Optional[bool] = None,
         query_preparation_mode: str = "native",
+        successor_report=None,
     ):
         require_evaluation_access(self)
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
@@ -2481,6 +2483,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         detail_pending = getattr(getattr(self, "spiking_language_loop", None), "detail_pending", None)
         if detail_pending is not None:
             detail_pending.zero_()
+        successor = query_preparation_mode in {"successor", "successor_shift"}
+        shift_values = query_preparation_mode == "successor_shift"
+        if successor:
+            # Preserve CA3/contrast routing. Only a single sensory pole may change.
+            query_preparation_mode = "native"
         addressed = query_preparation_mode == "addressed"
         if addressed:
             query_preparation_mode = "consistent"
@@ -2513,7 +2520,18 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if query_preparation_mode == "native" or len(poles) != 1:
             # Preserve the original call order and pole routing by default, and
             # retain the native multi-pole route for clause/multi-hop requests.
-            prompt_concepts = self._language_concept_labels(self.encode_text(prompt))
+            prompt_ids = self.encode_text(prompt)
+            prompt_concepts = self._language_concept_labels(prompt_ids)
+            if successor:
+                if len(poles) != 1 or use_ngrams:
+                    details = dict(status="multiple_poles" if len(poles) != 1 else "ngram_route")
+                else:
+                    from ..cognition.language.successor_trace import successor_query
+                    q_vec, details = successor_query(
+                        self, prompt_ids, q_vec, shift_values=shift_values)
+                    poles = [q_vec]
+                if successor_report is not None:
+                    successor_report.update(details)
             first = self._prepare_language_sequence(
                 q_vec, poles, fast=fast, concepts=prompt_concepts,
                 hippocampal_learning_override=hippocampal_learning_override)
@@ -6185,10 +6203,13 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # no longer replace decoder-selected canonical tokens in the motor
         # buffer; the mesh decoder owns every emitted surface token.
         arcuate_pointer_map: Dict[int, Tuple[int, List[int]]] = {}
+        successor_report = {}
         q_vec, ca3_clause_poles, moe_out = self._prepare_language_query(
             user_utterance, q_raw_vec, use_ngrams=ngrams_enabled,
             enable_multi_hop=enable_multi_hop, role_filler_bindings=slot_bindings, fast=True,
-            query_preparation_mode=query_preparation_mode)
+            query_preparation_mode=query_preparation_mode,
+            **({"successor_report": successor_report}
+               if query_preparation_mode in {"successor", "successor_shift"} else {}))
 
         if imprinted > 0:
             self.last_identity_profile_used = True
@@ -6464,6 +6485,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return {
             "stimulus": user_utterance,
             "ngrams_mode": "OFF (Contextual Spiking Mesh Decoder)",
+            **({"successor_trace": successor_report} if successor_report else {}),
             "legacy_ngram_request": {"requested": bool(legacy_ngram_requested),
                                      "active": False,
                                      "reason": "single production mesh route"},

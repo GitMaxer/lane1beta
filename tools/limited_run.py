@@ -198,6 +198,28 @@ def job_peak(job) -> tuple[int, int]:
     return int(info.PeakJobMemoryUsed), int(info.JobMemoryLimit)
 
 
+def run_linux_single(command, args) -> int:
+    """Replace this process after imposing limits. No aggregate child budget."""
+    import resource
+    import psutil
+
+    memory = psutil.virtual_memory()
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    cap = min(memory.total * args.ram_pct // 100,
+              memory.available * args.ram_free_pct // 100,
+              *(limit for limit in (soft, hard) if limit != resource.RLIM_INFINITY))
+    available = sorted(os.sched_getaffinity(0))
+    cpus = available[:max(1, len(available) * args.cpu_pct // 100)]
+    if args.log:
+        with open(args.log, "ab", buffering=0) as stream:
+            os.dup2(stream.fileno(), 1)
+            os.dup2(stream.fileno(), 2)
+    resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+    os.sched_setaffinity(0, cpus)
+    print(f"[limited_run] Linux single process, RLIMIT_AS={cap}, affinity={cpus}", flush=True)
+    os.execvp(command[0], command)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ram-pct", type=int,
@@ -211,19 +233,26 @@ def main() -> int:
     parser.add_argument("--cpu-pct", type=int,
                         default=int(os.environ.get("ZIWAGO_CPU_PCT", "60")))
     parser.add_argument("--log", type=str, default=None)
+    parser.add_argument("--linux-single-process", action="store_true",
+                        help="Linux only: per-process address space and CPU affinity, "
+                             "for a single workload without subprocesses")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = [part for part in args.command if part != "--"]
     if not command:
         parser.error("no command given")
-    if os.name != "nt":
-        parser.error("limited_run requires Windows Job Objects and is not supported on this platform")
     if not 5 <= args.ram_pct <= 95:
         parser.error("--ram-pct must be between 5 and 95")
     if not 5 <= args.ram_free_pct <= 100:
         parser.error("--ram-free-pct must be between 5 and 100")
     if not 1 <= args.cpu_pct <= 100:
         parser.error("--cpu-pct must be between 1 and 100")
+    if args.linux_single_process:
+        if sys.platform != "linux":
+            parser.error("--linux-single-process requires Linux")
+        return run_linux_single(command, args)
+    if os.name != "nt":
+        parser.error("limited_run requires Windows Job Objects or explicit --linux-single-process on Linux")
     total, avail = total_physical_memory()
     cap_total = int(total * args.ram_pct / 100)
     cap_free = int(avail * args.ram_free_pct / 100)

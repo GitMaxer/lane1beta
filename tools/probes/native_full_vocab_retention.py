@@ -155,11 +155,12 @@ def check_vocab(core, ids):
         raise RuntimeError('native registered vocabulary/order changed')
 
 
-def generation(core,prompt,*,recovery,release,max_tokens):
+def generation(core,prompt,*,recovery,release,max_tokens,query_mode="native"):
     # No target, role annotations, whitelist, or hidden teacher is passed.
     return core.pure_neural_generate_response(prompt,max_tokens=max_tokens,use_ngrams=False,
           beam_width=1,branch_factor=1,mesh_recovery_extra_windows=recovery,
-          release_adaptation=release)
+          release_adaptation=release,
+          **({"query_preparation_mode":query_mode} if query_mode!="native" else {}))
 
 
 def rank_metrics(scores,ids,target,*,eventful,eos):
@@ -241,7 +242,7 @@ def verify_window_receipt(core,out,windows,start,end,recovery):
 
 
 @contextmanager
-def observe_rank(core,case,ids,recovery):
+def observe_rank(core,case,ids,recovery,*,cue=None):
     name='_language_token_distribution';original=getattr(core,name)
     had=name in vars(core);prior=vars(core).get(name);rows=[];receipts=[]
     expected=[case.target,core.eos_token_id]
@@ -250,6 +251,9 @@ def observe_rank(core,case,ids,recovery):
     def observer(*args,**kwargs):
         prefix=list(args[1] if len(args)>1 else kwargs['prefix'])
         position=int(args[2] if len(args)>2 else kwargs['pos'])
+        if cue is not None and position==0:
+            q=args[0] if args else kwargs["q_vec"]
+            cue["first_query"]=q.detach().cpu().tolist()
         start=int(core.chemistry.tick)
         with observe_windows(core) as windows:
             tokens,logits,out,l5=original(*args,**kwargs)
@@ -362,12 +366,14 @@ def verify_recovered_rollout(core, case, result, receipts, *, start_tick, end_ti
 
 
 @torch.no_grad()
-def free(core,case,ids,cache,*,recovery,release,max_tokens):
+def free(core,case,ids,cache,*,recovery,release,max_tokens,query_mode="native",record_cue=False):
     before=int(core.chemistry.tick)
     reference=GenerationCase(case.key,case.pair,case.prompt,(case.color,))
     with core.evaluation_context(external_backup_cache=cache):
-        with observe_rank(core,case,ids,recovery) as (ranks,receipts):
-            gen=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=max_tokens)
+        cue={} if record_cue else None
+        with observe_rank(core,case,ids,recovery,cue=cue) as (ranks,receipts):
+            gen=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=max_tokens,
+                           query_mode=query_mode)
         end=int(core.chemistry.tick)
         verified=verify_recovered_rollout(core,reference,gen,receipts,start_tick=before,end_tick=end,
                                          max_tokens=max_tokens,recovery=recovery,release=release)
@@ -382,6 +388,11 @@ def free(core,case,ids,cache,*,recovery,release,max_tokens):
             metric.update(tick_before=receipt['tick_before'],tick_after=receipt['tick_after'],
                           frame_ticks=receipt['frame_ticks'],physical_frame_ticks=receipt['physical_frame_ticks'],
                           observed_windows=receipt['windows'])
+        if record_cue:
+            if gen.get("query_preparation_mode")!=query_mode or "first_query" not in cue:
+                raise RuntimeError("Missing query mode or physical decoder cue")
+            raw.update(**cue,query_mode=query_mode,successor_trace=gen.get("successor_trace"),
+                       swr_consolidated=gen["swr_consolidated_into_nmda_matrix"])
         actual=raw['decision_ids']
         raw.update(family=case.family,split=case.split,contrast=case.contrast,pair=case.pair,
                    assignment=case.assignment,role=case.role,target=case.target,
@@ -419,12 +430,13 @@ def first_prefill(core):
 
 
 @torch.no_grad()
-def capture(core,case,ids,cache,*,recovery,release):
+def capture(core,case,ids,cache,*,recovery,release,query_mode="native"):
     if case.split!='train':raise ValueError('heldout capture forbidden')
     start=int(core.chemistry.tick);features=[];labels=[];metrics=[]
     with core.evaluation_context(external_backup_cache=cache):
         with first_prefill(core) as prefill:
-            result=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=1)
+            result=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=1,
+                              query_mode=query_mode)
         scout_ticks=int(core.chemistry.tick)-start
         if len(prefill)!=1 or result.get('generation_route')!='beam_decoder' or result.get('main_beam_entered') is not True:
             raise RuntimeError('native prefill missing')
@@ -463,6 +475,8 @@ def capture(core,case,ids,cache,*,recovery,release):
         end=int(core.chemistry.tick)
     if core.chemistry.tick!=start:raise RuntimeError('training clock did not roll back')
     return features,labels,{'key':case.key,'family':case.family,'split':'train','prefill_sha256':pin,
+                            **({"successor_trace":result["successor_trace"]}
+                               if "successor_trace" in result else {}),
                             'physical_ticks':end-start+scout_ticks,'teacher_path_ticks':end-start,
                             'scout_discarded_ticks':scout_ticks,'positions':metrics}
 
