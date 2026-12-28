@@ -87,6 +87,7 @@ def classify(row, case, eos):
             "termination mismatch")
     exact = ids == [target, eos] and not row["eventless_decisions"]
     require(row["exact_eos"] == exact, "inconsistent exact+EOS")
+    require(not exact or row["observed_output"] == case["color"], "incorrect exact surface")
     if not ids:
         return "silent_onset"
     if ids[0] == eos:
@@ -96,6 +97,24 @@ def classify(row, case, eos):
     if exact:
         return "exact"
     return "silent_continuation" if row["eventless_decisions"] else "wrong_stop"
+
+
+def color_contrasts(cases, results):
+    """Require both answers for each object. A constant color cannot pass."""
+    groups = {}
+    for case in cases:
+        key = case["key"]
+        groups.setdefault(case["pair"], []).append(key)
+    require(len(groups) * 2 == len(cases) == len(results)
+            and all(len(keys) == 2 for keys in groups.values()), "unbalanced contrast")
+    labels = {c["key"]: (c["family"], c["split"], c["color"]) for c in cases}
+    require(labels.keys() == results.keys(), "contrast identity mismatch")
+    require(all(labels[a][:2] == labels[b][:2] and labels[a][2] != labels[b][2]
+                for a, b in groups.values()), "invalid color contrast")
+    correct = [pair for pair, keys in groups.items()
+               if all(results[k]["status"] == "exact" for k in keys)]
+    return {"both_correct": sorted(correct), "pairs": len(groups),
+            "answers": dict(Counter(r["answer"] for r in results.values()))}
 
 
 def lesson_plan(cases, family, wave):
@@ -158,7 +177,8 @@ def summarize(records):
                 "heldout": [k for k in exact if cases[k]["split"] == "heldout"],
                 "outcomes": dict(Counter(measured[k]["status"] for k in keys)),
             }
-        panels[label] = {"families": by_family, "rows": measured, "owner": restore["after"]}
+        panels[label] = {"families": by_family, "rows": measured, "owner": restore["after"],
+                         "contrasts": color_contrasts(cases.values(), measured)}
 
     panel("initial")
     idle_ticks = 0
@@ -236,7 +256,7 @@ def summarize(records):
                           "skips": dict(Counter(r["skip"] for r in credits if r.get("skip"))),
                           "fractions": dict(Counter(str(r["fraction"]) for r in credits if "fraction" in r))})
             panel(waves[-1]["label"])
-    transfer = {}
+    transfer, transfer_contrasts = {}, {}
     if start.get("transfer"):
         extra = consume("transfer")["cases"]
         require(len(extra) == 16 and len({c["prompt"] for c in extra + start["cases"]}) == 32,
@@ -244,6 +264,7 @@ def summarize(records):
         for c in extra:
             variant, base = c["key"].split("-", 1)
             require(variant in ("swapped", "novel") and variant == c["contrast"]
+                    and c["pair"] == f"{variant}-{cases[base]['pair']}"
                     and cases[base]["split"] == c["split"] == "heldout"
                     and all(c[k] == cases[base][k] for k in ("color", "family", "target")),
                     "transfer label mismatch")
@@ -259,6 +280,10 @@ def summarize(records):
         require(restore["label"] == "transfer" and restore["count"] == 16 and
                 restore["before"] == restore["after"] == panels[waves[-1]["label"]]["owner"],
                 "transfer panel changed owner")
+        for variant in ("swapped", "novel"):
+            subset = [c for c in extra if c["contrast"] == variant]
+            transfer_contrasts[variant] = color_contrasts(subset, {c["key"]: transfer[c["key"]]
+                                                                  for c in subset})
     terminal = consume("complete")
     require(terminal.get("source", start["source"]) == start["source"], "source changed")
     require(terminal["owner"] == panels[waves[-1]["label"]]["owner"]
@@ -293,7 +318,7 @@ def summarize(records):
             "source": start["source"], "protection": protection,
             "train_ticks": ticks - idle_ticks, "idle_ticks": idle_ticks,
             "waves": waves, "panels": panels, "comparisons": comparisons,
-            "transfer": transfer,
+            "transfer": transfer, "transfer_contrasts": transfer_contrasts,
             "eval_ticks": (sum(r["ticks"] for p in panels.values() for r in p["rows"].values())
                            + sum(r["ticks"] for r in transfer.values())),
             "seconds": terminal["elapsed"], "release_permitted": False}
@@ -349,8 +374,8 @@ def table(reports):
 
     extra = [r for r in reports if r["transfer"]]
     if extra:
-        lines.extend(["", "| Order | Policy | Wording | A /4 | B /4 | Kept / previously correct |",
-                      "|---|---|---|---:|---:|---:|"])
+        lines.extend(["", "| Order | Policy | Wording | A /4 | B /4 | Kept / previously correct | Both colors /4 |",
+                      "|---|---|---|---:|---:|---:|---:|"])
         for r in extra:
             for variant in ("swapped", "novel"):
                 rows = {k.split("-", 1)[1]: v for k, v in r["transfer"].items()
@@ -360,7 +385,8 @@ def table(reports):
                 kept = f"{len(correct & original)}/{len(original)}" if original else "n/a"
                 scores = [sum(k.startswith(f + "-") for k in correct) for f in "AB"]
                 order = ("idle+" if r["idle_ticks"] else "") + r["order"]
-                cells = [order, r["policy"], variant, *scores, kept]
+                pairs = r["transfer_contrasts"][variant]
+                cells = [order, r["policy"], variant, *scores, kept, len(pairs["both_correct"])]
                 lines.append("| " + " | ".join(map(str, cells)) + " |")
     return "\n".join(lines)
 

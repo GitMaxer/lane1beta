@@ -297,6 +297,8 @@ def test_transfer_changes_wording_without_changing_label_or_training():
     log.append(terminal)
     report = summarize(log)
     assert len(report["transfer"]) == 16 and report["eval_ticks"] == 6*128
+    for variant in ("swapped", "novel"):
+        assert len(report["transfer_contrasts"][variant]["both_correct"]) == 4
     log[-2]["after"]["clock"] += 1
     with pytest.raises(ValueError, match="transfer panel changed owner"):
         summarize(log)
@@ -405,3 +407,16 @@ def test_audit_separates_idle_time_from_training_dose():
     log[18]["clocks"].pop()
     with pytest.raises(ValueError, match="idle control"):
         summarize(log)
+
+
+def test_one_color_for_every_object_fails_contrast_despite_four_exact_answers():
+    from tools.probes.continual.audit import color_contrasts
+    cases = [vars(c) for c in panel()]
+    rows = {c["key"]: {"answer": "pink", "status": "exact" if c["color"] == "pink" else "wrong_word"}
+            for c in cases}
+    assert sum(r["status"] == "exact" for r in rows.values()) == 4
+    result = color_contrasts(cases, rows)
+    assert result == {"both_correct": [], "pairs": 8, "answers": {"pink": 16}}
+    for c in cases:
+        rows[c["key"]].update(answer=c["color"], status="exact")
+    assert len(color_contrasts(cases, rows)["both_correct"]) == 8

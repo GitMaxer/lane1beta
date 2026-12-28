@@ -148,3 +148,11 @@ defaults from the small sequential experiment.
 ```bash
 python tools/probes/train_step_profile.py --assets ROOT --curriculum public.jsonl --records 1 --threads 1
 ```
+
+The audit also counts complete color contrasts. For each object in a given
+wording, the two questions differ only in color. Both native answers must
+match their respective labels and terminate correctly. A constant answer
+can earn 4/16 individual matches on the full panel, yet passes zero pairs.
+The JSON output includes response frequencies and the exact pair identities
+for each panel and wording. This diagnostic was added after observing a
+constant response and does not change the predefined joint screen.

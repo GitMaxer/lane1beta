@@ -12,6 +12,92 @@ The logs contain actual answers, ranks, frame and clock receipts, tokenizer
 and source hashes, update records and full runtime digests. No checkpoint,
 private corpus, inference filter or target-aware decoder is used.
 
+## A then B from the same owner
+
+**At B240 the guard retains six old answers and acquires three new ones.
+At B360 it retains just one old training answer and both policies score
+3/8 new.** Neither policy clears the joint screen. The gains disappear on
+heldout A by the last wave. The guard remains experimental.
+
+The two complete logs share one physical A phase. Each B phase starts at
+tick 360 with the same full exported owner, including RNG state, vocabulary,
+and projector. The protected continuation ran first. Native transactional
+restore returned the owner to A360 before stock started. The strict audit
+matched the entire shared prefix and both entry receipts. The hash of
+the restored state is
+`31c048bec664ebafd2a6739463ec2ffa801c554c1a01b03b69c683c985ca9468`.
+
+| Order | Policy | Stage | A /8 | Held A /4 | B /8 | Held B /4 | Immediate EOS /16 | Silent onset /16 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| AB | stock | initial | 0 | 0 | 0 | 0 | 0 | 0 |
+| AB | stock | A120 | 0 | 0 | 0 | 0 | 16 | 0 |
+| AB | stock | A240 | 0 | 0 | 0 | 0 | 16 | 0 |
+| AB | stock | A360 | 8 | 4 | 0 | 0 | 0 | 0 |
+| AB | stock | B120 | 2 | 0 | 0 | 0 | 14 | 0 |
+| AB | stock | B240 | 0 | 0 | 0 | 0 | 16 | 0 |
+| AB | stock | B360 | 0 | 0 | 3 | 1 | 0 | 3 |
+| AB | compensated | initial | 0 | 0 | 0 | 0 | 0 | 0 |
+| AB | compensated | A120 | 0 | 0 | 0 | 0 | 16 | 0 |
+| AB | compensated | A240 | 0 | 0 | 0 | 0 | 16 | 0 |
+| AB | compensated | A360 | 8 | 4 | 0 | 0 | 0 | 0 |
+| AB | compensated | B120 | 8 | 4 | 0 | 0 | 0 | 0 |
+| AB | compensated | B240 | 6 | 2 | 3 | 2 | 0 | 0 |
+| AB | compensated | B360 | 1 | 0 | 3 | 1 | 0 | 3 |
+
+| Order | Policy | Wording | A /4 | B /4 | Kept / previously correct | Both colors /4 |
+|---|---|---|---:|---:|---:|---:|
+| AB | stock | swapped | 0 | 2 | 0/1 | 0 |
+| AB | stock | novel | 0 | 1 | 1/1 | 0 |
+| AB | compensated | swapped | 0 | 2 | 1/1 | 0 |
+| AB | compensated | novel | 0 | 2 | 1/1 | 0 |
+
+**What 4/16 means here.** Compensated answers `pink` on all 16 wording
+variants. The four exact hits are precisely the four pink targets. Stock
+produces 3/16 exact hits. Neither policy answers both colors for any of the
+eight object and wording combinations. The complete-pair statistic is a
+post-hoc diagnostic. The original screen and all fixed doses are unchanged.
+The retention column in the wording table has a denominator of just one
+because only one original heldout item was correct at B360.
+
+B360 changes which blue answer is correct. Compensated gains
+`B-train-0-blue` and loses `B-train-1-blue` relative to stock. The only old
+answer it keeps is `A-train-0-red`. Both branches are silent at onset on
+`A-train-1-red`, `B-train-1-pink` and `B-heldout-1-pink`. The empty strings
+in this table denote those silences. The repeated three-word output fails
+the learned termination requirement.
+
+| B360 | A train | A heldout | B train | B heldout |
+|---|---|---|---|---|
+| stock | `pink`, `pink`, `blue`, `""` | `pink`, `pink`, `blue`, `pink` | `pink`, `pink`, `blue`, `""` | `pink`, `pink`, `pink`, `""` |
+| compensated | `pink`, `red`, `blue`, `""` | `pink`, `pink`, `pink`, `pink` | `blue`, `pink`, `blue blue pink`, `""` | `pink`, `pink`, `pink`, `""` |
+
+### Cost and interpretation
+
+Both B continuations have 62 native updates and ten eventless training
+positions. The guard preserves the fixed floors on 61 of 69 old training
+reads with positive reference margins. It skips 24 redundant STOP writes
+and finds no feasible step once. Across 37 accepted writes the smallest
+slack is 0.00000143. The sum of applied update norms is 26.265 versus
+17.476 across 62 stock writes. Every old first-token feature hash changes
+at every B checkpoint relative to A360. A margin on a stored read cannot
+guarantee the next live answer. This comparison measures a bundle of
+interventions at equal ticks. It does not isolate a particular mechanism
+or equate parameter movement.
+
+The [paired runner](https://github.com/GitMaxer/lane1beta/commit/04b75ffa3f33648105c5c137263154eac454cd2e)
+used one thread. The Linux guard reported a peak RSS of 966.3 MiB. Process
+time to the last record was 940 s. The two logs each contain 720 training
+ticks and 128 free responses. Counting the shared prefix once gives 1,080
+training ticks, 192 free responses and 1,548 evaluation ticks. There are
+eight verified panel restores per log, four shared. An earlier process
+ended before the last stock transfer panel was complete. Only the complete
+rerun is included and used for the table.
+
+```bash
+d=reports/research/native_continual_margin
+python -m tools.probes.continual.audit --paired --table "$d/ab-stock.jsonl.gz" "$d/ab-compensated.jsonl.gz"
+```
+
 ## B then A, independent preliminary runs
 
 B reaches **8/8** in both runs. At 240 ticks of A, compensation gives 5/8
@@ -68,7 +154,7 @@ changed effective step size. The sum of applied projector update norms on A
 was **28.146** for compensated versus **18.023** for stock (42 versus 65
 writes). The protected rule also skipped 23 already-correct STOP writes.
 
-At A240, the first training question in A produced `tan tan tan`. Its first
+At A240 with compensation, the first training question in A produced `tan tan tan`. Its first
 word is correct and its termination fails. At A360 the old B answers in
 panel order are shown below. An empty string here is immediate EOS. Zero
 silent onsets were observed in either run.
