@@ -90,8 +90,10 @@ def plan_context_closure(index,*,seed_episode_ids,budget,metadata_allowed=None,d
     return ClosurePlan(index,h,digest,tuple(sorted(allowed)),seed_episode_ids,budget,tuple(scores.items()),selected,blocked,paths,value)
 
 @contextmanager
-def context_closure_trial(plan,*,disposable=False):
-    if type(plan) is not ClosurePlan or disposable is not True or version_scope.get() is not None:
+def context_closure_trial(plan,*,require_observed_prefix=False,observed_replan=False,disposable=False):
+    if (type(plan) is not ClosurePlan or disposable is not True or version_scope.get() is not None
+        or type(require_observed_prefix) is not bool or type(observed_replan) is not bool
+        or (require_observed_prefix and observed_replan)):
         raise ValueError("Explicit exact context closure plan scope")
     dht=plan.owner.vsa_dht
     if plan.index.owner is not plan.owner or _bank_digest(dht)!=plan.bank_sha256 or not set(plan.selected)<=set(plan.allowed_ids):
@@ -99,7 +101,12 @@ def context_closure_trial(plan,*,disposable=False):
     # Recompute exact mathematical selection at use; no mutable answer list.
     verified=plan_context_closure(plan.index,seed_episode_ids=plan.source_seeds,budget=plan.budget,metadata_allowed=plan.allowed_ids,disposable=True)
     if verified!=plan:raise ValueError("Native closure plan was altered")
-    s=dict(dht=dht,allowed=frozenset(plan.selected),digest=plan.bank_sha256,rows=[]);t=version_scope.set(s)
+    s=dict(dht=dht,allowed=frozenset(plan.allowed_ids if observed_replan else plan.selected),digest=plan.bank_sha256,rows=[])
+    if observed_replan:
+        s.update(consumer_only=True,observed_replan=(plan.paths,plan.budget))
+    if require_observed_prefix:
+        s["observed_requirements"]={i:tuple(path[:k]) for path in plan.paths for k,i in enumerate(path) if i in plan.selected}
+    t=version_scope.set(s)
     try:yield s["rows"]
     finally:
         version_scope.reset(t)

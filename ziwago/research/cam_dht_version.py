@@ -186,6 +186,7 @@ def dht_eligible_if_scoped(dht):
 def record_dht_version_if_scoped(dht,ranked,inspected):
     s=_SCOPE.get()
     if s is None or s["dht"] is not dht:return
+    if s.get("consumer_only"):raise ValueError("Observed replan is a language-consumer-only scope")
     ids=[i for i,_ in ranked]
     if any(i not in s["allowed"] for i in ids):raise RuntimeError("Temporal candidate leaked")
     s["rows"].append(dict(actual_ids=ids,actual_inspected_records=inspected))
@@ -194,6 +195,7 @@ def record_dht_version_if_scoped(dht,ranked,inspected):
 def record_dht_graph_if_scoped(dht,seeds,ranked,chain,concept_chain):
     s=_SCOPE.get()
     if s is None or s["dht"] is not dht:return
+    if s.get("consumer_only"):raise ValueError("Observed replan is a language-consumer-only scope")
     if (any(i not in s["allowed"] for i in (*seeds,*[i for i,_ in ranked],*chain))
         or concept_chain):
         raise RuntimeError("Unversioned graph path reached temporal scope")
@@ -205,6 +207,20 @@ def version_language_filter_if_scoped(dht,ids,scores,*,retained,tick):
     allowed=dht_eligible_if_scoped(dht)
     if allowed is None:return None
     s=_SCOPE.get();accepted=[(i,v) for i,v in zip(ids,scores,strict=True) if i in allowed]
+    extra={}
+    if "observed_replan" in s:
+        from .cam_native_context_closure import choose_closed_prefixes
+        paths,budget=s["observed_replan"]
+        observed=dict(accepted)
+        scores_by_id={i:max(0.,float(v)) for i,v in accepted}
+        selected,blocked,objective=choose_closed_prefixes(paths,scores_by_id,set(observed),budget)
+        extra.update(eligible_after=list(observed),eligible_scores=list(accepted),observed_objective=objective,observed_blocked=list(blocked))
+        accepted=[(i,v) for i,v in accepted if i in selected]
+    if "observed_requirements" in s:
+        from .cam_observed_prefix import observed_prefix_filter
+        extra["planned_after"]=[i for i,_ in accepted]
+        accepted,missing=observed_prefix_filter(accepted,s["observed_requirements"])
+        extra["missing_predecessors"]=missing
     s["rows"].append(dict(kind="language",tick=int(tick),retained=bool(retained),
-                          before=list(ids),after=[i for i,_ in accepted]))
+                          before=list(ids),after=[i for i,_ in accepted],**extra))
     return [i for i,_ in accepted],[v for _,v in accepted]
