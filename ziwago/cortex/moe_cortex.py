@@ -3193,6 +3193,8 @@ class SparselyGatedCorticalMoE:
         route_lock_ids: Optional[List[int]] = None,
         capture_mesh_eligibility: bool = False,
         capture_refractory_dwell: bool = False,
+        *,
+        require_contiguous_mesh_clock: bool = False,
     ) -> MoECortexOut:
         """One sparse cortical tick; without context the legacy clock is unchanged.
 
@@ -3200,7 +3202,25 @@ class SparselyGatedCorticalMoE:
         zone_atp/zone_ado vectors, the shared end-of-tick index, is_sleep_tick,
         and learning_enabled. The caller seeds global_clock_tick before enabling
         this path and bounds broadcast before supplying it.
+
+        ``require_contiguous_mesh_clock`` is an external-context, per-call
+        continuity assertion, not a duration check or an interpolation rule.
+        A first unobserved Mesh may establish any advancing anchor. Once a
+        Mesh has observed a tick, strict mode requires its last event ID to
+        equal the cortical clock and the next event ID to be exactly +1.
+        Default False preserves the historical advancing-gap admission: the
+        uncalled interval has unknown/suspended Mesh history, not proven
+        silent network transitions. Strict mode does not retroactively
+        certify a prior gap or act on upstream chemistry already advanced by
+        a caller; it rejects before this MoE writes any owner state.
         """
+        if type(require_contiguous_mesh_clock) is not bool:
+            raise ValueError("require_contiguous_mesh_clock must be a bool")
+        if require_contiguous_mesh_clock:
+            if not isinstance(organism_context, dict) or "tick" not in organism_context:
+                raise ValueError("strict Mesh continuity requires external organism_context with tick")
+            if type(self.global_clock_tick) is not int or self.global_clock_tick < 0:
+                raise ValueError("strict Mesh continuity requires a nonnegative cortical event clock")
         route_lock_ids = self._checked_route_ids(route_lock_ids)
         self._checked_route_k(k_active)
         self._check_router_input(x_in)
@@ -3221,6 +3241,18 @@ class SparselyGatedCorticalMoE:
                 raise ValueError(
                     "the shared clock must advance: "
                     f"context={tick_value} <= cortex={self.global_clock_tick}")
+            if require_contiguous_mesh_clock:
+                mesh_tick = getattr(self.synaptic_mesh, "last_tick_id", None)
+                mesh_steps = getattr(self.synaptic_mesh, "total_steps", None)
+                if (type(tick_value) is not int or type(mesh_tick) is not int
+                        or type(mesh_steps) is not int or mesh_tick < -1
+                        or mesh_steps < 0 or (mesh_tick == -1) != (mesh_steps == 0)):
+                    raise ValueError("strict Mesh continuity requires valid Mesh event history")
+                if mesh_tick >= 0 and (mesh_tick != self.global_clock_tick
+                                        or tick_value != mesh_tick + 1):
+                    raise ValueError(
+                        "strict Mesh continuity refuses unknown external event gap: "
+                        f"mesh={mesh_tick}, cortex={self.global_clock_tick}, next={tick_value}")
             if not all(col.pyr.cfg.dt == 1.0 for col in self.columns):
                 raise ValueError("the shared clock requires every column dt == 1.0 ms")
             zone_atp_ctx = organism_context["zone_atp"]

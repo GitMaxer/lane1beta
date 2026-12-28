@@ -58,7 +58,27 @@ class TiledGlialControl:
         return (self.rho * mean_spikes + float(iota)).clamp_min(0.0)
 
     def reaction(self, C: torch.Tensor, target: torch.Tensor, dt: float) -> torch.Tensor:
-        return target + (C - target) * math.exp(-float(dt) / self.tau_c)
+        ratio = float(dt) / self.tau_c
+        dtype = torch.result_type(C, target)
+        # If the held-target decay rounds to exactly one at the arithmetic
+        # dtype, the ordinary subtractive form can erase every small physical
+        # update indefinitely (including a representable rise from C=0).
+        # Evaluate the identical analytic law with a stable source coefficient
+        # only in that precision-exhausted regime. No change to ordinary
+        # reaction rounding, diffusion, gate, exposure or phase semantics.
+        if dtype.is_floating_point:
+            eps = torch.finfo(dtype).eps
+            if 0.0 < ratio <= eps / 2.0:
+                alpha = -math.expm1(-ratio)
+                if alpha <= eps / 4.0:
+                    # Respect the legacy tensor arithmetic dtype, including
+                    # zero-dimensional mixed-dtype operands. Narrow a scalar
+                    # exactly as the native expression would before widening
+                    # the precision-exhausted arithmetic itself.
+                    c64 = C.to(dtype=dtype).double()
+                    t64 = target.to(dtype=dtype).double()
+                    return (c64 + (t64 - c64) * alpha).to(dtype=dtype)
+        return target + (C - target) * math.exp(-ratio)
 
     def diffuse(self, C: torch.Tensor, alpha: float) -> torch.Tensor:
         a = max(0.0, min(0.5, float(alpha)))

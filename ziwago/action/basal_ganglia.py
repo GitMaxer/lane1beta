@@ -17,6 +17,7 @@ DDM-выбор:
 from __future__ import annotations
 
 import math
+from copy import copy
 from dataclasses import dataclass
 from typing import Optional
 
@@ -145,35 +146,92 @@ class BasalGanglia:
                             ("da_d2_shift", da_d2_shift), ("meta_threshold_boost", meta_threshold_boost)):
             if not math.isfinite(float(value)):
                 raise ValueError(f"{name} must be finite")
-        ctx = self._prepare_context(ctx)
+        # Context admission can initialize geometry or migrate every tensor.
+        # Stage that operation on a shallow component view: _prepare_context
+        # replaces attributes, and no existing tensor is mutated by the stage.
+        staged = copy(self)
+        staged._noise_streams = dict(self._noise_streams)
+        ctx = staged._prepare_context(ctx)
         c = self.cfg
 
-        go = (ctx @ self.w_go.t()).squeeze(0)
-        nogo = (ctx @ self.w_nogo.t()).squeeze(0)
+        go = (ctx @ staged.w_go.t()).squeeze(0)
+        nogo = (ctx @ staged.w_nogo.t()).squeeze(0)
         v = go - nogo
-        # A2A-D2: adenosine weakens the indirect pathway; DA shifts flexibility.
+        # Preserve the ordinary DDM arithmetic and threshold law exactly.
         v = v + (c.k_het * ado - 0.35 * float(da_d2_shift)) * nogo * -0.5
+        drifted = staged.acc + dt * (v - c.leak * staged.acc)
+        value = (ctx @ staged.w_v.unsqueeze(-1)).reshape(1)
+        pending = self._pending_ms + dt
+        noise_scale = c.sigma_ddm * math.sqrt(dt)
+        if not math.isfinite(pending) or not math.isfinite(noise_scale):
+            raise ValueError("derived DDM clock/noise scale is nonfinite")
+        if not bool(torch.stack([torch.isfinite(t).all() for t in
+                                (go, nogo, v, v * 4.0, drifted, value, staged.e_pre)]).all()):
+            raise ValueError("derived DDM tensor is nonfinite")
         conflict = self._conflict(v)
-        noise = randn_like(self.acc, self) * (c.sigma_ddm * math.sqrt(dt))
-        self.acc = self.acc + dt * (v - c.leak * self.acc) + noise
-        self._pending_ms += dt
-
         a_t = self.threshold(v, ox, ado, ht,
                              meta_boost=meta_threshold_boost,
                              conflict=conflict)
-        win = int(self.acc.argmax().item())
-        decided = bool(self.acc[win].item() > a_t)
-        action = torch.full((1,), -1, device=ctx.device, dtype=torch.long)
-        decision_ms = self._pending_ms
-        if decided:
-            action[0] = win
-            self._last_action = win
-            self.acc.zero_()
-            self._pending_ms = 0.0
+        if not math.isfinite(conflict) or not math.isfinite(a_t):
+            raise ValueError("derived DDM conflict/threshold is nonfinite")
 
-        value = (ctx @ self.w_v.unsqueeze(-1)).reshape(1)
+        # Stage owned random draws on a cloned stream. A failed noise/addition
+        # must not consume a sample or create a live stream. Preserve the
+        # existing generator object's identity on a successful commit.
+        device = staged.acc.device
+        key = str(device)
+        original_gen = self._noise_streams.get(key)
+        if original_gen is not None and self._noise_seed is not None:
+            cloned_gen = torch.Generator(device=device)
+            cloned_gen.set_state(original_gen.get_state())
+            staged._noise_streams[key] = cloned_gen
+        # The normal BasalGanglia owns a seeded stream. Keep compatibility
+        # with legacy explicit default-RNG mode on CPU/CUDA, including refusal
+        # rollback. As before, such a stream is shared and not thread-isolated.
+        legacy_rng = self._noise_seed is None
+        legacy_state = None
+        if legacy_rng:
+            if device.type == "cpu":
+                legacy_state = torch.get_rng_state()
+            elif device.type == "cuda":
+                legacy_state = torch.cuda.get_rng_state(device)
+            else:
+                raise ValueError("legacy default DDM RNG supports CPU/CUDA only")
+        try:
+            noise = randn_like(staged.acc, staged) * noise_scale
+            next_acc = drifted + noise
+            if not bool(torch.stack((torch.isfinite(noise).all(),
+                                     torch.isfinite(next_acc).all())).all()):
+                raise ValueError("derived DDM noise/accumulator is nonfinite")
+            win = int(next_acc.argmax().item())
+            decided = bool(next_acc[win].item() > a_t)
+            action = torch.full((1,), -1, device=ctx.device, dtype=torch.long)
+            if decided:
+                action[0] = win
+                next_acc.zero_()
+        except Exception:
+            if legacy_state is not None:
+                if device.type == "cpu":
+                    torch.set_rng_state(legacy_state)
+                else:
+                    torch.cuda.set_rng_state(legacy_state, device)
+            raise
+
+        if not legacy_rng:
+            new_gen = staged._noise_streams[key]
+            if original_gen is None:
+                self._noise_streams[key] = new_gen
+            else:
+                original_gen.set_state(new_gen.get_state())
+        self._context_dim = staged._context_dim
+        self.w_go, self.w_nogo, self.w_v, self.e_pre = (
+            staged.w_go, staged.w_nogo, staged.w_v, staged.e_pre)
+        self.acc = next_acc
+        self._pending_ms = 0.0 if decided else pending
+        if decided:
+            self._last_action = win
         return BGOut(action=action, decided=decided,
-                     decision_ms=decision_ms, conflict=conflict,
+                     decision_ms=pending, conflict=conflict,
                      threshold=a_t, value=value)
 
     def reward(self, r: float, ctx_mean: torch.Tensor, da: float,

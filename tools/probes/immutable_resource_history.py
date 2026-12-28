@@ -114,6 +114,9 @@ class _State:
     blobs: Dict[str, _Blob]
     refcounts: Dict[str, int]
     last_tick: int | None
+    payload_bytes: int
+    blob_index_bytes: int
+    references: int
 
 
 def _value_digest(blob):
@@ -167,7 +170,7 @@ class ImmutableResourceHistory:
         self._max_capture_bytes = max_capture_bytes
         self._max_frames = max_frames
         self._fields_by_name = {f.name: f for f in fields}
-        self._state = _State({}, {}, {}, None)
+        self._state = _State({}, {}, {}, None, 0, 0, 0)
 
     @property
     def manifest(self):
@@ -178,10 +181,12 @@ class ImmutableResourceHistory:
         return self._state.last_tick
 
     def _budget(self, state):
-        payload = sum(len(blob.raw) for blob in state.blobs.values())
-        refs = sum(state.refcounts.values())
+        # Counters are staged in the same immutable state as the actual
+        # frame inventory. Only newly admitted/dead typed values contribute.
+        payload = state.payload_bytes
+        refs = state.references
         frame_index = 8 * len(state.frames) + 32 * refs
-        blob_index = sum(blob.index_bytes for blob in state.blobs.values())
+        blob_index = state.blob_index_bytes
         return HistoryBudget(len(state.frames), len(state.blobs), refs,
                              payload, self._header_bytes, frame_index, blob_index,
                              payload + self._header_bytes + frame_index + blob_index)
@@ -263,7 +268,10 @@ class ImmutableResourceHistory:
         counts = dict(old.refcounts)
         for _, key in refs:
             counts[key] = counts.get(key, 0) + 1
-        candidate = _State(frames, blobs, counts, tick)
+        candidate = _State(frames, blobs, counts, tick,
+                           old.payload_bytes + sum(len(b.raw) for b in pending.values()),
+                           old.blob_index_bytes + sum(b.index_bytes for b in pending.values()),
+                           old.references + len(refs))
         if self._budget(candidate).retained_logical_bytes > self._max_retained_bytes:
             raise ValueError("resource retained logical byte budget exceeded; explicit discard required")
         # Commit only after every input/identity/budget check. Stored raw bytes
@@ -293,14 +301,21 @@ class ImmutableResourceHistory:
         """Explicitly release observations < tick; chronology never rewinds."""
         tick = _int(tick, 0, _MAX_TICK, "physical tick")
         old = self._state; frames = {}; counts = dict(old.refcounts)
+        payload_bytes = old.payload_bytes; blob_index_bytes = old.blob_index_bytes
+        references = old.references
         for stamp, f in old.frames.items():
             if stamp >= tick:
                 frames[stamp] = f
                 continue
             for _, key in f.value_digests:
                 counts[key] -= 1
+                references -= 1
                 if counts[key] == 0:
                     del counts[key]
+                    b = old.blobs[key]
+                    payload_bytes -= len(b.raw)
+                    blob_index_bytes -= b.index_bytes
         blobs = {k: b for k, b in old.blobs.items() if k in counts}
-        self._state = _State(frames, blobs, counts, old.last_tick)
+        self._state = _State(frames, blobs, counts, old.last_tick,
+                             payload_bytes, blob_index_bytes, references)
         return len(old.frames) - len(frames)

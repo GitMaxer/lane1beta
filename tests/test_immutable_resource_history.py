@@ -195,3 +195,29 @@ def test_observed_torch_version_change_rejects_staged_frame(monkeypatch):
     monkeypatch.setattr(module,'_value_digest',change)
     with pytest.raises(RuntimeError,match='changed during capture'):add(h,0,v)
     assert h.budget()==before and h.last_observed_tick is None
+
+
+def test_incremental_budget_matches_full_inventory_after_every_transition():
+    import random
+    rng=random.Random(8261)
+    h=history()
+    def exact():
+        st=h._state
+        payload=sum(len(b.raw) for b in st.blobs.values())
+        index=sum(b.index_bytes for b in st.blobs.values())
+        refs=sum(st.refcounts.values())
+        q=h.budget()
+        assert (q.payload_bytes,q.blob_index_bytes,q.references)==(payload,index,refs)
+        assert q.frame_index_bytes==8*len(st.frames)+32*refs
+        assert q.retained_logical_bytes==payload+index+q.frame_index_bytes+q.header_bytes
+        assert refs==sum(len(f.value_digests) for f in st.frames.values())
+    for i in range(1,151):
+        a=[rng.randrange(7) for _ in range(4)]
+        b=a if i%3==0 else [rng.randrange(7) for _ in range(4)]
+        add(h,i,pair(a,b))
+        exact()
+        if i%5==0:
+            h.discard_before(max(0,i-rng.randrange(20)))
+            exact()
+    h.discard_before(151);exact()
+    assert h.budget().unique_payloads==0 and h.last_observed_tick==150
