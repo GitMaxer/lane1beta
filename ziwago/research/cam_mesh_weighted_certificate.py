@@ -90,6 +90,9 @@ def weighted_mesh_trial(core,*,policy,cap,disposable=False):
 def weighted_transport_if_scoped(loop,credit,q,wire,frames,indices,zonal,recurrent,samples,mod):
     s=_SCOPE.get()
     if s is None or s["loop"] is not loop:return q
+    from .cam_residual_certificate import residual_transport_if_scoped
+    residual_selection=residual_transport_if_scoped(loop,credit,q,wire,frames,indices,zonal,recurrent,samples,mod)
+    if residual_selection is not None:return residual_selection
     c=s["core"];m=c.moe_cortex.synaptic_mesh
     if not c.life.training_active or len(credit)!=len(samples) or len(credit)!=len(indices):raise RuntimeError("Actual weighted eligibility required")
     rows=[];admitted=True
