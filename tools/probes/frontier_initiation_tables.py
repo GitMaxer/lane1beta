@@ -17,10 +17,14 @@ def tag(job):
     return str(job["seed"])+("-"+job["order"] if job["order"] else "")
 
 
-def ledger(path, rows, job):
-    side = job["order"] is not None
-    tests = {t.key: t for t in (list(exposure.lexicon())+list(exposure.trials()) if side
-                                else list(lexicon(job["seed"]))+list(probes(job["seed"])))}
+def ledger(path, rows, job, *, stimuli=None):
+    side = job.get("order") is not None
+    extra = [] if stimuli is None else ["route_json"]
+    if stimuli is None:
+        stimuli = (list(exposure.lexicon())+list(exposure.trials()) if side
+                   else list(lexicon(job["seed"]))+list(probes(job["seed"])))
+    tests = {t.key: t for t in stimuli}
+
     def dump(x):
         return json.dumps(x, separators=(",", ":"), allow_nan=False)
 
@@ -28,7 +32,7 @@ def ledger(path, rows, job):
         w = csv.writer(file, lineterminator="\n")
         w.writerow("block arm task key prompt expected_json foil cue mate ids_json output_json exact "
                    "finish ticks role row status ca3_json cosine common rank worst margin target_eos "
-                   "gap eos_margins_json eos_ranks_json recovery_json frames_json feature_sha256 receipt".split())
+                   "gap eos_margins_json eos_ranks_json recovery_json frames_json feature_sha256 receipt".split()+extra)
         for r in rows:
             if r["stage"] != "response":
                 continue
@@ -41,7 +45,7 @@ def ledger(path, rows, job):
                         r["route"]["status"], dump(r["ca3"]), *[r[k] for k in (
                             "cosine", "common", "rank", "worst", "margin", "target_eos", "gap")],
                         *[dump([s[k] for s in steps]) for k in ("eos", "eos_rank", "recovery", "frames")],
-                        steps[0]["feature"], r["receipt"]])
+                        steps[0]["feature"], r["receipt"]]+([dump(r["route"])] if extra else []))
 
 
 def block(rows, name, task="relation"):

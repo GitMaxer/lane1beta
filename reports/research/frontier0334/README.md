@@ -1,5 +1,12 @@
 # Frontier 03.3.4 · Relational readout and speech initiation
 
+[**Results from all 16 instances**](RESULTS.md) · [Three-role measurements](ROLE_MEASUREMENTS.md)
+
+The exploratory three-role readout addressed 144/144 structured requests.
+With lexical calibration, 103/144 ended in the requested word and EOS.
+The native baseline reached 10/144. No instance in that experiment passed
+all lexical controls. Keep the readout experimental.
+
 **Hold the first-step rotation.** On qualified instances the original and
 rotated queries each yielded 84/112 correct answers. All changed decision
 sequences had the same intended word, Mark. Interleaving improved lexical

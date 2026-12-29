@@ -35,7 +35,7 @@ def finite(x):
     return type(x) in (float, int) and math.isfinite(x)
 
 
-def validate(r, t, arm, labels):
+def validate_observation(r, t, arm, labels):
     require((r["key"], r["prompt"], r["task"], r["arm"]) == (t.key, t.prompt, t.task, arm),
             "stimulus mismatch")
     ids, steps = r["ids"], r["steps"]
@@ -83,6 +83,10 @@ def validate(r, t, arm, labels):
     else:
         require(all(r[k] is None for k in ("rank", "worst", "gap", "target_eos", "margin")),
                 "unavailable scores")
+
+
+def validate(r, t, arm, labels):
+    validate_observation(r, t, arm, labels)
     route = r["route"]
     if arm == "stock":
         require(route == {"status": "stock"}, "stock intervention")
