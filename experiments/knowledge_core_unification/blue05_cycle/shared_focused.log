@@ -1,0 +1,54 @@
+## relation_edge_index
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.251s
+
+OK
+exit 0
+## fact_trace_bank
+...E.....
+======================================================================
+ERROR: test_exact_native_apical_cue_method_not_next_token (__main__.Tests.test_exact_native_apical_cue_method_not_next_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md2/experiments/knowledge_core_unification/fact_trace_bank/test_trace_bank.py", line 61, in test_exact_native_apical_cue_method_not_next_token
+    self.assertEqual(hashlib.sha256(flat.read_bytes()).hexdigest(),'65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30')
+                                    ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/e0e95cdc6630/lane1-shared-md2/experiments/knowledge_core_unification/source/main/ziwago/organism/flat.py'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.384s
+
+FAILED (errors=1)
+exit 1
+## relation_fact_proposal
+setUpClass (__main__.Tests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (__main__.Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md2/experiments/knowledge_core_unification/relation_fact_proposal/tests.py", line 43, in setUpClass
+    torch.set_num_threads(1);torch.set_num_interop_threads(1);fixture_assets()
+    ^^^^^
+NameError: name 'torch' is not defined
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.009s
+
+FAILED (errors=1)
+RESOURCE 15224
+exit 1
+## contextual_memory
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK
+exit 0
