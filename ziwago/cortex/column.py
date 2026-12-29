@@ -26,6 +26,7 @@ from ..core.synapse import GenesisSynapse
 from .lfp import EphapticLFP
 from . import afferent_delivery
 from ..organism.compartment_probe import observe_ff_drive
+from ..organism.retention_aging import before_aging, after_aging
 
 
 def _column_drive(syn, signal, hint):
@@ -600,11 +601,16 @@ class CorticalColumn:
             syn.theta_m = (syn.cfg.theta_m0 + self._bcm_post_activity
                            + chemical_theta_shift)
             device = syn.w_fast.device
+            receipt, aging_decay = before_aging(
+                syn, clock_tick=mod_ctx.get("clock_tick") if external else None,
+                dt_ms=dt_ms, decay_weights=decay_weights,
+                plasticity_enabled=plasticity_enabled, pre_active=zone_gate)
             syn.advance_time(dt=dt_ms, s_pre=pre.to(device), s_post=s_post.to(device),
-                             decay_weights=decay_weights,
+                             decay_weights=aging_decay,
                              plasticity_enabled=plasticity_enabled,
                              spend_resource=True,
                              pre_active=zone_gate)
+            after_aging(receipt, syn)
 
     def advance_idle_synaptic_clock(self, dt_ms: float, *, decay_weights: bool = True,
                                     plasticity_enabled: Optional[bool] = None) -> None:

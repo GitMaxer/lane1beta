@@ -1,0 +1,179 @@
+"""Wave68 replay-history × native FF aging, exact-anchor factorial."""
+from tools.probes.causal_context_atlas import _require
+from tools.probes.compartment_readout import DELAY_TICKS, DELAY_REPLAY_INTERVAL_MS, reservoir_snapshot
+from tools.probes.read_first_consolidation import _branch, _retention_wait, retention_delta
+from ziwago.organism.retention_aging import aging_scope
+from ziwago.organism.readout_coupling import compare_readouts
+from ziwago.organism.decoder_margin import compare_drives, compare_margins
+from ziwago.scco.replay_mass import MASS_TOL
+
+
+def _pairs(journal):
+    if journal is None:
+        return []
+    entries = []
+    for cid in sorted(journal.columns):
+        s, f, syn, _, _, _, _, mask = journal._certificates(cid)
+        if bool(mask.any()):
+            entries.append((cid, mask.clone(), syn.w_slow[mask].clone(),
+                            syn.w_fast[mask].clone(), s["first"][mask].clone(),
+                            f["first"][mask].clone()))
+    return entries
+
+
+def _snapshot_pairs(core, pairs):
+    from ziwago.scco.compartment_journal import _effective
+    out = {}
+    for cid, mask, *_ in pairs:
+        syn = core.moe_cortex.columns[cid].w_ff
+        s, f = syn.w_slow[mask].clone(), syn.w_fast[mask].clone()
+        out[cid] = {"slow": s, "fast": f, "sum": s + f,
+                    "effective": _effective(syn, syn.w_slow, syn.w_fast)[mask]}
+    return out
+
+
+def _reverse(core, pairs):
+    import torch
+    with torch.no_grad():
+        for cid, mask, old_s, old_f, first_s, first_f in pairs:
+            syn = core.moe_cortex.columns[cid].w_ff
+            _require(torch.equal(old_s, syn.w_slow[mask]) and torch.equal(old_f, syn.w_fast[mask]),
+                     "Wave68 unmatched endpoint reversal support")
+            syn.w_slow[mask] = first_s
+            syn.w_fast[mask] = first_f
+
+
+def compare_pair_reservoirs(intact, reversed_):
+    """Same certified contacts, observed native rounded sums and effective weights."""
+    from ziwago.organism.trainer_handoff import data_sha256
+    _require(set(intact) == set(reversed_), "Unmatched paired contact columns")
+    columns = []
+    for cid, a in intact.items():
+        b = reversed_[cid]
+        row = {"column_id": cid, "contacts": int(a["slow"].numel())}
+        for field in ("slow", "fast", "sum", "effective"):
+            x, y = a[field], b[field]
+            _require(x.shape == y.shape and x.dtype == y.dtype, "Unmatched paired reservoirs")
+            row[field] = {"difference_l1": float((x.double()-y.double()).abs().sum()),
+                          "intact_minus_reversed_abs_l1": float(x.double().abs().sum()-y.double().abs().sum()),
+                          "changed_contacts": int((x != y).sum()),
+                          "intact_sha256": data_sha256(x), "reversed_sha256": data_sha256(y)}
+        columns.append(row)
+    return {"columns": columns, "contacts": sum(r["contacts"] for r in columns),
+            **{f: {k: sum(r[f][k] for r in columns) for k in
+                   ("difference_l1", "intact_minus_reversed_abs_l1", "changed_contacts")}
+               for f in ("slow", "fast", "sum", "effective")}}
+
+
+def _match(a, b):
+    return (a["wait"]["awake_control_valid"] and b["wait"]["awake_control_valid"]
+            and a["recall"] is not None and b["recall"] is not None
+            and a["reservoir_before"]["tick"] == b["reservoir_before"]["tick"]
+            and a["reservoir_after"]["tick"] == b["reservoir_after"]["tick"])
+
+
+def _compare(core, a, b, *, drives=False):
+    matched = _match(a, b)
+    return {"matched_awake": matched,
+            "retention": retention_delta(a["recall"], b["recall"]) if matched else None,
+            "readout": compare_readouts(a["recall"], b["recall"], core.eos_token_id) if matched else None,
+            "margins": compare_margins(a["recall"], b["recall"]) if matched else None,
+            "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
+
+
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time):
+    import torch
+    from ziwago.organism.native_slot_bundle import export_native_bundle
+    from ziwago.organism.trainer_handoff import data_sha256
+    from ziwago.scco.fresh_replay import current_fresh_replay
+    _require(current_fresh_replay(core) is None and core.chemistry.is_awake,
+             "Wave68 requires awake endpoint outside custom replay scope")
+    anchor = export_native_bundle(core)["export_sha256"]
+    certificate = journal.endpoint() if journal is not None else None
+    if journal is not None:
+        _require(journal.core is core and not journal.active
+                 and abs(certificate["actual_native_l1"]-applied_mass) <= MASS_TOL,
+                 "Unmatched Wave68 replay journal")
+    with torch.no_grad():
+        pairs = _pairs(journal)
+    support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
+               for c, mask, *_ in pairs]
+    previous = core.life.cfg.replay_interval_ms
+    _require(core.chemistry.time_ms + DELAY_TICKS*1000 < DELAY_REPLAY_INTERVAL_MS,
+             "Wave68 bounded replay admission hold unavailable")
+    arms, vectors = {}, {}
+    for mode in ("stock", "autonomous_ff"):
+        for reverse in ((False, True) if journal is not None else (False,)):
+            check_time()
+            name = mode + ("_pair_reversed" if reverse else "_intact")
+            with _branch(core) as start:
+                _require(start == anchor, "Wave68 unmatched factorial endpoint")
+                if reverse:
+                    _reverse(core, pairs)
+                before = reservoir_snapshot(core, journal)
+                with torch.no_grad():
+                    v0 = _snapshot_pairs(core, pairs)
+                try:
+                    core.life.cfg.replay_interval_ms = DELAY_REPLAY_INTERVAL_MS
+                    with aging_scope(core, mode, ticks=DELAY_TICKS) as scope:
+                        wait = _retention_wait(core, sleep=False, ticks=DELAY_TICKS, check_time=check_time)
+                    clocks = scope.summary()
+                finally:
+                    core.life.cfg.replay_interval_ms = previous
+                _require(wait["replay_attempts"] == 0, "Additional replay escaped Wave68 hold")
+                after = reservoir_snapshot(core, journal)
+                with torch.no_grad():
+                    v1 = _snapshot_pairs(core, pairs)
+                recall = observe(drive_journal=journal) if core.chemistry.is_awake else None
+                vectors[name] = (v0, v1)
+                arms[name] = {"start_sha256": start, "paired_reversed": reverse,
+                    "mode": mode, "wait": wait, "clock": clocks,
+                    "reservoir_before": before, "reservoir_after": after,
+                    "fast_l1_delta": after["fast_l1"]-before["fast_l1"],
+                    "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
+                    "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None}
+            _require(export_native_bundle(core)["export_sha256"] == anchor,
+                     "Wave68 factorial failed exact rollback")
+    comparison = {"aging_intact": _compare(core, arms["stock_intact"], arms["autonomous_ff_intact"],
+                                           drives=journal is not None)}
+    mass = {}
+    if journal is not None:
+        for mode in ("stock", "autonomous_ff"):
+            i, r = mode+"_intact", mode+"_pair_reversed"
+            mass[mode] = {"before": compare_pair_reservoirs(vectors[i][0], vectors[r][0]),
+                          "after": compare_pair_reservoirs(vectors[i][1], vectors[r][1])}
+            comparison[mode+"_pair"] = _compare(core, arms[r], arms[i], drives=True)
+        comparison["aging_reversed"] = _compare(core, arms["stock_pair_reversed"], arms["autonomous_ff_pair_reversed"], drives=True)
+        _require(journal.endpoint() == certificate and not journal.active, "Wave68 changed source replay journal")
+        _require(mass["stock"]["before"] == mass["autonomous_ff"]["before"],
+                 "Wave68 unequal starting paired dose")
+        if not pairs:
+            for mode in ("stock", "autonomous_ff"):
+                _require(arms[mode+"_intact"]["recall"] == arms[mode+"_pair_reversed"]["recall"],
+                         "Null Wave68 reversal changed recall")
+    matched = all(v["matched_awake"] for v in comparison.values())
+    interaction = None
+    if matched and pairs:
+        interaction = {k: mass["autonomous_ff"]["after"][k]["intact_minus_reversed_abs_l1"]
+                          - mass["stock"]["after"][k]["intact_minus_reversed_abs_l1"]
+                       for k in ("slow", "fast", "sum", "effective")}
+    return {"anchor_sha256": anchor, "source_restored": True, "release_permitted": False,
+            "delay_ticks": DELAY_TICKS, "replay_interval_hold_ms": DELAY_REPLAY_INTERVAL_MS,
+            "original_replay_interval_ms": previous, "certificate": certificate,
+            "paired_support": support, "paired_contacts": sum(r["contacts"] for r in support),
+            "arms": arms, "comparisons": comparison, "paired_mass": mass,
+            "matched_awake": matched, "mass_interaction": interaction,
+            "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
+
+
+def matched_aging(awake, specific):
+    a, b = awake["aging_factorial"], specific["aging_factorial"]
+    same_start = awake["start_sha256"] == specific["start_sha256"]
+    comparisons = {}
+    for mode in ("stock", "autonomous_ff"):
+        i, j = a["arms"][mode+"_intact"], b["arms"][mode+"_intact"]
+        matched = same_start and _match(i, j)
+        comparisons[mode] = {"matched_awake_delay": matched,
+                             "descriptive_retention": retention_delta(i["recall"], j["recall"]) if matched else None}
+    return {"same_trained_anchor": same_start, "cross_history_descriptive_only": True,
+            "comparisons": comparisons, "release_permitted": False}
