@@ -15,6 +15,7 @@ from tools.probes.frontier_geometry_native import (
     ExternalEvaluationBackupCache, Flat, TokenizedDialogPair, case, hook, require, train_wave, vector)
 from tools.probes.frontier_lexical_native import emit
 from tools.probes.frontier_role_index_contract import trace
+from tools.probes.frontier_role_space import residual, rows
 from tools.probes.frontier_role_space_panel import WORDS
 from tools.probes.native_full_vocab_retention import (
     LOCAL_ASSET_SHA, check_vocab, digest, source_identity, verify_source_identity)
@@ -76,17 +77,21 @@ def run(root, seed):
 
         # Fix the neutral direction from input codes before lexical teaching.
         # Neither the assertions nor the demonstrations enter a training wave.
-        from tools.probes.frontier_role_space import residual, rows
         pause = rows(residual(trace(encode("pause")), [trace(encode(w)) for w in WORDS]))
         for wave in range(1, 11):
             teach(core, wave, labels, encode, pause)
         owner = digest(core)
         emit("trained", owner=owner)
-        snap = consolidate((key, [trace(encode(w)) for w in words]) for key, words in evidence())
-        binder = Binding.from_inputs(snap, WORDS, encode)
+        # Looking up unfamiliar sensory codes can populate lazy encoder state.
+        # Only the detached arrays leave the read-only evaluation transaction.
+        tick = int(core.chemistry.tick)
+        with core.evaluation_context():
+            snap = consolidate((key, [trace(encode(w)) for w in words]) for key, words in evidence())
+            binder = Binding.from_inputs(snap, WORDS, encode)
+        require(digest(core) == owner and int(core.chemistry.tick) == tick, "memory construction drift")
         require(np.allclose(pause, binder.pause, rtol=0., atol=1e-6), "neutral code drift")
         emit("snapshot", confirmed=len(snap.counts), pending=snap.pending, conflicts=snap.conflicts,
-             counts=snap.counts, factors=list(snap.memory.factors.shape))
+             counts=snap.counts, factors=list(snap.memory.factors.shape), restored=True)
 
         def read(base, prompt, arm, encode):
             return plan(base, prompt, arm, encode, binder)
