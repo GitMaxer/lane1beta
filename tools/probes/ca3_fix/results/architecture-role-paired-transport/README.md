@@ -1,0 +1,12 @@
+# Stage10 — learned paired sensory alignment yields exact native paraphrase trajectories
+Known diagnostics1973/1979. Actual existing fit_alignment from four paired event views only, actor assignments exchanged on train object plus a separate calibration-only object (folder/coin; not heldout lamp/bowl). Paired event equivalence is extra source-side supervision, same both arms; no answer IDs, no test object, no test question. Phase calibration eight active raw prompts, including four source-only calibration prompts; actual teacher dose unchanged (four trained active cases/36 presentations). Compare current phase residual-only transport and paired transport before CA3. All initial owners and calibration hash exact, six matched train terminal W **and bank** hashes exact; actual active training routes unchanged.
+| Actual target + EOS | 1973 residual only | 1973 paired | 1979 residual only | 1979 paired |
+|---|---:|---:|---:|---:|
+| Train active /4 |3|3|2|2|
+| New active /4 |2|2|2|2|
+| Same passive /4 |3|3|2|2|
+| New passive /4 |3|2|2|2|
+| Total /16 |11|10|8|8|
+
+Input-only learned transport matches all 16 same-semantic active/passive post-A pairs across seeds, never maps actor reversal or question role flip to equal form. In actual paired native case, **16/16 chosen query and first decoder read SHA, token decisions, physical ticks and CA3 source IDs identical between semantic active/passive views post-A**; also 16/16 at initialization. Actual read cosine 1.0; residual-only phase .953/.976, selected CA3 same1/8 and4/8 vs paired8/8 each. On actual actor reversal, paired chosen .844/.811 and read .895/.921 distinct; question flip chosen .709/.494, read .878/.872. But accuracy does not improve from residual-only and loses one new passive query on1973 because paired now repeats the imperfect active outcome; actor both-correct4/8 and0/8 unchanged. Thus learned sensor-event alignment can induce exact actual trajectory equivalence for this grammar family and unseen objects, without solving incorrect role choice in base active form. Explicit extra paired event experience with fixed markers, not spontaneous linguistic understanding. Need role/actor separation complementary to this alignment before broader fresh tests (other grammar/negation, unseen fillers).
+128 actual native free/965 eval ticks/1440 train/274 updates, 8 exact group restores, 128 source/cue qualified, all four guards exit0. No production default.
