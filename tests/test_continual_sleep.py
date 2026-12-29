@@ -273,3 +273,59 @@ def test_transition_rejects_mismatched_clocks_and_disabled_learner():
                      dict(phase="nrem"), dict(ado=float("nan"))):
         with pytest.raises(ValueError, match="physiology"):
             check_boundary({**row, **mutation}, 40, "awake", flags)
+
+
+def evidence(tag):
+    import gzip
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports/research/native_sleep_stability"
+    with gzip.open(root / (tag + ".jsonl.gz"), "rt", encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+@pytest.mark.parametrize("tag", ["ab", "ba", "anchored"])
+def test_complete_native_receipts_and_free_trajectory(tag):
+    from tools.probes.continual.sleep_audit import audit
+    rows = evidence(tag)
+    report = audit(rows)
+    assert report["duration"] == 3000 and report["training_ticks"] == 600
+    assert report["matched_awake_complete"] == (tag == "anchored")
+    assert report["release_permitted"] is False
+    assert report["seed"] == 1877
+    assert not report["source"]["source_checkout_tracked_dirty"]
+    first = report["panels"]["first"]["families"][report["order"][0]]
+    assert len(first["exact"]) == 8 and len(first["heldout"]) == 4
+    if tag == "anchored":
+        def early(records):
+            return [r["row"] for r in records if r["stage"] == "free"
+                    and r["label"] in ("first", "before")]
+        assert early(rows) == early(evidence("ab"))
+
+
+def test_rejects_relabelled_calibration_and_advanced_wake_clock():
+    from tools.probes.continual.sleep_audit import audit
+    rows = evidence("anchored")
+    calibration = next(r for r in rows if r["stage"] == "calibration")
+    calibration["records"][0]["split"] = "heldout"
+    with pytest.raises(ValueError, match="calibration onset"):
+        audit(rows)
+    calibration["records"][0]["split"] = "train"
+    ordinary = next(r for r in rows if r["stage"] == "ordinary")
+    ordinary["change"]["tick"] += 1
+    with pytest.raises(ValueError, match="ordinary clock"):
+        audit(rows)
+
+
+def test_rejects_replay_counter_and_installed_fit_tampering():
+    from tools.probes.continual.sleep_audit import audit
+    rows = evidence("anchored")
+    replay = next(r for r in rows if r["stage"] == "wake" and r["label"] == "replay")
+    replay["sleep"]["bout_events"] += 1
+    with pytest.raises(ValueError, match="tagged replay"):
+        audit(rows)
+    replay["sleep"]["bout_events"] -= 1
+    fit = replay["change"]["fit"]
+    fit["installed"]["unsupported_after"] = "0"*64
+    with pytest.raises(ValueError, match="installed FP32"):
+        audit(rows)
