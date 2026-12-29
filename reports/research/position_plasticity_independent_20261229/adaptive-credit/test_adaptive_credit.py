@@ -41,6 +41,17 @@ class ContractTests(unittest.TestCase):
  def test_non_event_cannot_write(self):
   self.l.last_spike_nonzero=False;c=Contract(self.l,self.c);c.begin(self.l,NS(language_onset=True),11376,self.st,self.case)
   with self.assertRaises(AssertionError):c.write(self.l.w_projector,self.x,torch.zeros(50257),self.st)
+ def test_valid_and_duplicate_write(self):
+  self.l.w_projector=torch.zeros(516,50257);self.l.token_ids=list(range(50257));self.l.token_to_col={k:k for k in self.l.token_ids}
+  c=Contract(self.l,self.c);c.begin(self.l,NS(language_onset=True),11376,self.st,self.case)
+  error=torch.zeros(50257);c.write(self.l.w_projector,self.x,error,self.st)
+  with self.assertRaises(AssertionError):c.write(self.l.w_projector,self.x,error,self.st)
+  self.assertTrue(c.end(dict(loss_status='scored'))['used'])
+ def test_nonfinite_error(self):
+  self.l.w_projector=torch.zeros(516,50257);self.l.token_ids=list(range(50257));self.l.token_to_col={k:k for k in self.l.token_ids}
+  c=Contract(self.l,self.c);c.begin(self.l,NS(language_onset=True),11376,self.st,self.case)
+  error=torch.zeros(50257);error[0]=float('nan')
+  with self.assertRaises(AssertionError):c.write(self.l.w_projector,self.x,error,self.st)
  def test_scored_without_write_fails(self):
   c=Contract(self.l,self.c);c.begin(self.l,NS(language_onset=True),11376,self.st,self.case)
   with self.assertRaises(AssertionError):c.end(dict(loss_status='scored'))

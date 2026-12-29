@@ -1,0 +1,8 @@
+# Second exposed controller: front-loaded integral credit
+The earlier fixed75/25 result was genuine in seed302. Initial slow feedback from neutral .5 reaches only ~.706 at wave12 in 302 and misses the narrow wave2 acquisition window (then loses it); 304 measured complete0 at final. This second prospective development test is fixed after seeing slow candidate, before observing shifted-control outcomes or this controller. It does not use any heldout or independent corpus.
+ 
+Use exact same native harness, probes, fixed nominal per-token budget, bounds, 12 waves, source-only evidence and zero-event hold as PLAN.md. Initialize mixed-token onset share at .75, the prior exposed successful fixed allocation. Replace leaky neutral smoothing with integral step:
+ 
+    a_next = clip(a + 0.125*(d_on-d_cont)/(d_on+d_cont+0.05), .25,.75)
+ 
+where d=max(0,.1−actual target-minus-strongest-rival margin). If either phase eventless hold a. If both margins adequate, hold a rather than reverting toward neutral. Only alter actual writer gain. The integral state is an explicit test of early stabilization and retention, not tuned with reserved data. Compare actual complete outputs and full margins to slow feedback, shifted slow control, and fixed previous 75/25, 50/50, reverse. An additional matched shifted-fast control is required if fast response improvement is claimed specific to online feedback. For the immediate experiment predeclare its same three-wave cyclic shift as a separate matched schedule; exact same phase allocation multiset/nominal sums, not necessarily actual dose. No main/PR63 changes, no GPU/305–308, no default activation.

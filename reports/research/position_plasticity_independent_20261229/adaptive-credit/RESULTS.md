@@ -1,0 +1,28 @@
+# Adaptive position-credit experiments and integration checks
+**Fast-start feedback is a useful exposed mechanistic candidate, not qualified for promotion.** A slow controller that begins at 50/50 and gradually reallocates nominal mixed-token credit fails to restore acquisition. An integral controller initialized at the previously promising 75/25 restores seed302 6/6 vs its exact allocation-multiset shifted control2/6. It also improves the weakest continuation margin relative to fixed75/25, while retaining full responses. But seed304 remains 2/6 and its shifted controller also2/6; pooled response quality is not better than prior fixed75/25. No default, independent fresh-corpus release, or GPU qualification.
+
+See [causal slow controller preregistration](PLAN.md) and [second exposed integral candidate](FAST_PLAN.md). Both baselines and shifted controls use the same source, actual native W writer, 12 fixed joint waves, order, original frequency/EOS credit for other targets, same owner inventory, no altered inference. For both feedback controllers every allocation across wave is determined solely from the preceding actual empty-history correct-prefix teacher margins from the two training prompts. A physical no-event phase holds previous allocation. No alternative-history evaluation label/state controls the schedule. Both shifted controls cyclically advance their own seed's recorded allocation vector by three waves, preserve exact multiset and signed phase sums, but do not use feedback to update it.
+
+## Actual free response results (bytes + learned EOS)
+|Regime|302 wave12 short / long|304 wave12 short / long|Pooled complete /12|
+|---|---:|---:|---:|
+|Historical stock 50/50|0/3, 2/3|0/3, 0/3|2|
+|Historical fixed75/25|3/3, 3/3|2/3, 0/3|8|
+|Historical reverse25/75|0/3, 3/3|0/3, 3/3|6|
+|Slow adaptive|0/3, 2/3|0/3, 0/3|2|
+|Slow shifted|0/3, 3/3|0/3, 0/3|3|
+|Fast integral|3/3, 3/3|2/3, 0/3|8|
+|Fast shifted|0/3, 2/3|2/3, 0/3|4|
+
+The fast controller 302 achieves6/6 vs2/6 shifted actual closed-loop control (same nominal schedule multiset). Slow doesn't beat its shift. No general causal benefit of feedback is claimed across seeds; temporal order is an experimentally important variable. All 48 final free first rows eventful across eight new runs, actual first-choice correct slow6/12, slow shifted6/12, fast11/12, fast shifted8/12. Complete results include learned EOS, not just first token. 
+
+### Absolute position margins and dose
+In 302 fast final short garden-vs-strongest-rival margins +0.120,+0.083,+0.108; long same garden at correct prefix position1 margin +0.374,+0.369,+0.335 vs fixed75/25 +0.040,+0.057,+0.054. Fast trades some short margin for a stronger continuation safety margin while keeping both complete. Shifted fast short final margins −0.043,−0.059,−0.033, long continuation +0.159,+0.156,+0.144; long2/3. In 304 fast correct-prefix garden continuation remains rank2 with margins −0.283,−0.032,−0.026; same short2/3 and long0/3, not solved. Fast shifted similarly rank2, −0.294,−0.042,−0.035. 
+
+Nominal schedule phase sums (12-wave onset share sums): slow 302 7.5022011677, 304 7.4377890320, identical to their controls. Fast 302 8.5258212173, 304 8.7840575478, exactly matched to their controls. Every planned mixed-token full-wave budget is one. Actual W full-path dose totals over two seeds: slow50.26343 vs shift50.32621; fast51.04117 vs fast-shift51.56313. Dose is near matched but not exact: different physical training events and error/chemical state. The 302 fast actual W path25.27949 is lower than fixed75/25 25.66797, while preserving 6/6 and increasing continuation margin. 304 fast25.76168, essentially equal to fixed75/25 25.76016, both2/6. A fixed average or norm alone is not sufficient. Neither a static schedule nor a delayed error-only feedback is yet universal.
+
+## Contract and accounting
+All eight runs complete, 84 actual target events apiece, 672 total; 635 scored native W updates, remaining events unscored. Exact process-local current loop owner and native matrix shape, strict actual onset boolean vs position, exact current pair target and vocabulary column, observed eventfulness, monotonically increasing tick, no duplicate write, finite matrix/read/error; strict end checks actual scored vs one writer. This is a research callback binding, not a DHT owner or production security credential; full production inventory and lifecycle proof remains on [integration checklist](INTEGRATION_CONTRACT.md). All teacher/free observer calls exact state and RNG rollback, final same-state numeric panel hashes match original native final evaluation in each arm. Each pair of compared controller runs has exact same initial state and RNG. 
+
+13,268 actual physical simulation ticks, including8,560 observer ticks, 635 scored SLL including repeated acquisition. 512 added source probes (192 free,320 teacher), plus each arm's native original terminal panel. 14 strict callback/math +5 integral +5 scalar ledger verifier tests pass, not full CI. Current package source equivalence independently checked against c6e3abb in [main baseline](MAIN_BASELINE.md). Research index [here](INTEGRATION_INDEX.md); also [Wave26 public-only exact donor and original audit reconstruction](../wave26-rebuild/RESULTS.md). No runtime modifications or reserved 305–308, no GPU; current main externally changed by separate work only. 
+Next: [causal margin sensitivity and position-aware geometric constraints](NEXT.md), not further ad hoc scalar smoothness tuning. Freeze any candidate before independent qualification, preserve full content/EOS and old/negative controls.
