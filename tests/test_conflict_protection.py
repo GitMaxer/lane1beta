@@ -93,3 +93,73 @@ def test_failed_installation_check_restores_weights():
         with pytest.raises(RuntimeError, match="injected"):
             protected_fit(loop, history(loop), ["a"], {"cross": {}})
     assert torch.equal(before, loop.w_projector)
+
+
+def ledger(order):
+    import gzip
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "reports" / "research" / "conflict_protection"
+    raw = gzip.decompress((root / f"{order.lower()}.jsonl.gz").read_bytes())
+    assert hashlib.sha256(raw).hexdigest() in (root / "README.md").read_text(encoding="utf-8")
+    return [json.loads(row) for row in raw.splitlines()]
+
+
+@pytest.mark.parametrize("order", ["AB", "BA"])
+def test_published_comparisons_keep_old_and_replayed_items_separate(order):
+    from tools.probes.wake.audit import audit
+
+    rows = ledger(order)
+    pin = rows[0]["source"]
+    assert pin["source_checkout_sha"] == "0bf94ab8f981242e8fc89224013fdf843aeafefa"
+    assert pin["source_checkout_tracked_dirty"] is False
+    result = audit(rows)
+    assert result["order"] == order and result["seed"] == 1877
+    scores = result["scores"]
+    for mode in ("multi", "guard", "forecast"):
+        later = scores[mode+"_late"]
+        both = set(scores[mode]["exact"]).intersection(later["exact"])
+        assert later["prior_retained_both"] == sorted(both.intersection(scores["before"]["exact"]))
+        assert later["replayed_and_kept"] == sorted(both.intersection(result["forgotten"], result["replayed"]))
+    assert "preview" not in result["checks"]["guard"]
+    assert "preview" in result["checks"]["forecast"]
+
+
+@pytest.mark.parametrize("stage,name,path,value,reason", [
+    ("protection", "cross", ("cases", 0, "split"), "heldout", "protection panel"),
+    ("protection", "cross", ("admitted",), [], "unconfirmed"),
+    ("preview", None, ("state", "tick"), 5920, "preview continuation"),
+    ("restored", None, ("owner", "state"), "bad", "restoration"),
+    ("wake", "forecast", ("change", "fit", "proposal", "mass"), 999., "proposal"),
+    ("wake", "guard", ("change", "fit", "movement"), 100., "movement"),
+    ("wake", "guard", ("change", "fit", "checks", 0, "source"), "preview", "receipt"),
+    ("wake", "forecast", ("change", "fit", "checks", 0, "feature"), "bad", "receipt"),
+    ("wake", "guard", ("change", "fit", "checks", 0, "floor"), -1., "floor"),
+    ("wake", "guard", ("change", "fit", "steps"), 0, "unresolved conflict"),
+    ("delay", "forecast", ("owner", "projector"), "wrong", "waking interval"),
+    ("complete", None, ("restored", "state"), "wrong", "rollback"),
+])
+def test_corrupt_protection_evidence_fails(stage, name, path, value, reason):
+    from tools.probes.wake.audit import audit
+
+    rows = ledger("BA")
+    r = next(r for r in rows if r["stage"] == stage and r.get("name") == name)
+    for k in path[:-1]:
+        r = r[k]
+    r[path[-1]] = value
+    with pytest.raises(ValueError, match=reason):
+        audit(rows)
+
+
+def test_full_vocabulary_certificate_cannot_hide_a_lost_answer():
+    from tools.probes.wake.audit import audit
+
+    rows = ledger("BA")
+    guarded = next(r for r in rows if r["stage"] == "wake" and r["name"] == "guard")
+    check = next(c for c in guarded["change"]["fit"]["checks"]
+                 if c["source"] == "cross" and c["proposed"] < 0 < c["floor"])
+    check["installed"] = check["proposed"]
+    with pytest.raises(ValueError, match="installed margin"):
+        audit(rows)

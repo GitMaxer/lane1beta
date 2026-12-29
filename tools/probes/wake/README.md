@@ -6,6 +6,9 @@ selective replay. No production default or checkpoint changes.
 
 [Results, verbatim answers and both complete logs](../../../reports/research/wake_stability/README.md)
 
+The follow-up [conflict protection experiment](CONFLICT.md) compares
+the same multi-state candidate with two ways of protecting prior answers.
+
 ## Design
 
 1. Ask the same 16 questions after each family and before sleep. The model

@@ -43,6 +43,85 @@ def check_fit(mode, fit, start, end, samples, replay):
         require(axis is None, "unexpected decoder projection")
 
 
+def check_protection(panel, name, cases, owner):
+    train = [q for q in cases.values() if q["split"] == "train"]
+    expected = train
+    if name == "cross":
+        expected = []
+        for i in range(2):
+            here = [q for q in train if q["pair"].endswith(f"-{i}")]
+            nouns = sorted({q["prompt"].split()[2-i] for q in train if q not in here})
+            for q in here:
+                for noun in nouns:
+                    words = q["prompt"].split()
+                    words[i+1] = noun
+                    expected.append(dict(q, key=q["key"]+"-"+noun, pair=q["pair"]+"-"+noun,
+                                         prompt=" ".join(words), contrast="recombined"))
+        require(len(expected) == 16 and len({q["prompt"] for q in [*expected, *cases.values()]}) == 32,
+                "contaminated recombinations")
+    require(panel["name"] == name and panel["before"] == panel["after"] == owner
+            and panel["cases"] == expected and set(panel["rows"]) == {q["key"] for q in expected},
+            "wrong protection panel")
+    admitted = {}
+    for q in expected:
+        row = panel["rows"][q["key"]]
+        if check_rollout(row, q, owner["tick"]) and all(p["margin"] > 0 for p in row["full_rank"]):
+            admitted[q["key"]] = row["full_rank"]
+    require(panel["admitted"] == list(admitted), "unconfirmed protection pair")
+    return admitted
+
+
+def check_guard(fit, proposal, end, samples, extra):
+    require(fit["proposal"] == proposal and end == fit["after"]
+            and 0 <= fit["movement"] <= proposal["movement"]+1e-5
+            and (fit["movement"] == 0) == (end == proposal["before"])
+            and fit["skip"] in ("no_certified_step", proposal["skip"])
+            and 0 <= fit["steps"] <= 256, "proposal or movement mismatch")
+    abstain = fit["skip"] == "no_certified_step"
+    require(not abstain or fit["movement"] == 0, "write after abstention")
+    groups = {name: {k: b["records"][k]["positions"] for k in b["complete"]}
+              for name, b in zip(("first", "middle", "last"), samples)}
+    groups.update(extra)
+    stats = {}
+    checks = iter(fit["checks"])
+    last = iter(proposal["installed"])
+    for source, pairs in groups.items():
+        counts = dict(positions=0, protected=0, violations=0, lost=0, residual=0)
+        for key, positions in pairs.items():
+            for pos, ref in enumerate(positions):
+                r = next(checks, None)
+                require(r and (r["source"], r["key"], r["position"]) == (source, key, pos)
+                        and r["target"] == ref["target"] and r["feature"] == ref["feature_sha256"]
+                        and math.isclose(r["before"], ref["margin"], abs_tol=2e-6)
+                        and all(math.isfinite(r[k]) for k in ("before", "proposed", "installed"))
+                        and 0 <= r["rival"] < 50257 and r["rival"] != r["target"],
+                        "wrong guard receipt")
+                if source == "last":
+                    require(r["proposed"] == next(last), "wrong last-state proposal")
+                floor = max(0., .5*r["before"])
+                if source in extra:
+                    floor = max(floor, .35 if pos == 0 else .5)
+                elif source == "last":
+                    floor = max(floor, .5*r["proposed"])
+                require(r["floor"] == floor and (not abstain or r["installed"] == r["before"])
+                        and (not floor or abstain or r["installed"] >= floor),
+                        "invalid guard floor or installed margin")
+                counts["positions"] += 1
+                counts["protected"] += int(floor > 0)
+                counts["violations"] += int(floor > 0 and r["proposed"] < floor)
+                counts["lost"] += int(r["before"] > 0 and r["proposed"] <= 0)
+                counts["residual"] += int(floor > 0 and r["installed"] < floor)
+        stats[source] = counts
+    require(next(checks, None) is None and next(last, None) is None, "extra guard evidence")
+    if not any(group["violations"] for group in stats.values()):
+        require(fit["steps"] == 0 and end == proposal["after"]
+                and all(r["installed"] == r["proposed"] for r in fit["checks"]),
+                "changed an already feasible proposal")
+    elif not abstain:
+        require(fit["steps"] > 0 and end != proposal["after"], "unresolved conflict")
+    return stats
+
+
 def audit(records):
     it = iter(records)
 
@@ -54,7 +133,8 @@ def audit(records):
     h = take("start")
     cases = {q["key"]: q for q in h["cases"]}
     order = h["order"]
-    require(h["schema"] == "flat.wake.v1" and h["owner"]["tick"] == 0
+    conflict = h["schema"] == "flat.conflict.v1"
+    require((conflict or h["schema"] == "flat.wake.v1") and h["owner"]["tick"] == 0
             and len(cases) == len(h["cases"]) == len({q["prompt"] for q in cases.values()}) == 16
             and order in ("AB", "BA") and all(
                 sum(q["family"] == f and q["split"] == s for q in cases.values()) == 4
@@ -154,6 +234,8 @@ def audit(records):
                 "incomplete pair used for fit")
         samples.append(s)
 
+    if conflict:
+        cross = check_protection(take("protection"), "cross", cases, samples[-1]["entry"])
     start = take("entry")
     risks = {}
     for k in train:
@@ -183,7 +265,21 @@ def audit(records):
             and fork["state"]["phase"] == "nrem" and fork["regulation"] == "phase",
             "mismatched NREM fork")
     control = multi = None
-    for mode in ("native", "single", "multi", "stable"):
+    modes = ("native", "single", "multi", "stable")
+    checks = {}
+    if conflict:
+        p = take("preview")
+        control = p["sleep"]
+        check_sleep(control, 2320, log)
+        require(p["fork"] == fork["owner"] and p["change"]["fit"] is None
+                and p["change"]["tick"] == control["events"][1]["tick"]
+                and p["state"]["tick"] == p["owner"]["tick"] == control["state"]["tick"]+300
+                and p["owner"]["projector"] == p["fork"]["projector"]
+                and p["state"]["phase"] == "awake", "invalid preview continuation")
+        preview = check_protection(take("protection"), "preview", cases, p["owner"])
+        require(take("restored")["owner"] == fork["owner"], "preview restoration mismatch")
+        modes = ("multi", "guard", "forecast")
+    for mode in modes:
         wake = take("wake")
         sleep, end, change = wake["sleep"], wake["end"], wake["change"]
         check_sleep(sleep, 2320, log)
@@ -193,9 +289,22 @@ def audit(records):
                 and sleep["gate_open"] and sleep["write"] == window["write"]
                 and change["tick"] == sleep["events"][1]["tick"] == 4320
                 and sleep["state"]["tick"] == end["tick"] <= 2320+4096, "unmatched continuation")
-        check_fit(mode, change["fit"], wake["fork"]["projector"], end["projector"], samples, replay)
+        if mode in ("guard", "forecast"):
+            extra = {"cross": cross}
+            if mode == "forecast":
+                extra["preview"] = preview
+            checks[mode] = check_guard(change["fit"], proposal, end["projector"], samples, extra)
+            shared = [{k: v for k, v in row.items() if k != "installed"}
+                      for row in change["fit"]["checks"] if row["source"] != "preview"]
+            if mode == "guard":
+                guard_rows = shared
+            else:
+                require(shared == guard_rows, "different evidence on shared constraints")
+        else:
+            check_fit(mode, change["fit"], wake["fork"]["projector"], end["projector"], samples, replay)
         if mode == "multi":
             multi = end["projector"]
+            proposal = change["fit"]
         if mode == "stable":
             require(multi == end["projector"], "projector mismatch in axis comparison")
         panel(mode, end["tick"], end)
@@ -209,8 +318,15 @@ def audit(records):
     require(last["source"] == h["source"] and last["restored"] == start["owner"]
             and last["bank"] == start["bank"] and next(it, None) is None,
             "source, bank or final rollback mismatch")
-    return dict(order=order, seed=h["seed"], seconds=last["seconds"], forgotten=sorted(forgotten),
-                replayed=replay, scores=scores)
+    result = dict(order=order, seed=h["seed"], seconds=last["seconds"], forgotten=sorted(forgotten),
+                  replayed=replay, scores=scores)
+    if conflict:
+        result["checks"] = checks
+        for mode in modes:
+            both = set(scores[mode+"_late"]["persisted"])
+            scores[mode+"_late"].update(prior_retained_both=sorted(correct["before"] & both),
+                                        heldout_both=sorted(both-train))
+    return result
 
 
 def load(path):

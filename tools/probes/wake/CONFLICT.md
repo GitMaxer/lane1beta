@@ -5,6 +5,8 @@ protocol is unchanged. This diagnostic uses a fresh organism, both orders,
 seed 1877, a single SWR fork, matched phase regulation and the same three
 pre-sleep training banks. The eight heldout questions never enter a fit.
 
+[Results, verbatim answers and both complete logs](../../../reports/research/conflict_protection/README.md)
+
 ## Three continuations
 
 * **multi** installs the original three-state supervised candidate at the
@@ -54,4 +56,16 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m tools.probes.wake.run --conflict --assets ROOT --order AB --out conflict-ab.jsonl
 python -m tools.probes.wake.run --conflict --assets ROOT --order BA --out conflict-ba.jsonl
 python -m pytest -q tests/test_conflict_protection.py
+```
+
+## Offline audit
+
+The standard-library audit reads JSONL and gzip. It checks which
+successful free answers were eligible, the projection budget, the
+strongest-rival margins, the shared proposal, the preview rollback and
+the identity of correct answers across the two scored panels.
+
+```bash
+python -m tools.probes.wake.audit reports/research/conflict_protection/ab.jsonl.gz
+python -m tools.probes.wake.audit reports/research/conflict_protection/ba.jsonl.gz
 ```
