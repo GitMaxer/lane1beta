@@ -1,0 +1,92 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 209, in <module>
+    evaluate('window_'+window_mode)
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 176, in evaluate
+    r,neural,actions=read_with_pyr(case,cache)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 155, in read_with_pyr
+    try:r0=free(c,case,ids,cache,recovery=1,release=True,max_tokens=3)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/.venv-lane1-cpu/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/tools/probes/native_full_vocab_retention.py", line 370, in free
+    gen=generation(core,case.prompt,recovery=recovery,release=release,max_tokens=max_tokens)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/tools/probes/native_full_vocab_retention.py", line 160, in generation
+    return core.pure_neural_generate_response(prompt,max_tokens=max_tokens,use_ngrams=False,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 89, in generate
+    kw['query_preparation_mode']='consistent';return original_generate(*args,**kw)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 6031, in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 6282, in _pure_neural_generate_response_impl
+    neural_beams = self._synthesize_neural_beam_search(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 5188, in _synthesize_neural_beam_search
+    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/tools/probes/native_full_vocab_retention.py", line 255, in observer
+    tokens,logits,out,l5=original(*args,**kwargs)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 107, in dist
+    try:return original(*args,**kw)
+               ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 3637, in _language_token_distribution
+    components, out, l5, _ = self._language_token_components(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 3293, in _language_token_components
+    cortical, out = self.spiking_language_loop.step(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 1914, in no_learning_call
+    return _method(*bound.args, **bound.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/cortex/spiking_language.py", line 1325, in step
+    if cortical_step is None else cortical_step(x_in))
+                                  ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 3273, in contextual_cortical_step
+    result = self._present_language_window(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 2989, in _present_language_window
+    result = life.present(self, x, **options, token_event_at_start=attempt == 0,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/tools/probes/native_full_vocab_retention.py", line 199, in observer
+    out=original(*args,**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 122, in recovery_present
+    return original_present(*args,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/integrated.py", line 411, in present
+    result = self.tick(core, x, concepts=concepts,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/.venv-lane1-cpu/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/integrated.py", line 1219, in tick
+    return self._tick_impl(core, x, concepts=concepts,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/.venv-lane1-cpu/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/integrated.py", line 1503, in _tick_impl
+    out = core.moe_cortex.step(relay, learn=plastic, organism_context=ctx,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 1914, in no_learning_call
+    return _method(*bound.args, **bound.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/cortex/moe_cortex.py", line 3410, in step
+    active_ids, gate_weights = self.route_top_k_columns(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 1882, in read_only_step
+    return _original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-ach-routed-window-ado/probe.py", line 130, in routed
+    frame=sys._getframe(1);assert frame.f_code.co_name=='step'and frame.f_locals.get('organism_context') is not None
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+GUARD peak RSS MiB 841.8 exit 1
