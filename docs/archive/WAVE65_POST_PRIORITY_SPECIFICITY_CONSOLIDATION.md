@@ -12,4 +12,38 @@ Research / diagnostic only; independent contact intervention. Wave64 used a 50% 
 
 ## Verification
 
-24 local pure tests passed (6 new + 18 previous); compile passed. `.github/workflows/wave65.yml` runs previous native contracts, new excitatory/inhibitory disjoint/zero-post tests, mass-match comparison gating and two true native fixtures. Native results pending. Master and checkpoints untouched.
+24 local pure tests passed (6 new + 18 previous); compile passed. `.github/workflows/wave65.yml` runs previous native contracts, new excitatory/inhibitory disjoint/zero-post tests, mass-match comparison gating and two true native fixtures. Both native jobs passed. Master and checkpoints untouched.
+
+## Measured native results — 2026-12-29
+
+Source [f83ecfbfff6a8b599763597b5ddd62c1f7b45c1e](https://github.com/GitMaxer/lane1beta/commit/f83ecfbfff6a8b599763597b5ddd62c1f7b45c1e), [run 52413306829](https://github.com/GitMaxer/lane1beta/actions/runs/52413306829). Both jobs success: 39 kernel/contract tests + 1 matched fixture per seed (340.16 / 316.56 s for matched fixtures). Artifact ZIP SHA-256 verified: primary 18099902666 `04eae782371cdf40f14f686c22a1a29d69739fd77a0fc5f969c051764b7103ce`; replication 18099667762 `2163a2f563eaba65e5fd9b1f2989547c8d74cc304673ff842b257efdeb4fc5e8`. 704 physical experimental ticks per seed, 9406 / 10362 evaluation ticks, exact rollback and 16 sealed bank addresses each. Source syntax and Wave58–64 native regression workflows passed; broad `Tests` was still running when inspected. Paths below under `arms.fixed.specificity_consolidation.experiment`.
+
+| Seed | Sleep branch | Cap | Total actual L1 | Fresh post / support actual L1 | Support fraction of fresh | Distinct fresh events | Exact train recall cycles 1–6 |
+|---|---|---:|---:|---:|---:|---:|---|
+| 19/20 | Capacity post | 0.20 | 0.138393 | 0.075561 / 0 | 0% | 3 | 2, 3, 3, 2, 2, 2 |
+| 19/20 | Adaptive post | 0.20 | 0.127173 | 0.008748 / 0.066920 | 88.44% | 4 | 2, 3, 3, 2, 2, 2 |
+| 19/20 | Specificity post | 0.20 | 0.111515 | 0.071225 / 0.003641 | 4.86% | 4 | 2, 3, 3, 2, 2, 2 |
+| 19/20 | Matched capacity | 0.08 | 0.079999996815 | 0.046384 / 0 | 0% | 3 | 2, 3, 3, 2, 3, 2 |
+| 19/20 | Matched specificity | 0.08 | 0.079999996815 | 0.046384 / 0 | 0% | 3 | 2, 3, 3, 2, 3, 2 |
+| 29/30 | Capacity post | 0.20 | 0.136000 | 0.046759 / 0 | 0% | 3 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Adaptive post | 0.20 | 0.169640 | 0.039270 / 0.070229 | 64.14% | 4 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Specificity post | 0.20 | 0.108356 | 0.048387 / 0.014090 | 22.55% | 3 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Matched capacity | 0.08 | 0.079999996815 | 0.041264 / 0 | 0% | 3 | 0, 2, 2, 2, 2, 2 |
+| 29/30 | Matched specificity | 0.08 | 0.079999973532 | 0.038901 / 0.001852 | 4.54% | 3 | 0, 2, 2, 2, 2, 2 |
+
+All rows six positive cycles, no out-of-cue write/consumption without transfer, no cap/lead violation, no capacity borrowing/debt, complete rollback. Exact final train 2/4 and protected 0/6 for every arm; protected correct count zero across all six cycles in all arms. Replication matched cycle 1 had all ten cases unavailable, not ten scored errors. Sources: `capacity.by_branch`, `capacity_branches[].cycles[].native_captures[].mass_receipt.allocation`, `cycles[].recall`. Wave65 high cap filled 55.76% / 54.18% (less than either high-cap control), with positive support in 5/6 and 5/6 fresh captures; maximum single-capture support fraction 24.9791% / 24.9936%. Matched specificity support positive 0/3 and 2/4, maximum 0% / 24.9756%. In the same Wave65 comparison, the adaptive control has positive support even when actual post mass is zero. Absolute post mass increased versus adaptive (primary 0.008748 → 0.071225, replication 0.039270 → 0.048387); this is physical provenance, not proof of episode-specific semantic recall. Compared with strict, high-cap post mass decreases on primary and increases on replication, while total mass decreases on both. Never claim higher utilization or mass-matched efficacy for the high-cap arms.
+
+Initial same-history selection and lead match strict exactly at both cap values for both seeds. On primary high cap, strict and specificity selected index 36 (post forecast 0.03319250; need 0.025), instead of adaptive's index 39 (post 0.00007829, support forecast 0.025). On replication high cap strict and specificity selected index 43 (post 0.02634648; no support forecast); adaptive selected the same index with 0.05 combined forecast and used additional lead. Later histories may diverge. Ranking changes relative to base in strict/adaptive/specificity: 5/3/7 on primary and 5/0/5 on replication. High-cap fresh positive attempts 6/6/6 and 6/5/6; total positive attempts 12/12/12 and 12/10/11. All results compare arms within Wave65; small differences from previous runs do not establish matched across-wave causality.
+
+### Predeclared 0.08 mass-matched comparison
+
+Twelve of twelve endpoints meet positive-total-mass match tolerance 1e-6. All 12 have identical actual free response strings AND classification status for all ten cases. In primary, all six final-weight SHA-256 values match, actual fresh mass is identical, and no support is activated: this is a null intervention at this cap, not evidence for support. In replication, first four endpoints have equal actual fresh mass and weight hashes; at cycles 5 and 6 support is positive and weight hashes diverge, while actual total mass matches (cycle 6 delta -2.3283064e-8 L1). At cycle 6 actual fresh mass 0.041263842 → 0.040753169 (delta -0.000510674); neither arm has identical fresh/carried composition. Thus the two genuinely intervened endpoints show equal observed quality at matched total L1, not a pure fresh-mass-matched comparison or improvement. `matched_mass_comparison.cycles[].specificity_vs_strict_at_equal_total_mass`. No efficacy gain at matched total mass; no release.
+
+### Actual raw responses at cycle 6
+
+Train order `2c5cb9, e7a983, 2ec9a9, 7ff277`; protected order `a, b, dev-48ea09, dev-a8106e, reserve-15d2e7, reserve-b2b189` (full case IDs and expected token IDs in artifacts).
+- Primary high-cap strict/specificity train ["Agent.","Person 2.","Agent..","Person 4."]; adaptive and both matched train ["Agent..","Person 2.","Agent..","Person 4."]. Strict/specificity and both matched protected ["","","Person 4.","Person..","","Agent.."]; adaptive ["","","Agent.","Person..","","Agent.."].
+- Replication all five train ["Agent.","Person 2.","Agent..","Person 4."]. Strict/specificity protected [".",".","Person.","Person.","Person..","Agent.."]; adaptive [".",".","Agent.","Person..","Person..","Agent.."]; both matched [".",".","Person.","Person..","Person..","Agent.."].
+- Passive teacher train/hold 3/4→2/4 and 2/4→2/4; stored residual 2/4→3/4 and 1/4→1/4; agreement 1/4→1/4 and 2/4→2/4. Protected 0/6 in reported passive readouts. No generalization gain.
+
+Conclude: the native post-only competition and actual support fraction cap work on these two small fixtures. Total specialized capacity remains limited, and exact recall plateaus independent of these allocations. Before seeking more mass, causally localize the persistent output deficit (native episode, mesh/sequence credit, decoder/closure), using pinned evidence and paired physical readouts at the same state; no trained-target lookahead, held-out fitting or surrogate release. Preserve the constrained mechanism as a diagnostic only.
