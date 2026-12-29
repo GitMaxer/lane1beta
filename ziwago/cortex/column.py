@@ -25,6 +25,7 @@ from ..core.local_rng import generator_for
 from ..core.synapse import GenesisSynapse
 from .lfp import EphapticLFP
 from . import afferent_delivery
+from ..organism.compartment_probe import observe_ff_drive
 
 
 def _column_drive(syn, signal, hint):
@@ -836,6 +837,7 @@ class CorticalColumn:
                     raise
                 contact_weight = self.w_ff.w_slow.detach()
         g_ampa = ff_drive.clamp(0.0, None) * 4.0 * nic_ff_gain * self.ff_layer_gain
+        observe_ff_drive(self.w_ff, x_ff, self._last_ff_transmission_gate, ff_drive, g_ampa)
         delivery = afferent_delivery.current_delivery()
         if delivery is not None:
             direct_ff = g_ampa

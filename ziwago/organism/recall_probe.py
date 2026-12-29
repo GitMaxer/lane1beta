@@ -19,12 +19,13 @@ def _number(value):
 
 
 class _Probe:
-    def __init__(self, core, arm, max_ticks, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None):
+    def __init__(self, core, arm, max_ticks, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None, capture_native_scores=False):
         self.core = core
         self.arm = arm
         self.max_ticks = max_ticks
         self.capture_context_discrimination = capture_context_discrimination
         self.capture_role_addressing = capture_role_addressing
+        self.capture_native_scores = capture_native_scores
         self.query_rows = []
         self.hippo_rows = []
         self.executed_ticks = 0
@@ -70,12 +71,12 @@ def current_probe(core):
 
 
 @contextmanager
-def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None):
+def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, capture_role_addressing=False, residual_bank=None, capture_native_scores=False):
     from .context_reinstatement import ARMS as REINSTATEMENT_ARMS
     from .episodic_residual import ARMS as RESIDUAL_ARMS, ResidualBank
     if (arm not in (*ARMS,*REINSTATEMENT_ARMS,*RESIDUAL_ARMS) or type(max_ticks) is not int or not 1 <= max_ticks <= 65536
             or type(capture_context_discrimination) is not bool
-            or type(capture_role_addressing) is not bool):
+            or type(capture_role_addressing) is not bool or type(capture_native_scores) is not bool):
         raise ValueError("Invalid Wave49 physical budget or arm")
     if ((arm in RESIDUAL_ARMS) != (residual_bank is not None)
             or residual_bank is not None and (not isinstance(residual_bank,ResidualBank)
@@ -83,7 +84,7 @@ def recall_probe(core, arm, max_ticks, *, capture_context_discrimination=False, 
         raise ValueError("Wave60 requires a sealed, owner-bound residual bank")
     if _SCOPE.get() is not None:
         raise RuntimeError("Nested Wave49 scope")
-    probe = _Probe(core, arm, max_ticks, capture_context_discrimination, capture_role_addressing, residual_bank)
+    probe = _Probe(core, arm, max_ticks, capture_context_discrimination, capture_role_addressing, residual_bank, capture_native_scores)
     token = _SCOPE.set(probe)
     try:
         current_probe(core)
@@ -110,11 +111,16 @@ def competition_receipt(logits, token_ids, eos, eventful):
             best = int(segment.argmax())
             alternatives.append((float(segment[best]), offset+best))
     other = min(alternatives, key=lambda x: (-x[0], x[1])) if alternatives else None
-    return {"available": True, "eos_id": eos, "eos_rank": rank,
+    row = {"available": True, "eos_id": eos, "eos_rank": rank,
             "eos_logit": float(score), "argmax_id": token_ids[int(logits.argmax())],
             "best_non_eos_id": token_ids[other[1]] if other else None,
             "best_non_eos_logit": other[0] if other else None,
             "eos_minus_best_non_eos": float(score)-other[0] if other else None}
+    scope = _SCOPE.get()
+    if scope is not None and scope.capture_native_scores:
+        from .decoder_margin import score_receipt
+        row["wave67_scores"] = score_receipt(logits,token_ids)
+    return row
 
 
 def physical_receipt(frames):
