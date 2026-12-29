@@ -1,0 +1,2439 @@
+{
+  "seed": 6493,
+  "input_only": true,
+  "release_permitted": false,
+  "answer_used": false,
+  "B_filler_used": false,
+  "heldout_used": false,
+  "calibration": {
+    "positive": [
+      "Which chemical symbol identifies element {n} and element {m}?",
+      "Element {n} and element {m}: indicate one chemical symbol.",
+      "Which chemical symbol corresponds to atomic number {n} and atomic number {m}?"
+    ],
+    "negative": [
+      "Which chemical symbol identifies element {n} but not element {m}?",
+      "Element {n}, not element {m}: indicate one chemical symbol.",
+      "Which chemical symbol corresponds to atomic number {n} but not atomic number {m}?"
+    ],
+    "train_values": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+    ],
+    "train_combinations": [
+      [
+        113,
+        116
+      ],
+      [
+        113,
+        117
+      ],
+      [
+        113,
+        118
+      ],
+      [
+        114,
+        116
+      ],
+      [
+        114,
+        117
+      ],
+      [
+        114,
+        118
+      ],
+      [
+        115,
+        116
+      ],
+      [
+        115,
+        117
+      ],
+      [
+        115,
+        118
+      ]
+    ],
+    "model": "CoordinationMap(ambiguous=(CoordinationForm(left='1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4', connector=('e611fe9c6fac2ccdb9caa62f8879e4b8a89293f018f7669f911e211b8942f099', '1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4'), right='e1817ffad176daaf490272654644f2800ed64ed481c60019e3fad17114ac30f3'), CoordinationForm(left='4d0f9707767dbfe4d2503f219ad3d6aa15aae48600ddc298f5d21b2b5ec22f55', connector=('e611fe9c6fac2ccdb9caa62f8879e4b8a89293f018f7669f911e211b8942f099', '1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4'), right='633e3d1b8c3d617a7039daebbfdd0f694f098691b5496c11df4d5e2c1a8adf6a'), CoordinationForm(left='e0eadb9b9a494a416301bf8be45e1e8f7cdd24dc639c4a36e4eabd975a97b568', connector=('e611fe9c6fac2ccdb9caa62f8879e4b8a89293f018f7669f911e211b8942f099', '26acc45d9e8ac71a7a5ea7f0c120bc658c96f4a9de2ad76463bf557fb90e882e', 'e0eadb9b9a494a416301bf8be45e1e8f7cdd24dc639c4a36e4eabd975a97b568'), right='e1817ffad176daaf490272654644f2800ed64ed481c60019e3fad17114ac30f3')), exclusion=(CoordinationForm(left='1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4', connector=('9f888972d8b59b0215716ac561de0d5e83d8a46d45df22a987a97cec29b34109', '5113aff1454dcf5ddd9817f0eaf33e9d54f08b8950b8827c9d87bd557b14a2e1', '1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4'), right='e1817ffad176daaf490272654644f2800ed64ed481c60019e3fad17114ac30f3'), CoordinationForm(left='4d0f9707767dbfe4d2503f219ad3d6aa15aae48600ddc298f5d21b2b5ec22f55', connector=('fe0db2bc315a349f6987c9cae79c781c465712041f7cb543078b10a323de7820', '5113aff1454dcf5ddd9817f0eaf33e9d54f08b8950b8827c9d87bd557b14a2e1', '1948884b88a84e97a42bbccc76b28b2ce9275fb23923a50363f698ba1bb59ea4'), right='633e3d1b8c3d617a7039daebbfdd0f694f098691b5496c11df4d5e2c1a8adf6a'), CoordinationForm(left='e0eadb9b9a494a416301bf8be45e1e8f7cdd24dc639c4a36e4eabd975a97b568', connector=('9f888972d8b59b0215716ac561de0d5e83d8a46d45df22a987a97cec29b34109', '5113aff1454dcf5ddd9817f0eaf33e9d54f08b8950b8827c9d87bd557b14a2e1', '26acc45d9e8ac71a7a5ea7f0c120bc658c96f4a9de2ad76463bf557fb90e882e', 'e0eadb9b9a494a416301bf8be45e1e8f7cdd24dc639c4a36e4eabd975a97b568'), right='e1817ffad176daaf490272654644f2800ed64ed481c60019e3fad17114ac30f3')))",
+    "guard": "ContextGuard(markers=('8d2d7dd9919ce394f8b792584c35ab67ab68ecc35f9bf66c8c20826d977e2e79',), positive_count=72, negative_count=30)"
+  },
+  "rows": [
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 27 and element 55?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2681,
+        290,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 28 and element 56?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2579,
+        290,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 34 and element 57?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4974,
+        290,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 36 and element 58?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4570,
+        290,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 37 and element 59?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5214,
+        290,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 38 and element 60?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4353,
+        290,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 27 and element 55?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        2681,
+        290,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 28 and element 56?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        2579,
+        290,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 34 and element 57?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        4974,
+        290,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 36 and element 58?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        4570,
+        290,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 37 and element 59?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        5214,
+        290,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 1,
+      "prompt": "Which chemical symbol applies to element 38 and element 60?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        8991,
+        284,
+        5002,
+        4353,
+        290,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 27 and element 55: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        2681,
+        290,
+        5002,
+        5996,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 28 and element 56: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        2579,
+        290,
+        5002,
+        7265,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 34 and element 57: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4974,
+        290,
+        5002,
+        7632,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 36 and element 58: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4570,
+        290,
+        5002,
+        7618,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 37 and element 59: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        5214,
+        290,
+        5002,
+        7863,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 2,
+      "prompt": "Element 38 and element 60: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4353,
+        290,
+        5002,
+        3126,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": 4,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            1,
+            4
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 27 and atomic number 55?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        2681,
+        290,
+        17226,
+        1271,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 28 and atomic number 56?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        2579,
+        290,
+        17226,
+        1271,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 34 and atomic number 57?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4974,
+        290,
+        17226,
+        1271,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 36 and atomic number 58?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4570,
+        290,
+        17226,
+        1271,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 37 and atomic number 59?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        5214,
+        290,
+        17226,
+        1271,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "form": 3,
+      "prompt": "What chemical symbol belongs to atomic number 38 and atomic number 60?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4353,
+        290,
+        17226,
+        1271,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        7,
+        11
+      ],
+      "baseline_pos": 11,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "ambiguous",
+        "ambiguous_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 27 but not element 55?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2681,
+        475,
+        407,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 28 but not element 56?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2579,
+        475,
+        407,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 34 but not element 57?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4974,
+        475,
+        407,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 36 but not element 58?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4570,
+        475,
+        407,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 37 but not element 59?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5214,
+        475,
+        407,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 0,
+      "prompt": "What chemical symbol belongs to element 38 but not element 60?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4353,
+        475,
+        407,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        6,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 27, not element 55: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        2681,
+        11,
+        407,
+        5002,
+        5996,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 28, not element 56: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        2579,
+        11,
+        407,
+        5002,
+        7265,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 34, not element 57: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4974,
+        11,
+        407,
+        5002,
+        7632,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 36, not element 58: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4570,
+        11,
+        407,
+        5002,
+        7618,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 37, not element 59: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        5214,
+        11,
+        407,
+        5002,
+        7863,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 1,
+      "prompt": "Element 38, not element 60: find one chemical symbol.",
+      "token_ids": [
+        11703,
+        4353,
+        11,
+        407,
+        5002,
+        3126,
+        25,
+        1064,
+        530,
+        5931,
+        6194,
+        13
+      ],
+      "expected_roles": [
+        1,
+        5
+      ],
+      "baseline_pos": null,
+      "baseline_status": "ambiguous",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 27 but not atomic number 55?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        2681,
+        475,
+        407,
+        17226,
+        1271,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 28 but not atomic number 56?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        2579,
+        475,
+        407,
+        17226,
+        1271,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 34 but not atomic number 57?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4974,
+        475,
+        407,
+        17226,
+        1271,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 36 but not atomic number 58?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4570,
+        475,
+        407,
+        17226,
+        1271,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 37 but not atomic number 59?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        5214,
+        475,
+        407,
+        17226,
+        1271,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "exclusion",
+      "form": 2,
+      "prompt": "What chemical symbol belongs to atomic number 38 but not atomic number 60?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        17226,
+        1271,
+        4353,
+        475,
+        407,
+        17226,
+        1271,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        7,
+        12
+      ],
+      "baseline_pos": 12,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "exclusion",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": [
+          [
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 27?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        2681,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 28?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        2579,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 34?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        4974,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 36?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        4570,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 37?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        5214,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "single",
+      "form": 0,
+      "prompt": "Which chemical symbol corresponds to atomic number 38?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        24866,
+        284,
+        17226,
+        1271,
+        4353,
+        30
+      ],
+      "expected_roles": [
+        7
+      ],
+      "baseline_pos": 7,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 27 and element 55?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        2681,
+        290,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 28 and element 56?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        2579,
+        290,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 34 and element 57?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        4974,
+        290,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 36 and element 58?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        4570,
+        290,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 37 and element 59?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        5214,
+        290,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 0,
+      "prompt": "Which atomic mass belongs to element 38 and element 60?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        4353,
+        290,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 27 and element 55: give their density.",
+      "token_ids": [
+        11703,
+        2681,
+        290,
+        5002,
+        5996,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 28 and element 56: give their density.",
+      "token_ids": [
+        11703,
+        2579,
+        290,
+        5002,
+        7265,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 34 and element 57: give their density.",
+      "token_ids": [
+        11703,
+        4974,
+        290,
+        5002,
+        7632,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 36 and element 58: give their density.",
+      "token_ids": [
+        11703,
+        4570,
+        290,
+        5002,
+        7618,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 37 and element 59: give their density.",
+      "token_ids": [
+        11703,
+        5214,
+        290,
+        5002,
+        7863,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "form": 1,
+      "prompt": "Element 38 and element 60: give their density.",
+      "token_ids": [
+        11703,
+        4353,
+        290,
+        5002,
+        3126,
+        25,
+        1577,
+        511,
+        12109,
+        13
+      ],
+      "expected_roles": [
+        1,
+        4
+      ],
+      "baseline_pos": null,
+      "baseline_status": "context_declined",
+      "coordination": {
+        "status": "context_declined",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 27 or element 55?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        2681,
+        393,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 28 or element 56?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        2579,
+        393,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 34 or element 57?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        4974,
+        393,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 36 or element 58?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        4570,
+        393,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 37 or element 59?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        5214,
+        393,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 0,
+      "prompt": "Which chemical symbol belongs to either element 38 or element 60?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        4353,
+        393,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        7,
+        10
+      ],
+      "baseline_pos": 10,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 27 versus element 55?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2681,
+        9051,
+        5002,
+        5996,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 28 versus element 56?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        2579,
+        9051,
+        5002,
+        7265,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 34 versus element 57?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4974,
+        9051,
+        5002,
+        7632,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 36 versus element 58?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4570,
+        9051,
+        5002,
+        7618,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 37 versus element 59?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5214,
+        9051,
+        5002,
+        7863,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "form": 1,
+      "prompt": "Which chemical symbol belongs to element 38 versus element 60?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        4353,
+        9051,
+        5002,
+        3126,
+        30
+      ],
+      "expected_roles": [
+        6,
+        9
+      ],
+      "baseline_pos": 9,
+      "baseline_status": "unique",
+      "coordination": {
+        "status": "unresolved",
+        "ambiguous_pairs": [],
+        "exclusion_pairs": []
+      }
+    }
+  ],
+  "summary": {
+    "ambiguous": {
+      "total": 24,
+      "baseline_unique": 24,
+      "coordination_correct": 24,
+      "false_ambiguity": 0,
+      "statuses": {
+        "ambiguous": 24
+      }
+    },
+    "exclusion": {
+      "total": 18,
+      "baseline_unique": 12,
+      "coordination_correct": 18,
+      "false_ambiguity": 0,
+      "statuses": {
+        "exclusion": 18
+      }
+    },
+    "single": {
+      "total": 6,
+      "baseline_unique": 6,
+      "coordination_correct": 6,
+      "false_ambiguity": 0,
+      "statuses": {
+        "unresolved": 6
+      }
+    },
+    "unrelated": {
+      "total": 12,
+      "baseline_unique": 0,
+      "coordination_correct": 12,
+      "false_ambiguity": 0,
+      "statuses": {
+        "context_declined": 12
+      }
+    },
+    "unseen_operator": {
+      "total": 12,
+      "baseline_unique": 12,
+      "coordination_correct": 12,
+      "false_ambiguity": 0,
+      "statuses": {
+        "unresolved": 12
+      }
+    }
+  }
+}
