@@ -1,6 +1,6 @@
 """Recompute V629 treatment selection, real teacher archives and heldout behavior."""
 from pathlib import Path
-import json,sys
+import json,sys,statistics
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from ziwago.organism.trainer_handoff import data_sha256
@@ -33,9 +33,11 @@ def stage(s,vocab):
         raise ValueError("physical credit mismatch")
     for w in s["replay"]:
         if not w["memory_unchanged"]:raise ValueError("source changed")
-    return dict(result=outcome(s["result"]),replay_ticks=r["physical_replay_ticks"],
+    geometry=[x["local"]["orthogonal_geometry"] for x in s["local_receipts"] if x.get("local") and x["local"].get("orthogonal_geometry")]
+    return dict(result=outcome(s["result"]),median_residual_fraction=statistics.median(g["residual_fraction"] for g in geometry) if geometry else None,
+        degenerate_directions=sum(g["degenerate"] for g in geometry),replay_ticks=r["physical_replay_ticks"],
         actual_scored_updates=r["actual_native_scored_updates"],column_writes=r["actual_local_column_writes"],
-        score_drift=s["certificate"]["full_old_score_max_abs_drift"],
+        score_drift=s["certificate"]["full_old_score_max_abs_drift"],rank=s["certificate"]["rank"],
         dynamic_rows=s["certificate"].get("dynamic_rows"),W_sha256=s["final_W_sha256"])
 
 def verify(path):
@@ -58,6 +60,7 @@ def verify(path):
     out.update(selected_dose=selected,gate={k:dict(first_events=v["eventful"],physical_ticks=v["physical_ticks"]) for k,v in c.items()},
         search_ticks=p["search_physical_ticks"],fresh=p["fresh_source_inventory"],
         post_storage=outcome(d["arms"]["native_B"]),B_facts=p["B_facts"],arms={})
+    matched_visits=None
     for n,r in d["admission_arms"].items():
         if "exact_treatment_alias" in r:
             ref=d["admission_arms"][r["exact_treatment_alias"]]
@@ -76,9 +79,14 @@ def verify(path):
             s["B4"]=stage(r["B4"],d["vocab_count"])
             s["dynamic"]=trace(r["dynamic_trace"],path,r["B4"]["final_W_sha256"])
         if "mixed" in r:
+            visits=[tuple(q["pair_id"] for q in wave["pair_receipts"]) for wave in r["B4"]["replay"]+r["mixed"]["replay"]]
+            if [len(v) for v in visits]!=p["actual_training_visits"]:raise ValueError("actual pair visit count mismatch")
+            if matched_visits is None:matched_visits=visits
+            elif visits!=matched_visits:raise ValueError("actual ordered source lesson mismatch")
             if r["mixed"]["original_score_max_abs_drift"]>2e-6:raise ValueError("cumulative score drift")
             s["mixed"]=stage(r["mixed"],d["vocab_count"])
         out["arms"][n]=s
+    if matched_visits is not None:out["matched_actual_visit_counts"]=[len(v) for v in matched_visits]
     if selected is not None and out["arms"]["adaptive"]["dose"]!=selected:raise ValueError("selected treatment mismatch")
     return out
 
