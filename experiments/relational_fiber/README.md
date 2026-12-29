@@ -250,3 +250,14 @@ with matched whole-gene and free-coordinate controls and canonical
 materialized gene lineage. Source RFC16 state remains intact. Separate
 controlled execution and learned-archive transfer audits; no native,
 trainer or main changes.
+
+## RFC-18 — adaptive semantic operators and recurrent compositional credit
+
+See [RFC18.md](RFC18.md). Pins persistent source readout geometry,
+learns calibrated residual affine transforms with reusable frozen
+directions, composes ordered recurrent paths, and assigns terminal
+paired credit to grouped version alternatives. A prior-only soft
+mixture handles a single ambiguous action group. Matched dense,
+hard-context, persistence, actual source-readback and held-out lexical
+role-binding controls; exact observation-journal replay. Research only;
+no native wiring, trainer or main changes.
