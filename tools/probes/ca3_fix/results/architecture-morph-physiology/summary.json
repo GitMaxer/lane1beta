@@ -1,0 +1,2205 @@
+{
+  "2027-type": {
+    "status": "complete",
+    "guard": "GUARD peak RSS MiB 855.2 exit 0\n",
+    "free": 44,
+    "eval_ticks": 326,
+    "train_ticks": 360,
+    "updates": 71,
+    "stock": {
+      "n": 8,
+      "exact": 3,
+      "heldout": 2,
+      "available": 4
+    },
+    "need": [
+      "A-train-0-tan",
+      "A-train-1-tan",
+      "A-train-1-red",
+      "A-heldout-1-red"
+    ],
+    "parity": {
+      "initial": 16,
+      "after_A360": 16
+    },
+    "source": {
+      "cue_receipt": {
+        "total": 44,
+        "unqualified": 0
+      },
+      "source_receipt": {
+        "total": 44,
+        "unqualified": 0
+      }
+    },
+    "arms": {
+      "after_A360_quiet2": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 1,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 7,
+          "heldout": 3,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 130,
+            "stock_max_margin": -0.15348052978515625,
+            "alt_max_margin": 0.7319259643554688,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 173,
+            "stock_max_margin": -0.014743804931640625,
+            "alt_max_margin": 1.611480712890625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 174,
+            "stock_max_margin": -0.0161590576171875,
+            "alt_max_margin": 1.6121940612792969,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-heldout-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 173,
+            "stock_max_margin": -0.023616790771484375,
+            "alt_max_margin": 1.61273193359375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_quiet2",
+          "mode": "quiet2",
+          "before": {
+            "digest": "43deed33ac2de0ea62107e730b78534c51a2b3802f1a1ca568cab2b4550c5408",
+            "clock": 360,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ]
+          },
+          "after": {
+            "digest": "c1778ad61f24f19eca331cc310b5591817ef545b236220dc99d3c631f8dbc1c0",
+            "clock": 362,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1480529953550618,
+              0.14687134935737833,
+              0.1454300922171914,
+              0.14587131851644408
+            ]
+          },
+          "durable_before": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "durable_after": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6629990204838592,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ],
+            "zone_atp": [
+              0.9229163910412941,
+              0.9237810869444695,
+              0.9250065860566359,
+              0.9257453118317145
+            ],
+            "zone_load": [
+              0.05,
+              0.05,
+              0.5063589899637737,
+              0.5214320036978461
+            ],
+            "pyr": [
+              {
+                "ca": 6.608951568603516,
+                "ado_i": 0.14806826412677765,
+                "theta": -51.1231689453125,
+                "theta_base": -51.422645568847656,
+                "energy": 0.9229164123535156,
+                "ip_gain": 1.2034729719161987
+              },
+              {
+                "ca": 6.310499668121338,
+                "ado_i": 0.14647062122821808,
+                "theta": -50.48798751831055,
+                "theta_base": -50.71955871582031,
+                "energy": 0.9237809777259827,
+                "ip_gain": 1.202824592590332
+              },
+              {
+                "ca": 6.08809757232666,
+                "ado_i": 0.14420372247695923,
+                "theta": -50.35615921020508,
+                "theta_base": -50.714561462402344,
+                "energy": 0.9250064492225647,
+                "ip_gain": 1.1960476636886597
+              },
+              {
+                "ca": 6.251354217529297,
+                "ado_i": 0.14284609258174896,
+                "theta": -50.865684509277344,
+                "theta_base": -50.684600830078125,
+                "energy": 0.92574542760849,
+                "ip_gain": 1.2132378816604614
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6635767099775559,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1480529953550618,
+              0.14687134935737833,
+              0.1454300922171914,
+              0.14587131851644408
+            ],
+            "zone_atp": [
+              0.9229236259715465,
+              0.9235631904272271,
+              0.9243425792131738,
+              0.9241092199606447
+            ],
+            "zone_load": [
+              0.05,
+              1.035695580476895,
+              0.05,
+              1.3082360590389
+            ],
+            "pyr": [
+              {
+                "ca": 6.510556697845459,
+                "ado_i": 0.14805299043655396,
+                "theta": -51.136474609375,
+                "theta_base": -53.637943267822266,
+                "energy": 0.9229236245155334,
+                "ip_gain": 1.2049065828323364
+              },
+              {
+                "ca": 6.232109546661377,
+                "ado_i": 0.14687134325504303,
+                "theta": -50.49822998046875,
+                "theta_base": -52.64756774902344,
+                "energy": 0.9235630631446838,
+                "ip_gain": 1.2042436599731445
+              },
+              {
+                "ca": 6.057732582092285,
+                "ado_i": 0.1454300880432129,
+                "theta": -50.35858154296875,
+                "theta_base": -50.72776794433594,
+                "energy": 0.9243425726890564,
+                "ip_gain": 1.1974456310272217
+              },
+              {
+                "ca": 6.235745906829834,
+                "ado_i": 0.14587129652500153,
+                "theta": -50.87459182739258,
+                "theta_base": -53.542118072509766,
+                "energy": 0.9241093993186951,
+                "ip_gain": 1.2148082256317139
+              }
+            ]
+          },
+          "ticks": 2
+        }
+      },
+      "after_A360_ado75": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 1,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 7,
+          "heldout": 3,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 8,
+            "stock_max_margin": -0.15348052978515625,
+            "alt_max_margin": 0.2731781005859375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 158,
+            "stock_max_margin": -0.014743804931640625,
+            "alt_max_margin": 0.8235206604003906,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 159,
+            "stock_max_margin": -0.0161590576171875,
+            "alt_max_margin": 0.8304100036621094,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-heldout-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 159,
+            "stock_max_margin": -0.023616790771484375,
+            "alt_max_margin": 0.8264656066894531,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_ado75",
+          "mode": "ado75",
+          "before": {
+            "digest": "43deed33ac2de0ea62107e730b78534c51a2b3802f1a1ca568cab2b4550c5408",
+            "clock": 360,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ]
+          },
+          "after": {
+            "digest": "260a388dbe41d57ad247cca9160e4a21c6388cf17ecf5ba4e2e92d3beff86411",
+            "clock": 360,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.11105120349349845,
+              0.10985296633436133,
+              0.1081527903834774,
+              0.1071345679480338
+            ]
+          },
+          "durable_before": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "durable_after": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6629990204838592,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ],
+            "zone_atp": [
+              0.9229163910412941,
+              0.9237810869444695,
+              0.9250065860566359,
+              0.9257453118317145
+            ],
+            "zone_load": [
+              0.05,
+              0.05,
+              0.5063589899637737,
+              0.5214320036978461
+            ],
+            "pyr": [
+              {
+                "ca": 6.608951568603516,
+                "ado_i": 0.14806826412677765,
+                "theta": -51.1231689453125,
+                "theta_base": -51.422645568847656,
+                "energy": 0.9229164123535156,
+                "ip_gain": 1.2034729719161987
+              },
+              {
+                "ca": 6.310499668121338,
+                "ado_i": 0.14647062122821808,
+                "theta": -50.48798751831055,
+                "theta_base": -50.71955871582031,
+                "energy": 0.9237809777259827,
+                "ip_gain": 1.202824592590332
+              },
+              {
+                "ca": 6.08809757232666,
+                "ado_i": 0.14420372247695923,
+                "theta": -50.35615921020508,
+                "theta_base": -50.714561462402344,
+                "energy": 0.9250064492225647,
+                "ip_gain": 1.1960476636886597
+              },
+              {
+                "ca": 6.251354217529297,
+                "ado_i": 0.14284609258174896,
+                "theta": -50.865684509277344,
+                "theta_base": -50.684600830078125,
+                "energy": 0.92574542760849,
+                "ip_gain": 1.2132378816604614
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6629990204838592,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.11105120349349845,
+              0.10985296633436133,
+              0.1081527903834774,
+              0.1071345679480338
+            ],
+            "zone_atp": [
+              0.9229163910412941,
+              0.9237810869444695,
+              0.9250065860566359,
+              0.9257453118317145
+            ],
+            "zone_load": [
+              0.05,
+              0.05,
+              0.5063589899637737,
+              0.5214320036978461
+            ],
+            "pyr": [
+              {
+                "ca": 6.608951568603516,
+                "ado_i": 0.14806826412677765,
+                "theta": -51.1231689453125,
+                "theta_base": -51.422645568847656,
+                "energy": 0.9229164123535156,
+                "ip_gain": 1.2034729719161987
+              },
+              {
+                "ca": 6.310499668121338,
+                "ado_i": 0.14647062122821808,
+                "theta": -50.48798751831055,
+                "theta_base": -50.71955871582031,
+                "energy": 0.9237809777259827,
+                "ip_gain": 1.202824592590332
+              },
+              {
+                "ca": 6.08809757232666,
+                "ado_i": 0.14420372247695923,
+                "theta": -50.35615921020508,
+                "theta_base": -50.714561462402344,
+                "energy": 0.9250064492225647,
+                "ip_gain": 1.1960476636886597
+              },
+              {
+                "ca": 6.251354217529297,
+                "ado_i": 0.14284609258174896,
+                "theta": -50.865684509277344,
+                "theta_base": -50.684600830078125,
+                "energy": 0.92574542760849,
+                "ip_gain": 1.2132378816604614
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      },
+      "after_A360_theta2": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 1,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 7,
+          "heldout": 3,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 16,
+            "stock_max_margin": -0.15348052978515625,
+            "alt_max_margin": 0.095672607421875,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 140,
+            "stock_max_margin": -0.014743804931640625,
+            "alt_max_margin": 1.2673225402832031,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 140,
+            "stock_max_margin": -0.0161590576171875,
+            "alt_max_margin": 1.2670440673828125,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-heldout-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 140,
+            "stock_max_margin": -0.023616790771484375,
+            "alt_max_margin": 1.2675933837890625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_theta2",
+          "mode": "theta2",
+          "before": {
+            "digest": "43deed33ac2de0ea62107e730b78534c51a2b3802f1a1ca568cab2b4550c5408",
+            "clock": 360,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ]
+          },
+          "after": {
+            "digest": "58544cd65b3c8b0a62f81798610cbf534c8a58f34d55cf019c5687400f96f530",
+            "clock": 360,
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ]
+          },
+          "durable_before": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "durable_after": {
+            "W": "bdd155996b4e653d8920c372be19b67167e0cec20ee96bec848483c45b631130",
+            "bank": "8f63d0a5395e5fc7ef6d85ac109c041daaa7439cdd42292742c8dd297a6cac12",
+            "E": "e9e019b87d5d039fa552e6413c6c169178edd124a0bc82ada7a3030b79af54ea",
+            "T": "df79d0771756dac8c7f2fd2bfda75213f6eb618a9f6c1e4c499e16fc571bbb33",
+            "mesh": "76188f5022860b1196f221b82fa203cc4307d8649a066513879a085da383dc67",
+            "router": "b3b6edc8d85e583c06b297e2f4ee33f24a4b3e8908a1bb9ec956b8b1259fea3f",
+            "FF_slow_fast": "68220c73f88ef7d06c4a9903878a228beb35beef85f83ed8b80d2ab37442a410",
+            "FB_slow_fast": "2a49d80451035a50c3a31bba709940dbbee95c4376cf94d0d1b4219dea4180e4",
+            "REC_slow_fast": "384608be075f020efbc012bac7775433f13f218df51baabdec91e474bd28237c",
+            "PV_SST": "36ebf85f544b2425e4b95546829c883a925402495a1d9890a421a6a815b86789",
+            "dendrite_basal": "e53b9bd658e62e05ad39449653957c18486b2e000c4b9cb63663b3121b4d0a7f",
+            "apical_gate": "8f1c880f78c100d93a4b8742ce80ff5f635db3e6ebbf08e4b4ea4966eabca93d"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6629990204838592,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ],
+            "zone_atp": [
+              0.9229163910412941,
+              0.9237810869444695,
+              0.9250065860566359,
+              0.9257453118317145
+            ],
+            "zone_load": [
+              0.05,
+              0.05,
+              0.5063589899637737,
+              0.5214320036978461
+            ],
+            "pyr": [
+              {
+                "ca": 6.608951568603516,
+                "ado_i": 0.14806826412677765,
+                "theta": -51.1231689453125,
+                "theta_base": -51.422645568847656,
+                "energy": 0.9229164123535156,
+                "ip_gain": 1.2034729719161987
+              },
+              {
+                "ca": 6.310499668121338,
+                "ado_i": 0.14647062122821808,
+                "theta": -50.48798751831055,
+                "theta_base": -50.71955871582031,
+                "energy": 0.9237809777259827,
+                "ip_gain": 1.202824592590332
+              },
+              {
+                "ca": 6.08809757232666,
+                "ado_i": 0.14420372247695923,
+                "theta": -50.35615921020508,
+                "theta_base": -50.714561462402344,
+                "energy": 0.9250064492225647,
+                "ip_gain": 1.1960476636886597
+              },
+              {
+                "ca": 6.251354217529297,
+                "ado_i": 0.14284609258174896,
+                "theta": -50.865684509277344,
+                "theta_base": -50.684600830078125,
+                "energy": 0.92574542760849,
+                "ip_gain": 1.2132378816604614
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6629990204838592,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1480682713246646,
+              0.14647062177914844,
+              0.1442037205113032,
+              0.1428460905973784
+            ],
+            "zone_atp": [
+              0.9229163910412941,
+              0.9237810869444695,
+              0.9250065860566359,
+              0.9257453118317145
+            ],
+            "zone_load": [
+              0.05,
+              0.05,
+              0.5063589899637737,
+              0.5214320036978461
+            ],
+            "pyr": [
+              {
+                "ca": 6.608951568603516,
+                "ado_i": 0.14806826412677765,
+                "theta": -51.1231689453125,
+                "theta_base": -53.637943267822266,
+                "energy": 0.9229164123535156,
+                "ip_gain": 1.2034729719161987
+              },
+              {
+                "ca": 6.310499668121338,
+                "ado_i": 0.14647062122821808,
+                "theta": -50.48798751831055,
+                "theta_base": -52.64756774902344,
+                "energy": 0.9237809777259827,
+                "ip_gain": 1.202824592590332
+              },
+              {
+                "ca": 6.08809757232666,
+                "ado_i": 0.14420372247695923,
+                "theta": -50.35615921020508,
+                "theta_base": -50.72776794433594,
+                "energy": 0.9250064492225647,
+                "ip_gain": 1.1960476636886597
+              },
+              {
+                "ca": 6.251354217529297,
+                "ado_i": 0.14284609258174896,
+                "theta": -50.865684509277344,
+                "theta_base": -53.542118072509766,
+                "energy": 0.92574542760849,
+                "ip_gain": 1.2132378816604614
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      }
+    }
+  },
+  "2027-identity": {
+    "status": "complete",
+    "guard": "GUARD peak RSS MiB 770.7 exit 0\n",
+    "free": 32,
+    "eval_ticks": 223,
+    "train_ticks": 360,
+    "updates": 69,
+    "stock": {
+      "n": 8,
+      "exact": 6,
+      "heldout": 2,
+      "available": 8
+    },
+    "need": [],
+    "parity": {
+      "initial": 16,
+      "after_A360": 16
+    },
+    "source": {
+      "cue_receipt": {
+        "total": 32,
+        "unqualified": 0
+      },
+      "source_receipt": {
+        "total": 32,
+        "unqualified": 0
+      }
+    },
+    "arms": {}
+  },
+  "2039-type": {
+    "status": "complete",
+    "guard": "GUARD peak RSS MiB 852.3 exit 0\n",
+    "free": 38,
+    "eval_ticks": 275,
+    "train_ticks": 360,
+    "updates": 71,
+    "stock": {
+      "n": 8,
+      "exact": 6,
+      "heldout": 4,
+      "available": 6
+    },
+    "need": [
+      "A-train-0-tan",
+      "A-train-0-red"
+    ],
+    "parity": {
+      "initial": 16,
+      "after_A360": 16
+    },
+    "source": {
+      "cue_receipt": {
+        "total": 38,
+        "unqualified": 0
+      },
+      "source_receipt": {
+        "total": 38,
+        "unqualified": 0
+      }
+    },
+    "arms": {
+      "after_A360_quiet2": {
+        "retry": {
+          "n": 2,
+          "exact": 2,
+          "heldout": 0,
+          "available": 2
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 70,
+            "stock_max_margin": -0.138397216796875,
+            "alt_max_margin": 0.791229248046875,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 71,
+            "stock_max_margin": -0.22444915771484375,
+            "alt_max_margin": 0.7748565673828125,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_quiet2",
+          "mode": "quiet2",
+          "before": {
+            "digest": "c4fcc031164891a9cfa0dd0cf0d269cbd7602fd75317749680554d21527db04c",
+            "clock": 360,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ]
+          },
+          "after": {
+            "digest": "7127b61c04cb1faafa9c628b9919a431ec049d373b39817fea1fc69a91c3781a",
+            "clock": 362,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14740577916103526,
+              0.14620217916066355,
+              0.14690935560813012,
+              0.1452430113154833
+            ]
+          },
+          "durable_before": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6625345584838308,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ],
+            "zone_atp": [
+              0.9244512296774106,
+              0.924555748974528,
+              0.92374251230736,
+              0.924434453726399
+            ],
+            "zone_load": [
+              0.4920570479752496,
+              0.49122895940439776,
+              0.05,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.168886184692383,
+                "ado_i": 0.14523839950561523,
+                "theta": -50.59552764892578,
+                "theta_base": -51.8193359375,
+                "energy": 0.9244512915611267,
+                "ip_gain": 1.206635594367981
+              },
+              {
+                "ca": 6.1174116134643555,
+                "ado_i": 0.14503689110279083,
+                "theta": -50.68488693237305,
+                "theta_base": -51.094932556152344,
+                "energy": 0.924555778503418,
+                "ip_gain": 1.2055180072784424
+              },
+              {
+                "ca": 6.346537113189697,
+                "ado_i": 0.1465396136045456,
+                "theta": -50.45057678222656,
+                "theta_base": -50.78089141845703,
+                "energy": 0.9237423539161682,
+                "ip_gain": 1.1980153322219849
+              },
+              {
+                "ca": 6.11714506149292,
+                "ado_i": 0.14525723457336426,
+                "theta": -50.94313049316406,
+                "theta_base": -51.95184326171875,
+                "energy": 0.9244346022605896,
+                "ip_gain": 1.1921203136444092
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6631188394700648,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14740577916103526,
+              0.14620217916066355,
+              0.14690935560813012,
+              0.1452430113154833
+            ],
+            "zone_atp": [
+              0.9232774366967139,
+              0.923924456608032,
+              0.9235413758253513,
+              0.9244411523692524
+            ],
+            "zone_load": [
+              5.642647157795727,
+              0.05,
+              0.9449756644596347,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.4191083908081055,
+                "ado_i": 0.14740575850009918,
+                "theta": -50.590675354003906,
+                "theta_base": -50.733612060546875,
+                "energy": 0.9232774376869202,
+                "ip_gain": 1.2080012559890747
+              },
+              {
+                "ca": 6.08690071105957,
+                "ado_i": 0.1462021917104721,
+                "theta": -50.68748092651367,
+                "theta_base": -51.05708694458008,
+                "energy": 0.923924446105957,
+                "ip_gain": 1.2069000005722046
+              },
+              {
+                "ca": 6.267698287963867,
+                "ado_i": 0.14690935611724854,
+                "theta": -50.462337493896484,
+                "theta_base": -52.67472839355469,
+                "energy": 0.9235414862632751,
+                "ip_gain": 1.1994391679763794
+              },
+              {
+                "ca": 6.026072025299072,
+                "ado_i": 0.14524300396442413,
+                "theta": -50.9687385559082,
+                "theta_base": -53.64406967163086,
+                "energy": 0.9244412779808044,
+                "ip_gain": 1.1935802698135376
+              }
+            ]
+          },
+          "ticks": 2
+        }
+      },
+      "after_A360_ado75": {
+        "retry": {
+          "n": 2,
+          "exact": 2,
+          "heldout": 0,
+          "available": 2
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 1,
+            "stock_max_margin": -0.138397216796875,
+            "alt_max_margin": 0.10253143310546875,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 1,
+            "stock_max_margin": -0.22444915771484375,
+            "alt_max_margin": 0.102447509765625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_ado75",
+          "mode": "ado75",
+          "before": {
+            "digest": "c4fcc031164891a9cfa0dd0cf0d269cbd7602fd75317749680554d21527db04c",
+            "clock": 360,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ]
+          },
+          "after": {
+            "digest": "7af9569035b95f41906a07f6cb8b445942e3638496edd8996be39c9ebe007944",
+            "clock": 360,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.10892880089419234,
+              0.10877766595068147,
+              0.10990470552776649,
+              0.10894292852139673
+            ]
+          },
+          "durable_before": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6625345584838308,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ],
+            "zone_atp": [
+              0.9244512296774106,
+              0.924555748974528,
+              0.92374251230736,
+              0.924434453726399
+            ],
+            "zone_load": [
+              0.4920570479752496,
+              0.49122895940439776,
+              0.05,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.168886184692383,
+                "ado_i": 0.14523839950561523,
+                "theta": -50.59552764892578,
+                "theta_base": -51.8193359375,
+                "energy": 0.9244512915611267,
+                "ip_gain": 1.206635594367981
+              },
+              {
+                "ca": 6.1174116134643555,
+                "ado_i": 0.14503689110279083,
+                "theta": -50.68488693237305,
+                "theta_base": -51.094932556152344,
+                "energy": 0.924555778503418,
+                "ip_gain": 1.2055180072784424
+              },
+              {
+                "ca": 6.346537113189697,
+                "ado_i": 0.1465396136045456,
+                "theta": -50.45057678222656,
+                "theta_base": -50.78089141845703,
+                "energy": 0.9237423539161682,
+                "ip_gain": 1.1980153322219849
+              },
+              {
+                "ca": 6.11714506149292,
+                "ado_i": 0.14525723457336426,
+                "theta": -50.94313049316406,
+                "theta_base": -51.95184326171875,
+                "energy": 0.9244346022605896,
+                "ip_gain": 1.1921203136444092
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6625345584838308,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.10892880089419234,
+              0.10877766595068147,
+              0.10990470552776649,
+              0.10894292852139673
+            ],
+            "zone_atp": [
+              0.9244512296774106,
+              0.924555748974528,
+              0.92374251230736,
+              0.924434453726399
+            ],
+            "zone_load": [
+              0.4920570479752496,
+              0.49122895940439776,
+              0.05,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.168886184692383,
+                "ado_i": 0.14523839950561523,
+                "theta": -50.59552764892578,
+                "theta_base": -51.8193359375,
+                "energy": 0.9244512915611267,
+                "ip_gain": 1.206635594367981
+              },
+              {
+                "ca": 6.1174116134643555,
+                "ado_i": 0.14503689110279083,
+                "theta": -50.68488693237305,
+                "theta_base": -51.094932556152344,
+                "energy": 0.924555778503418,
+                "ip_gain": 1.2055180072784424
+              },
+              {
+                "ca": 6.346537113189697,
+                "ado_i": 0.1465396136045456,
+                "theta": -50.45057678222656,
+                "theta_base": -50.78089141845703,
+                "energy": 0.9237423539161682,
+                "ip_gain": 1.1980153322219849
+              },
+              {
+                "ca": 6.11714506149292,
+                "ado_i": 0.14525723457336426,
+                "theta": -50.94313049316406,
+                "theta_base": -51.95184326171875,
+                "energy": 0.9244346022605896,
+                "ip_gain": 1.1921203136444092
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      },
+      "after_A360_theta2": {
+        "retry": {
+          "n": 2,
+          "exact": 2,
+          "heldout": 0,
+          "available": 2
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 50,
+            "stock_max_margin": -0.138397216796875,
+            "alt_max_margin": 0.4766960144042969,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 51,
+            "stock_max_margin": -0.22444915771484375,
+            "alt_max_margin": 0.4440956115722656,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_theta2",
+          "mode": "theta2",
+          "before": {
+            "digest": "c4fcc031164891a9cfa0dd0cf0d269cbd7602fd75317749680554d21527db04c",
+            "clock": 360,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ]
+          },
+          "after": {
+            "digest": "aea9a97a8b1259d5198cdd2cdbdcff2cc9f02a3b5b9836b00b28b0500ba4df11",
+            "clock": 360,
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ]
+          },
+          "durable_before": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "c3c426943a22132ad0d0b20ad18a72a058c654096c61e154c09ebe5a6e42863a",
+            "bank": "00898d3f7fda5fad805d1f04ef8d75da9b7462544a36197d1a6a0246b1be2da5",
+            "E": "c8c2adb7d4d363d3ca833e7483e9424cfa08aa2393679fe43ad270c1e34dbe9a",
+            "T": "de4154edb8c2be77f2d4a8ff035b94446729dea34f9e01858b1e48d6e730b106",
+            "mesh": "b18f77dd9e3cdf5d7dce30403c736d9502a936ea814b0a3a429d4ac4cc8dcc4b",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "66e2db41a867e120b6bc340503cf64622b1bfd4877da0d4608c02df62f98892d",
+            "FB_slow_fast": "3e5e040431d1f694ea06a2b2cbb04d302f011c13f35d2ca8b53c3b2373ad0b72",
+            "REC_slow_fast": "9404152bcc0886f755109c29bbea22c9ebd3703af77e52506d105be87ed64650",
+            "PV_SST": "09e222a54452800c67752e56c2e7f913594e3f6794097ee9db7b5a97c36f6c91",
+            "dendrite_basal": "08b0e6548486371478a6f5a3ab532f8f132f022a1e970459fe01b414e9d9ed68",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6625345584838308,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ],
+            "zone_atp": [
+              0.9244512296774106,
+              0.924555748974528,
+              0.92374251230736,
+              0.924434453726399
+            ],
+            "zone_load": [
+              0.4920570479752496,
+              0.49122895940439776,
+              0.05,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.168886184692383,
+                "ado_i": 0.14523839950561523,
+                "theta": -50.59552764892578,
+                "theta_base": -51.8193359375,
+                "energy": 0.9244512915611267,
+                "ip_gain": 1.206635594367981
+              },
+              {
+                "ca": 6.1174116134643555,
+                "ado_i": 0.14503689110279083,
+                "theta": -50.68488693237305,
+                "theta_base": -51.094932556152344,
+                "energy": 0.924555778503418,
+                "ip_gain": 1.2055180072784424
+              },
+              {
+                "ca": 6.346537113189697,
+                "ado_i": 0.1465396136045456,
+                "theta": -50.45057678222656,
+                "theta_base": -50.78089141845703,
+                "energy": 0.9237423539161682,
+                "ip_gain": 1.1980153322219849
+              },
+              {
+                "ca": 6.11714506149292,
+                "ado_i": 0.14525723457336426,
+                "theta": -50.94313049316406,
+                "theta_base": -51.95184326171875,
+                "energy": 0.9244346022605896,
+                "ip_gain": 1.1921203136444092
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6625345584838308,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14523840119225645,
+              0.14503688793424196,
+              0.14653960737035532,
+              0.14525723802852897
+            ],
+            "zone_atp": [
+              0.9244512296774106,
+              0.924555748974528,
+              0.92374251230736,
+              0.924434453726399
+            ],
+            "zone_load": [
+              0.4920570479752496,
+              0.49122895940439776,
+              0.05,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.168886184692383,
+                "ado_i": 0.14523839950561523,
+                "theta": -50.59552764892578,
+                "theta_base": -50.733612060546875,
+                "energy": 0.9244512915611267,
+                "ip_gain": 1.206635594367981
+              },
+              {
+                "ca": 6.1174116134643555,
+                "ado_i": 0.14503689110279083,
+                "theta": -50.68488693237305,
+                "theta_base": -51.05708694458008,
+                "energy": 0.924555778503418,
+                "ip_gain": 1.2055180072784424
+              },
+              {
+                "ca": 6.346537113189697,
+                "ado_i": 0.1465396136045456,
+                "theta": -50.45057678222656,
+                "theta_base": -52.67472839355469,
+                "energy": 0.9237423539161682,
+                "ip_gain": 1.1980153322219849
+              },
+              {
+                "ca": 6.11714506149292,
+                "ado_i": 0.14525723457336426,
+                "theta": -50.94313049316406,
+                "theta_base": -53.64406967163086,
+                "energy": 0.9244346022605896,
+                "ip_gain": 1.1921203136444092
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      }
+    }
+  },
+  "2039-identity": {
+    "status": "complete",
+    "guard": "GUARD peak RSS MiB 855.6 exit 0\n",
+    "free": 44,
+    "eval_ticks": 346,
+    "train_ticks": 360,
+    "updates": 68,
+    "stock": {
+      "n": 8,
+      "exact": 4,
+      "heldout": 4,
+      "available": 4
+    },
+    "need": [
+      "A-train-0-tan",
+      "A-train-0-red",
+      "A-train-1-tan",
+      "A-train-1-red"
+    ],
+    "parity": {
+      "initial": 16,
+      "after_A360": 16
+    },
+    "source": {
+      "cue_receipt": {
+        "total": 44,
+        "unqualified": 0
+      },
+      "source_receipt": {
+        "total": 44,
+        "unqualified": 0
+      }
+    },
+    "arms": {
+      "after_A360_quiet2": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 0,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 113,
+            "stock_max_margin": -0.23276519775390625,
+            "alt_max_margin": 0.9107513427734375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 114,
+            "stock_max_margin": -0.17704391479492188,
+            "alt_max_margin": 0.9298782348632812,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 108,
+            "stock_max_margin": -0.25505828857421875,
+            "alt_max_margin": 0.8746261596679688,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 108,
+            "stock_max_margin": -0.23828506469726562,
+            "alt_max_margin": 0.8848609924316406,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_quiet2",
+          "mode": "quiet2",
+          "before": {
+            "digest": "db0e7dd9a3a9d1b84e42039fda91f1961b47991ae8680524750a7f5ec80bddb7",
+            "clock": 360,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ]
+          },
+          "after": {
+            "digest": "ad7f7bfa19f8286b307c0e8cf8e47c03210c26192b689f471c411acfd32f8923",
+            "clock": 362,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.1455606966794112,
+              0.1464734306818598,
+              0.1442805873904956,
+              0.1478683295987573
+            ]
+          },
+          "durable_before": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6623897046464848,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ],
+            "zone_atp": [
+              0.9243781535370218,
+              0.9239820017674144,
+              0.9250703923240848,
+              0.9232208883884645
+            ],
+            "zone_load": [
+              0.527015233063139,
+              0.05,
+              0.5591564979078248,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.103638648986816,
+                "ado_i": 0.14537304639816284,
+                "theta": -50.752140045166016,
+                "theta_base": -51.77062225341797,
+                "energy": 0.9243783354759216,
+                "ip_gain": 1.2160052061080933
+              },
+              {
+                "ca": 6.359038352966309,
+                "ado_i": 0.14609937369823456,
+                "theta": -50.62038040161133,
+                "theta_base": -50.595542907714844,
+                "energy": 0.9239820837974548,
+                "ip_gain": 1.2059638500213623
+              },
+              {
+                "ca": 5.849448204040527,
+                "ado_i": 0.1440878063440323,
+                "theta": -50.422977447509766,
+                "theta_base": -51.40913391113281,
+                "energy": 0.9250703454017639,
+                "ip_gain": 1.2096763849258423
+              },
+              {
+                "ca": 6.384741306304932,
+                "ado_i": 0.14750002324581146,
+                "theta": -50.78855895996094,
+                "theta_base": -50.6505126953125,
+                "energy": 0.923220694065094,
+                "ip_gain": 1.1968897581100464
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6630094607818644,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.1455606966794112,
+              0.1464734306818598,
+              0.1442805873904956,
+              0.1478683295987573
+            ],
+            "zone_atp": [
+              0.9242756650461265,
+              0.9237785894677251,
+              0.9249652371520057,
+              0.9230204099191158
+            ],
+            "zone_load": [
+              0.05,
+              0.9565112046687865,
+              0.05,
+              0.9429431730229408
+            ],
+            "pyr": [
+              {
+                "ca": 6.0731964111328125,
+                "ado_i": 0.14556069672107697,
+                "theta": -50.75746154785156,
+                "theta_base": -51.33638381958008,
+                "energy": 0.9242754578590393,
+                "ip_gain": 1.2173645496368408
+              },
+              {
+                "ca": 6.280045032501221,
+                "ado_i": 0.14647342264652252,
+                "theta": -50.62694549560547,
+                "theta_base": -52.6910400390625,
+                "energy": 0.9237785935401917,
+                "ip_gain": 1.2073816061019897
+              },
+              {
+                "ca": 5.820274353027344,
+                "ado_i": 0.1442805677652359,
+                "theta": -50.428348541259766,
+                "theta_base": -51.0545654296875,
+                "energy": 0.9249653220176697,
+                "ip_gain": 1.2110717296600342
+              },
+              {
+                "ca": 6.305428504943848,
+                "ado_i": 0.1478683352470398,
+                "theta": -50.794212341308594,
+                "theta_base": -53.034271240234375,
+                "energy": 0.9230204224586487,
+                "ip_gain": 1.1984119415283203
+              }
+            ]
+          },
+          "ticks": 2
+        }
+      },
+      "after_A360_ado75": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 0,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 8,
+            "stock_max_margin": -0.23276519775390625,
+            "alt_max_margin": 0.1943359375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 10,
+            "stock_max_margin": -0.17704391479492188,
+            "alt_max_margin": 0.1797027587890625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 6,
+            "stock_max_margin": -0.25505828857421875,
+            "alt_max_margin": 0.07888031005859375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 5,
+            "stock_max_margin": -0.23828506469726562,
+            "alt_max_margin": 0.08391189575195312,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_ado75",
+          "mode": "ado75",
+          "before": {
+            "digest": "db0e7dd9a3a9d1b84e42039fda91f1961b47991ae8680524750a7f5ec80bddb7",
+            "clock": 360,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ]
+          },
+          "after": {
+            "digest": "0da5f7ec09641836ab204f6c1f5bd393df186ec2a08095df876993aaed2712f2",
+            "clock": 360,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.10902978601567767,
+              0.10957452780277327,
+              0.10806586887447647,
+              0.11062502263018553
+            ]
+          },
+          "durable_before": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6623897046464848,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ],
+            "zone_atp": [
+              0.9243781535370218,
+              0.9239820017674144,
+              0.9250703923240848,
+              0.9232208883884645
+            ],
+            "zone_load": [
+              0.527015233063139,
+              0.05,
+              0.5591564979078248,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.103638648986816,
+                "ado_i": 0.14537304639816284,
+                "theta": -50.752140045166016,
+                "theta_base": -51.77062225341797,
+                "energy": 0.9243783354759216,
+                "ip_gain": 1.2160052061080933
+              },
+              {
+                "ca": 6.359038352966309,
+                "ado_i": 0.14609937369823456,
+                "theta": -50.62038040161133,
+                "theta_base": -50.595542907714844,
+                "energy": 0.9239820837974548,
+                "ip_gain": 1.2059638500213623
+              },
+              {
+                "ca": 5.849448204040527,
+                "ado_i": 0.1440878063440323,
+                "theta": -50.422977447509766,
+                "theta_base": -51.40913391113281,
+                "energy": 0.9250703454017639,
+                "ip_gain": 1.2096763849258423
+              },
+              {
+                "ca": 6.384741306304932,
+                "ado_i": 0.14750002324581146,
+                "theta": -50.78855895996094,
+                "theta_base": -50.6505126953125,
+                "energy": 0.923220694065094,
+                "ip_gain": 1.1968897581100464
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6623897046464848,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.10902978601567767,
+              0.10957452780277327,
+              0.10806586887447647,
+              0.11062502263018553
+            ],
+            "zone_atp": [
+              0.9243781535370218,
+              0.9239820017674144,
+              0.9250703923240848,
+              0.9232208883884645
+            ],
+            "zone_load": [
+              0.527015233063139,
+              0.05,
+              0.5591564979078248,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.103638648986816,
+                "ado_i": 0.14537304639816284,
+                "theta": -50.752140045166016,
+                "theta_base": -51.77062225341797,
+                "energy": 0.9243783354759216,
+                "ip_gain": 1.2160052061080933
+              },
+              {
+                "ca": 6.359038352966309,
+                "ado_i": 0.14609937369823456,
+                "theta": -50.62038040161133,
+                "theta_base": -50.595542907714844,
+                "energy": 0.9239820837974548,
+                "ip_gain": 1.2059638500213623
+              },
+              {
+                "ca": 5.849448204040527,
+                "ado_i": 0.1440878063440323,
+                "theta": -50.422977447509766,
+                "theta_base": -51.40913391113281,
+                "energy": 0.9250703454017639,
+                "ip_gain": 1.2096763849258423
+              },
+              {
+                "ca": 6.384741306304932,
+                "ado_i": 0.14750002324581146,
+                "theta": -50.78855895996094,
+                "theta_base": -50.6505126953125,
+                "energy": 0.923220694065094,
+                "ip_gain": 1.1968897581100464
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      },
+      "after_A360_theta2": {
+        "retry": {
+          "n": 4,
+          "exact": 4,
+          "heldout": 0,
+          "available": 4
+        },
+        "combined": {
+          "n": 8,
+          "exact": 8,
+          "heldout": 4,
+          "available": 8
+        },
+        "receipts": [
+          {
+            "case": "A-train-0-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 45,
+            "stock_max_margin": -0.23276519775390625,
+            "alt_max_margin": 0.33971405029296875,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-0-red",
+            "stock_spikes": 0,
+            "alt_spikes": 48,
+            "stock_max_margin": -0.17704391479492188,
+            "alt_max_margin": 0.37290191650390625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-tan",
+            "stock_spikes": 0,
+            "alt_spikes": 36,
+            "stock_max_margin": -0.25505828857421875,
+            "alt_max_margin": 0.28408050537109375,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          },
+          {
+            "case": "A-train-1-red",
+            "stock_spikes": 0,
+            "alt_spikes": 36,
+            "stock_max_margin": -0.23828506469726562,
+            "alt_max_margin": 0.29538726806640625,
+            "available": true,
+            "exact": true,
+            "raw_same": true,
+            "chosen_same": true
+          }
+        ],
+        "intervention": {
+          "stage": "intervention",
+          "label": "after_A360_theta2",
+          "mode": "theta2",
+          "before": {
+            "digest": "db0e7dd9a3a9d1b84e42039fda91f1961b47991ae8680524750a7f5ec80bddb7",
+            "clock": 360,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ]
+          },
+          "after": {
+            "digest": "5be871136ea9cb8c515ea9b3b4a245b128e4b564dd7464108f1af568cdaa6270",
+            "clock": 360,
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "poles": 8,
+            "episodes": 4,
+            "phase": "awake",
+            "Ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ]
+          },
+          "durable_before": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "durable_after": {
+            "W": "5adbc029c176dd2a2270f0bc569a6b412d79b49bd4847fa491b8fcfc8a04051f",
+            "bank": "55489994e2ecf1a5a98a2fa9f36dae5460b997118df18dc6facd6f89aef05f67",
+            "E": "b7c8a2ca81b75c4b4d4d21ccaca37e6f0902275c3afebeaa74db5708434274a0",
+            "T": "021a8aba19573a3664a71185687ab9765c344d16488d6e1e17ae63aef33e9c61",
+            "mesh": "ba807b0dc43141c84b58508881d2672760b50129948b251476df25a6fe4d28dc",
+            "router": "4cf6f1c2a03286a3e613dbea107e5cd38027a27e748ab6a6922b7a106ccca025",
+            "FF_slow_fast": "2f50d283ef2d816c3ab7672ad46a6d4147422f9c3aba0736edd197f4b0e80f82",
+            "FB_slow_fast": "80ad4b66fa2073eca3295a0018d316138608c4799bb10ad8ac2afbf7cca41d69",
+            "REC_slow_fast": "ee1ff39e18d3ba08adc603c065528862845f7eaaf07d1f6910fdf4fe5ae3427f",
+            "PV_SST": "cd5a885c3f4625a55ef98e1d143cf92af0c00f8268d92b7e19a53a66d1e9768b",
+            "dendrite_basal": "1a81db6e113d45e14c9ac6863a79eebb29f0c3e9979a57ad334355884870c54d",
+            "apical_gate": "a80e856a77cd9c4073f6184982d6d4cbd81c889803ff665646be77f6ff4cf4b1"
+          },
+          "qualified": true,
+          "phys_before": {
+            "ach": 0.6623897046464848,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ],
+            "zone_atp": [
+              0.9243781535370218,
+              0.9239820017674144,
+              0.9250703923240848,
+              0.9232208883884645
+            ],
+            "zone_load": [
+              0.527015233063139,
+              0.05,
+              0.5591564979078248,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.103638648986816,
+                "ado_i": 0.14537304639816284,
+                "theta": -50.752140045166016,
+                "theta_base": -51.77062225341797,
+                "energy": 0.9243783354759216,
+                "ip_gain": 1.2160052061080933
+              },
+              {
+                "ca": 6.359038352966309,
+                "ado_i": 0.14609937369823456,
+                "theta": -50.62038040161133,
+                "theta_base": -50.595542907714844,
+                "energy": 0.9239820837974548,
+                "ip_gain": 1.2059638500213623
+              },
+              {
+                "ca": 5.849448204040527,
+                "ado_i": 0.1440878063440323,
+                "theta": -50.422977447509766,
+                "theta_base": -51.40913391113281,
+                "energy": 0.9250703454017639,
+                "ip_gain": 1.2096763849258423
+              },
+              {
+                "ca": 6.384741306304932,
+                "ado_i": 0.14750002324581146,
+                "theta": -50.78855895996094,
+                "theta_base": -50.6505126953125,
+                "energy": 0.923220694065094,
+                "ip_gain": 1.1968897581100464
+              }
+            ]
+          },
+          "phys_after": {
+            "ach": 0.6623897046464848,
+            "chemistry_actuation_enabled": true,
+            "zone_ado": [
+              0.14537304802090356,
+              0.1460993704036977,
+              0.14408782516596863,
+              0.1475000301735807
+            ],
+            "zone_atp": [
+              0.9243781535370218,
+              0.9239820017674144,
+              0.9250703923240848,
+              0.9232208883884645
+            ],
+            "zone_load": [
+              0.527015233063139,
+              0.05,
+              0.5591564979078248,
+              0.05
+            ],
+            "pyr": [
+              {
+                "ca": 6.103638648986816,
+                "ado_i": 0.14537304639816284,
+                "theta": -50.752140045166016,
+                "theta_base": -51.33638381958008,
+                "energy": 0.9243783354759216,
+                "ip_gain": 1.2160052061080933
+              },
+              {
+                "ca": 6.359038352966309,
+                "ado_i": 0.14609937369823456,
+                "theta": -50.62038040161133,
+                "theta_base": -52.6910400390625,
+                "energy": 0.9239820837974548,
+                "ip_gain": 1.2059638500213623
+              },
+              {
+                "ca": 5.849448204040527,
+                "ado_i": 0.1440878063440323,
+                "theta": -50.422977447509766,
+                "theta_base": -51.0545654296875,
+                "energy": 0.9250703454017639,
+                "ip_gain": 1.2096763849258423
+              },
+              {
+                "ca": 6.384741306304932,
+                "ado_i": 0.14750002324581146,
+                "theta": -50.78855895996094,
+                "theta_base": -53.034271240234375,
+                "energy": 0.923220694065094,
+                "ip_gain": 1.1968897581100464
+              }
+            ]
+          },
+          "ticks": 0
+        }
+      }
+    }
+  }
+}
