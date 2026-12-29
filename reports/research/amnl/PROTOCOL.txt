@@ -25,8 +25,12 @@ The 0.8 stability threshold is a placeholder for experiments, not calibrated.
 Selection by frequency in amnl_smoke.py is a deliberately weaker ablation;
 it never invents or passes physical evidence. Greedy encoding scans all units
 and candidate mining is bounded but not scalable. Normalization is never
-applied. There is no model-facing adapter, no role or answer metadata and no
-claim of new knowledge, protected representations or saved physical ticks.
+applied by AMNL. A null-control shadow adapter now retokenizes the complete
+source text with the existing Flat encoder; AMNL IDs never enter Flat. Flat's
+encode_text itself strips leading/trailing whitespace and prefixes one space;
+its native token stream is therefore not a byte-lossless text codec. There is
+no role or answer metadata and no claim of new knowledge, protected
+representations or saved physical ticks.
 
 Flat uses GPT-2 assets and digest (ziwago/app/tokenizer.py;
 ziwago/organism/flat.py), EOS 50256, VSA codes and SLL token mappings. Sidecar
@@ -114,3 +118,22 @@ both round-tripped 2/2; vocabulary 280. One local run measured roughly 7 us vs
 78 us respectively; such tiny timings are noisy and not a performance result.
 These are not GPT-2/BPE/Unigram comparisons, Flat ticks, CA3/Mesh collisions,
 learning, generation, generalization, memory retention, or evidence of benefit.
+
+7. Shadow integration and native smoke (2026-12-29)
+tools/probes/amnl_flat_shadow.py pins the sidecar snapshot and the Flat
+tokenizer digest, validates the sidecar byte roundtrip, decodes UTF-8 strictly,
+and calls core.encode_text once on the entire original text. This handles
+cross-boundary native BPE merges correctly and avoids confusing local AMNL IDs
+with native IDs. Non-UTF-8 input is explicitly rejected at the Flat seam, even
+though the sidecar itself supports arbitrary bytes. This is observation-only;
+Flat receives no composite tokens and no reduced number of physical events.
+Identical token IDs imply this null control cannot distinguish tokenizers in
+downstream collisions or language quality. Stable byte streams after expansion
+do not establish retention of model memory.
+
+tests/test_amnl_flat_shadow_native.py exercises real Integrated.present and
+the physical tick counter on a tiny hand-built Flat test fixture using its
+stand-in encoder and synthetic input. Its null comparison does not represent
+GPT-2, learned memory, pretrained Flat, generalization or production results.
+The focused GitHub Actions run (if available) is the authoritative place to
+check whether that test actually ran; this entry is not itself a measurement.
