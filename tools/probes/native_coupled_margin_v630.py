@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""V630 isolate exact-score vs coupled margin feasible learning at same recovered owner."""
+from __future__ import annotations
+import argparse,json,sys
+from dataclasses import asdict,replace
+from pathlib import Path
+from functools import partial
+import torch
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from ziwago.app.data import TokenizedDialogPair
+from ziwago.organism.trainer_handoff import data_sha256
+from tools.probes.native_open_role_continual_v613 import run
+from tools.probes.native_order_margin_v627 import b_facts,b_held
+from tools.probes.native_event_admission_v629 import new_facts,new_held,refusal_inventory
+from tools.probes.native_split_local_v619 import REFUSAL,memory_pin
+from tools.probes.native_full_vocab_retention import digest,training_arrays
+from tools.probes.native_source_margin_v596 import capture_sequence
+from tools.probes.native_margin_geometry_v597 import save_features
+from tools.probes.native_refusal_ablation_v626 import full_score_drift
+from tools.probes.deep_research.native_split_local_projector import scoped_split_projector
+from tools.probes.deep_research.native_coupled_margin_guard import CoupledMarginGuard
+from tools.probes.deep_research.native_coupled_margin_projector import scoped_coupled_projector
+from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
+from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
+
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends):
+    learn(False)
+    loop=core.spiking_language_loop
+    old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
+    loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;loop.projector_updates_enabled=True
+    snapshot=core.export_runtime_state();pin=data_sha256(snapshot);anchor=digest(core);mem=memory_pin(core);weights=weight_pins(core)
+    W0=loop.w_projector.detach().clone();norms=W0.double().norm(dim=0).cpu()
+    canonical=tuple((k,f) for k,f in train_A if k.endswith("-0"))
+    prompts=tuple(f.prompt for _,f in canonical)
+    forms=("For element {n}, provide the chemical symbol.","Give the symbol of the chemical element with atomic number {n}.")
+    extra=[(key+"-wide-"+str(i),replace(f,prompt=form.format(n=f.key[0]))) for key,f in canonical for i,form in enumerate(forms)]
+    u_train,u_held=refusal_inventory(fresh)
+    held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held}
+    all_train={tuple(core.encode_text(p)) for p in [f.prompt for _,f in list(train_A)+extra]+[f.prompt for f in Bfacts]+list(u_train)}
+    if held&all_train:raise RuntimeError("training/heldout overlap")
+    def pair(src,prompt,answer):return TokenizedDialogPair(src,core.encode_text(prompt),core.encode_text(answer))
+    Bpairs=[pair("IUPAC:replay",f.prompt,f.answer) for f in Bfacts]
+    Apairs=[pair("IUPAC:replay",f.prompt,f.answer) for _,f in canonical]
+    Upairs=[pair("research:refusal_input_lesson",p,REFUSAL) for p in u_train]
+    mixed=Upairs+[p for ab in zip(Apairs,Bpairs,strict=True) for p in ab]
+    def restore_storage():
+        core.load_runtime_state(snapshot,remove_missing_attributes=True)
+        if digest(core)!=anchor or data_sha256(snapshot)!=pin or memory_pin(core)!=mem or weight_pins(core)!=weights:
+            raise RuntimeError("post-storage exact rollback failed")
+    def recover(dose):
+        receipts=[idle_tick(core) for _ in range(dose)]
+        if weight_pins(core)!=weights or memory_pin(core)!=mem:raise RuntimeError("idle mutated learned weight/source")
+        return receipts
+    candidates={}
+    def probe(dose,prompts):
+        restore_storage();idle=recover(dose)
+        rows=[scout_first_event(core,p,cache) for p in prompts]
+        candidates[str(dose)]=dict(idle_receipts=idle,scouts=[asdict(r) for r in rows],eventful=sum(r.eventful for r in rows),
+            physical_ticks=dose+sum(r.physical_ticks for r in rows),owner_after_idle=digest(core))
+        restore_storage()
+        return rows
+    selected,_=choose_idle_dose(prompts,probe)
+    state["coupled_protocol"]=dict(anchor=anchor,source_pin=mem,weight_pins=weights,prompts=prompts,
+        selected_dose=selected,candidates=candidates,search_physical_ticks=sum(v["physical_ticks"] for v in candidates.values()),
+        target_used_for_choice=False,heldout_used_for_choice=False,actual_training_visits=[len(Bpairs)]*4+[len(mixed)],
+        fresh_source_inventory=fresh,blends=blends,source_radius_cap=1.25,reference="exact_wide_score")
+    state["coupled_arms"]={};save()
+    if selected is None:
+        state["coupled_protocol"]["status"]="held_no_event_admission";restore_storage()
+        loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled=old_flags
+        state["coupled_anchor_restored"]=True;save();return
+    restore_storage();idle=recover(selected)
+    recovered=core.export_runtime_state();rpin=data_sha256(recovered);ranchor=digest(core)
+    if ranchor!=candidates[str(selected)]["owner_after_idle"]:raise RuntimeError("scout/replay owner mismatch")
+    state["coupled_protocol"].update(recovered_anchor=ranchor,idle_receipts=idle)
+    def restore():
+        core.load_runtime_state(recovered,remove_missing_attributes=True)
+        if digest(core)!=ranchor or data_sha256(recovered)!=rpin or weight_pins(core)!=weights or memory_pin(core)!=mem:
+            raise RuntimeError("recovered same-owner rollback failed")
+    def capture(which,label):
+        own=digest(core);rows=[]
+        for key,f in which:
+            xs,ys,r=capture_sequence(core,f,ids,cache,query_mode="phase");r["key"]=key;rows.append((xs,ys,r))
+            if digest(core)!=own:raise RuntimeError("physical capture drift")
+        rc=[r[2] for r in rows];positions=[p for r in rc for p in r["positions"]]
+        summary=dict(rows=sum(len(r[1]) for r in rows),expected=len(positions),
+          eventful_content=sum(p["eventful"] and p["target"]!=core.eos_token_id for p in positions),
+          eventful_stop=sum(p["eventful"] and p["target"]==core.eos_token_id for p in positions),
+          capture_ticks=sum(r["physical_ticks"] for r in rc),receipts=rc,training_only=True)
+        if not summary["rows"]:return None,(),summary
+        x,y=training_arrays(rows)
+        summary["archive"]=save_features(archive_base.with_name(f"{archive_base.stem}-{label}.npz"),x,y,rc,data_sha256(loop.w_projector))
+        return x,torch.tensor([loop.token_to_col[t] for t in y],dtype=torch.long),summary
+    def wave(pairs):
+        learn(True);tick=int(core.chemistry.tick)
+        report=core.train_wave_with_neuromodulator_reward(list(pairs),training_modules=["spiking"],query_preparation_mode="phase",mesh_recovery_extra_windows=1)
+        end=int(core.chemistry.tick);learn(False)
+        if memory_pin(core)!=mem:raise RuntimeError("source memory mutation")
+        return dict(physical_ticks=end-tick,actual_updates=report["spiking_token_updates"],spiking_eventless_tokens=report.get("spiking_eventless_tokens"),pair_receipts=report["pair_training_statuses"],memory_unchanged=True)
+    def evaluate_all():return dict(A=evaluate(Aheld,cache),B=evaluate(Bheld,cache),U=evaluate(u_held,cache,max_tokens=8))
+    def audit(rows,before):
+        changed=set()
+        for rec in rows:
+            loc=rec.get("local")
+            if loc:
+                allowed={loc["target"],loc["eos"]}|{int(c) for c in loc.get("all_rival_steps",{})}
+                if not set(loc["actual_columns"])<=allowed:raise RuntimeError("write outside receipt")
+                changed.update(loc["actual_columns"])
+        w=loop.w_projector
+        for j in range(0,w.shape[1],2048):
+            cols=[k for k in range(j,min(j+2048,w.shape[1])) if k not in changed]
+            if cols and not torch.equal(w[:,cols],before[:,cols]):raise RuntimeError("undeclared exact mutation")
+        return dict(changed_columns=sorted(changed),untouched_columns_exact=w.shape[1]-len(changed))
+    wide,yt,state["wide_trace"]=capture(list(train_A)+extra,"wide")
+    state["before_training"]=evaluate_all();save()
+    if wide is None:
+        state["coupled_protocol"]["status"]="held_no_teacher_rows";restore_storage()
+        loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled=old_flags
+        state["coupled_anchor_restored"]=True;save();return
+    floor=CoupledMarginGuard(W0,wide,yt,loop.token_to_col[core.eos_token_id])
+    state["coupled_protocol"]["old_margin_floor_sha"]=data_sha256((floor.content_floor,floor.role_floor))
+    def floor_audit():
+        c,r=floor._shortfalls(floor._table(loop.w_projector))
+        if max(c,r)>floor.tol:raise RuntimeError("initial full old margin floor not retained")
+        return dict(content_shortfall=c,role_shortfall=r)
+    conditions=[("exact",None)]+[(f"coupled_{blend:g}",blend) for blend in blends]
+    for name,blend in conditions:
+        restore();row=dict(status="in_progress",blend=blend,recovered_anchor=ranchor,wide_feature_sha=data_sha256(wide))
+        state["coupled_arms"][name]=row;save()
+        def scope(summary,Z=None,zy=None):
+            if blend is None:
+                return scoped_split_projector(loop,core.eos_token_id,source_norms=norms,orthogonal_features=wide,
+                    orthogonal_summary=summary,audit_support=True,competition="waterfill",
+                    dynamic_margin_features=Z,dynamic_margin_targets=zy)
+            x=wide if Z is None else torch.cat([wide,Z],dim=0)
+            y=yt if zy is None else torch.cat([yt,zy],dim=0)
+            return scoped_coupled_projector(loop,core.eos_token_id,features=x,targets=y,reference_features=wide,
+                source_norms=norms,summary=summary,blend=blend)
+        bsum={};waves=[]
+        with scope(bsum) as rec:
+            for _ in range(4):waves.append(wave(Bpairs))
+            b_rows=list(rec)
+        row["B4"]=dict(result=evaluate_all(),replay=waves,local_receipts=b_rows,certificate=bsum,
+                 audit=audit(b_rows,W0),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                 final_W_sha256=data_sha256(loop.w_projector));save()
+        Z,zy,row["dynamic_trace"]=capture(train_A,f"{name}-B4")
+        W4=loop.w_projector.detach().clone();summary={}
+        if Z is None:
+            row["status"]="held_no_dynamic_rows"
+        else:
+            with scope(summary,Z,zy) as rec:
+                r=wave(mixed);rr=list(rec)
+            drift=full_score_drift(wide,loop.w_projector,W0)
+            if blend is None and drift>2e-6:raise RuntimeError("exact cumulative score drift")
+            row["mixed"]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=summary,
+                audit=audit(rr,W4),original_floor=floor_audit(),original_score_drift=drift,
+                final_W_sha256=data_sha256(loop.w_projector))
+            row["status"]="complete"
+        del W4
+        restore();row["anchor_restored"]=True;save()
+    restore_storage();loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled=old_flags
+    state["coupled_anchor_restored"]=True;save()
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seeds",type=int,nargs="+",default=[6273]);p.add_argument("--blends",type=float,nargs="+",default=[1.])
+    a=p.parse_args()
+    if not all(0<=b<=1 for b in a.blends) or len(set(a.blends))!=len(a.blends):raise ValueError("invalid unique blend inventory")
+    torch.set_num_threads(1);a.out.mkdir(parents=True,exist_ok=True)
+    for seed in a.seeds:
+        fresh=seed!=6273;path=a.out/f"seed-{seed}.json"
+        run(seed,a.assets,path,b_hippocampus_only=True,b_source=new_facts() if fresh else b_facts(),b_held=new_held() if fresh else b_held(),local_protocol=partial(protocol,archive_base=path,fresh=fresh,blends=a.blends))
+        d=json.loads(path.read_text());print(seed,d["status"],d.get("coupled_protocol",{}).get("selected_dose"),{k:(v["status"],{g:h["completed_correct"] for g,h in v.get("mixed",{}).get("result",{}).items()}) for k,v in d.get("coupled_arms",{}).items()},flush=True)
+if __name__=="__main__":main()
