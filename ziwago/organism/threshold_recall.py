@@ -62,13 +62,14 @@ class _ThresholdScope:
 @contextmanager
 def threshold_scope(core, mode, *, max_rows=4096, max_cells=524288, cue_plan=None):
     from .replay_excitability import CUE_MODES, ReplayCuePlan
-    _require(_SCOPE.get() is None and _readonly(core) and mode in (*MODES,*CUE_MODES)
+    from .cue_dendritic import DENDRITIC_MODES
+    _require(_SCOPE.get() is None and _readonly(core) and mode in (*MODES,*CUE_MODES,*DENDRITIC_MODES)
              and type(max_rows) is int and 1 <= max_rows <= 65536
              and type(max_cells) is int and 1 <= max_cells <= 2097152,
              "Wave69 requires exclusive read-only owner and bounded receipt budget")
-    _require((mode not in CUE_MODES or cue_plan is not None)
+    _require((mode not in (*CUE_MODES,*DENDRITIC_MODES) or cue_plan is not None)
              and (cue_plan is None or (isinstance(cue_plan,ReplayCuePlan) and cue_plan.core is core
-                                       and mode in ("observe",*CUE_MODES))),
+                                       and mode in ("observe",*CUE_MODES,*(DENDRITIC_MODES if cue_plan.dendritic else ())))),
              "Wave74 requires same-owner certified support")
     scope = _ThresholdScope(core, mode, max_rows, max_cells, cue_plan)
     token = _SCOPE.set(scope)
@@ -133,7 +134,8 @@ def start_ff(column, direct, *, exclusive, x=None, gate=None, raw=None):
              "stock_l1":float(direct.double().sum()),"gain_cells":int((applied!=direct).sum())}
     if scope.cue_plan is not None:
         share,receipt=scope.cue_plan.signal(column,x,gate,raw,direct)
-        scope.cue_pending[cid]=(share,direct.detach(),receipt)
+        pre_v_d=pyr.v_d.detach().clone() if scope.cue_plan.dendritic else None
+        scope.cue_pending[cid]=(share,direct.detach(),receipt,pre_v_d)
     scope.pending[cid]=row
     scope.cells+=direct.numel()
     return applied
@@ -163,7 +165,7 @@ def modulate_threshold(pyr, threshold):
              and "cue" not in row and _readonly(scope.core)
              and int(scope.core.chemistry.tick)==row["tick"],
              "Wave74 unpaired live cue threshold")
-    share,direct,evidence=cue
+    share,direct,evidence,pre_v_d=cue
     with torch.no_grad():
         energy=pyr.energy
         down=(pyr.down_phase_mask if getattr(pyr,"enable_elif_metabolic_gate",False)
@@ -174,9 +176,23 @@ def modulate_threshold(pyr, threshold):
         eligible=(direct>0)&(energy>=ENERGY_FLOOR)&(pyr.refr<=0)&(~down)
         if not scope.core.chemistry.is_awake:
             eligible=torch.zeros_like(eligible)
-        requested,local,live=threshold_proposal(scope.mode,share,direct,eligible)
-        applied,delta=apply_proposal(threshold,requested)
-        row["cue"]={**evidence,"support_share":_values(share),"eligible":_values(live),
+        from .cue_dendritic import DENDRITIC_MODES,MAX_DENDRITIC_MV,proposals
+        extra={}
+        if scope.mode in DENDRITIC_MODES or (scope.mode=="observe" and scope.cue_plan.dendritic):
+            rest=float(pyr.cfg.e_l)
+            candidates,h,transfer=proposals(share,direct,eligible,pre_v_d,rest)
+            base=candidates["cue_instant"]
+            extra["dendritic"]={"pre_v_d":_values(pre_v_d),"rest_mv":rest,"history_gate":_values(h),
+                "candidates":{k:_values(v) for k,v in candidates.items()},"reallocated_l1_mv":float(transfer.sum())}
+        if scope.mode in DENDRITIC_MODES:
+            requested=candidates[scope.mode]
+            local=base
+            live=eligible&(direct>0)
+            applied,delta=apply_proposal(threshold,requested,max_shift=MAX_DENDRITIC_MV)
+        else:
+            requested,local,live=threshold_proposal(scope.mode,share,direct,eligible)
+            applied,delta=apply_proposal(threshold,requested)
+        row["cue"]={**evidence,**extra,"support_share":_values(share),"eligible":_values(live),
                     "stock_theta":_values(threshold),"local_nominal":_values(local),
                     "requested":_values(requested),"delta_mv":_values(delta),
                     "nominal_local_l1_mv":float(local.sum()),"requested_l1_mv":float(requested.sum()),

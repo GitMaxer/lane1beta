@@ -27,9 +27,11 @@ def _require(ok,message):
 
 
 class ReplayCuePlan:
-    def __init__(self, clearance):
+    def __init__(self, clearance, *, dendritic=False):
         from .replay_clearance import ClearancePlan
         _require(isinstance(clearance,ClearancePlan),"Wave74 requires certified Wave73 support")
+        _require(type(dendritic) is bool,"Wave75 invalid dendritic flag")
+        self.dendritic=dendritic
         self.core=clearance.core
         self.entries={}
         for sid,(cid,syn,mask,_,_,_) in clearance.columns.items():
@@ -39,6 +41,10 @@ class ReplayCuePlan:
         self.receipt={"support":clearance.receipt,"max_shift_mv":MAX_SHIFT_MV,
                       "drive_half":DRIVE_HALF,"energy_floor":ENERGY_FLOOR,
                       "semantics":"fixed_certified_support_live_positive_terms_not_origin_mass"}
+        if dendritic:
+            from .cue_dendritic import MAX_DENDRITIC_MV,EVIDENCE_HALF,HISTORY_HALF_MV
+            self.receipt["dendritic"]={"max_shift_mv":MAX_DENDRITIC_MV,"evidence_half":EVIDENCE_HALF,
+                "history_half_mv":HISTORY_HALF_MV,"semantics":"native_pre_step_basal_voltage_equal_nominal_local_budget"}
 
     def signal(self,column,x,gate,raw,direct):
         """Measure contact-local terms using the real drive-time matrix/gates."""
@@ -106,12 +112,13 @@ def threshold_proposal(mode, share, direct, eligible):
     return selected,local,live
 
 
-def apply_proposal(theta, selected):
+def apply_proposal(theta, selected, *, max_shift=MAX_SHIFT_MV):
     """Round toward zero dose, never exceed the represented local allowance."""
     import torch
     _require(theta.shape==selected.shape and theta.is_floating_point()
              and bool(torch.isfinite(theta).all() and torch.isfinite(selected).all())
-             and bool(((selected>=0)&(selected<=MAX_SHIFT_MV+1e-12)).all()),
+             and math.isfinite(max_shift) and 0<max_shift<=1.
+             and bool(((selected>=0)&(selected<=max_shift+1e-12)).all()),
              "Wave74 invalid threshold proposal")
     if not bool(selected.count_nonzero()):
         return theta,torch.zeros_like(selected)
@@ -119,6 +126,6 @@ def apply_proposal(theta, selected):
     excess=theta.double()-shifted.double()>selected
     shifted=torch.where(excess,torch.nextafter(shifted,theta),shifted)
     actual=theta.double()-shifted.double()
-    _require(bool(((actual>=0)&(actual<=selected)&(actual<=MAX_SHIFT_MV)).all()),
+    _require(bool(((actual>=0)&(actual<=selected)&(actual<=max_shift)).all()),
              "Wave74 represented shift escaped local allowance")
     return shifted,actual

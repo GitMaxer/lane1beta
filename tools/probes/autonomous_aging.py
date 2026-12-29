@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False,dendritic_cue=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -113,9 +113,10 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         modes=(*modes,"selective_ff")
     cue_plan=None
     _require(not cue_excitability or clearance_plan is not None,"Wave74 needs certified Wave73 endpoint")
+    _require(not dendritic_cue or cue_excitability,"Wave75 needs Wave74 native plan")
     if cue_excitability:
         from ziwago.organism.replay_excitability import ReplayCuePlan
-        cue_plan=ReplayCuePlan(clearance_plan)
+        cue_plan=ReplayCuePlan(clearance_plan,dendritic=dendritic_cue)
     support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
                for c, mask, *_ in pairs]
     previous = core.life.cfg.replay_interval_ms
@@ -175,7 +176,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     from ziwago.organism.replay_excitability import CUE_MODES
                     from tools.probes.cue_excitability import strip_cue
                     read_anchor=export_native_bundle(core)["export_sha256"]
-                    for cue_mode in ("observe",*CUE_MODES):
+                    from ziwago.organism.cue_dendritic import DENDRITIC_MODES
+                    for cue_mode in ("observe",*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ())):
                         check_time()
                         cue_reads[cue_mode]=observe(drive_journal=journal,threshold_mode=cue_mode,cue_plan=cue_plan)
                         _require(export_native_bundle(core)["export_sha256"]==read_anchor,
@@ -279,6 +281,9 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
     if cue_plan is not None:
         from tools.probes.cue_excitability import summarize,compare_dose
         from ziwago.organism.replay_excitability import CUE_MODES
+        from ziwago.organism.cue_dendritic import DENDRITIC_MODES
+        from tools.probes.cue_excitability import reachability
+        active_modes=(*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
         cu,co,paired={},{},{}
         for suffix in ("intact","pair_reversed"):
             a=arms["selective_ff_"+suffix]
@@ -288,12 +293,18 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             cu[suffix]={"summaries":{k:summarize(v) for k,v in p.items()},
                         "dose_comparison":compare_dose(p["cue_local"],p["cue_diffuse"]),
                         "observer_repeat":a["cue_repeat"]}
-            co[suffix]={k:compare(p["observe"],p[k]) for k in CUE_MODES}
+            co[suffix]={k:compare(p["observe"],p[k]) for k in active_modes}
             co[suffix]["local_vs_diffuse"]=compare(p["cue_diffuse"],p["cue_local"])
+            if dendritic_cue:
+                cu[suffix]["reachability"]=reachability(p["observe"])
+                cu[suffix]["dendritic_dose_comparison"]={
+                    k:compare_dose(p["cue_dendritic"],p[k]) for k in ("cue_instant","cue_dendritic_diffuse")}
+                co[suffix]["dendritic_vs_instant"]=compare(p["cue_instant"],p["cue_dendritic"])
+                co[suffix]["dendritic_vs_diffuse"]=compare(p["cue_dendritic_diffuse"],p["cue_dendritic"])
         if set(cu)=={"intact","pair_reversed"}:
             a,b=(arms["selective_ff_"+k] for k in ("pair_reversed","intact"))
             if _match(a,b):
-                paired={k:compare(a["cue_reads"][k],b["cue_reads"][k]) for k in ("observe",*CUE_MODES)}
+                paired={k:compare(a["cue_reads"][k],b["cue_reads"][k]) for k in ("observe",*active_modes)}
         cue_report={"plan":cue_plan.receipt,"histories":cu,"within_history":co,"paired":paired,
                     "matched_awake":bool(paired),"release_permitted":False,
                     "status":"MATCHED_CUE_FACTORIAL" if paired else "INCONCLUSIVE_PHASE_TRANSITION"}

@@ -68,3 +68,45 @@ def compare_dose(local,diffuse):
             "all_common_nominal_matched":bool(c["common_rows"]) and c["nominal_matched_rows"]==c["common_rows"],
             "all_common_represented_matched":bool(c["common_rows"]) and c["represented_matched_rows"]==c["common_rows"],
             "semantics":"same_frame_nominal_design_dynamic_trajectories_not_forced_equal_dose"}
+
+
+def reachability(passive):
+    """Measure opportunity on actual selected passive frames, not a policy input.
+
+    Candidate proposals were evaluated from that same frame's physical inputs;
+    this is a strict, unrounded geometric crossing bound, not an emitted event
+    or a prediction of the subsequent counterfactual trajectory.
+    """
+    from ziwago.organism.cue_dendritic import DENDRITIC_MODES,MAX_DENDRITIC_MV
+    out={}
+    for split in ("train","protected"):
+        count=Counter()
+        min_gap=None
+        transfer=0.
+        for case in passive.values():
+            if case["split"]!=split:continue
+            for pos in case["wave69_threshold"]["positions"]:
+                for row in pos["rows"]:
+                    cue=row["cue"]; d=cue.get("dendritic")
+                    if d is None:raise RuntimeError("Wave75 missing passive candidate receipt")
+                    count["rows"]+=1
+                    transfer+=d["reallocated_l1_mv"]
+                    count["redistributed_rows"]+=d["reallocated_l1_mv"]>1e-12
+                    for i,(eligible,ref,down,margin,share) in enumerate(zip(
+                        cue["eligible"],row["refr_open"],row["down"],row["margin_mv"],cue["support_share"],strict=True)):
+                        if not eligible or not ref or down or margin>0:continue
+                        gap=-margin
+                        count["open_subthreshold"]+=1
+                        if share>0:
+                            count["supported_subthreshold"]+=1
+                            min_gap=gap if min_gap is None else min(min_gap,gap)
+                            count["supported_within_cap"]+=gap<MAX_DENDRITIC_MV
+                            count["supported_within_wave74_cap"]+=gap<.25
+                            count["wave74_nominal_reachable"]+=gap<cue["local_nominal"][i]
+                        for mode in DENDRITIC_MODES:
+                            count[mode+"_nominal_reachable"]+=gap<d["candidates"][mode][i]
+        out[split]={f:count[f] for f in ("rows","redistributed_rows","open_subthreshold",
+            "supported_subthreshold","supported_within_cap","supported_within_wave74_cap",
+            "wave74_nominal_reachable",*(m+"_nominal_reachable" for m in DENDRITIC_MODES))}
+        out[split].update(min_supported_gap_mv=min_gap,reallocated_l1_mv=transfer)
+    return out
